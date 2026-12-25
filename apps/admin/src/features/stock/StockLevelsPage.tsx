@@ -17,6 +17,7 @@ import {
   SelectValue,
   useDataTable,
 } from "@openmers/ui"
+import { Warehouse } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -161,6 +162,7 @@ export function StockLevelsPage() {
         <DataTableTable
           emptyState={{
             empty: {
+              icon: Warehouse,
               heading: m.no_stock(),
               description: m.variants_with_stock_in_this_channels_warehouses_appear(),
             },

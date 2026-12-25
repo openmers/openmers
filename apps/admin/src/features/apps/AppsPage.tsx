@@ -8,6 +8,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
+import { Blocks } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -114,6 +115,7 @@ export function AppsPage() {
             <DataTableTable
               emptyState={{
                 empty: {
+                  icon: Blocks,
                   heading: m.no_apps_installed(),
                   description: m.apps_you_install_for_this_store_appear_here(),
                 },

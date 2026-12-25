@@ -1,4 +1,5 @@
 import { buttonVariants } from "@openmers/ui"
+import { ListFilter } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { EmptyCard, SettingsSection } from "../../components/SettingsPage"
@@ -33,7 +34,7 @@ export function FacetValues({
       }
     >
       {facet.values.length === 0 ? (
-        <EmptyCard>{m.no_values_yet()}</EmptyCard>
+        <EmptyCard icon={ListFilter} title={m.no_values_yet()} />
       ) : (
         <LinkRows label={m.values()}>
           {facet.values.map(({ code, translations, channelIds }) => (

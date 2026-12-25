@@ -6,6 +6,7 @@ import { adminOrigin } from "../../lib/adminOrigin"
 import { getChannelInfo } from "../../lib/api"
 import { directionOf } from "../../lib/i18n"
 import { marketCookie, marketSwitchHref, pageMarket } from "../../lib/market"
+import { previewVars } from "../../lib/previewVars"
 import { type Alternate, buildPath } from "../../lib/routes"
 import { searchPath } from "../../lib/searchPage"
 import { loadShell } from "../../lib/shell"
@@ -63,7 +64,7 @@ const origin = siteOrigin(Astro.request)
 const info = await getChannelInfo().catch(() => null)
 const siteName = siteNameProp?.trim() || info?.name?.trim() || null
 const markets = info?.markets ?? []
-const themeVarsStyle = buildThemeVarsStyle(info?.themeVars)
+const themeVarsStyle = buildThemeVarsStyle({ ...info?.themeVars, ...previewVars(Astro.url) })
 const activeMarketId = pageMarket(info, marketCookie(Astro.request), lang)?.id
 const canonical = canonicalPath ? `${origin}${canonicalPath}` : null
 const absolute = (value: string) =>

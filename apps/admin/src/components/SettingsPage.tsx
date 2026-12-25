@@ -1,5 +1,5 @@
-import { Container, Heading, Switch, Text } from "@openmers/ui"
-import type { ReactNode } from "react"
+import { Container, Empty, Heading, Switch, Text } from "@openmers/ui"
+import type { ComponentProps, ReactNode } from "react"
 import { PageContainer } from "../features/shell/PageContainer"
 
 type Block = { title: string; hint?: ReactNode; action?: ReactNode; children?: ReactNode }
@@ -41,12 +41,10 @@ export function SettingsSection({ children, ...title }: Block) {
 }
 
 /** What a section says while it has no rows. */
-export function EmptyCard({ children }: { children: ReactNode }) {
+export function EmptyCard(props: ComponentProps<typeof Empty>) {
   return (
     <Container>
-      <Text size="small" className="text-muted-foreground">
-        {children}
-      </Text>
+      <Empty {...props} />
     </Container>
   )
 }

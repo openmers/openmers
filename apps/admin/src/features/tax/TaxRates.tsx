@@ -9,6 +9,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
+import { Percent } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { EmptyCard } from "../../components/SettingsPage"
@@ -26,7 +27,9 @@ export function TaxRates({ canWrite }: { canWrite: boolean }) {
   if (!categories.data) return <Skeleton className="h-24" />
   const { items: rows, zones } = categories.data
   if (zones.length === 0)
-    return <EmptyCard>{m.no_tax_zones_yet_apply_a_country_preset()}</EmptyCard>
+    return (
+      <EmptyCard icon={Percent} title={m.no_tax_zones_yet()} description={m.no_tax_zones_hint()} />
+    )
 
   function rateOf(zoneId: string, code: string): number | undefined {
     return rows

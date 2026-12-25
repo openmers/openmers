@@ -16,6 +16,7 @@ import {
   TabsTrigger,
   toast,
 } from "@openmers/ui"
+import { Search } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
@@ -57,7 +58,7 @@ export function ShopTextsPage({ lang: wanted }: { lang?: string }) {
       ) : others.length === 0 ? (
         <Alert variant="info">{m.shop_texts_one_language()}</Alert>
       ) : items.length === 0 ? (
-        <EmptyCard>{m.nothing_found()}</EmptyCard>
+        <EmptyCard icon={Search} title={m.nothing_found()} />
       ) : (
         <Container>
           <Tabs defaultValue={others.find((lang) => lang === wanted) ?? others[0]}>

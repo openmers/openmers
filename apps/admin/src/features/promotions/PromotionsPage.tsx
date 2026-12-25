@@ -17,6 +17,7 @@ import {
   StatusBadge,
   useDataTable,
 } from "@openmers/ui"
+import { Percent } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -108,6 +109,14 @@ export function PromotionsPage() {
     ...rowLink,
   })
 
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = can("promotions:write") ? (
+    <Link to="/promotions/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
+      {m.new_promotion()}
+    </Link>
+  ) : null
+
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
@@ -145,14 +154,7 @@ export function PromotionsPage() {
             {m.export_csv()}
           </Button>
         ) : null}
-        {can("promotions:write") ? (
-          <Link
-            to="/promotions/new"
-            className={buttonVariants({ size: "small", variant: "secondary" })}
-          >
-            {m.new_promotion()}
-          </Link>
-        ) : null}
+        {empty ? null : create}
       </DataTableToolbar>
       {query.error ? (
         <Alert variant="error" className="m-6">
@@ -162,6 +164,8 @@ export function PromotionsPage() {
         <DataTableTable
           emptyState={{
             empty: {
+              icon: Percent,
+              action: create,
               heading: m.no_promotions(),
               description: m.promotions_for_the_active_channel_appear_here(),
             },

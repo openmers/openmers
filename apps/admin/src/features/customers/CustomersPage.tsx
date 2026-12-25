@@ -13,6 +13,7 @@ import {
   Input,
   useDataTable,
 } from "@openmers/ui"
+import { Users } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -111,6 +112,10 @@ export function CustomersPage() {
     ...rowLink,
   })
 
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = canWrite ? <CustomerCreateDialog /> : null
+
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
@@ -122,7 +127,7 @@ export function CustomersPage() {
           {m.groups()}
         </Link>
         {canWrite ? <CustomerImportButton /> : null}
-        {canWrite ? <CustomerCreateDialog /> : null}
+        {empty ? null : create}
         <CustomerTagManager />
         <CustomerFilters
           state={state}
@@ -168,7 +173,12 @@ export function CustomersPage() {
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: m.no_customers(), description: m.customers_appear_here() },
+            empty: {
+              icon: Users,
+              action: create,
+              heading: m.no_customers(),
+              description: m.customers_appear_here(),
+            },
           }}
         />
       )}

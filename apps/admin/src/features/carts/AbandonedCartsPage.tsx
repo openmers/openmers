@@ -11,6 +11,7 @@ import {
   toast,
   useDataTable,
 } from "@openmers/ui"
+import { ShoppingCart } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -125,6 +126,7 @@ export function AbandonedCartsPage() {
         <DataTableTable
           emptyState={{
             empty: {
+              icon: ShoppingCart,
               heading: m.no_abandoned_carts(),
               description: m.carts_left_idle_past_the_reminder_delay_appear(),
             },

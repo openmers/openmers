@@ -40,23 +40,21 @@ export function MarketsPage({ market: opened }: { market?: string }) {
 
   if (opened) return <MarketPage key={opened} market={current} canWrite={canWrite} />
 
+  const create = canWrite ? (
+    <Link {...linkTo("new")} className={buttonVariants({ size: "small", variant: "secondary" })}>
+      {m.new_market()}
+    </Link>
+  ) : null
   return (
     <SettingsPage
       title={m.markets()}
       hint={m.a_market_is_a_currency_and_a_language()}
-      action={
-        canWrite ? (
-          <Link
-            {...linkTo("new")}
-            className={buttonVariants({ size: "small", variant: "secondary" })}
-          >
-            {m.new_market()}
-          </Link>
-        ) : null
-      }
+      action={query.data?.length === 0 ? null : create}
     >
       {query.data.length === 0 ? (
-        <EmptyCard>{m.no_markets_yet()}</EmptyCard>
+        <EmptyCard icon={Globe} title={m.no_markets_yet()} description={m.no_markets_hint()}>
+          {create}
+        </EmptyCard>
       ) : (
         <LinkRows label={m.markets()}>
           {query.data.map((market) => (

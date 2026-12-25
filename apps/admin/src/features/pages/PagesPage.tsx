@@ -17,6 +17,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
+import { FileText } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -105,6 +106,14 @@ export function PagesPage() {
     ...rowLink,
   })
 
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = can("pages:write") ? (
+    <Link to="/pages/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
+      {m.new_page()}
+    </Link>
+  ) : null
+
   return (
     <div className="flex flex-col gap-6">
       <DataTable instance={instance}>
@@ -133,14 +142,7 @@ export function PagesPage() {
               ))}
             </SelectContent>
           </Select>
-          {can("pages:write") ? (
-            <Link
-              to="/pages/new"
-              className={buttonVariants({ size: "small", variant: "secondary" })}
-            >
-              {m.new_page()}
-            </Link>
-          ) : null}
+          {empty ? null : create}
         </DataTableToolbar>
         {query.error ? (
           <Alert variant="error" className="m-6">
@@ -150,6 +152,8 @@ export function PagesPage() {
           <DataTableTable
             emptyState={{
               empty: {
+                icon: FileText,
+                action: create,
                 heading: m.no_pages(),
                 description: m.content_pages_for_the_active_channel_appear_here(),
               },

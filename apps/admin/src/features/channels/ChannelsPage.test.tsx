@@ -34,7 +34,7 @@ describe("ChannelsPage", () => {
     mockApi({ "admin.me": me(["channels:read"]), "admin.channels.list": () => [] })
     renderApp("/settings/channels?embedded=1")
 
-    expect(await screen.findByText("No channels yet.")).toBeInTheDocument()
+    expect(await screen.findByText("No channels yet")).toBeInTheDocument()
     expect(screen.queryByRole("list")).not.toBeInTheDocument()
   })
 

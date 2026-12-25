@@ -10,6 +10,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
+import { Truck } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -70,6 +71,18 @@ export function StockOrdersPage({ kind }: { kind: StockOrderKind }) {
       navigate({ to: "/stock/orders/$stockOrderId", params: { stockOrderId: row.id } }),
   })
 
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = can("stock:write") ? (
+    <Link
+      to="/stock/orders/new"
+      search={{ kind }}
+      className={buttonVariants({ size: "small", variant: "secondary" })}
+    >
+      {m.new_2({ one: text.one })}
+    </Link>
+  ) : null
+
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap justify-between gap-2">
@@ -79,15 +92,7 @@ export function StockOrdersPage({ kind }: { kind: StockOrderKind }) {
             {text.about}
           </Text>
         </div>
-        {can("stock:write") ? (
-          <Link
-            to="/stock/orders/new"
-            search={{ kind }}
-            className={buttonVariants({ size: "small", variant: "secondary" })}
-          >
-            {m.new_2({ one: text.one })}
-          </Link>
-        ) : null}
+        {empty ? null : create}
       </DataTableToolbar>
       {query.error ? (
         <Alert variant="error" className="m-6">
@@ -97,6 +102,8 @@ export function StockOrdersPage({ kind }: { kind: StockOrderKind }) {
         <DataTableTable
           emptyState={{
             empty: {
+              icon: Truck,
+              action: create,
               heading: m.no_yet_2({ title: lower(text.title) }),
               description: text.about,
             },

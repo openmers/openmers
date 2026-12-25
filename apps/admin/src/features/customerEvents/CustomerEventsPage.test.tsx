@@ -66,5 +66,5 @@ it("turns a pixel off from its row and removes it on its page", async () => {
   await waitFor(() => expect(toggle).toBeEnabled())
   await user.click(screen.getByRole("link", { name: "Ads" }))
   await user.click(await screen.findByRole("button", { name: "Remove" }))
-  expect(await screen.findByText("No pixels yet.")).toBeInTheDocument()
+  expect(await screen.findByText("No pixels yet")).toBeInTheDocument()
 })

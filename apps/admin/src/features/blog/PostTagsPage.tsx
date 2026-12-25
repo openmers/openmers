@@ -10,6 +10,7 @@ import {
   Heading,
   useDataTable,
 } from "@openmers/ui"
+import { Tag } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -49,18 +50,22 @@ export function PostTagsPage() {
       void navigate({ to: "/blog/tags/$tagId", params: { tagId: row.publicId } }),
   })
 
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = can("pages:write") ? (
+    <Link
+      to="/blog/tags/new"
+      className={cn(buttonVariants({ size: "small", variant: "secondary" }), "ms-auto")}
+    >
+      {m.new_tag()}
+    </Link>
+  ) : null
+
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
         <Heading level="h2">{m.blog_tags()}</Heading>
-        {can("pages:write") ? (
-          <Link
-            to="/blog/tags/new"
-            className={cn(buttonVariants({ size: "small", variant: "secondary" }), "ms-auto")}
-          >
-            {m.new_tag()}
-          </Link>
-        ) : null}
+        {empty ? null : create}
       </DataTableToolbar>
       {query.error ? (
         <Alert variant="error" className="m-6">
@@ -69,7 +74,12 @@ export function PostTagsPage() {
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: m.no_tags(), description: m.create_tags_to_group_blog_posts() },
+            empty: {
+              icon: Tag,
+              action: create,
+              heading: m.no_tags(),
+              description: m.create_tags_to_group_blog_posts(),
+            },
           }}
         />
       )}

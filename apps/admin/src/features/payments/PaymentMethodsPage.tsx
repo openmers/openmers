@@ -1,8 +1,10 @@
 import { Alert, buttonVariants, Heading, Skeleton, StatusBadge, Text } from "@openmers/ui"
+import { CreditCard } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { CursorPager } from "../../components/CursorPager"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
+import { EmptyCard } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -24,26 +26,31 @@ export function PaymentMethodsPage() {
     }),
     placeholderData: keepPreviousData,
   })
+  const create = can("settings:write") ? (
+    <Link to="/settings/payments/new" className={buttonVariants({ size: "small" })}>
+      {m.new_payment_method()}
+    </Link>
+  ) : null
   return (
     <PageContainer>
       <div className="flex flex-wrap items-center gap-2">
         <Heading level="h1" className="me-auto">
           {m.payment_methods()}
         </Heading>
-        {can("settings:write") ? (
-          <Link to="/settings/payments/new" className={buttonVariants({ size: "small" })}>
-            {m.new_payment_method()}
-          </Link>
-        ) : null}
+        {query.data?.items.length === 0 ? null : create}
       </div>
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
         <Skeleton className="h-48" />
       ) : query.data.items.length === 0 ? (
-        <Text size="small" className="text-muted-foreground">
-          {m.no_payment_methods()}. {m.methods_for_the_active_channel_appear_here()}
-        </Text>
+        <EmptyCard
+          icon={CreditCard}
+          title={m.no_payment_methods()}
+          description={m.no_payment_methods_hint()}
+        >
+          {create}
+        </EmptyCard>
       ) : (
         <LinkRows>
           {query.data.items.map(({ code, name, handlerCode, enabled }) => (

@@ -38,7 +38,11 @@ export function AdminsPage() {
       ) : !query.data ? (
         <Skeleton className="h-24" />
       ) : query.data.length === 0 ? (
-        <EmptyCard>{m.invite_a_teammate_to_manage_the_store()}</EmptyCard>
+        <EmptyCard
+          icon={UserCog}
+          title={m.no_admins_yet()}
+          description={m.invite_a_teammate_to_manage_the_store()}
+        />
       ) : (
         <LinkRows label={m.admins()}>
           {query.data.map((admin) => (

@@ -16,6 +16,7 @@ import {
   toast,
   useDataTable,
 } from "@openmers/ui"
+import { Image } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -183,7 +184,11 @@ export function MediaPage() {
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: m.no_files(), description: m.uploaded_files_appear_here() },
+            empty: {
+              icon: Image,
+              heading: m.no_files(),
+              description: m.uploaded_files_appear_here(),
+            },
           }}
         />
       )}

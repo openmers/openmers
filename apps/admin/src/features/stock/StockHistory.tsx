@@ -9,6 +9,7 @@ import {
   Heading,
   useDataTable,
 } from "@openmers/ui"
+import { History } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -150,6 +151,7 @@ export function StockHistory({
         <DataTableTable
           emptyState={{
             empty: {
+              icon: History,
               heading: m.no_changes_yet(),
               description: m.sales_returns_moves_and_manual_changes_appear_here(),
             },

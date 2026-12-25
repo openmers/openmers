@@ -76,8 +76,8 @@ export const sales: Scene[] = [
       }
       await menu("/promotions")
       await menu("/launches")
-      await cam.still(link("new_launch"))
-      await cam.click(link("new_launch"))
+      await cam.still(link("launch_start_temporary"))
+      await cam.click(link("launch_start_temporary"))
       await cam.type(id("launch-name"), say("Winter sale", "Kış kampanyası"))
       await date("launch-startsAt", "2027-01-09T09:00")
       await date("launch-endsAt", "2027-01-16T23:59")

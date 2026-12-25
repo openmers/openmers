@@ -120,8 +120,17 @@ describeOnTargets("launches", (getDb) => {
     const { publicId } = await createLaunch(s.ctx, { ...s.fields, startsAt: null })
     expect(await scheduleLaunch(s.ctx, publicId)).toMatchObject({ status: "active", startsAt: NOW })
     expect(s.theme().primaryColor).toBe("#aa0000")
-    await expect(updateLaunch(s.ctx, { publicId, name: "x" })).rejects.toMatchObject({
+    await expect(updateLaunch(s.ctx, { publicId, promotions: [] })).rejects.toMatchObject({
       code: "INVALID_STATE",
+    })
+    const moved = await updateLaunch(s.ctx, { publicId, name: "Longer", endsAt: NOW + 7 * HOUR })
+    expect(moved).toMatchObject({ name: "Longer", status: "active", endsAt: NOW + 7 * HOUR })
+    expect(await s.dates()).toEqual([
+      [true, NOW, NOW + 7 * HOUR],
+      [NOW, NOW + 7 * HOUR],
+    ])
+    await expect(updateLaunch(s.ctx, { publicId, endsAt: NOW - 1 })).rejects.toMatchObject({
+      code: "INVALID_INPUT",
     })
     await expect(deleteLaunch(s.ctx, publicId)).rejects.toMatchObject({ code: "INVALID_STATE" })
 
@@ -152,6 +161,29 @@ describeOnTargets("launches", (getDb) => {
     expect(await runDueLaunches(s.platform, NOW + 2 * HOUR)).toBe(0)
     expect(await scheduleLaunch(s.at(NOW + 2), publicId)).toMatchObject({ status: "scheduled" })
     expect((await s.dates())[1]).toEqual([NOW + HOUR, NOW + 5 * HOUR])
+  })
+
+  it("keeps a scheduled launch on the calendar when it is changed", async () => {
+    const s = await setup()
+    const { publicId } = await createLaunch(s.ctx, s.fields)
+    await scheduleLaunch(s.ctx, publicId)
+    const change = { startsAt: NOW + 2 * HOUR, endsAt: null, priceLists: [] }
+    expect(await updateLaunch(s.at(NOW + 1), { publicId, ...change })).toMatchObject({
+      status: "scheduled",
+      ...change,
+    })
+    expect(await s.dates()).toEqual([
+      [true, NOW + 2 * HOUR, null],
+      [null, NOW + 1],
+    ])
+    // Refused as a whole: nothing of it is written.
+    const empty = { promotions: [], theme: {} }
+    await expect(updateLaunch(s.ctx, { publicId, ...empty })).rejects.toMatchObject({
+      code: "INVALID_INPUT",
+    })
+    expect((await s.dates())[0]).toEqual([true, NOW + 2 * HOUR, null])
+    expect(await runDueLaunches(s.platform, NOW + HOUR)).toBe(0)
+    expect(await runDueLaunches(s.platform, NOW + 2 * HOUR)).toBe(1)
   })
 
   it("refuses what cannot work before anything changes", async () => {

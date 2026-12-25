@@ -16,6 +16,7 @@ import {
   toast,
   useDataTable,
 } from "@openmers/ui"
+import { Star } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { RpcError, rpc } from "../../lib/api"
@@ -160,6 +161,7 @@ export function ReviewQueue() {
         <DataTableTable
           emptyState={{
             empty: {
+              icon: Star,
               heading: m.no_reviews({ status: lower(STATUS_LABELS[status]) }),
               description: m.product_reviews_appear_here(),
             },

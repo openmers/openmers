@@ -15,6 +15,7 @@ import {
   SelectValue,
   useDataTable,
 } from "@openmers/ui"
+import { Inbox } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
@@ -192,7 +193,9 @@ export function OrdersPage() {
           </Alert>
         ) : (
           <DataTableTable
-            emptyState={{ empty: { heading: m.no_orders(), description: m.orders_appear_here() } }}
+            emptyState={{
+              empty: { icon: Inbox, heading: m.no_orders(), description: m.orders_appear_here() },
+            }}
           />
         )}
         <DataTablePagination />

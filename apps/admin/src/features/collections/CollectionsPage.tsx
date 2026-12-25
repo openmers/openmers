@@ -12,6 +12,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
+import { Layers } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -102,6 +103,14 @@ export function CollectionsPage() {
       }),
   })
 
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = can("products:write") ? (
+    <Link to="/collections/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
+      {m.new_collection()}
+    </Link>
+  ) : null
+
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
@@ -112,14 +121,7 @@ export function CollectionsPage() {
           className="w-64 min-w-0 max-w-full"
           placeholder={m.search_name_or_slug()}
         />
-        {can("products:write") ? (
-          <Link
-            to="/collections/new"
-            className={buttonVariants({ size: "small", variant: "secondary" })}
-          >
-            {m.new_collection()}
-          </Link>
-        ) : null}
+        {empty ? null : create}
       </DataTableToolbar>
       {query.error ? (
         <Alert variant="error" className="m-6">
@@ -129,6 +131,8 @@ export function CollectionsPage() {
         <DataTableTable
           emptyState={{
             empty: {
+              icon: Layers,
+              action: create,
               heading: m.no_collections(),
               description: m.collections_for_the_active_channel_appear_here(),
             },

@@ -10,6 +10,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
+import { CircleCheck } from "@openmers/ui/icons"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { EmptyCard, SettingsSection } from "../../components/SettingsPage"
@@ -45,7 +46,7 @@ export function NoPriceVariantsSection({ priceListId }: { priceListId?: string }
       ) : !query.data && items.length === 0 ? (
         <Skeleton className="h-16" />
       ) : items.length === 0 ? (
-        <EmptyCard>{m.every_active_variant_has_a_price()}</EmptyCard>
+        <EmptyCard icon={CircleCheck} title={m.every_active_variant_has_a_price()} />
       ) : (
         <Container>
           <Table>

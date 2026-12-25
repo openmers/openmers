@@ -9,6 +9,7 @@ import {
   Input,
   useDataTable,
 } from "@openmers/ui"
+import { ScrollText } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -165,7 +166,11 @@ export function AuditPage() {
           ) : (
             <DataTableTable
               emptyState={{
-                empty: { heading: m.no_audit_rows(), description: m.admin_actions_appear_here() },
+                empty: {
+                  icon: ScrollText,
+                  heading: m.no_audit_rows(),
+                  description: m.admin_actions_appear_here(),
+                },
               }}
             />
           )}

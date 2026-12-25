@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
 import { launchAudit } from "./audit"
 import { getLaunch, loadLaunch, statusOf } from "./read"
+import { changeActiveLaunch, rescheduleLaunch } from "./schedule"
 import { type LaunchCtx, LaunchError, type LaunchFields, type LaunchView } from "./types"
 
 function checked(fields: LaunchFields): LaunchFields {
@@ -42,20 +43,33 @@ export async function createLaunch(ctx: LaunchCtx, fields: LaunchFields): Promis
   return getLaunch(ctx, publicId)
 }
 
+/** A draft, or one that waits for its start: that one stays on the calendar with the change. A live one takes a name and an end. */
 export async function updateLaunch(
   ctx: LaunchCtx,
   input: { publicId: string } & Partial<LaunchFields>,
 ): Promise<LaunchView> {
   const { publicId, ...patch } = input
   const row = await loadLaunch(ctx, publicId)
-  if (row.scheduled) {
-    throw new LaunchError("INVALID_STATE", "turn the launch back into a draft to change it")
+  const status = statusOf(row, ctx.now)
+  if (status === "ended") throw new LaunchError("INVALID_STATE", "the launch is over")
+  if (status === "active" && Object.keys(patch).some((key) => key !== "name" && key !== "endsAt")) {
+    throw new LaunchError("INVALID_STATE", "a live launch only takes another name or end")
+  }
+  const { name, startsAt, endsAt, promotions, priceLists, theme } = row
+  const next = checked({ name, startsAt, endsAt, promotions, priceLists, theme, ...patch })
+  if (status === "scheduled") {
+    await rescheduleLaunch(ctx, row, next)
+    return getLaunch(ctx, publicId)
+  }
+  if (status === "active") {
+    await changeActiveLaunch(ctx, row, next)
+    return getLaunch(ctx, publicId)
   }
   const { platform: p, now } = ctx
   await p.atomic([
     p.db
       .update(launches)
-      .set({ ...checked({ ...row, ...patch }), updatedAt: now })
+      .set({ ...next, updatedAt: now })
       .where(and(eq(launches.id, row.id), eq(launches.scheduled, false)))
       .toSQL(),
     launchAudit(ctx, publicId, "update"),

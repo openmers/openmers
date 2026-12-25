@@ -11,6 +11,7 @@ import {
   TableRow,
   toast,
 } from "@openmers/ui"
+import { Bell } from "@openmers/ui/icons"
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { EmptyCard, SettingsPage, SettingsSection, SwitchRow } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -74,7 +75,7 @@ function BackInStockDemand() {
   return (
     <>
       {items.length === 0 ? (
-        <EmptyCard>{m.no_one_is_waiting_for_a_restock()}</EmptyCard>
+        <EmptyCard icon={Bell} title={m.no_one_is_waiting_for_a_restock()} />
       ) : (
         <Container className="overflow-x-auto">
           <Table>

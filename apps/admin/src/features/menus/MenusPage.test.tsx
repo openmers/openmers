@@ -77,9 +77,7 @@ describe("MenusPage", () => {
     })
     renderApp("/settings/menus?embedded=1")
 
-    expect(
-      await screen.findByText("Navigation menus for the active channel appear here."),
-    ).toBeInTheDocument()
+    expect(await screen.findByText("No menus yet")).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "New menu" })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /Delete/ })).not.toBeInTheDocument()
   })

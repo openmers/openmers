@@ -1,5 +1,4 @@
 import { Button, cn } from "@openmers/ui"
-import { useQuery } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
 import {
   listenStoreBridge,
@@ -7,14 +6,9 @@ import {
   type StoreMessage,
   sendStoreBridge,
 } from "../../lib/hostBridge"
-import { meQuery } from "../../lib/session"
+import { useShopUrl } from "../../lib/useShopUrl"
 import { m } from "../../paraglide/messages.js"
 import { FrameToolbar } from "./FrameToolbar"
-
-/** Development only: the storefront's own dev server. A real shop's address comes from the API. */
-const DEV_STOREFRONT = import.meta.env.DEV
-  ? import.meta.env.VITE_STOREFRONT_URL || "http://localhost:4321"
-  : undefined
 
 const PICK_TYPES = ["openmers:pick"] as const
 
@@ -36,8 +30,7 @@ export function StoreTab({ onElement }: { onElement?: (element: StoreElement) =>
   const [load, setLoad] = useState({ path: "/", key: 0 })
   const [device, setDevice] = useState<Device>("desktop")
   const [pickMode, setPickMode] = useState(false)
-  const { data: me } = useQuery(meQuery())
-  const shop = DEV_STOREFRONT ?? me?.storefrontUrl ?? window.location.origin
+  const shop = useShopUrl()
   const origin = new URL(shop).origin
   const url = new URL(load.path, shop).href
 

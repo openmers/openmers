@@ -17,26 +17,28 @@ export function PriceListsPage() {
   const canWrite = usePermissions().can("prices:write")
   const query = useQuery(rpc.admin.priceLists.list.queryOptions({ input: {} }))
 
-  return (
-    <SettingsPage
-      title={m.price_lists_2()}
-      action={
-        canWrite ? (
-          <Link
-            to="/settings/prices/new"
-            className={buttonVariants({ size: "small", variant: "secondary" })}
-          >
-            {m.create_price_list()}
-          </Link>
-        ) : null
-      }
+  const create = canWrite ? (
+    <Link
+      to="/settings/prices/new"
+      className={buttonVariants({ size: "small", variant: "secondary" })}
     >
+      {m.create_price_list()}
+    </Link>
+  ) : null
+  return (
+    <SettingsPage title={m.price_lists_2()} action={query.data?.length === 0 ? null : create}>
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
         <Skeleton className="h-24" />
       ) : query.data.length === 0 ? (
-        <EmptyCard>{m.no_price_lists_yet()}</EmptyCard>
+        <EmptyCard
+          icon={BadgeDollarSign}
+          title={m.no_price_lists_yet()}
+          description={m.no_price_lists_hint()}
+        >
+          {create}
+        </EmptyCard>
       ) : (
         <LinkRows label={m.price_lists_2()}>
           {query.data.map((list) => (

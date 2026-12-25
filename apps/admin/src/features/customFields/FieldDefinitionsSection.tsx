@@ -1,5 +1,5 @@
 import { Alert, buttonVariants, cn, IconButton, Skeleton, toast } from "@openmers/ui"
-import { ArrowDown, ArrowUp } from "@openmers/ui/icons"
+import { ArrowDown, ArrowUp, Columns3 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, type LinkProps } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -40,7 +40,7 @@ export function FieldDefinitionsSection({
   return (
     <>
       {fields.length === 0 ? (
-        <EmptyCard>{m.no_custom_fields_here_yet()}</EmptyCard>
+        <EmptyCard icon={Columns3} title={m.no_custom_fields_here_yet()} />
       ) : (
         <LinkRows label={m.fields()}>
           {fields.map((field, index) => (

@@ -12,6 +12,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
+import { ListFilter } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -74,6 +75,17 @@ export function FacetsPage() {
       }),
   })
 
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = can("products:write") ? (
+    <Link
+      to="/settings/facets/new"
+      className={buttonVariants({ size: "small", variant: "secondary" })}
+    >
+      {m.new_facet()}
+    </Link>
+  ) : null
+
   return (
     <SettingsPage title={m.facets()}>
       <Container>
@@ -83,14 +95,7 @@ export function FacetsPage() {
               className="w-64 min-w-0 max-w-full"
               placeholder={m.search_name_or_code()}
             />
-            {can("products:write") ? (
-              <Link
-                to="/settings/facets/new"
-                className={buttonVariants({ size: "small", variant: "secondary" })}
-              >
-                {m.new_facet()}
-              </Link>
-            ) : null}
+            {empty ? null : create}
           </DataTableToolbar>
           {query.error ? (
             <Alert variant="error">{toApiError(query.error).message}</Alert>
@@ -98,6 +103,8 @@ export function FacetsPage() {
             <DataTableTable
               emptyState={{
                 empty: {
+                  icon: ListFilter,
+                  action: create,
                   heading: m.no_facets(),
                   description: m.facets_for_the_active_channel_appear_here(),
                 },

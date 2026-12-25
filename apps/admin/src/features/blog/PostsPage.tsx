@@ -17,6 +17,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
+import { Newspaper } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -96,6 +97,14 @@ export function PostsPage() {
       void navigate({ to: "/blog/$postId", params: { postId: row.publicId } }),
   })
 
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = can("pages:write") ? (
+    <Link to="/blog/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
+      {m.new_post()}
+    </Link>
+  ) : null
+
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
@@ -120,11 +129,7 @@ export function PostsPage() {
             <SelectItem value="published">{m.published()}</SelectItem>
           </SelectContent>
         </Select>
-        {can("pages:write") ? (
-          <Link to="/blog/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
-            {m.new_post()}
-          </Link>
-        ) : null}
+        {empty ? null : create}
       </DataTableToolbar>
       {query.error ? (
         <Alert variant="error" className="m-6">
@@ -134,6 +139,8 @@ export function PostsPage() {
         <DataTableTable
           emptyState={{
             empty: {
+              icon: Newspaper,
+              action: create,
               heading: m.no_posts(),
               description: m.blog_posts_for_the_active_channel_appear_here(),
             },

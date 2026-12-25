@@ -14,26 +14,28 @@ export function RolesPage() {
   const { can } = usePermissions()
   const query = useQuery(rpc.admin.roles.list.queryOptions())
 
-  return (
-    <SettingsPage
-      title={m.roles()}
-      action={
-        can("roles:write") ? (
-          <Link
-            to="/settings/roles/new"
-            className={buttonVariants({ size: "small", variant: "secondary" })}
-          >
-            {m.new_role()}
-          </Link>
-        ) : null
-      }
+  const create = can("roles:write") ? (
+    <Link
+      to="/settings/roles/new"
+      className={buttonVariants({ size: "small", variant: "secondary" })}
     >
+      {m.new_role()}
+    </Link>
+  ) : null
+  return (
+    <SettingsPage title={m.roles()} action={query.data?.length === 0 ? null : create}>
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
         <Skeleton className="h-24" />
       ) : query.data.length === 0 ? (
-        <EmptyCard>{m.create_a_role_to_group_permissions_for_your()}</EmptyCard>
+        <EmptyCard
+          icon={ShieldCheck}
+          title={m.no_roles_yet()}
+          description={m.create_a_role_to_group_permissions_for_your()}
+        >
+          {create}
+        </EmptyCard>
       ) : (
         <LinkRows label={m.roles()}>
           {query.data.map((role) => (

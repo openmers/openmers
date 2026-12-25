@@ -15,6 +15,7 @@ import {
   SelectValue,
   useDataTable,
 } from "@openmers/ui"
+import { Package } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -93,6 +94,17 @@ export function ProductsPage() {
     ...rowLink,
   })
 
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = canWrite ? (
+    <>
+      <ProductImportButton />
+      <Link to="/products/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
+        {m.new_product()}
+      </Link>
+    </>
+  ) : null
+
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
@@ -154,17 +166,7 @@ export function ProductsPage() {
             onError={setBulkError}
           />
         ) : null}
-        {canWrite ? (
-          <>
-            <ProductImportButton />
-            <Link
-              to="/products/new"
-              className={buttonVariants({ size: "small", variant: "secondary" })}
-            >
-              {m.new_product()}
-            </Link>
-          </>
-        ) : null}
+        {empty ? null : create}
       </DataTableToolbar>
       {bulkError ? (
         <Alert variant="error" className="mx-6 mb-4">
@@ -178,7 +180,12 @@ export function ProductsPage() {
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: m.no_products(), description: m.products_appear_here() },
+            empty: {
+              icon: Package,
+              action: create,
+              heading: m.no_products(),
+              description: m.products_appear_here(),
+            },
           }}
         />
       )}

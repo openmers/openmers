@@ -1,8 +1,10 @@
 import { Alert, buttonVariants, Heading, Skeleton, Text } from "@openmers/ui"
+import { Truck } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { CursorPager } from "../../components/CursorPager"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
+import { EmptyCard } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -31,26 +33,31 @@ export function ShippingMethodsPage() {
   const zoneName = (id: string | null) =>
     id === null ? m.everywhere() : (tax.data?.zones.find((zone) => zone.id === id)?.name ?? id)
 
+  const create = can("settings:write") ? (
+    <Link to="/settings/shipping/new" className={buttonVariants({ size: "small" })}>
+      {m.new_shipping_method()}
+    </Link>
+  ) : null
   return (
     <PageContainer>
       <div className="flex flex-wrap items-center gap-2">
         <Heading level="h1" className="me-auto">
           {m.shipping_methods()}
         </Heading>
-        {can("settings:write") ? (
-          <Link to="/settings/shipping/new" className={buttonVariants({ size: "small" })}>
-            {m.new_shipping_method()}
-          </Link>
-        ) : null}
+        {query.data?.items.length === 0 ? null : create}
       </div>
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
         <Skeleton className="h-48" />
       ) : query.data.items.length === 0 ? (
-        <Text size="small" className="text-muted-foreground">
-          {m.no_shipping_methods()}. {m.methods_for_the_active_channel_appear_here()}
-        </Text>
+        <EmptyCard
+          icon={Truck}
+          title={m.no_shipping_methods()}
+          description={m.no_shipping_methods_hint()}
+        >
+          {create}
+        </EmptyCard>
       ) : (
         <LinkRows>
           {query.data.items.map(({ publicId, name, calculatorCode, zoneId }) => (

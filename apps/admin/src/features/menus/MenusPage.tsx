@@ -25,26 +25,24 @@ export function MenusPage() {
     placeholderData: keepPreviousData,
   })
 
-  return (
-    <SettingsPage
-      title={m.menus()}
-      action={
-        canWrite ? (
-          <Link
-            to="/settings/menus/new"
-            className={buttonVariants({ size: "small", variant: "secondary" })}
-          >
-            {m.new_menu()}
-          </Link>
-        ) : null
-      }
+  const create = canWrite ? (
+    <Link
+      to="/settings/menus/new"
+      className={buttonVariants({ size: "small", variant: "secondary" })}
     >
+      {m.new_menu()}
+    </Link>
+  ) : null
+  return (
+    <SettingsPage title={m.menus()} action={query.data?.items.length === 0 ? null : create}>
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
         <Skeleton className="h-24" />
       ) : query.data.items.length === 0 ? (
-        <EmptyCard>{m.navigation_menus_for_the_active_channel_appear_here()}</EmptyCard>
+        <EmptyCard icon={Menu} title={m.no_menus_yet()} description={m.no_menus_hint()}>
+          {create}
+        </EmptyCard>
       ) : (
         <LinkRows label={m.menus()}>
           {query.data.items.map(({ publicId, handle, title }) => (

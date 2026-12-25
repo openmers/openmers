@@ -108,5 +108,7 @@
   "loading": "Loading",
   "of": "of",
   "results": "results",
-  "pages": "pages"
+  "pages": "pages",
+  "no_results": "No results",
+  "no_results_hint": "Try another search or filter."
 }

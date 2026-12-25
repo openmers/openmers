@@ -13,6 +13,7 @@ import {
   toast,
   useDataTable,
 } from "@openmers/ui"
+import { Shuffle } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -141,6 +142,7 @@ export function RedirectsPage() {
             <DataTableTable
               emptyState={{
                 empty: {
+                  icon: Shuffle,
                   heading: m.no_redirects(),
                   description: m.manual_and_imported_redirects_for_the_active_channel(),
                 },

@@ -1,6 +1,8 @@
 import { Alert, Badge, Heading, Skeleton, Text } from "@openmers/ui"
+import { Store } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
+import { EmptyCard } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { languageName } from "../../lib/languages"
@@ -18,9 +20,7 @@ export function ChannelsPage() {
       ) : !query.data ? (
         <Skeleton className="h-24" />
       ) : query.data.length === 0 ? (
-        <Text size="small" className="text-muted-foreground">
-          {m.no_channels_yet()}
-        </Text>
+        <EmptyCard icon={Store} title={m.no_channels_yet()} />
       ) : (
         <LinkRows>
           {query.data.map(

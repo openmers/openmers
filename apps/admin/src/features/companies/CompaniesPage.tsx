@@ -15,6 +15,7 @@ import {
   StatusBadge,
   useDataTable,
 } from "@openmers/ui"
+import { Building2 } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -98,6 +99,10 @@ export function CompaniesPage() {
       void navigate({ to: "/companies/$companyId", params: { companyId: row.id } }),
   })
 
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = canGlobal("customers:write") ? <CompanyCreateDialog /> : null
+
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
@@ -128,7 +133,7 @@ export function CompaniesPage() {
             ))}
           </SelectContent>
         </Select>
-        {canGlobal("customers:write") ? <CompanyCreateDialog /> : null}
+        {empty ? null : create}
       </DataTableToolbar>
       {query.error ? (
         <Alert variant="error" className="m-6">
@@ -138,6 +143,8 @@ export function CompaniesPage() {
         <DataTableTable
           emptyState={{
             empty: {
+              icon: Building2,
+              action: create,
               heading: m.no_companies(),
               description: m.b2b_companies_appear_here(),
             },

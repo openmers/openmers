@@ -13,7 +13,7 @@ describe("MarketsPage", () => {
       "admin.markets.list": () => [],
     })
     renderApp("/settings/markets?embedded=1")
-    expect(await screen.findByText("No markets yet.")).toBeInTheDocument()
+    expect(await screen.findByText("No markets yet")).toBeInTheDocument()
     expect(screen.queryByRole("table")).not.toBeInTheDocument()
   })
 

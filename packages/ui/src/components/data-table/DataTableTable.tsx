@@ -94,7 +94,9 @@ export function DataTableTable({ emptyState }: { emptyState?: DataTableEmptyStat
           </table>
         </div>
       ) : null}
-      <DataTableEmptyStateDisplay state={instance.emptyState} props={emptyState} />
+      {instance.showSkeleton ? null : (
+        <DataTableEmptyStateDisplay state={instance.emptyState} props={emptyState} />
+      )}
     </div>
   )
 }

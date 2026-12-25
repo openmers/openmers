@@ -1,4 +1,5 @@
 import { Alert, buttonVariants, Skeleton } from "@openmers/ui"
+import { ScrollText } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -70,7 +71,7 @@ function MemorySection({
       }
     >
       {items.length === 0 ? (
-        <EmptyCard>{empty}</EmptyCard>
+        <EmptyCard icon={ScrollText} title={empty} />
       ) : (
         <LinkRows label={title}>
           {items.map(({ publicId, content }) => (

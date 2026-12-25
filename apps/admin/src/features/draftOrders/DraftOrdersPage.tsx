@@ -10,6 +10,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
+import { ScrollText } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -66,6 +67,17 @@ export function DraftOrdersPage() {
       navigate({ to: "/orders/drafts/$draftId", params: { draftId: row.id } }),
   })
 
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = can("orders:write") ? (
+    <Link
+      to="/orders/drafts/new"
+      className={buttonVariants({ size: "small", variant: "secondary" })}
+    >
+      {m.new_draft_order()}
+    </Link>
+  ) : null
+
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap justify-between gap-2">
@@ -75,14 +87,7 @@ export function DraftOrdersPage() {
             {ABOUT}
           </Text>
         </div>
-        {can("orders:write") ? (
-          <Link
-            to="/orders/drafts/new"
-            className={buttonVariants({ size: "small", variant: "secondary" })}
-          >
-            {m.new_draft_order()}
-          </Link>
-        ) : null}
+        {empty ? null : create}
       </DataTableToolbar>
       {query.error ? (
         <Alert variant="error" className="m-6">
@@ -90,7 +95,14 @@ export function DraftOrdersPage() {
         </Alert>
       ) : (
         <DataTableTable
-          emptyState={{ empty: { heading: m.no_draft_orders_yet(), description: ABOUT } }}
+          emptyState={{
+            empty: {
+              icon: ScrollText,
+              action: create,
+              heading: m.no_draft_orders_yet(),
+              description: ABOUT,
+            },
+          }}
         />
       )}
       <DataTablePagination />

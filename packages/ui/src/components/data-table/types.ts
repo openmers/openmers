@@ -14,7 +14,7 @@ import type {
   RowSelectionState,
   SortDirection,
 } from "@tanstack/table-core"
-import type { ReactNode } from "react"
+import type { ComponentType, ReactNode } from "react"
 import type { DataTableFeatureSet } from "./features"
 
 export type DataTableRowData = RowData
@@ -158,9 +158,11 @@ export interface DataTableCommand {
 }
 
 export type DataTableEmptyStateContent = {
+  icon?: ComponentType<{ className?: string; "aria-hidden"?: boolean }>
   heading?: string
   description?: string
-  custom?: ReactNode
+  /** What to do about it, such as a link that creates the first record. */
+  action?: ReactNode
 }
 
 export type DataTableEmptyStateProps = {

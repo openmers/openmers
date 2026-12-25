@@ -21,6 +21,7 @@ import {
   toast,
   useDataTable,
 } from "@openmers/ui"
+import { Lock, Send } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { EmptyCard, SettingsPage } from "../../components/SettingsPage"
@@ -168,7 +169,7 @@ export function OutboxPage() {
   if (!canRead) {
     return (
       <SettingsPage title={m.outbox()}>
-        <EmptyCard>{m.requires_access_to_all_channels()}</EmptyCard>
+        <EmptyCard icon={Lock} title={m.requires_access_to_all_channels()} />
       </SettingsPage>
     )
   }
@@ -201,6 +202,7 @@ export function OutboxPage() {
             <DataTableTable
               emptyState={{
                 empty: {
+                  icon: Send,
                   heading: m.no_jobs({ status: lower(statusLabel(status)) }),
                   description: m.outbox_jobs_appear_here(),
                 },

@@ -108,5 +108,7 @@
   "loading": "Yükleniyor",
   "of": "/",
   "results": "sonuç",
-  "pages": "sayfa"
+  "pages": "sayfa",
+  "no_results": "Sonuç yok",
+  "no_results_hint": "Aramayı veya filtreyi değiştirin."
 }

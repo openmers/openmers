@@ -63,7 +63,13 @@ export const adminLaunches = {
     .input(z.object(fields))
     .output(launchSchema),
   update: adminProcedure("promotions:write")
-    .meta(agentTool({ risk: "write", summary: "Change a draft launch." }))
+    .meta(
+      agentTool({
+        risk: "destructive",
+        summary:
+          "Change a launch. A scheduled one stays scheduled with the change; without a start it goes live at once. A live one only takes name and endsAt.",
+      }),
+    )
     .input(ref.extend(z.object(fields).partial().shape))
     .output(launchSchema),
   schedule: adminProcedure("promotions:write")

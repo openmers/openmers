@@ -10,6 +10,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
+import { KeyRound } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -134,6 +135,7 @@ export function ApiKeysPage() {
             <DataTableTable
               emptyState={{
                 empty: {
+                  icon: KeyRound,
                   heading: m.no_api_keys(),
                   description: m.create_a_key_to_let_a_script_call(),
                 },

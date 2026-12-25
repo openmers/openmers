@@ -11,6 +11,7 @@ import {
   StatusBadge,
   useDataTable,
 } from "@openmers/ui"
+import { Layers } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -68,17 +69,21 @@ export function ContentEntriesTable({ type, canWrite }: { type: ContentType; can
     },
     onRowClick: (_event, row) => setEditing(row),
   })
+  // An empty list offers it itself.
+  const empty = query.data?.items.length === 0
+  const create = canWrite ? (
+    <Button size="small" variant="secondary" onClick={() => setEditing("new")}>
+      {m.new_entry()}
+    </Button>
+  ) : null
+
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
         <Heading level="h2">{m.entries()}</Heading>
         <div className="ms-auto flex items-center gap-2">
           <DataTableSearch placeholder={m.search_entries()} />
-          {canWrite ? (
-            <Button size="small" variant="secondary" onClick={() => setEditing("new")}>
-              {m.new_entry()}
-            </Button>
-          ) : null}
+          {empty ? null : create}
         </div>
       </DataTableToolbar>
       {query.error ? (
@@ -88,7 +93,12 @@ export function ContentEntriesTable({ type, canWrite }: { type: ContentType; can
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: m.no_entries(), description: m.add_the_fields_below_then_an_entry() },
+            empty: {
+              icon: Layers,
+              action: create,
+              heading: m.no_entries(),
+              description: m.add_the_fields_below_then_an_entry(),
+            },
             filtered: { heading: m.nothing_found_2(), description: m.try_another_name() },
           }}
         />

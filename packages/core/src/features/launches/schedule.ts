@@ -7,7 +7,7 @@ import { launchAudit } from "./audit"
 import { assertFree } from "./conflicts"
 import { getLaunch, type LaunchRow, loadLaunch, statusOf } from "./read"
 import { runDueLaunches } from "./steps"
-import { type LaunchCtx, LaunchError, type LaunchView } from "./types"
+import { type LaunchCtx, LaunchError, type LaunchFields, type LaunchView } from "./types"
 
 type Dates = { startsAt?: number | null; endsAt?: number | null }
 
@@ -49,13 +49,8 @@ async function mark(
   if (!changed) throw new LaunchError("CONFLICT", "the launch was changed by someone else")
 }
 
-/**
- * Puts a draft on the calendar. Its promotions and price lists get the dates of the launch and wait for
- * them; without a start it goes live at once.
- */
-export async function scheduleLaunch(ctx: LaunchCtx, publicId: string): Promise<LaunchView> {
-  const row = await loadLaunch(ctx, publicId)
-  if (row.scheduled) throw new LaunchError("INVALID_STATE", "the launch is scheduled already")
+/** Gives what the launch holds its dates; without a start, or with one that has passed, they begin now. */
+async function book(ctx: LaunchCtx, row: LaunchRow): Promise<number> {
   if (row.endsAt !== null && row.endsAt <= ctx.now) {
     throw new LaunchError("INVALID_INPUT", "the end is in the past")
   }
@@ -70,9 +65,42 @@ export async function scheduleLaunch(ctx: LaunchCtx, publicId: string): Promise<
     }
     throw error
   }
+  return startsAt
+}
+
+/** Switches off what waits for a launch that no longer holds it. */
+const release = (ctx: LaunchCtx, row: LaunchRow) =>
+  setDates(
+    ctx,
+    row,
+    { enabled: false, startsAt: null, endsAt: null },
+    // A price list has no switch: one whose time is over is off.
+    { startsAt: null, endsAt: ctx.now },
+  )
+
+/**
+ * Puts a draft on the calendar. Its promotions and price lists get the dates of the launch and wait for
+ * them; without a start it goes live at once.
+ */
+export async function scheduleLaunch(ctx: LaunchCtx, publicId: string): Promise<LaunchView> {
+  const row = await loadLaunch(ctx, publicId)
+  if (row.scheduled) throw new LaunchError("INVALID_STATE", "the launch is scheduled already")
+  const startsAt = await book(ctx, row)
   await mark(ctx, row, { scheduled: true, startsAt }, "schedule")
   await runDueLaunches(ctx.platform, ctx.now, row.id)
   return getLaunch(ctx, publicId)
+}
+
+/** Changes one that waits for its start; what it no longer holds is switched off. */
+export async function rescheduleLaunch(ctx: LaunchCtx, row: LaunchRow, fields: LaunchFields) {
+  const startsAt = await book(ctx, { ...row, ...fields })
+  await mark(ctx, row, { ...fields, startsAt }, "update")
+  await release(ctx, {
+    ...row,
+    promotions: row.promotions.filter((id) => !fields.promotions.includes(id)),
+    priceLists: row.priceLists.filter((id) => !fields.priceLists.includes(id)),
+  })
+  await runDueLaunches(ctx.platform, ctx.now, row.id)
 }
 
 /** Takes one that has not started off the calendar; its promotions and price lists stay switched off. */
@@ -82,13 +110,7 @@ export async function unscheduleLaunch(ctx: LaunchCtx, publicId: string): Promis
     throw new LaunchError("INVALID_STATE", "only a launch that has not started can become a draft")
   }
   await mark(ctx, row, { scheduled: false }, "unschedule")
-  await setDates(
-    ctx,
-    row,
-    { enabled: false, startsAt: null, endsAt: null },
-    // A price list has no switch: one whose time is over is off.
-    { startsAt: null, endsAt: ctx.now },
-  )
+  await release(ctx, row)
   return getLaunch(ctx, publicId)
 }
 
@@ -110,4 +132,19 @@ export async function endLaunch(
   await setDates(ctx, row, { endsAt }, { endsAt })
   if (!keep) await runDueLaunches(ctx.platform, endsAt ?? ctx.now, row.id)
   return getLaunch(ctx, publicId)
+}
+
+/** Renames a live launch or moves its end; what it changed is live already and stays as it is. */
+export async function changeActiveLaunch(ctx: LaunchCtx, row: LaunchRow, fields: LaunchFields) {
+  const { name, endsAt } = fields
+  if (endsAt !== null && endsAt <= ctx.now) {
+    throw new LaunchError("INVALID_INPUT", "the end is in the past")
+  }
+  if (endsAt !== row.endsAt) {
+    await assertFree(ctx, { ...row, endsAt })
+    // One that started a moment ago may not have been seen by the job.
+    await runDueLaunches(ctx.platform, ctx.now, row.id)
+    await setDates(ctx, row, { endsAt }, { endsAt })
+  }
+  await mark(ctx, await loadLaunch(ctx, row.publicId), { name, endsAt }, "update")
 }

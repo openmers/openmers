@@ -13,6 +13,7 @@ import {
   SelectValue,
   useDataTable,
 } from "@openmers/ui"
+import { Undo2 } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
@@ -122,7 +123,11 @@ export function ReturnsPage() {
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: m.no_returns(), description: m.customer_returns_appear_here() },
+            empty: {
+              icon: Undo2,
+              heading: m.no_returns(),
+              description: m.customer_returns_appear_here(),
+            },
           }}
         />
       )}

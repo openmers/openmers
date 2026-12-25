@@ -65,7 +65,7 @@ export function CustomerEventsPage({ pixel }: { pixel?: string }) {
         }
       >
         {pixels.length === 0 ? (
-          <EmptyCard>{m.no_pixels_yet()}</EmptyCard>
+          <EmptyCard icon={Code} title={m.no_pixels_yet()} description={m.no_pixels_hint()} />
         ) : (
           <PixelRows events={events} pixels={pixels} canWrite={canWrite} />
         )}

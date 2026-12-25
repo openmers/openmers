@@ -1,5 +1,5 @@
-import { Alert, buttonVariants, formatDate, Skeleton } from "@openmers/ui"
-import { CalendarClock } from "@openmers/ui/icons"
+import { Alert, buttonVariants, Container, formatDate, Skeleton } from "@openmers/ui"
+import { CalendarClock, Undo2 } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -9,6 +9,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { LaunchStatus } from "./LaunchStatus"
+import { LaunchTimeline, planned } from "./LaunchTimeline"
 import type { Launch } from "./launchForm"
 
 function facts(launch: Launch): string {
@@ -30,12 +31,14 @@ function facts(launch: Launch): string {
 export function LaunchesPage() {
   const canWrite = usePermissions().can("promotions:write")
   const query = useQuery(rpc.admin.launches.list.queryOptions({ input: {} }))
+  const launches = query.data?.items ?? []
+  const calendar = launches.filter(({ status }) => planned(status))
   return (
     <SettingsPage
       title={m.launches()}
       hint={m.launches_hint()}
       action={
-        canWrite ? (
+        canWrite && launches.length > 0 ? (
           <Link
             to="/launches/new"
             className={buttonVariants({ size: "small", variant: "secondary" })}
@@ -45,15 +48,40 @@ export function LaunchesPage() {
         ) : null
       }
     >
+      {calendar.length > 0 ? (
+        <Container>
+          <LaunchTimeline launches={calendar.map((item) => ({ ...item, id: item.publicId }))} />
+        </Container>
+      ) : null}
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
         <Skeleton className="h-24" />
-      ) : query.data.items.length === 0 ? (
-        <EmptyCard>{m.no_launches_yet()}</EmptyCard>
+      ) : launches.length === 0 ? (
+        <>
+          <EmptyCard
+            icon={CalendarClock}
+            title={m.no_launches_yet()}
+            description={m.no_launches_hint()}
+          />
+          {canWrite ? (
+            <LinkRows label={m.new_launch()}>
+              <LinkRow
+                link={{ to: "/launches/new" }}
+                icon={Undo2}
+                title={m.launch_start_temporary()}
+              />
+              <LinkRow
+                link={{ to: "/launches/new", search: { stays: 1 } }}
+                icon={CalendarClock}
+                title={m.launch_start_stays()}
+              />
+            </LinkRows>
+          ) : null}
+        </>
       ) : (
         <LinkRows label={m.launches()}>
-          {query.data.items.map((launch) => (
+          {launches.map((launch) => (
             <LinkRow
               key={launch.publicId}
               link={{ to: "/launches/$launchId", params: { launchId: launch.publicId } }}

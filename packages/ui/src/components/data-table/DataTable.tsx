@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react"
+import { Inbox, Search } from "../../icons"
 import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import { Button } from "../button/Button"
@@ -9,6 +10,7 @@ import {
   CommandBarSeparator,
   CommandBarValue,
 } from "../command-bar/CommandBar"
+import { Empty } from "../empty"
 import { Input } from "../input/Input"
 import { Skeleton } from "../skeleton"
 import { TablePagination } from "../table/TablePagination"
@@ -16,7 +18,12 @@ import { Text } from "../text/Text"
 import { DataTableContext, useDataTableContext } from "./context"
 import { DataTableFilterBar } from "./DataTableFilterBar"
 import type { DataTableInstance } from "./table-types"
-import type { DataTableEmptyState, DataTableEmptyStateProps, DataTableRowData } from "./types"
+import type {
+  DataTableEmptyState,
+  DataTableEmptyStateContent,
+  DataTableEmptyStateProps,
+  DataTableRowData,
+} from "./types"
 
 export function DataTable<TData extends DataTableRowData>({
   instance,
@@ -195,17 +202,22 @@ export function DataTableEmptyStateDisplay({
   props?: DataTableEmptyStateProps
 }) {
   if (state === "POPULATED") return null
-  const content = state === "EMPTY" ? props?.empty : props?.filtered
+  // A search that finds nothing says so even where the page has no words of its own for it.
+  const filtered: DataTableEmptyStateContent = {
+    icon: Search,
+    heading: m.no_results(),
+    description: m.no_results_hint(),
+  }
+  const { icon, heading, description, action } =
+    (state === "EMPTY" ? props?.empty : (props?.filtered ?? filtered)) ?? {}
   return (
-    <div className="flex min-h-[250px] w-full flex-1 flex-col items-center justify-center p-8 text-center text-balance">
-      {content?.custom ?? (
-        <div className="flex size-full flex-col items-center justify-center gap-1">
-          <Text size="large" weight="plus">
-            {content?.heading}
-          </Text>
-          <Text className="text-muted-foreground">{content?.description}</Text>
-        </div>
-      )}
-    </div>
+    <Empty
+      icon={icon ?? (state === "EMPTY" ? Inbox : Search)}
+      title={heading}
+      description={description}
+      className="min-h-[250px]"
+    >
+      {action}
+    </Empty>
   )
 }

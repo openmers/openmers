@@ -31,35 +31,37 @@ export function StockLocationsPage({ location: opened }: { location?: string }) 
     return <LocationPage key={opened} location={current} canWrite={canWrite} />
   }
 
+  const create = canWrite ? (
+    <>
+      <Link
+        to="/settings/stock/import"
+        className={buttonVariants({ size: "small", variant: "secondary" })}
+      >
+        {m.import_stock_csv()}
+      </Link>
+      <Link {...linkTo("new")} className={buttonVariants({ size: "small", variant: "secondary" })}>
+        {m.create_location()}
+      </Link>
+    </>
+  ) : null
   return (
     <SettingsPage title={m.stock()}>
       <SettingsSection
         title={m.stock_locations()}
-        action={
-          canWrite ? (
-            <>
-              <Link
-                to="/settings/stock/import"
-                className={buttonVariants({ size: "small", variant: "secondary" })}
-              >
-                {m.import_stock_csv()}
-              </Link>
-              <Link
-                {...linkTo("new")}
-                className={buttonVariants({ size: "small", variant: "secondary" })}
-              >
-                {m.create_location()}
-              </Link>
-            </>
-          ) : null
-        }
+        action={query.data?.length === 0 ? null : create}
       >
         {query.error ? (
           <Alert variant="error">{toApiError(query.error).message}</Alert>
         ) : !query.data ? (
           <Skeleton className="h-24" />
         ) : query.data.length === 0 ? (
-          <EmptyCard>{m.no_locations_yet()}</EmptyCard>
+          <EmptyCard
+            icon={Warehouse}
+            title={m.no_locations_yet()}
+            description={m.no_locations_hint()}
+          >
+            {create}
+          </EmptyCard>
         ) : (
           <LinkRows label={m.stock_locations()}>
             {query.data.map((location) => (

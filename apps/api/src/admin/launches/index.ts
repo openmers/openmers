@@ -66,8 +66,11 @@ export const launchesRoutes = new Hono<RpcEnv>()
   })
   .post("/update", update.guard, update.input, async (c) => {
     const input = c.req.valid("json")
+    await assertLaunch(c.var.rpc, shape.update, input.publicId)
     await assertContents(c.var.rpc, shape.update, input)
-    return c.json(await updateLaunch(c.var.rpc.ctx, input), 200)
+    const launch = await updateLaunch(c.var.rpc.ctx, input)
+    if (launch.status !== "draft") c.var.rpc.invalidateCommerce?.()
+    return c.json(launch, 200)
   })
   .post("/schedule", schedule.guard, schedule.input, async (c) => {
     const { publicId } = c.req.valid("json")
