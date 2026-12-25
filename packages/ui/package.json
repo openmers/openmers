@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./icons": "./src/icons.ts",
     "./rich-text-editor": "./src/components/rich-text-editor/index.ts",
+    "./utils": "./src/utils/index.ts",
     "./theme.css": "./src/theme.css"
   },
   "dependencies": {

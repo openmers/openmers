@@ -3,14 +3,14 @@ import {
   type DraftReview,
   type StoreAppCode,
   type StoreAppManifest,
-  storefrontFile,
+  storefrontView,
 } from "@openmers/core"
 import { transform } from "sucrase"
 import type { AdminRouteMeta } from "../../rpc/adminRoute"
+import { allFunctionCode } from "./functionCode"
 import { BUYER_CALLS } from "./toBuyer"
 
 const PAGE_FILE = /\.(tsx|jsx|ts)$/
-const RUN_FILE = /\.js$/
 
 /** What a page may import beside its own files; the frame it is shown in provides these. */
 const PAGE_IMPORTS = new Set([
@@ -21,22 +21,14 @@ const PAGE_IMPORTS = new Set([
   "@openmers/app",
 ])
 
-/** The page's files as scripts that call `require`, by their original names. */
-export function compilePage(files: Readonly<Record<string, string>>): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(files)
-      .filter(([name]) => PAGE_FILE.test(name))
-      .map(([name, text]) => [
-        name,
-        transform(text, {
-          transforms: ["typescript", "jsx", "imports"],
-          jsxRuntime: "automatic",
-          production: true,
-          filePath: name,
-        }).code,
-      ]),
-  )
-}
+/** A page's file as a script that calls `require`. */
+const compileFile = (name: string, text: string): string =>
+  transform(text, {
+    transforms: ["typescript", "jsx", "imports"],
+    jsxRuntime: "automatic",
+    production: true,
+    filePath: name,
+  }).code
 
 const REQUIRE = /\brequire\((['"])(.+?)\1\)/g
 
@@ -65,24 +57,15 @@ type Routes = ReadonlyMap<string, AdminRouteMeta>
 const CALL = /\bstore\(\s*(["'`])([A-Za-z]+(?:\.[A-Za-z]+)+)\1/g
 
 /** Calls to the shop that this version does not have, or that the manifest does not ask a right for. */
-function callProblems(
-  files: Readonly<Record<string, string>>,
-  manifest: StoreAppManifest,
-  routes: Routes,
-) {
-  const problems = new Set<string>()
-  for (const [name, text] of Object.entries(files)) {
-    if (!RUN_FILE.test(name)) continue
-    for (const [, , path = ""] of text.matchAll(CALL)) {
-      if (path.startsWith("records.") || BUYER_CALLS.has(path)) continue
-      const route = routes.get(`POST /admin/${path.replaceAll(".", "/")}`)
-      if (!route?.agentTool) problems.add(`${name}: the shop has no call ${path}`)
-      else if (!manifest.permissions.includes(route.access)) {
-        problems.add(`${name}: ${path} needs "${route.access}" in app.json permissions`)
-      }
-    }
-  }
-  return [...problems]
+function callProblems(name: string, code: string, manifest: StoreAppManifest, routes: Routes) {
+  return [...code.matchAll(CALL)].flatMap(([, , path = ""]) => {
+    if (path.startsWith("records.") || BUYER_CALLS.has(path)) return []
+    const route = routes.get(`POST /admin/${path.replaceAll(".", "/")}`)
+    if (!route?.agentTool) return [`${name}: the shop has no call ${path}`]
+    return manifest.permissions.includes(route.access)
+      ? []
+      : [`${name}: ${path} needs "${route.access}" in app.json permissions`]
+  })
 }
 
 /** A page puts files into the media library only when the manifest a person reviewed says so. */
@@ -98,27 +81,36 @@ function uploadProblems(
 
 /** Everything that keeps an app from working, found without running it. */
 export function draftProblems(
-  review: Pick<DraftReview, "problem" | "files" | "manifest">,
+  { problem, files, manifest }: Pick<DraftReview, "problem" | "files" | "manifest">,
   routes: Routes,
 ): string[] {
-  const problems = review.problem === null ? [] : [review.problem]
-  if (review.manifest) {
-    problems.push(...callProblems(review.files, review.manifest, routes))
-    problems.push(...uploadProblems(review.files, review.manifest))
+  const problems = new Set(problem === null ? [] : [problem])
+  const add = (more: string) => {
+    problems.add(more)
   }
-  const pageFiles = Object.keys(review.files).filter((name) => PAGE_FILE.test(name))
-  for (const [name, text] of Object.entries(review.files)) {
+  const functions = manifest ? allFunctionCode(files, manifest, add) : []
+  for (const { sources, modules, problems: own } of functions) {
+    own.forEach(add)
+    if (!manifest) continue
+    // the scripts, not the sources: a type between `store` and its bracket would hide the call
+    Object.values(modules).forEach((code, at) => {
+      callProblems(sources[at] ?? "", code, manifest, routes).forEach(add)
+    })
+  }
+  if (manifest) uploadProblems(files, manifest).forEach(add)
+  const pageFiles = Object.keys(files).filter((name) => PAGE_FILE.test(name))
+  const run = new Set(functions.flatMap(({ sources }) => sources))
+  const shown = manifest ? viewFiles(files, manifest) : new Set<string>()
+  for (const name of pageFiles) {
     try {
-      if (RUN_FILE.test(name)) transform(text, { transforms: [], filePath: name })
-      if (!PAGE_FILE.test(name)) continue
-      const code = compilePage({ [name]: text })[name] ?? ""
-      problems.push(...importProblems(name, code, pageFiles))
+      const code = compileFile(name, files[name] ?? "")
+      if (!run.has(name) || shown.has(name)) importProblems(name, code, pageFiles).forEach(add)
     } catch (error) {
       const message = error instanceof Error ? error.message : "cannot be read"
-      problems.push(message.includes(name) ? message : `${name}: ${message}`)
+      add(message.includes(name) ? message : `${name}: ${message}`)
     }
   }
-  return problems
+  return [...problems]
 }
 
 /** HTML that `@openmers/ui` has its own piece for. */
@@ -146,7 +138,7 @@ export function uiProblems(files: Readonly<Record<string, string>>): string[] {
     .flatMap((name) => {
       let code: string
       try {
-        code = compilePage({ [name]: files[name] ?? "" })[name] ?? ""
+        code = compileFile(name, files[name] ?? "")
       } catch {
         return [] // `draftProblems` says why
       }
@@ -159,14 +151,14 @@ export function uiProblems(files: Readonly<Record<string, string>>): string[] {
 
 /** A view's script with every file it imports, and no other: the rest of an app is not for visitors. */
 export function viewCode(files: Readonly<Record<string, string>>, entry: string) {
-  const all = compilePage(files)
+  const names = Object.keys(files).filter((name) => PAGE_FILE.test(name))
   const modules: Record<string, string> = {}
   const add = (name: string) => {
     if (Object.hasOwn(modules, name)) return
-    const code = all[name] ?? ""
+    const code = compileFile(name, files[name] ?? "")
     modules[name] = code
     for (const [, , target = ""] of code.matchAll(REQUIRE)) {
-      const file = target.startsWith(".") ? resolves(name, target, Object.keys(all)) : undefined
+      const file = target.startsWith(".") ? resolves(name, target, names) : undefined
       if (file) add(file)
     }
   }
@@ -174,10 +166,26 @@ export function viewCode(files: Readonly<Record<string, string>>, entry: string)
   return { entry, modules }
 }
 
+/** The files of all the app's pages and parts. */
+function viewFiles(files: Readonly<Record<string, string>>, manifest: StoreAppManifest) {
+  const { pages = [], functions: _, ...parts } = manifest.storefront ?? {}
+  const entries = [manifest.page, ...pages, ...Object.values(parts)].flatMap((view) => view ?? [])
+  return new Set(
+    entries.flatMap(({ file }) => {
+      try {
+        return Object.keys(viewCode(files, file).modules)
+      } catch {
+        return [] // the file that cannot be read is named by whoever asked
+      }
+    }),
+  )
+}
+
 /** The admin page of an app, or one of its views in the shop. */
 export function pageOf({ manifest, files, revision, draftId }: StoreAppCode, view?: string) {
-  const entry = view ? storefrontFile(manifest, view) : manifest.page?.file
+  const entry = view ? storefrontView(manifest, view) : manifest.page
   if (!entry) return null
   const uploads = draftId === 0 && !view && manifest.permissions.includes("media:write")
-  return { name: manifest.name, revision, uploads, ...viewCode(files, entry) }
+  const load = entry.load ?? null
+  return { name: manifest.name, revision, uploads, load, ...viewCode(files, entry.file) }
 }

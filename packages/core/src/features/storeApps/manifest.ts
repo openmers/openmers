@@ -4,7 +4,7 @@ import { isValidCron } from "../../lib/cron"
 import { CORE_PERMISSIONS } from "../auth"
 import { HOST, KEY_NAME } from "../serviceKeys"
 import { checkoutSchema } from "./checkoutManifest"
-import { placesOf, storefrontSchema } from "./storefrontManifest"
+import { loadName, loadsOf, placesOf, storefrontSchema } from "./storefrontManifest"
 import { StoreAppError } from "./types"
 
 export const MANIFEST_FILE = "app.json"
@@ -47,9 +47,21 @@ const manifestSchema = z.strictObject({
   /** Kinds of records the app keeps, e.g. `note`. */
   records: z.array(slug).max(30).default([]),
   /** Function name → file whose default export runs. */
-  functions: z.record(slug, z.strictObject({ file: z.string().regex(FILE_NAME) })).default({}),
+  functions: z
+    .record(
+      slug,
+      z.strictObject({
+        file: z
+          .string()
+          .regex(FILE_NAME)
+          .regex(/\.[jt]s$/, "a .ts or .js file"),
+      }),
+    )
+    .default({}),
   /** Admin page of the app: a component file, its default export is shown. */
-  page: z.strictObject({ file: z.string().regex(/\.[jt]sx$/, "a .tsx or .jsx file") }).optional(),
+  page: z
+    .strictObject({ file: z.string().regex(/\.[jt]sx$/, "a .tsx or .jsx file"), load: loadName })
+    .optional(),
   /** Functions run after something happened in the shop. */
   events: z
     .array(z.strictObject({ on: z.enum(STORE_APP_EVENTS), run: slug }))
@@ -123,7 +135,12 @@ export function parseManifest(text: string, files: readonly string[]): StoreAppM
       throw new StoreAppError("INVALID_INPUT", `page: no file ${view.file}`)
     }
   }
-  const runs = [...events, ...schedules].map(({ run }) => run)
+  for (const [view, load] of Object.entries(loadsOf(parsed.data))) {
+    if (storefront?.functions.includes(load)) continue
+    const what = `${view} loads "${load}", so it has to be in storefront.functions`
+    throw new StoreAppError("INVALID_INPUT", `${MANIFEST_FILE}: ${what}`)
+  }
+  const runs = [parsed.data.page?.load, ...[...events, ...schedules].map(({ run }) => run)]
   for (const run of [...runs, ...(storefront?.functions ?? []), checkout?.rule, health]) {
     if (run === undefined) continue
     if (!Object.hasOwn(parsed.data.functions, run)) {

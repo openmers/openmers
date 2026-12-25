@@ -44,7 +44,7 @@ app.json: { "name", "description", "icon": { "glyph": "package", "color": "orang
   "checkout": { "fields": [{ "key": "idNo", "label": { "en": "ID number", "tr": "TC kimlik no" }, "required": true }],
     "rule": "check" },
   "storefront": { "pages": [{ "path": "", "title": { "en": "Check a licence", "tr": "Lisans sorgula" }, "file": "shop.tsx" }],
-    "product": { "file": "tester.tsx" }, "cart": { "file": "cart.tsx" }, "functions": ["verify"] },
+    "product": { "file": "tester.tsx" }, "cart": { "file": "cart.tsx", "load": "verify" }, "functions": ["verify"] },
   "buyers": { "orderInfo": true, "mail": true, "credit": { "dailyMax": 10000 } },
   "services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }] }
 icon is the app's sign in the menu, drawn in the shop's own style. glyph: bell, blocks, book, calendar, camera, chart, checklist, clipboard, clock, file, gift, globe, heart, image, key, mail, message, package, percent, phone, pin, qr, shield, sparkles, star, store, tag, ticket, truck, users, wrench. color: orange, red, pink, purple, blue, teal, green, yellow, gray.
@@ -117,7 +117,9 @@ Libraries (only those a page imports are loaded; use one instead of writing its 
 - qrcode.react: QR codes: QRCodeSVG
 A view of the shop is such a component too. A page gets { lang, query }. A part gets { lang, path }, where path is the app's own page, and
 of its place: product { id, title }, collection { slug, title }, cart { lines: [{ variant, name, quantity, personalized }] },
-order { number }. Write its texts in lang. In the shop only: shop.items([variant ids, at most 50]) answers [{ variant, slug, name, options, price,
+order { number }. Name the function of its first data next to its file, e.g. "cart": { "file": "cart.tsx", "load": "look" }:
+it runs while the code is on its way, gets the same props as input, and its answer is the prop `loaded`. That is much
+faster than useEffect; in the shop it has to be in storefront.functions, and "page" takes load too. Write its texts in lang. In the shop only: shop.items([variant ids, at most 50]) answers [{ variant, slug, name, options, price,
 was, currency, stockBucket, image: { url } }] as this visitor sees them, never take names or prices from anyone else;
 shop.addToCart([{ variant, quantity }]) adds to the visitor's cart and answers { added, refused: [variant], cart: path },
 only in an app with a cart part; shop.share({ path, text, by: "device" | "whatsapp" | "copy" }) passes a page of the shop

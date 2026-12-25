@@ -18,16 +18,33 @@ export type StoreAppCode = {
   revision: number | null
   /** Who applied the live version; the app never does more in the shop than this person may. */
   appliedByAdminId: number | null
+  /** Its number; 0 for a draft. */
+  version: number
+  failures: number
+  lastUsedAt: number | null
+}
+
+/** Texts and manifest of the versions asked for last. The names in the key are hashes of the texts, so nothing here goes stale. */
+const known = new Map<string, Pick<StoreAppCode, "files" | "manifest">>()
+const KNOWN = 30
+
+async function readCode(p: Pick<Platform, "db">, fileMap: FileMap) {
+  const key = JSON.stringify(fileMap)
+  const found = known.get(key)
+  if (found) return found
+  const files = await readFiles(p, fileMap)
+  const code = { files, manifest: parseManifest(files[MANIFEST_FILE] ?? "", Object.keys(files)) }
+  known.set(key, code)
+  for (const oldest of known.keys()) if (known.size > KNOWN) known.delete(oldest)
+  return code
 }
 
 async function assemble(
   p: Pick<Platform, "db">,
   app: { id: number; key: string },
-  source: Pick<StoreAppCode, "draftId" | "revision" | "appliedByAdminId"> & { files: FileMap },
+  source: Omit<StoreAppCode, "appId" | "key" | "manifest" | "files"> & { files: FileMap },
 ): Promise<StoreAppCode> {
-  const files = await readFiles(p, source.files)
-  const manifest = parseManifest(files[MANIFEST_FILE] ?? "", Object.keys(files))
-  return { ...source, appId: app.id, key: app.key, manifest, files }
+  return { ...source, appId: app.id, key: app.key, ...(await readCode(p, source.files)) }
 }
 
 export async function loadLiveCode(p: Pick<Platform, "db">, key: string): Promise<StoreAppCode> {
@@ -49,6 +66,9 @@ export async function loadLiveCode(p: Pick<Platform, "db">, key: string): Promis
     draftId: 0,
     revision: null,
     appliedByAdminId: row.version.appliedByAdminId,
+    version: row.version.number,
+    failures: row.app.failures,
+    lastUsedAt: row.app.lastUsedAt,
   })
 }
 
@@ -63,5 +83,8 @@ export async function loadDraftCode(
     draftId: draft.id,
     revision: draft.revision,
     appliedByAdminId: null,
+    version: 0,
+    failures: 0,
+    lastUsedAt: null,
   })
 }

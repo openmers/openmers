@@ -130,6 +130,8 @@ export const adminStoreApps = {
         modules: z.record(z.string(), z.string()),
         /** Whether it may put images into the media library; a draft never does. */
         uploads: z.boolean(),
+        /** Function to run at once with the page's props; the page gets the answer as `loaded`. */
+        load: z.string().nullable(),
         /** Of the draft; NULL for the live app. */
         revision: z.number().int().nullable(),
       }),

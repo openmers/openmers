@@ -1379,13 +1379,29 @@
                 },
                 "product": {
                   "type": "boolean"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "loads": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
                 "key",
                 "pages",
                 "places",
-                "product"
+                "product",
+                "version",
+                "loads"
               ],
               "additionalProperties": false
             }

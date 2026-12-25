@@ -162,6 +162,22 @@ Open the app, save a sentence, then open a product in the shop.
 
 Use `shop.items`, `shop.addToCart` and `shop.share`. They are described under [How does an app work with the cart?](/develop/app-files#how-does-an-app-work-with-the-cart). A complete example is [cart sharing](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/cart-share).
 
+## How do you make a part appear fast?
+
+A component that asks for its first data in `useEffect` makes the visitor wait twice, for the code and then for the data. Name a function under `load` instead. The storefront runs it while the code is on its way and gives the answer to the component as `loaded`:
+
+```json
+"product": { "file": "note.tsx", "load": "read" }
+```
+
+```tsx
+export default function Note({ loaded }: { loaded: string }) {
+  return loaded ? <Alert variant="info">{loaded}</Alert> : null
+}
+```
+
+The function gets the component's props as input, for example `product.id`. For parts and pages of the shop it has to be in `storefront.functions`. `page` of the admin takes `load` too. When the function fails, its message appears in place of the component.
+
 ## What if you changed the theme?
 
 The spots are one line each in the templates. Keep it when you change a template, or move it to where apps should appear:
@@ -180,23 +196,25 @@ A place that no template has simply shows nothing.
 import { hostAppFrame } from "@openmers/contract/appFrame"
 
 const { apps } = await shop.catalog.channelInfo()
-for (const { key } of apps.filter(({ places }) => places.includes("product"))) {
-  const code = await shop.apps.code({ app: key, view: "product" })
+for (const { key, loads } of apps.filter(({ places }) => places.includes("product"))) {
+  const run = async (name, input) => {
+    const { ok, output, message } = await shop.apps.run({ app: key, run: name, input })
+    if (!ok) throw new Error(message ?? "")
+    return output
+  }
   hostAppFrame(iframe, {
-    page: { ...code, props: { lang: "en", path: `/apps/${key}`, product: { id, title } }, shop: { vars: {} } },
+    page: shop.apps.code({ app: key, view: "product" }),
+    props: { lang: "en", path: `/apps/${key}`, product: { id, title } },
+    load: loads.product,
+    shop: { vars: {} },
     onSize: (height) => { iframe.style.height = `${height}px` },
     onOpen: (path) => location.assign(path),
-    run: async (run, input) => {
-      const { ok, output, message } = await shop.apps.run({ app: key, run, input })
-      if (!ok) throw new Error(message ?? "")
-      return output
-    },
+    run,
   })
-  iframe.src = "/admin/app-frame.html"
 }
 ```
 
-`/admin/app-frame.html` has to be on the same address as your storefront. Give `items`, `addToCart` and `share` too if your apps use them, as [the default storefront does](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts).
+`iframe` starts with `src="/admin/app-frame"`, on the same address as your storefront. Give `items`, `addToCart` and `share` too if your apps use them, as [the default storefront does](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts).
 
 ## What is not possible?
 

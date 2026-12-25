@@ -35,7 +35,7 @@ async function setup() {
     page: { file: "admin.tsx" },
     storefront: {
       pages: [{ title: { en: "Check a licence", tr: "Lisans sorgula" }, file: "shop.tsx" }],
-      product: { file: "part.tsx" },
+      product: { file: "part.tsx", load: "verify" },
       functions: ["verify"],
     },
   }
@@ -68,10 +68,17 @@ it("tells the storefront what there is, and gives visitors only the code of a vi
       pages: [{ path: "", title: expect.objectContaining({ en: "Check a licence" }) }],
       places: ["product"],
       product: true,
+      version: 1,
+      loads: { product: "verify" },
     },
   ])
   const code = await h.client().call("shop/apps/code", { app: "licences", view: "page:" })
-  const { entry, modules } = code.json as { entry: string; modules: Record<string, string> }
+  const { entry, modules, version } = code.json as {
+    entry: string
+    modules: Record<string, string>
+    version: number
+  }
+  expect(version).toBe(1)
   expect(entry).toBe("shop.tsx")
   expect(Object.keys(modules).sort()).toEqual(["label.ts", "shop.tsx"])
   for (const view of ["page:other", "page", "constructor"]) {

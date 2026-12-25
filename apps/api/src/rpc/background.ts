@@ -12,11 +12,14 @@ export async function backgroundAdminContext(
   platform: Platform,
   input: { adminUserId: number; channelId: number; now: number; commerce: CommerceConfigSource },
 ): Promise<ApiContext | null> {
-  const [row] = await platform.db
-    .select({ sessionVersion: adminUsers.sessionVersion })
-    .from(adminUsers)
-    .where(eq(adminUsers.id, input.adminUserId))
-    .limit(1)
+  const [[row], channels] = await Promise.all([
+    platform.db
+      .select({ sessionVersion: adminUsers.sessionVersion })
+      .from(adminUsers)
+      .where(eq(adminUsers.id, input.adminUserId))
+      .limit(1),
+    loadChannels(platform),
+  ])
   if (!row) return null
   const admin = await loadAdminActor(platform, {
     adminUserId: input.adminUserId,
@@ -24,7 +27,6 @@ export async function backgroundAdminContext(
     channelId: input.channelId,
   })
   if (!admin) return null
-  const channels = await loadChannels(platform)
   const channel = channels.find((entry) => entry.id === input.channelId)
   if (!channel) return null
   const initial: ApiInitialContext = {

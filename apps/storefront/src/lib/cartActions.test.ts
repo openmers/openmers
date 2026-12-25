@@ -32,7 +32,7 @@ describe("runCartAction", () => {
       CART,
     )
     expect(target).toBe(CART)
-    expect(cart.addLine).toHaveBeenCalledWith({ variant: "var_1", quantity: 2 })
+    expect(cart.addLine).toHaveBeenCalledWith({ variant: "var_1", quantity: 2, view: false })
   })
 
   it("updates a line", async () => {
@@ -43,7 +43,12 @@ describe("runCartAction", () => {
       CART,
     )
     expect(target).toBe(CART)
-    expect(cart.updateLine).toHaveBeenCalledWith({ variant: "var_1", lineKey: "", quantity: 3 })
+    expect(cart.updateLine).toHaveBeenCalledWith({
+      variant: "var_1",
+      lineKey: "",
+      quantity: 3,
+      view: false,
+    })
   })
 
   it("removes a line", async () => {
@@ -54,7 +59,7 @@ describe("runCartAction", () => {
       CART,
     )
     expect(target).toBe(CART)
-    expect(cart.removeLine).toHaveBeenCalledWith({ variant: "var_1", lineKey: "" })
+    expect(cart.removeLine).toHaveBeenCalledWith({ variant: "var_1", lineKey: "", view: false })
   })
 
   it("applies and removes a coupon", async () => {
@@ -113,6 +118,7 @@ describe("runCartAction", () => {
       CART,
     )
     expect(cart.addLine).toHaveBeenCalledWith({
+      view: false,
       variant: "var_1",
       quantity: 1,
       personalization: { engraving: "Ada", gift: true },

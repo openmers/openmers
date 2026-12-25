@@ -35,6 +35,12 @@ export async function noteGoodRun(
   ])
 }
 
+/** Whether `noteGoodRun` has anything to write, so that a visitor need not wait for it. */
+export const isWorthNoting = (
+  { failures, lastUsedAt }: { failures: number; lastUsedAt: number | null },
+  now: number,
+): boolean => failures > 0 || (lastUsedAt ?? 0) < now - HOUR
+
 /** A run nobody watched failed. `critical`: it can hold up orders, so the owners hear of it at once. */
 export async function noteFailedRun(
   p: P,

@@ -9,6 +9,8 @@ export type AppShared = "shared" | "copied" | "opened" | "cancelled"
 export type AppCartLine = { variant: string; quantity: number }
 
 export type ToFrame =
+  /** Asks for `ready` again: the frame may have been there before the page around it listened. */
+  | { type: "openmers:app:hello" }
   /** With `look` the frame answers what the page shows, after pressing the named buttons. */
   | ({
       type: "openmers:app:load"
@@ -17,6 +19,8 @@ export type ToFrame =
       props?: Record<string, unknown>
       /** Shown inside a page of the shop: its colours, and no margin of its own. */
       shop?: { vars: Record<string, string> }
+      /** Shown instead of the component. */
+      problem?: string
     } & AppPage)
   | { type: "openmers:app:result"; id: number; ok: true; output: unknown }
   | { type: "openmers:app:result"; id: number; ok: false; message: string }
@@ -83,8 +87,13 @@ export function fromFrame(data: unknown): FromFrame | null {
   return fromShopView(message)
 }
 
-export type AppFrameHost = {
-  page: AppPage & Pick<Extract<ToFrame, { type: "openmers:app:load" }>, "look" | "props" | "shop">
+type Load = Extract<ToFrame, { type: "openmers:app:load" }>
+
+export type AppFrameHost = Pick<Load, "look" | "props" | "shop"> & {
+  /** Its scripts, maybe still on their way; `null` when the app is no longer there. */
+  page: AppPage | Promise<AppPage | null>
+  /** Function run at once with the props as input; the component gets what it answers as `loaded`. */
+  load?: string
   /** Runs one of the app's functions; what it throws reaches the page as its message. */
   run(name: string, input: unknown): Promise<unknown>
   /** Puts an image the person picked into the media library; a page of the shop has none. */
@@ -124,13 +133,29 @@ export function hostAppFrame(iframe: HTMLIFrameElement, host: AppFrameHost): () 
         return host.share(message)
     }
   }
+  /** Asked for at once, so that it comes while the frame is still starting. */
+  const content = (async (): Promise<Load | null> => {
+    const first = host.load === undefined ? null : host.run(host.load, host.props ?? {})
+    const loaded = first?.then(
+      (value) => ({ props: { ...host.props, loaded: value } }),
+      (error) => ({ problem: error instanceof Error ? error.message : "The app stopped" }),
+    )
+    const page = await host.page
+    if (!page) return null
+    const { look, props, shop } = host
+    return { type: "openmers:app:load", ...page, look, props, shop, ...(await loaded) }
+  })()
+  // whoever gave the page tells the person when it cannot be had
+  content.catch(() => undefined)
   const listen = async (event: MessageEvent) => {
     if (!event.source || event.source !== view()) return
     const message = fromFrame(event.data)
     if (!message) return
     switch (message.type) {
-      case "openmers:app:ready":
-        return send({ type: "openmers:app:load", ...host.page })
+      case "openmers:app:ready": {
+        const load = await content.catch(() => null)
+        return load ? send(load) : undefined
+      }
       case "openmers:app:seen":
         return host.onSeen?.(message.text)
       case "openmers:app:error":
@@ -153,5 +178,6 @@ export function hostAppFrame(iframe: HTMLIFrameElement, host: AppFrameHost): () 
     }
   }
   window.addEventListener("message", listen)
+  send({ type: "openmers:app:hello" })
   return () => window.removeEventListener("message", listen)
 }

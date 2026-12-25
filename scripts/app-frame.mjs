@@ -25,11 +25,14 @@ export const imageOrigins = (configs) => [
 /** `inside`: who may show the frame. */
 export const frameHeaders = (images, inside) => `/admin/assets/*
   Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
 
 /admin/app-frame*
+  Cache-Control: public, max-age=600
   Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; frame-src 'self'${inside}
 
 /admin/app-view*
+  Cache-Control: public, max-age=600
   Content-Security-Policy: ${[
     "sandbox allow-scripts allow-forms",
     "default-src 'none'",

@@ -70,8 +70,13 @@ async function serveAdmin(
   }
   // `/admin` and `/admin/` are the shell; deeper paths are files first, then SPA routes.
   const requested = pathname.slice("/admin".length).replace(/^\/+/, "")
-  const relative =
-    requested === "" || requested.endsWith("/") ? `${requested}index.html` : requested
+  // the frame of small apps goes by the address Cloudflare gives these files, which spares it a redirect
+  const isFrame = requested === "app-frame" || requested === "app-view"
+  const relative = isFrame
+    ? `${requested}.html`
+    : requested === "" || requested.endsWith("/")
+      ? `${requested}index.html`
+      : requested
   const file = resolveInside(root, relative)
   if (!file) {
     notFound(res)

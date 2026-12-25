@@ -39,6 +39,19 @@ describe("shop cart line title", () => {
   })
 })
 
+it("changes the cart without the whole answer for who asks for the cart next", async () => {
+  const h = await commerceHarness(closers)
+  const c = h.client()
+  const line = { variant: h.variant, lineKey: "", view: false }
+  const lines = async () => (await c.call("shop/cart/get", {})).json.cart.lines
+  expect((await c.call("shop/cart/addLine", { ...line, quantity: 2 })).json).toEqual({ cart: null })
+  expect(await lines()).toMatchObject([{ quantity: 2 }])
+  await c.call("shop/cart/updateLine", { ...line, quantity: 5 })
+  expect(await lines()).toMatchObject([{ quantity: 5 }])
+  expect((await c.call("shop/cart/removeLine", line)).json).toEqual({ cart: null })
+  expect(await lines()).toEqual([])
+})
+
 describe("shop cart sign-in adoption", () => {
   it("adopts a guest cart with lines over the customer's empty cart", async () => {
     const h = await commerceHarness(closers)

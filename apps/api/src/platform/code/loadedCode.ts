@@ -6,7 +6,7 @@ export const CODE_COMPATIBILITY_DATE = "2026-12-01"
 export const CODE_TIMEOUT_MS = 10_000
 
 const MAIN = "openmers-main.js"
-const NAME = /^[\w-]+(?:\/[\w-]+)*\.js$/
+const NAME = /^[\w-]+(?:[./][\w-]+)*\.js$/
 
 /** Wraps the app's module: errors and logs come back as data, and nothing but `store` leads outside. */
 const mainSource = (entry: string) => `import { WorkerEntrypoint } from "cloudflare:workers"

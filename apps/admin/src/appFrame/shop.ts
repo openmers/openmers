@@ -53,8 +53,8 @@ function ask(question: Question): Promise<unknown> {
 /** `@openmers/app`: what a page can do beside drawing itself. */
 export const shop = {
   /** Runs one of the app's functions; rejects with its error message. */
-  run: (name: string, input?: unknown): Promise<unknown> =>
-    ask({ type: "openmers:app:run", run: name, input: input ?? null }),
+  run: <Output = unknown>(name: string, input?: unknown) =>
+    ask({ type: "openmers:app:run", run: name, input: input ?? null }) as Promise<Output>,
   /** Puts an image into the shop's media library; its address goes into the app's records. */
   upload: (file: File) =>
     ask({ type: "openmers:app:upload", file }) as Promise<{ id: string; url: string }>,

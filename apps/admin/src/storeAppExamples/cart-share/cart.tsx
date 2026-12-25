@@ -1,7 +1,7 @@
 import { shop } from "@openmers/app"
 import { Alert, Button, Text } from "@openmers/ui"
 import { Copy, MessageCircle, Send } from "@openmers/ui/icons"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { type Look, ShareButton } from "./shareButton"
 import { wordsOf } from "./words"
 
@@ -13,24 +13,18 @@ export default function ShareCart({
   lang,
   path,
   cart,
+  loaded: look,
 }: {
   lang: string
   path: string
   cart: { lines: Line[] }
+  loaded: Look
 }) {
   const words = wordsOf(lang)
-  const [look, setLook] = useState<Look>()
   const [link, setLink] = useState<string>()
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
   const [problem, setProblem] = useState<string>()
-  useEffect(() => {
-    shop
-      .run("look")
-      .then((saved) => setLook(saved as Look))
-      .catch((error: Error) => setProblem(error.message))
-  }, [])
-
   // what someone had written on an item is not passed on
   const lines = cart.lines.filter(({ personalized }) => !personalized)
 
@@ -58,7 +52,7 @@ export default function ShareCart({
     }
   }
 
-  if (lines.length === 0 || !look) return problem ? <Alert variant="error">{problem}</Alert> : null
+  if (lines.length === 0) return null
   return (
     <div className="flex flex-col gap-2 p-1">
       {link ? (

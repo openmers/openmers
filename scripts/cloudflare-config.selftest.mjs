@@ -57,5 +57,9 @@ const images = imageOrigins([
   '"OPENMERS_MEDIA_URL": "https://cdn.test/x", "OTHER": "https://no.test"',
 ])
 assert.deepEqual(images, ["https://cdn.test"])
+assert.match(
+  frameHeaders(images, ""),
+  /assets\/\*\n.+\n {2}Cache-Control: public, max-age=31536000/,
+)
 assert.match(frameHeaders(images, ""), /img-src 'self' data: blob: https:\/\/cdn\.test;/)
 console.log("cloudflare-config self-test ok")

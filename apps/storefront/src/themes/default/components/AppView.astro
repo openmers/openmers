@@ -12,12 +12,16 @@ type Props = {
 }
 const { app, view, title, data } = Astro.props
 const { themeVars = {}, apps } = await getChannelInfo()
-const cart = apps?.find(({ key }) => key === app)?.places?.includes("cart") === true
+const own = apps?.find(({ key }) => key === app)
+const cart = own?.places?.includes("cart") === true
+const { version, loads } = own ?? {}
 ---
 
 <iframe
   title={title}
-  data-app-view={JSON.stringify({ app, view, cart, vars: themeVars, props: data })}
+  src="/admin/app-frame"
+  loading="lazy"
+  data-app-view={JSON.stringify({ app, view, version, load: loads?.[view], cart, vars: themeVars, props: data })}
   class="block h-40 w-full"></iframe>
 <script>
   import { installAppFrames } from "../../../lib/appFrames"

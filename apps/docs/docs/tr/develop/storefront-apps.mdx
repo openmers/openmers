@@ -162,6 +162,22 @@ Uygulamayı açın, bir cümle kaydedin, sonra mağazada bir ürün açın.
 
 `shop.items`, `shop.addToCart` ve `shop.share` kullanın. Ayrıntıları [uygulama başvurusunda](/develop/app-files). Tam örnek [sepet paylaşımı](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/cart-share) uygulamasıdır.
 
+## Bölüm nasıl hızlı açılır?
+
+Bileşen ilk verisini `useEffect` içinde isterse ziyaretçi iki kez bekler: önce kod, sonra veri gelir. `load` ile bir işlevin adını verin. Vitrin onu kodla aynı anda çalıştırır ve yanıtı bileşene `loaded` olarak verir:
+
+```json
+"product": { "file": "note.tsx", "load": "read" }
+```
+
+```tsx
+export default function Note({ loaded }: { loaded: string }) {
+  return loaded ? <Alert variant="info">{loaded}</Alert> : null
+}
+```
+
+İşlev girdi olarak bileşenin aldıklarını alır, örneğin `product.id`. Bölümlerde ve sayfalarda bu işlev `storefront.functions` içinde olmalı. Panel sayfası için `page` içine de yazılabilir. İşlev hata verirse bileşenin yerinde hata iletisi görünür.
+
 ## Temayı değiştirdiyseniz ne olur?
 
 Yerler şablonlarda birer satırdır. Şablonu değiştirirken bu satırı koruyun veya uygulamaların görünmesini istediğiniz yere taşıyın:
@@ -180,23 +196,25 @@ Hiçbir şablonda bulunmayan yer boş kalır.
 import { hostAppFrame } from "@openmers/contract/appFrame"
 
 const { apps } = await shop.catalog.channelInfo()
-for (const { key } of apps.filter(({ places }) => places.includes("product"))) {
-  const code = await shop.apps.code({ app: key, view: "product" })
+for (const { key, loads } of apps.filter(({ places }) => places.includes("product"))) {
+  const run = async (name, input) => {
+    const { ok, output, message } = await shop.apps.run({ app: key, run: name, input })
+    if (!ok) throw new Error(message ?? "")
+    return output
+  }
   hostAppFrame(iframe, {
-    page: { ...code, props: { lang: "en", path: `/apps/${key}`, product: { id, title } }, shop: { vars: {} } },
+    page: shop.apps.code({ app: key, view: "product" }),
+    props: { lang: "en", path: `/apps/${key}`, product: { id, title } },
+    load: loads.product,
+    shop: { vars: {} },
     onSize: (height) => { iframe.style.height = `${height}px` },
     onOpen: (path) => location.assign(path),
-    run: async (run, input) => {
-      const { ok, output, message } = await shop.apps.run({ app: key, run, input })
-      if (!ok) throw new Error(message ?? "")
-      return output
-    },
+    run,
   })
-  iframe.src = "/admin/app-frame.html"
 }
 ```
 
-`/admin/app-frame.html` vitrininizle aynı adreste olmalı. Uygulamalarınız kullanıyorsa `items`, `addToCart` ve `share` da verin. [Varsayılan vitrin](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts) bunu böyle yapıyor.
+`iframe` öğesinin `src` değeri `/admin/app-frame` olmalı ve vitrininizle aynı adreste durmalı. Uygulamalarınız kullanıyorsa `items`, `addToCart` ve `share` da verin. [Varsayılan vitrin](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts) bunu böyle yapıyor.
 
 ## Neler yapılamaz?
 

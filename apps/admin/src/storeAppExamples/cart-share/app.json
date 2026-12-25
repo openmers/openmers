@@ -20,7 +20,7 @@
         "file": "shared.tsx"
       }
     ],
-    "cart": { "file": "cart.tsx" },
+    "cart": { "file": "cart.tsx", "load": "look" },
     "functions": ["look", "share", "opened", "taken"]
   }
 }

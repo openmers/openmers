@@ -15,13 +15,21 @@ export const storefrontAppSchema = z.object({
   places: z.array(z.enum(APP_PLACES)),
   /** Same as `places` having `product`; kept for clients from before there were places. */
   product: z.boolean(),
+  /** Of the live version; goes into the address of its scripts, so that they can be kept for good. */
+  version: z.number().int(),
+  /** View → function to run for it at once, while its scripts are on their way. */
+  loads: z.record(z.string(), z.string()),
 })
 
 export const shopApps = {
   /** Scripts of one view (one of `places`, or `page:` and its path) for the closed frame it is shown in. */
-  code: procedure
-    .input(z.object({ app, view: z.string().min(1).max(80) }))
-    .output(z.object({ entry: z.string(), modules: z.record(z.string(), z.string()) })),
+  code: procedure.input(z.object({ app, view: z.string().min(1).max(80) })).output(
+    z.object({
+      entry: z.string(),
+      modules: z.record(z.string(), z.string()),
+      version: z.number().int(),
+    }),
+  ),
   /** Variants as the visitor's shop shows them now, in the order asked; those no longer sold are left out. */
   items: procedure
     .input(z.object({ variants: z.array(z.string().min(1).max(64)).min(1).max(50) }))

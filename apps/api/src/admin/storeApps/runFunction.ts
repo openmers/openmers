@@ -8,6 +8,7 @@ import {
 } from "@openmers/core"
 import { rpcAdminRoutes, rpcInvoker } from "../../rpc"
 import type { ApiContext } from "../../rpc/base"
+import { functionCode } from "./functionCode"
 import { shopGate } from "./shopGate"
 
 /** The person behind the app, cut down to what the manifest asks for, in every channel they work in. */
@@ -50,11 +51,11 @@ export async function runFunction(
     ? app.manifest.functions[call.name]
     : undefined
   if (!fn) throw new StoreAppError("NOT_FOUND", `the app has no function ${call.name}`)
-  const modules = Object.entries(app.files).filter(([name]) => name.endsWith(".js"))
+  const { entry, modules } = functionCode(app.files, fn.file)
   return codeRunner.run({
     app: `${app.key}:${app.draftId}`,
-    modules: Object.fromEntries(modules),
-    entry: fn.file,
+    modules,
+    entry,
     input: call.input,
     timeoutMs: call.timeoutMs,
     store: shopGate({

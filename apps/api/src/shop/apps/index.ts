@@ -1,5 +1,12 @@
 import { contract, RpcError } from "@openmers/contract"
-import { loadLiveCode, noteGoodRun, StoreAppError, shopItems, storefrontFile } from "@openmers/core"
+import {
+  isWorthNoting,
+  loadLiveCode,
+  noteGoodRun,
+  StoreAppError,
+  shopItems,
+  storefrontView,
+} from "@openmers/core"
 import { Hono } from "hono"
 import { viewCode } from "../../admin/storeApps/compile"
 import { runFunction } from "../../admin/storeApps/runFunction"
@@ -23,9 +30,9 @@ export const shopAppsRoutes = new Hono<RpcEnv>()
   .post("/code", shopInput(shape.code), async (c) => {
     const { app, view } = c.req.valid("json")
     const code = await loadLiveCode(c.var.rpc.platform, app)
-    const entry = storefrontFile(code.manifest, view)
-    if (!entry) throw new StoreAppError("NOT_FOUND", "the app does not show this")
-    return c.json(viewCode(code.files, entry), 200)
+    const shown = storefrontView(code.manifest, view)
+    if (!shown) throw new StoreAppError("NOT_FOUND", "the app does not show this")
+    return c.json({ ...viewCode(code.files, shown.file), version: code.version }, 200)
   })
   .post("/items", shopInput(shape.items), async (c) => {
     const context = c.var.rpc
@@ -71,6 +78,6 @@ export const shopAppsRoutes = new Hono<RpcEnv>()
       const message = result.error === "FAILED" ? result.message : "the app did not answer"
       return c.json({ ok: false, output: null, message }, 200)
     }
-    await noteGoodRun(platform, { key, kind: "run" }, ctx.now)
+    if (isWorthNoting(app, ctx.now)) await noteGoodRun(platform, { key, kind: "run" }, ctx.now)
     return c.json({ ok: true, output: result.output, message: null }, 200)
   })

@@ -68,7 +68,7 @@ export async function runCartAction(
     if (!variant) return fail(FAILURES[action])
     try {
       if (action === "remove") {
-        await api.cart.removeLine({ variant, lineKey })
+        await api.cart.removeLine({ variant, lineKey, view: false })
       } else {
         const quantity = parseQuantity(formData.get("quantity"))
         if (quantity === null) return fail("invalid_quantity")
@@ -79,9 +79,10 @@ export async function runCartAction(
           await api.cart.addLine({
             variant,
             quantity,
+            view: false,
             ...(personalization ? { personalization } : {}),
           })
-        } else await api.cart.updateLine({ variant, lineKey, quantity })
+        } else await api.cart.updateLine({ variant, lineKey, quantity, view: false })
       }
       return cartPath
     } catch (error) {

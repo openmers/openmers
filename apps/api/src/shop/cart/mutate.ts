@@ -19,6 +19,7 @@ export async function mutate(
   create = false,
   // an order the shop prepared takes an address and, without an agreed fee, a shipping method
   allowed: (draft: CartDraft) => boolean = () => false,
+  view = true,
 ) {
   const cart = await currentCart(context, { create })
   if (!cart) throw new RpcError("NOT_FOUND", { message: "no cart" })
@@ -26,6 +27,7 @@ export async function mutate(
     throw new RpcError("INVALID_INPUT", { message: "this order was prepared by the shop" })
   }
   await write(cart)
+  if (!view) return viewOut({ cart: null })
   const reloaded = await loadCart(context, cart.data.cart.publicId)
   return viewOut(await cartView(context, reloaded, context.ctx.channel, context.ctx.lang))
 }

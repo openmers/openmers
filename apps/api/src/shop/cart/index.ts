@@ -13,7 +13,7 @@ import { shopInput, shopOutput } from "../../rpc/shopRoute"
 import { addRows } from "./addRows"
 import { channelAddressChecker, shareTaxId } from "./checkoutAddress"
 import { couponRoutes } from "./coupons"
-import { currentCart, followMarketCurrency } from "./current"
+import { currentCart, followMarketCurrency, type LoadedCart } from "./current"
 import { maxQuantity, mutate, viewOut } from "./mutate"
 import { choosePickup, pickupPlaces } from "./pickup"
 import { cartView } from "./view"
@@ -58,6 +58,8 @@ export const cartRoutes = new Hono<RpcEnv>()
           version: input.version,
         }),
       true,
+      undefined,
+      input.view,
     )
     return c.json(view, 200)
   })
@@ -83,7 +85,7 @@ export const cartRoutes = new Hono<RpcEnv>()
   .post("/updateLine", shopInput(shape.updateLine), async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")
-    const view = await mutate(context, async (cart) =>
+    const write = async (cart: LoadedCart) =>
       updateLine(context.ctx, {
         max: await maxQuantity(context),
         cartPublicId: cart.data.cart.publicId,
@@ -91,21 +93,21 @@ export const cartRoutes = new Hono<RpcEnv>()
         lineKey: input.lineKey,
         quantity: input.quantity,
         version: input.version,
-      }),
-    )
+      })
+    const view = await mutate(context, write, false, undefined, input.view)
     return c.json(view, 200)
   })
   .post("/removeLine", shopInput(shape.removeLine), async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")
-    const view = await mutate(context, (cart) =>
+    const write = (cart: LoadedCart) =>
       removeLine(context.ctx, {
         cartPublicId: cart.data.cart.publicId,
         variantPublicId: input.variant,
         lineKey: input.lineKey,
         version: input.version,
-      }),
-    )
+      })
+    const view = await mutate(context, write, false, undefined, input.view)
     return c.json(view, 200)
   })
   .route("/", couponRoutes)

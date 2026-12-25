@@ -22,7 +22,7 @@ export function AppFrame({
   look,
   onSeen,
 }: {
-  page: AppPage & { uploads: boolean }
+  page: AppPage & { uploads: boolean; load: string | null }
   target: AppTarget
   title: string
   /** For a view of the shop: what the component gets there. */
@@ -36,7 +36,10 @@ export function AppFrame({
   useEffect(() => {
     if (!frame.current) return
     return hostAppFrame(frame.current, {
-      page: { entry: page.entry, modules: page.modules, look, props },
+      page: { entry: page.entry, modules: page.modules },
+      look,
+      props,
+      load: page.load ?? undefined,
       onError,
       onSeen,
       upload: async (file) => {
@@ -60,7 +63,7 @@ export function AppFrame({
     <iframe
       ref={frame}
       title={title}
-      src={`${import.meta.env.BASE_URL}app-frame.html`}
+      src={`${import.meta.env.BASE_URL}app-frame`}
       className="block min-h-96 w-full flex-1 rounded-lg bg-background shadow-(--elevation-card)"
     />
   )

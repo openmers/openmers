@@ -5,7 +5,10 @@ import type { StoreAppManifest } from "./manifest"
 
 const view = z.string().regex(/\.[jt]sx$/, "a .tsx or .jsx file")
 
-const part = z.strictObject({ file: view }).optional()
+/** Function run with the component's props as input before it is shown; it gets the answer as `loaded`. */
+export const loadName = z.string().max(40).optional()
+
+const part = z.strictObject({ file: view, load: loadName }).optional()
 const places = Object.fromEntries(APP_PLACES.map((place) => [place, part])) as Record<
   AppPlace,
   typeof part
@@ -23,6 +26,7 @@ export const storefrontSchema = z.strictObject({
           .default(""),
         title: localText,
         file: view,
+        load: loadName,
       }),
     )
     .max(10)
@@ -42,11 +46,21 @@ export type StorefrontView = string
 export const placesOf = ({ storefront }: StoreAppManifest): AppPlace[] =>
   APP_PLACES.filter((place) => storefront?.[place] !== undefined)
 
-/** The component file of a view, or `null` when the app has none of that name. */
-export function storefrontFile(manifest: StoreAppManifest, name: StorefrontView): string | null {
-  if (isAppPlace(name)) return manifest.storefront?.[name]?.file ?? null
-  const page = manifest.storefront?.pages.find(({ path }) => `page:${path}` === name)
-  return page?.file ?? null
+/** A view's component file and the function run for it, or `null` when the app has none of that name. */
+export function storefrontView(manifest: StoreAppManifest, name: StorefrontView) {
+  if (isAppPlace(name)) return manifest.storefront?.[name] ?? null
+  return manifest.storefront?.pages.find(({ path }) => `page:${path}` === name) ?? null
+}
+
+/** View → function to run for it at once. */
+export function loadsOf(manifest: StoreAppManifest): Record<StorefrontView, string> {
+  const pages = manifest.storefront?.pages.map(({ path }) => `page:${path}`) ?? []
+  return Object.fromEntries(
+    [...placesOf(manifest), ...pages].flatMap((name) => {
+      const load = storefrontView(manifest, name)?.load
+      return load === undefined ? [] : [[name, load]]
+    }),
+  )
 }
 
 export type StorefrontApp = {
@@ -55,4 +69,6 @@ export type StorefrontApp = {
   /** Where it has a part. */
   places: AppPlace[]
   product: boolean
+  version: number
+  loads: Record<StorefrontView, string>
 }
