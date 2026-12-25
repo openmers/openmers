@@ -156,7 +156,9 @@ export {
 export * from "./companies"
 export * from "./customerMerge"
 export * from "./customers"
+export * from "./deliveryRules"
 export * from "./documents"
+export * from "./documentTemplates"
 export * from "./emailCampaigns"
 export {
   adminFacets,

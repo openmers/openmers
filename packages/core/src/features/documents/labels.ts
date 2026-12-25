@@ -41,6 +41,11 @@ export function labelsFor(locale: DocumentLang) {
     buyer: m.doc_buyer({}, t),
     billTo: m.doc_bill_to({}, t),
     payment: m.doc_payment({}, t),
+    pickList: m.doc_pick_list({}, t),
+    nothingToPick: m.doc_nothing_to_pick({}, t),
+    image: m.doc_image({}, t),
+    orders: m.doc_orders({}, t),
+    tags: m.doc_tags({}, t),
   }
 }
 

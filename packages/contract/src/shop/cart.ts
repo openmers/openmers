@@ -65,6 +65,8 @@ export const shopCartView = z.object({
           /** Delivery time, pickup instructions and the like. */
           description: z.string().nullable(),
           amount: money,
+          /** First and last day it should arrive (YYYY-MM-DD), when the shop gives estimates. */
+          delivery: z.object({ from: z.string(), to: z.string() }).nullish(),
         }),
       ),
       /** Places where the cart can be collected with only a name (`setPickup`). */

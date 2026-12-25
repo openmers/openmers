@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
+import { deliveryEstimatesSchema, deliveryRuleSchema } from "./deliveryRules"
 
 // Admin shipping methods surface (roadmap stage 2, 14.11): full write + list/get CRUD and per-channel
 // assignment. The calculator code/arguments are validated against the built-in calculators in `core`.
@@ -161,6 +162,8 @@ const shippingOptionsSchema = z.object({
   packageWeight: z.number().int().min(0).max(100_000),
   /** Send from a warehouse in the buyer's country before the warehouse order counts. */
   sameCountryFirst: z.boolean(),
+  rules: z.array(deliveryRuleSchema).max(50),
+  estimates: deliveryEstimatesSchema,
 })
 
 const adminShippingOptionsGet = adminProcedure("settings:read")
@@ -168,7 +171,8 @@ const adminShippingOptionsGet = adminProcedure("settings:read")
     agentTool({
       risk: "read",
       name: "shipping_options_get",
-      summary: "Read the package weight and the warehouse routing rule of this channel.",
+      summary:
+        "Read how this channel sends: package weight, warehouse routing, delivery rules of the checkout and delivery estimates.",
     }),
   )
   .input(z.object({}))
@@ -180,7 +184,7 @@ const adminShippingOptionsUpdate = adminProcedure("settings:write")
       risk: "write",
       name: "shipping_options_update",
       summary:
-        "Set the package weight added to every order, and whether a warehouse in the buyer's country is used first.",
+        "Set the package weight, whether a warehouse in the buyer's country is used first, the checkout's delivery rules (hide, rename or move shipping methods; the list is replaced as a whole) and the delivery estimates buyers see.",
     }),
   )
   .input(shippingOptionsSchema.partial())

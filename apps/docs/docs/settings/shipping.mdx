@@ -38,6 +38,24 @@ In a zone, which is one or more countries. For local delivery, limit it to posta
 
 Fees are in the channel's default currency and are not converted. Add a fee for each other currency in which you want to offer the method.
 
+## How do you hide, rename or move a method at checkout?
+
+![Moving picture: How do you hide or rename a shipping method](../media/en/delivery-rule.webp)
+
+1. Under **Settings → Shipping → Delivery rules** choose **New delivery rule**.
+2. Choose what it does: hide, rename, show first or show last. Tick the methods it changes.
+
+   ![Choose what the rule does](../media/en/delivery-rule-1.webp)
+
+3. Say when it applies: countries, postal codes, an order amount, or a product of a collection in the cart. All conditions you fill in must hold.
+4. Save it. The switch in the list turns a rule off, the arrows change the order. Rules run from top to bottom.
+
+A buyer who had chosen a method that is now hidden chooses again. The new name is also written on the order. An amount counts only for carts in the channel's default currency.
+
+## How do buyers see when an order arrives?
+
+Open **Settings → Shipping → Delivery estimates**. Enter the working days you need to prepare an order, the last hour of the day, your working days, and the shortest and longest time on the way for each method. The checkout then shows the dates next to the method, such as "Arrives Dec 28 – 30". Public holidays are not known to Openmers.
+
 ## Can customers pick up their order?
 
 Yes. Mark a warehouse as a pickup place and create a pickup method for it.
@@ -45,6 +63,34 @@ Yes. Mark a warehouse as a pickup place and create a pickup method for it.
 ## Which warehouse sends the order?
 
 The one with the best priority that has the goods. You can tell Openmers to prefer a warehouse in the buyer's country.
+
+## How do you change the printed documents?
+
+![Moving picture: How do you change the printed documents](../media/en/document.webp)
+
+**Settings → Shipping → Documents** lists what you print for your orders: the pick list, the packing slip, the order summary and the delivery note.
+
+1. Open one of them to change it, or choose **Create document** to add your own, empty or from a copy.
+
+   ![Create document](../media/en/document-1.webp)
+
+2. Under **Edit** you see its HTML. The names in double braces, such as `{{ order.number }}`, are filled in when it is printed. All of them are listed below the text.
+
+   ![Edit the HTML](../media/en/document-2.webp)
+
+3. **Preview** prints it with a sample order.
+
+   ![Preview](../media/en/document-3.webp)
+
+4. Save it. Your own documents appear on every [order](/store/orders) next to the built-in ones.
+
+Variables that start with `label` are the words of the document. They follow the language of the order. What you write yourself is printed the same in every language.
+
+**Reset to default** brings a built-in document back.
+
+## What is the pick list?
+
+One list of what to take from the shelves, for one order or many. The same product of several orders is summed, rows follow the shelf names, and what is already shipped is left out. Open it under **Documents** to choose its columns and their order.
 
 ## Can Openmers print carrier labels?
 

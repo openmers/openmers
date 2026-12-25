@@ -233,5 +233,10 @@
   "setup_prices": "Base",
   "setup_warehouse": "Warehouse",
   "setup_main_menu": "Main menu",
-  "setup_footer_menu": "Footer menu"
+  "setup_footer_menu": "Footer menu",
+  "doc_pick_list": "Pick list",
+  "doc_nothing_to_pick": "Nothing is left to pick for these orders.",
+  "doc_image": "Picture",
+  "doc_orders": "Orders",
+  "doc_tags": "Tags"
 }

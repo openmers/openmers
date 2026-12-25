@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { OrderLineView, OrderView } from "../orders"
 import { buildDocument } from "./buildDocument"
+import { collectPicks } from "./pickList/collectPicks"
 
 const line = (over: Partial<OrderLineView> = {}): OrderLineView => ({
   publicId: "orl_0000000001",
@@ -44,6 +45,9 @@ const order = (over: Partial<OrderView> = {}): OrderView => ({
   ...over,
 })
 
+/** The templates are written over several lines. */
+const tight = (html: string) => html.replace(/>\s+</g, "><")
+
 describe("buildDocument", () => {
   it("escapes injection in names, addresses and SKUs", () => {
     const malicious = order({
@@ -85,7 +89,9 @@ describe("buildDocument", () => {
     expect(summary.html).not.toContain("Payment fee")
     const withFee = order({ shippingTotal: 700, paymentFee: 200 })
     const paid = buildDocument({ kind: "order_summary", order: withFee, channelName: "Shop" })
-    expect(paid.html).toContain("<dt>Shipping</dt><dd>$5.00</dd><dt>Payment fee</dt><dd>$2.00</dd>")
+    expect(tight(paid.html)).toContain(
+      "<dt>Shipping</dt><dd>$5.00</dd><dt>Payment fee</dt><dd>$2.00</dd>",
+    )
     const note = buildDocument({ kind: "delivery_note", order: order(), channelName: "Shop" })
     expect(note.html).toContain("Delivery note")
     expect(note.html).toContain("Signature")
@@ -126,8 +132,8 @@ describe("buildDocument", () => {
       expect(html).toContain(
         '<img src="https://cdn.test/l.png&quot;&gt;&lt;x" alt="Shop" height="48">',
       )
-      expect(html).toContain(
-        '<div class="meta">1 &lt;b&gt;Main&lt;/b&gt; St<br>London</div></header>',
+      expect(tight(html)).toContain(
+        "<div>1 &lt;b&gt;Main&lt;/b&gt; St</div><div>London</div></div></header>",
       )
       expect(html).not.toMatch(/<b>|<x/)
       expect(html.match(/<div/g)?.length).toBe(html.match(/<\/div>/g)?.length)
@@ -155,5 +161,50 @@ describe("buildDocument", () => {
     expect(
       buildDocument({ kind: "delivery_note", order: order(), channelName: "S" }).filename,
     ).toBe("delivery-note-2025-000001.html")
+  })
+})
+
+describe("collectPicks", () => {
+  const picks = (...orders: OrderView[]) =>
+    collectPicks(
+      orders,
+      new Map([
+        ["orl_a", "B-2"],
+        ["orl_b", "B-2"],
+        ["orl_c", "A-10"],
+      ]),
+      new Map(),
+    )
+
+  it("sums the same goods of several orders and follows the shelves", () => {
+    const pen = (publicId: string, shippableQuantity: number) =>
+      line({ publicId, shippableQuantity })
+    const cup = line({ publicId: "orl_c", name: "Cup", sku: "CUP", shippableQuantity: 1 })
+    const loose = line({ publicId: "orl_d", name: "A card", sku: "CARD", shippableQuantity: 1 })
+    const rows = picks(
+      order({ number: "1", lines: [loose, pen("orl_a", 2)] }),
+      order({ number: "2", lines: [pen("orl_b", 3), cup] }),
+    )
+    expect(rows.map((row) => [row.shelf, row.name, row.quantity, row.orders])).toEqual([
+      ["A-10", "Cup", 1, ["2"]],
+      ["B-2", "Pen", 5, ["1", "2"]],
+      ["", "A card", 1, ["1"]],
+    ])
+  })
+
+  it("leaves out what is shipped and keeps personalized pieces apart", () => {
+    const rows = picks(
+      order({
+        lines: [
+          line({ shippableQuantity: 0 }),
+          line({ shippableQuantity: 1, personalization: { Name: "Ada" } }),
+          line({ shippableQuantity: 1 }),
+        ],
+      }),
+    )
+    expect(rows.map((row) => [row.quantity, row.personalization.length])).toEqual([
+      [1, 1],
+      [1, 0],
+    ])
   })
 })

@@ -2,6 +2,8 @@ import { z } from "zod"
 import type { Db, Platform } from "../../platform"
 import type { AuditActor } from "../audit"
 import { getSettings, registerSetting, resolveSetting, setSetting } from "../settings"
+import { estimatesSchema, NO_ESTIMATES } from "./delivery/estimate"
+import { deliveryRuleSchema } from "./rules/schema"
 
 /** `loadCartData` reads this row in its own round. */
 export const SHIPPING_OPTIONS_KEY = "shipping.options"
@@ -11,10 +13,18 @@ const optionsSchema = z.object({
   packageWeight: z.number().int().min(0).max(100_000),
   /** Send from a warehouse in the buyer's country before the warehouse order counts. */
   sameCountryFirst: z.boolean(),
+  /** What the checkout does with the offered methods, in order. */
+  rules: z.array(deliveryRuleSchema).max(50).default([]),
+  estimates: estimatesSchema.default(NO_ESTIMATES),
 })
 export type ShippingOptions = z.infer<typeof optionsSchema>
 
-const DEFAULTS: ShippingOptions = { packageWeight: 0, sameCountryFirst: false }
+const DEFAULTS: ShippingOptions = {
+  packageWeight: 0,
+  sameCountryFirst: false,
+  rules: [],
+  estimates: NO_ESTIMATES,
+}
 
 registerSetting(SHIPPING_OPTIONS_KEY, {
   schema: optionsSchema,

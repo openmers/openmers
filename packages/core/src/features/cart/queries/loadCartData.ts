@@ -60,6 +60,7 @@ function mapLine(r: Record<string, unknown>): CartLineData {
     sku: String(r.sku),
     productId: Number(r.product_id),
     collectionIds: json<number[]>(r.collection_ids) ?? [],
+    collections: json<string[]>(r.collection_public_ids) ?? [],
     quantity: Number(r.quantity),
     minOrderQty: num(r.min_order_qty),
     orderMultiple: num(r.order_multiple),
@@ -117,6 +118,9 @@ export async function loadCartData(
         coalesce((SELECT json_group_array(cv."collection_id") FROM "collection_variants" cv
           JOIN "collections" c ON c."id" = cv."collection_id"
           WHERE cv."variant_id" = v."id" AND c."deleted_at" IS NULL), '[]') AS collection_ids,
+        coalesce((SELECT json_group_array(c."public_id") FROM "collection_variants" cv
+          JOIN "collections" c ON c."id" = cv."collection_id"
+          WHERE cv."variant_id" = v."id" AND c."deleted_at" IS NULL), '[]') AS collection_public_ids,
         (v."deleted_at" IS NULL AND p."deleted_at" IS NULL AND p."status" = 'active'
           AND EXISTS (SELECT 1 FROM "product_channels" pc
             WHERE pc."product_id" = p."id" AND pc."channel_id" = k."channel_id")
@@ -140,11 +144,9 @@ export async function loadCartData(
   const minOrderAmounts = json<Record<string, number>>(channelRows[0]?.min_order_amounts, null)
   const defaultShippingZoneId = num(channelRows[0]?.default_shipping_zone_id)
   const defaultCurrency = channelRows[0] ? String(channelRows[0].default_currency) : undefined
-  const { packageWeight, sameCountryFirst } = readShippingOptions(
-    json(channelRows[0]?.shipping_options),
-  )
+  const shippingOptions = readShippingOptions(json(channelRows[0]?.shipping_options))
   const country = String(cart.shippingAddress?.country ?? "")
-  const nearFirst = sameCountryFirst
+  const nearFirst = shippingOptions.sameCountryFirst
     ? sql`l."country_code" IS NOT ${country}, c."priority"`
     : sql`c."priority"`
   const requirements = collectRequirements(p, input.promotions ?? [], {
@@ -162,7 +164,7 @@ export async function loadCartData(
       promoData: {},
       minOrderAmounts,
       defaultShippingZoneId,
-      packageWeight,
+      shippingOptions,
       defaultCurrency,
     }
   }
@@ -238,7 +240,7 @@ export async function loadCartData(
     promoData: requirements.read(reqRows as BatchRows[]),
     minOrderAmounts,
     defaultShippingZoneId,
-    packageWeight,
+    shippingOptions,
     defaultCurrency,
   }
 }

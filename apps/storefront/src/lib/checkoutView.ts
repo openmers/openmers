@@ -3,6 +3,7 @@ import { type CartData, type CartModel, toCartModel } from "./cartView"
 import type { SavedAddressOption } from "./checkoutAccount"
 import type { CheckoutAppField, KeptOrderForm } from "./checkoutAppFields"
 import type { InstructionsModel } from "./checkoutInstructions"
+import { type CheckoutShippingModel, shippingView } from "./checkoutShippingView"
 import type { CheckoutTipModel } from "./checkoutTip"
 import { formatPrice } from "./present"
 import { cartEvent, type ShopEvent } from "./shopEvents"
@@ -23,13 +24,7 @@ export type CheckoutAddressModel = {
   taxIdType: string
 }
 
-export type CheckoutShippingModel = {
-  id: string
-  name: string
-  description: string | null
-  amountText: string
-  selected: boolean
-}
+export type { CheckoutShippingModel }
 export type CheckoutPickupModel = {
   method: string
   name: string
@@ -227,13 +222,7 @@ export function toCheckoutModel(
     shippingOptions: (collected
       ? data.shippingOptions.filter((option) => option.id === data.shippingMethod)
       : data.shippingOptions
-    ).map((option) => ({
-      id: option.id,
-      name: option.name,
-      description: option.description,
-      amountText: formatPrice(option.amount, data.currency, lang),
-      selected: option.id === data.shippingMethod,
-    })),
+    ).map((option) => shippingView(option, data, lang)),
     deliveryCountries: data.deliveryCountries,
     paymentMethods: data.paymentMethods.map((method) => ({
       code: method.code,

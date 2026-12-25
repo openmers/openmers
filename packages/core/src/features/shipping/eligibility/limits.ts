@@ -5,22 +5,24 @@ import type { ShippingMethod } from "../types"
 /** `checker_code` of the built-in limits, e.g. for local delivery. */
 export const LIMITS_CHECKER = "limits"
 
+/** Exact codes, or the start of them followed by `*` ("341*"). */
+export const postalCodesSchema = z
+  .array(z.string().trim().min(1).max(20))
+  .max(500)
+  .refine((codes) => codes.every((code) => /^[^*]+\*?$/.test(code)), {
+    message: "a postal code may only end in *",
+  })
+
 export const limitsArgs = z.object({
-  /** Exact codes, or the start of them followed by `*` ("341*"); empty or absent is any. */
-  postalCodes: z
-    .array(z.string().trim().min(1).max(20))
-    .max(500)
-    .refine((codes) => codes.every((code) => /^[^*]+\*?$/.test(code)), {
-      message: "a postal code may only end in *",
-    })
-    .optional(),
+  /** Empty or absent is any. */
+  postalCodes: postalCodesSchema.optional(),
   /** Least amount of the items after discounts, in the channel's default currency. */
   minOrder: z.number().int().min(0).optional(),
 })
 
 const bare = (code: string) => code.toUpperCase().replace(/[\s-]/g, "")
 
-function postalCodeMatches(codes: readonly string[], postalCode: string): boolean {
+export function postalCodeMatches(codes: readonly string[], postalCode: string): boolean {
   const given = bare(postalCode)
   return codes.some((code) => {
     const wanted = bare(code)

@@ -23,5 +23,5 @@ export async function mutate(
   }
   await write(cart)
   const reloaded = await loadCart(context, cart.data.cart.publicId)
-  return viewOut(await cartView(context, reloaded, context.ctx.channel.id, context.ctx.lang))
+  return viewOut(await cartView(context, reloaded, context.ctx.channel, context.ctx.lang))
 }

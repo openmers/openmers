@@ -1,3 +1,4 @@
+export { variableNames } from "../../../lib/templateVariables"
 export { NotificationAdminError, type NotificationAdminErrorCode } from "./errors"
 export {
   getTemplate,
@@ -14,7 +15,6 @@ export {
   requireType,
   type TemplateTarget,
 } from "./template"
-export { variableNames } from "./variables"
 export {
   resetTemplate,
   type SaveTemplateInput,

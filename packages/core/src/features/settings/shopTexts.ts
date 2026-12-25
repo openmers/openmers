@@ -55,6 +55,15 @@ export async function loadShopTexts(db: Db, channelId: number): Promise<ShopText
 export const shopTextIn = (texts: ShopTexts, lang: string, text: string): string =>
   texts[lang]?.[text] ?? text
 
+/** Read as it is stored: the shipping feature stands on this one. */
+const renames = z.object({ rules: z.array(z.object({ title: z.string().optional() })) })
+
+async function renamedMethods(db: Db, channelId: number): Promise<string[]> {
+  const rows = await getSettings(db, [{ scope: "channel", scopeId: channelId }])
+  const { data } = renames.safeParse(rows.find((row) => row.key === "shipping.options")?.value)
+  return data?.rules.flatMap(({ title }) => title ?? []) ?? []
+}
+
 const asked = z.object({
   fields: z.array(z.object({ label: z.unknown(), options: z.array(z.string()).optional() })),
 })
@@ -71,69 +80,75 @@ function askedTexts(definition: unknown): string[] {
 
 /** Every such text the shop shows right now, each once, with its translations. */
 export async function listShopTexts(db: Db, channelId: number): Promise<ShopText[]> {
-  const [saved, labels, shipping, payment, places, market, asks, lock] = await Promise.all([
-    loadShopTexts(db, channelId),
-    db
-      .select({ text: menuItems.label })
-      .from(menuItems)
-      .innerJoin(menus, eq(menus.id, menuItems.menuId))
-      .where(eq(menus.channelId, channelId))
-      .orderBy(asc(menus.id), asc(menuItems.id)),
-    db
-      .select({ name: shippingMethods.name, note: shippingMethods.description })
-      .from(shippingMethods)
-      .innerJoin(
-        shippingMethodChannels,
-        eq(shippingMethodChannels.shippingMethodId, shippingMethods.id),
-      )
-      .where(eq(shippingMethodChannels.channelId, channelId))
-      .orderBy(asc(shippingMethods.id)),
-    db
-      .select({ text: paymentMethods.name })
-      .from(paymentMethods)
-      .innerJoin(
-        paymentMethodChannels,
-        eq(paymentMethodChannels.paymentMethodId, paymentMethods.id),
-      )
-      .where(and(eq(paymentMethodChannels.channelId, channelId), eq(paymentMethods.enabled, true)))
-      .orderBy(asc(paymentMethods.position), asc(paymentMethods.id)),
-    db
-      .select({ text: stockLocations.name })
-      .from(stockLocations)
-      .innerJoin(channelStockLocations, eq(channelStockLocations.locationId, stockLocations.id))
-      .where(
-        and(
-          eq(channelStockLocations.channelId, channelId),
-          eq(stockLocations.pickupEnabled, true),
-          isNull(stockLocations.deletedAt),
-        ),
-      )
-      .orderBy(asc(stockLocations.id)),
-    db
-      .select({ text: markets.name })
-      .from(markets)
-      .where(and(eq(markets.channelId, channelId), eq(markets.enabled, true)))
-      .orderBy(asc(markets.position), asc(markets.id)),
-    db
-      .select({ asks: products.personalization })
-      .from(products)
-      .where(and(isNotNull(products.personalization), isNull(products.deletedAt)))
-      .union(
-        db
-          .select({ asks: productVariants.personalization })
-          .from(productVariants)
-          .where(
-            and(isNotNull(productVariants.personalization), isNull(productVariants.deletedAt)),
+  const [saved, labels, shipping, payment, places, market, asks, lock, renamed] = await Promise.all(
+    [
+      loadShopTexts(db, channelId),
+      db
+        .select({ text: menuItems.label })
+        .from(menuItems)
+        .innerJoin(menus, eq(menus.id, menuItems.menuId))
+        .where(eq(menus.channelId, channelId))
+        .orderBy(asc(menus.id), asc(menuItems.id)),
+      db
+        .select({ name: shippingMethods.name, note: shippingMethods.description })
+        .from(shippingMethods)
+        .innerJoin(
+          shippingMethodChannels,
+          eq(shippingMethodChannels.shippingMethodId, shippingMethods.id),
+        )
+        .where(eq(shippingMethodChannels.channelId, channelId))
+        .orderBy(asc(shippingMethods.id)),
+      db
+        .select({ text: paymentMethods.name })
+        .from(paymentMethods)
+        .innerJoin(
+          paymentMethodChannels,
+          eq(paymentMethodChannels.paymentMethodId, paymentMethods.id),
+        )
+        .where(
+          and(eq(paymentMethodChannels.channelId, channelId), eq(paymentMethods.enabled, true)),
+        )
+        .orderBy(asc(paymentMethods.position), asc(paymentMethods.id)),
+      db
+        .select({ text: stockLocations.name })
+        .from(stockLocations)
+        .innerJoin(channelStockLocations, eq(channelStockLocations.locationId, stockLocations.id))
+        .where(
+          and(
+            eq(channelStockLocations.channelId, channelId),
+            eq(stockLocations.pickupEnabled, true),
+            isNull(stockLocations.deletedAt),
           ),
-      ),
-    getStoreLock(db, channelId),
-  ])
+        )
+        .orderBy(asc(stockLocations.id)),
+      db
+        .select({ text: markets.name })
+        .from(markets)
+        .where(and(eq(markets.channelId, channelId), eq(markets.enabled, true)))
+        .orderBy(asc(markets.position), asc(markets.id)),
+      db
+        .select({ asks: products.personalization })
+        .from(products)
+        .where(and(isNotNull(products.personalization), isNull(products.deletedAt)))
+        .union(
+          db
+            .select({ asks: productVariants.personalization })
+            .from(productVariants)
+            .where(
+              and(isNotNull(productVariants.personalization), isNull(productVariants.deletedAt)),
+            ),
+        ),
+      getStoreLock(db, channelId),
+      renamedMethods(db, channelId),
+    ],
+  )
   const found: [ShopTextKind, string | null][] = [
     ...labels.map(({ text }) => ["menu", text] as [ShopTextKind, string]),
     ...shipping.flatMap(({ name, note }): [ShopTextKind, string | null][] => [
       ["shipping", name],
       ["shipping", note],
     ]),
+    ...renamed.map((text) => ["shipping", text] as [ShopTextKind, string]),
     ...places.map(({ text }) => ["pickup", text] as [ShopTextKind, string]),
     ...payment.map(({ text }) => ["payment", text] as [ShopTextKind, string]),
     ...market.map(({ text }) => ["market", text] as [ShopTextKind, string]),

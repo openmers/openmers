@@ -233,5 +233,10 @@
   "setup_prices": "Ana fiyatlar",
   "setup_warehouse": "Depo",
   "setup_main_menu": "Ana menü",
-  "setup_footer_menu": "Alt menü"
+  "setup_footer_menu": "Alt menü",
+  "doc_pick_list": "Toplama listesi",
+  "doc_nothing_to_pick": "Bu siparişlerde toplanacak ürün kalmadı.",
+  "doc_image": "Görsel",
+  "doc_orders": "Siparişler",
+  "doc_tags": "Etiketler"
 }

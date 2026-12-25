@@ -5,7 +5,14 @@ it("opens a step once the one before it is saved", () => {
   const address = { addressLine1: "1 Main St", country: "de" } as Parameters<
     typeof checkoutStep
   >[0]["address"]
-  const parcel = { id: "s", name: "Parcel", description: null, amountText: "$5", selected: false }
+  const parcel = {
+    id: "s",
+    name: "Parcel",
+    description: null,
+    amountText: "$5",
+    arrivesText: "",
+    selected: false,
+  }
   const saved = { email: "a@b.co", address, shippingOptions: [parcel], deliveryCountries: null }
   expect(checkoutStep({ ...saved, email: "" }, {})).toBe("address")
   expect(checkoutStep({ ...saved, address: { ...address, addressLine1: "" } }, {})).toBe("address")

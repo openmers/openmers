@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { renderTemplate } from "../template/engine"
+import { renderTemplate } from "../../../lib/template"
 import { backInStockType, defaultTemplates } from "./index"
 
 describe("back_in_stock templates", () => {

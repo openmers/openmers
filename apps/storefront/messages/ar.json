@@ -558,5 +558,6 @@
         "form=other": "{average} من 5، {count} تقييم"
       }
     }
-  ]
+  ],
+  "arrives": "موعد الوصول المتوقع: {date}"
 }

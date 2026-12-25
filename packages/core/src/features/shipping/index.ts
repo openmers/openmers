@@ -1,6 +1,7 @@
 export * from "./admin"
 export { BUILT_IN_CALCULATORS } from "./calculators"
 export type { Tier } from "./calculators/tiers"
+export { type DeliveryEstimates, deliveryWindow } from "./delivery/estimate"
 export { deliveryCountries } from "./eligibility/countries"
 export { LIMITS_CHECKER } from "./eligibility/limits"
 export { pickupEligible, type StockAt } from "./eligibility/pickup"
@@ -17,6 +18,7 @@ export {
   quoteShipping,
   type ShippingOption,
 } from "./quote/quoteShipping"
+export type { DeliveryRule } from "./rules/schema"
 export type {
   CalcResult,
   CalculatorDef,

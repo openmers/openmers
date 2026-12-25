@@ -3,8 +3,7 @@ import { channelDay } from "../../../lib/channelDay"
 import { escapeHtml } from "../../../lib/html"
 import { directionOf } from "../../../lib/locale"
 import { formatPrice } from "../../../lib/money"
-import type { OrderView } from "../../orders"
-import type { DocumentLang, Labels } from "../labels"
+import type { DocumentLang } from "../labels"
 import type { DocumentStore } from "../types"
 
 export { escapeHtml }
@@ -13,6 +12,8 @@ export { escapeHtml }
 export function shell(lang: DocumentLang, title: string, body: string, extraCss = ""): string {
   return (
     `<!doctype html><html lang="${lang}" dir="${directionOf(lang)}"><head><meta charset="utf-8">` +
+    // A shop may write the body; it is markup and never code.
+    `<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; frame-src 'none'">` +
     `<meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<title>${escapeHtml(title)}</title><style>` +
     `@page{margin:16mm}*{box-sizing:border-box}` +
@@ -50,31 +51,6 @@ export function addressLines(address: Record<string, unknown> | null, lang?: Doc
     .join("<br>")
 }
 
-/** `label: value` for each personalization field, always as escaped plain text. */
-export function personalizationLines(value: Record<string, unknown> | null): string {
-  if (!value) return ""
-  return Object.entries(value)
-    .filter(([, field]) => field !== null && field !== undefined && field !== "")
-    .map(([label, field]) => {
-      const text = typeof field === "object" ? JSON.stringify(field) : String(field)
-      return `<div class="personalization">${escapeHtml(label)}: ${escapeHtml(text)}</div>`
-    })
-    .join("")
-}
-
-/** What to pick for a set: the pieces of the whole line, so nobody multiplies by hand. */
-export function contentLines(
-  line: Pick<OrderView["lines"][number], "contents" | "quantity">,
-): string {
-  return line.contents
-    .map(
-      (part) =>
-        `<div class="personalization">${part.quantity * line.quantity} × ` +
-        `${escapeHtml(part.name)} (${escapeHtml(part.sku)})</div>`,
-    )
-    .join("")
-}
-
 /** Logo above the store name; a `height` attribute, so the print CSS stays as it is. */
 export function storeLogo(store: DocumentStore | undefined, alt: string): string {
   if (!store?.logoUrl) return ""
@@ -89,33 +65,4 @@ export function storeAddressLines(store: DocumentStore | undefined): string {
     .filter((line) => line.length > 0)
     .map((line) => escapeHtml(line))
     .join("<br>")
-}
-
-/** Right-hand header column with the store address; nothing when unset. */
-export function storeAddressColumn(store: DocumentStore | undefined): string {
-  const lines = storeAddressLines(store)
-  return lines ? `<div class="meta">${lines}</div>` : ""
-}
-
-export function header(
-  title: string,
-  order: OrderView,
-  channelName: string,
-  l: Labels,
-  timeZone: string,
-  store?: DocumentStore,
-): string {
-  const number = escapeHtml(order.number)
-  return (
-    `<header><div>${storeLogo(store, channelName)}<div class="brand">${escapeHtml(channelName)}</div>` +
-    `<h1>${escapeHtml(title)}</h1>` +
-    `<div class="meta">${escapeHtml(l.order)} #${number} · ${escapeHtml(l.date)} ${isoDate(order.placedAt, timeZone)}</div>` +
-    `</div>${storeAddressColumn(store)}</header>`
-  )
-}
-
-export function shipToBlock(order: OrderView, l: Labels): string {
-  const lines = addressLines(order.shippingAddress)
-  if (!lines) return ""
-  return `<section class="address"><h2>${escapeHtml(l.shipTo)}</h2>${lines}</section>`
 }

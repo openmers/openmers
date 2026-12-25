@@ -53,6 +53,8 @@ export type ShippingTotals = {
   options: ShippingOption[]
   /** Method selected on the cart and still eligible; else `null` (fee 0, checkout rejects). */
   methodId: number | null
+  /** Only when a delivery rule gave the method another name. */
+  methodName?: string
   amount: number
   discount: number
   net: number

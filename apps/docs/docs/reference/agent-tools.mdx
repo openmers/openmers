@@ -5,7 +5,7 @@ sidebar:
   label: "Agent tools"
 ---
 
-The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 447 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
+The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 455 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
 
 ## Admins
 
@@ -255,6 +255,14 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 
 | Tool | Risk | Permission | What it does |
 | --- | --- | --- | --- |
+| `documents_pickList` | read | `orders:read` | Render one pick list for selected orders as HTML: what is still to be sent, by shelf, the same goods summed. |
+| `documents_own` | read | `orders:read` | Render a printed document the shop added, for one order, as HTML. |
+| `documents_templates_list` | read | `orders:read` | List the printed documents of the shop: pick list, packing slip, order summary, delivery note and its own. |
+| `documents_templates_get` | read | `orders:read` | Read a printed document's HTML and the variables it can use, or the pick list's columns. |
+| `documents_templates_create` | write | `settings:write` | Add a printed document of the shop's own; it can be printed from every order. Read a built-in one first and start from its HTML. |
+| `documents_templates_update` | write | `settings:write` | Change a printed document: html (and name for the shop's own), or fields for the pick list. Keep the &#123;&#123; label.* &#125;&#125; variables, they follow the order's language. |
+| `documents_templates_delete` | destructive | `settings:write` | Delete a printed document the shop added, or take a built-in one back to its first form. |
+| `documents_templates_preview` | read | `orders:read` | Print html or pick list fields with a sample order, without saving them. |
 | `documents_get` | read | `orders:read` | Render a printable order document (summary, packing slip or delivery note) as HTML. |
 | `documents_batch` | read | `orders:read` | Render selected orders' packing slips as one printable HTML document. |
 | `documents_returnLabel` | read | `orders:read` | Render a printable return label (items, quantities, reason, status) as HTML. |
@@ -643,8 +651,8 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 
 | Tool | Risk | Permission | What it does |
 | --- | --- | --- | --- |
-| `shipping_options_get` | read | `settings:read` | Read the package weight and the warehouse routing rule of this channel. |
-| `shipping_options_update` | write | `settings:write` | Set the package weight added to every order, and whether a warehouse in the buyer's country is used first. |
+| `shipping_options_get` | read | `settings:read` | Read how this channel sends: package weight, warehouse routing, delivery rules of the checkout and delivery estimates. |
+| `shipping_options_update` | write | `settings:write` | Set the package weight, whether a warehouse in the buyer's country is used first, the checkout's delivery rules (hide, rename or move shipping methods; the list is replaced as a whole) and the delivery estimates buyers see. |
 | `shipping_methods_list` | read | `settings:read` | List shipping methods of the current channel and methods with no channel. |
 | `shipping_methods_get` | read | `settings:read` | Read one shipping method with its channels. |
 | `shipping_methods_create` | write | `settings:write` | Create a shipping method; it is offered on the current channel. calculatorArgs are in the channel's default currency; add calculatorArgs.currencies, e.g. &#123;EUR: &#123;amount: 450&#125;&#125;, to offer it in others. For local delivery use checkerCode "limits" with checkerArgs &#123;postalCodes: ["341*"], minOrder: 20000&#125;. |

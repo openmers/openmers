@@ -42,7 +42,10 @@ export function shipCart(data: CartData, config: CalcConfig, subtotal: number): 
     zones: config.tax.zones,
     fallbackZoneId: data.defaultShippingZoneId ?? null,
     subtotal,
-    packageWeight: data.packageWeight,
+    packageWeight: data.shippingOptions?.packageWeight,
+    rules: data.shippingOptions?.rules,
+    collections: new Set(data.lines.flatMap((l) => l.collections ?? [])),
+    ownCurrency: !data.defaultCurrency || data.cart.currency === data.defaultCurrency,
     stockAt: (location, variant) => sellable.get(`${location}:${variant}`) ?? 0,
   })
   // an agreed fee is for one method, so the others are not offered next to it
@@ -59,6 +62,7 @@ export function shipCart(data: CartData, config: CalcConfig, subtotal: number): 
     needsShipping: quote.needsShipping,
     options,
     methodId: chosen?.methodId ?? null,
+    ...(chosen?.renamed ? { methodName: chosen.name } : {}),
     amount,
     discount: 0,
     net: amount,

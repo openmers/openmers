@@ -3,6 +3,7 @@
 // readable plain-text part so both parts agree, and the built-in text is only the fallback.
 import { channels } from "@openmers/db"
 import { desc, eq } from "drizzle-orm"
+import { renderSubject, renderTemplate } from "../../../lib/template"
 import type { Platform } from "../../../platform"
 import {
   ADMIN_INVITE_EMAIL_EVENT,
@@ -10,7 +11,6 @@ import {
   PASSWORD_RESET_EMAIL_EVENT,
   VERIFICATION_EMAIL_EVENT,
 } from "../../auth"
-import { renderSubject, renderTemplate } from "../template/engine"
 import { layoutForChannel } from "../template/layout"
 import { withPaymentFeeRow } from "../template/paymentFeeRow"
 import { storedTemplates } from "../template/stored"

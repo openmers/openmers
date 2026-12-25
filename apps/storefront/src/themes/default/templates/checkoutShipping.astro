@@ -12,7 +12,7 @@ const chosen = options.find((option) => option.selected)
 {step === "payment" && chosen ? (
   <CheckoutSaved
     title={m.shipping()}
-    lines={[`${chosen.name} · ${chosen.amountText}`, ...(chosen.description ? [chosen.description] : [])]}
+    lines={[`${chosen.name} · ${chosen.amountText}`, ...(chosen.description ? [chosen.description] : []), ...(chosen.arrivesText ? [chosen.arrivesText] : [])]}
     editHref={options.length > 1 ? `${checkoutPath}?edit=shipping` : null}
   />
 ) : (
@@ -38,6 +38,7 @@ const chosen = options.find((option) => option.selected)
             <span class="flex flex-col">
               <span>{Astro.locals.own(option.name)}</span>
               {option.description && <span class="text-muted-foreground">{Astro.locals.own(option.description)}</span>}
+              {option.arrivesText && <span class="text-muted-foreground">{option.arrivesText}</span>}
             </span>
             <span class="text-muted-foreground">{option.amountText}</span>
           </label>

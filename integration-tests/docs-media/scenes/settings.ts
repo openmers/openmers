@@ -50,6 +50,35 @@ export const settings: Scene[] = [
     },
   },
   {
+    id: "delivery-rule",
+    film: async ({ page, cam, menu, link, button, id, t, say }) => {
+      await menu("/settings/shipping")
+      await cam.click(link("new_delivery_rule"))
+      await cam.type(id("rule-name"), say("Islands", "Adalar"))
+      await cam.choose(id("rule-action"), t("rename_methods"))
+      await cam.type(id("rule-title"), say("By ferry", "Feribotla"))
+      await cam.click(page.locator("[id^=method-]").first())
+      await cam.still(id("rule-title"))
+      await cam.type(id("rule-postal-codes"), "349*")
+      await cam.click(button("save"), 1500)
+    },
+  },
+  {
+    id: "document",
+    film: async ({ page, cam, menu, button, id, t, say }) => {
+      await menu("/settings/shipping")
+      await cam.click(button("create_document"))
+      await cam.still()
+      await cam.click(page.getByRole("menuitem", { name: t("packing_slip"), exact: true }), 1200)
+      await cam.type(id("document-name"), say("Gift note", "Hediye notu"))
+      await cam.click(page.getByRole("tab", { name: t("edit"), exact: true }))
+      await cam.still(id("document-html"))
+      await cam.click(page.getByRole("tab", { name: t("preview"), exact: true }), 1200)
+      await cam.still()
+      await cam.click(button("create"), 1500)
+    },
+  },
+  {
     id: "tax",
     film: async ({ page, cam, menu, button, id }) => {
       await menu("/settings/tax")

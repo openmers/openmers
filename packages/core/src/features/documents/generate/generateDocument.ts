@@ -4,6 +4,7 @@ import type { Ctx } from "../../../ctx"
 import type { Platform } from "../../../platform"
 import { hashToken } from "../../ids"
 import { buildDocument } from "../buildDocument"
+import { loadTemplateSource } from "../templates/store"
 import type { DocumentInput, DocumentKind } from "../types"
 import { lineBins } from "./lineBins"
 
@@ -61,12 +62,13 @@ function isVersionConflict(error: unknown): boolean {
  * objects are never deleted.
  */
 export async function generateDocument(
-  ctx: Pick<Ctx, "platform" | "now">,
+  ctx: Pick<Ctx, "platform" | "channel" | "now">,
   input: DocumentInput,
 ): Promise<GeneratedDocument> {
   const p = ctx.platform
   const bins = input.kind === "packing_slip" ? await lineBins(p, input.order.publicId) : undefined
-  const { html, filename } = buildDocument({ ...input, bins })
+  const template = input.template ?? (await loadTemplateSource(ctx, input.kind))
+  const { html, filename } = buildDocument({ ...input, bins, template })
   const contentHash = await hashToken(html)
   const orderId = await orderIdOf(p, input.order.publicId)
   const r2Key = objectKey(input.order.publicId, input.kind, contentHash)

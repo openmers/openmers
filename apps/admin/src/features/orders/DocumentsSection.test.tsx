@@ -62,4 +62,25 @@ describe("DocumentsSection", () => {
     }
     expect(printHtml).toHaveBeenCalledTimes(3)
   })
+
+  it("prints the pick list and a document the shop added", async () => {
+    const own = { id: "dtp_1", kind: "custom", name: "Gift note", customized: true, updatedAt: 1 }
+    const api = mockApi({
+      "admin.me": me(["orders:read"]),
+      "admin.orders.get": () => ({ order }),
+      "admin.documents.templates.list": () => ({
+        items: [{ ...own, id: "pick_list", kind: "pick_list", name: null }, own],
+      }),
+      "admin.documents.pickList": () => ({ html: "picks" }),
+      "admin.documents.own": () => ({ html: "note", filename: "note.html" }),
+    })
+    renderApp("/orders/ord_1?embedded=1")
+
+    await userEvent.click(await screen.findByRole("button", { name: "Gift note" }))
+    await waitFor(() => expect(printHtml).toHaveBeenCalledWith("note"))
+    expect(api.callsTo("admin.documents.own")[0]?.input).toEqual({ orderId: "ord_1", id: "dtp_1" })
+    await userEvent.click(screen.getByRole("button", { name: "Pick list" }))
+    await waitFor(() => expect(printHtml).toHaveBeenCalledWith("picks"))
+    expect(api.callsTo("admin.documents.pickList")[0]?.input).toEqual({ orderIds: ["ord_1"] })
+  })
 })

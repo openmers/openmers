@@ -538,5 +538,6 @@
         "form=other": "{average} out of 5, {count} reviews"
       }
     }
-  ]
+  ],
+  "arrives": "Arrives {date}"
 }

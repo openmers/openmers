@@ -1,10 +1,9 @@
-// A small notification template language that runs on Workers without eval/new Function.
+// A small template language for messages and printed documents that runs on Workers without eval/new Function.
 // Supports `{{ path }}`, `{{#if path}}...{{else}}...{{/if}}`, `{{#each path}}...{{/each}}` and
 // nested blocks. Values are HTML-escaped in html mode and raw in text mode. There is no unescaped
 // syntax. Paths only read own properties, so prototype keys never resolve.
-// 15-bildirimler §3 (limited template language, no arbitrary code).
 
-import { escapeHtml } from "../../../lib/html"
+import { escapeHtml } from "./html"
 
 export type TemplateMode = "html" | "text"
 

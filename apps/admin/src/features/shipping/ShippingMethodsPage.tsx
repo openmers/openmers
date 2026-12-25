@@ -10,7 +10,9 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { m } from "../../paraglide/messages.js"
+import { DocumentTemplatesSection } from "../documentTemplates/DocumentTemplatesSection"
 import { PageContainer } from "../shell/PageContainer"
+import { DeliveryRulesSection } from "./DeliveryRulesSection"
 import { ShippingOptionsCard } from "./ShippingOptionsCard"
 import { calculatorLabel } from "./shippingCalculators"
 
@@ -74,7 +76,16 @@ export function ShippingMethodsPage() {
         </LinkRows>
       )}
       <CursorPager pages={pages} nextCursor={query.data?.nextCursor} />
+      <LinkRows>
+        <LinkRow
+          link={{ to: "/settings/shipping/estimates" }}
+          title={m.delivery_estimates()}
+          hint={m.delivery_estimates_hint()}
+        />
+      </LinkRows>
+      <DeliveryRulesSection />
       <ShippingOptionsCard />
+      <DocumentTemplatesSection />
     </PageContainer>
   )
 }

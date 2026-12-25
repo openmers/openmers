@@ -32,7 +32,7 @@ const PAGE_CSS =
  * versioned through `generateDocument`; only the pages are assembled here.
  */
 export async function generatePackingSlips(
-  ctx: Pick<Ctx, "platform" | "now">,
+  ctx: Pick<Ctx, "platform" | "channel" | "now">,
   input: { orders: OrderView[]; channelName: string; timezone?: string; store?: DocumentStore },
 ): Promise<{ html: string }> {
   const ordered = orderForBatch(input.orders)

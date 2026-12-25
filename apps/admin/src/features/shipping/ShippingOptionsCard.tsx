@@ -11,7 +11,14 @@ type Options = { packageWeight: number; sameCountryFirst: boolean }
 /** Package weight and the order warehouses are used in, for the whole channel. */
 export function ShippingOptionsCard() {
   const { data } = useQuery(rpc.admin.shippingMethods.optionsGet.queryOptions())
-  return data ? <OptionsForm key={JSON.stringify(data)} saved={data} /> : null
+  if (!data) return null
+  const { packageWeight, sameCountryFirst } = data
+  return (
+    <OptionsForm
+      key={`${packageWeight}-${sameCountryFirst}`}
+      saved={{ packageWeight, sameCountryFirst }}
+    />
+  )
 }
 
 function OptionsForm({ saved }: { saved: Options }) {

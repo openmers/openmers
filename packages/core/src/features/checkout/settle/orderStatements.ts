@@ -159,7 +159,7 @@ export function orderChildStatements(
         {
           orderId,
           shippingMethodId: ship.methodId,
-          methodName: sql`coalesce((SELECT "name" FROM "shipping_methods"
+          methodName: sql`coalesce(${ship.methodName ?? null}, (SELECT "name" FROM "shipping_methods"
             WHERE "id" = ${ship.methodId}), '')`,
           amount: ship.amount,
         },

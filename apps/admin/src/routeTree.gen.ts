@@ -117,6 +117,7 @@ import { Route as AppSettingsRolesRoleIdRouteImport } from './routes/_app/settin
 import { Route as AppSettingsRolesNewRouteImport } from './routes/_app/settings/roles/new'
 import { Route as AppSettingsShippingIndexRouteImport } from './routes/_app/settings/shipping/index'
 import { Route as AppSettingsShippingShippingMethodIdRouteImport } from './routes/_app/settings/shipping/$shippingMethodId'
+import { Route as AppSettingsShippingEstimatesRouteImport } from './routes/_app/settings/shipping/estimates'
 import { Route as AppSettingsShippingNewRouteImport } from './routes/_app/settings/shipping/new'
 import { Route as AppSettingsStockIndexRouteImport } from './routes/_app/settings/stock/index'
 import { Route as AppSettingsStockVariantPublicIdRouteImport } from './routes/_app/settings/stock/$variantPublicId'
@@ -138,6 +139,9 @@ import { Route as AppSettingsNotificationsAudienceTypeRouteImport } from './rout
 import { Route as AppSettingsPricesPriceListIdIndexRouteImport } from './routes/_app/settings/prices/$priceListId/index'
 import { Route as AppSettingsPricesPriceListIdEditRouteImport } from './routes/_app/settings/prices/$priceListId/edit'
 import { Route as AppSettingsPricesPriceListIdImportRouteImport } from './routes/_app/settings/prices/$priceListId/import'
+import { Route as AppSettingsShippingDocumentsDocumentIdRouteImport } from './routes/_app/settings/shipping/documents/$documentId'
+import { Route as AppSettingsShippingDocumentsNewRouteImport } from './routes/_app/settings/shipping/documents/new'
+import { Route as AppSettingsShippingRulesRuleIdRouteImport } from './routes/_app/settings/shipping/rules/$ruleId'
 import { Route as AppSettingsStockLocationsLocationRouteImport } from './routes/_app/settings/stock/locations/$location'
 import { Route as AppSettingsTaxZoneIdCategoryCodeRouteImport } from './routes/_app/settings/tax/$zoneId.$categoryCode'
 import { Route as AppSettingsFacetsFacetCodeValuesCodeRouteImport } from './routes/_app/settings/facets/$facetCode/values/$code'
@@ -700,6 +704,12 @@ const AppSettingsShippingShippingMethodIdRoute =
     path: '/settings/shipping/$shippingMethodId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsShippingEstimatesRoute =
+  AppSettingsShippingEstimatesRouteImport.update({
+    id: '/settings/shipping/estimates',
+    path: '/settings/shipping/estimates',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsShippingNewRoute = AppSettingsShippingNewRouteImport.update({
   id: '/settings/shipping/new',
   path: '/settings/shipping/new',
@@ -819,6 +829,24 @@ const AppSettingsPricesPriceListIdImportRoute =
     path: '/settings/prices/$priceListId/import',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsShippingDocumentsDocumentIdRoute =
+  AppSettingsShippingDocumentsDocumentIdRouteImport.update({
+    id: '/settings/shipping/documents/$documentId',
+    path: '/settings/shipping/documents/$documentId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsShippingDocumentsNewRoute =
+  AppSettingsShippingDocumentsNewRouteImport.update({
+    id: '/settings/shipping/documents/new',
+    path: '/settings/shipping/documents/new',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsShippingRulesRuleIdRoute =
+  AppSettingsShippingRulesRuleIdRouteImport.update({
+    id: '/settings/shipping/rules/$ruleId',
+    path: '/settings/shipping/rules/$ruleId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsStockLocationsLocationRoute =
   AppSettingsStockLocationsLocationRouteImport.update({
     id: '/settings/stock/locations/$location',
@@ -925,6 +953,7 @@ export interface FileRoutesByFullPath {
   '/settings/roles/$roleId': typeof AppSettingsRolesRoleIdRoute
   '/settings/roles/new': typeof AppSettingsRolesNewRoute
   '/settings/shipping/$shippingMethodId': typeof AppSettingsShippingShippingMethodIdRoute
+  '/settings/shipping/estimates': typeof AppSettingsShippingEstimatesRoute
   '/settings/shipping/new': typeof AppSettingsShippingNewRoute
   '/settings/stock/$variantPublicId': typeof AppSettingsStockVariantPublicIdRoute
   '/settings/stock/import': typeof AppSettingsStockImportRoute
@@ -962,6 +991,9 @@ export interface FileRoutesByFullPath {
   '/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
   '/settings/prices/$priceListId/edit': typeof AppSettingsPricesPriceListIdEditRoute
   '/settings/prices/$priceListId/import': typeof AppSettingsPricesPriceListIdImportRoute
+  '/settings/shipping/documents/$documentId': typeof AppSettingsShippingDocumentsDocumentIdRoute
+  '/settings/shipping/documents/new': typeof AppSettingsShippingDocumentsNewRoute
+  '/settings/shipping/rules/$ruleId': typeof AppSettingsShippingRulesRuleIdRoute
   '/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/settings/tax/$zoneId/$categoryCode': typeof AppSettingsTaxZoneIdCategoryCodeRoute
   '/settings/custom-fields/$entity/': typeof AppSettingsCustomFieldsEntityIndexRoute
@@ -1057,6 +1089,7 @@ export interface FileRoutesByTo {
   '/settings/roles/$roleId': typeof AppSettingsRolesRoleIdRoute
   '/settings/roles/new': typeof AppSettingsRolesNewRoute
   '/settings/shipping/$shippingMethodId': typeof AppSettingsShippingShippingMethodIdRoute
+  '/settings/shipping/estimates': typeof AppSettingsShippingEstimatesRoute
   '/settings/shipping/new': typeof AppSettingsShippingNewRoute
   '/settings/stock/$variantPublicId': typeof AppSettingsStockVariantPublicIdRoute
   '/settings/stock/import': typeof AppSettingsStockImportRoute
@@ -1094,6 +1127,9 @@ export interface FileRoutesByTo {
   '/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
   '/settings/prices/$priceListId/edit': typeof AppSettingsPricesPriceListIdEditRoute
   '/settings/prices/$priceListId/import': typeof AppSettingsPricesPriceListIdImportRoute
+  '/settings/shipping/documents/$documentId': typeof AppSettingsShippingDocumentsDocumentIdRoute
+  '/settings/shipping/documents/new': typeof AppSettingsShippingDocumentsNewRoute
+  '/settings/shipping/rules/$ruleId': typeof AppSettingsShippingRulesRuleIdRoute
   '/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/settings/tax/$zoneId/$categoryCode': typeof AppSettingsTaxZoneIdCategoryCodeRoute
   '/settings/custom-fields/$entity': typeof AppSettingsCustomFieldsEntityIndexRoute
@@ -1192,6 +1228,7 @@ export interface FileRoutesById {
   '/_app/settings/roles/$roleId': typeof AppSettingsRolesRoleIdRoute
   '/_app/settings/roles/new': typeof AppSettingsRolesNewRoute
   '/_app/settings/shipping/$shippingMethodId': typeof AppSettingsShippingShippingMethodIdRoute
+  '/_app/settings/shipping/estimates': typeof AppSettingsShippingEstimatesRoute
   '/_app/settings/shipping/new': typeof AppSettingsShippingNewRoute
   '/_app/settings/stock/$variantPublicId': typeof AppSettingsStockVariantPublicIdRoute
   '/_app/settings/stock/import': typeof AppSettingsStockImportRoute
@@ -1229,6 +1266,9 @@ export interface FileRoutesById {
   '/_app/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
   '/_app/settings/prices/$priceListId/edit': typeof AppSettingsPricesPriceListIdEditRoute
   '/_app/settings/prices/$priceListId/import': typeof AppSettingsPricesPriceListIdImportRoute
+  '/_app/settings/shipping/documents/$documentId': typeof AppSettingsShippingDocumentsDocumentIdRoute
+  '/_app/settings/shipping/documents/new': typeof AppSettingsShippingDocumentsNewRoute
+  '/_app/settings/shipping/rules/$ruleId': typeof AppSettingsShippingRulesRuleIdRoute
   '/_app/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/_app/settings/tax/$zoneId/$categoryCode': typeof AppSettingsTaxZoneIdCategoryCodeRoute
   '/_app/settings/custom-fields/$entity/': typeof AppSettingsCustomFieldsEntityIndexRoute
@@ -1326,6 +1366,7 @@ export interface FileRouteTypes {
     | '/settings/roles/$roleId'
     | '/settings/roles/new'
     | '/settings/shipping/$shippingMethodId'
+    | '/settings/shipping/estimates'
     | '/settings/shipping/new'
     | '/settings/stock/$variantPublicId'
     | '/settings/stock/import'
@@ -1363,6 +1404,9 @@ export interface FileRouteTypes {
     | '/settings/notifications/$audience/$type'
     | '/settings/prices/$priceListId/edit'
     | '/settings/prices/$priceListId/import'
+    | '/settings/shipping/documents/$documentId'
+    | '/settings/shipping/documents/new'
+    | '/settings/shipping/rules/$ruleId'
     | '/settings/stock/locations/$location'
     | '/settings/tax/$zoneId/$categoryCode'
     | '/settings/custom-fields/$entity/'
@@ -1458,6 +1502,7 @@ export interface FileRouteTypes {
     | '/settings/roles/$roleId'
     | '/settings/roles/new'
     | '/settings/shipping/$shippingMethodId'
+    | '/settings/shipping/estimates'
     | '/settings/shipping/new'
     | '/settings/stock/$variantPublicId'
     | '/settings/stock/import'
@@ -1495,6 +1540,9 @@ export interface FileRouteTypes {
     | '/settings/notifications/$audience/$type'
     | '/settings/prices/$priceListId/edit'
     | '/settings/prices/$priceListId/import'
+    | '/settings/shipping/documents/$documentId'
+    | '/settings/shipping/documents/new'
+    | '/settings/shipping/rules/$ruleId'
     | '/settings/stock/locations/$location'
     | '/settings/tax/$zoneId/$categoryCode'
     | '/settings/custom-fields/$entity'
@@ -1592,6 +1640,7 @@ export interface FileRouteTypes {
     | '/_app/settings/roles/$roleId'
     | '/_app/settings/roles/new'
     | '/_app/settings/shipping/$shippingMethodId'
+    | '/_app/settings/shipping/estimates'
     | '/_app/settings/shipping/new'
     | '/_app/settings/stock/$variantPublicId'
     | '/_app/settings/stock/import'
@@ -1629,6 +1678,9 @@ export interface FileRouteTypes {
     | '/_app/settings/notifications/$audience/$type'
     | '/_app/settings/prices/$priceListId/edit'
     | '/_app/settings/prices/$priceListId/import'
+    | '/_app/settings/shipping/documents/$documentId'
+    | '/_app/settings/shipping/documents/new'
+    | '/_app/settings/shipping/rules/$ruleId'
     | '/_app/settings/stock/locations/$location'
     | '/_app/settings/tax/$zoneId/$categoryCode'
     | '/_app/settings/custom-fields/$entity/'
@@ -2406,6 +2458,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsShippingShippingMethodIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/shipping/estimates': {
+      id: '/_app/settings/shipping/estimates'
+      path: '/settings/shipping/estimates'
+      fullPath: '/settings/shipping/estimates'
+      preLoaderRoute: typeof AppSettingsShippingEstimatesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/shipping/new': {
       id: '/_app/settings/shipping/new'
       path: '/settings/shipping/new'
@@ -2553,6 +2612,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsPricesPriceListIdImportRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/shipping/documents/$documentId': {
+      id: '/_app/settings/shipping/documents/$documentId'
+      path: '/settings/shipping/documents/$documentId'
+      fullPath: '/settings/shipping/documents/$documentId'
+      preLoaderRoute: typeof AppSettingsShippingDocumentsDocumentIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/shipping/documents/new': {
+      id: '/_app/settings/shipping/documents/new'
+      path: '/settings/shipping/documents/new'
+      fullPath: '/settings/shipping/documents/new'
+      preLoaderRoute: typeof AppSettingsShippingDocumentsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/shipping/rules/$ruleId': {
+      id: '/_app/settings/shipping/rules/$ruleId'
+      path: '/settings/shipping/rules/$ruleId'
+      fullPath: '/settings/shipping/rules/$ruleId'
+      preLoaderRoute: typeof AppSettingsShippingRulesRuleIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/stock/locations/$location': {
       id: '/_app/settings/stock/locations/$location'
       path: '/settings/stock/locations/$location'
@@ -2657,6 +2737,7 @@ interface AppRouteChildren {
   AppSettingsRolesRoleIdRoute: typeof AppSettingsRolesRoleIdRoute
   AppSettingsRolesNewRoute: typeof AppSettingsRolesNewRoute
   AppSettingsShippingShippingMethodIdRoute: typeof AppSettingsShippingShippingMethodIdRoute
+  AppSettingsShippingEstimatesRoute: typeof AppSettingsShippingEstimatesRoute
   AppSettingsShippingNewRoute: typeof AppSettingsShippingNewRoute
   AppSettingsStockVariantPublicIdRoute: typeof AppSettingsStockVariantPublicIdRoute
   AppSettingsStockImportRoute: typeof AppSettingsStockImportRoute
@@ -2694,6 +2775,9 @@ interface AppRouteChildren {
   AppSettingsNotificationsAudienceTypeRoute: typeof AppSettingsNotificationsAudienceTypeRoute
   AppSettingsPricesPriceListIdEditRoute: typeof AppSettingsPricesPriceListIdEditRoute
   AppSettingsPricesPriceListIdImportRoute: typeof AppSettingsPricesPriceListIdImportRoute
+  AppSettingsShippingDocumentsDocumentIdRoute: typeof AppSettingsShippingDocumentsDocumentIdRoute
+  AppSettingsShippingDocumentsNewRoute: typeof AppSettingsShippingDocumentsNewRoute
+  AppSettingsShippingRulesRuleIdRoute: typeof AppSettingsShippingRulesRuleIdRoute
   AppSettingsStockLocationsLocationRoute: typeof AppSettingsStockLocationsLocationRoute
   AppSettingsTaxZoneIdCategoryCodeRoute: typeof AppSettingsTaxZoneIdCategoryCodeRoute
   AppSettingsCustomFieldsEntityIndexRoute: typeof AppSettingsCustomFieldsEntityIndexRoute
@@ -2785,6 +2869,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRolesNewRoute: AppSettingsRolesNewRoute,
   AppSettingsShippingShippingMethodIdRoute:
     AppSettingsShippingShippingMethodIdRoute,
+  AppSettingsShippingEstimatesRoute: AppSettingsShippingEstimatesRoute,
   AppSettingsShippingNewRoute: AppSettingsShippingNewRoute,
   AppSettingsStockVariantPublicIdRoute: AppSettingsStockVariantPublicIdRoute,
   AppSettingsStockImportRoute: AppSettingsStockImportRoute,
@@ -2827,6 +2912,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsPricesPriceListIdEditRoute: AppSettingsPricesPriceListIdEditRoute,
   AppSettingsPricesPriceListIdImportRoute:
     AppSettingsPricesPriceListIdImportRoute,
+  AppSettingsShippingDocumentsDocumentIdRoute:
+    AppSettingsShippingDocumentsDocumentIdRoute,
+  AppSettingsShippingDocumentsNewRoute: AppSettingsShippingDocumentsNewRoute,
+  AppSettingsShippingRulesRuleIdRoute: AppSettingsShippingRulesRuleIdRoute,
   AppSettingsStockLocationsLocationRoute:
     AppSettingsStockLocationsLocationRoute,
   AppSettingsTaxZoneIdCategoryCodeRoute: AppSettingsTaxZoneIdCategoryCodeRoute,

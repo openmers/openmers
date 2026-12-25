@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { renderTemplate } from "../template/engine"
+import { renderTemplate } from "../../../lib/template"
 import { buildOrderDeliveredData, orderDeliveredType } from "./order_delivered"
 import { buildOrderPlacedData, orderPlacedType } from "./order_placed"
 import { buildOrderShippedData, orderShippedType } from "./order_shipped"

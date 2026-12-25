@@ -233,5 +233,10 @@
   "setup_prices": "الأسعار الأساسية",
   "setup_warehouse": "المستودع",
   "setup_main_menu": "القائمة الرئيسية",
-  "setup_footer_menu": "قائمة التذييل"
+  "setup_footer_menu": "قائمة التذييل",
+  "doc_pick_list": "قائمة الالتقاط",
+  "doc_nothing_to_pick": "لم يبقَ ما يُلتقط لهذه الطلبات.",
+  "doc_image": "الصورة",
+  "doc_orders": "الطلبات",
+  "doc_tags": "الوسوم"
 }

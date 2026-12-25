@@ -1,7 +1,8 @@
 // Shared template rules for the admin notification screen: load the effective (stored or built-in)
 // template, render it with the type's sample data, and reject a template that cannot render.
+
+import { renderSubject, renderTemplate, TemplateError } from "../../../lib/template"
 import type { Db, Platform } from "../../../platform"
-import { renderSubject, renderTemplate, TemplateError } from "../template/engine"
 import { layoutForChannel } from "../template/layout"
 import { storedTemplates } from "../template/stored"
 import {

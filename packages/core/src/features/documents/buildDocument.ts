@@ -1,30 +1,43 @@
+import { renderTemplate } from "../../lib/template"
 import type { OrderView } from "../orders"
-import { deliveryNoteHtml } from "./render/deliveryNote"
-import { orderSummaryHtml } from "./render/orderSummary"
-import { packingSlipHtml } from "./render/packingSlip"
+import { documentLang, labelsFor } from "./labels"
+import { shell } from "./render/helpers"
 import { type ReturnLabelInput, returnLabelHtml } from "./render/returnLabel"
-import type { DocumentInput, DocumentKind, DocumentResult, DocumentStore } from "./types"
+import { BUILT_IN_SOURCES } from "./templates/builtIn"
+import { documentData } from "./templates/data"
+import type { DocumentInput, DocumentResult, DocumentStore } from "./types"
 
-const RENDERERS: Record<DocumentKind, (input: DocumentInput) => string> = {
-  order_summary: ({ order, channelName, timezone, store }) =>
-    orderSummaryHtml(order, channelName, timezone ?? "", store),
-  packing_slip: ({ order, channelName, timezone, store, bins }) =>
-    packingSlipHtml(order, channelName, timezone ?? "", store, bins),
-  delivery_note: ({ order, channelName, timezone, store }) =>
-    deliveryNoteHtml(order, channelName, timezone ?? "", store),
-}
+const TITLES = {
+  order_summary: "orderSummary",
+  packing_slip: "packingSlip",
+  delivery_note: "deliveryNote",
+} as const
 
 /** Windows/macOS-safe file name; the order number is generated, the sanitizer is defense in depth. */
 function fileName(kind: string, number: string): string {
-  const safe = number.replace(/[^A-Za-z0-9._-]+/g, "-")
-  return `${kind.replaceAll("_", "-")}-${safe}.html`
+  const safe = (text: string) => text.replace(/[^\p{L}\p{N}._-]+/gu, "-")
+  return `${safe(kind.replaceAll("_", "-"))}-${safe(number)}.html`
 }
 
 /** One complete standalone HTML document, regenerated from the order on every call. */
 export function buildDocument(input: DocumentInput): DocumentResult {
+  const { kind, template, order } = input
+  const lang = documentLang(order.lang)
+  const title = `${labelsFor(lang)[TITLES[kind]]} ${order.number}`
+  const body = renderTemplate(template ?? BUILT_IN_SOURCES[kind], documentData(input))
+  return { html: shell(lang, title, body), filename: fileName(kind, order.number) }
+}
+
+/** A document the shop wrote itself. */
+export function buildOwnDocument(
+  template: { name: string; html: string },
+  input: Omit<DocumentInput, "kind" | "template">,
+): DocumentResult {
+  const { number, lang } = input.order
+  const body = renderTemplate(template.html, documentData(input))
   return {
-    html: RENDERERS[input.kind](input),
-    filename: fileName(input.kind, input.order.number),
+    html: shell(documentLang(lang), `${template.name} ${number}`, body),
+    filename: fileName(template.name, number),
   }
 }
 

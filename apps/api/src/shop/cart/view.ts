@@ -1,6 +1,7 @@
 import {
   cartImageLinks,
   deliveryCountries,
+  deliveryWindow,
   imageView,
   offeredIn,
   type Platform,
@@ -15,13 +16,15 @@ import { pickupPlaces } from "./pickup"
 export async function cartView(
   ctx: { platform: Pick<Platform, "batch" | "db" | "storage">; now: number },
   loaded: LoadedCart | null,
-  channelId: number,
+  channel: { id: number; timezone: string | null },
   lang: string,
   /** Company the order would be for; decides whether paying later is offered. */
   companyId: number | null = null,
 ) {
   if (!loaded) return { cart: null }
   const { config, data, totals } = loaded
+  const channelId = channel.id
+  const estimates = data.shippingOptions?.estimates
   const [links, cards, places, methods] = await Promise.all([
     cartImageLinks(ctx, { id: data.cart.id, lines: data.lines }),
     variantCards(ctx.platform, {
@@ -76,6 +79,9 @@ export async function cartView(
         name: o.name,
         description: o.description ?? null,
         amount: o.amount,
+        delivery: estimates
+          ? deliveryWindow(estimates, o.publicId, ctx.now, channel.timezone ?? "")
+          : null,
       })),
       pickup: places.map(({ place }) => place),
       needsShipping: totals.shipping.needsShipping,

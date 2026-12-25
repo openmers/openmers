@@ -48,6 +48,7 @@ export const PUBLIC_ID_PREFIXES = {
   documents: "doc_",
   email_campaigns: "cmp_",
   launches: "lch_",
+  document_templates: "dtp_",
   // catalog 01 (`01-cekirdek-isletme.md` "public_id prefixes")
   admin_users: "adm_",
   roles: "rol_",

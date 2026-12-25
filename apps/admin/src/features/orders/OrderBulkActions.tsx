@@ -29,6 +29,11 @@ export function OrderBulkActions({
     onSuccess: (document) => printHtml(document.html),
     onError: (error) => toast.error(toApiError(error).message),
   })
+  const printPicks = useMutation({
+    mutationFn: (orderIds: string[]) => rpc.admin.documents.pickList({ orderIds }),
+    onSuccess: (document) => printHtml(document.html),
+    onError: (error) => toast.error(toApiError(error).message),
+  })
   const ids = orders.map((order) => order.id)
   const disabled = ids.length === 0 || ids.length > MAX_BATCH
   const count = ids.length > 0 ? ` (${ids.length})` : ""
@@ -42,6 +47,15 @@ export function OrderBulkActions({
         onClick={() => printSlips.mutate(ids)}
       >
         {m.print_packing_slips({ count })}
+      </Button>
+      <Button
+        type="button"
+        size="small"
+        variant="secondary"
+        disabled={disabled || printPicks.isPending}
+        onClick={() => printPicks.mutate(ids)}
+      >
+        {m.print_pick_list()}
       </Button>
       {canWrite ? (
         <>

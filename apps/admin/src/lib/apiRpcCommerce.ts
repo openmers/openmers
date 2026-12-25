@@ -175,6 +175,20 @@ export const commerceRpc = {
     batch: procedure(["admin", "documents", "batch"], documents.batch),
     returnLabel: procedure(["admin", "documents", "returnLabel"], documents.returnLabel),
     agreement: procedure(["admin", "documents", "agreement"], documents.agreement),
+    pickList: procedure(["admin", "documents", "pickList"], documents.pickList),
+    own: procedure(["admin", "documents", "own"], documents.own),
+    templates: {
+      key: () => [["admin", "documents", "templates"]],
+      list: procedure(["admin", "documents", "templates", "list"], documents.templates.list),
+      get: procedure(["admin", "documents", "templates", "get"], documents.templates.get),
+      create: procedure(["admin", "documents", "templates", "create"], documents.templates.create),
+      update: procedure(["admin", "documents", "templates", "update"], documents.templates.update),
+      delete: procedure(["admin", "documents", "templates", "delete"], documents.templates.delete),
+      preview: procedure(
+        ["admin", "documents", "templates", "preview"],
+        documents.templates.preview,
+      ),
+    },
   },
   payments: {
     key: () => [["admin", "payments"]],

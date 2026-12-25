@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { renderSubject, renderTemplate, TemplateError } from "./engine"
+import { renderSubject, renderTemplate, TemplateError } from "./template"
 
 const errorCode = (source: string, data: unknown = {}) => {
   try {

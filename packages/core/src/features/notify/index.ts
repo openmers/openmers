@@ -1,3 +1,5 @@
+export type { TemplateErrorCode, TemplateMode } from "../../lib/template"
+export { renderTemplate, TemplateError } from "../../lib/template"
 export {
   type EffectiveTemplate,
   getTemplate,
@@ -66,8 +68,6 @@ export {
   useMailService,
 } from "./service"
 export { sendOrderLink } from "./shop/sendOrderLink"
-export type { TemplateErrorCode, TemplateMode } from "./template/engine"
-export { renderTemplate, TemplateError } from "./template/engine"
 export {
   type AlertAdminData,
   type AlertAdminSource,

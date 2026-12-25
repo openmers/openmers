@@ -493,5 +493,6 @@
   "ordered_without_an_account_find_your_order": "Üye olmadan mı sipariş verdin? Siparişini bul",
   "result_count": "“{query}” için {count} sonuç",
   "review_count": "{count} değerlendirme",
-  "rating_of_5": "5 üzerinden {average}, {count} değerlendirme"
+  "rating_of_5": "5 üzerinden {average}, {count} değerlendirme",
+  "arrives": "Tahmini teslim: {date}"
 }

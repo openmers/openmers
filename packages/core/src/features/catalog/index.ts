@@ -40,6 +40,7 @@ export {
   type ProductVariantDetail,
 } from "./products/queries/getProduct"
 export {
+  firstAssetKeys,
   type ListProductsInput,
   listProducts,
   listProductsQuery,

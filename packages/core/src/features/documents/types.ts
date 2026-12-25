@@ -19,6 +19,8 @@ export type DocumentInput = {
   store?: DocumentStore
   /** Order line id to its shelf names; printed on the packing slip. */
   bins?: ReadonlyMap<string, string>
+  /** The shop's own version of the document; absent prints the built-in one. */
+  template?: string
 }
 
 export type DocumentStore = { address: string; logoUrl: string | null }

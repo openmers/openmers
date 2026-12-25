@@ -1,6 +1,6 @@
 import { expect, it } from "vitest"
+import { renderTemplate } from "../../../lib/template"
 import { orderPlacedType } from "../types/order_placed"
-import { renderTemplate } from "./engine"
 import { withPaymentFeeRow } from "./paymentFeeRow"
 
 const own = "<p>Kargo: {{shipping}}<br>Toplam: {{ total }}</p>"

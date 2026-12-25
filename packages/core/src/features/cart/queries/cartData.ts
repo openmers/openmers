@@ -1,5 +1,6 @@
 import type { SetPart } from "../../../lib/setParts"
 import type { PriceCandidate } from "../../pricing"
+import type { ShippingOptions } from "../../shipping"
 import type { PersonalizationValue } from "../personalization/schema"
 
 /** Cart address (generic keys, 02-ticaret `carts.shipping_address`). */
@@ -45,6 +46,8 @@ export type CartLineData = {
   productId: number
   /** Active collection memberships of the variant (promotion collection filters). */
   collectionIds?: number[]
+  /** Public ids of the same collections. */
+  collections?: string[]
   quantity: number
   /** Variant minimum order quantity (`min_order_qty`); `null`/absent means no minimum. */
   minOrderQty?: number | null
@@ -110,8 +113,8 @@ export type CartData = {
   defaultCurrency?: string
   /** Fee of the chosen payment method (cash on delivery); charged and taxed with the delivery. */
   paymentFee?: number
-  /** Grams of box and filling added to what is weighed. */
-  packageWeight?: number
+  /** Package weight, delivery rules and estimates of the channel. */
+  shippingOptions?: ShippingOptions
   /** Channel default shipping zone id; used by shipping only while the cart has no address. */
   defaultShippingZoneId?: number | null
 }

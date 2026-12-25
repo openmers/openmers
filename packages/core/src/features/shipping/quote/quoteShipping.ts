@@ -3,6 +3,8 @@ import { BUILT_IN_CALCULATORS } from "../calculators"
 import { withinLimits } from "../eligibility/limits"
 import { pickupEligible, type StockAt } from "../eligibility/pickup"
 import { zoneEligible } from "../eligibility/zone"
+import { applyRules } from "../rules/applyRules"
+import type { DeliveryRule } from "../rules/schema"
 import type { CalculatorDef, Parcel, ShipLine, ShippingMethod } from "../types"
 
 export type ShippingOption = {
@@ -13,6 +15,8 @@ export type ShippingOption = {
   amount: number
   taxCategoryId: number
   pickupLocationId: number | null
+  /** A delivery rule gave it another name. */
+  renamed?: true
 }
 
 export type QuoteInput = {
@@ -27,6 +31,11 @@ export type QuoteInput = {
   /** Grams of box and filling added to what is weighed. */
   packageWeight?: number
   stockAt: StockAt
+  /** The shop's rules, and what they look at besides the address. */
+  rules?: readonly DeliveryRule[]
+  collections?: ReadonlySet<string>
+  /** Whether `subtotal` is in the channel's default currency; absent means it is. */
+  ownCurrency?: boolean
   calculators?: ReadonlyMap<string, CalculatorDef<never>>
 }
 
@@ -51,7 +60,7 @@ const volume = (l: ShipLine) =>
  * Shipping options (10-kargo §1, pure, no queries). Only physical items are weighed (in a mixed
  * cart digital items do not count toward shipping); with no physical item no shipping is needed. Of the
  * channel-linked methods, those eligible by zone (warehouse stock for store pickup) and whose calculator returns
- * a result, sorted by fee. While the cart has no address, a zoned method is matched only against
+ * a result, sorted by fee, then changed by the shop's rules. While the cart has no address, a zoned method is matched only against
  * `fallbackZoneId` (the channel's default shipping zone) by id. Its own limits (`withinLimits`) come on top. A method with the checker of an app or a non-built-in calculator
  * (live rate app) is not offered here; the hook port is separate work.
  */
@@ -91,5 +100,10 @@ export function quoteShipping(input: QuoteInput): Quote {
     })
   }
   options.sort((a, b) => a.amount - b.amount || a.methodId - b.methodId)
-  return { needsShipping: true, parcel, options }
+  const cart = {
+    address: input.address,
+    subtotal: input.ownCurrency === false ? null : input.subtotal,
+    collections: input.collections ?? new Set<string>(),
+  }
+  return { needsShipping: true, parcel, options: applyRules(options, input.rules ?? [], cart) }
 }

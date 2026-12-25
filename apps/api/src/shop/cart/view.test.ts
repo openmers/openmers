@@ -42,13 +42,15 @@ function loaded(methodId: number | null): LoadedCart {
   } as unknown as LoadedCart
 }
 
+const SHOP = { id: 1, timezone: "UTC" }
+
 describe("cartView", () => {
   it("returns a null cart when nothing is loaded", async () => {
-    expect(await cartView(ctx, null, 1, "en")).toEqual({ cart: null })
+    expect(await cartView(ctx, null, SHOP, "en")).toEqual({ cart: null })
   })
 
   it("marks unpriced lines unavailable with null amounts and a reason", async () => {
-    const view = await cartView(ctx, loaded(5), 1, "en")
+    const view = await cartView(ctx, loaded(5), SHOP, "en")
     const [priced, noPrice, notSellable] = view.cart?.lines ?? []
     expect(noPrice).toMatchObject({ slug: null, thumb: null })
     expect(priced).toMatchObject({
@@ -83,7 +85,7 @@ describe("cartView", () => {
   })
 
   it("has no shipping method when methodId is null", async () => {
-    const view = await cartView(ctx, loaded(null), 1, "en")
+    const view = await cartView(ctx, loaded(null), SHOP, "en")
     expect(view.cart?.shippingMethod).toBeNull()
   })
 
@@ -108,7 +110,7 @@ describe("cartView", () => {
         data: cart,
         totals,
       } as unknown as LoadedCart,
-      1,
+      SHOP,
       "en",
     )
     expect(view.cart?.deliveryCountries).toEqual(["TR"])

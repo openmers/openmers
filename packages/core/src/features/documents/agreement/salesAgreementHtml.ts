@@ -1,17 +1,12 @@
 import MarkdownIt from "markdown-it"
+import { renderTemplate } from "../../../lib/template"
 import type { OrderView } from "../../orders"
 import { fillVariables } from "../../pages/legal/variables/fill"
 import type { ShopValues } from "../../pages/legal/variables/names"
 import { documentLang, type Labels, labelsFor } from "../labels"
-import {
-  addressLines,
-  escapeHtml,
-  header,
-  shell,
-  shipToBlock,
-  storeAddressLines,
-} from "../render/helpers"
-import { pricedLines } from "../render/orderSummary"
+import { addressLines, escapeHtml, shell, storeAddressLines } from "../render/helpers"
+import { headerSource, PRICED_LINES_SOURCE, SHIP_TO_SOURCE } from "../templates/builtIn"
+import { documentData } from "../templates/data"
 import type { DocumentStore } from "../types"
 import { orderValues } from "./orderValues"
 
@@ -48,16 +43,17 @@ export function salesAgreementHtml(input: AgreementInput): string {
       order: values,
     }),
   )
+  const data = documentData({ order, channelName, timezone: input.timezone })
   const body =
-    header(l.salesAgreement, order, channelName, l, input.timezone) +
+    renderTemplate(headerSource("salesAgreement"), data) +
     block(l.seller, [
       escapeHtml(store.legalName || channelName),
       storeAddressLines(store),
       escapeHtml(store.contactEmail),
     ]) +
     block(l.buyer, [escapeHtml(buyer.email), billing || shipping]) +
-    (billing && billing !== shipping ? shipToBlock(order, l) : "") +
-    pricedLines(order, l, lang) +
+    (billing && billing !== shipping ? renderTemplate(SHIP_TO_SOURCE, data) : "") +
+    renderTemplate(PRICED_LINES_SOURCE, data) +
     (order.paymentMethod ? block(l.payment, [escapeHtml(order.paymentMethod)]) : "") +
     texts.map((text) => `<section>${text}</section>`).join("<hr>")
   return shell(lang, `${l.salesAgreement} ${order.number}`, body, "dl{margin-bottom:24px}")

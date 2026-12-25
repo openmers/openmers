@@ -1,6 +1,7 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import type Database from "better-sqlite3"
 import { describe, expect, it } from "vitest"
+import { renderTemplate } from "../../../lib/template"
 import { rejectReturn } from "../../fulfillment/returns"
 import {
   base,
@@ -12,7 +13,6 @@ import {
   one,
   run,
 } from "../__testing__/notifyHarness"
-import { renderTemplate } from "../template/engine"
 import { buildReturnRejectedData, defaultTemplates, returnRejectedType } from "../types"
 import { createNotifyHandlers } from "./index"
 

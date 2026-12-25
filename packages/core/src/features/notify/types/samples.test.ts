@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { renderTemplate } from "../template/engine"
+import { renderTemplate } from "../../../lib/template"
 import { defaultTemplates, NOTIFICATION_TYPES } from "./registry"
 
 describe("notification samples", () => {

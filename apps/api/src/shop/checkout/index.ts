@@ -34,7 +34,7 @@ export const checkoutRoutes = new Hono<RpcEnv>()
     const view = await cartView(
       context,
       await currentCart(context, { companyId }),
-      context.ctx.channel.id,
+      context.ctx.channel,
       context.ctx.lang,
       companyId,
     )

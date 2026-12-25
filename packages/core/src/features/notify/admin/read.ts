@@ -2,11 +2,11 @@
 import { channels, notificationSettings, notificationTemplates } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { CtxActor } from "../../../ctx"
+import { variableNames } from "../../../lib/templateVariables"
 import type { Platform } from "../../../platform"
 import { SMS_TYPES, type SmsType, smsSample } from "../sms/texts"
 import { NOTIFICATION_TYPES, type NotificationTypeCode, toNotificationLang } from "../types"
 import { type EffectiveTemplate, effectiveTemplate, requireType } from "./template"
-import { variableNames } from "./variables"
 
 export type NotificationAdminCtx = {
   platform: Pick<Platform, "db" | "atomic">

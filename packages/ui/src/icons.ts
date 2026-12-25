@@ -14,6 +14,7 @@ export {
   Calendar,
   CalendarClock,
   Check,
+  ChevronDown,
   ChevronsUpDown,
   CircleAlert,
   CircleCheck,
