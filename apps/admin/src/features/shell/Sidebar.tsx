@@ -8,6 +8,7 @@ import { MORE_SETTINGS_SECTION, settingsSections } from "../../lib/settingsSecti
 import { lower } from "../../lib/text"
 import { m } from "../../paraglide/messages.js"
 import { AppsNav } from "./AppsNav"
+import { Brand } from "./Brand"
 
 const isSettings = (item: NavItem) => item.group === SETTINGS_GROUP
 
@@ -71,13 +72,7 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
         className,
       )}
     >
-      <Text
-        size="small"
-        weight="plus"
-        className={cn("px-2.5 pt-2 pb-1 text-sidebar-accent-foreground", label)}
-      >
-        {m.openmers()}
-      </Text>
+      <Brand compact={collapsed} className="h-9 shrink-0 px-1.5 text-sidebar-accent-foreground" />
       <button
         type="button"
         aria-label={m.search()}
