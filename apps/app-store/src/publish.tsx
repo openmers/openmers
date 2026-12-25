@@ -80,6 +80,8 @@ const keyFrom = (repository: Repository, { folder }: AppFolder) =>
     .at(-1)
     ?.toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
+    // every app here is for Openmers
+    .replace(/^openmers-(?=[a-z])/, "")
     .replace(/^-|-$/g, "") ?? ""
 
 const text = (value: unknown) => (typeof value === "string" ? value : "")
@@ -189,6 +191,10 @@ export function createPublish(config: PublishConfig | null, load: Load, page: An
       if (step === "callback") return await finishSignIn(config, sealer, { request, load, now })
       const user = await readUser(sealer, request, now)
       if (!user) return page(<WelcomePage lang={lang} on failed={failed} />)
+      // GitHub comes back from choosing repositories to one address, whatever language they left in
+      if (url.searchParams.has("setup_action") && user.lang !== lang) {
+        return see(publishPath(user.lang))
+      }
       const visit: Visit = { ...input, user, load, bot: config.bot, page }
       if (request.method === "POST") return await send(visit)
       if (step) {

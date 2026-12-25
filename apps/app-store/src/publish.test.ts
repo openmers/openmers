@@ -49,7 +49,7 @@ async function setup() {
     [/\/user$/, () => ({ login: "ada" })],
     [/\/user\/installations\?/, () => ({ installations: [{ id: 7 }] })],
     [/\/user\/installations\/7\/repositories/, () => ({ repositories: state.repositories })],
-    [/\/repos\/acme\/\w+\/commits\/main$/, () => ({ sha: "c".repeat(40) })],
+    [/\/repos\/acme\/[\w-]+\/commits\/main$/, () => ({ sha: "c".repeat(40) })],
     [/\/repos\/openmers\/apps\/installation$/, () => ({ id: 9 })],
     [/\/installations\/9\/access_tokens$/, () => ({ token: "bot-token" })],
     [/\/pulls\?/, () => state.pulls],
@@ -109,8 +109,8 @@ async function setup() {
       .getSetCookie()
       .find((cookie) => cookie.startsWith(`__Host-${name}=`))
       ?.split(";")[0] ?? ""
-  const signIn = async () => {
-    const start = await get("/publish/start")
+  const signIn = async (from = "/publish") => {
+    const start = await get(`${from}/start`)
     const to = new URL(start.headers.get("location") ?? "")
     const back = `/publish/callback?code=x&state=${to.searchParams.get("state")}`
     return cookieOf(await get(back, cookieOf(start, "start")), "user")
@@ -172,6 +172,16 @@ it("refuses another site, a repository that was not given, someone else's app an
   state.repositories = [repo("acme/depot", { permissions: { push: false } })]
   expect(await (await send({}, user)).text()).toContain("not among those")
   expect(wrote()).toBe(false)
+})
+
+it("comes back from choosing repositories in the visitor's language, and offers a short name", async () => {
+  const { state, get, signIn } = await setup()
+  const user = await signIn("/tr/publish")
+  const back = await get("/publish?setup_action=install", user)
+  expect(back.headers.get("location")).toBe("/tr/publish")
+  state.repositories = [repo("acme/openmers-labels")]
+  const form = await (await get("/publish/acme/openmers-labels", user)).text()
+  expect(form).toContain('value="labels"')
 })
 
 it("asks which app when a repository has several", async () => {

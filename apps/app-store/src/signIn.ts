@@ -3,12 +3,16 @@ import { github, type Load } from "./github"
 import { forget, type Sealer } from "./session"
 import type { Lang } from "./words"
 
-export type User = { token: string; login: string }
+export type User = { token: string; login: string; lang: Lang }
 export type SignInConfig = { clientId: string; clientSecret: string }
 
 const HOUR = 3_600_000
 const started = z.object({ state: z.string(), verifier: z.string(), lang: z.enum(["en", "tr"]) })
-const user = z.object({ token: z.string(), login: z.string() })
+const user = z.object({
+  token: z.string(),
+  login: z.string(),
+  lang: z.enum(["en", "tr"]).default("en"),
+})
 
 const random = () =>
   crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "")
@@ -81,7 +85,7 @@ export async function finishSignIn(
     .safeParse(await answer.json()).data
   if (!token || !("access_token" in token)) return failed(token?.error ?? `GitHub ${answer.status}`)
   const { login } = await github(load, token.access_token)("/user", z.object({ login: z.string() }))
-  const kept = await sealer.seal("user", { token: token.access_token, login }, now + 8 * HOUR)
+  const kept = await sealer.seal("user", { token: token.access_token, login, lang }, now + 8 * HOUR)
   return redirect(publishPath(lang), [kept, forget("start")])
 }
 
