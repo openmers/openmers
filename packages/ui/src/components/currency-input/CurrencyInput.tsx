@@ -1,6 +1,6 @@
 import { type ChangeEvent, type ComponentProps, type FormEvent, useState } from "react"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "../../ui/input-group"
 import { cn } from "../../utils/cn"
+import { NumberInput } from "../number-input"
 
 type Props = Omit<ComponentProps<"input">, "size" | "prefix"> & {
   size?: "base" | "small"
@@ -9,10 +9,8 @@ type Props = Omit<ComponentProps<"input">, "size" | "prefix"> & {
 }
 
 export function CurrencyInput({
-  size = "base",
   symbol,
   code,
-  disabled,
   "aria-invalid": ariaInvalid,
   onInvalid,
   onChange,
@@ -33,23 +31,15 @@ export function CurrencyInput({
   }
 
   return (
-    <InputGroup className={cn(size === "small" && "h-7", className)}>
-      <InputGroupAddon role="presentation" className="uppercase">
-        {code}
-      </InputGroupAddon>
-      <InputGroupInput
-        className="text-end"
-        disabled={disabled}
-        aria-invalid={ariaInvalid || !valid || undefined}
-        onInvalid={handleInvalid}
-        onChange={handleChange}
-        {...rest}
-      />
-      {symbol === code ? null : (
-        <InputGroupAddon role="presentation" align="inline-end">
-          {symbol}
-        </InputGroupAddon>
-      )}
-    </InputGroup>
+    <NumberInput
+      // room for the buttons and an amount such as 125000.00
+      className={cn("min-w-40", className)}
+      prefix={<span title={code}>{symbol}</span>}
+      inputClassName="text-end"
+      aria-invalid={ariaInvalid || !valid || undefined}
+      onInvalid={handleInvalid}
+      onChange={handleChange}
+      {...rest}
+    />
   )
 }

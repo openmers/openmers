@@ -106,7 +106,7 @@ export function VariantGoodsFields({
           <Input
             id="variant-measure"
             inputMode="decimal"
-            className="w-24"
+            className="w-28"
             value={measure.quantity}
             onChange={(event) => setMeasure({ quantity: event.target.value })}
           />
@@ -126,7 +126,7 @@ export function VariantGoodsFields({
             id="variant-measure-per"
             type="number"
             min={1}
-            className="w-20"
+            className="w-28"
             value={measure.perQuantity}
             onChange={(event) => setMeasure({ perQuantity: event.target.value })}
           />

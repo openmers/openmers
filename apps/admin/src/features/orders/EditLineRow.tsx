@@ -39,7 +39,7 @@ export function EditLineRow({
           type="number"
           min={1}
           max={1_000_000}
-          className="w-24"
+          className="w-28"
           aria-label={m.quantity_for({ name: line.name })}
           disabled={removed || disabled}
           value={quantity}

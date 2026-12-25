@@ -43,6 +43,7 @@ export function TwoStepSetup({
         <Label htmlFor="two-step-code">{m.n3_code_shown_in_the_app()}</Label>
         <Input
           id="two-step-code"
+          type="text"
           inputMode="numeric"
           autoComplete="one-time-code"
           maxLength={7}

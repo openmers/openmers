@@ -118,7 +118,7 @@ export function StockCountPage() {
                     <Input
                       inputMode="numeric"
                       size="small"
-                      className="w-24"
+                      className="w-28"
                       aria-label={m.counted_2({ sku: row.sku })}
                       aria-invalid={count.invalid(row.variantId) ? true : undefined}
                       value={count.value(row.variantId)}

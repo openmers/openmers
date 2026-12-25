@@ -4,10 +4,19 @@ import { m } from "../../paraglide/messages.js"
 import { Input as BaseInput } from "../../ui/input"
 import { cn } from "../../utils/cn"
 import { IconButton } from "../icon-button"
+import { NumberInput } from "../number-input"
 
 type Props = Omit<ComponentProps<"input">, "size"> & { size?: "base" | "small" }
 
-export function Input({ className, type, size = "base", ...rest }: Props) {
+/** A code made of digits is not a number: give it `type="text"` with its `inputMode`. */
+const isNumber = ({ type, inputMode }: Props) =>
+  type === "number" || (!type && (inputMode === "numeric" || inputMode === "decimal"))
+
+export function Input(props: Props) {
+  return isNumber(props) ? <NumberInput {...props} /> : <TextInput {...props} />
+}
+
+function TextInput({ className, type, size = "base", ...rest }: Props) {
   const [shown, setShown] = useState(false)
   const isPassword = type === "password"
   const isSearch = type === "search"

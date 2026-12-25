@@ -110,5 +110,7 @@
   "results": "sonuç",
   "pages": "sayfa",
   "no_results": "Sonuç yok",
-  "no_results_hint": "Aramayı veya filtreyi değiştirin."
+  "no_results_hint": "Aramayı veya filtreyi değiştirin.",
+  "decrease": "Azalt",
+  "increase": "Artır"
 }

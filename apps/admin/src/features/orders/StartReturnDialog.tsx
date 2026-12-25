@@ -140,7 +140,7 @@ function ReturnForm({
               </div>
               {picked[line.id] ? (
                 <div className="flex items-end gap-3">
-                  <div className="flex w-24 flex-col gap-1">
+                  <div className="flex w-28 flex-col gap-1">
                     <Label htmlFor={`return-qty-${line.id}`}>{m.quantity()}</Label>
                     <Input
                       id={`return-qty-${line.id}`}

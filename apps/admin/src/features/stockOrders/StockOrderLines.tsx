@@ -54,7 +54,7 @@ export function StockOrderLines({
                 <TableCell>
                   <Input
                     size="small"
-                    className="w-24"
+                    className="w-28"
                     inputMode="numeric"
                     aria-label={m.quantity_of_2({ sku: line.sku })}
                     value={line.quantity}
@@ -67,7 +67,7 @@ export function StockOrderLines({
                   <TableCell>
                     <Input
                       size="small"
-                      className="w-28"
+                      className="w-32"
                       inputMode="decimal"
                       aria-label={m.unit_cost_of({ sku: line.sku })}
                       value={line.cost}

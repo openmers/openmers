@@ -58,7 +58,7 @@ export function ReceiveLines({ order, canWrite }: { order: StockOrder; canWrite:
   const field = (item: StockOrder["items"][number], part: "received" | "rejected") => (
     <Input
       size="small"
-      className="w-20"
+      className="w-28"
       inputMode="numeric"
       aria-label={`${part === "received" ? m.arrived() : m.refused()} ${item.sku}`}
       aria-invalid={fits(item) ? undefined : true}

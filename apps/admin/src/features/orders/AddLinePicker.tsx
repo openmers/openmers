@@ -108,7 +108,7 @@ export function AddLinePicker({
               type="number"
               min={1}
               max={1_000_000}
-              className="w-24"
+              className="w-28"
               aria-label={m.add_quantity_for({ name: addition.name })}
               disabled={disabled}
               value={addition.quantity}

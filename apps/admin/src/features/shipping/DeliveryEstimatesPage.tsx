@@ -85,7 +85,7 @@ function EstimatesForm({ saved }: { saved: DeliveryEstimates }) {
       type="number"
       min={min}
       max={max}
-      className="w-24"
+      className="w-28"
       value={value}
       onChange={(event) => {
         set(event.target.value)

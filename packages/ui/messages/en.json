@@ -110,5 +110,7 @@
   "results": "results",
   "pages": "pages",
   "no_results": "No results",
-  "no_results_hint": "Try another search or filter."
+  "no_results_hint": "Try another search or filter.",
+  "decrease": "Decrease",
+  "increase": "Increase"
 }

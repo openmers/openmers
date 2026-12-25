@@ -113,7 +113,7 @@ export function DraftLines({
                   <TableCell>
                     <Input
                       size="small"
-                      className="w-20"
+                      className="w-28"
                       inputMode="numeric"
                       aria-label={m.quantity_of({ label })}
                       value={line.quantity}
@@ -123,7 +123,7 @@ export function DraftLines({
                   <TableCell>
                     <Input
                       size="small"
-                      className="w-28"
+                      className="w-32"
                       inputMode="decimal"
                       placeholder={line.variant ? m.shop_price() : "0.00"}
                       aria-label={m.price_of({ label })}

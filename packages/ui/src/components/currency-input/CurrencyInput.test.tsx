@@ -4,18 +4,19 @@ import { describe, expect, it, vi } from "vitest"
 import { CurrencyInput } from "./CurrencyInput"
 
 describe("CurrencyInput", () => {
-  it("renders the currency code and symbol around a textbox", () => {
+  it("renders the symbol, named by its code, before a textbox", () => {
     render(<CurrencyInput symbol="$" code="usd" aria-label="Amount" />)
 
     const input = screen.getByRole("textbox", { name: "Amount" })
     expect(input).toHaveClass("text-end", "bg-transparent", "flex-1")
+    expect(screen.getByTitle("usd")).toHaveTextContent("$")
   })
 
   it("focuses the input when the wrapper is clicked", async () => {
     const user = userEvent.setup()
     render(<CurrencyInput symbol="$" code="usd" aria-label="Amount" />)
 
-    const wrapper = screen.getByText("usd").closest("div")
+    const wrapper = screen.getByText("$").closest("div")
     await user.click(wrapper as HTMLElement)
 
     expect(screen.getByRole("textbox")).toHaveFocus()

@@ -60,7 +60,8 @@ describe("RecordFieldsCard", () => {
   it("is read-only without the permission and absent without fields", async () => {
     open("customer", false)
     expect(await screen.findByLabelText("Shoe size")).toBeDisabled()
-    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+    // only the buttons of number fields, and none of them works
+    for (const button of screen.queryAllByRole("button")) expect(button).toBeDisabled()
   })
 
   it("asks for no values when this kind of record has no field", async () => {

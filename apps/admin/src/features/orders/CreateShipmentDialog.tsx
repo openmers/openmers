@@ -101,7 +101,7 @@ function ShipmentForm({
                   {line.quantity} {pickup ? m.to_prepare() : m.to_ship()}
                 </Text>
               </div>
-              <div className="flex w-24 flex-col gap-1">
+              <div className="flex w-28 flex-col gap-1">
                 <Label htmlFor={`qty-${line.id}`}>{m.qty()}</Label>
                 <Input
                   id={`qty-${line.id}`}

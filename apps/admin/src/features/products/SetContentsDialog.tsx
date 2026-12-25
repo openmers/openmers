@@ -83,7 +83,7 @@ export function SetContentsDialog({ variant }: { variant: Variant }) {
                 </div>
                 <Input
                   type="number"
-                  className="w-20"
+                  className="w-28"
                   aria-label={m.quantity_of_2({ sku: item.sku })}
                   min={1}
                   max={999}

@@ -81,7 +81,7 @@ export function VariantRows({
         )
       })}
       {cells.locations.map((location) => (
-        <TableCell key={location.publicId} className="min-w-20 align-top">
+        <TableCell key={location.publicId} className="min-w-28 align-top">
           <Text size="small" className="text-muted-foreground">
             {m.in_total({
               reduce: group.variants.reduce(
@@ -155,7 +155,7 @@ export function VariantRows({
                 </TableCell>
               ))}
               {cells.locations.map((location) => (
-                <TableCell key={location.publicId} className="min-w-20 align-top">
+                <TableCell key={location.publicId} className="min-w-28 align-top">
                   <StockInput cells={cells} variant={variant} location={location} />
                 </TableCell>
               ))}
