@@ -1,4 +1,4 @@
-import { Label, Text, Textarea } from "@openmers/ui"
+import { CodeEditor, Label, Text } from "@openmers/ui"
 import { m } from "../../paraglide/messages.js"
 
 /** The HTML of a document and the variables it can use. */
@@ -21,15 +21,14 @@ export function HtmlFields({
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <Label htmlFor="document-html">HTML</Label>
-        <Textarea
+        <CodeEditor
           id="document-html"
+          language="html"
           maxLength={100_000}
-          className="min-h-128 font-mono text-sm"
-          dir="ltr"
-          spellCheck={false}
+          className="min-h-128"
           value={html}
           disabled={disabled}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={onChange}
         />
       </div>
       <Text size="small" weight="plus">

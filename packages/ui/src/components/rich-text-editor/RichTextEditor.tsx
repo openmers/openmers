@@ -3,6 +3,7 @@ import { CodeXml, RemoveFormatting } from "lucide-react"
 import { type RefObject, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
 import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
+import { CodeEditor } from "../code-editor"
 import { AlignTool, BlockTool, ListTools } from "./BlockTools"
 import { editorExtensions } from "./extensions"
 import { ImageTool, type UploadImage } from "./ImageTool"
@@ -166,13 +167,13 @@ export function RichTextEditor({
           </Tool>
         </div>
         {source ? (
-          <textarea
+          <CodeEditor
+            language="html"
             aria-label={m.html()}
-            spellCheck={false}
             disabled={disabled}
             value={value}
-            onChange={(event) => onChange(event.target.value)}
-            className="block min-h-40 w-full resize-y bg-transparent px-4 pt-1 pb-4 font-mono text-xs/5 outline-none"
+            onChange={onChange}
+            className="rounded-none focus-within:shadow-none"
           />
         ) : (
           <EditorContent editor={editor} className={TEXT_CLASS} />

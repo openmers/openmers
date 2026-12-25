@@ -1,4 +1,4 @@
-import { Input, Label, Text, Textarea } from "@openmers/ui"
+import { CodeEditor, Input, Label, Text } from "@openmers/ui"
 import { m } from "../../paraglide/messages.js"
 import type { TemplateDraft } from "./notificationTypes"
 
@@ -33,13 +33,14 @@ export function TemplateFields({
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="template-html">{m.html({ value: code })}</Label>
-        <Textarea
+        <CodeEditor
           id="template-html"
+          language="html"
           maxLength={100_000}
-          className="min-h-96 font-mono text-sm"
+          className="min-h-96"
           value={html}
           disabled={disabled}
-          onChange={(event) => onChange({ subject, html: event.target.value })}
+          onChange={(next) => onChange({ subject, html: next })}
         />
       </div>
       <div className="flex flex-col gap-1">

@@ -1,5 +1,5 @@
 import type { Pixel } from "@openmers/contract"
-import { Hint, Input, Label, Textarea } from "@openmers/ui"
+import { CodeEditor, Hint, Input, Label } from "@openmers/ui"
 import { ChoiceField } from "../../components/ChoiceField"
 import { SwitchRow } from "../../components/SettingsPage"
 import { m } from "../../paraglide/messages.js"
@@ -48,16 +48,15 @@ export function PixelFields({
       {pixel.kind === "custom" ? (
         <div className="flex flex-col gap-1">
           <Label htmlFor={`${id}-code`}>{m.javascript()}</Label>
-          <Textarea
+          <CodeEditor
             id={`${id}-code`}
+            language="javascript"
             required
-            rows={8}
             maxLength={20000}
-            spellCheck={false}
-            className="font-mono"
+            className="min-h-56"
             placeholder={EXAMPLE}
             value={pixel.code}
-            onChange={(event) => onChange({ ...pixel, code: event.target.value })}
+            onChange={(code) => onChange({ ...pixel, code })}
           />
           <Hint>{m.runs_apart_from_the_page_it_gets_the()}</Hint>
         </div>

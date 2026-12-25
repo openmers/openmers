@@ -82,6 +82,10 @@
   --color-magic-surface: var(--magic-surface);
   --color-magic-border: var(--magic-border);
   --color-magic-icon: var(--magic-icon);
+  --color-code-tag: var(--code-tag);
+  --color-code-attribute: var(--code-attribute);
+  --color-code-string: var(--code-string);
+  --color-code-comment: var(--code-comment);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -191,6 +195,10 @@
   --magic-surface: #ede6fe;
   --magic-border: #dacff7;
   --magic-icon: #7854f6;
+  --code-tag: #15803d;
+  --code-attribute: #1d4ed8;
+  --code-string: #b91c1c;
+  --code-comment: #92580a;
   --chart-1: #13acf0;
   --chart-2: #6a42e9;
   --chart-3: #597eed;
@@ -318,6 +326,10 @@
   --magic-surface: #241a45;
   --magic-border: #392a6b;
   --magic-icon: #a48af9;
+  --code-tag: #75d63b;
+  --code-attribute: #8ab4ff;
+  --code-string: #ff9d96;
+  --code-comment: #dba75f;
   --chart-1: #1a9fdd;
   --chart-2: #7850ec;
   --chart-3: #7c9cf5;

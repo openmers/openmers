@@ -1,6 +1,7 @@
 import {
   Alert,
   Button,
+  CodeEditor,
   Container,
   FocusModal,
   FocusModalBody,
@@ -13,7 +14,6 @@ import {
   Hint,
   Label,
   Text,
-  Textarea,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -112,14 +112,14 @@ export function ThemeSettingsEditor({ state, canWrite }: Props) {
           <ThemeColorFields settings={settingsObject} onChange={updateColor} />
           <div className="flex flex-col gap-1">
             <Label htmlFor="theme-settings">{m.settings_json()}</Label>
-            <Textarea
+            <CodeEditor
               id="theme-settings"
-              className="min-h-64 font-mono"
-              spellCheck={false}
+              language="json"
+              className="min-h-64"
               value={text}
               aria-invalid={errors.json ? true : undefined}
               aria-describedby={errors.json ? "theme-settings-error" : undefined}
-              onChange={(event) => setText(event.target.value)}
+              onChange={setText}
             />
             {errors.json ? (
               <Hint id="theme-settings-error" variant="error">
