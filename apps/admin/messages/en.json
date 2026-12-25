@@ -4015,5 +4015,11 @@
   "draft_changed_since_store": "This draft started from version {version} by {publisher} in the app store, but its files were changed here. Nobody approved the changes.",
   "server_app_withdrawn": "{a} was taken out of the app store: {b}",
   "on_the_cart_page": "On the cart page",
-  "it_sees_the_items_in_the_cart": "{detail} It sees which items are in the cart and can add more when a visitor presses its button. It never sees the checkout, personalization or a visitor's cookies."
+  "it_sees_the_items_in_the_cart": "{detail} It sees which items are in the cart and can add more when a visitor presses its button. It never sees the checkout, personalization or a visitor's cookies.",
+  "on_the_home_page": "On the home page",
+  "on_every_collection_page": "On every collection page",
+  "on_the_page_of_an_order": "On the page of an order, after buying too",
+  "at_the_bottom_of_every_page": "At the bottom of every page",
+  "this_is_only_a_preview_visitors_see_it": "This is a preview. Once you apply the app, visitors see it in the shop, in the places named below.",
+  "paused_app_hint": "Paused: it is not in the menu or in the shop, and its data is kept. Choose Resume to open it again."
 }

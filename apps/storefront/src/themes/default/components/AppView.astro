@@ -4,7 +4,7 @@ import { getChannelInfo } from "../../../lib/api"
 /** A view of one of the shop's own apps, in a frame that can reach neither the page nor its cookies. */
 type Props = {
   app: string
-  /** `product`, `cart`, or `page:` and the path. */
+  /** A place such as `product`, or `page:` and the path. */
   view: string
   title: string
   /** What the app's component is given. */
@@ -12,7 +12,7 @@ type Props = {
 }
 const { app, view, title, data } = Astro.props
 const { themeVars = {}, apps } = await getChannelInfo()
-const cart = apps?.find(({ key }) => key === app)?.cart === true
+const cart = apps?.find(({ key }) => key === app)?.places?.includes("cart") === true
 ---
 
 <iframe

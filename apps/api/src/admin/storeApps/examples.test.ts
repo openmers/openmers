@@ -25,15 +25,17 @@ it("hands out the examples as they are in the admin, and they hold every rule", 
   const before = readFileSync(file, "utf8")
   execFileSync("node", [script])
   expect(readFileSync(file, "utf8")).toBe(before)
-  // the app that the docs build step by step
-  const lesson = new URL(
-    "../../../../../integration-tests/docs-media/packing-list/",
-    import.meta.url,
-  )
-  const taught = Object.fromEntries(
-    readdirSync(lesson).map((name) => [name, readFileSync(new URL(name, lesson), "utf8")]),
-  )
-  for (const files of [...Object.values(examples), { "app.json": "", ...taught }]) {
+  // the apps that the docs build step by step
+  const lessons = ["packing-list", "delivery-note"].map((name) => {
+    const lesson = new URL(`../../../../../integration-tests/docs-media/${name}/`, import.meta.url)
+    return Object.fromEntries(
+      readdirSync(lesson).map((file) => [file, readFileSync(new URL(file, lesson), "utf8")]),
+    )
+  })
+  for (const files of [
+    ...Object.values(examples),
+    ...lessons.map((files) => ({ "app.json": "", ...files })),
+  ]) {
     const manifest = parseManifest(files["app.json"], Object.keys(files))
     expect(draftProblems({ files, manifest, problem: null }, rpcAdminRoutes)).toEqual([])
     expect(uiProblems(files)).toEqual([])

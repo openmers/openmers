@@ -1,6 +1,7 @@
 ---
 import type { GuestOrderProps } from "../../../lib/guestOrderPage"
 import { m } from "../../../paraglide/messages.js"
+import AppParts from "../components/AppParts.astro"
 import DownloadSection from "../components/DownloadSection.astro"
 import GiftCardSection from "../components/GiftCardSection.astro"
 import OrderDetail from "../components/OrderDetail.astro"
@@ -98,6 +99,7 @@ const { t } = Astro.locals
     fulfillments={fulfillments}
   />
 
+  <AppParts place="order" lang={lang} defaultLang={defaultLang} title={title} data={{ order: { number } }} />
   <GiftCardSection giftCards={giftCards} />
   <DownloadSection downloads={downloads} />
 

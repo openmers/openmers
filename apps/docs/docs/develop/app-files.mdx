@@ -49,7 +49,7 @@ Only `name` is required. This one uses almost everything:
 | `events` | What to run after something happened |
 | `schedules` | What to run when, as a five-field cron expression in the shop's time zone |
 | `checkout` | Extra fields of the order form, and a function that may refuse the order |
-| `storefront` | Pages at `/apps/<name>`, a `product` part for product pages, a `cart` part for the cart page, and the functions visitors may run |
+| `storefront` | Pages at `/apps/<name>`, parts on [pages of the shop](/develop/storefront-apps) (`home`, `collection`, `product`, `cart`, `order`, `footer`), and the functions visitors may run |
 | `buyers` | `orderInfo`, `mail`, or `credit` with a `dailyMax` |
 | `services` | Outside addresses and the name of the key each one needs |
 | `health` | A function that checks every day whether the app still works |
@@ -120,7 +120,7 @@ export default async ({ fields, lang }, { store }) => {
 
 Every button, field, table and heading has to come from `@openmers/ui`. A draft with plain `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<h1>` or `<style>` cannot be applied, and its page says what to use instead. For the layout, use `<div>` with Tailwind classes.
 
-A page has no network, cookies or storage of its own. Pages in the shop get `lang` and `query`, the product part gets `lang` and `product`. The cart part gets `lang`, `path` (the address of the app's own page) and `cart.lines`, each with `variant`, `name`, `quantity` and `personalized`.
+A page has no network, cookies or storage of its own. Pages in the shop get `lang` and `query`, parts get `lang`, `path` and [what belongs to their place](/develop/storefront-apps#where-can-an-app-show-something).
 
 Anyone can run the functions listed under `storefront.functions` with any input. Check the input there, and never return other people's data.
 

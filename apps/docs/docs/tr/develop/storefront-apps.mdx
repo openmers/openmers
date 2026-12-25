@@ -1,0 +1,203 @@
+---
+title: "Uygulama vitrinde nasıl görünür?"
+description: "Uygulamanızın bir bölümünü ürün sayfasına, sepete ve mağazanın diğer sayfalarına koyun. İlk dosyadan canlı mağazaya kadar bütün adımlar."
+sidebar:
+  label: "Vitrinde uygulamalar"
+---
+
+Uygulama, mağazanın hangi sayfalarında bölüm istediğini yazar ve her biri için bir bileşen verir. Temada bu sayfaların her birinde hazır bir yer vardır, bu yüzden mağaza sahibi tema kodunu değiştirmez.
+
+![Ürün sayfasında bir uygulamanın yazısı](../../media/tr/app-in-shop-2.webp)
+
+## Uygulama nerelerde görünebilir?
+
+| `storefront` altında | Göründüğü yer | Bileşenin aldığı bilgi |
+| --- | --- | --- |
+| `home` | Ana sayfa, ürünlerin altı | |
+| `collection` | Her koleksiyon sayfası, ürünlerin altı | `collection.slug`, `collection.title` |
+| `product` | Her ürün sayfası, sepete ekle düğmesinin altı | `product.id`, `product.title` |
+| `cart` | Sepet sayfası, ödeme düğmesinin altı | `cart.lines` içinde `variant`, `name`, `quantity`, `personalized` |
+| `order` | Sipariş sayfası, satın aldıktan hemen sonra da | `order.number` |
+| `footer` | Her sayfanın altı | |
+| `pages` | `/apps/<ad>` adresinde kendi sayfası | `query` |
+
+Her bileşen ayrıca `lang` alır. Bölümler `path` da alır, bu uygulamanın kendi sayfasının adresidir. Sipariş formundaki sorular bileşen değildir, onları [`checkout.fields`](/develop/app-files) altına yazın.
+
+## Parçalar birbirine nasıl bağlanır?
+
+1. Ziyaretçi bir sayfa açar. Vitrin, orada bölümü olan canlı uygulamaları mağazaya sorar.
+2. Her bölüm, ekrana yaklaşınca kapalı bir çerçevede yüklenir.
+3. Bileşen `shop.run("read")` çağırır. Vitrin bunu sunucudaki işlevinize iletir.
+4. İşlev uygulamanın kayıtlarını veya mağazayı okur, yanıtı bileşene döner.
+
+Çerçeve uygulamayı çevresindeki sayfadan, çerezlerden ve ödemeden uzak tutar. Bu yüzden bölüm sayfanın üzerinde yüzemez ve temanın görünümünü değiştiremez.
+
+## Nasıl yapılır?
+
+Bu uygulama her ürün sayfasında ve sepette teslimatla ilgili bir cümle gösterir. Cümleyi ekip panelde yazar. `delivery-note` adında bir klasör açıp şu beş dosyayı koyun.
+
+```json title="app.json"
+{
+  "name": "Delivery note",
+  "description": "A sentence about delivery on every product page and in the cart.",
+  "icon": { "glyph": "truck", "color": "blue" },
+  "records": ["note"],
+  "functions": {
+    "read": { "file": "read.js" },
+    "save": { "file": "save.js" }
+  },
+  "page": { "file": "page.tsx" },
+  "storefront": {
+    "product": { "file": "note.tsx" },
+    "cart": { "file": "note.tsx" },
+    "functions": ["read"]
+  }
+}
+```
+
+`product` ve `cart` aynı bileşeni kullanabilir. `storefront.functions`, ziyaretçilerin çalıştırabildiği işlevleri sayar. `save` orada olmadığı için onu yalnız ekip çalıştırır.
+
+```js title="read.js"
+export default async (input, { store }) => {
+  const note = await store("records.get", { type: "note", key: "delivery" })
+  return note?.data ?? ""
+}
+```
+
+```js title="save.js"
+export default async (text, { store }) => {
+  if (typeof text !== "string" || text.length > 200)
+    throw new Error("Write at most 200 characters.")
+  await store("records.put", { type: "note", key: "delivery", data: text.trim() })
+}
+```
+
+Mağazadaki bileşen, not yazılana kadar hiçbir şey göstermez:
+
+```tsx title="note.tsx"
+import { shop } from "@openmers/app"
+import { Alert } from "@openmers/ui"
+import { useEffect, useState } from "react"
+
+export default function Note() {
+  const [text, setText] = useState("")
+  useEffect(() => {
+    // a visitor who cannot see the note can still buy
+    shop
+      .run("read")
+      .then((saved) => setText(saved as string))
+      .catch(() => undefined)
+  }, [])
+  return text ? <Alert variant="info">{text}</Alert> : null
+}
+```
+
+Ekibin sayfası notu kaydeder:
+
+```tsx title="page.tsx"
+import { shop } from "@openmers/app"
+import { Alert, Button, Container, Heading, Input, toast } from "@openmers/ui"
+import { useEffect, useState } from "react"
+
+export default function Page() {
+  const [text, setText] = useState("")
+  const [problem, setProblem] = useState<string>()
+  const failed = (error: Error) => setProblem(error.message)
+  useEffect(() => {
+    shop
+      .run("read")
+      .then((saved) => setText(saved as string))
+      .catch((error: Error) => setProblem(error.message))
+  }, [])
+
+  const save = () =>
+    shop
+      .run("save", text)
+      .then(() => toast.success("Saved"))
+      .catch(failed)
+
+  return (
+    <Container className="flex flex-col gap-3">
+      <Heading level="h1">Delivery note</Heading>
+      {problem ? <Alert variant="error">{problem}</Alert> : null}
+      <Input
+        aria-label="Note"
+        placeholder="Order before 2 pm and it ships today."
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      <div>
+        <Button onClick={save}>Save</Button>
+      </div>
+    </Container>
+  )
+}
+```
+
+## Nasıl yayına alınır?
+
+<Steps>
+<Step title="Klasörü yükleyin">
+
+**Ayarlar → Uygulamalar** sayfasında **Uygulama yükle**'yi seçin. Taslak her bölümün önizlemesini gösterir. Önizleme henüz mağazada değildir.
+
+</Step>
+<Step title="Uygulayın">
+
+**Uygula**'ya basın. Mağaza uygulamayı yaklaşık on saniye içinde tanır.
+
+</Step>
+<Step title="Notu yazıp mağazaya bakın">
+
+Uygulamayı açın, bir cümle kaydedin, sonra mağazada bir ürün açın.
+
+![Uygulama yüklenir, uygulanır ve mağazada görünür](../../media/tr/app-in-shop.webp)
+
+![Uygulamanın paneldeki sayfası](../../media/tr/app-in-shop-1.webp)
+
+</Step>
+</Steps>
+
+## Bölüm nasıl ürün gösterir veya sepeti doldurur?
+
+`shop.items`, `shop.addToCart` ve `shop.share` kullanın. Ayrıntıları [uygulama başvurusunda](/develop/app-files). Tam örnek [sepet paylaşımı](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/cart-share) uygulamasıdır.
+
+## Temayı değiştirdiyseniz ne olur?
+
+Yerler şablonlarda birer satırdır. Şablonu değiştirirken bu satırı koruyun veya uygulamaların görünmesini istediğiniz yere taşıyın:
+
+```astro
+<AppParts place="product" lang={lang} defaultLang={defaultLang} title={title} data={{ product: { id: product.id, title: product.title } }} />
+```
+
+Hiçbir şablonda bulunmayan yer boş kalır.
+
+## Kendi vitrininizi yaptıysanız ne yapmalısınız?
+
+`channelInfo` canlı uygulamaları ve `places` listesini verir. Görünümün kodunu alıp çerçeveye verin. Örnekte `shop`, [tipli istemcidir](/develop/api):
+
+```ts
+import { hostAppFrame } from "@openmers/contract/appFrame"
+
+const { apps } = await shop.catalog.channelInfo()
+for (const { key } of apps.filter(({ places }) => places.includes("product"))) {
+  const code = await shop.apps.code({ app: key, view: "product" })
+  hostAppFrame(iframe, {
+    page: { ...code, props: { lang: "en", path: `/apps/${key}`, product: { id, title } }, shop: { vars: {} } },
+    onSize: (height) => { iframe.style.height = `${height}px` },
+    onOpen: (path) => location.assign(path),
+    run: async (run, input) => {
+      const { ok, output, message } = await shop.apps.run({ app: key, run, input })
+      if (!ok) throw new Error(message ?? "")
+      return output
+    },
+  })
+  iframe.src = "/admin/app-frame.html"
+}
+```
+
+`/admin/app-frame.html` vitrininizle aynı adreste olmalı. Uygulamalarınız kullanıyorsa `items`, `addToCart` ve `share` da verin. [Varsayılan vitrin](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts) bunu böyle yapıyor.
+
+## Neler yapılamaz?
+
+Uygulama ödeme alamaz, fiyat değiştiremez, müşteri hesabına sayfa ekleyemez ve temaya betik koyamaz. Bunlar için [temayı](/develop/themes) değiştirin veya [modül](/develop/modules) yazın.

@@ -47,7 +47,7 @@ export {
 export { type DraftReview, type FileChange, reviewDraft } from "./review"
 export { readSeen, reportSeen } from "./seen"
 export { listStorefrontApps } from "./storefront"
-export { type StorefrontApp, storefrontFile } from "./storefrontManifest"
+export { placesOf, type StorefrontApp, storefrontFile } from "./storefrontManifest"
 export {
   publicData,
   queueEventRuns,

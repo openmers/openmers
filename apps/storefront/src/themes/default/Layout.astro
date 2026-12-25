@@ -13,6 +13,7 @@ import { loadShell } from "../../lib/shell"
 import type { ShopEvent } from "../../lib/shopEvents"
 import { siteOrigin } from "../../lib/siteOrigin"
 import { themeVarsStyle as buildThemeVarsStyle } from "../../lib/themeVarsStyle"
+import AppParts from "./components/AppParts.astro"
 import CustomerEvents from "./components/CustomerEvents.astro"
 import MenuNav from "./components/MenuNav.astro"
 import VisitBeacon from "./components/VisitBeacon.astro"
@@ -198,6 +199,7 @@ const others = languages
     </header>
     <main id="main" tabindex="-1" class="mx-auto max-w-6xl px-4 py-8 focus:outline-none">
       <slot />
+      <AppParts place="footer" lang={lang} defaultLang={defaultLang} title={title} />
     </main>
     {(menus.footer.length > 0 || legalLinks.length > 0 || address || contactEmail) && (
       <footer class="border-t border-border">

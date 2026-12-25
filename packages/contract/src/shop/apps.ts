@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { APP_PLACES } from "../shared/appPlaces"
 import { procedure } from "../shared/procedure"
 import { shopImage } from "./image"
 
@@ -10,14 +11,14 @@ export const storefrontAppSchema = z.object({
   key: z.string(),
   /** At `/apps/<key>/<path>`; `title` by language code. */
   pages: z.array(z.object({ path: z.string(), title: z.record(z.string(), z.string()) })),
-  /** It has a part for every product page. */
+  /** Pages of the shop where it has a part; with `cart` its views may put items into the cart. */
+  places: z.array(z.enum(APP_PLACES)),
+  /** Same as `places` having `product`; kept for clients from before there were places. */
   product: z.boolean(),
-  /** It has a part for the cart page, and its views may put items into the cart. */
-  cart: z.boolean(),
 })
 
 export const shopApps = {
-  /** Scripts of one view (`product`, `cart`, or `page:` and its path) for the closed frame it is shown in. */
+  /** Scripts of one view (one of `places`, or `page:` and its path) for the closed frame it is shown in. */
   code: procedure
     .input(z.object({ app, view: z.string().min(1).max(80) }))
     .output(z.object({ entry: z.string(), modules: z.record(z.string(), z.string()) })),

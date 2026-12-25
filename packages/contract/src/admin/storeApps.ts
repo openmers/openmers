@@ -35,6 +35,8 @@ const appSchema = z.object({
   }),
   /** Where the live version came from; NULL for one written here or uploaded. */
   source: sourceSchema.nullable(),
+  /** The draft that became the live version, for `drafts.review`. */
+  liveDraft: z.string().nullable(),
   drafts: z.array(
     z.object({
       id: z.string(),

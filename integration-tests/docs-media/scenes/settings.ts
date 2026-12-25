@@ -1,4 +1,5 @@
 import { join } from "node:path"
+import { slug } from "../demo"
 import type { Scene } from "../scene"
 
 /** Tasks of the pages about settings. */
@@ -146,6 +147,32 @@ export const settings: Scene[] = [
       page.once("filechooser", (chooser) => chooser.setFiles(folder))
       await cam.click(button("upload_app"), 2500)
       await cam.still(button("apply"))
+    },
+  },
+  {
+    id: "app-in-shop",
+    film: async ({ page, cam, menu, button, say, t }) => {
+      await menu("/settings/apps")
+      const folder = join(import.meta.dirname, "../delivery-note")
+      page.once("filechooser", (chooser) => chooser.setFiles(folder))
+      await cam.click(button("upload_app"), 2500)
+      await cam.click(button("apply"), 800)
+      await cam.click(page.getByRole("alertdialog").getByRole("button", { name: t("apply") }), 2500)
+      const view = page.frameLocator("main iframe").frameLocator("iframe")
+      await cam.click(page.locator('main a[href*="/admin/apps/"]').first(), 1500)
+      const note = say(
+        "Order before 2 pm and it ships today.",
+        "14.00'e kadar verilen sipariş bugün kargoda.",
+      )
+      await cam.type(view.getByRole("textbox"), note)
+      await cam.still(view.getByRole("button", { name: "Save" }))
+      await cam.click(view.getByRole("button", { name: "Save" }), 800)
+      await page.goto(
+        new URL(`/products/${slug(say("Stoneware mug", "Seramik kupa"))}`, page.url()).href,
+      )
+      const shown = page.frameLocator("iframe[data-app-view]").frameLocator("iframe")
+      await shown.getByText(note).waitFor()
+      await cam.still(page.locator("[data-app-part]").first())
     },
   },
   {

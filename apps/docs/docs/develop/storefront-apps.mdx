@@ -1,0 +1,203 @@
+---
+title: "How does an app appear in the storefront?"
+description: "Put a part of your app on the product page, the cart and other pages of the shop, from the first file to the live shop."
+sidebar:
+  label: "Apps in the storefront"
+---
+
+An app names the pages of the shop where it wants a part, and gives a component for each. The theme already has a spot for it on those pages, so the shop's owner changes no theme code.
+
+![A sentence from an app on a product page](../media/en/app-in-shop-2.webp)
+
+## Where can an app show something?
+
+| Under `storefront` | Where it appears | What the component gets |
+| --- | --- | --- |
+| `home` | Home page, below the products | |
+| `collection` | Every collection page, below the products | `collection.slug`, `collection.title` |
+| `product` | Every product page, below the cart button | `product.id`, `product.title` |
+| `cart` | Cart page, below the checkout button | `cart.lines` with `variant`, `name`, `quantity`, `personalized` |
+| `order` | Page of an order, also right after buying | `order.number` |
+| `footer` | Bottom of every page | |
+| `pages` | A page of its own at `/apps/<name>` | `query` |
+
+Every component also gets `lang`. Parts get `path`, the address of the app's own page. Questions on the order form are not a component: list them under [`checkout.fields`](/develop/app-files).
+
+## How do the pieces connect?
+
+1. A visitor opens a page. The storefront asks the shop which live apps have a part there.
+2. Each part loads in a closed frame, once it comes near the visible part of the page.
+3. The component calls `shop.run("read")`. The storefront passes that to your function on the server.
+4. The function reads the app's records or the shop, and its answer goes back to the component.
+
+The frame keeps an app away from the page around it, its cookies and the checkout. It also means that a part cannot float over the page or change the look of the theme.
+
+## How do you build one?
+
+This app shows a sentence about delivery on every product page and in the cart. The staff write it in the admin. Make a folder `delivery-note` with these five files.
+
+```json title="app.json"
+{
+  "name": "Delivery note",
+  "description": "A sentence about delivery on every product page and in the cart.",
+  "icon": { "glyph": "truck", "color": "blue" },
+  "records": ["note"],
+  "functions": {
+    "read": { "file": "read.js" },
+    "save": { "file": "save.js" }
+  },
+  "page": { "file": "page.tsx" },
+  "storefront": {
+    "product": { "file": "note.tsx" },
+    "cart": { "file": "note.tsx" },
+    "functions": ["read"]
+  }
+}
+```
+
+`product` and `cart` may use the same component. `storefront.functions` lists what visitors may run. `save` is not in it, so only the staff can run it.
+
+```js title="read.js"
+export default async (input, { store }) => {
+  const note = await store("records.get", { type: "note", key: "delivery" })
+  return note?.data ?? ""
+}
+```
+
+```js title="save.js"
+export default async (text, { store }) => {
+  if (typeof text !== "string" || text.length > 200)
+    throw new Error("Write at most 200 characters.")
+  await store("records.put", { type: "note", key: "delivery", data: text.trim() })
+}
+```
+
+The component for the shop shows nothing until there is a note:
+
+```tsx title="note.tsx"
+import { shop } from "@openmers/app"
+import { Alert } from "@openmers/ui"
+import { useEffect, useState } from "react"
+
+export default function Note() {
+  const [text, setText] = useState("")
+  useEffect(() => {
+    // a visitor who cannot see the note can still buy
+    shop
+      .run("read")
+      .then((saved) => setText(saved as string))
+      .catch(() => undefined)
+  }, [])
+  return text ? <Alert variant="info">{text}</Alert> : null
+}
+```
+
+The page for the staff saves it:
+
+```tsx title="page.tsx"
+import { shop } from "@openmers/app"
+import { Alert, Button, Container, Heading, Input, toast } from "@openmers/ui"
+import { useEffect, useState } from "react"
+
+export default function Page() {
+  const [text, setText] = useState("")
+  const [problem, setProblem] = useState<string>()
+  const failed = (error: Error) => setProblem(error.message)
+  useEffect(() => {
+    shop
+      .run("read")
+      .then((saved) => setText(saved as string))
+      .catch((error: Error) => setProblem(error.message))
+  }, [])
+
+  const save = () =>
+    shop
+      .run("save", text)
+      .then(() => toast.success("Saved"))
+      .catch(failed)
+
+  return (
+    <Container className="flex flex-col gap-3">
+      <Heading level="h1">Delivery note</Heading>
+      {problem ? <Alert variant="error">{problem}</Alert> : null}
+      <Input
+        aria-label="Note"
+        placeholder="Order before 2 pm and it ships today."
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      <div>
+        <Button onClick={save}>Save</Button>
+      </div>
+    </Container>
+  )
+}
+```
+
+## How do you put it live?
+
+<Steps>
+<Step title="Upload the folder">
+
+Open **Settings → Apps** and choose **Upload app**. The draft shows a preview of every part. A preview is not in the shop yet.
+
+</Step>
+<Step title="Apply it">
+
+Choose **Apply**. Within about ten seconds the shop knows the app.
+
+</Step>
+<Step title="Write the note and look at the shop">
+
+Open the app, save a sentence, then open a product in the shop.
+
+![The app is uploaded, applied and seen in the shop](../media/en/app-in-shop.webp)
+
+![The page of the app in the admin](../media/en/app-in-shop-1.webp)
+
+</Step>
+</Steps>
+
+## How does a part show products or fill the cart?
+
+Use `shop.items`, `shop.addToCart` and `shop.share`. They are described under [How does an app work with the cart?](/develop/app-files#how-does-an-app-work-with-the-cart). A complete example is [cart sharing](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/cart-share).
+
+## What if you changed the theme?
+
+The spots are one line each in the templates. Keep it when you change a template, or move it to where apps should appear:
+
+```astro
+<AppParts place="product" lang={lang} defaultLang={defaultLang} title={title} data={{ product: { id: product.id, title: product.title } }} />
+```
+
+A place that no template has simply shows nothing.
+
+## What if you built your own storefront?
+
+`channelInfo` lists the live apps and their `places`. Get the code of a view and give it to the frame. This uses the [typed client](/develop/api) as `shop`:
+
+```ts
+import { hostAppFrame } from "@openmers/contract/appFrame"
+
+const { apps } = await shop.catalog.channelInfo()
+for (const { key } of apps.filter(({ places }) => places.includes("product"))) {
+  const code = await shop.apps.code({ app: key, view: "product" })
+  hostAppFrame(iframe, {
+    page: { ...code, props: { lang: "en", path: `/apps/${key}`, product: { id, title } }, shop: { vars: {} } },
+    onSize: (height) => { iframe.style.height = `${height}px` },
+    onOpen: (path) => location.assign(path),
+    run: async (run, input) => {
+      const { ok, output, message } = await shop.apps.run({ app: key, run, input })
+      if (!ok) throw new Error(message ?? "")
+      return output
+    },
+  })
+  iframe.src = "/admin/app-frame.html"
+}
+```
+
+`/admin/app-frame.html` has to be on the same address as your storefront. Give `items`, `addToCart` and `share` too if your apps use them, as [the default storefront does](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts).
+
+## What is not possible?
+
+Apps cannot take payments, change prices, add pages to the customer account or put scripts into the theme. For those, change the [theme](/develop/themes) or write a [module](/develop/modules).

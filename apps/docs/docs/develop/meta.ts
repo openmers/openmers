@@ -9,6 +9,7 @@ export default defineMeta({
     "setup",
     "apps",
     "first-app",
+    "storefront-apps",
     "app-files",
     "outside-apps",
     "coding-agents",

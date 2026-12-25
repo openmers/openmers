@@ -1,4 +1,5 @@
 import type { CheckoutFields, CustomerEvents } from "@openmers/contract"
+import type { AppPlace } from "@openmers/contract/appPlaces"
 import { createShopClient, type ShopClient } from "@openmers/contract/client"
 import { apiFetch } from "./apiFetch"
 import { requestClient, requestHost, requestMarket } from "./requestHost"
@@ -26,7 +27,7 @@ export type ChannelInfo = {
   apps?: {
     key: string
     pages: { path: string; title: Record<string, string> }[]
-    product: boolean
+    places: AppPlace[]
   }[]
   brand?: {
     logoUrl: string | null

@@ -1,6 +1,7 @@
 ---
 import type { AccountOrderDetailProps } from "../../../lib/accountOrdersView"
 import { m } from "../../../paraglide/messages.js"
+import AppParts from "../components/AppParts.astro"
 import DownloadSection from "../components/DownloadSection.astro"
 import GiftCardSection from "../components/GiftCardSection.astro"
 import OrderDetail from "../components/OrderDetail.astro"
@@ -123,6 +124,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
     fulfillments={fulfillments}
   />
 
+  <AppParts place="order" lang={lang} defaultLang={defaultLang} title={title} data={{ order: { number } }} />
   <GiftCardSection giftCards={giftCards} />
   <DownloadSection downloads={downloads} actionPath={returnActionPath} />
 

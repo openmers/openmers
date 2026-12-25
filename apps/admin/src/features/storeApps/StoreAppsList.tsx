@@ -84,7 +84,17 @@ function AppRow({ app }: { app: StoreApp }) {
       <StoreAppIcon icon={app.icon} />
       <div className="flex min-w-56 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Text weight="plus">{app.name}</Text>
+          {live ? (
+            <Link
+              to="/settings/apps/$appKey"
+              params={{ appKey: app.key }}
+              className="text-sm font-medium hover:underline"
+            >
+              {app.name}
+            </Link>
+          ) : (
+            <Text weight="plus">{app.name}</Text>
+          )}
           <AppStatus app={app} />
           {live ? <Badge>{m.version_2({ currentVersion: app.currentVersion ?? 0 })}</Badge> : null}
           {live && app.drafts.some((draft) => draft.source) ? (
@@ -98,6 +108,7 @@ function AppRow({ app }: { app: StoreApp }) {
           </Text>
         ) : null}
         {app.source ? <SourceLink source={app.source} /> : null}
+        {live && !app.enabled ? <Text size="small">{m.paused_app_hint()}</Text> : null}
         <AppHealth app={app} />
         {app.drafts.map((draft) => (
           <Link
@@ -125,11 +136,11 @@ function AppRow({ app }: { app: StoreApp }) {
       {live ? <PauseApp app={app} /> : null}
       {live ? (
         <Link
-          to="/settings/apps/$appKey/versions"
+          to="/settings/apps/$appKey"
           params={{ appKey: app.key }}
           className={buttonVariants({ size: "small", variant: "transparent" })}
         >
-          {m.versions()}
+          {m.details()}
         </Link>
       ) : null}
     </li>

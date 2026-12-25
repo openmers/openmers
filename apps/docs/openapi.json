@@ -1363,18 +1363,29 @@
                     "additionalProperties": false
                   }
                 },
-                "product": {
-                  "type": "boolean"
+                "places": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "home",
+                      "collection",
+                      "product",
+                      "cart",
+                      "order",
+                      "footer"
+                    ]
+                  }
                 },
-                "cart": {
+                "product": {
                   "type": "boolean"
                 }
               },
               "required": [
                 "key",
                 "pages",
-                "product",
-                "cart"
+                "places",
+                "product"
               ],
               "additionalProperties": false
             }

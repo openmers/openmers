@@ -47,6 +47,7 @@ const settings = {
   ...newSettings(),
   NODE_OPTIONS: `--import=${new URL("clock.mjs", import.meta.url).href}`,
   OPENMERS_ADMIN_DIR: join(root, "apps/admin/dist"),
+  OPENMERS_STOREFRONT_DIR: join(root, "apps/storefront/dist"),
   OPENMERS_BACKUP: "off",
   OPENMERS_WORKERD: testWorkerd,
   OPENMERS_WORKERD_SANDBOX: "none",

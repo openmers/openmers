@@ -19,6 +19,8 @@ export type StoreAppSummary = {
   health: StoreAppHealth
   /** Where the live version came from; NULL for one written here or uploaded. */
   source: StoreAppSource | null
+  /** The draft that became the live version: what a person read before it went live. */
+  liveDraft: string | null
   drafts: { id: string; updatedAt: number; source: StoreAppSource | null }[]
 }
 
@@ -58,6 +60,7 @@ export async function listStoreApps(
       .map(({ app, manifest, since }) => {
         const live = manifest as StoreAppManifest | null
         const own = drafts.filter((draft) => draft.appId === app.id)
+        const applied = own.find((draft) => draft.status === "applied")
         return {
           key: app.key,
           name: app.name,
@@ -68,7 +71,8 @@ export async function listStoreApps(
           permissions: live?.permissions ?? [],
           hasPage: live?.page !== undefined,
           health: healthOf(app, live && since !== null ? { manifest: live, since } : null, now),
-          source: own.find((draft) => draft.status === "applied")?.source ?? null,
+          source: applied?.source ?? null,
+          liveDraft: applied?.id ?? null,
           drafts: own
             .filter((draft) => draft.status === "open")
             .map(({ id, updatedAt, source }) => ({ id, updatedAt, source })),

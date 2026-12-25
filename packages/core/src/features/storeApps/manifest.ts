@@ -4,7 +4,7 @@ import { isValidCron } from "../../lib/cron"
 import { CORE_PERMISSIONS } from "../auth"
 import { HOST, KEY_NAME } from "../serviceKeys"
 import { checkoutSchema } from "./checkoutManifest"
-import { storefrontSchema } from "./storefrontManifest"
+import { placesOf, storefrontSchema } from "./storefrontManifest"
 import { StoreAppError } from "./types"
 
 export const MANIFEST_FILE = "app.json"
@@ -114,7 +114,10 @@ export function parseManifest(text: string, files: readonly string[]): StoreAppM
     }
   }
   const { events, schedules, checkout, health, storefront } = parsed.data
-  const parts = [storefront?.product, storefront?.cart, ...(storefront?.pages ?? [])]
+  const parts = [
+    ...placesOf(parsed.data).map((place) => storefront?.[place]),
+    ...(storefront?.pages ?? []),
+  ]
   for (const view of [parsed.data.page, ...parts]) {
     if (view && !files.includes(view.file)) {
       throw new StoreAppError("INVALID_INPUT", `page: no file ${view.file}`)

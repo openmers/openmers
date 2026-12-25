@@ -133,6 +133,7 @@ import { Route as AppSettingsTaxIndexRouteImport } from './routes/_app/settings/
 import { Route as AppStockOrdersStockOrderIdRouteImport } from './routes/_app/stock/orders/$stockOrderId'
 import { Route as AppStockOrdersNewRouteImport } from './routes/_app/stock/orders/new'
 import { Route as AppProductsProductIdVariantsVariantIdRouteImport } from './routes/_app/products/$productId_/variants/$variantId'
+import { Route as AppSettingsAppsAppKeyIndexRouteImport } from './routes/_app/settings/apps/$appKey/index'
 import { Route as AppSettingsAppsAppKeyVersionsRouteImport } from './routes/_app/settings/apps/$appKey/versions'
 import { Route as AppSettingsAppsDraftsDraftIdRouteImport } from './routes/_app/settings/apps/drafts/$draftId'
 import { Route as AppSettingsCustomFieldsEntityIndexRouteImport } from './routes/_app/settings/custom-fields/$entity/index'
@@ -793,6 +794,12 @@ const AppProductsProductIdVariantsVariantIdRoute =
     path: '/products/$productId/variants/$variantId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsAppsAppKeyIndexRoute =
+  AppSettingsAppsAppKeyIndexRouteImport.update({
+    id: '/settings/apps/$appKey/',
+    path: '/settings/apps/$appKey/',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsAppsAppKeyVersionsRoute =
   AppSettingsAppsAppKeyVersionsRouteImport.update({
     id: '/settings/apps/$appKey/versions',
@@ -1031,6 +1038,7 @@ export interface FileRoutesByFullPath {
   '/settings/shipping/rules/$ruleId': typeof AppSettingsShippingRulesRuleIdRoute
   '/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/settings/tax/$zoneId/$categoryCode': typeof AppSettingsTaxZoneIdCategoryCodeRoute
+  '/settings/apps/$appKey/': typeof AppSettingsAppsAppKeyIndexRoute
   '/settings/custom-fields/$entity/': typeof AppSettingsCustomFieldsEntityIndexRoute
   '/settings/facets/$facetCode/': typeof AppSettingsFacetsFacetCodeIndexRoute
   '/settings/notifications/$audience/': typeof AppSettingsNotificationsAudienceIndexRoute
@@ -1172,6 +1180,7 @@ export interface FileRoutesByTo {
   '/settings/shipping/rules/$ruleId': typeof AppSettingsShippingRulesRuleIdRoute
   '/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/settings/tax/$zoneId/$categoryCode': typeof AppSettingsTaxZoneIdCategoryCodeRoute
+  '/settings/apps/$appKey': typeof AppSettingsAppsAppKeyIndexRoute
   '/settings/custom-fields/$entity': typeof AppSettingsCustomFieldsEntityIndexRoute
   '/settings/facets/$facetCode': typeof AppSettingsFacetsFacetCodeIndexRoute
   '/settings/notifications/$audience': typeof AppSettingsNotificationsAudienceIndexRoute
@@ -1316,6 +1325,7 @@ export interface FileRoutesById {
   '/_app/settings/shipping/rules/$ruleId': typeof AppSettingsShippingRulesRuleIdRoute
   '/_app/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/_app/settings/tax/$zoneId/$categoryCode': typeof AppSettingsTaxZoneIdCategoryCodeRoute
+  '/_app/settings/apps/$appKey/': typeof AppSettingsAppsAppKeyIndexRoute
   '/_app/settings/custom-fields/$entity/': typeof AppSettingsCustomFieldsEntityIndexRoute
   '/_app/settings/facets/$facetCode/': typeof AppSettingsFacetsFacetCodeIndexRoute
   '/_app/settings/notifications/$audience/': typeof AppSettingsNotificationsAudienceIndexRoute
@@ -1459,6 +1469,7 @@ export interface FileRouteTypes {
     | '/settings/shipping/rules/$ruleId'
     | '/settings/stock/locations/$location'
     | '/settings/tax/$zoneId/$categoryCode'
+    | '/settings/apps/$appKey/'
     | '/settings/custom-fields/$entity/'
     | '/settings/facets/$facetCode/'
     | '/settings/notifications/$audience/'
@@ -1600,6 +1611,7 @@ export interface FileRouteTypes {
     | '/settings/shipping/rules/$ruleId'
     | '/settings/stock/locations/$location'
     | '/settings/tax/$zoneId/$categoryCode'
+    | '/settings/apps/$appKey'
     | '/settings/custom-fields/$entity'
     | '/settings/facets/$facetCode'
     | '/settings/notifications/$audience'
@@ -1743,6 +1755,7 @@ export interface FileRouteTypes {
     | '/_app/settings/shipping/rules/$ruleId'
     | '/_app/settings/stock/locations/$location'
     | '/_app/settings/tax/$zoneId/$categoryCode'
+    | '/_app/settings/apps/$appKey/'
     | '/_app/settings/custom-fields/$entity/'
     | '/_app/settings/facets/$facetCode/'
     | '/_app/settings/notifications/$audience/'
@@ -2630,6 +2643,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProductsProductIdVariantsVariantIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/apps/$appKey/': {
+      id: '/_app/settings/apps/$appKey/'
+      path: '/settings/apps/$appKey'
+      fullPath: '/settings/apps/$appKey/'
+      preLoaderRoute: typeof AppSettingsAppsAppKeyIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/apps/$appKey/versions': {
       id: '/_app/settings/apps/$appKey/versions'
       path: '/settings/apps/$appKey/versions'
@@ -2880,6 +2900,7 @@ interface AppRouteChildren {
   AppSettingsShippingRulesRuleIdRoute: typeof AppSettingsShippingRulesRuleIdRoute
   AppSettingsStockLocationsLocationRoute: typeof AppSettingsStockLocationsLocationRoute
   AppSettingsTaxZoneIdCategoryCodeRoute: typeof AppSettingsTaxZoneIdCategoryCodeRoute
+  AppSettingsAppsAppKeyIndexRoute: typeof AppSettingsAppsAppKeyIndexRoute
   AppSettingsCustomFieldsEntityIndexRoute: typeof AppSettingsCustomFieldsEntityIndexRoute
   AppSettingsFacetsFacetCodeIndexRoute: typeof AppSettingsFacetsFacetCodeIndexRoute
   AppSettingsNotificationsAudienceIndexRoute: typeof AppSettingsNotificationsAudienceIndexRoute
@@ -3024,6 +3045,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsStockLocationsLocationRoute:
     AppSettingsStockLocationsLocationRoute,
   AppSettingsTaxZoneIdCategoryCodeRoute: AppSettingsTaxZoneIdCategoryCodeRoute,
+  AppSettingsAppsAppKeyIndexRoute: AppSettingsAppsAppKeyIndexRoute,
   AppSettingsCustomFieldsEntityIndexRoute:
     AppSettingsCustomFieldsEntityIndexRoute,
   AppSettingsFacetsFacetCodeIndexRoute: AppSettingsFacetsFacetCodeIndexRoute,

@@ -16,6 +16,7 @@ import {
   jsonLdScript,
 } from "../../../lib/structuredData"
 import { m } from "../../../paraglide/messages.js"
+import AppParts from "../components/AppParts.astro"
 import CustomFields from "../components/CustomFields.astro"
 import ProductCard from "../components/ProductCard.astro"
 import RichText from "../components/RichText.astro"
@@ -209,5 +210,12 @@ const breadcrumbLd = jsonLdScript([
       </nav>
     )
   }
+  <AppParts
+    place="collection"
+    lang={lang}
+    defaultLang={defaultLang}
+    title={title}
+    data={{ collection: { slug: canonicalPath.split("/").at(-1), title: collection.title } }}
+  />
   <script type="application/ld+json" set:html={breadcrumbLd} />
 </Layout>

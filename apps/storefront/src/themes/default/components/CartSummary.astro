@@ -1,19 +1,13 @@
 ---
-import { getChannelInfo } from "../../../lib/api"
-import { appPagePath } from "../../../lib/appPagePath"
 import type { CartModel } from "../../../lib/cartView"
 import { checkoutPath } from "../../../lib/checkoutRoutes"
 import { m } from "../../../paraglide/messages.js"
-import AppView from "./AppView.astro"
+import AppParts from "./AppParts.astro"
 
 /** The totals of the cart, the way to checkout, and what the shop's own apps add below it. */
 type Props = { cart: CartModel; lang: string; defaultLang: string }
 const { cart, lang, defaultLang } = Astro.props
 const { t } = Astro.locals
-// an order the shop prepared has prices of its own, so apps leave it alone
-const cartApps = cart.prepared
-  ? []
-  : ((await getChannelInfo()).apps ?? []).filter((app) => app.cart)
 // what a buyer wrote on an item is theirs; an app only learns that there is something
 const lines = cart.lines.map(({ variant, name, quantity, personalization }) => ({
   variant,
@@ -62,16 +56,10 @@ const lines = cart.lines.map(({ variant, name, quantity, personalization }) => (
   >
     {m.checkout()}
   </a>
+  {/* an order the shop prepared has prices of its own, so apps leave it alone */}
   {
-    cartApps.map(({ key }) => (
-      <div class="mt-4">
-        <AppView
-          app={key}
-          view="cart"
-          title={m.cart()}
-          data={{ lang, path: appPagePath(lang, defaultLang, key, ""), cart: { lines } }}
-        />
-      </div>
-    ))
+    !cart.prepared && (
+      <AppParts place="cart" lang={lang} defaultLang={defaultLang} title={m.cart()} data={{ cart: { lines } }} />
+    )
   }
 </aside>

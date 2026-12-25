@@ -1,5 +1,5 @@
 import { DEFAULT_APP_ICON } from "@openmers/contract/appIcon"
-import { type CodeResult, type DraftReview, textIn } from "@openmers/core"
+import { type CodeResult, type DraftReview, placesOf, textIn } from "@openmers/core"
 import type { serviceStates } from "./services"
 
 export function reviewView(
@@ -44,8 +44,8 @@ export function reviewView(
             path,
             title: textIn(title, ["en"]),
           })),
+          places: placesOf(manifest),
           product: manifest.storefront.product !== undefined,
-          cart: manifest.storefront.cart !== undefined,
           functions: manifest.storefront.functions,
         }
       : null,

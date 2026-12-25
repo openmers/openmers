@@ -1,8 +1,15 @@
+import { APP_PLACES, type AppPlace, isAppPlace } from "@openmers/contract/appPlaces"
 import { z } from "zod"
 import { type LocalText, localText } from "./checkoutManifest"
 import type { StoreAppManifest } from "./manifest"
 
 const view = z.string().regex(/\.[jt]sx$/, "a .tsx or .jsx file")
+
+const part = z.strictObject({ file: view }).optional()
+const places = Object.fromEntries(APP_PLACES.map((place) => [place, part])) as Record<
+  AppPlace,
+  typeof part
+>
 
 /** What an app shows to everyone who visits the shop, and which functions they may run. */
 export const storefrontSchema = z.strictObject({
@@ -23,20 +30,21 @@ export const storefrontSchema = z.strictObject({
       message: "two pages have the same path",
     })
     .default([]),
-  /** Shown on every product page. */
-  product: z.strictObject({ file: view }).optional(),
-  /** Shown on the cart page. With it the app's views may also put items into the visitor's cart. */
-  cart: z.strictObject({ file: view }).optional(),
+  /** Parts on pages the shop already has. With `cart` its views may also put items into the visitor's cart. */
+  ...places,
   functions: z.array(z.string()).max(20).default([]),
 })
 
-/** `product`, `cart`, or `page:` and the page's path. */
+/** One of `APP_PLACES`, or `page:` and the page's path. */
 export type StorefrontView = string
+
+/** The places where the app has a part. */
+export const placesOf = ({ storefront }: StoreAppManifest): AppPlace[] =>
+  APP_PLACES.filter((place) => storefront?.[place] !== undefined)
 
 /** The component file of a view, or `null` when the app has none of that name. */
 export function storefrontFile(manifest: StoreAppManifest, name: StorefrontView): string | null {
-  if (name === "product") return manifest.storefront?.product?.file ?? null
-  if (name === "cart") return manifest.storefront?.cart?.file ?? null
+  if (isAppPlace(name)) return manifest.storefront?.[name]?.file ?? null
   const page = manifest.storefront?.pages.find(({ path }) => `page:${path}` === name)
   return page?.file ?? null
 }
@@ -44,6 +52,7 @@ export function storefrontFile(manifest: StoreAppManifest, name: StorefrontView)
 export type StorefrontApp = {
   key: string
   pages: { path: string; title: LocalText }[]
+  /** Where it has a part. */
+  places: AppPlace[]
   product: boolean
-  cart: boolean
 }

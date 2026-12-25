@@ -2,7 +2,7 @@ import { storeApps, storeAppVersions } from "@openmers/db"
 import { and, asc, eq, sql } from "drizzle-orm"
 import type { Platform } from "../../platform"
 import type { StoreAppManifest } from "./manifest"
-import type { StorefrontApp } from "./storefrontManifest"
+import { placesOf, type StorefrontApp } from "./storefrontManifest"
 
 /** Live apps that show something in the shop, oldest first. */
 export async function listStorefrontApps(p: Pick<Platform, "db">): Promise<StorefrontApp[]> {
@@ -28,8 +28,8 @@ export async function listStorefrontApps(p: Pick<Platform, "db">): Promise<Store
     return {
       key,
       pages: (storefront?.pages ?? []).map(({ path, title }) => ({ path, title })),
+      places: placesOf(manifest as StoreAppManifest),
       product: storefront?.product !== undefined,
-      cart: storefront?.cart !== undefined,
     }
   })
 }

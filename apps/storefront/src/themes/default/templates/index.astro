@@ -10,6 +10,7 @@ import {
   websiteJsonLd,
 } from "../../../lib/structuredData"
 import { m } from "../../../paraglide/messages.js"
+import AppParts from "../components/AppParts.astro"
 import ProductCard from "../components/ProductCard.astro"
 import Layout from "../Layout.astro"
 
@@ -91,5 +92,6 @@ const homeJsonLd = jsonLdScript([
       </p>
     )
   }
+  <AppParts place="home" lang={lang} defaultLang={defaultLang} title={title} />
   <script type="application/ld+json" set:html={homeJsonLd} />
 </Layout>

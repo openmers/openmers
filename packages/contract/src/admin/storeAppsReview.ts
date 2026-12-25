@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { appIconSchema } from "../shared/appIconSchema"
+import { APP_PLACES } from "../shared/appPlaces"
 
 /** The version of the app store the files are; `app` is its key there. */
 export const sourceSchema = z.object({
@@ -51,8 +52,9 @@ export const reviewSchema = z.object({
   storefront: z
     .object({
       pages: z.array(z.object({ path: z.string(), title: z.string() })),
+      places: z.array(z.enum(APP_PLACES)),
+      /** Kept for clients from before there were places. */
       product: z.boolean(),
-      cart: z.boolean(),
       functions: z.array(z.string()),
     })
     .nullable(),

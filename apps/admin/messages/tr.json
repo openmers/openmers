@@ -4015,5 +4015,11 @@
   "draft_changed_since_store": "Bu taslak uygulama mağazasındaki {publisher} hesabının {version} sürümünden başladı ama dosyaları burada değiştirildi. Değişiklikleri kimse onaylamadı.",
   "server_app_withdrawn": "{a} uygulama mağazasından çekildi: {b}",
   "on_the_cart_page": "Sepet sayfasında",
-  "it_sees_the_items_in_the_cart": "{detail} Sepette hangi ürünlerin olduğunu görür ve ziyaretçi düğmesine basınca sepete ürün ekleyebilir. Ödemeyi, kişiselleştirme bilgilerini ve ziyaretçinin çerezlerini hiç görmez."
+  "it_sees_the_items_in_the_cart": "{detail} Sepette hangi ürünlerin olduğunu görür ve ziyaretçi düğmesine basınca sepete ürün ekleyebilir. Ödemeyi, kişiselleştirme bilgilerini ve ziyaretçinin çerezlerini hiç görmez.",
+  "on_the_home_page": "Ana sayfada",
+  "on_every_collection_page": "Her koleksiyon sayfasında",
+  "on_the_page_of_an_order": "Sipariş sayfasında, satın aldıktan sonra da",
+  "at_the_bottom_of_every_page": "Her sayfanın altında",
+  "this_is_only_a_preview_visitors_see_it": "Bu bir önizlemedir. Uygulamayı uyguladığınızda ziyaretçiler onu mağazada, aşağıda yazan yerlerde görür.",
+  "paused_app_hint": "Duraklatıldı: menüde ve mağazada görünmez, verisi silinmez. Yeniden açmak için Sürdür'e basın."
 }

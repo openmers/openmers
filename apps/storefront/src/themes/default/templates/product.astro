@@ -1,6 +1,5 @@
 ---
 import { accountPath } from "../../../lib/accountRoutes"
-import { getChannelInfo } from "../../../lib/api"
 import type { BackInStockModel } from "../../../lib/backInStock"
 import { signInTo } from "../../../lib/nextPath"
 import type { CardModel, ProductModel } from "../../../lib/present"
@@ -11,7 +10,7 @@ import { breadcrumbJsonLd, jsonLdScript, productJsonLd } from "../../../lib/stru
 import { pickVariant } from "../../../lib/variantPicker"
 import type { WishlistToggleModel } from "../../../lib/wishlist"
 import { m } from "../../../paraglide/messages.js"
-import AppView from "../components/AppView.astro"
+import AppParts from "../components/AppParts.astro"
 import BackInStockForm from "../components/BackInStockForm.astro"
 import CustomFields from "../components/CustomFields.astro"
 import PersonalizationFields from "../components/PersonalizationFields.astro"
@@ -57,7 +56,6 @@ const {
   cartPath,
 } = Astro.props
 const { t } = Astro.locals
-const productApps = ((await getChannelInfo()).apps ?? []).filter((app) => app.product)
 const picker = pickVariant(product, Astro.url.searchParams.get("variant"))
 const { current } = picker
 const gallery = current?.images.length ? current.images : product.images
@@ -194,16 +192,13 @@ const breadcrumbLd = jsonLdScript(
           </form>
         )
       }
-      {
-        productApps.map(({ key }) => (
-          <AppView
-            app={key}
-            view="product"
-            title={title}
-            data={{ lang, product: { id: product.id, title: product.title } }}
-          />
-        ))
-      }
+      <AppParts
+        place="product"
+        lang={lang}
+        defaultLang={defaultLang}
+        title={title}
+        data={{ product: { id: product.id, title: product.title } }}
+      />
     </div>
   </div>
   {

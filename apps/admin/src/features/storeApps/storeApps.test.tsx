@@ -157,11 +157,11 @@ describe("the shop's own apps", () => {
       buyers: { orderInfo: true, mail: true, credit: { dailyMax: 5000, currency: "USD" } },
       storefront: {
         pages: [{ path: "help", title: "Help" }],
-        product: false,
+        places: ["cart"],
         functions: ["verify"],
       },
     })
-    expect(await screen.findByText(/visits the shop can run: verify/)).toBeInTheDocument()
+    expect(await screen.findByText(/visits the shop can run: verify.*in the cart/)).toBeVisible()
     expect(screen.getByText(/Help — \/apps\/.*\/help/)).toBeInTheDocument()
     expect(screen.getByText(/may send e-mail to buyers/)).toBeInTheDocument()
     expect(screen.getByText(/store credit.* \$50\.00 a day/)).toBeInTheDocument()

@@ -31,12 +31,14 @@ function readManifest(files: Record<string, string>) {
 
 /**
  * What applying the draft would change, against the version that is live now. Taken from the files
- * alone, so it does not depend on what whoever wrote them says about them.
+ * alone, so it does not depend on what whoever wrote them says about them. For a draft that was applied
+ * it is what it changed then.
  */
 export async function reviewDraft(ctx: P, publicId: string): Promise<DraftReview> {
   const draft = await loadDraft(ctx, publicId)
   const live = draft.app.currentVersion
-  const liveMap: FileMap = live === null ? {} : await versionFiles(ctx, draft.app.id, live)
+  const against = draft.status === "applied" ? draft.baseVersion : live
+  const liveMap: FileMap = against === null ? {} : await versionFiles(ctx, draft.app.id, against)
   const [before, files] = await Promise.all([
     readFiles(ctx.platform, liveMap),
     readFiles(ctx.platform, draft.files),

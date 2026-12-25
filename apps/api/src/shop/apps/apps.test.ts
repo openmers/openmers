@@ -66,8 +66,8 @@ it("tells the storefront what there is, and gives visitors only the code of a vi
     {
       key: "licences",
       pages: [{ path: "", title: expect.objectContaining({ en: "Check a licence" }) }],
+      places: ["product"],
       product: true,
-      cart: false,
     },
   ])
   const code = await h.client().call("shop/apps/code", { app: "licences", view: "page:" })

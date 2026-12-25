@@ -49,7 +49,7 @@ Yalnız `name` zorunludur. Bu örnek hemen her bölümü kullanıyor:
 | `events` | Bir olaydan sonra ne çalışacağı |
 | `schedules` | Neyin ne zaman çalışacağı, mağazanın saat diliminde beş alanlı cron ifadesiyle |
 | `checkout` | Sipariş formunun ek alanları ve siparişi reddedebilen işlev |
-| `storefront` | `/apps/<ad>` adresindeki sayfalar, ürün sayfaları için `product` bölümü, sepet sayfası için `cart` bölümü ve ziyaretçilerin çalıştırabildiği işlevler |
+| `storefront` | `/apps/<ad>` adresindeki sayfalar, [mağaza sayfalarındaki](/develop/storefront-apps) bölümler (`home`, `collection`, `product`, `cart`, `order`, `footer`) ve ziyaretçilerin çalıştırabildiği işlevler |
 | `buyers` | `orderInfo`, `mail` veya `dailyMax` ile birlikte `credit` |
 | `services` | Dış adresler ve her birinin istediği anahtarın adı |
 | `health` | Uygulamanın hâlâ çalıştığını her gün denetleyen işlev |
@@ -120,7 +120,7 @@ export default async ({ fields, lang }, { store }) => {
 
 Her düğme, alan, tablo ve başlık `@openmers/ui` içinden gelmek zorundadır. Düz `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<h1>` veya `<style>` içeren taslak uygulanamaz, sayfası yerine ne kullanılacağını yazar. Yerleşim için Tailwind sınıflı `<div>` kullanın.
 
-Sayfanın kendi ağı, çerezi ve deposu yoktur. Mağazadaki sayfalar `lang` ve `query`, ürün bölümü `lang` ve `product` alır. Sepet bölümü `lang`, `path` (uygulamanın kendi sayfasının adresi) ve `cart.lines` alır. Her satırda `variant`, `name`, `quantity` ve `personalized` bulunur.
+Sayfanın kendi ağı, çerezi ve deposu yoktur. Mağazadaki sayfalar `lang` ve `query`, bölümler `lang`, `path` ve [bulundukları yerin bilgisini](/develop/storefront-apps) alır.
 
 `storefront.functions` altındaki işlevleri herkes istediği girdiyle çalıştırabilir. Girdiyi orada denetleyin ve başkasının verisini asla döndürmeyin.
 

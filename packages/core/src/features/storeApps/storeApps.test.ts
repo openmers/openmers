@@ -4,7 +4,9 @@ import { sqlitePlatform } from "../__testing__/sqlitePlatform"
 import { applyDraft, rebaseDraft } from "./applyDraft"
 import { createDraft, discardDraft, editDraft, loadDraft } from "./drafts"
 import { readFiles } from "./files"
+import { listStoreApps } from "./overview"
 import { claimRecord, getRecord, listRecords, putRecord, updateRecord } from "./records"
+import { reviewDraft } from "./review"
 
 const NOW = 1_700_000_000_000
 const manifest = (extra: object = {}) => JSON.stringify({ name: "Depot notes", ...extra })
@@ -64,6 +66,11 @@ describeOnTargets("store apps", (getDb) => {
     const back = await createDraft(ctx, { key: "depot-notes", version: 1 })
     expect((await text(back.publicId))["a.js"]).toBe("old")
     expect(await applyDraft(ctx, { ...back, revision: 0 })).toEqual({ version: 3 })
+    // what is live can be read again as it was reviewed
+    const [app] = await listStoreApps(ctx.platform, NOW)
+    expect(app?.liveDraft).toBe(back.publicId)
+    const { changes } = await reviewDraft(ctx, back.publicId)
+    expect(changes).toEqual([{ name: "a.js", before: "new", after: "old" }])
   })
 
   it.each([

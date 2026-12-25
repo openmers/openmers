@@ -30,7 +30,11 @@ export function useViewProps(view: string | undefined): Record<string, unknown> 
       const line = { variant, name: first?.name, quantity: 1, personalized: false }
       return { lang, path: "/", cart: { lines: variant ? [line] : [] } }
     }
+    if (view === "order") return { lang, path: "/", order: { number: "2026-000001" } }
+    if (view === "collection")
+      return { lang, path: "/", collection: { slug: "collection", title: "" } }
+    if (view === "home" || view === "footer") return { lang, path: "/" }
     if (view !== "product") return { lang, query: {} }
-    return { lang, product: first ? { id: first.publicId, title: first.name } : null }
+    return { lang, path: "/", product: first ? { id: first.publicId, title: first.name } : null }
   }, [view, pending, first, variant, lang])
 }

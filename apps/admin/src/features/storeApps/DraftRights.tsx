@@ -7,8 +7,11 @@ import { ServiceKeyForm } from "../serviceKeys/ServiceKeyForm"
 import type { DraftReview } from "./types"
 
 /** What the app may do and when it runs, read from its manifest rather than from anyone's summary. */
-export function DraftRights({ review }: { review: DraftReview }) {
-  const { added, removed, kept } = review.permissions
+export function DraftRights({ review, live }: { review: DraftReview; live?: boolean }) {
+  const { added, removed, kept } = live
+    ? // what is live is neither new nor given up
+      { added: [], removed: [], kept: [...review.permissions.kept, ...review.permissions.added] }
+    : review.permissions
   const { orderInfo, mail, credit } = review.buyers
   const none = added.length + removed.length + kept.length === 0 && !orderInfo && !mail && !credit
   return (
@@ -16,7 +19,7 @@ export function DraftRights({ review }: { review: DraftReview }) {
       <Heading level="h2">{m.what_it_may_do()}</Heading>
       {none ? <Text size="small">{m.nothing_in_the_shop_it_only_keeps_its()}</Text> : null}
       <Rights label={m.new()} color="orange" permissions={added} />
-      <Rights label={m.as_before()} color="grey" permissions={kept} />
+      <Rights label={live ? m.permissions() : m.as_before()} color="grey" permissions={kept} />
       <Rights label={m.given_up()} color="green" permissions={removed} />
       {orderInfo ? <Text size="small">{m.it_may_write_lines_on_orders_that_their()}</Text> : null}
       {mail ? <Text size="small">{m.it_may_send_e_mail_to_buyers_in()}</Text> : null}

@@ -1,0 +1,33 @@
+---
+import type { AppPlace } from "@openmers/contract/appPlaces"
+import { getChannelInfo } from "../../../lib/api"
+import { appPagePath } from "../../../lib/appPagePath"
+import AppView from "./AppView.astro"
+
+/** What the shop's own apps add to one place of the shop; a theme puts this where they may appear. */
+type Props = {
+  place: AppPlace
+  lang: string
+  defaultLang: string
+  title: string
+  /** Given to the app's component beside `lang` and `path`. */
+  data?: Record<string, unknown>
+}
+const { place, lang, defaultLang, title, data } = Astro.props
+const apps = ((await getChannelInfo().catch(() => null))?.apps ?? []).filter((app) =>
+  app.places?.includes(place),
+)
+---
+
+{
+  apps.map(({ key }) => (
+    <div data-app-part={place} class="mt-4">
+      <AppView
+        app={key}
+        view={place}
+        title={title}
+        data={{ lang, path: appPagePath(lang, defaultLang, key, ""), ...data }}
+      />
+    </div>
+  ))
+}
