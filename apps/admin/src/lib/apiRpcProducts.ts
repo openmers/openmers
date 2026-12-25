@@ -79,5 +79,6 @@ export const productsRpc = {
   onboarding: {
     key: () => [["admin", "onboarding"]],
     checklist: procedure(["admin", "onboarding", "checklist"], onboarding.checklist),
+    goals: procedure(["admin", "onboarding", "goals"], onboarding.goals),
   },
 }

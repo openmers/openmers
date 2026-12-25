@@ -1,7 +1,14 @@
+import { Bell, Package } from "@openmers/ui/icons"
 import { describe, expect, it } from "vitest"
-import { buildBreadcrumbs } from "./breadcrumbs"
+import { buildBreadcrumbs, navIconOf } from "./breadcrumbs"
 
 describe("buildBreadcrumbs", () => {
+  it("finds the icon of the menu entry, or of the one above it", () => {
+    expect(navIconOf("/settings/notifications/staff")).toBe(Bell)
+    expect(navIconOf("/collections/col_1")).toBe(Package)
+    expect(navIconOf("/apps/unknown")).toBeUndefined()
+  })
+
   it("shows the section label alone on a list page", () => {
     expect(buildBreadcrumbs("/products")).toEqual([{ label: "Products" }])
   })
@@ -13,13 +20,9 @@ describe("buildBreadcrumbs", () => {
     ])
   })
 
-  it("shows Settings / item label on a settings page", () => {
-    expect(buildBreadcrumbs("/settings/stock")).toEqual([
-      { label: "Settings", to: "/settings/store" },
-      { label: "Stock" },
-    ])
+  it("starts at the entry on a settings page", () => {
+    expect(buildBreadcrumbs("/settings/stock")).toEqual([{ label: "Stock" }])
     expect(buildBreadcrumbs("/settings/menus/main", "main")).toEqual([
-      { label: "Settings", to: "/settings/store" },
       { label: "Menus", to: "/settings/menus" },
       { label: "main" },
     ])
@@ -27,7 +30,6 @@ describe("buildBreadcrumbs", () => {
 
   it("leads back through a page between a settings page and its record", () => {
     expect(buildBreadcrumbs("/settings/notifications/staff/low_stock_admin", "Low stock")).toEqual([
-      { label: "Settings", to: "/settings/store" },
       { label: "Notifications", to: "/settings/notifications" },
       { label: "Staff notifications", to: "/settings/notifications/staff" },
       { label: "Low stock" },
@@ -36,7 +38,7 @@ describe("buildBreadcrumbs", () => {
 
   it("names the record a page was opened from", () => {
     const parent = { label: "Color", to: "/settings/facets/color" }
-    expect(buildBreadcrumbs("/settings/facets/color/values/red", "Red", parent).slice(1)).toEqual([
+    expect(buildBreadcrumbs("/settings/facets/color/values/red", "Red", parent)).toEqual([
       { label: "Facets", to: "/settings/facets" },
       parent,
       { label: "Red" },

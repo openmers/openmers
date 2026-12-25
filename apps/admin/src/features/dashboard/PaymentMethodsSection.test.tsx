@@ -21,7 +21,7 @@ describe("Dashboard sales by payment method", () => {
         ],
       }),
     })
-    renderApp("/home?embedded=1")
+    renderApp("/reports?embedded=1")
 
     expect(
       await screen.findByRole("heading", { name: "Sales by payment method" }),
@@ -36,7 +36,7 @@ describe("Dashboard sales by payment method", () => {
       "admin.me": me(["reports:read"]),
       "admin.reports.paymentMethods": () => ({ ...range, currencies: [] }),
     })
-    renderApp("/home?embedded=1")
+    renderApp("/reports?embedded=1")
 
     expect(await screen.findByText("No paid payments in this period.")).toBeInTheDocument()
   })
@@ -49,7 +49,7 @@ describe("Dashboard sales by payment method", () => {
         currencies: [{ currency: "USD", items: [] }],
       }),
     })
-    renderApp("/home?embedded=1")
+    renderApp("/reports?embedded=1")
 
     expect(await screen.findByText("USD")).toBeInTheDocument()
     expect(await screen.findByText("No paid payments in this period.")).toBeInTheDocument()

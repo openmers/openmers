@@ -1,4 +1,5 @@
 import {
+  Activity,
   Columns3,
   FileText,
   House,
@@ -102,6 +103,7 @@ const coreNavItems: NavItem[] = [
       { to: "/companies", label: m.companies(), permission: "customers:read", global: true },
     ],
   },
+  { to: "/reports", label: m.reports(), permission: "reports:read", icon: Activity },
 ]
 export const navItems: NavItem[] = [
   ...coreNavItems,

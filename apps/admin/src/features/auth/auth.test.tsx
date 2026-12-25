@@ -36,7 +36,7 @@ describe("admin auth flow", () => {
     await user.type(screen.getByLabelText("Password"), "correct-horse")
     await user.click(screen.getByRole("button", { name: "Sign in" }))
 
-    expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: /Welcome, Ada/ })).toBeInTheDocument()
     await waitFor(() => expect(router.state.location.pathname).toBe("/home"))
     expect(api.callsTo("admin.auth.login")[0]).toMatchObject({
       input: { email: "ada@example.com", password: "correct-horse" },

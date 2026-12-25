@@ -32,7 +32,7 @@ describe("two-step sign-in", () => {
     await user.type(code, "123456")
     await user.click(screen.getByLabelText(/Don't ask again/))
     await user.click(screen.getByRole("button", { name: "Continue" }))
-    expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: /Welcome, Ada/ })).toBeInTheDocument()
     expect(api.callsTo("admin.auth.twoFactorVerify").at(-1)?.input).toEqual({
       code: "123456",
       trustDevice: true,

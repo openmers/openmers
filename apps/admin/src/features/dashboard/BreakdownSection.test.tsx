@@ -24,7 +24,7 @@ it("groups sales by the picked detail and lists searches without a result", asyn
     }),
   })
   const user = userEvent.setup()
-  renderApp("/home?embedded=1")
+  renderApp("/reports?embedded=1")
   expect(await screen.findByRole("cell", { name: "Mug" })).toBeInTheDocument()
   expect(await screen.findByRole("cell", { name: "teapot" })).toBeInTheDocument()
 

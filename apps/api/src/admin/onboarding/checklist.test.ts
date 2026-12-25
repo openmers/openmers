@@ -103,6 +103,31 @@ describe("admin.onboarding.checklist", () => {
     expect(side.pending).toContain("domain")
   })
 
+  it("reads the goals from what the shop has", async () => {
+    const h = await harness()
+    await h.post("setup/create", OWNER)
+    const { onboarding } = rpcTestClient(h.app, HOST, await h.login()).admin
+    const done = async () => {
+      const { goals } = await (await onboarding.goals.$post({ json: {} })).json()
+      return goals.flatMap(({ tasks }) => tasks.filter((task) => task.done).map((task) => task.key))
+    }
+    expect(await done()).toEqual([])
+    const market = h.sqlite.write.prepare(
+      `INSERT INTO markets (public_id, channel_id, name, currency, lang, created_at, updated_at)
+       VALUES (?, (SELECT id FROM channels WHERE code = 'main'), ?, 'USD', 'en', 1, 1)`,
+    )
+    market.run("mkt_1", "One")
+    expect(await done()).toEqual([])
+    market.run("mkt_2", "Two")
+    h.sqlite.write.exec(
+      `INSERT INTO email_automations (channel_id, kind, enabled_at, delay_hours, subject, body, created_at, updated_at)
+       SELECT id, 'welcome', NULL, 1, 's', 'b', 1, 1 FROM channels WHERE code = 'main';
+       INSERT INTO email_automations (channel_id, kind, enabled_at, delay_hours, subject, body, created_at, updated_at)
+       SELECT id, 'win_back', 1, 1, 's', 'b', 1, 1 FROM channels WHERE code = 'main'`,
+    )
+    expect(await done()).toEqual(["market", "win_back_mail"])
+  })
+
   it("answers 403 without settings:read", async () => {
     const h = await harness()
     expect((await h.post("setup/create", OWNER)).status).toBe(200)

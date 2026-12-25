@@ -22,6 +22,7 @@ import { Route as AppAutomationsRouteImport } from './routes/_app/automations'
 import { Route as AppCampaignsRouteImport } from './routes/_app/campaigns'
 import { Route as AppGiftCardsRouteImport } from './routes/_app/gift-cards'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
+import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppReviewsRouteImport } from './routes/_app/reviews'
 import { Route as HostIndexRouteImport } from './routes/_host/index'
 import { Route as AppAppsAppKeyRouteImport } from './routes/_app/apps/$appKey'
@@ -210,6 +211,11 @@ const AppGiftCardsRoute = AppGiftCardsRouteImport.update({
 const AppHomeRoute = AppHomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReportsRoute = AppReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => AppRoute,
 } as any)
 const AppReviewsRoute = AppReviewsRouteImport.update({
@@ -897,6 +903,7 @@ export interface FileRoutesByFullPath {
   '/campaigns': typeof AppCampaignsRoute
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
+  '/reports': typeof AppReportsRoute
   '/reviews': typeof AppReviewsRoute
   '/apps/$appKey': typeof AppAppsAppKeyRoute
   '/blog/$postId': typeof AppBlogPostIdRoute
@@ -1036,6 +1043,7 @@ export interface FileRoutesByTo {
   '/campaigns': typeof AppCampaignsRoute
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
+  '/reports': typeof AppReportsRoute
   '/reviews': typeof AppReviewsRoute
   '/apps/$appKey': typeof AppAppsAppKeyRoute
   '/blog/$postId': typeof AppBlogPostIdRoute
@@ -1177,6 +1185,7 @@ export interface FileRoutesById {
   '/_app/campaigns': typeof AppCampaignsRoute
   '/_app/gift-cards': typeof AppGiftCardsRoute
   '/_app/home': typeof AppHomeRoute
+  '/_app/reports': typeof AppReportsRoute
   '/_app/reviews': typeof AppReviewsRoute
   '/_host/': typeof HostIndexRoute
   '/_app/apps/$appKey': typeof AppAppsAppKeyRoute
@@ -1319,6 +1328,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/gift-cards'
     | '/home'
+    | '/reports'
     | '/reviews'
     | '/apps/$appKey'
     | '/blog/$postId'
@@ -1458,6 +1468,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/gift-cards'
     | '/home'
+    | '/reports'
     | '/reviews'
     | '/apps/$appKey'
     | '/blog/$postId'
@@ -1598,6 +1609,7 @@ export interface FileRouteTypes {
     | '/_app/campaigns'
     | '/_app/gift-cards'
     | '/_app/home'
+    | '/_app/reports'
     | '/_app/reviews'
     | '/_host/'
     | '/_app/apps/$appKey'
@@ -1827,6 +1839,13 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof AppHomeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/reports': {
+      id: '/_app/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AppReportsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/reviews': {
@@ -2721,6 +2740,7 @@ interface AppRouteChildren {
   AppCampaignsRoute: typeof AppCampaignsRoute
   AppGiftCardsRoute: typeof AppGiftCardsRoute
   AppHomeRoute: typeof AppHomeRoute
+  AppReportsRoute: typeof AppReportsRoute
   AppReviewsRoute: typeof AppReviewsRoute
   AppAppsAppKeyRoute: typeof AppAppsAppKeyRoute
   AppBlogPostIdRoute: typeof AppBlogPostIdRoute
@@ -2854,6 +2874,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCampaignsRoute: AppCampaignsRoute,
   AppGiftCardsRoute: AppGiftCardsRoute,
   AppHomeRoute: AppHomeRoute,
+  AppReportsRoute: AppReportsRoute,
   AppReviewsRoute: AppReviewsRoute,
   AppAppsAppKeyRoute: AppAppsAppKeyRoute,
   AppBlogPostIdRoute: AppBlogPostIdRoute,

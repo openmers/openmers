@@ -112,5 +112,11 @@
   "no_results": "No results",
   "no_results_hint": "Try another search or filter.",
   "decrease": "Decrease",
-  "increase": "Increase"
+  "increase": "Increase",
+  "trend_up": "Up",
+  "trend_down": "Down",
+  "steps_done": "{done} of {total} done",
+  "collapse": "Collapse",
+  "expand": "Expand",
+  "done": "Done"
 }

@@ -3,13 +3,13 @@ import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { m } from "../../paraglide/messages.js"
 
-const REFRESH_MS = 30_000
+export const LIVE_REFRESH_MS = 30_000
 
 /** Who is in the shop now; asks again every half minute while the tab is open. */
 export function LiveCard() {
   const { data } = useQuery({
     ...rpc.admin.reports.live.queryOptions({ input: {} }),
-    refetchInterval: REFRESH_MS,
+    refetchInterval: LIVE_REFRESH_MS,
   })
   if (!data) return null
   const counts = [

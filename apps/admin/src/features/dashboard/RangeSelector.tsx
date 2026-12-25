@@ -12,7 +12,7 @@ import {
 import { m } from "../../paraglide/messages.js"
 import { type DayRange, type RangePreset, shiftDay } from "./reportMath"
 
-const PRESETS: { value: RangePreset; label: string }[] = [
+export const PRESETS: { value: RangePreset; label: string }[] = [
   { value: "today", label: m.today() },
   { value: "yesterday", label: m.yesterday() },
   { value: "last7", label: m.last_7_days() },

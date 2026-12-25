@@ -42,22 +42,26 @@ export function navEntryOf(pathname: string): Entry | undefined {
   return best
 }
 
+/** The icon of the menu entry a path belongs to; an entry without one has the icon above it. */
+export function navIconOf(pathname: string) {
+  const entry = navEntryOf(pathname)
+  return entry?.item.icon ?? entry?.parent?.icon
+}
+
 /** Breadcrumb trail for the current path, using the nav tree and an optional page title for detail records, with the record page above it. */
 export function buildBreadcrumbs(pathname: string, title?: string, parentPage?: Crumb): Crumb[] {
   const clean = (pathname.split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/"
   const best = navEntryOf(clean)
 
   if (best && isSettingsItem(best.item)) {
-    const firstSettings = navItems.find(isSettingsItem)
-    const root = { label: SETTINGS_GROUP, to: firstSettings?.to ?? "/settings/store" }
+    // The settings menu stands beside the page, so the trail starts at the entry itself.
     // A record page names its record and leads back to its list.
     const record = clean === best.item.to ? "" : title?.trim()
-    if (!record) return [root, { label: best.item.label }]
+    if (!record) return [{ label: best.item.label }]
     const above = clean.slice(0, clean.lastIndexOf("/"))
     const between = ROUTE_LABELS[above]
     const middle = parentPage ?? (between ? { label: between, to: above } : undefined)
     return [
-      root,
       { label: best.item.label, to: best.item.to },
       ...(middle ? [middle] : []),
       { label: record },

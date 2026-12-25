@@ -1,6 +1,7 @@
 // Second half of the expected agent tool names (see registry.names.ts).
 export const COMMERCE_TOOL_NAMES = [
   "onboarding_checklist",
+  "onboarding_goals",
   "orders_amend",
   "orders_amendPreview",
   "orders_cancel",

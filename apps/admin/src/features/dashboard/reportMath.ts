@@ -12,6 +12,13 @@ export function shiftDay(day: string, delta: number): string {
   return new Date(Date.UTC(year, month - 1, date) + delta * DAY_MS).toISOString().slice(0, 10)
 }
 
+/** Every day of a range, oldest first. */
+export function daysOf({ from, to }: DayRange): string[] {
+  const days: string[] = []
+  for (let day = from; day <= to; day = shiftDay(day, 1)) days.push(day)
+  return days
+}
+
 /** The calendar day at `now` in the channel timezone; falls back to UTC for an unknown zone. */
 export function dayInTimeZone(now: number, timeZone: string): string {
   try {

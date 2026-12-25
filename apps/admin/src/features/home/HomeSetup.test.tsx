@@ -1,12 +1,13 @@
 import { screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
 
-describe("SetupChecklistCard", () => {
-  it("lists pending steps with links to their settings screens", async () => {
+describe("HomeSetup", () => {
+  it("opens one step at a time, each with the link to its screen", async () => {
     mockApi({
       "admin.me": me(["settings:read"]),
       "admin.onboarding.checklist": () => ({
@@ -25,11 +26,13 @@ describe("SetupChecklistCard", () => {
       "href",
       expect.stringContaining("/settings/payments"),
     )
+    expect(screen.getByText("1 of 3 done")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Add a store domain" }))
     expect(screen.getByRole("link", { name: "Add a store domain" })).toHaveAttribute(
       "href",
       expect.stringContaining("/settings/channels"),
     )
-    expect(screen.queryByText("Add a product")).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Add a payment method" })).not.toBeInTheDocument()
   })
 
   it("renders nothing when no step is pending", async () => {

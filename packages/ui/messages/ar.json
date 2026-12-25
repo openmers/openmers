@@ -112,5 +112,11 @@
   "no_results": "لا توجد نتائج",
   "no_results_hint": "جرّب بحثًا أو عامل تصفية آخر.",
   "decrease": "إنقاص",
-  "increase": "زيادة"
+  "increase": "زيادة",
+  "trend_up": "ارتفع",
+  "trend_down": "انخفض",
+  "steps_done": "اكتمل {done} من {total}",
+  "collapse": "طي",
+  "expand": "توسيع",
+  "done": "تم"
 }

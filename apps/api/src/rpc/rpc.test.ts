@@ -81,6 +81,7 @@ describe("Hono RPC app", () => {
       ["themes/rollback", "themes:write", { risk: "destructive" }],
       ["apps/installPrivate", "apps:write", { risk: "destructive" }],
       ["onboarding/checklist", "settings:read", { risk: "read" }],
+      ["onboarding/goals", "settings:read", { risk: "read" }],
       ["me", "session", undefined],
       ["setup/create", "public", undefined],
       ["auth/login", "public", undefined],

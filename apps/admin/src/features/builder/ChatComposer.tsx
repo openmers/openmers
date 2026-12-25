@@ -38,7 +38,7 @@ export function ChatComposer({
   disabled: boolean
 }) {
   return (
-    <div className="flex flex-col gap-2 p-3">
+    <div className="flex flex-col gap-2">
       <CsvAttachmentBar attachment={csv.attachment} error={csv.error} onRemove={csv.clear} />
       <PromptComposer
         value={draft}

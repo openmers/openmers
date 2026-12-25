@@ -112,5 +112,11 @@
   "no_results": "Sonuç yok",
   "no_results_hint": "Aramayı veya filtreyi değiştirin.",
   "decrease": "Azalt",
-  "increase": "Artır"
+  "increase": "Artır",
+  "trend_up": "Arttı",
+  "trend_down": "Azaldı",
+  "steps_done": "{total} adımdan {done} tamam",
+  "collapse": "Daralt",
+  "expand": "Genişlet",
+  "done": "Tamam"
 }

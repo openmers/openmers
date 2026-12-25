@@ -26,7 +26,7 @@ describe("Dashboard new vs returning customers", () => {
         ],
       }),
     })
-    renderApp("/home?embedded=1")
+    renderApp("/reports?embedded=1")
 
     expect(
       await screen.findByRole("heading", { name: "New vs returning customers" }),
@@ -44,7 +44,7 @@ describe("Dashboard new vs returning customers", () => {
       "admin.me": me(["reports:read"]),
       "admin.reports.newReturning": () => ({ ...range, currencies: [] }),
     })
-    renderApp("/home?embedded=1")
+    renderApp("/reports?embedded=1")
 
     expect(await screen.findByText("No customer orders in this period.")).toBeInTheDocument()
   })

@@ -40,7 +40,7 @@ describe("Dashboard report sections", () => {
         ],
       }),
     })
-    renderApp("/home?embedded=1")
+    renderApp("/reports?embedded=1")
 
     expect(await screen.findByRole("heading", { name: "Low stock" })).toBeInTheDocument()
     expect(await screen.findByRole("link", { name: "Aurora Mug" })).toHaveAttribute(
@@ -66,7 +66,7 @@ describe("Dashboard report sections", () => {
       "admin.reports.lowStock": () => ({ threshold: 5, items: [] }),
       "admin.reports.topCustomers": () => ({ ...range, currencies: [] }),
     })
-    renderApp("/home?embedded=1")
+    renderApp("/reports?embedded=1")
 
     expect(await screen.findByText("No low-stock variants.")).toBeInTheDocument()
     expect(await screen.findByText("No paid orders in this period.")).toBeInTheDocument()
@@ -80,7 +80,7 @@ describe("Dashboard report sections", () => {
       },
       "admin.reports.topCustomers": () => ({ ...range, currencies: [] }),
     })
-    renderApp("/home?embedded=1")
+    renderApp("/reports?embedded=1")
 
     expect(
       await screen.findByText("You do not have permission for this action."),

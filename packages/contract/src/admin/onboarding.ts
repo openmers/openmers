@@ -31,4 +31,42 @@ export const adminOnboardingChecklist = adminProcedure("settings:read")
     }),
   )
 
-export const adminOnboarding = { checklist: adminOnboardingChecklist }
+/** `admin.onboarding.goals`: ways to grow the shop and which of their tasks it already did. */
+export const adminOnboardingGoals = adminProcedure("settings:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "Read ways to grow the shop (more buyers, more countries, returning customers) and which of their tasks are done.",
+    }),
+  )
+  .output(
+    z.object({
+      goals: z.array(
+        z.object({
+          key: z.enum(["conversion", "abroad", "returning"]),
+          tasks: z.array(
+            z.object({
+              key: z.enum([
+                "promotion",
+                "cart_reminder",
+                "welcome_mail",
+                "language",
+                "market",
+                "currency",
+                "group",
+                "campaign",
+                "win_back_mail",
+              ]),
+              done: z.boolean(),
+            }),
+          ),
+        }),
+      ),
+    }),
+  )
+
+export const adminOnboarding = {
+  checklist: adminOnboardingChecklist,
+  goals: adminOnboardingGoals,
+}

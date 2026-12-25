@@ -134,6 +134,7 @@ export const sales: Scene[] = [
   },
   {
     id: "reports",
+    from: "/reports",
     film: async ({ page, cam, t }) => {
       await cam.choose(page.getByRole("combobox").first(), t("last_30_days"))
       await cam.still()

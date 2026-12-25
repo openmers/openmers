@@ -171,17 +171,19 @@ export function ChatPanel({
         )}
       </div>
       {element && <ElementChip element={element} onDismiss={() => onDismissElement?.()} />}
-      <ChatComposer
-        draft={draft}
-        onDraft={setDraft}
-        onSubmit={submit}
-        csv={csv}
-        models={models}
-        model={model}
-        onModel={(next) => setPicked({ sessionId, model: next })}
-        pending={running || agent.send.isPending}
-        disabled={!configured || !sessionId || awaiting}
-      />
+      <div className="p-3">
+        <ChatComposer
+          draft={draft}
+          onDraft={setDraft}
+          onSubmit={submit}
+          csv={csv}
+          models={models}
+          model={model}
+          onModel={(next) => setPicked({ sessionId, model: next })}
+          pending={running || agent.send.isPending}
+          disabled={!configured || !sessionId || awaiting}
+        />
+      </div>
     </section>
   )
 }
