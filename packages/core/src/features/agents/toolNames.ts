@@ -39,6 +39,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   gift_cards_create gift_cards_list gift_cards_update gift_cards_void
   launches_create launches_delete launches_end launches_get launches_list
   launches_schedule launches_unschedule launches_update
+  marketing_create marketing_delete marketing_get marketing_report marketing_update
   markets_create markets_delete markets_list markets_missingTranslations markets_update
   media_confirm media_create media_delete media_folders media_list media_replace media_update media_usage
   menus_delete menus_duplicate menus_get menus_list

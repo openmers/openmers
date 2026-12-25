@@ -7,6 +7,7 @@ import {
   DataTableTable,
   DataTableToolbar,
   Heading,
+  Money,
   Select,
   SelectContent,
   SelectItem,
@@ -24,10 +25,11 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { useListSort } from "../../lib/useListSort"
 import { m } from "../../paraglide/messages.js"
 import { CompanyCreateDialog } from "./CompanyCreateDialog"
 import {
-  type CompanyListItem,
+  type CompanyRow,
   type CompanyStatus,
   companyStatusColor,
   companyStatuses,
@@ -37,16 +39,16 @@ import {
 const PAGE_SIZE = 20
 const ALL = "all"
 
-const column = createDataTableColumnHelper<CompanyListItem>()
+const column = createDataTableColumnHelper<CompanyRow>()
 const columns = [
   column.accessor("name", { header: m.company() }),
   column.accessor("taxId", {
     header: m.tax_id(),
     cell: ({ row }) => row.original.taxId ?? "—",
   }),
-  column.accessor("taxIdType", {
-    header: m.tax_id_type(),
-    cell: ({ row }) => row.original.taxIdType ?? "—",
+  column.accessor("contact", {
+    header: m.main_contact(),
+    cell: ({ row }) => row.original.contact?.name ?? row.original.contact?.email ?? "—",
   }),
   column.accessor("status", {
     header: m.status(),
@@ -63,8 +65,21 @@ const columns = [
         ? "—"
         : m.days({ paymentTermsDays: row.original.paymentTermsDays }),
   }),
+  column.accessor("orderCount", { header: m.orders(), enableSorting: true }),
+  column.accessor("sales", {
+    header: m.order_totals(),
+    cell: ({ row }) =>
+      row.original.sales.length === 0
+        ? "—"
+        : row.original.sales.map(({ currency, amount }) => (
+            <div key={currency}>
+              <Money amount={amount} currency={currency} />
+            </div>
+          )),
+  }),
   column.accessor("createdAt", {
     header: m.created(),
+    enableSorting: true,
     cell: ({ row }) => formatDate(row.original.createdAt),
   }),
 ]
@@ -72,12 +87,19 @@ const columns = [
 export function CompaniesPage() {
   const navigate = useNavigate()
   const pages = useCursorPages(PAGE_SIZE)
+  const sort = useListSort({ createdAt: "created", orderCount: "orders" }, pages.reset)
   const { canGlobal } = usePermissions()
   const [q, setQ] = useState("")
   const [status, setStatus] = useState<CompanyStatus | undefined>()
   const query = useQuery({
     ...rpc.admin.companies.list.queryOptions({
-      input: { cursor: pages.cursor, limit: PAGE_SIZE, q: q.trim() || undefined, status },
+      input: {
+        cursor: pages.cursor,
+        limit: PAGE_SIZE,
+        q: q.trim() || undefined,
+        status,
+        ...sort.input,
+      },
     }),
     placeholderData: keepPreviousData,
   })
@@ -88,6 +110,7 @@ export function CompaniesPage() {
     isLoading: query.isPending,
     pagination: pages.pagination(query.data?.nextCursor),
     hasNextPage: Boolean(query.data?.nextCursor),
+    sorting: sort.sorting,
     search: {
       state: q,
       onSearchChange: (next) => {

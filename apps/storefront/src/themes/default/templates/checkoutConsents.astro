@@ -11,7 +11,7 @@ type Props = {
 const { agreementLinks, ticked, marketingEmail } = Astro.props
 const { t } = Astro.locals
 // The link sits inside the sentence, at a different place in each language.
-const [termsBefore, termsAfter] = m.i_agree_to_the().split("{terms}")
+const [termsBefore, termsAfter] = m.i_agree_to_the({ terms: "{terms}" }).split("{terms}")
 ---
 {
   agreementLinks.length > 0 && (

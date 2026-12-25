@@ -5,7 +5,7 @@ sidebar:
   label: "Agent tools"
 ---
 
-The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 455 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
+The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 460 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
 
 ## Admins
 
@@ -167,7 +167,7 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 
 | Tool | Risk | Permission | What it does |
 | --- | --- | --- | --- |
-| `companies_list` | read | `customers:read` | List companies newest first; search by name or tax id and filter by status. |
+| `companies_list` | read | `customers:read` | List companies with contact, orders and sales, newest or most orders first; search by name or tax id and filter by status. |
 | `companies_get` | read | `customers:read` | Read one company with its members, credit limit and what it owes. |
 | `companies_forCustomer` | read | `customers:read` | List one customer's company memberships with status and role. |
 | `companies_create` | write | `customers:write` | Create a company; the default status is pending. |
@@ -209,7 +209,7 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 
 | Tool | Risk | Permission | What it does |
 | --- | --- | --- | --- |
-| `customers_list` | read | `customers:read` | List customers, newest first; search by name, email or phone. |
+| `customers_list` | read | `customers:read` | List customers with their orders and spending, newest first or sorted; search by name, email or phone. |
 | `customers_get` | read | `customers:read` | Read one customer profile with groups and recent orders. |
 | `customers_create` | write | `customers:write` | Create a customer in the current channel by e-mail and optional name and phone; no account, invite or marketing consent. |
 | `customers_contact` | read | `customers:read_pii` | Read one customer's name, phone, e-mail, address book and marketing e-mail consent, with the version that customers_update and the address tools need. |
@@ -340,6 +340,16 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | `launches_unschedule` | write | `promotions:write` | Turn a launch that has not started back into a draft; its promotions and price lists stay off. |
 | `launches_end` | destructive | `promotions:write` | End an active launch now and take its changes back, or keep them for good. |
 | `launches_delete` | destructive | `promotions:write` | Delete a draft or past launch. |
+
+## Marketing
+
+| Tool | Risk | Permission | What it does |
+| --- | --- | --- | --- |
+| `marketing_report` | read | `promotions:read` | List marketing campaigns with their short links, visitors, orders and sales in the range, plus campaign names nobody tracks yet and sales by where buyers came from. |
+| `marketing_get` | read | `promotions:read` | Read one marketing campaign and its short links. |
+| `marketing_create` | write | `promotions:write` | Create a marketing campaign with short links to share; visitors and orders that come through them are counted. |
+| `marketing_update` | write | `promotions:write` | Change a marketing campaign's name, short links or the other names it counts. |
+| `marketing_delete` | destructive | `promotions:write` | Delete a marketing campaign; its short links lead to the home page then. |
 
 ## Markets
 
@@ -669,7 +679,7 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | `stock_settings_update` | write | `settings:write` | Update the current channel's low-stock threshold. |
 | `stock_locations_list` | read | `stock:read` | List stock locations (warehouses). |
 | `stock_locations_create` | write | `stock:write` | Create a stock location and optionally link it. |
-| `stock_locations_update` | write | `stock:write` | Change a stock location: name, address, whether it is active or offers pickup, and its priority in this channel (lower is used first). |
+| `stock_locations_update` | write | `stock:write` | Change a stock location: name, address, whether it is active or offers pickup, its priority in this channel (lower is used first) and the e-mail of the partner who packs there (gets every paid order that leaves from it). |
 | `stock_locations_delete` | destructive | `stock:write` | Delete a stock location (warehouse) that has no stock left. |
 | `stock_levels_list` | read | `stock:read` | List channel stock per variant (search by SKU, barcode or product name; one warehouse with locationPublicId; lowOnly = at or below the low-stock threshold). |
 | `stock_levels_get` | read | `stock:read` | Read a variant's stock at each location. |

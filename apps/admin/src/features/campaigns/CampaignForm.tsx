@@ -26,18 +26,21 @@ function fieldError(value: string, max: number, label: string): string | undefin
 export function CampaignForm({
   campaign,
   template,
+  group: startGroup,
   onClose,
 }: {
   campaign: Campaign | null
   /** What a new campaign starts from. */
   template?: MailTemplate
+  /** Customer group a new campaign is for. */
+  group?: string
   onClose: () => void
 }) {
   const queryClient = useQueryClient()
   const [name, setName] = useState(campaign?.name ?? "")
   const [subject, setSubject] = useState(campaign?.subject ?? template?.subject ?? "")
   const [body, setBody] = useState(campaign?.body ?? template?.body ?? "")
-  const [group, setGroup] = useState(campaign?.group?.id ?? null)
+  const [group, setGroup] = useState(campaign ? (campaign.group?.id ?? null) : (startGroup ?? null))
   const [touched, setTouched] = useState({ name: false, subject: false, body: false })
   const [submitted, setSubmitted] = useState(false)
   const errors = {

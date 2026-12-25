@@ -27,6 +27,7 @@ export type LocationValues = {
   active: boolean
   pickupEnabled: boolean
   channelPriority: string
+  fulfillmentEmail: string
 }
 
 export const emptyLocation: LocationValues = {
@@ -41,6 +42,7 @@ export const emptyLocation: LocationValues = {
   active: true,
   pickupEnabled: false,
   channelPriority: "",
+  fulfillmentEmail: "",
 }
 
 /** The form of a location that exists already. */
@@ -56,6 +58,7 @@ export const locationValues = (location: StockLocation): LocationValues => ({
   active: location.active,
   pickupEnabled: location.pickupEnabled,
   channelPriority: location.channelPriority?.toString() ?? "",
+  fulfillmentEmail: location.fulfillmentEmail ?? "",
 })
 
 const text = (value: string) => {
@@ -79,5 +82,6 @@ export function toCreateInput(values: LocationValues): CreateLocationInput {
     active: values.active,
     pickupEnabled: values.pickupEnabled,
     channelPriority,
+    fulfillmentEmail: text(values.fulfillmentEmail),
   }
 }

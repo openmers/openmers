@@ -14,7 +14,8 @@ import {
 import { m } from "../../paraglide/messages.js"
 import { SmartGroupPreview, type SmartGroupPreviewResult } from "./CustomerSmartGroupPreview"
 import { SmartGroupRuleBuilder } from "./SmartGroupRuleBuilder"
-import type { SmartGroupDraft } from "./smartGroupRule"
+import { parseRule, type SmartGroupDraft } from "./smartGroupRule"
+import { SMART_GROUP_STARTS } from "./smartGroupStarts"
 
 export type { SmartGroupDraft }
 
@@ -48,6 +49,24 @@ export function CustomerSmartGroupEditor({
         </FocusModalHeader>
         <FocusModalBody>
           <div className="flex flex-col gap-4">
+            {draft && !draft.id ? (
+              <div className="flex flex-col gap-2">
+                <Label>{m.start_from()}</Label>
+                <div className="flex flex-wrap gap-2">
+                  {SMART_GROUP_STARTS.map(({ name, rule }) => (
+                    <Button
+                      key={name}
+                      type="button"
+                      size="small"
+                      variant="secondary"
+                      onClick={() => onChange({ ...draft, name, rule: parseRule(rule) })}
+                    >
+                      {name}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
             <div className="flex flex-col gap-1">
               <Label htmlFor="smart-group-name">{m.name()}</Label>
               <Input

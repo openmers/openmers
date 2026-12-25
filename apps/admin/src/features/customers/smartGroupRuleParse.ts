@@ -39,6 +39,7 @@ function parseLeaf(raw: Record<string, unknown>): SmartRuleCondition | null {
     case "last_order_at":
     case "first_order_at":
     case "created_at":
+    case "abandoned_cart_at":
       return {
         kind: "date",
         field,
@@ -52,6 +53,7 @@ function parseLeaf(raw: Record<string, unknown>): SmartRuleCondition | null {
       return { kind: "country", value: listValue(raw.value).join(", ").toUpperCase() }
     case "tag":
     case "group":
+    case "city":
       return {
         kind: "label",
         field,

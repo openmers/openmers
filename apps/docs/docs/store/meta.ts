@@ -21,6 +21,7 @@ export default defineMeta({
     "media",
     "custom-fields",
     "marketing",
+    "tracking",
     "engagement",
     "reports",
   ],

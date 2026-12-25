@@ -40,6 +40,7 @@ import { reviewPendingAdminType } from "./review_pending_admin"
 import { storeAppFailingAdminType } from "./store_app_failing_admin"
 import { transferWaitingAdminType } from "./transfer_waiting_admin"
 import { verificationEmailType } from "./verification_email"
+import { warehouseOrderCancelledType, warehouseOrderType } from "./warehouse_order"
 
 export type NotificationLang = Locale
 
@@ -80,6 +81,8 @@ export const NOTIFICATION_TYPES = {
   order_cancelled_admin: orderCancelledAdminType,
   return_requested_admin: returnRequestedAdminType,
   transfer_waiting_admin: transferWaitingAdminType,
+  warehouse_order: warehouseOrderType,
+  warehouse_order_cancelled: warehouseOrderCancelledType,
   password_reset: passwordResetType,
   verification_email: verificationEmailType,
   email_confirm: emailConfirmType,

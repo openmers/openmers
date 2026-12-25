@@ -74,6 +74,8 @@ export async function listPromotions(
       stackable: promotions.stackable,
       combinesWith: promotions.combinesWith,
       applyToContract: promotions.applyToContract,
+      actions: promotions.actions,
+      conditions: promotions.conditions,
       createdAt: promotions.createdAt,
       updatedAt: promotions.updatedAt,
     })
@@ -101,6 +103,8 @@ export async function listPromotions(
       stackable: row.stackable,
       combinesWith: row.combinesWith,
       applyToContract: row.applyToContract,
+      actionCodes: row.actions.map((rule) => rule.code),
+      conditionCodes: row.conditions.map((rule) => rule.code),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     })),

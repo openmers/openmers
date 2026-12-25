@@ -18,11 +18,14 @@ export type VisitInput = {
   /** `utm_campaign` of the link. */
   campaign?: string
   country: string | null
+  /** Number of the order just placed, on the page that thanks for it. */
+  order?: string
   /** What was typed in the shop's search, and whether it found anything. */
   search?: { term: string; found: boolean }
 }
 
 const ROBOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|curl|wget|python|axios/i
+const ORDER_MS = 60 * 60_000
 const PHONE = /mobi|android|iphone|ipad/i
 
 type Salt = { day: string; salt: Promise<string> }
@@ -78,6 +81,8 @@ export async function recordVisit(
   const visitor = await hash([salt, id, day, input.client, input.agent].join("|"))
   const step = VISIT_STEPS.indexOf(input.step)
   const term = input.search ? searchTerm(input.search.term) : null
+  // the last way in counts; opening another page of the shop is not one
+  const came = sql`(excluded."source" <> '' OR excluded."campaign" <> '')`
   const device = PHONE.test(input.agent) ? "mobile" : "desktop"
   await p.atomic([
     sqlStatement(sql`INSERT INTO "visits" ("channel_id", "day", "visitor", "step", "page_views", "path",
@@ -86,8 +91,19 @@ export async function recordVisit(
         ${input.campaign ?? ""}, ${input.country}, ${device}, ${now})
       ON CONFLICT ("channel_id", "day", "visitor") DO UPDATE SET
         "step" = max("step", excluded."step"), "page_views" = "page_views" + 1,
-        "campaign" = CASE WHEN "campaign" = '' THEN excluded."campaign" ELSE "campaign" END,
+        "source" = CASE WHEN ${came} THEN excluded."source" ELSE "source" END,
+        "campaign" = CASE WHEN ${came} THEN excluded."campaign" ELSE "campaign" END,
         "path" = excluded."path", "last_seen_at" = excluded."last_seen_at"`),
+    ...(input.order
+      ? [
+          // a fresh order only: an old one opened again keeps what it came from
+          sqlStatement(sql`INSERT INTO "order_sources" ("order_id", "source", "campaign")
+            SELECT o."id", v."source", v."campaign" FROM "orders" o
+            JOIN "visits" v ON v."channel_id" = ${id} AND v."day" = ${day} AND v."visitor" = ${visitor}
+            WHERE o."channel_id" = ${id} AND o."number" = ${input.order} AND o."placed_at" > ${now - ORDER_MS}
+            ON CONFLICT ("order_id") DO NOTHING`),
+        ]
+      : []),
     ...(term === null
       ? []
       : [

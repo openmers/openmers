@@ -94,6 +94,22 @@ export const sales: Scene[] = [
     },
   },
   {
+    id: "tracking",
+    film: async ({ cam, menu, link, button, page, t, say }) => {
+      await menu("/promotions")
+      await menu("/marketing")
+      await cam.click(link("new_marketing_campaign"))
+      await cam.type(
+        page.getByLabel(t("name"), { exact: true }),
+        say("Winter sale", "Kış indirimi"),
+      )
+      await cam.type(page.getByLabel(t("shared_on")), "instagram")
+      await cam.still(page.getByLabel(t("shared_on")))
+      await cam.click(button("save"), 1500)
+      await cam.still(button("download_qr_code"))
+    },
+  },
+  {
     id: "campaign",
     film: async ({ page, cam, menu, button, id, t, say }) => {
       await menu("/promotions")

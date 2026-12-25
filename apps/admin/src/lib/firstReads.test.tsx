@@ -29,8 +29,9 @@ it.each(Object.keys(screenReads))("%s shows the data asked for ahead of it", asy
 })
 
 it("knows what every screen of the menu asks for", () => {
-  // Home reads by today's date; the others are all listed.
-  const missing = all.map(({ to }) => to).filter((to) => to !== "/home" && !screenReads[to])
+  // These two read by today's date; the others are all listed.
+  const byDate = ["/home", "/marketing"]
+  const missing = all.map(({ to }) => to).filter((to) => !byDate.includes(to) && !screenReads[to])
   expect(missing).toEqual([])
 })
 

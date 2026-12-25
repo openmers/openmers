@@ -89,6 +89,14 @@ function orderDate(options: CompileRuleOptions, aggregate: "max" | "min"): SQL {
     : sql`(SELECT min(${orders.placedAt}) FROM ${orders} WHERE ${orderScope(options)})`
 }
 
+/** Last touch of a cart with goods in it, left alone for an hour and never ordered; NULL without one. */
+function abandonedCartDate(options: CompileRuleOptions): SQL {
+  return sql`(SELECT max(c."updated_at") FROM "carts" c WHERE c."customer_id" = ${customers.id}
+    AND c."channel_id" = ${options.channelId} AND c."status" = 'active' AND c."draft" IS NULL
+    AND c."expires_at" > ${options.now} AND c."updated_at" <= ${options.now - DAY_MS / 24}
+    AND EXISTS (SELECT 1 FROM "cart_lines" l WHERE l."cart_id" = c."id"))`
+}
+
 function inList(expr: SQL, values: readonly string[]): SQL {
   const list = sql.join(
     values.map((value) => sql`${value}`),
@@ -111,6 +119,11 @@ function leafSql(cond: LeafCondition, options: CompileRuleOptions): SQL {
       const aggregate = () => orderDate(options, cond.field === "last_order_at" ? "max" : "min")
       if (cond.op === "within_days") return sql`${aggregate()} >= ${cutoff}`
       return sql`${aggregate()} IS NOT NULL AND ${aggregate()} < ${cutoff}`
+    }
+    case "abandoned_cart_at": {
+      const cutoff = options.now - cond.value * DAY_MS
+      const last = abandonedCartDate(options)
+      return cond.op === "within_days" ? sql`${last} >= ${cutoff}` : sql`${last} < ${cutoff}`
     }
     case "created_at": {
       const cutoff = options.now - cond.value * DAY_MS
@@ -141,6 +154,12 @@ function leafSql(cond: LeafCondition, options: CompileRuleOptions): SQL {
           AND ${customerGroupMembers.groupId} IN (SELECT ${customerGroups.id} FROM ${customerGroups}
             WHERE ${inList(sql`${customerGroups.name}`, cond.value)}))`
       return cond.op === "in" ? exists : sql`NOT ${exists}`
+    }
+    case "city": {
+      const city = sql`coalesce((SELECT ${addresses.city} FROM ${addresses}
+        WHERE ${addresses.id} = ${customers.defaultShippingAddressId}), '') COLLATE NOCASE`
+      const match = inList(city, cond.value)
+      return cond.op === "in" ? match : sql`NOT ${match}`
     }
     case "source": {
       const match = inList(sql`${customers.source}`, cond.value)

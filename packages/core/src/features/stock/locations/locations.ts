@@ -19,6 +19,8 @@ export type CreateLocationInput = {
   countryCode?: string | null
   active?: boolean
   pickupEnabled?: boolean
+  /** Mails the orders that leave from here to whoever packs them. */
+  fulfillmentEmail?: string | null
   /** Priority of the link to `ctx.channel` (lower first); defaults to 0. */
   channelPriority?: number
 }
@@ -187,6 +189,7 @@ export type LocationItem = {
   countryCode: string | null
   active: boolean
   pickupEnabled: boolean
+  fulfillmentEmail: string | null
   /** The priority if linked to `ctx.channel`, otherwise `null`. */
   channelPriority: number | null
 }
@@ -206,6 +209,7 @@ export async function listLocations(ctx: Pick<StockCtx, "platform" | "channel">)
       countryCode: stockLocations.countryCode,
       active: stockLocations.active,
       pickupEnabled: stockLocations.pickupEnabled,
+      fulfillmentEmail: stockLocations.fulfillmentEmail,
       channelPriority: channelStockLocations.priority,
     })
     .from(stockLocations)

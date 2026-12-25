@@ -3,23 +3,26 @@ import { sql } from "drizzle-orm"
 import { escapeLike } from "../../../lib/like"
 import { type Platform, sqlStatement } from "../../../platform"
 import { assertCompanyStatus, decodeCompanyCursor, encodeCompanyCursor } from "./statements"
-import type { CompanySummary } from "./types"
+import type { CompanyListItem, CompanySummary } from "./types"
 
 export type ListCompaniesInput = {
   /** Free text over name and tax id; capped at 100 characters. */
   q?: string
   status?: string
+  /** By number of orders instead of newest first. A cursor belongs to its sort. */
+  sort?: "created" | "orders"
+  ascending?: boolean
   cursor?: string
   limit?: number
 }
 
 export const COMPANY_PAGE_MAX = 100
 
-/** Companies newest first on `(created_at, id)`; search and status are bound parameters. */
+/** Companies newest first on `(created_at, id)`, or by their orders; search and status are bound parameters. */
 export async function listCompanies(
   p: Pick<Platform, "batch">,
   input: ListCompaniesInput,
-): Promise<{ items: CompanySummary[]; nextCursor: string | null }> {
+): Promise<{ items: CompanyListItem[]; nextCursor: string | null }> {
   assertCompanyStatus(input.status)
   const limit = Math.min(Math.max(1, Math.trunc(input.limit ?? 50)), COMPANY_PAGE_MAX)
   const where = [sql`1 = 1`]
@@ -30,11 +33,13 @@ export async function listCompanies(
     where.push(sql`(${companies.name} LIKE ${pattern} ESCAPE '\\'
       OR COALESCE(${companies.taxId}, '') LIKE ${pattern} ESCAPE '\\')`)
   }
+  const ordered = sql`FROM "orders" o WHERE o."company_id" = ${companies.id} AND o."state" <> 'cancelled'`
+  const count = sql`(SELECT count(*) ${ordered})`
+  const key = input.sort === "orders" ? count : sql`${companies.createdAt}`
+  const [past, way] = input.ascending ? [sql`>`, sql`ASC`] : [sql`<`, sql`DESC`]
   if (input.cursor) {
     const [at, id] = decodeCompanyCursor(input.cursor)
-    where.push(
-      sql`(${companies.createdAt} < ${at} OR (${companies.createdAt} = ${at} AND ${companies.id} < ${id}))`,
-    )
+    where.push(sql`(${key} ${past} ${at} OR (${key} = ${at} AND ${companies.id} ${past} ${id}))`)
   }
   const filters = sql.join(where, sql` AND `)
   const [rows = []] = await p.batch([
@@ -42,9 +47,16 @@ export async function listCompanies(
         ${companies.taxId}, ${companies.taxIdType}, ${companies.status},
         ${companies.paymentTermsDays}, ${companies.priceListId}, ${companies.version},
         ${companies.createdAt}, ${companies.updatedAt},
-        (SELECT "public_id" FROM "price_lists" WHERE "id" = ${companies.priceListId}) AS price_list
+        (SELECT "public_id" FROM "price_lists" WHERE "id" = ${companies.priceListId}) AS price_list,
+        ${count} AS "order_count", ${key} AS "sort_key",
+        (SELECT json_group_array(json_object('currency', s."currency", 'amount', s."amount")) FROM (
+          SELECT o."currency", sum(o."total_gross") AS "amount" ${ordered} GROUP BY o."currency") s) AS "sales",
+        (SELECT json_object('email', cu."email",
+            'name', nullif(trim(coalesce(cu."first_name", '') || ' ' || coalesce(cu."last_name", '')), ''))
+          FROM "company_members" cm JOIN "customers" cu ON cu."id" = cm."customer_id"
+          WHERE cm."company_id" = ${companies.id} ORDER BY cm."role" = 'admin' DESC, cm."id" LIMIT 1) AS "contact"
       FROM ${companies} WHERE ${filters}
-      ORDER BY ${companies.createdAt} DESC, ${companies.id} DESC LIMIT ${limit + 1}`),
+      ORDER BY ${key} ${way}, ${companies.id} ${way} LIMIT ${limit + 1}`),
   ])
   const page = rows.slice(0, limit)
   const last = page[page.length - 1]
@@ -60,10 +72,13 @@ export async function listCompanies(
       version: Number(row.version),
       createdAt: Number(row.created_at),
       updatedAt: Number(row.updated_at),
+      orderCount: Number(row.order_count),
+      sales: JSON.parse(String(row.sales)) as CompanyListItem["sales"],
+      contact: row.contact ? (JSON.parse(String(row.contact)) as CompanyListItem["contact"]) : null,
     })),
     nextCursor:
       rows.length > limit && last
-        ? encodeCompanyCursor([Number(last.created_at), Number(last.id)])
+        ? encodeCompanyCursor([Number(last.sort_key), Number(last.id)])
         : null,
   }
 }

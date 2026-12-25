@@ -1,6 +1,5 @@
 import { Alert, Container, Heading, Skeleton, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
-import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -13,16 +12,8 @@ import { LowStockSection } from "./LowStockSection"
 import { NewReturningSection } from "./NewReturningSection"
 import { PaymentMethodsSection } from "./PaymentMethodsSection"
 import { ProfitSection } from "./ProfitSection"
-import { RangeSelector } from "./RangeSelector"
 import { RebuildButton } from "./RebuildButton"
 import { RecentOrders } from "./RecentOrders"
-import {
-  type DayRange,
-  dayInTimeZone,
-  type RangePreset,
-  rangeForPreset,
-  shiftDay,
-} from "./reportMath"
 import { SalesChart } from "./SalesChart"
 import { SearchesSection } from "./SearchesSection"
 import { SetupChecklistCard } from "./SetupChecklistCard"
@@ -31,6 +22,7 @@ import { TaxSummarySection } from "./TaxSummarySection"
 import { ToDoCard } from "./ToDoCard"
 import { TopCustomersSection } from "./TopCustomersSection"
 import { TopProductsTable } from "./TopProductsTable"
+import { useReportRange } from "./useReportRange"
 import { VisitsSection } from "./VisitsSection"
 
 /** `/home`: channel-scoped sales overview, top products, recent orders and a summary rebuild. */
@@ -41,13 +33,7 @@ export function Dashboard() {
   const canOrders = can("orders:read")
   const canRebuild = can("settings:write")
 
-  const [preset, setPreset] = useState<RangePreset>("last7")
-  const [custom, setCustom] = useState<DayRange>({ from: "", to: "" })
-  const today = dayInTimeZone(Date.now(), me?.timezone ?? "UTC")
-  const range = rangeForPreset(preset, today, {
-    from: custom.from || shiftDay(today, -6),
-    to: custom.to || today,
-  })
+  const { range, today, selector } = useReportRange()
 
   const overview = useQuery({
     ...rpc.admin.reports.overview.queryOptions({ input: range }),
@@ -77,15 +63,7 @@ export function Dashboard() {
           <Heading level="h1">{m.dashboard()}</Heading>
           <Text className="text-muted-foreground">{m.welcome({ name: me?.admin.name ?? "" })}</Text>
         </div>
-        {canRead ? (
-          <RangeSelector
-            preset={preset}
-            onPreset={setPreset}
-            custom={custom}
-            onCustom={setCustom}
-            today={today}
-          />
-        ) : null}
+        {canRead ? selector : null}
       </Container>
 
       {canOrders ? <ToDoCard /> : null}

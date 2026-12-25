@@ -28,7 +28,7 @@ function searched(value: unknown) {
 
 /** What the browser told, checked, with what only the server sees; `null` when it is not a visit. */
 export function visitFrom(body: unknown, headers: Headers) {
-  const { path, step, source, campaign, search } = (body ?? {}) as Record<string, unknown>
+  const { path, step, source, campaign, order, search } = (body ?? {}) as Record<string, unknown>
   if (typeof path !== "string" || !path.startsWith("/") || !isStep(step)) return null
   const country = headers.get("cf-ipcountry") ?? ""
   return {
@@ -39,6 +39,9 @@ export function visitFrom(body: unknown, headers: Headers) {
     agent: (headers.get("user-agent") ?? "").slice(0, 500),
     // Cloudflare says XX when it does not know
     country: /^[A-Z]{2}$/.test(country) && country !== "XX" ? country : null,
+    ...(step === "order" && typeof order === "string" && order
+      ? { order: order.slice(0, 64) }
+      : {}),
     ...searched(search),
   }
 }
@@ -54,13 +57,18 @@ export function visitSource(href: string, referrer: string): string {
 }
 
 /** Browser side: reports the opened page to the shop's own server; a failure is of no interest. */
-export function sendVisit(step: string, found?: string): void {
-  const source = visitSource(location.href, document.referrer)
+export function sendVisit(
+  step: string,
+  { found, order }: { found?: string; order?: string },
+): void {
+  // back from a payment page is not a new way in
+  const paying = step === "checkout" || step === "order"
+  const source = visitSource(location.href, paying ? "" : document.referrer)
   const params = new URL(location.href).searchParams
   const campaign = params.get("utm_campaign") ?? ""
   // a second page or a filter is still the same search
   const again = ["page", "facet", "sort"].some((name) => params.has(name))
   const search = found && !again ? { term: params.get("q"), found: found === "yes" } : undefined
-  const body = JSON.stringify({ path: location.pathname, step, source, campaign, search })
+  const body = JSON.stringify({ path: location.pathname, step, source, campaign, order, search })
   void fetch("/visit", { method: "POST", body, keepalive: true }).catch(() => undefined)
 }

@@ -51,6 +51,7 @@ export {
   LoaderCircle,
   Lock,
   MapPin,
+  Megaphone,
   Menu,
   Minus,
   Newspaper,

@@ -1,19 +1,4 @@
-import {
-  Alert,
-  Badge,
-  Button,
-  Prompt,
-  PromptAction,
-  PromptCancel,
-  PromptContent,
-  PromptDescription,
-  PromptFooter,
-  PromptHeader,
-  PromptTitle,
-  Skeleton,
-  Text,
-  toast,
-} from "@openmers/ui"
+import { Alert, Badge, Button, prompt, Skeleton, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -22,6 +7,7 @@ import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { CustomerSmartGroupEditor, type SmartGroupDraft } from "./CustomerSmartGroupEditor"
 import { SmartGroupMembersModal, type SmartGroupPreviewResult } from "./CustomerSmartGroupPreview"
+import { GroupActions, shareOf } from "./GroupActions"
 import { buildRule, defaultRuleDraft, isEditableRule, parseRule } from "./smartGroupRule"
 
 type SmartGroup = {
@@ -40,7 +26,6 @@ export function CustomerSmartGroups() {
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState<SmartGroupDraft | null>(null)
   const [viewing, setViewing] = useState<SmartGroup | null>(null)
-  const [removing, setRemoving] = useState<SmartGroup | null>(null)
   const [preview, setPreview] = useState<SmartGroupPreviewResult | null>(null)
 
   const query = useQuery(rpc.admin.customers.groups.smartList.queryOptions())
@@ -77,7 +62,6 @@ export function CustomerSmartGroups() {
     mutationFn: (group: SmartGroup) => rpc.admin.customers.groups.smartDelete({ id: group.id }),
     onSuccess: () => {
       toast.success(m.smart_group_deleted())
-      setRemoving(null)
       invalidate()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -92,17 +76,22 @@ export function CustomerSmartGroups() {
     if (errors.length > 0) return toast.error(errors[0] ?? m.invalid_rule())
     save.mutate({ id: draft.id, name, description, rule })
   }
-  const openEdit = (group: SmartGroup) => {
+  const openEdit = (group: SmartGroup, copy = false) => {
     if (!isEditableRule(group.rule)) {
       return toast.error(m.this_rule_is_too_complex_for_the_builder())
     }
     setPreview(null)
     setDraft({
-      id: group.id,
-      name: group.name,
+      id: copy ? undefined : group.id,
+      name: copy ? m.copy_of({ name: group.name }).slice(0, 100) : group.name,
       description: group.description ?? "",
       rule: parseRule(group.rule),
     })
+  }
+  const askRemove = async (group: SmartGroup) => {
+    const title = m.delete_smart_group()
+    const description = m.delete_promotions_price_lists_tax_rates_or_access({ name: group.name })
+    if (await prompt({ title, description, confirmText: m.delete() })) remove.mutate(group)
   }
   const openView = (group: SmartGroup) => {
     setPreview(null)
@@ -155,6 +144,7 @@ export function CustomerSmartGroups() {
                 ) : null}
                 <Text size="small" className="text-muted-foreground">
                   {m.customers_match_in_this_view({ count: group.memberCount })}
+                  {shareOf(group.memberCount, query.data.total)}
                 </Text>
               </div>
               <Button
@@ -165,6 +155,7 @@ export function CustomerSmartGroups() {
               >
                 {m.members()}
               </Button>
+              <GroupActions id={group.id} name={group.name} kind="smart" />
               {canWrite ? (
                 <>
                   <Button
@@ -178,8 +169,16 @@ export function CustomerSmartGroups() {
                   <Button
                     type="button"
                     size="small"
+                    variant="secondary"
+                    onClick={() => openEdit(group, true)}
+                  >
+                    {m.duplicate()}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="small"
                     variant="danger"
-                    onClick={() => setRemoving(group)}
+                    onClick={() => void askRemove(group)}
                   >
                     {m.delete()}
                   </Button>
@@ -213,30 +212,6 @@ export function CustomerSmartGroups() {
         preview={preview}
         loading={previewRule.isPending}
       />
-
-      <Prompt
-        variant="confirmation"
-        open={removing !== null}
-        onOpenChange={(open) => !open && setRemoving(null)}
-      >
-        <PromptContent>
-          <PromptHeader>
-            <PromptTitle>{m.delete_smart_group()}</PromptTitle>
-            <PromptDescription>
-              {m.delete_promotions_price_lists_tax_rates_or_access({ name: removing?.name ?? "" })}
-            </PromptDescription>
-          </PromptHeader>
-          <PromptFooter>
-            <PromptCancel disabled={remove.isPending}>{m.cancel()}</PromptCancel>
-            <PromptAction
-              disabled={remove.isPending}
-              onClick={() => removing && remove.mutate(removing)}
-            >
-              {m.delete()}
-            </PromptAction>
-          </PromptFooter>
-        </PromptContent>
-      </Prompt>
     </>
   )
 }

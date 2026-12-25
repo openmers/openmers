@@ -238,5 +238,11 @@
   "doc_nothing_to_pick": "Nothing is left to pick for these orders.",
   "doc_image": "Picture",
   "doc_orders": "Orders",
-  "doc_tags": "Tags"
+  "doc_tags": "Tags",
+  "mail_warehouse_order": "Order {number} to send from {location}",
+  "mail_warehouse_order_intro": "Please pack and send order {number} from {location}.",
+  "mail_warehouse_shipping": "Shipping method: {method}",
+  "mail_warehouse_reply": "Once it is on its way, reply with the carrier and tracking number.",
+  "mail_warehouse_cancelled": "Do not send order {number}: it was cancelled",
+  "mail_warehouse_cancelled_intro": "These items stay at {location}:"
 }

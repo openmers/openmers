@@ -207,7 +207,13 @@ export function SmartRuleValueInput({
         <Input
           value={condition.value}
           aria-label={m.values()}
-          placeholder={condition.field === "tag" ? "vip, wholesale" : m.group_names()}
+          placeholder={
+            condition.field === "tag"
+              ? "vip, wholesale"
+              : condition.field === "city"
+                ? "Berlin, Paris"
+                : m.group_names()
+          }
           onChange={(event) => onChange({ ...condition, value: event.target.value } as LabelDraft)}
         />
       )

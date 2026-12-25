@@ -17,6 +17,9 @@ const company = {
   version: 1,
   createdAt: 0,
   updatedAt: 0,
+  contact: { email: "ada@acme.test", name: "Ada" },
+  orderCount: 4,
+  sales: [{ currency: "USD", amount: 120000 }],
 }
 
 describe("CompaniesPage", () => {
@@ -29,7 +32,8 @@ describe("CompaniesPage", () => {
 
     expect(await screen.findByRole("cell", { name: "Acme" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "1234567890" })).toBeInTheDocument()
-    expect(screen.getByRole("cell", { name: "VKN" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "Ada" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "$1,200.00" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "Approved" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "30 days" })).toBeInTheDocument()
   })
@@ -50,6 +54,19 @@ describe("CompaniesPage", () => {
         limit: 20,
         q: "acme",
       }),
+    )
+  })
+
+  it("sorts by orders on the server", async () => {
+    const api = mockApi({
+      "admin.me": me(["customers:read"]),
+      "admin.companies.list": () => ({ items: [company], nextCursor: null }),
+    })
+    const user = userEvent.setup()
+    renderApp("/companies?embedded=1")
+    await user.click(await screen.findByRole("button", { name: /Orders/ }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.companies.list").at(-1)?.input).toMatchObject({ sort: "orders" }),
     )
   })
 

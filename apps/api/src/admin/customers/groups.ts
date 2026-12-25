@@ -1,6 +1,7 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
   addGroupMember,
+  countCustomers,
   createManualGroup,
   createSmartGroup,
   deleteManualGroup,
@@ -61,10 +62,14 @@ export const groupsRoutes = new Hono<RpcEnv>()
     return c.json({ count: result.count, sample: result.sample.map(customerSummary) }, 200)
   })
   .post("/list", list, async (c) => {
-    const items = await listManualGroups(c.var.rpc.platform, {
+    const seen = {
       channelId: c.var.rpc.ctx.channel.id,
       scoped: customerCondition(await customerScope(c.var.rpc)),
-    })
+    }
+    const [items, total] = await Promise.all([
+      listManualGroups(c.var.rpc.platform, { ...seen }),
+      countCustomers(c.var.rpc.platform, seen),
+    ])
     return c.json(
       {
         items: items.map((group) => ({
@@ -77,6 +82,7 @@ export const groupsRoutes = new Hono<RpcEnv>()
           createdAt: group.createdAt,
           updatedAt: group.updatedAt,
         })),
+        total,
       },
       200,
     )
@@ -89,6 +95,7 @@ export const groupsRoutes = new Hono<RpcEnv>()
       description: input.description ?? null,
       affectsCommerce: input.affectsCommerce,
       taxExempt: input.taxExempt,
+      membersOf: input.membersOf,
     })
     return c.json({ ok: true as const, id: publicId }, 200)
   })
@@ -113,11 +120,14 @@ export const groupsRoutes = new Hono<RpcEnv>()
     return c.json({ ok: true as const, changed }, 200)
   })
   .post("/smartList", smartList, async (c) => {
-    const items = await listSmartGroups(c.var.rpc.platform, {
+    const seen = {
       channelId: c.var.rpc.ctx.channel.id,
-      now: c.var.rpc.ctx.now,
       scoped: customerCondition(await customerScope(c.var.rpc)),
-    })
+    }
+    const [items, total] = await Promise.all([
+      listSmartGroups(c.var.rpc.platform, { ...seen, now: c.var.rpc.ctx.now }),
+      countCustomers(c.var.rpc.platform, seen),
+    ])
     return c.json(
       {
         items: items.map((group) => ({
@@ -131,6 +141,7 @@ export const groupsRoutes = new Hono<RpcEnv>()
           createdAt: group.createdAt,
           updatedAt: group.updatedAt,
         })),
+        total,
       },
       200,
     )

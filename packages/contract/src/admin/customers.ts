@@ -59,7 +59,8 @@ export const adminCustomersList = adminProcedure("customers:read")
   .meta(
     agentTool({
       risk: "read",
-      summary: "List customers, newest first; search by name, email or phone.",
+      summary:
+        "List customers with their orders and spending, newest first or sorted; search by name, email or phone.",
     }),
   )
   .input(
@@ -69,9 +70,22 @@ export const adminCustomersList = adminProcedure("customers:read")
       q: z.string().trim().max(100).optional(),
       state: z.enum(["active", "disabled", "anonymized"]).optional(),
       tag: z.string().trim().max(40).optional(),
+      sort: z.enum(["created", "orders", "spent", "lastOrder"]).optional(),
+      /** Smallest or oldest first. */
+      ascending: z.boolean().optional(),
     }),
   )
-  .output(pageSchema(adminCustomerSummarySchema))
+  .output(
+    pageSchema(
+      adminCustomerSummarySchema.extend({
+        orderCount: z.number().int(),
+        /** Paid orders in `currency`, minor units. */
+        paidTotal: z.number().int(),
+        currency: z.string(),
+        lastOrderAt: z.number().int().nullable(),
+      }),
+    ),
+  )
 
 export const adminCustomersGet = adminProcedure("customers:read")
   .meta(

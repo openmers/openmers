@@ -806,6 +806,20 @@
       "when": 1798180112687,
       "tag": "0114_document-templates",
       "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "6",
+      "when": 1798181655706,
+      "tag": "0115_location-fulfillment-email",
+      "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "6",
+      "when": 1798181868290,
+      "tag": "0116_marketing",
+      "breakpoints": true
     }
   ]
 }

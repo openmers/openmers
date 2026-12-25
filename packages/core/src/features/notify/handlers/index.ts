@@ -35,8 +35,9 @@ import { createReturnRequestedAdminHandler } from "./returnRequestedAdmin"
 import { createReviewPendingAdminHandler } from "./reviewPendingAdmin"
 import { createStoreAppFailingAdminHandler } from "./storeAppFailingAdmin"
 import { createTransferWaitingAdminHandler, TRANSFER_WAITING_EVENT } from "./transferWaitingAdmin"
+import { warehouseOrderHandler } from "./warehouseOrder"
 
-/** Customer e-mail first, then the admin fan-out; both are idempotent on their deterministic ids. */
+/** Customer e-mail first, then the owners and the warehouses; all are idempotent on their deterministic ids. */
 const createOrderPlacedFanout = (urls: SiteUrls): JobHandler => {
   const notifyAdmins = createNewOrderAdminHandler(urls)
   return async (job, ctx) => {
@@ -44,6 +45,7 @@ const createOrderPlacedFanout = (urls: SiteUrls): JobHandler => {
     if (typeof job.payload.order === "string") await ensureAgreement(ctx, job.payload.order)
     await orderPlacedHandler(job, ctx)
     await notifyAdmins(job, ctx)
+    await warehouseOrderHandler("warehouse_order")(job, ctx)
   }
 }
 
@@ -62,7 +64,10 @@ export function createNotifyHandlers(options: DeliveryOptions & SmsOptions = {})
     options.sms ? withOrderSms(type, handler) : handler
   return defineHandlers({
     "order.placed": sms("order_placed", createOrderPlacedFanout(urls)),
-    "order.cancelled": createOrderCancelledFanout(urls),
+    "order.cancelled": async (job, ctx) => {
+      await createOrderCancelledFanout(urls)(job, ctx)
+      await warehouseOrderHandler("warehouse_order_cancelled")(job, ctx)
+    },
     "fulfillment.shipped": sms("order_shipped", orderShippedHandler),
     "fulfillment.delivered": sms("order_delivered", orderDeliveredHandler),
     [TRANSFER_WAITING_EVENT]: createTransferWaitingAdminHandler(urls),

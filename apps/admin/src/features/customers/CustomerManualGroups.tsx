@@ -25,6 +25,7 @@ import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { CustomerGroupMembers } from "./CustomerGroupMembers"
 import { CustomerManualGroupEdit } from "./CustomerManualGroupEdit"
+import { GroupActions, shareOf } from "./GroupActions"
 
 type Group = {
   id: string
@@ -130,6 +131,7 @@ export function CustomerManualGroups() {
                     count: group.memberCount,
                     detail: group.description ? `${group.description} · ` : "",
                   })}
+                  {shareOf(group.memberCount, query.data.total)}
                 </Text>
               </div>
               <Button
@@ -140,6 +142,11 @@ export function CustomerManualGroups() {
               >
                 {m.members()}
               </Button>
+              <GroupActions
+                id={group.id}
+                name={group.name}
+                kind={group.affectsCommerce ? "commerce" : "marketing"}
+              />
               {canWrite ? (
                 <>
                   <Button

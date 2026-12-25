@@ -52,6 +52,12 @@ export type CompanyMember = {
 
 export type CreditLimit = { amount: number; currency: string }
 
+export type CompanyRow = CompanyListItem & {
+  contact: { email: string; name: string | null } | null
+  orderCount: number
+  sales: { currency: string; amount: number }[]
+}
+
 export type CompanyDetail = CompanyListItem & {
   creditLimit: CreditLimit | null
   /** What the company owes now on orders paid later, per currency. */

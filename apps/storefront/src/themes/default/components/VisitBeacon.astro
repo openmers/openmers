@@ -6,13 +6,14 @@ import { visitStep } from "../../../lib/visit"
 type Props = { event: ShopEvent | null }
 const { event } = Astro.props
 const step = visitStep(event)
+const order = event?.name === "checkout_completed" ? event.data.order : undefined
 const found = event?.name === "search_submitted" ? (event.data.found ? "yes" : "no") : undefined
 ---
 
-<meta name="om-visit" content={step} data-found={found} />
+<meta name="om-visit" content={step} data-found={found} data-order={order} />
 <script>
   import { sendVisit } from "../../../lib/visit"
   const visit = document.querySelector<HTMLMetaElement>('meta[name="om-visit"]')
   // a page shown inside the admin is not a visit
-  if (visit && window.top === window) sendVisit(visit.content, visit.dataset.found)
+  if (visit && window.top === window) sendVisit(visit.content, visit.dataset)
 </script>

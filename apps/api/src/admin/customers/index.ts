@@ -42,13 +42,21 @@ export const customersRoutes = new Hono<RpcEnv>()
   .route("/", importRoutes)
   .route("/", contactRoutes)
   .post("/list", list.guard, list.input, async (c) => {
+    const currency = c.var.rpc.ctx.channel.defaultCurrency
     const page = await listAdminCustomers(c.var.rpc.platform, {
       channelId: c.var.rpc.ctx.channel.id,
       scoped: customerCondition(await customerScope(c.var.rpc)),
       ...c.req.valid("json"),
+      currency,
       exactContact: !seesContacts(c.var.rpc),
     })
-    const items = page.items.map((row) => customerSummary(withContacts(c.var.rpc, row)))
+    const items = page.items.map((row) => ({
+      ...customerSummary(withContacts(c.var.rpc, row)),
+      orderCount: row.orderCount,
+      paidTotal: row.paidTotal,
+      currency,
+      lastOrderAt: row.lastOrderAt,
+    }))
     return c.json({ items, nextCursor: page.nextCursor }, 200)
   })
   .post("/get", get.guard, get.input, async (c) => {

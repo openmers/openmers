@@ -1,0 +1,1 @@
+ALTER TABLE `stock_locations` ADD `fulfillment_email` text;

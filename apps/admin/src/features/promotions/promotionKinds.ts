@@ -49,6 +49,10 @@ function newRule(code: string): RuleForm[] {
   return def ? [emptyRule(def)] : []
 }
 
+/** Limits a new promotion to one customer group. */
+export const forGroup = (groupIds: string): RuleForm[] =>
+  newRule("customerGroup").map((rule) => ({ ...rule, args: { ...rule.args, groupIds } }))
+
 /** The rules a new promotion of this kind starts with. */
 export function startActions(kind: PromotionKind): RuleForm[] {
   if (kind === "custom") return []

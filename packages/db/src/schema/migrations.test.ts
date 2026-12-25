@@ -130,6 +130,8 @@ describe("migrations", () => {
       "0112_unpublished-languages.sql",
       "0113_launches.sql",
       "0114_document-templates.sql",
+      "0115_location-fulfillment-email.sql",
+      "0116_marketing.sql",
     ])
   })
 

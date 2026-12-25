@@ -123,6 +123,19 @@ export function LocationPage({
         />
         <Hint id="channelPriority-hint">{m.orders_take_stock_from_the_lowest_number_first()}</Hint>
       </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="fulfillmentEmail">{m.packing_partner_email()}</Label>
+        <Input
+          id="fulfillmentEmail"
+          type="email"
+          maxLength={254}
+          value={values.fulfillmentEmail}
+          placeholder={m.optional()}
+          aria-describedby="fulfillmentEmail-hint"
+          onChange={(event) => set("fulfillmentEmail", event.target.value)}
+        />
+        <Hint id="fulfillmentEmail-hint">{m.packing_partner_email_hint()}</Hint>
+      </div>
       <div className="flex items-center gap-2">
         <Checkbox
           id="active"

@@ -45,6 +45,14 @@ export type CompanySummary = {
   updatedAt: number
 }
 
+export type CompanyListItem = CompanySummary & {
+  /** E-mail and name of its first administrator. */
+  contact: { email: string; name: string | null } | null
+  /** Orders that were not cancelled, and what they came to per currency. */
+  orderCount: number
+  sales: { currency: string; amount: number }[]
+}
+
 export type CreditLimit = { amount: number; currency: string }
 
 export type CompanyMemberSummary = {

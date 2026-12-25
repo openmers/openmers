@@ -11,6 +11,7 @@ import {
   DataTableToolbar,
   Heading,
   Input,
+  Money,
   useDataTable,
 } from "@openmers/ui"
 import { Users } from "@openmers/ui/icons"
@@ -25,6 +26,7 @@ import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { useListColumns } from "../../lib/useListColumns"
+import { useListSort } from "../../lib/useListSort"
 import { useRowLink } from "../../lib/useRowLink"
 import { m } from "../../paraglide/messages.js"
 import { type BulkTagAction, CustomerBulkTagDialog } from "./CustomerBulkTagDialog"
@@ -43,7 +45,18 @@ type Row = {
   phone: string | null
   state: string
   createdAt: number
+  orderCount: number
+  paidTotal: number
+  currency: string
+  lastOrderAt: number | null
 }
+
+const SORTS = {
+  createdAt: "created",
+  orderCount: "orders",
+  paidTotal: "spent",
+  lastOrderAt: "lastOrder",
+} as const
 
 const column = createDataTableColumnHelper<Row>()
 const command = createDataTableCommandHelper().command
@@ -63,8 +76,20 @@ const columns = [
     header: m.status(),
     cell: ({ row }) => statusLabel(row.original.state),
   }),
+  column.accessor("orderCount", { header: m.orders(), enableSorting: true }),
+  column.accessor("paidTotal", {
+    header: m.total_paid(),
+    enableSorting: true,
+    cell: ({ row }) => <Money amount={row.original.paidTotal} currency={row.original.currency} />,
+  }),
+  column.accessor("lastOrderAt", {
+    header: m.last_order_date(),
+    enableSorting: true,
+    cell: ({ row }) => (row.original.lastOrderAt ? formatDate(row.original.lastOrderAt) : "-"),
+  }),
   column.accessor("createdAt", {
     header: m.created(),
+    enableSorting: true,
     cell: ({ row }) => formatDate(row.original.createdAt),
   }),
 ]
@@ -84,11 +109,19 @@ export function CustomersPage() {
     setSelection({})
     pages.reset()
   }
+  const sort = useListSort(SORTS, refilter)
   const [bulkAction, setBulkAction] = useState<BulkTagAction | null>(null)
   const canWrite = usePermissions().can("customers:write")
   const query = useQuery({
     ...rpc.admin.customers.list.queryOptions({
-      input: { cursor: pages.cursor, limit: PAGE_SIZE, q: q.trim() || undefined, state, tag },
+      input: {
+        cursor: pages.cursor,
+        limit: PAGE_SIZE,
+        q: q.trim() || undefined,
+        state,
+        tag,
+        ...sort.input,
+      },
     }),
     placeholderData: keepPreviousData,
   })
@@ -108,6 +141,7 @@ export function CustomersPage() {
           command({ label: m.remove_tag(), shortcut: "u", action: () => setBulkAction("remove") }),
         ]
       : undefined,
+    sorting: sort.sorting,
     columnVisibility: listColumns.columnVisibility,
     ...rowLink,
   })

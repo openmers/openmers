@@ -238,5 +238,11 @@
   "doc_nothing_to_pick": "Bu siparişlerde toplanacak ürün kalmadı.",
   "doc_image": "Görsel",
   "doc_orders": "Siparişler",
-  "doc_tags": "Etiketler"
+  "doc_tags": "Etiketler",
+  "mail_warehouse_order": "{number} numaralı sipariş {location} deposundan gönderilecek",
+  "mail_warehouse_order_intro": "{number} numaralı siparişi {location} deposundan paketleyip gönderin.",
+  "mail_warehouse_shipping": "Kargo yöntemi: {method}",
+  "mail_warehouse_reply": "Yola çıkınca bu e-postayı kargo firması ve takip numarasıyla yanıtlayın.",
+  "mail_warehouse_cancelled": "{number} numaralı siparişi göndermeyin, iptal edildi",
+  "mail_warehouse_cancelled_intro": "Şu ürünler {location} deposunda kalıyor:"
 }

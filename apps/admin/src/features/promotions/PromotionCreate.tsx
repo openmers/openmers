@@ -9,7 +9,13 @@ import { m } from "../../paraglide/messages.js"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
 import { PageContainer } from "../shell/PageContainer"
 import { PromotionForm } from "./PromotionForm"
-import { kindErrors, PROMOTION_KINDS, type PromotionKind, startActions } from "./promotionKinds"
+import {
+  forGroup,
+  kindErrors,
+  PROMOTION_KINDS,
+  type PromotionKind,
+  startActions,
+} from "./promotionKinds"
 import {
   buildCreate,
   type CreateInput,
@@ -21,12 +27,13 @@ import {
 type Submit = { input: CreateInput; channelIds?: string[] }
 
 /** New promotion; the API links the caller's channel, then `setChannels` applies the selection. */
-export function PromotionCreate({ kind }: { kind: PromotionKind }) {
+export function PromotionCreate({ kind, group }: { kind: PromotionKind; group?: string }) {
   const navigate = useNavigate()
   const { can } = usePermissions()
   const [entered, setValues] = useState<PromotionFormValues>(() => ({
     ...emptyPromotion,
     actions: startActions(kind),
+    conditions: group ? forGroup(group) : [],
   }))
   const [errors, setErrors] = useState<FieldErrors>({})
   const canReadChannels = can("channels:read")

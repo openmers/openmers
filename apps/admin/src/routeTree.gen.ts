@@ -42,6 +42,9 @@ import { Route as AppCustomersGroupsRouteImport } from './routes/_app/customers/
 import { Route as AppLaunchesIndexRouteImport } from './routes/_app/launches/index'
 import { Route as AppLaunchesLaunchIdRouteImport } from './routes/_app/launches/$launchId'
 import { Route as AppLaunchesNewRouteImport } from './routes/_app/launches/new'
+import { Route as AppMarketingIndexRouteImport } from './routes/_app/marketing/index'
+import { Route as AppMarketingCampaignIdRouteImport } from './routes/_app/marketing/$campaignId'
+import { Route as AppMarketingNewRouteImport } from './routes/_app/marketing/new'
 import { Route as AppMediaIndexRouteImport } from './routes/_app/media/index'
 import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders/index'
 import { Route as AppOrdersOrderIdRouteImport } from './routes/_app/orders/$orderId'
@@ -308,6 +311,21 @@ const AppLaunchesLaunchIdRoute = AppLaunchesLaunchIdRouteImport.update({
 const AppLaunchesNewRoute = AppLaunchesNewRouteImport.update({
   id: '/launches/new',
   path: '/launches/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMarketingIndexRoute = AppMarketingIndexRouteImport.update({
+  id: '/marketing/',
+  path: '/marketing/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMarketingCampaignIdRoute = AppMarketingCampaignIdRouteImport.update({
+  id: '/marketing/$campaignId',
+  path: '/marketing/$campaignId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMarketingNewRoute = AppMarketingNewRouteImport.update({
+  id: '/marketing/new',
+  path: '/marketing/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMediaIndexRoute = AppMediaIndexRouteImport.update({
@@ -892,6 +910,8 @@ export interface FileRoutesByFullPath {
   '/customers/groups': typeof AppCustomersGroupsRoute
   '/launches/$launchId': typeof AppLaunchesLaunchIdRoute
   '/launches/new': typeof AppLaunchesNewRoute
+  '/marketing/$campaignId': typeof AppMarketingCampaignIdRoute
+  '/marketing/new': typeof AppMarketingNewRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/pages/$pageId': typeof AppPagesPageIdRoute
   '/pages/new': typeof AppPagesNewRoute
@@ -922,6 +942,7 @@ export interface FileRoutesByFullPath {
   '/content/': typeof AppContentIndexRoute
   '/customers/': typeof AppCustomersIndexRoute
   '/launches/': typeof AppLaunchesIndexRoute
+  '/marketing/': typeof AppMarketingIndexRoute
   '/media/': typeof AppMediaIndexRoute
   '/orders/': typeof AppOrdersIndexRoute
   '/pages/': typeof AppPagesIndexRoute
@@ -1028,6 +1049,8 @@ export interface FileRoutesByTo {
   '/customers/groups': typeof AppCustomersGroupsRoute
   '/launches/$launchId': typeof AppLaunchesLaunchIdRoute
   '/launches/new': typeof AppLaunchesNewRoute
+  '/marketing/$campaignId': typeof AppMarketingCampaignIdRoute
+  '/marketing/new': typeof AppMarketingNewRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/pages/$pageId': typeof AppPagesPageIdRoute
   '/pages/new': typeof AppPagesNewRoute
@@ -1058,6 +1081,7 @@ export interface FileRoutesByTo {
   '/content': typeof AppContentIndexRoute
   '/customers': typeof AppCustomersIndexRoute
   '/launches': typeof AppLaunchesIndexRoute
+  '/marketing': typeof AppMarketingIndexRoute
   '/media': typeof AppMediaIndexRoute
   '/orders': typeof AppOrdersIndexRoute
   '/pages': typeof AppPagesIndexRoute
@@ -1167,6 +1191,8 @@ export interface FileRoutesById {
   '/_app/customers/groups': typeof AppCustomersGroupsRoute
   '/_app/launches/$launchId': typeof AppLaunchesLaunchIdRoute
   '/_app/launches/new': typeof AppLaunchesNewRoute
+  '/_app/marketing/$campaignId': typeof AppMarketingCampaignIdRoute
+  '/_app/marketing/new': typeof AppMarketingNewRoute
   '/_app/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/_app/pages/$pageId': typeof AppPagesPageIdRoute
   '/_app/pages/new': typeof AppPagesNewRoute
@@ -1197,6 +1223,7 @@ export interface FileRoutesById {
   '/_app/content/': typeof AppContentIndexRoute
   '/_app/customers/': typeof AppCustomersIndexRoute
   '/_app/launches/': typeof AppLaunchesIndexRoute
+  '/_app/marketing/': typeof AppMarketingIndexRoute
   '/_app/media/': typeof AppMediaIndexRoute
   '/_app/orders/': typeof AppOrdersIndexRoute
   '/_app/pages/': typeof AppPagesIndexRoute
@@ -1305,6 +1332,8 @@ export interface FileRouteTypes {
     | '/customers/groups'
     | '/launches/$launchId'
     | '/launches/new'
+    | '/marketing/$campaignId'
+    | '/marketing/new'
     | '/orders/$orderId'
     | '/pages/$pageId'
     | '/pages/new'
@@ -1335,6 +1364,7 @@ export interface FileRouteTypes {
     | '/content/'
     | '/customers/'
     | '/launches/'
+    | '/marketing/'
     | '/media/'
     | '/orders/'
     | '/pages/'
@@ -1441,6 +1471,8 @@ export interface FileRouteTypes {
     | '/customers/groups'
     | '/launches/$launchId'
     | '/launches/new'
+    | '/marketing/$campaignId'
+    | '/marketing/new'
     | '/orders/$orderId'
     | '/pages/$pageId'
     | '/pages/new'
@@ -1471,6 +1503,7 @@ export interface FileRouteTypes {
     | '/content'
     | '/customers'
     | '/launches'
+    | '/marketing'
     | '/media'
     | '/orders'
     | '/pages'
@@ -1579,6 +1612,8 @@ export interface FileRouteTypes {
     | '/_app/customers/groups'
     | '/_app/launches/$launchId'
     | '/_app/launches/new'
+    | '/_app/marketing/$campaignId'
+    | '/_app/marketing/new'
     | '/_app/orders/$orderId'
     | '/_app/pages/$pageId'
     | '/_app/pages/new'
@@ -1609,6 +1644,7 @@ export interface FileRouteTypes {
     | '/_app/content/'
     | '/_app/customers/'
     | '/_app/launches/'
+    | '/_app/marketing/'
     | '/_app/media/'
     | '/_app/orders/'
     | '/_app/pages/'
@@ -1931,6 +1967,27 @@ declare module '@tanstack/react-router' {
       path: '/launches/new'
       fullPath: '/launches/new'
       preLoaderRoute: typeof AppLaunchesNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/marketing/': {
+      id: '/_app/marketing/'
+      path: '/marketing'
+      fullPath: '/marketing/'
+      preLoaderRoute: typeof AppMarketingIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/marketing/$campaignId': {
+      id: '/_app/marketing/$campaignId'
+      path: '/marketing/$campaignId'
+      fullPath: '/marketing/$campaignId'
+      preLoaderRoute: typeof AppMarketingCampaignIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/marketing/new': {
+      id: '/_app/marketing/new'
+      path: '/marketing/new'
+      fullPath: '/marketing/new'
+      preLoaderRoute: typeof AppMarketingNewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/media/': {
@@ -2677,6 +2734,8 @@ interface AppRouteChildren {
   AppCustomersGroupsRoute: typeof AppCustomersGroupsRoute
   AppLaunchesLaunchIdRoute: typeof AppLaunchesLaunchIdRoute
   AppLaunchesNewRoute: typeof AppLaunchesNewRoute
+  AppMarketingCampaignIdRoute: typeof AppMarketingCampaignIdRoute
+  AppMarketingNewRoute: typeof AppMarketingNewRoute
   AppOrdersOrderIdRoute: typeof AppOrdersOrderIdRoute
   AppPagesPageIdRoute: typeof AppPagesPageIdRoute
   AppPagesNewRoute: typeof AppPagesNewRoute
@@ -2706,6 +2765,7 @@ interface AppRouteChildren {
   AppContentIndexRoute: typeof AppContentIndexRoute
   AppCustomersIndexRoute: typeof AppCustomersIndexRoute
   AppLaunchesIndexRoute: typeof AppLaunchesIndexRoute
+  AppMarketingIndexRoute: typeof AppMarketingIndexRoute
   AppMediaIndexRoute: typeof AppMediaIndexRoute
   AppOrdersIndexRoute: typeof AppOrdersIndexRoute
   AppPagesIndexRoute: typeof AppPagesIndexRoute
@@ -2807,6 +2867,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppCustomersGroupsRoute: AppCustomersGroupsRoute,
   AppLaunchesLaunchIdRoute: AppLaunchesLaunchIdRoute,
   AppLaunchesNewRoute: AppLaunchesNewRoute,
+  AppMarketingCampaignIdRoute: AppMarketingCampaignIdRoute,
+  AppMarketingNewRoute: AppMarketingNewRoute,
   AppOrdersOrderIdRoute: AppOrdersOrderIdRoute,
   AppPagesPageIdRoute: AppPagesPageIdRoute,
   AppPagesNewRoute: AppPagesNewRoute,
@@ -2836,6 +2898,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppContentIndexRoute: AppContentIndexRoute,
   AppCustomersIndexRoute: AppCustomersIndexRoute,
   AppLaunchesIndexRoute: AppLaunchesIndexRoute,
+  AppMarketingIndexRoute: AppMarketingIndexRoute,
   AppMediaIndexRoute: AppMediaIndexRoute,
   AppOrdersIndexRoute: AppOrdersIndexRoute,
   AppPagesIndexRoute: AppPagesIndexRoute,

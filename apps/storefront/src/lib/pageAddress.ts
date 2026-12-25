@@ -1,7 +1,8 @@
 import type { ChannelInfo } from "./api"
 
 /** Pages of the shop as a whole; every other page lives under `pages/[lang]`. */
-const WITHOUT_LANG = /^\/(unsubscribe|confirm-email|store-closed|visit|app-code|app-run|404)$/
+const WITHOUT_LANG =
+  /^\/(unsubscribe|confirm-email|store-closed|visit|app-code|app-run|404|s\/[^/]+)$/
 
 /**
  * Where Astro finds the page of an address. The default language, which each shop picks itself, has no

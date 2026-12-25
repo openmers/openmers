@@ -1,27 +1,19 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
-import { pageSchema } from "../shared/pagination"
+import {
+  adminCompaniesList,
+  adminCompanySummarySchema,
+  companyStatus as status,
+} from "./companyList"
+
+export { adminCompaniesList, adminCompanySummarySchema }
 
 // Admin companies (02-sirket-hesaplari sections 1-2): global records, so every route also requires
 // global access in the handler. Reads and writes reuse the existing customers permissions.
 
 const id = z.string().min(1).max(64)
 const role = z.enum(["admin", "buyer", "approver", "viewer"])
-const status = z.enum(["pending", "approved", "suspended"])
-
-export const adminCompanySummarySchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  taxId: z.string().nullable(),
-  taxIdType: z.string().nullable(),
-  status,
-  paymentTermsDays: z.number().int().nullable(),
-  priceListId: z.string().nullable(),
-  version: z.number().int(),
-  createdAt: z.number().int(),
-  updatedAt: z.number().int(),
-})
 
 export const adminCompanyMemberSchema = z.object({
   id: z.string(),
@@ -102,23 +94,6 @@ const taxId = z.string().trim().min(1).max(32)
 const taxIdType = z.string().trim().min(2).max(16)
 const paymentTermsDays = z.number().int().min(0).max(3650)
 const priceListId = z.string().min(1).max(64)
-
-export const adminCompaniesList = adminProcedure("customers:read")
-  .meta(
-    agentTool({
-      risk: "read",
-      summary: "List companies newest first; search by name or tax id and filter by status.",
-    }),
-  )
-  .input(
-    z.object({
-      cursor: z.string().min(1).max(512).optional(),
-      limit: z.number().int().min(1).max(100).optional(),
-      q: z.string().trim().max(100).optional(),
-      status: status.optional(),
-    }),
-  )
-  .output(pageSchema(adminCompanySummarySchema))
 
 export const adminCompaniesGet = adminProcedure("customers:read")
   .meta(

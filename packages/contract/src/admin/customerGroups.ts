@@ -21,6 +21,8 @@ const group = z.object({
   createdAt: z.number().int(),
   updatedAt: z.number().int(),
 })
+/** All customers seen the same way, to tell the share of each group. */
+const total = z.number().int().nonnegative()
 const cursorInput = z.object({
   cursor: z.string().min(1).max(512).optional(),
   limit: z.number().int().min(1).max(100).optional(),
@@ -28,7 +30,7 @@ const cursorInput = z.object({
 const ruleInput = z
   .record(z.string(), z.unknown())
   .describe(
-    'Rule as { all?: Cond[], any?: Cond[] } (nesting depth <= 5, <= 12 conditions); a Cond is a nested group or a leaf such as { field: "orders_count", op: ">=", value: 5 }, { field: "total_paid", currency: "USD", op: ">=", value: 100000 } (minor units), { field: "last_order_at", op: "within_days", value: 30 }, { field: "tag", op: "in", value: ["vip"] }.',
+    'Rule as { all?: Cond[], any?: Cond[] } (nesting depth <= 5, <= 12 conditions); a Cond is a nested group or a leaf such as { field: "orders_count", op: ">=", value: 5 }, { field: "total_paid", currency: "USD", op: ">=", value: 100000 } (minor units), { field: "last_order_at", op: "within_days", value: 30 }, { field: "abandoned_cart_at", op: "within_days", value: 30 }, { field: "city", op: "in", value: ["Berlin"] }, { field: "tag", op: "in", value: ["vip"] }.',
   )
 const smartGroup = z.object({
   id: groupId,
@@ -77,7 +79,7 @@ export const adminCustomerGroupsList = adminProcedure("customers:read")
         "List manual customer groups with the member count visible through the request channel and record policy.",
     }),
   )
-  .output(z.object({ items: z.array(group) }))
+  .output(z.object({ items: z.array(group), total }))
 
 export const adminCustomerGroupsCreate = adminProcedure("customers:write")
   .meta(
@@ -94,6 +96,9 @@ export const adminCustomerGroupsCreate = adminProcedure("customers:write")
       affectsCommerce: z.boolean(),
       /** Members pay no tax; needs `affectsCommerce`. */
       taxExempt: z.boolean().optional(),
+      membersOf: groupId
+        .optional()
+        .describe("Smart group whose members of this moment it starts with."),
     }),
   )
   .output(z.object({ ok: z.literal(true), id: groupId }))
@@ -141,7 +146,7 @@ export const adminCustomerGroupsSmartList = adminProcedure("customers:read")
         "List smart customer groups with the rule and the preview count visible through the request channel and record policy.",
     }),
   )
-  .output(z.object({ items: z.array(smartGroup) }))
+  .output(z.object({ items: z.array(smartGroup), total }))
 
 export const adminCustomerGroupsSmartCreate = adminProcedure("customers:write")
   .meta(

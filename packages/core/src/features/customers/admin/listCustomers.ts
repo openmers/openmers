@@ -20,7 +20,23 @@ export type AdminCustomerSummary = {
   createdAt: number
 }
 
+export type AdminCustomerListItem = AdminCustomerSummary & {
+  /** Orders of this channel that were not cancelled. */
+  orderCount: number
+  /** What the paid ones came to, in the channel's currency. */
+  paidTotal: number
+  lastOrderAt: number | null
+}
+
+export const CUSTOMER_SORTS = ["created", "orders", "spent", "lastOrder"] as const
+export type CustomerSort = (typeof CUSTOMER_SORTS)[number]
+
 export type ListAdminCustomersInput = {
+  /** Newest customers first when left out. A cursor belongs to the sort it was made with. */
+  sort?: CustomerSort
+  ascending?: boolean
+  /** The channel's currency, for `paidTotal`; other currencies are not added up. */
+  currency?: string
   channelId: number
   /** Free text over email, first/last name and phone; capped at 100 characters. */
   q?: string
@@ -59,9 +75,21 @@ function decode(value: string): Cursor {
   throw new CustomerError("INVALID_INPUT", "invalid cursor")
 }
 
+/** Subqueries over a customer's orders in the channel; 0 where there are none. */
+function orderFigures({ channelId, currency }: ListAdminCustomersInput) {
+  const of = sql`FROM "orders" o WHERE o."customer_id" = ${customers.id}
+    AND o."channel_id" = ${channelId} AND o."state" <> 'cancelled'`
+  return {
+    count: sql`(SELECT count(*) ${of})`,
+    spent: sql`(SELECT coalesce(sum(o."total_gross"), 0) ${of}
+      AND o."payment_status" IN ('paid', 'partially_refunded') AND o."currency" = ${currency ?? ""})`,
+    lastOrder: sql`(SELECT coalesce(max(o."placed_at"), 0) ${of})`,
+  }
+}
+
 /**
  * Customers visible through the active channel (`customer_channels.channel_id`), newest first on
- * `(created_at, id)`. The search adds `LIKE` terms over email, names and phone; the term itself
+ * `(created_at, id)` unless sorted by their orders. The search adds `LIKE` terms over email, names and phone; the term itself
  * is a bound parameter and wildcards are escaped, so no input reaches the SQL text.
  */
 export function listAdminCustomersQuery(input: ListAdminCustomersInput): AtomicStatement {
@@ -96,24 +124,29 @@ export function listAdminCustomersQuery(input: ListAdminCustomersInput): AtomicS
       OR COALESCE(${customers.firstName}, '') LIKE ${pattern} ESCAPE '\\'
       OR COALESCE(${customers.lastName}, '') LIKE ${pattern} ESCAPE '\\')`)
   }
+  const { count, spent, lastOrder } = orderFigures(input)
+  // shortcut: these sorts read the orders of every customer, keep figures per customer past ~100k
+  const key = { created: sql`${customers.createdAt}`, orders: count, spent, lastOrder }[
+    input.sort ?? "created"
+  ]
+  const [past, way] = input.ascending ? [sql`>`, sql`ASC`] : [sql`<`, sql`DESC`]
   if (input.cursor) {
     const [at, id] = decode(input.cursor)
-    where.push(
-      sql`(${customers.createdAt} < ${at} OR (${customers.createdAt} = ${at} AND ${customers.id} < ${id}))`,
-    )
+    where.push(sql`(${key} ${past} ${at} OR (${key} = ${at} AND ${customers.id} ${past} ${id}))`)
   }
   const filters = sql.join(where, sql` AND `)
   return sqlStatement(sql`SELECT ${customers.id}, ${customers.publicId}, ${customers.email},
       ${customers.firstName}, ${customers.lastName}, ${customers.phone}, ${customers.state},
-      ${customers.createdAt}
+      ${customers.createdAt}, ${count} AS "order_count", ${spent} AS "paid_total",
+      ${lastOrder} AS "last_order_at", ${key} AS "sort_key"
     FROM ${customers} WHERE ${filters}
-    ORDER BY ${customers.createdAt} DESC, ${customers.id} DESC LIMIT ${limit + 1}`)
+    ORDER BY ${key} ${way}, ${customers.id} ${way} LIMIT ${limit + 1}`)
 }
 
 export async function listAdminCustomers(
   p: Pick<Platform, "batch">,
   input: ListAdminCustomersInput,
-): Promise<{ items: AdminCustomerSummary[]; nextCursor: string | null }> {
+): Promise<{ items: AdminCustomerListItem[]; nextCursor: string | null }> {
   const limit = Math.min(Math.max(1, Math.trunc(input.limit ?? 50)), ADMIN_CUSTOMER_PAGE_MAX)
   const [rows = []] = await p.batch([listAdminCustomersQuery(input)])
   const page = rows.slice(0, limit)
@@ -127,8 +160,11 @@ export async function listAdminCustomers(
       phone: r.phone === null ? null : String(r.phone),
       state: String(r.state),
       createdAt: Number(r.created_at),
+      orderCount: Number(r.order_count),
+      paidTotal: Number(r.paid_total),
+      lastOrderAt: Number(r.last_order_at) || null,
     })),
     nextCursor:
-      rows.length > limit && last ? encode([Number(last.created_at), Number(last.id)]) : null,
+      rows.length > limit && last ? encode([Number(last.sort_key), Number(last.id)]) : null,
   }
 }

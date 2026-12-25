@@ -22,6 +22,8 @@ const notificationTypeSchema = z.enum([
   "order_cancelled_admin",
   "return_requested_admin",
   "transfer_waiting_admin",
+  "warehouse_order",
+  "warehouse_order_cancelled",
   "password_reset",
   "verification_email",
   "email_confirm",

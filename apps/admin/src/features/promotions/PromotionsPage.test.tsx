@@ -22,6 +22,8 @@ const promotion = (n: number) => ({
   stackable: false,
   combinesWith: null,
   applyToContract: false,
+  actionCodes: ["linePercent"],
+  conditionCodes: ["customerGroup"],
   createdAt: 0,
   updatedAt: 1_700_000_000_000,
 })

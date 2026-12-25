@@ -77,6 +77,7 @@ const coreNavItems: NavItem[] = [
     icon: Percent,
     children: [
       { to: "/launches", label: m.launches(), permission: "promotions:read" },
+      { to: "/marketing", label: m.marketing_campaigns(), permission: "promotions:read" },
       { to: "/campaigns", label: m.e_mail_campaigns(), permission: "customers:read" },
       { to: "/automations", label: m.automations(), permission: "customers:read" },
     ],

@@ -40,7 +40,7 @@ const invalid = (id: string) => (id === refused ? "true" : undefined)
     return (
       <div class="flex flex-col gap-1">
         <label for={name} class="txt-compact-small text-muted-foreground">
-          {required ? label : m.optional().replace("{label}", () => label)}
+          {required ? label : m.optional({ label })}
         </label>
         {type === "choice" ? (
           <select

@@ -177,3 +177,52 @@ describe("compileRule labels, nesting, consent, country", () => {
     expect(noAddress).toBeGreaterThan(0)
   })
 })
+
+describe("compileRule carts and cities", () => {
+  it("finds who left goods in a cart, not who is still shopping", async () => {
+    const s = await setup()
+    const cart = (customerId: number, idle: number, status = "active", lines = 1) => {
+      const { lastInsertRowid } = s.conn
+        .prepare(
+          `INSERT INTO carts (public_id, channel_id, customer_id, status, currency, expires_at,
+             created_at, updated_at) VALUES (?, ?, ?, ?, 'USD', ?, 1, ?)`,
+        )
+        .run(`crt_${customerId}`, s.channelId, customerId, status, NOW + DAY, NOW - idle)
+      s.conn.pragma("foreign_keys = OFF")
+      for (let n = 0; n < lines; n++) {
+        s.conn
+          .prepare(
+            `INSERT INTO cart_lines (cart_id, variant_id, quantity, line_key, created_at, updated_at)
+             VALUES (?, 1, 1, ?, 1, 1)`,
+          )
+          .run(lastInsertRowid, String(n).repeat(32))
+      }
+    }
+    const [left, old, shopping, empty, ordered] = Array.from({ length: 5 }, () =>
+      insertCustomer(s.conn),
+    ) as [number, number, number, number, number]
+    cart(left, 2 * DAY)
+    cart(old, 40 * DAY)
+    cart(shopping, 60_000)
+    cart(empty, 2 * DAY, "active", 0)
+    cart(ordered, 2 * DAY, "closed")
+    const rule = (op: "within_days" | "older_than_days"): Rule => ({
+      all: [{ field: "abandoned_cart_at", op, value: 30 }],
+    })
+    expect(await matches(s, rule("within_days"))).toEqual([left])
+    expect(await matches(s, rule("older_than_days"))).toEqual([old])
+  })
+
+  it("matches the city of the default address in any case", async () => {
+    const s = await setup()
+    const berlin = insertCustomer(s.conn)
+    setDefaultShippingCountry(s, berlin, "DE")
+    s.conn.prepare("UPDATE addresses SET city = 'Berlin'").run()
+    const nowhere = insertCustomer(s.conn)
+    const rule = (op: "in" | "not_in"): Rule => ({
+      all: [{ field: "city", op, value: ["berlin"] }],
+    })
+    expect(await matches(s, rule("in"))).toEqual([berlin])
+    expect(await matches(s, rule("not_in"))).toEqual([nowhere])
+  })
+})

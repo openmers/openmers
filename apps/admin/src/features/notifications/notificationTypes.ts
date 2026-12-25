@@ -17,6 +17,8 @@ export type NotificationType =
   | "order_cancelled_admin"
   | "return_requested_admin"
   | "transfer_waiting_admin"
+  | "warehouse_order"
+  | "warehouse_order_cancelled"
   | "password_reset"
   | "verification_email"
   | "email_confirm"
@@ -74,6 +76,7 @@ export const NOTIFICATION_GROUPS: Record<
         "refund_failed_admin",
       ],
     },
+    { title: m.notify_warehouse(), types: ["warehouse_order", "warehouse_order_cancelled"] },
     { title: m.store(), types: ["low_stock_admin", "review_pending_admin", "blog_comment_admin"] },
     {
       title: m.notify_team(),
@@ -99,6 +102,8 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   order_cancelled_admin: m.staff_mail_order_cancelled(),
   return_requested_admin: m.staff_mail_return_requested(),
   transfer_waiting_admin: m.staff_mail_transfer_waiting(),
+  warehouse_order: m.staff_mail_warehouse_order(),
+  warehouse_order_cancelled: m.staff_mail_warehouse_cancelled(),
   password_reset: m.password_reset(),
   verification_email: m.e_mail_verification(),
   email_confirm: m.confirm_stock_notice_or_marketing_e_mail(),
@@ -148,6 +153,8 @@ export const NOTIFICATION_HINTS: Record<NotificationType, string> = {
   app_message: m.when_app_message(),
   new_order_admin: m.when_new_order_admin(),
   transfer_waiting_admin: m.when_transfer_waiting_admin(),
+  warehouse_order: m.when_warehouse_order(),
+  warehouse_order_cancelled: m.when_warehouse_cancelled(),
   order_cancelled_admin: m.when_order_cancelled_admin(),
   return_requested_admin: m.when_return_requested_admin(),
   refund_failed_admin: m.when_refund_failed_admin(),

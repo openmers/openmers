@@ -66,8 +66,11 @@ function delivery(item: Campaign): string {
   return parts.join(" · ")
 }
 
-/** Marketing e-mail campaigns of the shop: written as drafts, tried on oneself, then sent. */
-export function CampaignsPage() {
+/**
+ * Marketing e-mail campaigns of the shop: written as drafts, tried on oneself, then sent. With a
+ * `group` it opens on a new one for that customer group.
+ */
+export function CampaignsPage({ group }: { group?: string }) {
   const { can } = usePermissions()
   const canWrite = can("customers:write")
   const [q, setQ] = useState("")
@@ -80,7 +83,9 @@ export function CampaignsPage() {
         ? 15_000
         : false,
   })
-  const [editing, setEditing] = useState<Campaign | null | undefined>(undefined)
+  const [editing, setEditing] = useState<Campaign | null | undefined>(
+    group && canWrite ? null : undefined,
+  )
   const [template, setTemplate] = useState<MailTemplate>()
 
   if (editing !== undefined) {
@@ -89,7 +94,7 @@ export function CampaignsPage() {
       setTemplate(undefined)
     }
     if (!editing && !template) return <TemplatePicker onPick={setTemplate} onCancel={close} />
-    return <CampaignForm campaign={editing} template={template} onClose={close} />
+    return <CampaignForm campaign={editing} template={template} group={group} onClose={close} />
   }
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-24 w-full" />

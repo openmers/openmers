@@ -14,6 +14,10 @@ const customer = {
   phone: null,
   state: "disabled",
   createdAt: 0,
+  orderCount: 2,
+  paidTotal: 5000,
+  currency: "USD",
+  lastOrderAt: null,
 }
 
 describe("CustomersPage filters", () => {

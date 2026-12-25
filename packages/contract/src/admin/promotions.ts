@@ -121,7 +121,14 @@ export const adminPromotionsList = adminProcedure("promotions:read")
       q: z.string().trim().max(100).optional(),
     }),
   )
-  .output(pageSchema(promotionBaseSchema))
+  .output(
+    pageSchema(
+      promotionBaseSchema.extend({
+        actionCodes: z.array(z.string()),
+        conditionCodes: z.array(z.string()),
+      }),
+    ),
+  )
 
 /** `admin.promotions.get`: one promotion with conditions, actions and channel ids. */
 export const adminPromotionsGet = adminProcedure("promotions:read")

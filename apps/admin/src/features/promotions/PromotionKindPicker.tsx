@@ -5,7 +5,7 @@ import { PageContainer } from "../shell/PageContainer"
 import { PROMOTION_KINDS } from "./promotionKinds"
 
 /** First step of a new promotion: what it does decides which form opens. */
-export function PromotionKindPicker() {
+export function PromotionKindPicker({ group }: { group?: string }) {
   return (
     <PageContainer>
       <Container className="flex flex-col gap-3">
@@ -15,7 +15,7 @@ export function PromotionKindPicker() {
             <li key={kind}>
               <Link
                 to="/promotions/new"
-                search={{ kind }}
+                search={{ kind, group }}
                 className="flex flex-col gap-1 rounded-md p-3 outline-none hover:bg-accent focus-visible:bg-accent"
               >
                 <Text weight="plus">{title}</Text>

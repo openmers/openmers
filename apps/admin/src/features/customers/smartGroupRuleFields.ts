@@ -7,9 +7,14 @@ export const RULE_MAX_CONDITIONS = 12
 export const RULE_MAX_DEPTH = 5
 
 export const COUNT_FIELDS = ["orders_count", "paid_orders_count"] as const
-export const DATE_FIELDS = ["last_order_at", "first_order_at", "created_at"] as const
+export const DATE_FIELDS = [
+  "last_order_at",
+  "first_order_at",
+  "created_at",
+  "abandoned_cart_at",
+] as const
 export const FLAG_FIELDS = ["has_account", "email_verified"] as const
-export const LABEL_FIELDS = ["tag", "group"] as const
+export const LABEL_FIELDS = ["tag", "group", "city"] as const
 export const CONSENT_CHANNELS = ["email", "sms", "call", "push"] as const
 export const CONSENT_PURPOSES = ["marketing", "analytics"] as const
 export const CUSTOMER_SOURCES = ["checkout", "register", "admin", "import", "marketplace"] as const
@@ -47,9 +52,11 @@ export const RULE_FIELDS: readonly { key: RuleFieldKey; label: string }[] = [
   { key: "last_order_at", label: m.last_order_date() },
   { key: "first_order_at", label: m.first_order_date() },
   { key: "created_at", label: m.signed_up() },
+  { key: "abandoned_cart_at", label: m.left_a_full_cart() },
   { key: "has_account", label: m.has_account() },
   { key: "email_verified", label: m.email_verified() },
   { key: "country", label: m.country() },
+  { key: "city", label: m.city() },
   { key: "tag", label: m.tag() },
   { key: "group", label: m.group() },
   { key: "source", label: m.source() },
@@ -147,12 +154,18 @@ function freshCondition(key: RuleFieldKey): SmartRuleCondition {
   if (key === "orders_count" || key === "paid_orders_count")
     return { kind: "count", field: key, op: ">=", value: "1" }
   if (key === "total_paid") return { kind: "total_paid", currency: "USD", op: ">=", value: "" }
-  if (key === "last_order_at" || key === "first_order_at" || key === "created_at")
+  if (
+    key === "last_order_at" ||
+    key === "first_order_at" ||
+    key === "created_at" ||
+    key === "abandoned_cart_at"
+  )
     return { kind: "date", field: key, op: "within_days", value: "30" }
   if (key === "has_account" || key === "email_verified")
     return { kind: "flag", field: key, value: true }
   if (key === "country") return { kind: "country", value: "" }
-  if (key === "tag" || key === "group") return { kind: "label", field: key, op: "in", value: "" }
+  if (key === "tag" || key === "group" || key === "city")
+    return { kind: "label", field: key, op: "in", value: "" }
   if (key === "source") return { kind: "source", op: "in", value: ["checkout"] }
   return { kind: "consent", channel: "email", purpose: "marketing", value: "granted" }
 }

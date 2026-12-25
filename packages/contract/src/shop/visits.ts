@@ -1,8 +1,8 @@
 import { z } from "zod"
 import { procedure } from "../shared/procedure"
 
-/** Counts one opened page for the shop's reports; nothing that names the visitor is kept. */
 export const shopVisits = {
+  /** Counts one opened page for the shop's reports; nothing that names the visitor is kept. */
   record: procedure
     .input(
       z.object({
@@ -16,9 +16,15 @@ export const shopVisits = {
           .string()
           .regex(/^[A-Z]{2}$/)
           .nullable(),
+        /** Number of the order just placed: it keeps where its buyer came from. */
+        order: z.string().min(1).max(64).optional(),
         /** Set on the first page of a search. */
         search: z.object({ term: z.string().min(1).max(200), found: z.boolean() }).optional(),
       }),
     )
     .output(z.object({ ok: z.literal(true) })),
+  /** Where the short link `/s/<code>` of a marketing campaign leads; null when there is none. */
+  link: procedure
+    .input(z.object({ code: z.string().min(1).max(20) }))
+    .output(z.object({ to: z.string().nullable() })),
 }

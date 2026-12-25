@@ -21,7 +21,10 @@ describeOnTargets("customers: manual groups", (getDb) => {
   it("a marketing group does not bump the session version nor enter the session", async () => {
     const s = await seedCustomers(getDb())
     const c = await member(s, "m@example.com")
-    const group = await createManualGroup(s.ctx, { name: "Newsletter", affectsCommerce: false })
+    const group = await createManualGroup(
+      { ...s.ctx, channel: s.channel },
+      { name: "Newsletter", affectsCommerce: false },
+    )
     expect(
       await addGroupMember(s.ctx, { groupPublicId: group.publicId, customerPublicId: c.publicId }),
     ).toEqual({
@@ -35,7 +38,10 @@ describeOnTargets("customers: manual groups", (getDb) => {
     const s = await seedCustomers(getDb())
     const c = await member(s, "c@example.com")
     const other = await member(s, "o@example.com")
-    const group = await createManualGroup(s.ctx, { name: "Wholesale", affectsCommerce: true })
+    const group = await createManualGroup(
+      { ...s.ctx, channel: s.channel },
+      { name: "Wholesale", affectsCommerce: true },
+    )
     const input = { groupPublicId: group.publicId, customerPublicId: c.publicId }
     await addGroupMember(s.ctx, input)
     expect(await addGroupMember(s.ctx, input)).toEqual({ changed: false })
@@ -53,10 +59,16 @@ describeOnTargets("customers: manual groups", (getDb) => {
     const s = await seedCustomers(getDb())
     const c = await member(s, "cap@example.com")
     for (let i = 0; i < 50; i += 1) {
-      const g = await createManualGroup(s.ctx, { name: `G${i}`, affectsCommerce: true })
+      const g = await createManualGroup(
+        { ...s.ctx, channel: s.channel },
+        { name: `G${i}`, affectsCommerce: true },
+      )
       await addGroupMember(s.ctx, { groupPublicId: g.publicId, customerPublicId: c.publicId })
     }
-    const extra = await createManualGroup(s.ctx, { name: "G50", affectsCommerce: true })
+    const extra = await createManualGroup(
+      { ...s.ctx, channel: s.channel },
+      { name: "G50", affectsCommerce: true },
+    )
     await expect(
       addGroupMember(s.ctx, { groupPublicId: extra.publicId, customerPublicId: c.publicId }),
     ).rejects.toMatchObject({ code: "LIMIT_EXCEEDED" })

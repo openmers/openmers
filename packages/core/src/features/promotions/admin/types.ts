@@ -90,7 +90,11 @@ export type PromotionDetail = {
   updatedAt: number
 }
 
-export type PromotionListItem = Omit<PromotionDetail, "conditions" | "actions" | "channelIds">
+export type PromotionListItem = Omit<PromotionDetail, "conditions" | "actions" | "channelIds"> & {
+  /** Codes of what it does and of whom or what it needs. */
+  actionCodes: string[]
+  conditionCodes: string[]
+}
 
 /** `audit_log` actor types; anonymous/customer cannot write promotions, recorded as system. */
 export function auditActorOf(ctx: PromotionAdminCtx): AuditActor {

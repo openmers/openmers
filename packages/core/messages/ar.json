@@ -238,5 +238,11 @@
   "doc_nothing_to_pick": "لم يبقَ ما يُلتقط لهذه الطلبات.",
   "doc_image": "الصورة",
   "doc_orders": "الطلبات",
-  "doc_tags": "الوسوم"
+  "doc_tags": "الوسوم",
+  "mail_warehouse_order": "الطلب {number} للإرسال من {location}",
+  "mail_warehouse_order_intro": "يرجى تغليف الطلب {number} وإرساله من {location}.",
+  "mail_warehouse_shipping": "طريقة الشحن: {method}",
+  "mail_warehouse_reply": "بعد إرساله، ردّ بشركة الشحن ورقم التتبع.",
+  "mail_warehouse_cancelled": "لا ترسل الطلب {number}: فقد أُلغي",
+  "mail_warehouse_cancelled_intro": "تبقى هذه المنتجات في {location}:"
 }

@@ -1,5 +1,5 @@
 // Fails when a language misses a text, has one that is gone, or lost a `{hole}` of the English one.
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const root = join(import.meta.dirname, "..")
@@ -40,6 +40,18 @@ for (const home of ["apps/storefront", "apps/admin", "packages/core", "packages/
         fail(locale, key, `needs ${[...allowed].join(" ")}`)
       }
     }
+  }
+}
+// `.astro` files are not type-checked: a text with a hole, called without it, reads "undefined"
+const shop = join(root, "apps/storefront")
+const texts = JSON.parse(readFileSync(join(shop, "messages/en.json"), "utf8"))
+for (const file of readdirSync(join(shop, "src"), { recursive: true })) {
+  if (!file.endsWith(".astro")) continue
+  const code = readFileSync(join(shop, "src", file), "utf8")
+  for (const [, key] of code.matchAll(/\bm\.(\w+)\(\)/g)) {
+    if (!texts[key] || forms(texts[key]).every((text) => holes(text).size === 0)) continue
+    bad += 1
+    console.error(`apps/storefront/src/${file}: ${key} is called without its values`)
   }
 }
 if (bad > 0) process.exit(1)

@@ -25,7 +25,7 @@ const totalPaidSchema = z.strictObject({
 })
 
 const dateSchema = z.strictObject({
-  field: z.enum(["last_order_at", "first_order_at", "created_at"]),
+  field: z.enum(["last_order_at", "first_order_at", "created_at", "abandoned_cart_at"]),
   op: z.enum(["within_days", "older_than_days"]),
   value: nonNegativeInt,
 })
@@ -42,7 +42,7 @@ const countrySchema = z.strictObject({
 })
 
 const labelSchema = z.strictObject({
-  field: z.enum(["tag", "group"]),
+  field: z.enum(["tag", "group", "city"]),
   op: z.enum(["in", "not_in"]),
   value: z.array(z.string().trim().min(1)).min(1),
 })
@@ -99,6 +99,7 @@ function schemaFor(field: string): z.ZodType<LeafCondition> | null {
     case "last_order_at":
     case "first_order_at":
     case "created_at":
+    case "abandoned_cart_at":
       return dateSchema
     case "has_account":
     case "email_verified":
@@ -107,6 +108,7 @@ function schemaFor(field: string): z.ZodType<LeafCondition> | null {
       return countrySchema
     case "tag":
     case "group":
+    case "city":
       return labelSchema
     case "source":
       return sourceSchema
@@ -133,6 +135,7 @@ function normalize(condition: LeafCondition): LeafCondition {
     case "tag":
       return { ...condition, value: condition.value.map((tag) => tag.trim().toLowerCase()) }
     case "group":
+    case "city":
       return { ...condition, value: condition.value.map((name) => name.trim()) }
     default:
       return condition

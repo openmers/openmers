@@ -32,6 +32,8 @@ const locationSchema = z.object({
   countryCode: z.string().nullable(),
   active: z.boolean(),
   pickupEnabled: z.boolean(),
+  /** Who packs here, told by mail about every order that leaves from it. */
+  fulfillmentEmail: z.string().nullable(),
   channelPriority: z.number().int().nullable(),
 })
 
@@ -54,6 +56,7 @@ const locationInput = z.object({
     .nullish(),
   active: z.boolean().optional(),
   pickupEnabled: z.boolean().optional(),
+  fulfillmentEmail: z.email().max(254).nullish(),
   channelPriority: z.number().int().min(0).optional(),
 })
 
@@ -69,7 +72,7 @@ export const adminStockLocationsUpdate = adminProcedure("stock:write")
     agentTool({
       risk: "write",
       summary:
-        "Change a stock location: name, address, whether it is active or offers pickup, and its priority in this channel (lower is used first).",
+        "Change a stock location: name, address, whether it is active or offers pickup, its priority in this channel (lower is used first) and the e-mail of the partner who packs there (gets every paid order that leaves from it).",
     }),
   )
   .input(z.object({ publicId: publicIdSchema, patch: locationInput.partial() }))
