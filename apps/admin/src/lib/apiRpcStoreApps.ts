@@ -14,6 +14,7 @@ export const storeAppsRpc = {
   storeApps: {
     key: () => [["admin", "storeApps"]],
     list: procedure(["admin", "storeApps", "list"], storeApps.list),
+    catalog: procedure(["admin", "storeApps", "catalog"], storeApps.catalog),
     menu: procedure(["admin", "storeApps", "menu"], storeApps.menu),
     versions: procedure(["admin", "storeApps", "versions"], storeApps.versions),
     check: procedure(["admin", "storeApps", "check"], storeApps.check),
@@ -22,7 +23,7 @@ export const storeAppsRpc = {
     run: procedure(["admin", "storeApps", "run"], storeApps.run),
     drafts: {
       create: procedure(["admin", "storeApps", "drafts", "create"], drafts.create),
-      fromGithub: procedure(["admin", "storeApps", "drafts", "fromGithub"], drafts.fromGithub),
+      fromStore: procedure(["admin", "storeApps", "drafts", "fromStore"], drafts.fromStore),
       update: procedure(["admin", "storeApps", "drafts", "update"], drafts.update),
       review: procedure(["admin", "storeApps", "drafts", "review"], drafts.review),
       files: {

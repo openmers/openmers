@@ -2,14 +2,14 @@
 // Guards the admin UI contract (docs/07-istemciler/07-ui-kutuphanesi.md §1.1):
 // only `@openmers/ui` / `@openmers/admin-sdk/ui` components and theme tokens, no raw colors,
 // no arbitrary Tailwind values and no inline styles. Plain Node, no dependencies.
-// Usage: node scripts/check-admin-ui.mjs [dir...]  (default: apps/admin/src)
+// Usage: node scripts/check-admin-ui.mjs [dir...]  (default: apps/admin/src apps/app-store/src)
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const SOURCE = /\.(ts|tsx)$/
 const TEST = /\.(test|spec)\./
-const DEFAULT_DIRS = ["apps/admin/src"]
+const DEFAULT_DIRS = ["apps/admin/src", "apps/app-store/src"]
 
 // Short, explicit list: packages that duplicate what `@openmers/ui` already provides.
 const BANNED_IMPORTS = [

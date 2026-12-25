@@ -4,7 +4,7 @@ import {
   createDraft,
   type DraftReview,
   discardDraft,
-  draftFromGithub,
+  draftFromStore,
   draftOfUpdate,
   editDraft,
   listStoreApps,
@@ -14,6 +14,7 @@ import {
   loadLiveCode,
   noteGoodRun,
   type Platform,
+  readCatalog,
   readFiles,
   rebaseDraft,
   reportSeen,
@@ -43,13 +44,14 @@ import { resultView, reviewView } from "./views"
 
 const shape = contract.admin.storeApps
 const list = fromContract(shape.list)
+const catalog = fromContract(shape.catalog)
 const guide = fromContract(shape.guide.get)
 const menu = fromContract(shape.menu)
 const versions = fromContract(shape.versions)
 const check = fromContract(shape.check)
 const setEnabled = fromContract(shape.setEnabled)
 const create = fromContract(shape.drafts.create)
-const fromGithub = fromContract(shape.drafts.fromGithub)
+const fromStore = fromContract(shape.drafts.fromStore)
 const update = fromContract(shape.drafts.update)
 const review = fromContract(shape.drafts.review)
 const getFile = fromContract(shape.drafts.files.get)
@@ -111,6 +113,10 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const items = await listStoreApps(platform, c.var.rpc.now)
     return c.json({ available: platform.codeRunner !== undefined, items }, 200)
   })
+  .post("/catalog", catalog.guard, catalog.input, async (c) => {
+    const items = (await readCatalog(fetch)).filter(({ withdrawn }) => withdrawn === null)
+    return c.json({ items }, 200)
+  })
   .post("/guide/get", guide.guard, guide.input, (c) =>
     c.json({ text: appGuide(rpcAdminRoutes) }, 200),
   )
@@ -151,8 +157,8 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const { publicId } = await createDraft(writeCtx(c.var.rpc), { ...input, files })
     return c.json({ id: publicId }, 200)
   })
-  .post("/drafts/fromGithub", fromGithub.guard, fromGithub.input, async (c) => {
-    const { publicId } = await draftFromGithub(writeCtx(c.var.rpc), c.req.valid("json"), fetch)
+  .post("/drafts/fromStore", fromStore.guard, fromStore.input, async (c) => {
+    const { publicId } = await draftFromStore(writeCtx(c.var.rpc), c.req.valid("json"), fetch)
     return c.json({ id: publicId }, 200)
   })
   .post("/drafts/update", update.guard, update.input, async (c) => {

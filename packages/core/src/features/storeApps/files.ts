@@ -6,7 +6,7 @@ import { hashToken } from "../ids"
 import { FILE_NAME } from "./manifest"
 import { type FileMap, StoreAppError } from "./types"
 
-const MAX_FILES = 50
+export const MAX_APP_FILES = 50
 /** All files of one app together, in bytes. */
 export const MAX_APP_BYTES = 512 * 1024
 
@@ -60,8 +60,8 @@ export async function changeFiles(
         .toSQL(),
     )
   }
-  if (Object.keys(files).length > MAX_FILES) {
-    throw new StoreAppError("INVALID_INPUT", `an app has at most ${MAX_FILES} files`)
+  if (Object.keys(files).length > MAX_APP_FILES) {
+    throw new StoreAppError("INVALID_INPUT", `an app has at most ${MAX_APP_FILES} files`)
   }
   const total = Object.values(texts).reduce((sum, text) => sum + bytes(text), 0)
   if (total > MAX_APP_BYTES) {

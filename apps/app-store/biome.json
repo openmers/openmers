@@ -1,0 +1,52 @@
+{
+  "root": false,
+  "extends": "//",
+  "files": {
+    "includes": [
+      "**",
+      "!src/style.css",
+      "!src/appFrame/style.css",
+      "!src/routeTree.gen.ts",
+      "!src/paraglide",
+      "!dist"
+    ]
+  },
+  "linter": {
+    "rules": {
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "react": {
+                "importNames": ["forwardRef", "useContext"],
+                "message": "React 19: ref is a prop, and use(Context) reads a context. See apps/admin/REACT.md."
+              }
+            }
+          }
+        },
+        "noRestrictedGlobals": {
+          "level": "error",
+          "options": {
+            "deniedGlobals": {
+              "localStorage": "It throws where storage is blocked: use src/lib/storage.ts.",
+              "sessionStorage": "It throws where storage is blocked: use src/lib/storage.ts."
+            }
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/lib/storage.ts", "**/*.test.ts", "**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": "off"
+          }
+        }
+      }
+    }
+  ]
+}

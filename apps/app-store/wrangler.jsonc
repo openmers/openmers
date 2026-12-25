@@ -1,0 +1,13 @@
+// The app store of all shops, on apps.openmers.com: `pnpm --filter @openmers/app-store run deploy`.
+// Approving an app needs no deploy, the list is read from github.com/openmers/apps.
+{
+  "name": "openmers-apps",
+  "account_id": "d390480c5e23bfe4894ea6eb388e0ae4",
+  "main": "./dist/worker/worker.js",
+  "no_bundle": true,
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist/client" },
+  "routes": [{ "pattern": "apps.openmers.com", "custom_domain": true }],
+  "workers_dev": false,
+  "observability": { "enabled": true }
+}

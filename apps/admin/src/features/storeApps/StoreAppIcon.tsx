@@ -1,77 +1,8 @@
-import type { AppGlyph, AppIconChoice } from "@openmers/contract/appIcon"
-import { AppIcon } from "@openmers/ui"
-import {
-  Bell,
-  Blocks,
-  BookOpen,
-  Calendar,
-  Camera,
-  ChartColumn,
-  ClipboardList,
-  Clock,
-  FileText,
-  Gift,
-  Globe,
-  Heart,
-  Image,
-  KeyRound,
-  ListChecks,
-  type LucideIcon,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Package,
-  Percent,
-  Phone,
-  QrCode,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Store,
-  Tag,
-  Ticket,
-  Truck,
-  Users,
-  Wrench,
-} from "@openmers/ui/icons"
-
-const GLYPHS: Record<AppGlyph, LucideIcon> = {
-  bell: Bell,
-  blocks: Blocks,
-  book: BookOpen,
-  calendar: Calendar,
-  camera: Camera,
-  chart: ChartColumn,
-  checklist: ListChecks,
-  clipboard: ClipboardList,
-  clock: Clock,
-  file: FileText,
-  gift: Gift,
-  globe: Globe,
-  heart: Heart,
-  image: Image,
-  key: KeyRound,
-  mail: Mail,
-  message: MessageCircle,
-  package: Package,
-  percent: Percent,
-  phone: Phone,
-  pin: MapPin,
-  qr: QrCode,
-  shield: ShieldCheck,
-  sparkles: Sparkles,
-  star: Star,
-  store: Store,
-  tag: Tag,
-  ticket: Ticket,
-  truck: Truck,
-  users: Users,
-  wrench: Wrench,
-}
-
+import type { AppIconChoice } from "@openmers/contract/appIcon"
+import { APP_SIGNS, AppIcon } from "@openmers/ui"
 /** The same sign without color, in a thin frame: how the dark menu shows it beside its other icons. */
 export function StoreAppMenuIcon({ icon }: { icon: AppIconChoice }) {
-  const Glyph = GLYPHS[icon.glyph]
+  const Glyph = APP_SIGNS[icon.glyph]
   return (
     <span
       data-slot="app-menu-icon"
@@ -84,5 +15,5 @@ export function StoreAppMenuIcon({ icon }: { icon: AppIconChoice }) {
 
 /** The icon an app picked in its `app.json`. */
 export function StoreAppIcon({ icon, className }: { icon: AppIconChoice; className?: string }) {
-  return <AppIcon icon={GLYPHS[icon.glyph]} color={icon.color} className={className} />
+  return <AppIcon icon={APP_SIGNS[icon.glyph]} color={icon.color} className={className} />
 }

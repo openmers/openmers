@@ -61,7 +61,7 @@ export async function createDraft(
     version?: number
     /** First files of a new app. */
     files?: Readonly<Record<string, string>>
-    /** The files come from GitHub; these also take the place of those of a live app. */
+    /** The files come from the app store; these also take the place of those of a live app. */
     source?: StoreAppSource
   },
 ): Promise<{ publicId: string }> {

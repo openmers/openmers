@@ -1,0 +1,74 @@
+---
+title: "Uygulamanızı başka mağazalara nasıl yayınlarsınız?"
+description: "Küçük uygulamayı Openmers uygulama mağazasına gönderme, yeni sürüm çıkarma ve mağazalar görmeden önce yapılan kontroller."
+sidebar:
+  label: "Uygulama yayınlama"
+---
+
+Mağazalar başkalarının uygulamalarını yalnız [apps.openmers.com](https://apps.openmers.com/tr) adresindeki uygulama mağazasından ekler. Uygulamanızı oraya GitHub'da bir pull request ile gönderirsiniz. Mağazalar görmeden önce her sürümü bir insan okur.
+
+Kendi mağazanız için yazdığınız uygulamada bunların hiçbiri gerekmez. [Klasörünü yükleyin](/develop/first-app).
+
+## Neler gerekir?
+
+- kendi mağazanızda çalışan bir [küçük uygulama](/develop/first-app)
+- bir GitHub hesabı, uygulamanın yayıncısı bu hesap olur
+- kaynak kodu ve lisansı olan herkese açık bir depo
+
+## Nasıl gönderilir?
+
+<Steps>
+<Step title="Uygulamayı kopyalayın">
+
+[github.com/openmers/apps](https://github.com/openmers/apps) deposunu çatallayın (fork) ve uygulamanızın dosyalarını `apps/<anahtar>` klasörüne koyun. Anahtar, `packing-list` gibi kısa bir addır. Adreslerde görünür ve sonradan değişmez.
+
+</Step>
+<Step title="Tanıtın">
+
+`app.json` dosyasının yanına `listing.json` ekleyin:
+
+```json
+{
+  "publisher": "github-adiniz",
+  "source": "https://github.com/github-adiniz/packing-list",
+  "version": "1.0.0",
+  "license": "MIT",
+  "about": {
+    "en": "Shows new orders on a packing list and who packed each one.",
+    "tr": "Yeni siparişleri paketleme listesinde ve kimin paketlediğini gösterir."
+  }
+}
+```
+
+`about` içinde İngilizce zorunludur, `tr` gibi başka diller de olabilir. Her metin 20 ile 500 karakter arasındadır.
+
+</Step>
+<Step title="Pull request açın">
+
+Kontrol kendiliğinden çalışır ve yanlış bir şey varsa yazar. Sayfasında uygulamanın neler yapabileceği de listelenir. Sonra kodu bir insan okur.
+
+</Step>
+<Step title="Onayı bekleyin">
+
+İstek birleştirilince uygulama birkaç dakika içinde mağazada görünür.
+
+</Step>
+</Steps>
+
+## Neler kontrol edilir?
+
+- Klasörde yalnız `app.json`, betikler, `listing.json` ve `README.md` vardır, [sınırlar](/develop/app-files) aşılmaz.
+- Her çağrı gerçekten vardır ve gereken yetkisi istenmiştir.
+- Sayfalar `@openmers/ui` bileşenlerini kullanır.
+- Uygulama kullandığından fazla yetki ve servis istemez, `about` metninde yazanı yapar.
+- Kod okunabilir. Sıkıştırılmış veya karıştırılmış kod kabul edilmez.
+
+## Yeni sürüm nasıl çıkar?
+
+Aynı klasördeki dosyaları değiştirin, `version` değerini yükseltin ve yeni bir pull request açın. Bunu yalnız yayıncı yapabilir.
+
+Mağazalar her sabah yeni sürüme bakar. Onaylanan sürüm orada taslak olarak bekler ve yeni yetkileri işaretli görünür. Mağazadan biri uygulayana kadar hiçbir şey değişmez.
+
+## Uygulama nasıl çekilir?
+
+Pull request veya issue ile isteyin. Yalnız bakımı biten uygulama listeden çıkar, kurulu olduğu mağazalarda kalır. Zararlı uygulama ise geri çekilir. Kurulu olduğu mağazalar nedeniyle birlikte bir uyarı görür, biri devam ettirmezse on başarısız kontrolden sonra olayları ve zamanlanmış işleri durur.

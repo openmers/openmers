@@ -64,7 +64,7 @@ const runQueued =
     }
     if (run === STORE_APP_CHECK) {
       const ctx = { platform, now, actor: { type: "system" as const } }
-      // tomorrow is soon enough when GitHub does not answer
+      // tomorrow is soon enough when the store does not answer
       await draftOfUpdate(ctx, { key, unattended: true }, fetch).catch((error) =>
         logError(`${key}: could not look for an update`, error),
       )

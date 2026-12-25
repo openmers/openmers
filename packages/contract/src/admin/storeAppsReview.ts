@@ -1,12 +1,12 @@
 import { z } from "zod"
 import { appIconSchema } from "../shared/appIconSchema"
 
-/** Where files were read on GitHub; `ref` NULL is the default branch, `folder` empty the root. */
+/** The version of the app store the files are; `app` is its key there. */
 export const sourceSchema = z.object({
-  repo: z.string(),
-  ref: z.string().nullable(),
-  folder: z.string(),
-  commit: z.string(),
+  app: z.string(),
+  version: z.string(),
+  publisher: z.string(),
+  digest: z.string(),
 })
 
 /** What a person reads before a draft of a small app goes live. */

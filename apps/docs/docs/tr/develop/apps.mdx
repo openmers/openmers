@@ -34,29 +34,14 @@ Bir insan. Her yükleme bir taslaktır. Taslağın sayfası kodu, yetkileri ve o
 
 ## Uygulama mağazası var mı?
 
-Henüz yok. Uygulamanızı herkese açık bir GitHub deposuna koyup adresini mağaza sahibine verirsiniz. Mağaza sahibi **Ayarlar → Uygulamalar → GitHub'dan ekle** ile ekler. Depo yoksa klasörü yükleyebilir.
+Evet, [apps.openmers.com](https://apps.openmers.com/tr) adresinde ve panelde **Ayarlar → Uygulamalar → Uygulama mağazası** altında. İçindeki her sürümü bir insan okuyup onayladı.
 
-## GitHub'daki uygulama mağazaya nasıl eklenir?
+![Uygulama mağazasından bir uygulama seçilir ve taslak olarak açılır](../../media/tr/app-store.webp)
 
-![GitHub'dan ekle sayfası açılır ve adres yazılır](../../media/tr/app-github.webp)
+![Paneldeki uygulama mağazası](../../media/tr/app-store-1.webp)
 
-`app.json` deponun ya da bağlantısını verdiğiniz klasörün en üstünde durmalı. Şu adresler çalışır:
+**Ekle**'ye basın, uygulamanın neler yapabileceğini taslakta okuyun, sonra **Uygula**'ya basın.
 
-| Adres | Ne alınır |
-| --- | --- |
-| `https://github.com/owner/app` | Varsayılan dal |
-| `https://github.com/owner/app/tree/v1` | Bir dal veya etiket |
-| `https://github.com/owner/apps/tree/main/packing-list` | İçinde birden çok uygulama olan deponun tek klasörü |
+![Mağazadan gelen uygulamanın taslağı](../../media/tr/app-store-2.webp)
 
-![GitHub'dan ekle sayfasında bir deponun adresi](../../media/tr/app-github-1.webp)
-
-Openmers betikleri ve `app.json` dosyasını alır, testleri, `package.json` dosyasını ve gizli dosyaları dışarıda bırakır. Yayınlanacak paket veya derleme adımı yoktur. Gizli depolar henüz çalışmaz.
-
-## Güncellemeler mağazaya nasıl ulaşır?
-
-Mağaza her sabah yayındaki her uygulamanın deposuna bakar. Uygulamanın dosyaları değiştiyse taslak açar ve uygulamanın yanında **Güncelleme var** yazar. **Güncelleme ara** düğmesi hemen bakar. Biri taslağı uygulayana kadar yayındaki sürüm çalışmaya devam eder.
-
-- Daldaki her commit güncelleme sayılır. Başka bir dalda çalışıp mağazalara hazır olunca birleştirin.
-- Etiketten eklenen uygulama o etikette kalır.
-- Vazgeçilen güncelleme bir sonraki commit'e kadar yeniden önerilmez.
-- Mağazada yazılan ya da yüklenen bir sürüm yayına girerse veya eski bir sürüme dönülürse mağaza depoya bakmayı bırakır. Depoya dönmek için adresi uygulamanın anahtarıyla yeniden ekleyin.
+Kendi mağazanız için yazdığınız uygulama oraya girmek zorunda değil. Klasörünü yükleyebilir veya asistana yazdırabilirsiniz. Uygulamanızı başka mağazalara vermek için [yayınlayın](/develop/publish-apps).

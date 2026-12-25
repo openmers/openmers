@@ -149,12 +149,13 @@ export const settings: Scene[] = [
     },
   },
   {
-    id: "app-github",
-    film: async ({ cam, menu, link, button, id }) => {
+    id: "app-store",
+    film: async ({ page, cam, menu, link, button }) => {
       await menu("/settings/apps")
-      await cam.click(link("add_from_github"))
-      await cam.type(id("github-address"), "https://github.com/owner/packing-list")
-      await cam.still(button("open_as_draft"))
+      await cam.click(link("app_store"), 1500)
+      await cam.still(page.locator("main ul button").first())
+      await cam.click(button("add_named", { name: "Loyalty points" }), 2500)
+      await cam.still(button("apply"))
     },
   },
   {

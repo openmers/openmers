@@ -119,23 +119,30 @@ describe("runs of small apps from the outbox", () => {
     expect(health(sqlite)).toEqual({ failures: 0, last_error: null, alerted_at: null })
   })
 
-  it("looks at GitHub once a day for an app from there, and goes on when it does not answer", async () => {
-    const { platform, sqlite, work, jobs } = await setup("return 1", {})
-    const source = JSON.stringify({ repo: "acme/log", ref: null, folder: "", commit: "a1" })
-    sqlite.write.prepare("UPDATE store_app_drafts SET source = ?").run(source)
-    const asked = vi.fn(async () => new Response("busy", { status: 503 }))
-    vi.stubGlobal("fetch", asked)
-    const quiet = vi.spyOn(console, "error").mockReturnValue()
+  it("warns once a day of an app the store has withdrawn", async () => {
+    const { platform, sqlite, work } = await setup("return 1", {})
+    const source = { app: "log", version: "1.0.0", publisher: "acme", digest: "a".repeat(64) }
+    sqlite.write.prepare("UPDATE store_app_drafts SET source = ?").run(JSON.stringify(source))
+    const app = {
+      ...source,
+      key: "log",
+      name: "Log",
+      icon: { glyph: "clock", color: "gray" },
+      source: "https://github.com/acme/log",
+      license: "MIT",
+      about: { en: "Writes a line for every order." },
+      permissions: [],
+      services: [],
+      withdrawn: "It loses lines.",
+    }
+    vi.stubGlobal("fetch", async () => Response.json({ apps: [app] }))
     const early = Date.UTC(2023, 10, 15, 5, 17)
     await storeAppClock(platform, early)
     await work(early)
     vi.unstubAllGlobals()
-    quiet.mockRestore()
-    expect(asked).toHaveBeenCalledExactlyOnceWith(
-      "https://codeload.github.com/acme/log/tar.gz/HEAD",
-      expect.anything(),
-    )
-    expect(jobs()).toEqual([{ status: "sent", last_error: null }])
+    expect(health(sqlite)).toMatchObject({
+      last_error: "Log was taken out of the app store: It loses lines.",
+    })
   })
 
   it("stops when the person who applied it is gone", async () => {

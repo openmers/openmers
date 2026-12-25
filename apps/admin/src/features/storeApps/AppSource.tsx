@@ -1,47 +1,41 @@
+import { APP_STORE_URL } from "@openmers/contract/appFiles"
 import { Alert, Button, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { githubErrorMessage } from "./githubError"
+import { appStoreError } from "./appStoreError"
 import type { DraftReview } from "./types"
 
 type Source = NonNullable<DraftReview["source"]>
 
-const placeOf = ({ repo, folder }: Source) => (folder ? `${repo}/${folder}` : repo)
-
-/** The exact files that were read, not what the branch holds by now. */
-const addressOf = ({ repo, commit, folder }: Source) =>
-  encodeURI(`https://github.com/${repo}/tree/${commit}/${folder}`)
-
-export function SourceLink({ source, label }: { source: Source; label?: string }) {
+/** To the page of the app in the store. */
+export function SourceLink({ source }: { source: Source }) {
   return (
     <a
-      href={addressOf(source)}
+      href={`${APP_STORE_URL}/${source.app}`}
       target="_blank"
       rel="noreferrer"
-      className="text-sm break-all text-link hover:underline"
+      className="text-sm text-link hover:underline"
     >
-      {label ?? m.from_repository({ repo: placeOf(source) })}
+      {m.from_app_store(source)}
     </a>
   )
 }
 
-/** Says whose code a draft holds, before anyone applies it. */
+/** Says whose code a draft holds, and whether it still is what was approved. */
 export function DraftSource({ review }: { review: DraftReview }) {
-  const { source } = review
+  const { source, revision } = review
   if (!source) return null
-  return (
-    <Alert variant="info">
-      {m.code_from_github({ repo: placeOf(source) })}{" "}
-      {review.revision > 0 ? `${m.code_changed_since_github()} ` : null}
-      <SourceLink source={source} label={m.see_code_on_github()} />
-    </Alert>
+  return revision > 0 ? (
+    <Alert variant="warning">{m.draft_changed_since_store(source)}</Alert>
+  ) : (
+    <Alert variant="info">{m.draft_from_app_store(source)}</Alert>
   )
 }
 
-/** Looks for something new in the repository now; the shop does it once a day by itself. */
+/** Looks for a newer version in the store now; the shop does it once a day by itself. */
 export function CheckForUpdate({ appKey }: { appKey: string }) {
   const { canGlobal } = usePermissions()
   const queryClient = useQueryClient()
@@ -53,7 +47,7 @@ export function CheckForUpdate({ appKey }: { appKey: string }) {
       if (id) void navigate({ to: "/settings/apps/drafts/$draftId", params: { draftId: id } })
       else toast.success(m.app_is_up_to_date())
     },
-    onError: (error) => toast.error(githubErrorMessage(error)),
+    onError: (error) => toast.error(appStoreError(error)),
   })
   if (!canGlobal("apps:write")) return null
   return (

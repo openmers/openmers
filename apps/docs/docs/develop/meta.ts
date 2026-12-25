@@ -12,6 +12,7 @@ export default defineMeta({
     "app-files",
     "outside-apps",
     "coding-agents",
+    "publish-apps",
     "themes",
     "modules",
     "api",

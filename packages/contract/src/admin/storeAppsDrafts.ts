@@ -42,22 +42,22 @@ export const adminStoreAppDrafts = {
       }),
     )
     .output(z.object({ id: z.string() })),
-  fromGithub: adminProcedure("apps:write")
+  fromStore: adminProcedure("apps:write")
     .meta(
       agentTool({
         risk: "write",
         summary:
-          "Open a draft of an app from a public GitHub repository, or a branch, tag or folder of it. The key comes from its name; give one to choose it or to replace a live app.",
+          "Open a draft of an app from the app store, by its key there (storeApps_catalog lists them).",
       }),
     )
-    .input(z.object({ address: z.string().trim().min(1).max(300), key: appKey.optional() }))
+    .input(z.object({ app: appKey }))
     .output(z.object({ id: z.string() })),
   update: adminProcedure("apps:write")
     .meta(
       agentTool({
         risk: "write",
         summary:
-          "Look for a newer version of a live app that came from GitHub; opens a draft of it, or answers null.",
+          "Look for a newer version of a live app that came from the app store; opens a draft of it, or answers null.",
       }),
     )
     .input(z.object({ key: appKey }))

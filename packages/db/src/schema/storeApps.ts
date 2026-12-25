@@ -8,8 +8,8 @@ import { createdAt, publicId, updatedAt } from "./columns"
 /** File name → SHA-256 of its text in `store_app_files`. */
 type FileMap = Record<string, string>
 
-/** Where a draft's files were read on GitHub; `ref` NULL is the default branch, `folder` empty the root. */
-export type StoreAppSource = { repo: string; ref: string | null; folder: string; commit: string }
+/** The approved version of the app store a draft holds; `app` is its key there. */
+export type StoreAppSource = { app: string; version: string; publisher: string; digest: string }
 
 export type StoreAppSeen = { revision: number; at: number; text: string; errors: string[] }
 

@@ -1,0 +1,58 @@
+const en = {
+  title: "Apps for your shop",
+  lead: "Every version is read and approved before it is listed here. You see what an app may do before you add it.",
+  search: "Search apps",
+  find: "Search",
+  none: "No app fits this search.",
+  by: "By",
+  version: "Version",
+  license: "License",
+  source: "Source code",
+  rights: "What it may use in your shop",
+  noRights: "Nothing of the shop. It only keeps its own records.",
+  services: "Services it sends data to",
+  noServices: "None",
+  howTo: "How do you add it?",
+  steps: [
+    "Open Settings → Apps → App store in the admin of your shop.",
+    "Find this app and choose Add. It opens as a draft.",
+    "Read what it may do, then choose Apply.",
+  ],
+  withdrawn: "This app was taken out of the store:",
+  all: "All apps",
+  publish: "Publish your own app",
+  docs: "https://docs.openmers.com/develop/publish-apps",
+  missing: "There is no such app.",
+  down: "The list cannot be read right now. Try again in a few minutes.",
+}
+
+const tr: typeof en = {
+  title: "Mağazanız için uygulamalar",
+  lead: "Her sürüm burada yer almadan önce okunur ve onaylanır. Bir uygulamanın neler yapabileceğini eklemeden önce görürsünüz.",
+  search: "Uygulama ara",
+  find: "Ara",
+  none: "Bu aramaya uyan uygulama yok.",
+  by: "Yapan",
+  version: "Sürüm",
+  license: "Lisans",
+  source: "Kaynak kodu",
+  rights: "Mağazanızda neleri kullanabilir?",
+  noRights: "Mağazadan hiçbir şeyi. Yalnız kendi kayıtlarını tutar.",
+  services: "Hangi servislere veri gönderir?",
+  noServices: "Hiçbirine",
+  howTo: "Nasıl eklenir?",
+  steps: [
+    "Mağazanızın panelinde Ayarlar → Uygulamalar → Uygulama mağazası sayfasını açın.",
+    "Bu uygulamayı bulup Ekle'ye basın. Taslak olarak açılır.",
+    "Neler yapabileceğini okuyun, sonra Uygula'ya basın.",
+  ],
+  withdrawn: "Bu uygulama mağazadan çekildi:",
+  all: "Bütün uygulamalar",
+  publish: "Kendi uygulamanızı yayınlayın",
+  docs: "https://docs.openmers.com/tr/develop/publish-apps",
+  missing: "Böyle bir uygulama yok.",
+  down: "Liste şu an okunamıyor. Birkaç dakika sonra yeniden deneyin.",
+}
+
+export const WORDS = { en, tr }
+export type Lang = keyof typeof WORDS

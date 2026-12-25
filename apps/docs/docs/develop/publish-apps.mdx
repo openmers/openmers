@@ -1,0 +1,73 @@
+---
+title: "How do you publish an app for other shops?"
+description: "Send a small app to the Openmers app store, bring out new versions, and what is checked before shops see it."
+sidebar:
+  label: "Publish an app"
+---
+
+Shops add apps by others only from the app store at [apps.openmers.com](https://apps.openmers.com). You send an app there with a pull request on GitHub. A person reads every version before shops see it.
+
+An app for your own shop needs none of this. [Upload its folder](/develop/first-app).
+
+## What do you need?
+
+- a [small app](/develop/first-app) that works in your own shop
+- a GitHub account, which becomes the publisher of the app
+- a public repository with its source and a license
+
+## How do you send it?
+
+<Steps>
+<Step title="Copy the app">
+
+Fork [github.com/openmers/apps](https://github.com/openmers/apps) and put the files of your app into `apps/<key>`. The key is its short name, such as `packing-list`. Shops see it in addresses, and it cannot change later.
+
+</Step>
+<Step title="Describe it">
+
+Add `listing.json` beside `app.json`:
+
+```json
+{
+  "publisher": "your-github-name",
+  "source": "https://github.com/your-github-name/packing-list",
+  "version": "1.0.0",
+  "license": "MIT",
+  "about": {
+    "en": "Shows new orders on a packing list and who packed each one."
+  }
+}
+```
+
+`about` needs English and may have more languages, such as `tr`. Each text has 20 to 500 characters.
+
+</Step>
+<Step title="Open a pull request">
+
+A check runs by itself and says what is wrong, if anything. Its page also lists what your app may do. Then a person reads the code.
+
+</Step>
+<Step title="Wait for the approval">
+
+When the request is merged, the app is in the store within a few minutes.
+
+</Step>
+</Steps>
+
+## What is checked?
+
+- The files are only `app.json`, scripts, `listing.json` and a `README.md`, within the [limits](/develop/app-files).
+- Every call exists and has the permission it needs.
+- Pages use the controls of `@openmers/ui`.
+- The app asks for no more permissions and services than it uses, and does what `about` says.
+- The code can be read. Minified or scrambled code is refused.
+
+## How do you bring out a new version?
+
+Change the files in the same folder, raise `version` and open another pull request. Only the publisher can do this.
+
+Shops look for new versions every morning. An approved one waits there as a draft, with new permissions marked, until someone in the shop applies it.
+
+## How is an app taken out?
+
+Ask for it in a pull request or an issue. An app that is only no longer maintained is removed from the list, and shops that have it keep it. An app that does harm is withdrawn: shops that have it see a warning with the reason, and its events and schedules stop after ten failed checks unless someone resumes it.

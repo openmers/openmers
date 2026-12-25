@@ -5,6 +5,7 @@ import {
   parseManifest,
   type StoreAppCode,
   StoreAppError,
+  withdrawnReason,
 } from "@openmers/core"
 import { rpcAdminRoutes } from "../../rpc"
 import type { ApiContext } from "../../rpc/base"
@@ -30,6 +31,8 @@ export function codeProblems(files: Record<string, string>): string[] {
 export async function checkApp(context: ApiContext, app: StoreAppCode): Promise<string[]> {
   const { platform, now } = context
   const problems = [...codeProblems(app.files), ...(await serviceProblems(platform, app.manifest))]
+  const gone = await withdrawnReason(platform, app.key, fetch)
+  if (gone) problems.push(gone)
   const { health } = app.manifest
   if (problems.length === 0 && health) {
     const result = await runFunction(context, app, {

@@ -19,6 +19,7 @@ import { m } from "../../paraglide/messages.js"
 import { permissionsLabel, serverErrorMessage } from "../apps/appsForm"
 import { AppHealth } from "./AppHealth"
 import { CheckForUpdate, SourceLink } from "./AppSource"
+import { AppStoreLink } from "./AppStorePage"
 import { StoreAppIcon } from "./StoreAppIcon"
 import { UploadApp } from "./UploadApp"
 
@@ -70,10 +71,8 @@ export function StoreAppsList() {
 function AddApp() {
   return (
     <div className="flex flex-wrap justify-center gap-2">
-      <Link to="/settings/apps/github" className={buttonVariants({ variant: "secondary" })}>
-        {m.add_from_github()}
-      </Link>
       <UploadApp />
+      <AppStoreLink />
     </div>
   )
 }

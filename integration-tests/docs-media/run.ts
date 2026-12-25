@@ -16,6 +16,7 @@ import { type Browser, chromium } from "playwright-core"
 import { testWorkerd } from "../../apps/api/src/admin/storeApps/__testing__/codeRunner"
 import { createOutside } from "../money/support/outside"
 import { newSettings, startNode } from "../money/support/servers"
+import { withAppStore } from "./appStore"
 import { Camera } from "./camera"
 import { type Lang, openDemoShop } from "./demo"
 import type { Scene, Stage } from "./scene"
@@ -54,7 +55,11 @@ const at = (name: string) => ({ database: join(dir, `${name}.sqlite`), files: jo
 
 function start(name: string) {
   const { database, files } = at(name)
-  return startNode(createOutside(), { ...settings, OPENMERS_STORAGE_DIR: files }, database)
+  return startNode(
+    withAppStore(createOutside()),
+    { ...settings, OPENMERS_STORAGE_DIR: files },
+    database,
+  )
 }
 
 async function screen(browser: Browser, lang: Lang) {

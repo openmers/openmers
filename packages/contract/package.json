@@ -6,6 +6,7 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
+    "./appCatalog": "./src/shared/appCatalog.ts",
     "./appFiles": "./src/shared/appFiles.ts",
     "./appFrame": "./src/shared/appFrame.ts",
     "./appIcon": "./src/shared/appIcon.ts",

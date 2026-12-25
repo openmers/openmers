@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { catalogAppSchema } from "../shared/appCatalog"
 import { appIconSchema } from "../shared/appIconSchema"
 import {
   adminStoreAppDrafts,
@@ -52,6 +53,15 @@ export const adminStoreApps = {
     .meta(agentTool({ risk: "read", summary: "List the shop's own small apps and open drafts." }))
     .input(z.object({}))
     .output(z.object({ available: z.boolean(), items: z.array(appSchema) })),
+  catalog: adminProcedure("apps:read")
+    .meta(
+      agentTool({
+        risk: "read",
+        summary: "List the apps of the app store: checked apps by others, ready to add.",
+      }),
+    )
+    .input(z.object({}))
+    .output(z.object({ items: z.array(catalogAppSchema) })),
   guide: {
     get: adminProcedure("apps:read")
       .meta(

@@ -1,4 +1,5 @@
 export { applyDraft, rebaseDraft } from "./applyDraft"
+export { readCatalog } from "./appStore"
 export {
   type CheckoutAnswer,
   type CheckoutApp,
@@ -8,8 +9,8 @@ export {
 } from "./checkout"
 export { type LocalText, textIn } from "./checkoutManifest"
 export { createDraft, type DraftRow, discardDraft, editDraft, loadDraft } from "./drafts"
-export { readFiles } from "./files"
-export { draftFromGithub, draftOfUpdate } from "./fromGithub"
+export { MAX_APP_BYTES, MAX_APP_FILES, readFiles } from "./files"
+export { draftFromStore, draftOfUpdate, withdrawnReason } from "./fromAppStore"
 export {
   healthOf,
   liveAppFiles,
