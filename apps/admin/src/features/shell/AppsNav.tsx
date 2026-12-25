@@ -5,16 +5,16 @@ import { useState } from "react"
 import { usePermissions } from "../../lib/permissions"
 import { readStored, writeStored } from "../../lib/storage"
 import { m } from "../../paraglide/messages.js"
-import { StoreAppIcon } from "../storeApps/StoreAppIcon"
+import { StoreAppMenuIcon } from "../storeApps/StoreAppIcon"
 import { type MenuApp, useAppsMenu } from "../storeApps/useAppsMenu"
 
 const title = "flex items-center gap-1 px-2.5 pt-4 pb-1.5 text-xs font-medium text-sidebar-muted"
 
-/** Main menu entries of the shop's own apps that this admin may open; hidden on the icon rail. */
+/** Main menu entries of the shop's own apps that this admin may open; hidden on the icon rail. The title stays without any, as the way to add one. */
 export function AppsNav({ linkClass }: { linkClass: string }) {
   const apps = useAppsMenu()
   const { can } = usePermissions()
-  if (apps.length === 0) return null
+  if (apps.length === 0 && !can("apps:read")) return null
   return (
     <>
       {can("apps:read") ? (
@@ -49,9 +49,7 @@ function AppEntry({ app, linkClass }: { app: MenuApp; linkClass: string }) {
   }
   return (
     <Link to="/apps/$appKey" params={{ appKey: app.key }} className={linkClass} onClick={open}>
-      <span className="flex shrink-0">
-        <StoreAppIcon icon={app.icon} className="size-5" />
-      </span>
+      <StoreAppMenuIcon icon={app.icon} />
       <span className="flex-1 truncate">{app.name}</span>
       {opened === version ? null : (
         <span className="size-1 shrink-0 rounded-full bg-sidebar-muted">
