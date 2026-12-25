@@ -1,4 +1,4 @@
-import { Alert, Button, Checkbox, Container, Label, toast } from "@openmers/ui"
+import { Alert, Button, Checkbox, Container, Hint, Label, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { SettingsSection } from "../../components/SettingsPage"
@@ -7,7 +7,7 @@ import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
 import { PriceRuleFields } from "./PriceRuleFields"
 import type { PriceList } from "./priceForm"
-import { readRule, toRuleValues } from "./priceRule"
+import { readRule, taxNote, toRuleValues } from "./priceRule"
 import { useDailyRate } from "./useDailyRate"
 
 /** The list takes its prices from another list: rate, percentage and price ending. */
@@ -47,6 +47,7 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
             daily={daily}
             onChange={setValues}
           />
+          {source && taxNote(source, list) ? <Hint>{taxNote(source, list)}</Hint> : null}
           {source ? (
             <div className="flex items-center gap-2">
               <Checkbox

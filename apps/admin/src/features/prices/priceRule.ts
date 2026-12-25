@@ -73,3 +73,10 @@ export function applyRule(rule: Rule, amount: number, from: string, to: string):
   if (rule.ending === null) return Math.max(1, Math.round(raw))
   return Math.max(rule.ending || 100, Math.round((raw - rule.ending) / 100) * 100 + rule.ending)
 }
+
+/** Said when one list has the tax in its prices and the other does not: the rule changes no tax. */
+export function taxNote(source: PriceList, list: Pick<PriceList, "currency" | "includesTax">) {
+  if (source.includesTax === list.includesTax) return null
+  const currencies = { from: source.currency, to: list.currency }
+  return list.includesTax ? m.rate_tax_note_in(currencies) : m.rate_tax_note_out(currencies)
+}

@@ -13,7 +13,7 @@ export type GetPricesInput = {
 }
 
 /** Price row + the list's selection fields; the resolver (`resolvePrice`) takes this directly. */
-export type PriceRow = PriceCandidate & { variant: string; includesTax: boolean }
+export type PriceRow = PriceCandidate & { variant: string; includesTax: boolean; derived: boolean }
 
 /**
  * A single query: `price_list_id IN (...) AND variant_id IN (...)`; served by the `prices` PK
@@ -58,6 +58,7 @@ export function getPricesQuery(db: Db, channelId: number, input: GetPricesInput)
       amount: prices.amount,
       compareAtAmount: prices.compareAtAmount,
       currency: prices.currency,
+      derived: prices.derived,
     })
     .from(prices)
     .innerJoin(priceLists, eq(priceLists.id, prices.priceListId))

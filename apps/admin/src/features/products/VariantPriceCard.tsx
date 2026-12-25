@@ -1,6 +1,7 @@
 import { Alert, Button, Container, Heading, Label, Skeleton } from "@openmers/ui"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
+import { PriceSource } from "./PriceSource"
 import type { ProductDetail } from "./productFormState"
 import { beforeColumn, useVariantCells } from "./useVariantCells"
 import { PriceInput, StockInput } from "./VariantCells"
@@ -31,8 +32,10 @@ export function VariantPriceCard({ variant }: { variant: ProductDetail["variants
               list={list}
               disabled={locked}
               value={cells.price(id, list)}
+              placeholder={cells.ratePrice(id, list)}
               onChange={(value) => cells.type([id], list.publicId, value)}
             />
+            <PriceSource cells={cells} variantId={id} sku={variant.sku} list={list} />
           </div>
           <div className="flex flex-col gap-1">
             <Label>{m.price_before_discount({ currency: list.currency })}</Label>

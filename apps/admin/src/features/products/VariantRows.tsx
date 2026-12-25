@@ -1,6 +1,7 @@
 import { Button, Checkbox, TableCell, TableRow, Text } from "@openmers/ui"
 import { Link } from "@tanstack/react-router"
 import { m } from "../../paraglide/messages.js"
+import { PriceSource } from "./PriceSource"
 import { type ProductDetail, variantLabel } from "./productFormState"
 import type { useVariantCells } from "./useVariantCells"
 import { PriceInput, StockInput } from "./VariantCells"
@@ -67,7 +68,7 @@ export function VariantRows({
         const prices = ids.map((id) => cells.price(id, list))
         const same = new Set(prices).size === 1
         return (
-          <TableCell key={list.publicId}>
+          <TableCell key={list.publicId} className="min-w-36 align-top">
             <PriceInput
               label={m.price_of_all_in({ label: group.label, currency: list.currency })}
               list={list}
@@ -80,7 +81,7 @@ export function VariantRows({
         )
       })}
       {cells.locations.map((location) => (
-        <TableCell key={location.publicId}>
+        <TableCell key={location.publicId} className="min-w-20 align-top">
           <Text size="small" className="text-muted-foreground">
             {m.in_total({
               reduce: group.variants.reduce(
@@ -136,18 +137,25 @@ export function VariantRows({
                 ) : null}
               </TableCell>
               {cells.lists.map((list) => (
-                <TableCell key={list.publicId}>
+                <TableCell key={list.publicId} className="min-w-36 align-top">
                   <PriceInput
                     label={m.price_of_in({ sku: variant.sku, currency: list.currency })}
                     list={list}
                     disabled={locked}
                     value={cells.price(variant.publicId, list)}
+                    placeholder={cells.ratePrice(variant.publicId, list)}
                     onChange={(value) => cells.type([variant.publicId], list.publicId, value)}
+                  />
+                  <PriceSource
+                    cells={cells}
+                    variantId={variant.publicId}
+                    sku={variant.sku}
+                    list={list}
                   />
                 </TableCell>
               ))}
               {cells.locations.map((location) => (
-                <TableCell key={location.publicId}>
+                <TableCell key={location.publicId} className="min-w-20 align-top">
                   <StockInput cells={cells} variant={variant} location={location} />
                 </TableCell>
               ))}

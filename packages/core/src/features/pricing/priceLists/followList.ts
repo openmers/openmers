@@ -176,7 +176,7 @@ export async function followPriceList(ctx: PricingCtx, input: FollowInput): Prom
         ? "choose a list whose prices are typed in"
         : rows.some((row) => row.rule && row.sourceId === target.id)
           ? "another list follows this one"
-          : source.includesTax !== target.includesTax
+          : source.currency === target.currency && source.includesTax !== target.includesTax
             ? "both lists must treat tax the same way"
             : source.currency === target.currency && rule.rate !== 1
               ? "the rate is 1 within one currency"

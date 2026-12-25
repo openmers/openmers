@@ -162,6 +162,7 @@ const priceRowSchema = z.object({
   amount: z.number().int(),
   compareAtAmount: z.number().int().nullable(),
   currency: z.string(),
+  derived: z.boolean().optional().describe("true = from the list's rule, not typed in."),
 })
 
 /** `admin.prices.get`: price rows of the variant(s); without a list, all of the channel's lists. */

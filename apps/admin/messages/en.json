@@ -3947,5 +3947,12 @@
   "main_contact": "Main contact",
   "combines_with": "Combines with",
   "update_rate_daily": "Update the rate every day",
-  "update_rate_daily_hint": "The selling rate of the Central Bank of Türkiye, taken at 15:35 (Türkiye) on working days. The prices of this list move with it. {day}: {rate}"
+  "update_rate_daily_hint": "The selling rate of the Central Bank of Türkiye, taken at 15:35 (Türkiye) on working days. The prices of this list move with it. {day}: {rate}",
+  "fixed_price": "Fixed price",
+  "price_by_rate": "By exchange rate",
+  "price_source_of": "How {sku} is priced in {currency}",
+  "price_by_rate_title": "Set {currency} prices by the exchange rate?",
+  "price_by_rate_text": "Every product without a {currency} price gets one from the exchange rate, new every working day. Prices you typed in stay as they are, and you can go back to a fixed price on any product. Now: {rate}.",
+  "rate_tax_note_in": "Your {from} prices are without tax, {to} prices include it. The rate does not add the tax: to add it, enter it as a percentage in the rule of the {to} price list.",
+  "rate_tax_note_out": "Your {from} prices include tax, {to} prices are without it. The rate does not take the tax out: to do that, enter a decrease in the rule of the {to} price list."
 }

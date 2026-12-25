@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
 import { toMajorUnits, toMinorUnits } from "../prices/money"
+import { applyRule } from "../prices/priceRule"
 import { parseCount, usePriceStockColumns } from "./priceStock"
 import type { ProductDetail } from "./productFormState"
 
@@ -36,6 +37,7 @@ export function useVariantCells(shown: ProductDetail["variants"]) {
     })),
   })
 
+  const cell = (variant: string, column: string) => `${variant}:${column}`
   const stored = (variant: string, list: PriceList) =>
     prices.data?.find(
       (item) => item.variant === variant && item.priceList === list.publicId && item.minQty === 1,
@@ -45,17 +47,41 @@ export function useVariantCells(shown: ProductDetail["variants"]) {
   const priceOf = (variant: string, list: PriceList) => major(stored(variant, list)?.amount, list)
   const beforeOf = (variant: string, list: PriceList) =>
     major(stored(variant, list)?.compareAtAmount, list)
+  const shownPrice = (variant: string, list: PriceList) =>
+    typed[cell(variant, list.publicId)] ?? priceOf(variant, list)
+  /** The price is the list's rule applied to another list, not typed in. */
+  const byRate = (variant: string, list: PriceList) => {
+    const value = typed[cell(variant, list.publicId)]
+    if (!list.follow) return false
+    return value === undefined ? stored(variant, list)?.derived !== false : value.trim() === ""
+  }
+  /** What the rule gives for the price that is on the screen now; "" when it cannot tell. */
+  const ratePrice = (variant: string, list: PriceList) => {
+    const source = lists.find((other) => other.publicId === list.follow?.sourcePublicId)
+    const from = source ? toMinorUnits(shownPrice(variant, source), source.currency) : null
+    if (!list.follow || !source || !from) return ""
+    return major(applyRule(list.follow, from, source.currency, list.currency), list)
+  }
   const onHand = (index: number, location: string) =>
     levels[index]?.data?.find((level) => level.location === location)?.onHand ?? 0
-  const cell = (variant: string, column: string) => `${variant}:${column}`
 
   const save = useMutation({
     mutationFn: async () => {
       for (const list of lists) {
+        const cleared: string[] = []
         const items = ids.flatMap((variantPublicId) => {
           const price = typed[cell(variantPublicId, list.publicId)]
           const before = typed[cell(variantPublicId, beforeColumn(list.publicId))]
           if (price === undefined && before === undefined) return []
+          // Emptied: the price goes, or comes from the rule again. The shop's own price has to stay.
+          if (
+            price?.trim() === "" &&
+            !before?.trim() &&
+            !(list.isDefault && stored(variantPublicId, list))
+          ) {
+            if (stored(variantPublicId, list)) cleared.push(variantPublicId)
+            return []
+          }
           const amount = toMinorUnits(price ?? priceOf(variantPublicId, list), list.currency)
           const was = before ?? beforeOf(variantPublicId, list)
           const compareAtAmount = was.trim() === "" ? null : toMinorUnits(was, list.currency)
@@ -64,6 +90,12 @@ export function useVariantCells(shown: ProductDetail["variants"]) {
           }
           return [{ variantPublicId, amount, compareAtAmount }]
         })
+        if (cleared.length > 0) {
+          await rpc.admin.prices.clear({
+            priceListPublicId: list.publicId,
+            variantPublicIds: cleared,
+          })
+        }
         if (items.length === 0) continue
         const results = await rpc.admin.prices.set({ priceListPublicId: list.publicId, items })
         const failed = results.find((result) => !result.ok)
@@ -109,7 +141,10 @@ export function useVariantCells(shown: ProductDetail["variants"]) {
     loaded: !levels.some((level) => level.isLoading) && !prices.isLoading,
     dirty: Object.keys(typed).length > 0,
     price: (variant: string, list: PriceList) =>
-      typed[cell(variant, list.publicId)] ?? priceOf(variant, list),
+      typed[cell(variant, list.publicId)] ??
+      ((byRate(variant, list) && ratePrice(variant, list)) || priceOf(variant, list)),
+    byRate,
+    ratePrice,
     before: (variant: string, list: PriceList) =>
       typed[cell(variant, beforeColumn(list.publicId))] ?? beforeOf(variant, list),
     stock: (variant: string, location: string) =>

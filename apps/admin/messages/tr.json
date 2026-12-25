@@ -3947,5 +3947,12 @@
   "main_contact": "İlgili kişi",
   "combines_with": "Birlikte geçerli",
   "update_rate_daily": "Kuru her gün güncelle",
-  "update_rate_daily_hint": "Merkez Bankası döviz satış kuru iş günleri 15:35'te alınır, bu listenin fiyatları onunla değişir. {day}: {rate}"
+  "update_rate_daily_hint": "Merkez Bankası döviz satış kuru iş günleri 15:35'te alınır, bu listenin fiyatları onunla değişir. {day}: {rate}",
+  "fixed_price": "Sabit fiyat",
+  "price_by_rate": "Kura göre",
+  "price_source_of": "{sku} için {currency} fiyatının türü",
+  "price_by_rate_title": "{currency} fiyatları kura göre belirlensin mi?",
+  "price_by_rate_text": "{currency} fiyatı olmayan her ürün kura göre fiyat alır, fiyat her iş günü güncellenir. Elle yazdığınız fiyatlar değişmez, istediğiniz üründe sabit fiyata dönebilirsiniz. Şu anki kur: {rate}.",
+  "rate_tax_note_in": "{from} fiyatlarınız vergi hariç, {to} fiyatlarınız vergi dahil. Kur vergiyi eklemez. Eklemek için {to} fiyat listesinin kuralına vergi oranını artış yüzdesi olarak yazın.",
+  "rate_tax_note_out": "{from} fiyatlarınız vergi dahil, {to} fiyatlarınız vergi hariç. Kur vergiyi düşmez. Düşmek için {to} fiyat listesinin kuralına azaltma yüzdesi yazın."
 }
