@@ -441,7 +441,6 @@
   "ask_the_agent": "Ajana sorun…",
   "attach": "Ekle",
   "model": "Model",
-  "build": "Geliştir",
   "working": "Çalışıyor…",
   "send": "Gönder",
   "reasoning": "Düşünme",
@@ -3955,5 +3954,7 @@
   "rate_tax_note_out": "{from} fiyatlarınız vergi dahil, {to} fiyatlarınız vergi hariç. Kur vergiyi düşmez. Düşmek için {to} fiyat listesinin kuralına azaltma yüzdesi yazın.",
   "address_ending": "Adres sonu (slug)",
   "address_ending_hint": "Başlıktan üretilir ve başlıkla birlikte değişir. Kendiniz yazmak için Düzenle'ye basın. Eski adres yenisine yönlenir.",
-  "edit_address_ending": "Adres sonunu düzenle"
+  "edit_address_ending": "Adres sonunu düzenle",
+  "the_shop_sells_at_these_prices_once_you": "Onayladığınız anda mağaza bu fiyatlarla satar.",
+  "and_more_prices": "Ve {count} fiyat daha"
 }

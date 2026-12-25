@@ -441,7 +441,6 @@
   "ask_the_agent": "Ask the agent…",
   "attach": "Attach",
   "model": "Model",
-  "build": "Build",
   "working": "Working…",
   "send": "Send",
   "reasoning": "Reasoning",
@@ -3955,5 +3954,7 @@
   "rate_tax_note_out": "Your {from} prices include tax, {to} prices are without it. The rate does not take the tax out: to do that, enter a decrease in the rule of the {to} price list.",
   "address_ending": "Address ending (slug)",
   "address_ending_hint": "Follows the title and changes with it. To write your own, choose Edit. The old address leads to the new one.",
-  "edit_address_ending": "Edit the address ending"
+  "edit_address_ending": "Edit the address ending",
+  "the_shop_sells_at_these_prices_once_you": "The shop sells at these prices as soon as you approve.",
+  "and_more_prices": "And {count} more"
 }

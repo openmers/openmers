@@ -28,6 +28,21 @@ describe("approval card", () => {
     expect(screen.getByText(/50\.00/)).toBeInTheDocument()
   })
 
+  it("shows price changes by product, in real money", () => {
+    const parsedInput = { priceListPublicId: "pl_1", items: [{}, {}, {}] }
+    const prices = [
+      { name: "Mug", minQty: 1, before: 2500, amount: 3000, compareAtAmount: null },
+      { name: "Shirt, Red", minQty: 10, before: null, amount: 1050, compareAtAmount: 2000 },
+    ]
+    const set = { ...call, name: "prices_set", parsedInput, subject: "Main", currency: "USD" }
+    render(<ApprovalCard call={{ ...set, prices }} onApprove={vi.fn()} onReject={vi.fn()} />)
+    expect(screen.getByText("$25.00")).toBeInTheDocument()
+    expect(screen.getByText("$30.00")).toBeInTheDocument()
+    expect(screen.getByText("Shirt, Red (10+)")).toBeInTheDocument()
+    expect(screen.getByText("And 1 more")).toBeInTheDocument()
+    expect(screen.queryByText("pl_1")).not.toBeInTheDocument()
+  })
+
   it("renders the input fields and reports approve or reject", async () => {
     const onApprove = vi.fn()
     const onReject = vi.fn()

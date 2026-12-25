@@ -22,12 +22,13 @@ export async function findPriceList(
   db: Db,
   publicId: string,
   channelId: number,
-): Promise<{ id: number; publicId: string; currency: string; type: PriceListType }> {
+): Promise<{ id: number; publicId: string; name: string; currency: string; type: PriceListType }> {
   const row = (
     await db
       .select({
         id: priceLists.id,
         publicId: priceLists.publicId,
+        name: priceLists.name,
         currency: priceLists.currency,
         type: priceLists.type,
       })

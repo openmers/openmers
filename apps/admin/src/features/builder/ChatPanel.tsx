@@ -1,20 +1,11 @@
-import {
-  Alert,
-  Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Text,
-  Textarea,
-} from "@openmers/ui"
+import { Alert, Button, Text } from "@openmers/ui"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { toApiError } from "../../lib/apiError"
 import type { StoreElement } from "../../lib/hostBridge"
 import { m } from "../../paraglide/messages.js"
-import { CsvAttachmentBar, CsvFileInput, useCsvAttachment } from "./ChatAttachment"
+import { useCsvAttachment } from "./ChatAttachment"
+import { ChatComposer } from "./ChatComposer"
 import { ElementChip } from "./ChatParts"
 import { DraftLook } from "./DraftLook"
 import { Transcript } from "./Transcript"
@@ -47,13 +38,6 @@ export function ChatPanel({
     agent.transcript.data?.session.model ?? agent.status.data?.defaultModel ?? models[0] ?? ""
   const model = picked && picked.sessionId === sessionId ? picked.model : sessionModel
   const awaiting = agent.transcript.data?.session.status === "awaiting_approval"
-  const canSend =
-    configured &&
-    Boolean(sessionId) &&
-    !running &&
-    !awaiting &&
-    !agent.send.isPending &&
-    draft.trim().length > 0
   const sessions = agent.sessions.data?.items ?? []
   const current = sessions.find((s) => s.id === sessionId)
 
@@ -66,10 +50,9 @@ export function ChatPanel({
     await navigate({ to: "/s/$sessionId", params: { sessionId: id }, search: (prev) => prev })
   }
 
-  function submit() {
-    if (!canSend) return
+  function submit(text: string) {
     const input = {
-      text: draft.trim(),
+      text,
       model,
       ...(page ? { page } : {}),
       ...(element ? { element } : {}),
@@ -77,7 +60,8 @@ export function ChatPanel({
     }
     agent.send.mutate(input, {
       onSuccess: () => {
-        setDraft("")
+        // what was typed meanwhile stays
+        setDraft((now) => (now.trim() === text ? "" : now))
         csv.clear()
         onDismissElement?.()
       },
@@ -187,64 +171,17 @@ export function ChatPanel({
         )}
       </div>
       {element && <ElementChip element={element} onDismiss={() => onDismissElement?.()} />}
-      <form
-        className="flex flex-col gap-2 border-t p-3"
-        onSubmit={(event) => {
-          event.preventDefault()
-          submit()
-        }}
-      >
-        <CsvAttachmentBar attachment={csv.attachment} error={csv.error} onRemove={csv.clear} />
-        <Textarea
-          aria-label={m.message()}
-          maxLength={8000}
-          placeholder={m.ask_the_agent()}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          disabled={!configured || !sessionId || awaiting}
-        />
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <CsvFileInput inputRef={csv.inputRef} onPick={(file) => void csv.pick(file)} />
-            <Button
-              type="button"
-              size="small"
-              variant="transparent"
-              disabled={!configured || !sessionId || awaiting}
-              onClick={() => csv.inputRef.current?.click()}
-            >
-              {m.attach()}
-            </Button>
-            {models.length > 1 && (
-              <Select
-                size="small"
-                value={model}
-                disabled={!sessionId}
-                onValueChange={(next) => setPicked({ sessionId, model: next })}
-              >
-                <SelectTrigger aria-label={m.model()}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {models.map((id) => (
-                    <SelectItem key={id} value={id}>
-                      {id}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </div>
-          <div className="flex gap-2">
-            <Button type="button" size="small" variant="secondary" disabled>
-              {m.build()}
-            </Button>
-            <Button type="submit" size="small" disabled={!canSend}>
-              {running ? m.working() : m.send()}
-            </Button>
-          </div>
-        </div>
-      </form>
+      <ChatComposer
+        draft={draft}
+        onDraft={setDraft}
+        onSubmit={submit}
+        csv={csv}
+        models={models}
+        model={model}
+        onModel={(next) => setPicked({ sessionId, model: next })}
+        pending={running || agent.send.isPending}
+        disabled={!configured || !sessionId || awaiting}
+      />
     </section>
   )
 }

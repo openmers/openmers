@@ -181,7 +181,6 @@ describe("chat host", () => {
 
     expect(await screen.findByText("No LLM key configured")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled()
-    expect(screen.getByRole("button", { name: "Build" })).toBeDisabled()
     expect(screen.getByLabelText("Message")).toBeDisabled()
     await waitFor(() => expect(screen.getByRole("tab", { name: "Store" })).toBeEnabled())
   })

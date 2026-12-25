@@ -49,6 +49,18 @@ const toolCallSchema = z.object({
   /** Pending calls only: what people call the record it is about, and the currency of its amounts. */
   subject: z.string().nullable().optional(),
   currency: z.string().nullable().optional(),
+  /** Pending price changes: the first of them, with the price now (`before`), in minor units. */
+  prices: z
+    .array(
+      z.object({
+        name: z.string(),
+        minQty: z.number().int(),
+        before: z.number().int().nullable(),
+        amount: z.number().int(),
+        compareAtAmount: z.number().int().nullable(),
+      }),
+    )
+    .optional(),
 })
 
 export const agentEventSchema = z.discriminatedUnion("type", [

@@ -51,6 +51,7 @@ export {
   listPrices,
   type PriceOrigin,
 } from "./queries/listPrices"
+export { previewPrices } from "./queries/previewPrices"
 export { BULLETIN_URL } from "./rates/bulletin"
 export { convertAmount, type MinorDigits, RATE_SCALE } from "./rates/convertAmount"
 export { type DailyRates, dailyRates } from "./rates/dailyRates"

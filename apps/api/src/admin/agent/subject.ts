@@ -1,9 +1,16 @@
+import { contract } from "@openmers/contract"
+import { previewPrices } from "@openmers/core"
 import { orders, payments } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import type { ApiContext } from "../../rpc/base"
+import { productCondition } from "../products/access"
 import { agentToolList, invokerFor } from "./support"
 
-export type CallSubject = { subject: string | null; currency: string | null }
+export type CallSubject = {
+  subject: string | null
+  currency: string | null
+  prices?: Awaited<ReturnType<typeof previewPrices>>["prices"]
+}
 
 const nameOf = (data: unknown): CallSubject => {
   // some answers wrap the record; translated ones keep their names in rows
@@ -29,6 +36,12 @@ export async function subjectOf(
   call: { name: string; input: string },
 ): Promise<CallSubject> {
   try {
+    if (call.name === "prices_set") {
+      const input = contract.admin.prices.set.inputSchema.parse(JSON.parse(call.input))
+      const scoped = await productCondition(context)
+      const { list, currency, prices } = await previewPrices(context.ctx, { ...input, scoped })
+      return { subject: list, currency, prices }
+    }
     const { id, publicId, ...rest } = JSON.parse(call.input) as Record<string, unknown>
     const orderId = rest.order ?? rest.orderId
     const customerId = rest.customer ?? rest.customerId

@@ -1,6 +1,7 @@
 import { Badge, Button, formatMoney, Text } from "@openmers/ui"
 import { Check, X } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
+import { type PriceChange, PriceChanges } from "./PriceChanges"
 
 type Risk = "read" | "write" | "destructive" | "money" | "external"
 
@@ -15,12 +16,16 @@ export type ApprovalCall = {
   /** What people call the record: a product name, an order number. */
   subject?: string | null
   currency?: string | null
+  prices?: PriceChange[]
 }
 
 const riskColor = { destructive: "red", money: "orange", external: "purple" } as const
 
 /** What these do in plain words, instead of the general warning. */
 const NOTES: Record<string, { text: string; harmless?: boolean }> = {
+  prices_set: {
+    text: m.the_shop_sells_at_these_prices_once_you(),
+  },
   web_get: {
     text: m.the_agent_wants_to_read_this_address_which(),
     harmless: true,
@@ -75,6 +80,7 @@ export function ApprovalCard({
   onReject: (callId: string) => void
 }) {
   const input = parseInput(call)
+  const count = Array.isArray(input.items) ? input.items.length : 0
   const risk = call.risk ?? "destructive"
   const note = Object.hasOwn(NOTES, call.name) ? NOTES[call.name] : undefined
   const amount = input.amount
@@ -93,40 +99,44 @@ export function ApprovalCard({
         <Badge color={riskColor[risk as keyof typeof riskColor] ?? "red"}>{risk}</Badge>
       </div>
       {call.subject ? <Text weight="plus">{call.subject}</Text> : null}
-      <div className="flex flex-col gap-1">
-        {amount !== undefined && (
-          <div className="flex items-baseline gap-2">
-            <Text size="small" className="text-muted-foreground">
-              {m.amount()}
-            </Text>
-            <Text size="small" weight="plus">
-              {currency && typeof amount === "number"
-                ? formatMoney(amount, currency)
-                : fieldValue(amount)}
-            </Text>
-          </div>
-        )}
-        {referenceKey && (
-          <div className="flex items-baseline gap-2">
-            <Text size="small" className="text-muted-foreground">
-              {label(referenceKey)}
-            </Text>
-            <Text size="small" weight="plus" family="mono">
-              {fieldValue(input[referenceKey])}
-            </Text>
-          </div>
-        )}
-        {rest.map(([key, value]) => (
-          <div key={key} className="flex items-baseline gap-2">
-            <Text size="small" className="text-muted-foreground">
-              {label(key)}
-            </Text>
-            <Text size="small" family="mono">
-              {fieldValue(value)}
-            </Text>
-          </div>
-        ))}
-      </div>
+      {call.prices && call.currency ? (
+        <PriceChanges prices={call.prices} currency={call.currency} count={count} />
+      ) : (
+        <div className="flex flex-col gap-1">
+          {amount !== undefined && (
+            <div className="flex items-baseline gap-2">
+              <Text size="small" className="text-muted-foreground">
+                {m.amount()}
+              </Text>
+              <Text size="small" weight="plus">
+                {currency && typeof amount === "number"
+                  ? formatMoney(amount, currency)
+                  : fieldValue(amount)}
+              </Text>
+            </div>
+          )}
+          {referenceKey && (
+            <div className="flex items-baseline gap-2">
+              <Text size="small" className="text-muted-foreground">
+                {label(referenceKey)}
+              </Text>
+              <Text size="small" weight="plus" family="mono">
+                {fieldValue(input[referenceKey])}
+              </Text>
+            </div>
+          )}
+          {rest.map(([key, value]) => (
+            <div key={key} className="flex items-baseline gap-2">
+              <Text size="small" className="text-muted-foreground">
+                {label(key)}
+              </Text>
+              <Text size="small" family="mono">
+                {fieldValue(value)}
+              </Text>
+            </div>
+          ))}
+        </div>
+      )}
       <Text size="small" className="text-muted-foreground">
         {note?.text ?? m.this_cannot_be_undone()}
       </Text>
