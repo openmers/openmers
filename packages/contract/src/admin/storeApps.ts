@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { appIconSchema } from "../shared/appIconSchema"
 import {
   adminStoreAppDrafts,
   appKey,
@@ -17,6 +18,7 @@ export { STORE_APP_EXAMPLES } from "./storeAppsDrafts"
 const appSchema = z.object({
   key: z.string(),
   name: z.string(),
+  icon: appIconSchema,
   description: z.string(),
   enabled: z.boolean(),
   /** NULL while the app is only a draft. */
@@ -56,7 +58,19 @@ export const adminStoreApps = {
   /** Live apps with a page that the signed-in admin may open. */
   menu: adminProcedure("session")
     .input(z.object({}))
-    .output(z.object({ items: z.array(z.object({ key: z.string(), name: z.string() })) })),
+    .output(
+      z.object({
+        items: z.array(
+          z.object({
+            key: z.string(),
+            name: z.string(),
+            icon: appIconSchema,
+            /** The live version, to mark one nobody has opened yet. */
+            version: z.number().int(),
+          }),
+        ),
+      }),
+    ),
   versions: adminProcedure("apps:read")
     .meta(agentTool({ risk: "read", summary: "List the versions of one of the shop's own apps." }))
     .input(z.object({ key: appKey }))

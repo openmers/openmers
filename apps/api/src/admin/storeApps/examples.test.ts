@@ -15,7 +15,7 @@ import { rpcAdminRoutes } from "../../rpc"
 import { backgroundAdminContext } from "../../rpc/background"
 import { commerceHarness, type Json, signedIn } from "../../shop/checkout/testHarness"
 import { testCodeRunner } from "./__testing__/codeRunner"
-import { draftProblems } from "./compile"
+import { draftProblems, uiProblems } from "./compile"
 import examples from "./examples.json" with { type: "json" }
 import { storeAppHandlers } from "./jobs"
 import { runFunction } from "./runFunction"
@@ -100,7 +100,23 @@ it("hands out the examples as they are in the admin, and they hold every rule", 
   for (const files of [...Object.values(examples), { "app.json": "", ...taught }]) {
     const manifest = parseManifest(files["app.json"], Object.keys(files))
     expect(draftProblems({ files, manifest, problem: null }, rpcAdminRoutes)).toEqual([])
+    expect(uiProblems(files)).toEqual([])
   }
+})
+
+describe("team tasks", () => {
+  it("keeps who added and who finished a task", async () => {
+    const h = await live("team-tasks")
+    await expect(h.admin("add", "  ")).rejects.toThrow("1 to 200")
+    await h.admin("add", " Call the courier ")
+    const [task] = (await h.admin("list")) as unknown as { key: string }[]
+    expect(task).toMatchObject({ text: "Call the courier", addedBy: "App", doneBy: null })
+    await h.admin("finish", { key: task?.key, done: true })
+    expect(await h.admin("list")).toMatchObject([{ doneBy: "App" }])
+    await h.admin("remove", task?.key)
+    expect(await h.admin("list")).toEqual([])
+    await expect(h.admin("finish", { key: task?.key, done: true })).rejects.toThrow("deleted")
+  })
 })
 
 describe("appointments", () => {

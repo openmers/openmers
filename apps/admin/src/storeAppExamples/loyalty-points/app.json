@@ -1,6 +1,7 @@
 {
   "name": "Loyalty points",
   "description": "Customers earn points on completed orders and turn them into store credit.",
+  "icon": { "glyph": "star", "color": "yellow" },
   "permissions": ["orders:read"],
   "records": ["settings", "card"],
   "functions": {

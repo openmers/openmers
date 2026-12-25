@@ -1,6 +1,7 @@
 {
   "name": "Packing list",
   "description": "Every new order waits here until someone packs it.",
+  "icon": { "glyph": "package", "color": "orange" },
   "permissions": ["orders:read"],
   "records": ["task"],
   "functions": {

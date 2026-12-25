@@ -20,7 +20,7 @@ A small app cannot take payments, change prices in the cart or add pages to the 
 2. Write app.json, the functions (.js) and the pages (.tsx) as described under Files. There is no build step, no
    package.json and no npm package. Ask only for the permissions the calls need.
 3. Check it yourself: every file named in app.json exists, every function named in events, schedules, checkout and
-   storefront is listed in functions, every store() call has its permission, and events may come twice.
+   storefront is listed in functions, pages take every control from @openmers/ui, every store() call has its permission, and events may come twice.
 4. Ask the person to open Settings → Apps, choose "Upload app" and pick the folder. That makes a draft. Problems are
    listed on its page. Correct the files, then "Replace files" on the same page.
 5. Ask them to run each function there with input like the real one, and one that changes the shop on a copy of it.
@@ -38,7 +38,7 @@ area, so orders.get is in orders.ts. Amounts are whole numbers in the smallest u
 milliseconds since 1970. Do not guess a field: look it up, or log it in a trial.
 
 ## Files (at most 50, 512 KB)
-app.json: { "name", "description", "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },
+app.json: { "name", "description", "icon": { "glyph": "package", "color": "orange" }, "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },
   "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }],
   "schedules": [{ "cron": "0 9 * * *", "run": "add" }],
   "checkout": { "fields": [{ "key": "idNo", "label": { "en": "ID number", "tr": "TC kimlik no" }, "required": true }],
@@ -47,6 +47,7 @@ app.json: { "name", "description", "permissions": [], "records": [], "functions"
     "product": { "file": "tester.tsx" }, "functions": ["verify"] },
   "buyers": { "orderInfo": true, "mail": true, "credit": { "dailyMax": 10000 } },
   "services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }] }
+icon is the app's sign in the menu, drawn in the shop's own style. glyph: bell, blocks, book, calendar, camera, chart, checklist, clipboard, clock, file, gift, globe, heart, image, key, mail, message, package, percent, phone, pin, qr, shield, sparkles, star, store, tag, ticket, truck, users, wrench. color: orange, red, pink, purple, blue, teal, green, yellow, gray.
 Ask only for the permissions the calls need. Schedules use the shop's own time zone; five minutes is the finest step.
 
 Functions are plain .js modules: export default async (input, { store, log }) => output. At most 10 seconds, no npm
@@ -94,10 +95,12 @@ packages, no files or variables, no network but fetch below. await store(call, i
 
 The page is a .tsx file, its default export is a React 19 component. It may import react, @openmers/ui,
 @openmers/ui/icons, @openmers/app, its own files and the libraries below; nothing else can be installed. const { shop } from "@openmers/app": await shop.run("add", input)
-runs a function. The page has no network, cookies or storage. Build it from @openmers/ui (Container, Heading, Text,
+runs a function. The page has no network, cookies or storage. Every control, title and table must come
+from @openmers/ui; a draft with plain <button>, <input>, <select>, <textarea>, <table>, <h1> or <style> cannot be applied.
+There are Container, Heading, Text,
 Button, Input, Label, Textarea, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Switch, Checkbox, Table,
 TableHeader, TableRow, TableHeaderCell, TableBody, TableCell, StatusBadge color="green|orange|red|grey", Badge, Alert
-variant="error|success|warning|info", Tabs, toast.success) and Tailwind layout classes (flex, grid, gap-4, p-4 ...).
+variant="error|success|warning|info", Empty, Skeleton, IconButton, Tabs, toast.success and more; lay them out with Tailwind layout classes (flex, grid, gap-4, p-4 ...).
 Show loading, empty and error states, in the admin's language.
 await shop.upload(file) puts an image from a file field into the media library and answers { id, url }: keep the url in a
 record, never the image itself. It needs "media:write", works in the admin page only, and once the app is applied.

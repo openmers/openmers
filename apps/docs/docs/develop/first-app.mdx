@@ -25,6 +25,7 @@ Then make a folder called `packing-list`. The name of the folder becomes the key
 {
   "name": "Packing list",
   "description": "Every new order waits here until someone packs it.",
+  "icon": { "glyph": "package", "color": "orange" },
   "permissions": ["orders:read"],
   "records": ["task"],
   "functions": {
@@ -38,7 +39,7 @@ Then make a folder called `packing-list`. The name of the folder becomes the key
 }
 ```
 
-`permissions` are the rights of the app in the shop; the full list is under [Permissions](/reference/permissions). `records` are the kinds of data it keeps. `events` connects something that happened to a function.
+`icon` is the sign of the app in the menu. `permissions` are the rights of the app in the shop; the full list is under [Permissions](/reference/permissions). `records` are the kinds of data it keeps. `events` connects something that happened to a function.
 
 ## How do you write the functions?
 

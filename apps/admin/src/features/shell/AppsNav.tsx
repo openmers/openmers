@@ -1,26 +1,63 @@
-import { Text } from "@openmers/ui"
-import { useQuery } from "@tanstack/react-query"
+import { cn } from "@openmers/ui"
+import { ChevronRight } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
-import { rpc } from "../../lib/api"
+import { useState } from "react"
+import { usePermissions } from "../../lib/permissions"
+import { readStored, writeStored } from "../../lib/storage"
 import { m } from "../../paraglide/messages.js"
+import { StoreAppIcon } from "../storeApps/StoreAppIcon"
+import { type MenuApp, useAppsMenu } from "../storeApps/useAppsMenu"
+
+const title = "flex items-center gap-1 px-2.5 pt-4 pb-1.5 text-xs font-medium text-sidebar-muted"
 
 /** Main menu entries of the shop's own apps that this admin may open; hidden on the icon rail. */
 export function AppsNav({ linkClass }: { linkClass: string }) {
-  const { data } = useQuery({
-    ...rpc.admin.storeApps.menu.queryOptions(),
-    staleTime: 60_000,
-  })
-  if (!data || data.items.length === 0) return null
+  const apps = useAppsMenu()
+  const { can } = usePermissions()
+  if (apps.length === 0) return null
   return (
     <>
-      <Text size="xsmall" weight="plus" className="px-2.5 pt-4 pb-1.5 text-sidebar-muted">
-        {m.apps()}
-      </Text>
-      {data.items.map(({ key, name }) => (
-        <Link key={key} to="/apps/$appKey" params={{ appKey: key }} className={linkClass}>
-          <span className="truncate">{name}</span>
+      {can("apps:read") ? (
+        <Link
+          to="/settings/apps"
+          className={cn(
+            title,
+            "outline-none hover:text-sidebar-accent-foreground focus-visible:underline",
+          )}
+        >
+          {m.apps()}
+          <ChevronRight aria-hidden className="size-3" />
         </Link>
+      ) : (
+        <span className={title}>{m.apps()}</span>
+      )}
+      {apps.map((app) => (
+        <AppEntry key={app.key} app={app} linkClass={linkClass} />
       ))}
     </>
+  )
+}
+
+/** A dot marks an app, or a new version of it, that was not opened in this browser yet. */
+function AppEntry({ app, linkClass }: { app: MenuApp; linkClass: string }) {
+  const stored = `openmers-app-opened:${app.key}`
+  const [opened, setOpened] = useState(() => readStored(stored))
+  const version = String(app.version)
+  const open = () => {
+    writeStored(stored, version)
+    setOpened(version)
+  }
+  return (
+    <Link to="/apps/$appKey" params={{ appKey: app.key }} className={linkClass} onClick={open}>
+      <span className="flex shrink-0">
+        <StoreAppIcon icon={app.icon} className="size-5" />
+      </span>
+      <span className="flex-1 truncate">{app.name}</span>
+      {opened === version ? null : (
+        <span className="size-1 shrink-0 rounded-full bg-sidebar-muted">
+          <span className="sr-only">{m.new()}</span>
+        </span>
+      )}
+    </Link>
   )
 }

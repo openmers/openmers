@@ -15,6 +15,7 @@ Only `name` is required. This one uses almost everything:
 {
   "name": "Licence check",
   "description": "Asks for a licence number and checks it.",
+  "icon": { "glyph": "shield", "color": "blue" },
   "permissions": ["orders:read"],
   "records": ["licence"],
   "functions": {
@@ -40,6 +41,7 @@ Only `name` is required. This one uses almost everything:
 
 | Part | Meaning |
 | --- | --- |
+| `icon` | The [icon](#how-do-you-choose-an-icon) in the menu |
 | `permissions` | [Rights](/reference/permissions) in the shop. Those for staff, roles, keys and apps are never given |
 | `records` | Kinds of data the app keeps |
 | `functions` | Name of each function and its file |
@@ -51,6 +53,13 @@ Only `name` is required. This one uses almost everything:
 | `buyers` | `orderInfo`, `mail`, or `credit` with a `dailyMax` |
 | `services` | Outside addresses and the name of the key each one needs |
 | `health` | A function that checks every day whether the app still works |
+
+## How do you choose an icon?
+
+Pick a `glyph` and a `color`. The admin draws the glossy tile itself, so all apps look alike. Without a choice the app gets gray blocks.
+
+- glyphs: `bell`, `blocks`, `book`, `calendar`, `camera`, `chart`, `checklist`, `clipboard`, `clock`, `file`, `gift`, `globe`, `heart`, `image`, `key`, `mail`, `message`, `package`, `percent`, `phone`, `pin`, `qr`, `shield`, `sparkles`, `star`, `store`, `tag`, `ticket`, `truck`, `users`, `wrench`
+- colors: `orange`, `red`, `pink`, `purple`, `blue`, `teal`, `green`, `yellow`, `gray`
 
 ## What can a function call?
 
@@ -109,6 +118,8 @@ export default async ({ fields, lang }, { store }) => {
 - `recharts`, `qrcode.react` and Editor.js
 - your own files
 
+Every button, field, table and heading has to come from `@openmers/ui`. A draft with plain `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<h1>` or `<style>` cannot be applied, and its page says what to use instead. For the layout, use `<div>` with Tailwind classes.
+
 A page has no network, cookies or storage of its own. Pages in the shop get `lang` and `query`, the product part gets `lang` and `product`.
 
 Anyone can run the functions listed under `storefront.functions` with any input. Check the input there, and never return other people's data.
@@ -125,4 +136,4 @@ Anyone can run the functions listed under `storefront.functions` with any input.
 
 ## Are there complete examples?
 
-Yes, [appointments and loyalty points](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples). The assistant can also start a draft from one of them.
+Yes, [team tasks, appointments and loyalty points](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples). The assistant can also start a draft from one of them.

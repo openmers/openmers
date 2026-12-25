@@ -2,11 +2,18 @@ import { Container, Empty, Heading, Switch, Text } from "@openmers/ui"
 import type { ComponentProps, ReactNode } from "react"
 import { PageContainer } from "../features/shell/PageContainer"
 
-type Block = { title: string; hint?: ReactNode; action?: ReactNode; children?: ReactNode }
+type Block = {
+  title: string
+  icon?: ReactNode
+  hint?: ReactNode
+  action?: ReactNode
+  children?: ReactNode
+}
 
-function Title({ level, title, hint, action }: Block & { level: "h1" | "h2" }) {
+function Title({ level, title, icon, hint, action }: Block & { level: "h1" | "h2" }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
+      {icon}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Heading level={level}>{title}</Heading>
         {hint ? (

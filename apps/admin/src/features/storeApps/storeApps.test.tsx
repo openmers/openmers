@@ -4,11 +4,16 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
 
+const icon = { glyph: "package", color: "orange" }
 const app = {
   key: "depot",
   name: "Depot notes",
+  icon,
   description: "Notes for the depot",
   enabled: true,
   currentVersion: 2,
@@ -19,7 +24,7 @@ const app = {
 }
 const review = (more: object = {}) => ({
   id: "sad_1",
-  app: { key: "depot", name: "Depot notes" },
+  app: { key: "depot", name: "Depot notes", icon },
   status: "open",
   revision: 4,
   liveVersion: 2,
@@ -229,12 +234,15 @@ describe("the shop's own apps", () => {
   it("puts apps the admin may open into the main menu", async () => {
     mockApi({
       "admin.me": me(["orders:read"]),
-      "admin.storeApps.menu": () => ({ items: [{ key: "depot", name: "Depot notes" }] }),
+      "admin.storeApps.menu": () => ({
+        items: [{ key: "depot", name: "Depot notes", icon, version: 1 }],
+      }),
     })
     renderApp("/home?embedded=1")
-    expect(await screen.findByRole("link", { name: "Depot notes" })).toHaveAttribute(
-      "href",
-      expect.stringContaining("/apps/depot"),
-    )
+    const link = await screen.findByRole("link", { name: /Depot notes/ })
+    expect(link).toHaveAttribute("href", expect.stringContaining("/apps/depot"))
+    expect(link).toHaveTextContent("New")
+    await userEvent.click(link)
+    await waitFor(() => expect(link).not.toHaveTextContent("New"))
   })
 })

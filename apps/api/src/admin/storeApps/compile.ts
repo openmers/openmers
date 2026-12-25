@@ -121,6 +121,42 @@ export function draftProblems(
   return problems
 }
 
+/** HTML that `@openmers/ui` has its own piece for. */
+const OWN_PIECE: Record<string, string> = {
+  button: "Button",
+  input: "Input, Checkbox or Switch",
+  select: "Select",
+  textarea: "Textarea",
+  table: "Table",
+  dialog: "FocusModal or prompt",
+  h1: "Heading",
+  h2: "Heading",
+  h3: "Heading",
+  style: "Tailwind classes",
+}
+const ELEMENT = /\b(?:jsxs?|createElement)(?:\.call)?\(\s*(?:void 0,\s*)?(['"])([a-z][a-z0-9]*)\1/g
+
+/**
+ * Pages that build their own controls instead of taking those of `@openmers/ui`. Asked of drafts only: a live
+ * app from before this rule goes on working.
+ */
+export function uiProblems(files: Readonly<Record<string, string>>): string[] {
+  return Object.keys(files)
+    .filter((name) => PAGE_FILE.test(name))
+    .flatMap((name) => {
+      let code: string
+      try {
+        code = compilePage({ [name]: files[name] ?? "" })[name] ?? ""
+      } catch {
+        return [] // `draftProblems` says why
+      }
+      const used = new Set([...code.matchAll(ELEMENT)].map(([, , tag = ""]) => tag))
+      return [...used]
+        .filter((tag) => Object.hasOwn(OWN_PIECE, tag))
+        .map((tag) => `${name}: use ${OWN_PIECE[tag]} of @openmers/ui instead of <${tag}>`)
+    })
+}
+
 /** A view's script with every file it imports, and no other: the rest of an app is not for visitors. */
 export function viewCode(files: Readonly<Record<string, string>>, entry: string) {
   const all = compilePage(files)

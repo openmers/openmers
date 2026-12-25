@@ -1,3 +1,4 @@
+import { APP_COLORS, APP_GLYPHS } from "@openmers/contract/appIcon"
 import { z } from "zod"
 import { isValidCron } from "../../lib/cron"
 import { CORE_PERMISSIONS } from "../auth"
@@ -36,6 +37,8 @@ export const FILE_NAME = /^(?!.*\.\.)[a-z0-9_-][a-zA-Z0-9_./-]{0,99}$/
 const manifestSchema = z.strictObject({
   name: z.string().trim().min(1).max(60),
   description: z.string().trim().max(500).default(""),
+  /** Its sign in the menu and in lists; every app's is drawn in the same style. */
+  icon: z.strictObject({ glyph: z.enum(APP_GLYPHS), color: z.enum(APP_COLORS) }).optional(),
   /** What the functions may do in the shop. */
   permissions: z
     .array(z.enum(APP_PERMISSIONS as [string, ...string[]]))

@@ -15,6 +15,7 @@ Yalnız `name` zorunludur. Bu örnek hemen her bölümü kullanıyor:
 {
   "name": "Licence check",
   "description": "Asks for a licence number and checks it.",
+  "icon": { "glyph": "shield", "color": "blue" },
   "permissions": ["orders:read"],
   "records": ["licence"],
   "functions": {
@@ -40,6 +41,7 @@ Yalnız `name` zorunludur. Bu örnek hemen her bölümü kullanıyor:
 
 | Bölüm | Anlamı |
 | --- | --- |
+| `icon` | Menüdeki [simge](#simge-nasıl-seçilir) |
 | `permissions` | Mağazadaki [yetkiler](/reference/permissions). Ekip, rol, anahtar ve uygulama yetkileri hiç verilmez |
 | `records` | Uygulamanın sakladığı veri türleri |
 | `functions` | Her işlevin adı ve dosyası |
@@ -51,6 +53,13 @@ Yalnız `name` zorunludur. Bu örnek hemen her bölümü kullanıyor:
 | `buyers` | `orderInfo`, `mail` veya `dailyMax` ile birlikte `credit` |
 | `services` | Dış adresler ve her birinin istediği anahtarın adı |
 | `health` | Uygulamanın hâlâ çalıştığını her gün denetleyen işlev |
+
+## Simge nasıl seçilir?
+
+Bir `glyph` (şekil) ve bir `color` (renk) seçin. Parlak kutuyu panel kendisi çizer, böylece bütün uygulamalar aynı tarzda görünür. Seçim yapmazsanız gri bloklar kullanılır.
+
+- şekiller: `bell`, `blocks`, `book`, `calendar`, `camera`, `chart`, `checklist`, `clipboard`, `clock`, `file`, `gift`, `globe`, `heart`, `image`, `key`, `mail`, `message`, `package`, `percent`, `phone`, `pin`, `qr`, `shield`, `sparkles`, `star`, `store`, `tag`, `ticket`, `truck`, `users`, `wrench`
+- renkler: `orange`, `red`, `pink`, `purple`, `blue`, `teal`, `green`, `yellow`, `gray`
 
 ## Bir işlev neleri çağırabilir?
 
@@ -109,6 +118,8 @@ export default async ({ fields, lang }, { store }) => {
 - `recharts`, `qrcode.react` ve Editor.js
 - kendi dosyalarınız
 
+Her düğme, alan, tablo ve başlık `@openmers/ui` içinden gelmek zorundadır. Düz `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<h1>` veya `<style>` içeren taslak uygulanamaz, sayfası yerine ne kullanılacağını yazar. Yerleşim için Tailwind sınıflı `<div>` kullanın.
+
 Sayfanın kendi ağı, çerezi ve deposu yoktur. Mağazadaki sayfalar `lang` ve `query`, ürün bölümü `lang` ve `product` alır.
 
 `storefront.functions` altındaki işlevleri herkes istediği girdiyle çalıştırabilir. Girdiyi orada denetleyin ve başkasının verisini asla döndürmeyin.
@@ -125,4 +136,4 @@ Sayfanın kendi ağı, çerezi ve deposu yoktur. Mağazadaki sayfalar `lang` ve 
 
 ## Tam örnek var mı?
 
-Evet, [randevu ve sadakat puanı](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples). Asistan da bunlardan birinden taslak açabilir.
+Evet, [ekip görevleri, randevu ve sadakat puanı](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples). Asistan da bunlardan birinden taslak açabilir.

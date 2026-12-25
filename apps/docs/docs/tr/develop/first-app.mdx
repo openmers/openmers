@@ -25,6 +25,7 @@ Sonra `packing-list` adında bir klasör açın. Klasörün adı uygulamanın an
 {
   "name": "Packing list",
   "description": "Every new order waits here until someone packs it.",
+  "icon": { "glyph": "package", "color": "orange" },
   "permissions": ["orders:read"],
   "records": ["task"],
   "functions": {
@@ -38,7 +39,7 @@ Sonra `packing-list` adında bir klasör açın. Klasörün adı uygulamanın an
 }
 ```
 
-`permissions` uygulamanın mağazadaki yetkileridir, tam liste [Yetkiler](/reference/permissions) sayfasında. `records` sakladığı veri türleridir. `events` bir olayı bir işleve bağlar.
+`icon` uygulamanın menüdeki simgesidir. `permissions` uygulamanın mağazadaki yetkileridir, tam liste [Yetkiler](/reference/permissions) sayfasında. `records` sakladığı veri türleridir. `events` bir olayı bir işleve bağlar.
 
 ## İşlevler nasıl yazılır?
 

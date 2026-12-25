@@ -4,6 +4,8 @@ import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-route
 import type { ReactNode } from "react"
 import { buildBreadcrumbs, navIconOf } from "../../lib/breadcrumbs"
 import { m } from "../../paraglide/messages.js"
+import { StoreAppIcon } from "../storeApps/StoreAppIcon"
+import { useAppsMenu } from "../storeApps/useAppsMenu"
 import { ChannelSelector } from "./ChannelSelector"
 import { UserMenu } from "./UserMenu"
 import { useCurrentPageTitle } from "./usePageTitle"
@@ -20,6 +22,7 @@ export function PageHeader({ embedded = false, menu }: Props) {
   const router = useRouter()
   const navigate = useNavigate()
   const page = useCurrentPageTitle()
+  const app = useAppsMenu().find(({ key }) => pathname === `/apps/${key}`)
   if (embedded) return menu ? <div className="px-4 pt-3 md:hidden">{menu}</div> : null
 
   const Icon = navIconOf(pathname)
@@ -47,6 +50,8 @@ export function PageHeader({ embedded = false, menu }: Props) {
                 <span aria-hidden="true" className="text-sm text-muted-foreground">
                   /
                 </span>
+              ) : app ? (
+                <StoreAppIcon icon={app.icon} className="size-5" />
               ) : Icon ? (
                 <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               ) : null}

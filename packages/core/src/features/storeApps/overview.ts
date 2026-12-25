@@ -1,3 +1,4 @@
+import { type AppIconChoice, DEFAULT_APP_ICON } from "@openmers/contract/appIcon"
 import { storeAppDrafts, storeApps, storeAppVersions } from "@openmers/db"
 import { and, asc, desc, eq, sql } from "drizzle-orm"
 import { affected, type Platform } from "../../platform"
@@ -9,6 +10,7 @@ import { type StoreAppCtx, StoreAppError } from "./types"
 export type StoreAppSummary = {
   key: string
   name: string
+  icon: AppIconChoice
   enabled: boolean
   currentVersion: number | null
   description: string
@@ -54,6 +56,7 @@ export async function listStoreApps(
         return {
           key: app.key,
           name: app.name,
+          icon: live?.icon ?? DEFAULT_APP_ICON,
           enabled: app.enabled,
           currentVersion: app.currentVersion,
           description: live?.description ?? "",

@@ -30,7 +30,7 @@ import type { RpcEnv } from "../../rpc/context"
 import { purgeShell } from "../../rpc/purgeShell"
 import { assertGlobalAppsWrite } from "../apps/globalWrite"
 import { checkApp } from "./check"
-import { draftProblems, pageOf } from "./compile"
+import { draftProblems, pageOf, uiProblems } from "./compile"
 import examples from "./examples.json" with { type: "json" }
 import { appGuide } from "./guide"
 import { lookAt } from "./look"
@@ -63,6 +63,7 @@ const run = fromContract(shape.run)
 /** Everything that keeps a draft from going live. */
 const problemsOf = async (platform: Pick<Platform, "db">, draft: DraftReview) => [
   ...draftProblems(draft, rpcAdminRoutes),
+  ...uiProblems(draft.files),
   ...(await serviceProblems(platform, draft.manifest)),
 ]
 
@@ -115,7 +116,17 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const items = apps
       .filter((app) => app.currentVersion !== null && app.enabled && app.hasPage)
       .filter((app) => app.permissions.every((p) => admin?.permissions.has(p)))
-    return c.json({ items: items.map(({ key, name }) => ({ key, name })) }, 200)
+    return c.json(
+      {
+        items: items.map(({ key, name, icon, currentVersion }) => ({
+          key,
+          name,
+          icon,
+          version: currentVersion ?? 0,
+        })),
+      },
+      200,
+    )
   })
   .post("/versions", versions.guard, versions.input, async (c) => {
     const rows = await listStoreAppVersions(c.var.rpc.platform, c.req.valid("json").key)

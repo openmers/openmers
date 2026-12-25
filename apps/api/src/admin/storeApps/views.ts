@@ -1,3 +1,4 @@
+import { DEFAULT_APP_ICON } from "@openmers/contract/appIcon"
 import { type CodeResult, type DraftReview, textIn } from "@openmers/core"
 import type { serviceStates } from "./services"
 
@@ -10,7 +11,11 @@ export function reviewView(
   const { draft, manifest } = review
   return {
     id: draft.publicId,
-    app: { key: draft.app.key, name: manifest?.name ?? draft.app.name },
+    app: {
+      key: draft.app.key,
+      name: manifest?.name ?? draft.app.name,
+      icon: manifest?.icon ?? DEFAULT_APP_ICON,
+    },
     status: draft.status,
     revision: draft.revision,
     liveVersion: draft.app.currentVersion,

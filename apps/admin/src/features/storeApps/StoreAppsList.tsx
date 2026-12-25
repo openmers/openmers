@@ -18,6 +18,7 @@ import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { permissionsLabel, serverErrorMessage } from "../apps/appsForm"
 import { AppHealth } from "./AppHealth"
+import { StoreAppIcon } from "./StoreAppIcon"
 import { UploadApp } from "./UploadApp"
 
 type StoreApp = Awaited<ReturnType<typeof rpc.admin.storeApps.list>>["items"][number]
@@ -69,6 +70,7 @@ function AppRow({ app }: { app: StoreApp }) {
   const live = app.currentVersion !== null
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
+      <StoreAppIcon icon={app.icon} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <Text weight="plus">{app.name}</Text>

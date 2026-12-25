@@ -2,6 +2,7 @@ import { parseManifest, rightsFor } from "@openmers/core"
 import { afterAll, afterEach, describe, expect, it } from "vitest"
 import { addAdmin, closeAll, harness } from "../agent/__testing__/harness"
 import { testCodeRunner } from "./__testing__/codeRunner"
+import { uiProblems } from "./compile"
 import { lookAt } from "./look"
 
 const codeRunner = testCodeRunner()
@@ -111,7 +112,8 @@ describe("admin.storeApps", () => {
   it("lets a page use approved libraries, and upload only when that was reviewed", async () => {
     const { call, draft } = await setup()
     const page = `import Editor from "@editorjs/editorjs"; import { shop } from "@openmers/app"
-      export default () => <input onChange={(e) => shop.upload(e.target.files[0])} title={typeof Editor} />`
+      import { Input } from "@openmers/ui"
+       export default () => <Input onChange={(e) => shop.upload(e.target.files[0])} title={typeof Editor} />`
     const without = await draft({ ...FILES, "page.tsx": page })
     expect(without.problems).toEqual([expect.stringMatching(/shop\.upload needs "media:write"/)])
     const permissions = [...manifest.permissions, "media:write"]
@@ -139,7 +141,7 @@ describe("admin.storeApps", () => {
     expect((await call("storeApps/run", { target, run: "add", input: 1 })).status).toBe(403)
     await login("clerk", ["orders:read"])
     expect((await call("storeApps/menu")).body.items).toEqual([
-      { key: "depot", name: "Depot notes" },
+      { key: "depot", name: "Depot notes", icon: { glyph: "blocks", color: "gray" }, version: 1 },
     ])
     expect((await call("storeApps/page", { target: { key: "depot" } })).status).toBe(200)
     expect((await call("storeApps/page", { target: { draft: id } })).status).toBe(403)
@@ -190,6 +192,19 @@ describe("admin.storeApps", () => {
     await call("storeApps/setEnabled", { key: "depot", enabled: true })
     expect((await call("storeApps/page", { target: { key: "depot" } })).status).toBe(200)
     expect((await call("storeApps/setEnabled", { key: "gone", enabled: true })).status).toBe(404)
+  })
+})
+
+describe("the look of apps", () => {
+  it("lets pages use the controls of @openmers/ui only", () => {
+    const page = (body: string) => ({
+      "page.tsx": `import { Button } from "@openmers/ui"\nexport default () => <div>${body}</div>`,
+    })
+    expect(uiProblems(page("<Button>Go</Button>"))).toEqual([])
+    expect(uiProblems(page(`<button type="button">Go</button><h1>Hi</h1>`))).toEqual([
+      "page.tsx: use Button of @openmers/ui instead of <button>",
+      "page.tsx: use Heading of @openmers/ui instead of <h1>",
+    ])
   })
 })
 

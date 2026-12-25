@@ -36,7 +36,7 @@ export function useInSettings() {
 }
 
 const railLink =
-  "flex h-7.5 shrink-0 items-center gap-2 rounded-(--radius-item) px-2.5 text-sm text-sidebar-foreground outline-none transition-colors duration-100 hover:bg-sidebar-hover focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-solid data-[status=active]:bg-sidebar-accent data-[status=active]:font-medium data-[status=active]:text-sidebar-accent-foreground data-[status=active]:shadow-(--elevation-nav) [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-sidebar-muted data-[status=active]:[&_svg]:text-sidebar-accent-foreground"
+  "flex h-7.5 shrink-0 items-center gap-2 rounded-(--radius-item) px-2.5 text-sm text-sidebar-foreground outline-none transition-colors duration-100 hover:bg-sidebar-hover focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-solid data-[status=active]:bg-sidebar-accent data-[status=active]:font-medium data-[status=active]:text-sidebar-accent-foreground data-[status=active]:shadow-(--elevation-nav) [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-muted data-[status=active]:[&>svg]:text-sidebar-accent-foreground"
 
 // Inactive rail icons stay faded while the Settings panel is open.
 const railDim = "text-sidebar-muted hover:text-sidebar-accent-foreground"

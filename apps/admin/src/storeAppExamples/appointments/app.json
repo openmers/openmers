@@ -1,6 +1,7 @@
 {
   "name": "Appointments",
   "description": "Sell a service with a time: the customer picks a free one on the product page and the order confirms it.",
+  "icon": { "glyph": "calendar", "color": "blue" },
   "permissions": ["products:read", "orders:read", "customers:read_pii"],
   "records": ["service", "slot"],
   "functions": {

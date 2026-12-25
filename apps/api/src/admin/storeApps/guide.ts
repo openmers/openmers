@@ -1,3 +1,4 @@
+import { APP_COLORS, APP_GLYPHS } from "@openmers/contract/appIcon"
 import { APP_LIBRARIES } from "@openmers/contract/appLibraries"
 import { APP_PERMISSIONS, STORE_APP_EVENTS } from "@openmers/core"
 import { z } from "zod"
@@ -46,6 +47,7 @@ name the app and word its admin page in the admin's language. The page gets \`la
   out, confirmed by the order, given back when cancelled, and a reminder goes out the day before. Create the
   product with fulfillmentType "digital" when nobody ships it: no delivery is then asked or charged.
 - loyalty-points: points for completed orders, taken back on refunds, which customers turn into store credit at /apps/<key>.
+- team-tasks: a shared to-do list in the admin; the simplest start for a page that keeps records.
 They also show how to write a race-free booking (records.claim) and a balance (records.update).
 
 ## Repairing an app that fails
@@ -55,7 +57,7 @@ changed. At most three tries, then say what you found.`
 
 /** How the files of an app are written; the skill for coding agents in the docs has it too. */
 const FILES = `## Files (at most 50, 512 KB)
-app.json: { "name", "description", "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },
+app.json: { "name", "description", "icon": { "glyph": "package", "color": "orange" }, "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },
   "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }],
   "schedules": [{ "cron": "0 9 * * *", "run": "add" }],
   "checkout": { "fields": [{ "key": "idNo", "label": { "en": "ID number", "tr": "TC kimlik no" }, "required": true }],
@@ -64,6 +66,7 @@ app.json: { "name", "description", "permissions": [], "records": [], "functions"
     "product": { "file": "tester.tsx" }, "functions": ["verify"] },
   "buyers": { "orderInfo": true, "mail": true, "credit": { "dailyMax": 10000 } },
   "services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }] }
+icon is the app's sign in the menu, drawn in the shop's own style. glyph: ${APP_GLYPHS.join(", ")}. color: ${APP_COLORS.join(", ")}.
 Ask only for the permissions the calls need. Schedules use the shop's own time zone; five minutes is the finest step.
 
 Functions are plain .js modules: export default async (input, { store, log }) => output. At most 10 seconds, no npm
@@ -111,10 +114,12 @@ packages, no files or variables, no network but fetch below. await store(call, i
 
 The page is a .tsx file, its default export is a React 19 component. It may import react, @openmers/ui,
 @openmers/ui/icons, @openmers/app, its own files and the libraries below; nothing else can be installed. const { shop } from "@openmers/app": await shop.run("add", input)
-runs a function. The page has no network, cookies or storage. Build it from @openmers/ui (Container, Heading, Text,
+runs a function. The page has no network, cookies or storage. Every control, title and table must come
+from @openmers/ui; a draft with plain <button>, <input>, <select>, <textarea>, <table>, <h1> or <style> cannot be applied.
+There are Container, Heading, Text,
 Button, Input, Label, Textarea, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Switch, Checkbox, Table,
 TableHeader, TableRow, TableHeaderCell, TableBody, TableCell, StatusBadge color="green|orange|red|grey", Badge, Alert
-variant="error|success|warning|info", Tabs, toast.success) and Tailwind layout classes (flex, grid, gap-4, p-4 ...).
+variant="error|success|warning|info", Empty, Skeleton, IconButton, Tabs, toast.success and more; lay them out with Tailwind layout classes (flex, grid, gap-4, p-4 ...).
 Show loading, empty and error states, in the admin's language.
 await shop.upload(file) puts an image from a file field into the media library and answers { id, url }: keep the url in a
 record, never the image itself. It needs "media:write", works in the admin page only, and once the app is applied.

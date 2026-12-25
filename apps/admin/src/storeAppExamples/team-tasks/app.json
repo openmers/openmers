@@ -1,0 +1,13 @@
+{
+  "name": "Team tasks",
+  "description": "A shared list of things to do: who added each one and who finished it.",
+  "icon": { "glyph": "checklist", "color": "orange" },
+  "records": ["task"],
+  "functions": {
+    "list": { "file": "list.js" },
+    "add": { "file": "add.js" },
+    "finish": { "file": "finish.js" },
+    "remove": { "file": "remove.js" }
+  },
+  "page": { "file": "page.tsx" }
+}

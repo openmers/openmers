@@ -1,9 +1,10 @@
 import { z } from "zod"
+import { appIconSchema } from "../shared/appIconSchema"
 
 /** What a person reads before a draft of a small app goes live. */
 export const reviewSchema = z.object({
   id: z.string(),
-  app: z.object({ key: z.string(), name: z.string() }),
+  app: z.object({ key: z.string(), name: z.string(), icon: appIconSchema }),
   status: z.enum(["open", "applied", "discarded"]),
   /** Send it back with `apply`: only what was reviewed goes live. */
   revision: z.number().int(),

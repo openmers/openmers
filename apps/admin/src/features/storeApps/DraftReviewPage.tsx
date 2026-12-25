@@ -15,6 +15,7 @@ import { DraftChanges } from "./DraftChanges"
 import { DraftCheckout } from "./DraftCheckout"
 import { DraftRights } from "./DraftRights"
 import { DraftStorefront } from "./DraftStorefront"
+import { StoreAppIcon } from "./StoreAppIcon"
 import { TryDraft } from "./TryDraft"
 
 /** Everything a person needs to decide about a draft: its problems, rights, files and a trial. */
@@ -30,6 +31,7 @@ export function DraftReviewPage({ id }: { id: string }) {
   const works = open && canGlobal("apps:write") && review.problems.length === 0
   return (
     <SettingsPage
+      icon={<StoreAppIcon icon={review.app.icon} className="size-12" />}
       title={review.app.name}
       hint={
         review.liveVersion === null
