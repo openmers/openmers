@@ -27,7 +27,8 @@ export async function getLegalRoleAssignment(
 
 /**
  * Validates and stores the channel's role → page assignment. A referenced page must be published and
- * linked to the current channel; an unknown, deleted, draft or other-channel page is rejected.
+ * linked to the current channel; an unknown, deleted, draft or other-channel page is rejected. A role
+ * that is left out keeps its page.
  */
 export async function setLegalRoleAssignment(
   ctx: PageAdminCtx,
@@ -66,7 +67,8 @@ export async function setLegalRoleAssignment(
     }
   }
 
-  return storeAssignment(ctx, input)
+  const stored = await resolveLegalPages(ctx.platform.db, ctx.channel.id)
+  return storeAssignment(ctx, { ...stored, ...input })
 }
 
 export async function storeAssignment(

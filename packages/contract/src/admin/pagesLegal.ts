@@ -1,7 +1,11 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
-import { legalPageRoleSchema, legalPagesMapSchema } from "../shared/legalPages"
+import {
+  legalPageRoleSchema,
+  legalPagesInputSchema,
+  legalPagesMapSchema,
+} from "../shared/legalPages"
 
 /** `admin.pages.legalRoles.get`: the current channel's legal role → page assignment. */
 export const adminPagesLegalRolesGet = adminProcedure("pages:read")
@@ -23,7 +27,7 @@ export const adminPagesLegalRolesSet = adminProcedure("pages:write")
         "Assign published channel pages to legal roles (terms, privacy, returns, shipping, distance sales, pre-contract information, contact, legal notice).",
     }),
   )
-  .input(legalPagesMapSchema)
+  .input(legalPagesInputSchema)
   .output(legalPagesMapSchema)
 
 export const adminPagesLegalRoles = {

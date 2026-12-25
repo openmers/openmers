@@ -29,6 +29,8 @@ If Cloudflare sits in front of your server, also set `OPENMERS_BEHIND_CLOUDFLARE
 
 `pnpm start` builds everything and then runs in the foreground, so start it from your service manager. The repository has a systemd example in `deploy/systemd/openmers.service`, written for a built copy under `/opt/openmers` with Litestream.
 
+Run one process per shop. Rate limits, the cache and live updates are kept in its memory, so a second process on the same database would not see them. If one server is not enough, use Cloudflare, which adds copies by itself.
+
 ## Can uploads go to S3?
 
 Yes, to any S3-compatible storage:

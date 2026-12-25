@@ -1,5 +1,5 @@
 import { launches } from "@openmers/db"
-import { and, eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 import { priceListTag } from "../cache"
 import { PricingError, updatePriceList } from "../pricing"
 import { getPromotion, PromotionAdminError, updatePromotion } from "../promotions"
@@ -31,41 +31,87 @@ async function setDates(
   if (row.priceLists.length > 0) await ctx.platform.purge(row.priceLists.map(priceListTag))
 }
 
+/**
+ * Changes with every launch of the channel that joins, moves on or leaves the calendar. Read before the
+ * check for a free slot and compared in the write, it leaves one winner of two schedules at one moment.
+ */
+const calendarOf = (row: LaunchRow) => sql<string>`(
+  SELECT count(*) || ':' || coalesce(max(updated_at), 0) FROM launches
+  WHERE channel_id = ${row.channelId} AND scheduled = 1 AND id <> ${row.id})`
+
+async function readCalendar(ctx: LaunchCtx, row: LaunchRow): Promise<string> {
+  const [found] = await ctx.platform.db
+    .select({ calendar: calendarOf(row) })
+    .from(launches)
+    .where(eq(launches.id, row.id))
+  return found?.calendar ?? ""
+}
+
 async function mark(
   ctx: LaunchCtx,
   row: LaunchRow,
   set: Partial<typeof launches.$inferInsert>,
   action: string,
+  calendar?: string,
 ) {
   const { platform: p, now } = ctx
   const [changed] = await p.atomic([
     p.db
       .update(launches)
       .set({ ...set, updatedAt: now })
-      .where(and(eq(launches.id, row.id), eq(launches.updatedAt, row.updatedAt)))
+      .where(
+        and(
+          eq(launches.id, row.id),
+          eq(launches.updatedAt, row.updatedAt),
+          calendar === undefined ? undefined : sql`${calendarOf(row)} = ${calendar}`,
+        ),
+      )
       .toSQL(),
-    launchAudit(ctx, row.publicId, action),
+    launchAudit(
+      ctx,
+      row.publicId,
+      action,
+      sql`EXISTS (SELECT 1 FROM launches WHERE id = ${row.id} AND updated_at = ${now})`,
+    ),
   ])
-  if (!changed) throw new LaunchError("CONFLICT", "the launch was changed by someone else")
+  if (!changed) throw new LaunchError("CONFLICT", "the launch or the calendar was just changed")
 }
 
-/** Gives what the launch holds its dates; without a start, or with one that has passed, they begin now. */
-async function book(ctx: LaunchCtx, row: LaunchRow): Promise<number> {
-  if (row.endsAt !== null && row.endsAt <= ctx.now) {
+/** Puts the row back as it was: what followed its change could not be done. */
+async function restore(ctx: LaunchCtx, row: LaunchRow) {
+  const { name, scheduled, startsAt, endsAt, promotions, priceLists, theme } = row
+  await ctx.platform.db
+    .update(launches)
+    .set({ name, scheduled, startsAt, endsAt, promotions, priceLists, theme })
+    .where(eq(launches.id, row.id))
+}
+
+/**
+ * Takes the place on the calendar first, then gives what the launch holds its dates; without a start, or
+ * with one that has passed, they begin now. The dates are many writes, so a failure among them is undone.
+ */
+async function book(ctx: LaunchCtx, row: LaunchRow, fields: Partial<LaunchFields>, action: string) {
+  const next = { ...row, ...fields }
+  if (next.endsAt !== null && next.endsAt <= ctx.now) {
     throw new LaunchError("INVALID_INPUT", "the end is in the past")
   }
-  await assertFree(ctx, row)
-  const startsAt = Math.max(row.startsAt ?? ctx.now, ctx.now)
-  const window = { startsAt, endsAt: row.endsAt }
+  const calendar = await readCalendar(ctx, row)
+  await assertFree(ctx, next)
+  const window = { startsAt: Math.max(next.startsAt ?? ctx.now, ctx.now), endsAt: next.endsAt }
+  await mark(ctx, row, { ...fields, scheduled: true, startsAt: window.startsAt }, action, calendar)
   try {
-    await setDates(ctx, row, { ...window, enabled: true }, window)
+    await setDates(ctx, next, { ...window, enabled: true }, window)
   } catch (error) {
+    await restore(ctx, row)
+    const { startsAt, endsAt } = row
+    const before = { startsAt, endsAt }
+    // The first error is the one to report.
+    await (row.scheduled ? setDates(ctx, row, before, before) : release(ctx, next)).catch(() => {})
     if (error instanceof PricingError || error instanceof PromotionAdminError) {
       throw new LaunchError("CONFLICT", error.message)
     }
     throw error
   }
-  return startsAt
 }
 
 /** Switches off what waits for a launch that no longer holds it. */
@@ -85,16 +131,14 @@ const release = (ctx: LaunchCtx, row: LaunchRow) =>
 export async function scheduleLaunch(ctx: LaunchCtx, publicId: string): Promise<LaunchView> {
   const row = await loadLaunch(ctx, publicId)
   if (row.scheduled) throw new LaunchError("INVALID_STATE", "the launch is scheduled already")
-  const startsAt = await book(ctx, row)
-  await mark(ctx, row, { scheduled: true, startsAt }, "schedule")
+  await book(ctx, row, {}, "schedule")
   await runDueLaunches(ctx.platform, ctx.now, row.id)
   return getLaunch(ctx, publicId)
 }
 
 /** Changes one that waits for its start; what it no longer holds is switched off. */
 export async function rescheduleLaunch(ctx: LaunchCtx, row: LaunchRow, fields: LaunchFields) {
-  const startsAt = await book(ctx, { ...row, ...fields })
-  await mark(ctx, row, { ...fields, startsAt }, "update")
+  await book(ctx, row, fields, "update")
   await release(ctx, {
     ...row,
     promotions: row.promotions.filter((id) => !fields.promotions.includes(id)),
@@ -140,11 +184,17 @@ export async function changeActiveLaunch(ctx: LaunchCtx, row: LaunchRow, fields:
   if (endsAt !== null && endsAt <= ctx.now) {
     throw new LaunchError("INVALID_INPUT", "the end is in the past")
   }
-  if (endsAt !== row.endsAt) {
-    await assertFree(ctx, { ...row, endsAt })
-    // One that started a moment ago may not have been seen by the job.
-    await runDueLaunches(ctx.platform, ctx.now, row.id)
+  if (endsAt === row.endsAt) return mark(ctx, row, { name }, "update")
+  const calendar = await readCalendar(ctx, row)
+  await assertFree(ctx, { ...row, endsAt })
+  // One that started a moment ago may not have been seen by the job.
+  await runDueLaunches(ctx.platform, ctx.now, row.id)
+  const started = await loadLaunch(ctx, row.publicId)
+  await mark(ctx, started, { name, endsAt }, "update", calendar)
+  try {
     await setDates(ctx, row, { endsAt }, { endsAt })
+  } catch (error) {
+    await restore(ctx, started)
+    throw error
   }
-  await mark(ctx, await loadLaunch(ctx, row.publicId), { name, endsAt }, "update")
 }

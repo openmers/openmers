@@ -11,7 +11,9 @@ sidebar:
 ## Henüz yayınlanmadı
 
 - Gönderi, iade ve sipariş ürünleri formları ile ilgili ürünler, sayfa arkada yenilense de yazdıklarınızı koruyor. Yeni kayıt düğmeleri artık bağlantı oldu. Ctrl veya Cmd ile yeni sekmede açılıyor, üzerine gelince sayfa önceden yükleniyor.
-- **Promosyonlar → Planlı yayınlar** eklendi. Promosyonlar, fiyat listeleri ve tema renkleri seçtiğiniz saatte birlikte yayına giriyor, bitince her şey eski hâline dönüyor. Takvim hangi yayının ne zaman çalıştığını gösteriyor, planlanmış yayın yerinde değiştirilebiliyor renkleri önceden mağazada denenebiliyor ve sayfası o günlerdeki satışları gösteriyor.
+- **Promosyonlar → Planlı yayınlar** eklendi. Promosyonlar, fiyat listeleri ve tema renkleri seçtiğiniz saatte birlikte yayına giriyor, bitince her şey eski hâline dönüyor. Takvim hangi yayının ne zaman çalıştığını gösteriyor, planlanmış yayın yerinde değiştirilebiliyor, renkleri önceden mağazada denenebiliyor ve sayfası o günlerdeki satışları gösteriyor.
+- Aynı anda planlanan iki yayın artık aynı fiyat listesini alamıyor. Tarihlerinin tümü yazılamayan yayın yeniden taslak oluyor.
+- Admin API: `stock/locations/rename` kalktı, yerine `stock/locations/update` kullanılıyor. `pages/legalTemplates` yanıtından `slug` çıktı. `pages/legalRoles/set` çağrısında yazmadığınız yasal roller sayfasını koruyor. Sonraki değişiklikler 0.1.2 sürümünün API'siyle karşılaştırılıp denetleniyor.
 - Boş listeler oraya ne geleceğini söylüyor ve ilk kaydı oluşturan düğmeyi sunuyor. Sonuç vermeyen arama bunu açıkça yazıyor.
 - Fiyat listesi artık bütün varyantları görseli, ana fiyatı ve listedeki fiyatıyla tabloda gösteriyor. Tabloda arayıp süzebilir, fiyatı yerinde değiştirebilirsiniz. Yeni liste ana fiyatlarınızı kur ve yüzdeyle alıyor, isterseniz indirimsiz fiyatı dışarıda bırakıyor. Listeler elektronik tabloya aktarılıp geri yüklenebiliyor.
 - Para birimi her yerde kod yazmak yerine adı ve simgesiyle seçiliyor.

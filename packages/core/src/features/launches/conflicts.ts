@@ -31,8 +31,6 @@ export async function assertFree(ctx: LaunchCtx, row: LaunchRow): Promise<void> 
   // Outside its dates the shop would have no price at all.
   if (base) throw new LaunchError("INVALID_INPUT", `"${base.name}" holds base prices`)
 
-  // shortcut: read before write, so two launches scheduled in the same moment can share a record;
-  // move the check into the update if that ever happens
   for (const other of await channelLaunches(ctx)) {
     const status = statusOf(other, ctx.now)
     if (other.id === row.id || status === "draft" || status === "ended") continue

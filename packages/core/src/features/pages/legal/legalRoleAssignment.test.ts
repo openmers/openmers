@@ -36,6 +36,8 @@ describeOnTargets("legal role assignment", (getDb) => {
       "legal-notice": null,
     })
     expect(await getLegalRoleAssignment(s.ctx)).toEqual(saved)
+    // A role that an older client does not know keeps its page.
+    expect(await setLegalRoleAssignment(s.ctx, { privacy: null })).toEqual(saved)
 
     await expect(setLegalRoleAssignment(s.ctx, { terms: "pg_0000000000" })).rejects.toMatchObject({
       code: "INVALID_INPUT",

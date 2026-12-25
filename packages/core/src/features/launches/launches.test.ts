@@ -1,4 +1,4 @@
-import { describeOnTargets } from "@openmers/test-utils"
+import { describeOnTargets, expectExactlyOneWinner } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { sqlitePlatform } from "../__testing__/sqlitePlatform"
 import type { CatalogCtx } from "../catalog"
@@ -184,6 +184,35 @@ describeOnTargets("launches", (getDb) => {
     expect((await s.dates())[0]).toEqual([true, NOW + 2 * HOUR, null])
     expect(await runDueLaunches(s.platform, NOW + HOUR)).toBe(0)
     expect(await runDueLaunches(s.platform, NOW + 2 * HOUR)).toBe(1)
+  })
+
+  it("lets one of two launches scheduled at the same moment have a shared price list", async () => {
+    const s = await setup()
+    const fields = { ...s.fields, promotions: [] }
+    const a = await createLaunch(s.ctx, fields)
+    const b = await createLaunch(s.ctx, { ...fields, startsAt: NOW + 2 * HOUR })
+    const results = await Promise.allSettled([
+      scheduleLaunch(s.ctx, a.publicId),
+      scheduleLaunch(s.ctx, b.publicId),
+    ])
+    const winner = expectExactlyOneWinner(results, "CONFLICT")
+    expect((await s.dates())[1]).toEqual([winner.startsAt, winner.endsAt])
+    const loser = winner.publicId === a.publicId ? b : a
+    expect(await getLaunch(s.ctx, loser.publicId)).toMatchObject({ status: "draft" })
+  })
+
+  it("is a draft again when one of its dates cannot be written", async () => {
+    const s = await setup()
+    const { publicId } = await createLaunch(s.ctx, s.fields)
+    const purge = () => Promise.reject(new Error("cache is down"))
+    const broken = { ...s.ctx, platform: { ...s.platform, purge } }
+    await expect(scheduleLaunch(broken, publicId)).rejects.toThrow("cache is down")
+    expect(await getLaunch(s.ctx, publicId)).toMatchObject({
+      status: "draft",
+      startsAt: NOW + HOUR,
+    })
+    expect((await s.dates())[0]).toEqual([false, null, null])
+    expect(await scheduleLaunch(s.ctx, publicId)).toMatchObject({ status: "scheduled" })
   })
 
   it("refuses what cannot work before anything changes", async () => {

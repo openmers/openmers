@@ -29,6 +29,8 @@ Sunucunuzun önünde Cloudflare varsa `OPENMERS_BEHIND_CLOUDFLARE=1` de yazın. 
 
 `pnpm start` her şeyi derler ve ön planda çalışır, bu yüzden onu servis yöneticinizle başlatın. Depodaki `deploy/systemd/openmers.service` dosyası bir systemd örneğidir. Örnek, `/opt/openmers` altındaki derlenmiş kopyayı Litestream ile çalıştırır.
 
+Her mağaza için tek süreç çalıştırın. Hız sınırı, önbellek ve canlı güncellemeler sürecin belleğinde durur, aynı veritabanına bağlanan ikinci süreç bunları göremez. Tek sunucu yetmezse Cloudflare kullanın, o kendiliğinden çoğalır.
+
 ## Dosyalar S3'e yüklenebilir mi?
 
 S3 uyumlu her depoya yüklenebilir:

@@ -1,3 +1,4 @@
+import type { SQL } from "drizzle-orm"
 import type { AtomicStatement } from "../../platform"
 import { type AuditActor, auditStatement } from "../audit"
 import type { LaunchCtx } from "./types"
@@ -8,7 +9,12 @@ function actorOf({ actor }: LaunchCtx): AuditActor {
     : { type: "system" }
 }
 
-export function launchAudit(ctx: LaunchCtx, publicId: string, action: string): AtomicStatement {
+export function launchAudit(
+  ctx: LaunchCtx,
+  publicId: string,
+  action: string,
+  when?: SQL,
+): AtomicStatement {
   return auditStatement(
     ctx.platform.db,
     {
@@ -21,5 +27,6 @@ export function launchAudit(ctx: LaunchCtx, publicId: string, action: string): A
       requestId: ctx.requestId,
     },
     ctx.now,
+    when,
   )
 }

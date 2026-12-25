@@ -29,3 +29,10 @@ export const legalPagesMapSchema = z.object({
   contact: publicId.nullable(),
   "legal-notice": publicId.nullable(),
 })
+
+/** Roles added after 0.1.2 may be left out by older clients; one left out keeps its page. */
+export const legalPagesInputSchema = legalPagesMapSchema.partial({
+  "pre-information": true,
+  contact: true,
+  "legal-notice": true,
+})

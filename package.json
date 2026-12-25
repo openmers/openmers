@@ -26,6 +26,7 @@
     "check:messages": "node scripts/check-messages.mjs",
     "docs:reference": "apps/api/node_modules/.bin/tsx scripts/docs-reference.ts",
     "docs:media": "pnpm --filter @openmers/admin-app --filter @openmers/api-app build && apps/api/node_modules/.bin/tsx integration-tests/docs-media/run.ts",
+    "api:shape": "apps/api/node_modules/.bin/tsx scripts/api-shape.ts",
     "check:docs": "apps/api/node_modules/.bin/tsx scripts/docs-reference.ts --check",
     "check:admin-ui": "node scripts/check-admin-ui.selftest.mjs && node scripts/check-admin-ui.mjs",
     "typecheck": "sh scripts/typecheck.sh",
