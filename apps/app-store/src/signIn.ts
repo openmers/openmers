@@ -56,9 +56,14 @@ export async function finishSignIn(
   const url = new URL(request.url)
   const start = started.safeParse(await sealer.open("start", request, now)).data
   const lang = start?.lang ?? "en"
-  const failed = () => redirect(`${publishPath(lang)}?failed=1`, [forget("start")])
+  const failed = (why: string) => {
+    console.error("sign in refused:", why)
+    return redirect(`${publishPath(lang)}?failed=1`, [forget("start")])
+  }
   const code = url.searchParams.get("code")
-  if (!start || !code || url.searchParams.get("state") !== start.state) return failed()
+  if (!start) return failed("no start in this browser")
+  if (!code) return failed(url.searchParams.get("error")?.slice(0, 60) ?? "no code")
+  if (url.searchParams.get("state") !== start.state) return failed("another start came between")
   const answer = await load("https://github.com/login/oauth/access_token", {
     method: "POST",
     headers: { accept: "application/json", "content-type": "application/json" },
@@ -71,8 +76,10 @@ export async function finishSignIn(
     }),
     signal: AbortSignal.timeout(15_000),
   })
-  const token = z.object({ access_token: z.string() }).safeParse(await answer.json()).data
-  if (!token) return failed()
+  const token = z
+    .union([z.object({ access_token: z.string() }), z.object({ error: z.string() })])
+    .safeParse(await answer.json()).data
+  if (!token || !("access_token" in token)) return failed(token?.error ?? `GitHub ${answer.status}`)
   const { login } = await github(load, token.access_token)("/user", z.object({ login: z.string() }))
   const kept = await sealer.seal("user", { token: token.access_token, login }, now + 8 * HOUR)
   return redirect(publishPath(lang), [kept, forget("start")])

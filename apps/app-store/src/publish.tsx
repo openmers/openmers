@@ -180,6 +180,10 @@ export function createPublish(config: PublishConfig | null, load: Load, page: An
       return new Response(null, { status: 403 })
     }
     if (request.method === "POST" && step === "out") return signOut(lang)
+    // a browser that loads links ahead would start twice, and the second start undoes the first
+    if (step === "start" && /prefetch/.test(request.headers.get("sec-purpose") ?? "")) {
+      return new Response(null, { status: 503 })
+    }
     if (step === "start") return startSignIn(config, sealer, { origin: url.origin, lang, now })
     try {
       if (step === "callback") return await finishSignIn(config, sealer, { request, load, now })
