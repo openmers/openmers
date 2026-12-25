@@ -3991,5 +3991,6 @@
   "this_folder_has_no_app_json": "This folder has no app.json.",
   "files_are_in_the_draft": "The files are in the draft. Review it, then apply.",
   "no_own_apps_yet": "No apps of your own yet",
-  "describe_an_app_to_the_assistant_or_upload": "Describe one to the agent, or upload the folder of an app you wrote."
+  "describe_an_app_to_the_assistant_or_upload": "Describe one to the agent, or upload the folder of an app you wrote.",
+  "add_an_app": "Add an app"
 }

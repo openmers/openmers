@@ -1,5 +1,4 @@
-import { cn } from "@openmers/ui"
-import { ChevronRight } from "@openmers/ui/icons"
+import { ChevronDown, ChevronRight, Plus } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { usePermissions } from "../../lib/permissions"
@@ -8,32 +7,43 @@ import { m } from "../../paraglide/messages.js"
 import { StoreAppMenuIcon } from "../storeApps/StoreAppIcon"
 import { type MenuApp, useAppsMenu } from "../storeApps/useAppsMenu"
 
-const title = "flex items-center gap-1 px-2.5 pt-4 pb-1.5 text-xs font-medium text-sidebar-muted"
+const CLOSED = "openmers-apps-closed"
 
-/** Main menu entries of the shop's own apps that this admin may open; hidden on the icon rail. The title stays without any, as the way to add one. */
+/**
+ * The shop's own apps that this admin may open, under a title that folds them away; hidden on the icon rail.
+ * Without any it offers to add one.
+ */
 export function AppsNav({ linkClass }: { linkClass: string }) {
   const apps = useAppsMenu()
   const { can } = usePermissions()
+  const [open, setOpen] = useState(() => readStored(CLOSED) === null)
   if (apps.length === 0 && !can("apps:read")) return null
+  const toggle = () => {
+    writeStored(CLOSED, open ? "1" : null)
+    setOpen(!open)
+  }
   return (
     <>
-      {can("apps:read") ? (
-        <Link
-          to="/settings/apps"
-          className={cn(
-            title,
-            "outline-none hover:text-sidebar-accent-foreground focus-visible:underline",
-          )}
-        >
-          {m.apps()}
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={toggle}
+        className="mt-3 flex h-7.5 shrink-0 items-center gap-1 rounded-(--radius-item) px-2.5 text-xs font-medium text-sidebar-muted outline-none hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-solid"
+      >
+        {m.apps()}
+        {open ? (
+          <ChevronDown aria-hidden className="size-3" />
+        ) : (
           <ChevronRight aria-hidden className="size-3" />
+        )}
+      </button>
+      {open ? apps.map((app) => <AppEntry key={app.key} app={app} linkClass={linkClass} />) : null}
+      {open && apps.length === 0 ? (
+        <Link to="/settings/apps" className={linkClass}>
+          <Plus />
+          {m.add_an_app()}
         </Link>
-      ) : (
-        <span className={title}>{m.apps()}</span>
-      )}
-      {apps.map((app) => (
-        <AppEntry key={app.key} app={app} linkClass={linkClass} />
-      ))}
+      ) : null}
     </>
   )
 }

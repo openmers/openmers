@@ -244,5 +244,7 @@ describe("the shop's own apps", () => {
     expect(link).toHaveTextContent("New")
     await userEvent.click(link)
     await waitFor(() => expect(link).not.toHaveTextContent("New"))
+    await userEvent.click(screen.getByRole("button", { name: "Apps" }))
+    expect(screen.queryByRole("link", { name: /Depot notes/ })).not.toBeInTheDocument()
   })
 })

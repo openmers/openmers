@@ -2882,7 +2882,7 @@
   "visitors_see_it_but_cannot_run_anything_of": "Ziyaretçiler görür ama hiçbir şeyini çalıştıramaz.",
   "it_never_sees_the_cart_the_checkout_or": "{detail} Sepeti, ödemeyi ve ziyaretçinin çerezlerini hiç görmez.",
   "this_shops_own_apps": "Bu mağazanın kendi uygulamaları",
-  "written_for_this_shop_with_the_agent_a": "Bu mağaza için ajan ya da siz yazdınız. Taslak, siz inceleyip uygulayana kadar hiçbir şeyi değiştirmez.",
+  "written_for_this_shop_with_the_agent_a": "Bu mağaza için ajanla yazıldı. Taslak, siz inceleyip uygulayana kadar hiçbir şeyi değiştirmez.",
   "this_server_is_not_set_up_to_run": "Bu sunucu uygulama çalıştırmaya ayarlı değil; sayfaları ve işleri burada çalışmaz.",
   "version_2": "Sürüm {currentVersion}",
   "may_use": "Kullanabilir: {permissions}",
@@ -3991,5 +3991,6 @@
   "this_folder_has_no_app_json": "Bu klasörde app.json yok.",
   "files_are_in_the_draft": "Dosyalar taslakta. İnceleyin, sonra uygulayın.",
   "no_own_apps_yet": "Henüz kendi uygulamanız yok",
-  "describe_an_app_to_the_assistant_or_upload": "Ajana ne istediğinizi anlatın ya da yazdığınız uygulamanın klasörünü yükleyin."
+  "describe_an_app_to_the_assistant_or_upload": "Asistana ne istediğinizi anlatın ya da yazdığınız uygulamanın klasörünü yükleyin.",
+  "add_an_app": "Uygulama ekle"
 }
