@@ -25,8 +25,8 @@ export function useSlugs(items: readonly { lang: string; slug: string }[], names
 }
 
 /**
- * The last part of an address in one language, locked until "Edit". What is typed becomes a proper
- * one on leaving the field, by the rule the server uses; an emptied one follows the name again.
+ * The last part of an address in one language, locked until "Edit" and again on leaving it. What is
+ * typed becomes a proper one by the rule the server uses; an emptied one follows the name again.
  */
 export function SlugField({
   lang,
@@ -43,6 +43,7 @@ export function SlugField({
   onChange: (slug: string) => void
 }) {
   const id = `slug-${lang}`
+  const [open, setOpen] = useState(false)
   const edited = slugs.isEdited(lang)
   const shown = edited ? value : value || toSlug(name, lang)
   return (
@@ -52,30 +53,31 @@ export function SlugField({
         <div className="min-w-0 flex-1">
           <Input
             // a new field on "Edit", so it takes the focus
-            key={String(edited)}
+            key={String(open)}
             id={id}
             value={shown}
             maxLength={200}
-            disabled={!edited}
-            autoFocus={edited}
+            disabled={!open}
+            autoFocus={open}
             aria-describedby={`${id}-hint`}
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(event) => {
+              slugs.setEdited(lang, true)
+              onChange(event.target.value)
+            }}
             onBlur={() => {
               const slug = toSlug(value, lang)
               if (slug !== value) onChange(slug)
               if (!slug) slugs.setEdited(lang, false)
+              setOpen(false)
             }}
           />
         </div>
-        {edited ? null : (
+        {open ? null : (
           <Button
             type="button"
             variant="secondary"
             aria-label={m.edit_address_ending()}
-            onClick={() => {
-              onChange(shown)
-              slugs.setEdited(lang, true)
-            }}
+            onClick={() => setOpen(true)}
           >
             {m.edit()}
           </Button>
