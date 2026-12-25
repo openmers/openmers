@@ -8,6 +8,7 @@ import { m } from "../../paraglide/messages.js"
 import { PriceRuleFields } from "./PriceRuleFields"
 import type { PriceList } from "./priceForm"
 import { readRule, toRuleValues } from "./priceRule"
+import { useDailyRate } from "./useDailyRate"
 
 /** The list takes its prices from another list: rate, percentage and price ending. */
 export function FollowPriceList({ list, lists }: { list: PriceList; lists: PriceList[] }) {
@@ -25,7 +26,8 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
   })
   const sources = lists.filter((other) => other.publicId !== list.publicId && !other.follow)
   const source = sources.find((other) => other.publicId === values.source)
-  const read = source ? readRule(values, source, list.currency) : null
+  const daily = useDailyRate(source?.currency, list.currency)
+  const read = source ? readRule(values, source, list.currency, daily.rate) : null
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -42,6 +44,7 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
             value={values}
             sources={sources}
             currency={list.currency}
+            daily={daily}
             onChange={setValues}
           />
           {source ? (

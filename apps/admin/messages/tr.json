@@ -3945,5 +3945,7 @@
   "only_for": "Koşul",
   "any_other": "Tümü",
   "main_contact": "İlgili kişi",
-  "combines_with": "Birlikte geçerli"
+  "combines_with": "Birlikte geçerli",
+  "update_rate_daily": "Kuru her gün güncelle",
+  "update_rate_daily_hint": "Merkez Bankası döviz satış kuru iş günleri 15:35'te alınır, bu listenin fiyatları onunla değişir. {day}: {rate}"
 }

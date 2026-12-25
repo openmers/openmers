@@ -15,7 +15,7 @@ Every variant has a price in the base price list. Further lists, under **Setting
 
    ![Open Settings → Price lists and choose Create price list](../media/en/price-list-1.webp)
 
-2. Enter a name and choose the currency. A new list takes your main prices: enter what one unit of your currency is worth, how much to add or take off, and how prices should end. The currency and the type cannot change later.
+2. Enter a name and choose the currency. A new list takes your main prices: the exchange rate comes from the central bank, or you type it in. Enter how much to add or take off, and how prices should end. The currency and the type cannot change later.
 
    ![Choose the currency and how the prices change](../media/en/price-list-2.webp)
 
@@ -41,7 +41,13 @@ Search the table by name or SKU, or show only the prices typed in, those from th
 
 ## How do you sell in another currency?
 
-Add the currency to the channel, create a [market](/settings/channels) with it, and create a price list in that currency. The rate is typed in and does not change by itself. A price ending of `99` gives prices such as 24.99.
+Add the currency to the channel, create a [market](/settings/channels) with it, and create a price list in that currency. The rate can follow the central bank or be typed in. A price ending of `99` gives prices such as 24.99.
+
+## How does the exchange rate stay up to date?
+
+Switch on **Update the rate every day** in the rule of the list. New lists start with it on. The rate is the selling rate of the [Central Bank of the Republic of Türkiye](https://www.tcmb.gov.tr/kurlar/today.xml), taken at 15:35 Türkiye time on working days, five minutes after it is published. The prices of the list change at the same moment, except those you typed in yourself.
+
+Any two currencies in the bank's list work, also without the lira, such as dollars to euros. On weekends and public holidays the last rate stays. If the bank cannot be reached, the last rate stays too and the shop asks again. Switch it off to type in a rate of your own.
 
 ## How do customer groups get their own prices?
 

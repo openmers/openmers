@@ -46,7 +46,6 @@ export const catalog: Scene[] = [
       await cam.click(link("create_price_list"))
       await cam.type(id("price-list-name"), say("United States", "Avrupa"))
       await cam.choose(id("price-list-currency"), say("US Dollar", "Euro"))
-      await cam.type(id("rule-rate"), say("1.08", "0.021"))
       await cam.type(id("rule-percent"), "5")
       await cam.type(id("rule-ending"), "99")
       await cam.still(id("rule-percent"))

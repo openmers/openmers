@@ -24,4 +24,13 @@ describe("the price rule", () => {
       readRule({ ...typed, percent: "100", direction: "up" }, source, "CAD").problem,
     ).toBeNull()
   })
+
+  it("takes the bank's rate until it is switched off or there is none", () => {
+    expect(readRule(typed, source, "CAD", 1.37).rule).toMatchObject({ rate: 1.37, autoRate: true })
+    expect(readRule({ ...typed, autoRate: false }, source, "CAD", 1.37).rule).toMatchObject({
+      rate: 1.4,
+    })
+    expect(readRule(typed, source, "CAD", null).rule).not.toHaveProperty("autoRate")
+    expect(readRule(typed, source, "USD", 1).rule).not.toHaveProperty("autoRate")
+  })
 })

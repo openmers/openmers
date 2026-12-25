@@ -9,6 +9,7 @@ export {
   expirePriceLists,
 } from "./jobs/expirePriceLists"
 export { maintainPriceLists, reindexStartedPriceLists } from "./jobs/reindexStartedPriceLists"
+export { updateRates } from "./jobs/updateRates"
 export { type CreatePriceListInput, createPriceList } from "./priceLists/createPriceList"
 export { deletePriceList } from "./priceLists/deletePriceList"
 export { duplicatePriceList } from "./priceLists/duplicatePriceList"
@@ -50,7 +51,9 @@ export {
   listPrices,
   type PriceOrigin,
 } from "./queries/listPrices"
+export { BULLETIN_URL } from "./rates/bulletin"
 export { convertAmount, type MinorDigits, RATE_SCALE } from "./rates/convertAmount"
+export { type DailyRates, dailyRates } from "./rates/dailyRates"
 export { type CurrencyRateInput, getRate, setRate } from "./rates/rates"
 export { priceBefore, reducedFrom } from "./resolve/reducedFrom"
 export {

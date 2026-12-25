@@ -38,3 +38,17 @@ export const CHECKOUT_TASKS = {
   sweepExpired: "checkout.sweep_expired",
   reconcile: "checkout.reconcile",
 } as const
+
+/** Runs only when the caller can load the central bank's bulletin. */
+export const RATES_TASK = "pricing.update_rates"
+
+export type MaintenanceTaskResult = {
+  /** `false` = the period was already claimed by another trigger; the job did not run. */
+  ran: boolean
+  affected: number
+  error?: string
+}
+
+export function describeError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}

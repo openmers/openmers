@@ -14,6 +14,8 @@ export type RuleValues = {
   direction: "up" | "down"
   ending: string
   compareAt: boolean
+  /** Take the rate from the central bank, new every working day. */
+  autoRate: boolean
 }
 
 export function toRuleValues(rule: Rule | null | undefined, source = NO_SOURCE): RuleValues {
@@ -24,25 +26,34 @@ export function toRuleValues(rule: Rule | null | undefined, source = NO_SOURCE):
     direction: rule && rule.percent > 0 ? "up" : "down",
     ending: rule?.ending == null ? "" : String(rule.ending),
     compareAt: rule?.compareAt !== false,
+    // a new rule keeps up by itself, an existing one stays as it was set
+    autoRate: rule ? rule.autoRate === true : true,
   }
 }
 
 const decimal = (text: string) => Number(text.trim().replace(",", ".") || Number.NaN)
 
-/** The rule to send, or what is wrong with it; `source` is the chosen list. */
+/**
+ * The rule to send, or what is wrong with it; `source` is the chosen list. `daily` is the bank's rate:
+ * `undefined` while it loads, `null` when there is none for these currencies.
+ */
 export function readRule(
   values: RuleValues,
   source: PriceList,
   currency: string,
+  daily?: number | null,
 ): { rule: Rule; problem: string | null } {
   const percent = values.percent.trim() === "" ? 0 : decimal(values.percent)
+  const converts = source.currency !== currency
+  const auto = converts && values.autoRate && daily !== null
   const rule: Rule = {
     sourcePublicId: source.publicId,
-    rate: source.currency === currency ? 1 : decimal(values.rate),
+    rate: converts ? (auto && daily) || decimal(values.rate) : 1,
     // `|| 0`: no "minus zero"
     percent: (values.direction === "down" ? -percent : percent) || 0,
     ending: values.ending.trim() === "" ? null : Number(values.ending),
     compareAt: values.compareAt,
+    ...(auto ? { autoRate: true } : {}),
   }
   const { rate, ending } = rule
   const problem = !(rate > 0)

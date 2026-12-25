@@ -75,6 +75,7 @@ export const COMMERCE_TOOL_NAMES = [
   "priceLists_duplicate",
   "priceLists_follow",
   "priceLists_list",
+  "priceLists_rates",
   "priceLists_update",
   "prices_clear",
   "prices_get",

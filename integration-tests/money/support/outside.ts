@@ -1,13 +1,18 @@
+import { BULLETIN_URL } from "@openmers/core"
 import {
   type FakeProvider,
   fakeStripe,
 } from "../../../apps/api/src/shop/checkout/__testing__/providers"
 
+const rate = (code: string, lira: number) =>
+  `<Currency CurrencyCode="${code}"><Unit>1</Unit><ForexSelling>${lira}</ForexSelling></Currency>`
+const RATES = `<Tarih_Date Tarih="11.12.2026">${rate("USD", 50)}${rate("EUR", 54)}</Tarih_Date>`
+
 export type SentMail = { to: string; subject: string; text: string }
 
 /**
  * The outside world of one running shop: a card provider with any number of open payment pages, and
- * a mail service that keeps what it was given. Anything else the shop calls is refused.
+ * a mail service that keeps what it was given and exchange rates that stay as they are. Anything else the shop calls is refused.
  */
 export function createOutside() {
   const payments = new Map<string, FakeProvider>()
@@ -35,6 +40,7 @@ export function createOutside() {
         mails.set(key, { to: mail.to[0] ?? "", subject: mail.subject, text: mail.text })
         return Response.json({ id: `mail_${mails.size}` })
       }
+      if (url === BULLETIN_URL) return new Response(RATES)
       const known = url.startsWith("https://api.stripe.com/") ? provider({ url, body }) : undefined
       return known
         ? known.fetch(url, { method, body })

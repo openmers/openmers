@@ -137,6 +137,7 @@ export const commerceRpc = {
   priceLists: {
     key: () => [["admin", "priceLists"]],
     list: procedure(["admin", "priceLists", "list"], priceLists.list),
+    rates: procedure(["admin", "priceLists", "rates"], priceLists.rates),
     create: procedure(["admin", "priceLists", "create"], priceLists.create),
     update: procedure(["admin", "priceLists", "update"], priceLists.update),
     duplicate: procedure(["admin", "priceLists", "duplicate"], priceLists.duplicate),

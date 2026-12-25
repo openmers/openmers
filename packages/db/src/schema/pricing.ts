@@ -19,12 +19,14 @@ import { createdAt, publicId, updatedAt } from "./columns"
 /**
  * Source price × `rate`, changed by `percent`, then moved to the nearest `ending` (99 = x.99).
  * `compareAt: false` leaves the price before the discount out; unset takes it along.
+ * `autoRate`: the daily rate job writes `rate`.
  */
 export type FollowRule = {
   rate: number
   percent: number
   ending: number | null
   compareAt?: boolean
+  autoRate?: boolean
 }
 
 export const priceLists = sqliteTable(

@@ -42,6 +42,7 @@ import { storageFromEnv } from "./platform/node/storage"
 import { trustedProxies } from "./platform/node/trustedProxies"
 import { smsFromEnv, smsWorks } from "./platform/sms"
 import { store } from "./store"
+import { loadRates } from "./worker/loadRates"
 import { createPoller } from "./worker/poller"
 
 // Node entry point (`01-platform-arayuzu` §11): env → Platform → app.
@@ -110,6 +111,7 @@ const delivery = {
 const poller = createPoller({
   platform,
   payments: async (now) => (await commerce.get(now)).payments,
+  loadRates,
   onTick: async (now) => {
     await storeAppClock(platform, now)
     await runAgentCronTick(platform, agentRuntime, now, commerce)

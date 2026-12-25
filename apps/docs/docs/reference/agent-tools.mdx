@@ -5,7 +5,7 @@ sidebar:
   label: "Agent tools"
 ---
 
-The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 460 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
+The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 461 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
 
 ## Admins
 
@@ -516,6 +516,7 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | Tool | Risk | Permission | What it does |
 | --- | --- | --- | --- |
 | `priceLists_list` | read | `prices:read` | List the channel's price lists. |
+| `priceLists_rates` | read | `prices:read` | The central bank's newest exchange rates, as lira for one unit of each currency. |
 | `priceLists_create` | write | `prices:write` | Create a price list; `customerGroupIds` gives a contract list to commerce groups. |
 | `priceLists_update` | write | `prices:write` | Update a price list's name, priority, dates or customer groups. |
 | `priceLists_duplicate` | write | `prices:write` | Copy a sale or contract price list with all its prices as a new list. |

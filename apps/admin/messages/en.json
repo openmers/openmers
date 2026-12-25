@@ -3945,5 +3945,7 @@
   "only_for": "Only for",
   "any_other": "Any other",
   "main_contact": "Main contact",
-  "combines_with": "Combines with"
+  "combines_with": "Combines with",
+  "update_rate_daily": "Update the rate every day",
+  "update_rate_daily_hint": "The selling rate of the Central Bank of Türkiye, taken at 15:35 (Türkiye) on working days. The prices of this list move with it. {day}: {rate}"
 }

@@ -30,6 +30,7 @@ import { agentRoom, type KeepAlive, type RoomNamespace, roomFor } from "./worker
 import { readBookmark, withBookmark } from "./worker/bookmark"
 import { r2S3Credentials, readWorkerEnv, type WorkerConfig, WorkerConfigError } from "./worker/env"
 import { workerJobHandlers } from "./worker/jobHandlers"
+import { loadRates } from "./worker/loadRates"
 
 /**
  * Cloudflare Workers entry point (`01-platform-arayuzu` §11): the same `createApp` as the Node
@@ -219,7 +220,8 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
     const wake = counters.claimed === BATCH || platform.queuedJobs()
     if (wake) await platform.enqueue(WAKE)
     if (kind === "scheduled") {
-      await runMaintenanceOnce(platform, { now, payments: (await commerce.get(now)).payments })
+      const { payments } = await commerce.get(now)
+      await runMaintenanceOnce(platform, { now, payments, loadRates })
       console.log("scheduled tick", counters)
     }
     for (const run of agentRuns) await run()

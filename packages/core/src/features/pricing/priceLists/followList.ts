@@ -5,6 +5,7 @@ import { alias } from "drizzle-orm/sqlite-core"
 import { type AtomicStatement, type Platform, sqlStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { auditActorOf } from "../../catalog/products/types"
+import { dailyRates, rateBetween } from "../rates/dailyRates"
 import { type PricingCtx, PricingError } from "../types"
 
 /** ISO minor-unit digits of a currency (JPY 0, USD 2, KWD 3). */
@@ -27,23 +28,25 @@ function followed(column: SQL, factor: number, ending: number | null): SQL {
 
 /**
  * Brings `target` in line with `source`: adds missing prices, moves the ones the rule wrote before and
- * drops those whose source is gone. `variants` narrows the work to these public ids.
+ * drops those whose source is gone. `variants` narrows the work to these public ids; nothing is written
+ * unless `guard` holds.
  */
-function followStatements(
+export function followStatements(
   source: List,
   target: List,
   rule: FollowRule,
   now: number,
-  variants?: readonly string[],
+  { variants, guard }: { variants?: readonly string[]; guard?: SQL } = {},
 ): AtomicStatement[] {
   const factor =
     rule.rate *
     (1 + rule.percent / 100) *
     10 ** (digitsOf(target.currency) - digitsOf(source.currency))
-  const only = variants
+  const chosen = variants
     ? sql`AND "variant_id" IN (SELECT "id" FROM "product_variants"
         WHERE "public_id" IN (SELECT value FROM json_each(${JSON.stringify(variants)})))`
     : sql``
+  const only = guard ? sql`${chosen} AND ${guard}` : chosen
   return [
     sqlStatement(sql`INSERT INTO "prices" ("price_list_id", "variant_id", "min_qty", "amount",
         "compare_at_amount", "currency", "derived", "created_at", "updated_at")
@@ -77,7 +80,7 @@ export async function refollowStatements(
     .from(priceLists)
     .innerJoin(source, eq(source.id, priceLists.fxSourcePriceListId))
     .where(eq(priceLists.id, list.id))
-  return row?.rule ? followStatements(row.source, list, row.rule, now, variants) : []
+  return row?.rule ? followStatements(row.source, list, row.rule, now, { variants }) : []
 }
 
 /** After prices of these lists changed: the lists that follow them change too. */
@@ -106,7 +109,7 @@ export async function updateFollowers(
   await p.atomic(
     followers.flatMap(({ rule, sourceId, ...target }) => {
       const source = sources.find((list) => list.id === sourceId)
-      return source && rule ? followStatements(source, target, rule, now, variants) : []
+      return source && rule ? followStatements(source, target, rule, now, { variants }) : []
     }),
   )
   await p.purge(followers.map((list) => `pl:${list.publicId}`))
@@ -179,6 +182,13 @@ export async function followPriceList(ctx: PricingCtx, input: FollowInput): Prom
               ? "the rate is 1 within one currency"
               : null
   if (wrong) throw new PricingError("INVALID_INPUT", wrong)
+  if (rule.autoRate) {
+    const rate = rateBetween(await dailyRates(p), source.currency, target.currency)
+    if (rate === null || source.currency === target.currency) {
+      throw new PricingError("INVALID_INPUT", "there is no daily rate between these currencies")
+    }
+    rule.rate = rate
+  }
   await p.atomic([
     set({ followRule: rule, fxSourcePriceListId: source.id }),
     ...(input.overwrite

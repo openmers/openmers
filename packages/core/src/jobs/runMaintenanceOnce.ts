@@ -24,12 +24,18 @@ import { purgeSent, requeueStuck } from "../features/outbox"
 import { OUTBOX_LIMITS, type OutboxLimits } from "../features/outbox/types"
 import { syncAutomatedPolicies } from "../features/pages"
 import type { PaymentRegistry } from "../features/payments"
-import { maintainPriceLists } from "../features/pricing"
+import { maintainPriceLists, updateRates } from "../features/pricing"
 import { purgeVisits, verifyRecentDays } from "../features/reports"
 import { claimRun, finishRun, lastDoneRunAt } from "../features/scheduled"
 import { getSettings, resolveSetting } from "../features/settings"
 import type { Platform } from "../platform"
-import { CHECKOUT_TASKS, MAINTENANCE_TASKS } from "./maintenanceTasks"
+import {
+  CHECKOUT_TASKS,
+  describeError,
+  MAINTENANCE_TASKS,
+  type MaintenanceTaskResult,
+  RATES_TASK,
+} from "./maintenanceTasks"
 import { purgeExpiredAuth } from "./purgeExpiredAuth"
 import { runAlertCheck } from "./runAlertCheck"
 import { runScheduledPublishing } from "./runScheduledPublishing"
@@ -44,17 +50,10 @@ const TASK_TIMEOUT_MS = 120_000
 /** Daily report verification claims one run per UTC day, independent of the 5-min sweep period. */
 const DAY_MS = 86_400_000
 
-export type MaintenanceTaskResult = {
-  /** `false` = the period was already claimed by another trigger; the job did not run. */
-  ran: boolean
-  affected: number
-  error?: string
-}
-
 export type MaintenanceResult = {
   period: number
   tasks: Record<keyof typeof MAINTENANCE_TASKS, MaintenanceTaskResult> &
-    Partial<Record<keyof typeof CHECKOUT_TASKS, MaintenanceTaskResult>>
+    Partial<Record<keyof typeof CHECKOUT_TASKS | "updateRates", MaintenanceTaskResult>>
 }
 
 export type RunMaintenanceOnceInput = {
@@ -64,10 +63,8 @@ export type RunMaintenanceOnceInput = {
   taskTimeoutMs?: number
   /** Installed payment methods; enables the manual-method sweep and reconciliation. */
   payments?: Pick<PaymentRegistry, "all">
-}
-
-function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  /** Loads the central bank's bulletin; enables the daily exchange rates. */
+  loadRates?: () => Promise<string>
 }
 
 /**
@@ -231,7 +228,10 @@ export async function runMaintenanceOnce(
       return result.queued
     }),
   }
-  const { payments } = input
+  const { payments, loadRates } = input
+  if (loadRates) {
+    tasks.updateRates = await run(RATES_TASK, () => updateRates(platform, input.now, loadRates))
+  }
   if (payments) {
     const ctx = { platform, now: input.now }
     const manual = payments

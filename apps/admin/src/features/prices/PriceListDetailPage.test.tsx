@@ -48,6 +48,32 @@ function handlers(permissions: string[]) {
 }
 
 describe("PriceListDetailPage", () => {
+  it("follows the bank's rate every day unless the rate is typed in", async () => {
+    const euro = { ...baseList, publicId: "pl_eur", name: "Europe", currency: "EUR" }
+    const api = mockApi({
+      ...handlers(["prices:read", "prices:write"]),
+      "admin.priceLists.list": () => [{ ...baseList, isDefault: true }, euro],
+      "admin.priceLists.rates": () => ({ day: "2026-12-24", lira: { TRY: 1, USD: 45, EUR: 50 } }),
+      "admin.priceLists.follow": () => ({ ok: true, publicId: "pl_eur" }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/prices/pl_eur?embedded=1")
+    await user.click(await screen.findByRole("combobox", { name: "Take prices from" }))
+    await user.click(await screen.findByRole("option", { name: "Basic (USD)" }))
+    const rate = await screen.findByLabelText("1 USD in EUR")
+    await waitFor(() => expect(rate).toHaveValue("0.9"))
+    expect(rate).toBeDisabled()
+    await user.click(screen.getByRole("button", { name: "Save rule" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.priceLists.follow")[0]?.input).toMatchObject({
+        follow: { rate: 0.9, autoRate: true },
+      }),
+    )
+    await user.click(screen.getByRole("switch", { name: "Update the rate every day" }))
+    expect(rate).toBeEnabled()
+    expect(rate).toHaveValue("0.9")
+  })
+
   it("saves a rule that takes the prices from another list", async () => {
     const euro = { ...baseList, publicId: "pl_eur", name: "Europe", currency: "EUR" }
     const api = mockApi({

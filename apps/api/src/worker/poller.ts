@@ -36,6 +36,8 @@ export type PollerOptions = {
   scheduler?: Scheduler
   /** Installed payment methods; enables the checkout sweep and reconciliation in maintenance. */
   payments?: (now: number) => Promise<Pick<PaymentRegistry, "all">>
+  /** Loads the exchange rates of the day; without it they are not updated. */
+  loadRates?: () => Promise<string>
   /** A tick error does not crash the process; it is reported and the next tick is awaited. */
   onError?: (error: unknown) => void
   /** Extra per-tick work (agent cron triggers); runs even when the outbox batch is empty. */
@@ -79,7 +81,11 @@ export function createPoller(opts: PollerOptions): Poller {
     const counters = await runOutboxOnce(opts.platform, opts.handlers, { now: at, limit })
     if (lastMaintenanceAt === undefined || at - lastMaintenanceAt >= maintenanceEveryMs) {
       lastMaintenanceAt = at
-      await runMaintenanceOnce(opts.platform, { now: at, payments: await opts.payments?.(at) })
+      await runMaintenanceOnce(opts.platform, {
+        now: at,
+        payments: await opts.payments?.(at),
+        loadRates: opts.loadRates,
+      })
     }
     return counters
   }

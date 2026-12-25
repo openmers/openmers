@@ -15,7 +15,7 @@ Her varyantın temel fiyat listesinde bir fiyatı vardır. **Ayarlar → Fiyat l
 
    ![Ayarlar → Fiyat listeleri sayfasını açın ve Fiyat listesi oluştur düğmesine basın](../../media/tr/price-list-1.webp)
 
-2. Adı yazıp para birimini seçin. Yeni liste ana fiyatlarınızdan başlar: kuru, yüzde kaç artırıp azaltacağınızı ve fiyat sonunu girin. Para birimi ve tür sonradan değişmez.
+2. Adı yazıp para birimini seçin. Yeni liste ana fiyatlarınızdan başlar. Kur Merkez Bankası'ndan gelir veya siz yazarsınız. Yüzde kaç artırıp azaltacağınızı ve fiyat sonunu girin. Para birimi ve tür sonradan değişmez.
 
    ![Para birimini ve fiyatların nasıl değişeceğini seçin](../../media/tr/price-list-2.webp)
 
@@ -41,7 +41,13 @@ Tabloda ad veya SKU ile arayın. Yalnız elle girilenleri, kuraldan gelenleri ve
 
 ## Başka bir para biriminde nasıl satılır?
 
-Para birimini kanala ekleyin, onunla bir [pazar](/settings/channels) oluşturun ve o para biriminde bir fiyat listesi ekleyin. Kuru siz yazarsınız, kendiliğinden değişmez. Fiyat sonuna `99` yazarsanız 24,99 gibi fiyatlar çıkar.
+Para birimini kanala ekleyin, onunla bir [pazar](/settings/channels) oluşturun ve o para biriminde bir fiyat listesi ekleyin. Kur Merkez Bankası'ndan gelir veya siz yazarsınız. Fiyat sonuna `99` yazarsanız 24,99 gibi fiyatlar çıkar.
+
+## Döviz kuru nasıl güncel kalır?
+
+Listenin kuralında **Kuru her gün güncelle** anahtarını açın. Yeni listelerde açık gelir. Kur, [Merkez Bankası](https://www.tcmb.gov.tr/kurlar/today.xml) döviz satış kurudur. Yayınlandıktan beş dakika sonra, iş günleri Türkiye saatiyle 15:35'te alınır. Listenin fiyatları da aynı anda değişir, elle yazdıklarınız yerinde kalır.
+
+Bankanın listesindeki her iki para birimi arasında çalışır, örneğin dolardan euroya da çevirir. Hafta sonu ve resmî tatilde son kur geçerli kalır. Bankaya ulaşılamazsa da son kur kalır ve mağaza yeniden dener. Kuru kendiniz yazmak için anahtarı kapatın.
 
 ## Müşteri gruplarına özel fiyat nasıl verilir?
 

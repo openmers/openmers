@@ -2,7 +2,12 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { bulkInput, bulkResults } from "../shared/bulk"
-import { adminPricesClear, adminPricesImportCsv, adminPricesList } from "./priceTable"
+import {
+  adminPriceListsRates,
+  adminPricesClear,
+  adminPricesImportCsv,
+  adminPricesList,
+} from "./priceTable"
 
 // Admin pricing surface (roadmap 16): list CRUD + reading/writing variant prices.
 // Money is an integer in minor units; the currency comes from the list, not from the client per entry.
@@ -31,6 +36,10 @@ const followSchema = z.object({
     .boolean()
     .optional()
     .describe("false = without the price before the discount; default true."),
+  autoRate: z
+    .boolean()
+    .optional()
+    .describe("true = the central bank's rate, updated every working day; `rate` is then ignored."),
 })
 
 const priceListSchema = z.object({
@@ -193,6 +202,7 @@ export const adminPricesSet = adminProcedure("prices:write")
 
 export const adminPriceLists = {
   list: adminPriceListsList,
+  rates: adminPriceListsRates,
   create: adminPriceListsCreate,
   update: adminPriceListsUpdate,
   duplicate: adminPriceListsDuplicate,

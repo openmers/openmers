@@ -34,6 +34,7 @@ import {
   priceListTypes,
 } from "./priceForm"
 import { type Rule, type RuleValues, readRule, toRuleValues } from "./priceRule"
+import { useDailyRate } from "./useDailyRate"
 
 const typeLabels: Record<PriceListType, string> = {
   base: m.base(),
@@ -65,6 +66,7 @@ export function CreatePriceListPage() {
   const rule = ruleChoice ?? toRuleValues(null, main?.publicId)
   const sources = lists.filter((list) => !list.follow)
   const source = sources.find((list) => list.publicId === rule.source)
+  const daily = useDailyRate(source?.currency, values.currency)
   const channel = useActiveChannel()
   // One list of base prices per currency; further ones are sales or contracts.
   const hasBase = lists.some((list) => list.type === "base" && list.currency === values.currency)
@@ -100,7 +102,7 @@ export function CreatePriceListPage() {
     // Both lists have to treat tax the same way.
     const includesTax = source && values.currency ? source.includesTax : values.includesTax
     const built = buildCreate({ ...values, type, includesTax })
-    const follow = source ? readRule(rule, source, values.currency) : null
+    const follow = source ? readRule(rule, source, values.currency, daily.rate) : null
     setErrors(built.errors)
     if (Object.keys(built.errors).length > 0 || follow?.problem) return
     create.mutate({ input: built.input, follow: follow?.rule ?? null })
@@ -171,6 +173,7 @@ export function CreatePriceListPage() {
           value={rule}
           sources={sources}
           currency={values.currency}
+          daily={daily}
           onChange={setRule}
         />
       ) : null}

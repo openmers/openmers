@@ -5,6 +5,8 @@ import * as entry from "./worker"
 import worker, { type WorkerEnv } from "./worker"
 import { BOOKMARK_COOKIE, BOOKMARK_HEADER } from "./worker/bookmark"
 
+vi.mock("./worker/loadRates", () => ({ loadRates: () => Promise.reject(new Error("offline")) }))
+
 const SECRET = "test-auth-secret-0123456789abcdef0123"
 const NOW = 1_700_000_000_000
 const HOST = "shop.test"

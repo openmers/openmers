@@ -79,3 +79,14 @@ export const adminPricesImportCsv = adminProcedure("prices:write")
       errors: z.array(z.object({ line: z.number().int(), message: z.string() })),
     }),
   )
+
+/** `admin.priceLists.rates`: `null` until the first rates came in. */
+export const adminPriceListsRates = adminProcedure("prices:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary: "The central bank's newest exchange rates, as lira for one unit of each currency.",
+    }),
+  )
+  .input(z.object({}))
+  .output(z.object({ day: z.string(), lira: z.record(z.string(), z.number()) }).nullable())
