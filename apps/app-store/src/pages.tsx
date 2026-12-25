@@ -13,6 +13,7 @@ import {
   Text,
 } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { publishPath } from "./signIn"
 import { type Lang, WORDS } from "./words"
 
 const home = (lang: Lang) => (lang === "en" ? "/" : `/${lang}`)
@@ -47,7 +48,7 @@ export function Page(props: {
               Openmers Apps
             </a>
             <nav className="ms-auto flex items-center gap-4 text-sm">
-              <a href={WORDS[lang].docs} className="text-link hover:underline">
+              <a href={publishPath(lang)} className="text-link hover:underline">
                 {WORDS[lang].publish}
               </a>
               <a href={at(other)} hrefLang={other} className="text-link hover:underline">

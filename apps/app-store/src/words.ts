@@ -21,7 +21,6 @@ const en = {
   withdrawn: "This app was taken out of the store:",
   all: "All apps",
   publish: "Publish your own app",
-  docs: "https://docs.openmers.com/develop/publish-apps",
   missing: "There is no such app.",
   down: "The list cannot be read right now. Try again in a few minutes.",
 }
@@ -49,7 +48,6 @@ const tr: typeof en = {
   withdrawn: "Bu uygulama mağazadan çekildi:",
   all: "Bütün uygulamalar",
   publish: "Kendi uygulamanızı yayınlayın",
-  docs: "https://docs.openmers.com/tr/develop/publish-apps",
   missing: "Böyle bir uygulama yok.",
   down: "Liste şu an okunamıyor. Birkaç dakika sonra yeniden deneyin.",
 }

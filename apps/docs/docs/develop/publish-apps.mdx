@@ -5,7 +5,7 @@ sidebar:
   label: "Publish an app"
 ---
 
-Shops add apps by others only from the app store at [apps.openmers.com](https://apps.openmers.com). You send an app there with a pull request on GitHub. A person reads every version before shops see it.
+Shops add apps by others only from the app store at [apps.openmers.com](https://apps.openmers.com). You connect GitHub, choose the repository of your app and send it. A person reads every version before shops see it.
 
 An app for your own shop needs none of this. [Upload its folder](/develop/first-app).
 
@@ -18,19 +18,22 @@ An app for your own shop needs none of this. [Upload its folder](/develop/first-
 ## How do you send it?
 
 <Steps>
-<Step title="Copy the app">
+<Step title="Connect GitHub">
 
-Fork [github.com/openmers/apps](https://github.com/openmers/apps) and put the files of your app into `apps/<key>`. The key is its short name, such as `packing-list`. Shops see it in addresses, and it cannot change later.
+Open [apps.openmers.com/publish](https://apps.openmers.com/publish) and choose **Continue with GitHub**. Then choose which repositories Openmers may read. It never changes them.
 
 </Step>
-<Step title="Describe it">
+<Step title="Choose the repository">
 
-Add `listing.json` beside `app.json`:
+`app.json` has to be at its top or in a folder. When there are several apps in it, you choose one.
+
+</Step>
+<Step title="Describe the app">
+
+Fill in the short name, version, license and what the app does. The short name is part of addresses and cannot change later. To fill the form in advance, keep a `listing.json` beside `app.json`:
 
 ```json
 {
-  "publisher": "your-github-name",
-  "source": "https://github.com/your-github-name/packing-list",
   "version": "1.0.0",
   "license": "MIT",
   "about": {
@@ -39,20 +42,15 @@ Add `listing.json` beside `app.json`:
 }
 ```
 
-`about` needs English and may have more languages, such as `tr`. Each text has 20 to 500 characters.
-
 </Step>
-<Step title="Open a pull request">
+<Step title="Send it">
 
-A check runs by itself and says what is wrong, if anything. Its page also lists what your app may do. Then a person reads the code.
-
-</Step>
-<Step title="Wait for the approval">
-
-When the request is merged, the app is in the store within a few minutes.
+The files are copied to [github.com/openmers/apps](https://github.com/openmers/apps) as a pull request. A check runs there and says what is wrong, if anything. Then a person reads the code. Once approved, the app is in the store within a few minutes.
 
 </Step>
 </Steps>
+
+To correct something while you wait, change your repository and send the app again. The same request gets the new files. You can also open a pull request there yourself.
 
 ## What is checked?
 
@@ -64,7 +62,7 @@ When the request is merged, the app is in the store within a few minutes.
 
 ## How do you bring out a new version?
 
-Change the files in the same folder, raise `version` and open another pull request. Only the publisher can do this.
+Change your repository, send the app again and raise the version. Only the account the app belongs to can do this. A push to the repository alone changes nothing in the store.
 
 Shops look for new versions every morning. An approved one waits there as a draft, with new permissions marked, until someone in the shop applies it.
 

@@ -75,7 +75,7 @@ const manifestOf = (files: Record<string, string>): StoreAppManifest | null => {
 }
 
 /** Addresses of the store itself. */
-const RESERVED = ["tr", "en", "files", "assets"]
+const RESERVED = ["tr", "en", "files", "assets", "publish"]
 
 /** What a person should look at before approving, in plain words. */
 function summary(key: string, now: Folder, before: Folder | null): string {

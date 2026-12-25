@@ -5,7 +5,7 @@ sidebar:
   label: "Uygulama yayınlama"
 ---
 
-Mağazalar başkalarının uygulamalarını yalnız [apps.openmers.com](https://apps.openmers.com/tr) adresindeki uygulama mağazasından ekler. Uygulamanızı oraya GitHub'da bir pull request ile gönderirsiniz. Mağazalar görmeden önce her sürümü bir insan okur.
+Mağazalar başkalarının uygulamalarını yalnız [apps.openmers.com](https://apps.openmers.com/tr) adresindeki uygulama mağazasından ekler. GitHub'ı bağlar, uygulamanızın deposunu seçer ve gönderirsiniz. Mağazalar görmeden önce her sürümü bir insan okur.
 
 Kendi mağazanız için yazdığınız uygulamada bunların hiçbiri gerekmez. [Klasörünü yükleyin](/develop/first-app).
 
@@ -18,19 +18,22 @@ Kendi mağazanız için yazdığınız uygulamada bunların hiçbiri gerekmez. [
 ## Nasıl gönderilir?
 
 <Steps>
-<Step title="Uygulamayı kopyalayın">
+<Step title="GitHub'ı bağlayın">
 
-[github.com/openmers/apps](https://github.com/openmers/apps) deposunu çatallayın (fork) ve uygulamanızın dosyalarını `apps/<anahtar>` klasörüne koyun. Anahtar, `packing-list` gibi kısa bir addır. Adreslerde görünür ve sonradan değişmez.
+[apps.openmers.com/tr/publish](https://apps.openmers.com/tr/publish) sayfasını açın ve **GitHub ile devam et**'e basın. Sonra Openmers'ın hangi depoları okuyabileceğini seçin. Openmers depolarınızı hiçbir zaman değiştirmez.
 
 </Step>
-<Step title="Tanıtın">
+<Step title="Depoyu seçin">
 
-`app.json` dosyasının yanına `listing.json` ekleyin:
+`app.json` deponun en üstünde ya da bir klasörde olmalı. Depoda birden çok uygulama varsa birini seçersiniz.
+
+</Step>
+<Step title="Uygulamayı tanıtın">
+
+Kısa adı, sürümü, lisansı ve uygulamanın ne işe yaradığını yazın. Kısa ad adreslerde görünür ve sonradan değişmez. Form hazır dolsun isterseniz `app.json` yanında bir `listing.json` tutun:
 
 ```json
 {
-  "publisher": "github-adiniz",
-  "source": "https://github.com/github-adiniz/packing-list",
   "version": "1.0.0",
   "license": "MIT",
   "about": {
@@ -40,20 +43,15 @@ Kendi mağazanız için yazdığınız uygulamada bunların hiçbiri gerekmez. [
 }
 ```
 
-`about` içinde İngilizce zorunludur, `tr` gibi başka diller de olabilir. Her metin 20 ile 500 karakter arasındadır.
-
 </Step>
-<Step title="Pull request açın">
+<Step title="Gönderin">
 
-Kontrol kendiliğinden çalışır ve yanlış bir şey varsa yazar. Sayfasında uygulamanın neler yapabileceği de listelenir. Sonra kodu bir insan okur.
-
-</Step>
-<Step title="Onayı bekleyin">
-
-İstek birleştirilince uygulama birkaç dakika içinde mağazada görünür.
+Dosyalar [github.com/openmers/apps](https://github.com/openmers/apps) deposuna pull request olarak kopyalanır. Orada kontrol çalışır ve yanlış bir şey varsa yazar. Sonra kodu bir insan okur. Onaylanınca uygulama birkaç dakika içinde mağazada görünür.
 
 </Step>
 </Steps>
+
+Beklerken bir şeyi düzeltmek için deponuzu değiştirip uygulamayı yeniden gönderin. Yeni dosyalar aynı isteğe eklenir. İsterseniz orada kendiniz de pull request açabilirsiniz.
 
 ## Neler kontrol edilir?
 
@@ -65,7 +63,7 @@ Kontrol kendiliğinden çalışır ve yanlış bir şey varsa yazar. Sayfasında
 
 ## Yeni sürüm nasıl çıkar?
 
-Aynı klasördeki dosyaları değiştirin, `version` değerini yükseltin ve yeni bir pull request açın. Bunu yalnız yayıncı yapabilir.
+Deponuzu değiştirin, uygulamayı yeniden gönderin ve sürümü yükseltin. Bunu yalnız uygulamanın sahibi olan hesap yapabilir. Depoya yalnız kod göndermek mağazada hiçbir şeyi değiştirmez.
 
 Mağazalar her sabah yeni sürüme bakar. Onaylanan sürüm orada taslak olarak bekler ve yeni yetkileri işaretli görünür. Mağazadan biri uygulayana kadar hiçbir şey değişmez.
 

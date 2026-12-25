@@ -1,15 +1,8 @@
 import { catalogSchema, filesDigest } from "@openmers/contract/appCatalog"
 import { expect, it, vi } from "vitest"
+import { archive, entry } from "./testArchive"
 import { createStore } from "./worker"
 
-const entry = (path: string, text: string, type = "0") => {
-  const body = Buffer.from(text)
-  const head = Buffer.alloc(512)
-  head.write(path.slice(0, 100), 0)
-  head.write(body.length.toString(8).padStart(11, "0"), 124)
-  head.write(type, 156)
-  return Buffer.concat([head, body, Buffer.alloc((512 - (body.length % 512)) % 512)])
-}
 const listing = {
   publisher: "acme",
   source: "https://github.com/acme/depot",
@@ -22,23 +15,23 @@ const LONG = `${"deep/".repeat(25)}part.js`
 
 function setup(more: object = {}) {
   const github = vi.fn(async (_url: string) => {
-    const path = `apps-main/apps/depot/${LONG}`
+    const path = `repo-main/apps/depot/${LONG}`
     const pax = `${path.length + 10} path=${path}\n`
-    const parts = [
+    const files = {
+      "README.md": "hi",
+      "apps/broken/app.json": "{",
+      "apps/depot/README.md": "hi",
+      "apps/depot/app.json": MANIFEST,
+      "apps/depot/listing.json": JSON.stringify({ ...listing, ...more }),
+    }
+    const special = [
       entry("pax_global_header", "52 comment=a1\n", "g"),
-      entry("apps-main/README.md", "hi"),
-      entry("apps-main/apps/", "", "5"),
-      entry("apps-main/apps/broken/app.json", "{"),
-      entry("apps-main/apps/depot/README.md", "hi"),
-      entry("apps-main/apps/depot/app.json", MANIFEST),
-      entry("apps-main/apps/depot/listing.json", JSON.stringify({ ...listing, ...more })),
+      entry("repo-main/apps/", "", "5"),
+      entry("repo-main/apps/depot/link.js", "", "2"),
       entry("x", pax, "x"),
       entry(path, "long"),
-      entry("apps-main/apps/depot/link.js", "", "2"),
-      Buffer.alloc(1024),
     ]
-    const tar = new Blob([Buffer.concat(parts)]).stream()
-    return new Response(tar.pipeThrough(new CompressionStream("gzip")))
+    return new Response(archive(files, special))
   })
   const answer = createStore(github as unknown as typeof fetch)
   const get = (path: string, now = 0) =>

@@ -20,11 +20,20 @@ export type StoreEntry = { app: CatalogApp; files: Record<string, string> }
 
 /** What the list shows of `app.json`; the check of the pull request read all of it. */
 const manifestSchema = z.object({
-  name: z.string(),
+  name: z.string().trim().min(1).max(60),
   icon: z.unknown().optional(),
   permissions: z.array(z.string()).default([]),
   services: z.array(z.object({ host: z.string() })).default([]),
 })
+
+/** NULL when it is not an `app.json` at all; what exactly is wrong with one says the check. */
+export function readManifest(text: string) {
+  try {
+    return manifestSchema.parse(JSON.parse(text))
+  } catch {
+    return null
+  }
+}
 
 async function readEntry(key: string, all: Map<string, string>): Promise<StoreEntry> {
   const listing = listingSchema.parse(JSON.parse(all.get(LISTING_FILE) ?? ""))
