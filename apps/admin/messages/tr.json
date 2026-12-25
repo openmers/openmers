@@ -397,7 +397,6 @@
   "create_tags_to_group_blog_posts": "Blog yazılarını gruplamak için etiket oluşturun.",
   "translations": "Çeviriler",
   "title": "Başlık",
-  "leave_empty_to_generate_from_the_title_an": "Boş bırakırsanız başlıktan üretilir; kayıtlı kısa ad değişmediyse korunur.",
   "excerpt": "Özet",
   "preview": "Önizleme",
   "write_a_post_body": "Yazı içeriğini yazın",
@@ -413,7 +412,6 @@
   "delete_tag": "Etiketi sil",
   "this_removes_the_tag_from_every_post_the": "Etiket tüm yazılardan kaldırılır. Kayıt saklanır ve sonra geri getirilebilir.",
   "tag_saved": "Etiket kaydedildi",
-  "leave_empty_to_generate_from_the_name_an": "Boş bırakırsanız addan üretilir; kayıtlı kısa ad değişmediyse korunur.",
   "admin_address": "Yönetim adresi",
   "admin_screen": "Yönetim ekranı",
   "the_agent_wants_to_read_this_address_which": "Ajan bu sohbette yeni olan bu adresi okumak istiyor.",
@@ -3954,5 +3952,7 @@
   "price_by_rate_title": "{currency} fiyatları kura göre belirlensin mi?",
   "price_by_rate_text": "{currency} fiyatı olmayan her ürün kura göre fiyat alır, fiyat her iş günü güncellenir. Elle yazdığınız fiyatlar değişmez, istediğiniz üründe sabit fiyata dönebilirsiniz. Şu anki kur: {rate}.",
   "rate_tax_note_in": "{from} fiyatlarınız vergi hariç, {to} fiyatlarınız vergi dahil. Kur vergiyi eklemez. Eklemek için {to} fiyat listesinin kuralına vergi oranını artış yüzdesi olarak yazın.",
-  "rate_tax_note_out": "{from} fiyatlarınız vergi dahil, {to} fiyatlarınız vergi hariç. Kur vergiyi düşmez. Düşmek için {to} fiyat listesinin kuralına azaltma yüzdesi yazın."
+  "rate_tax_note_out": "{from} fiyatlarınız vergi dahil, {to} fiyatlarınız vergi hariç. Kur vergiyi düşmez. Düşmek için {to} fiyat listesinin kuralına azaltma yüzdesi yazın.",
+  "address_ending": "Adres sonu (slug)",
+  "address_ending_hint": "Web adresinin sonu. İstediğiniz gibi değiştirin, harf, boşluk ve işaretler adrese uygun hâle gelir. Boş bırakırsanız addan üretilir. Eski adres yenisine yönlenir."
 }

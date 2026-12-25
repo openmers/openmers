@@ -1,7 +1,7 @@
+import { toSlug } from "@openmers/contract/slug"
 import { type MarketingLink, marketingCampaigns } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import { auditStatement } from "../audit"
-import { toSlug } from "../catalog"
 import { auditActorOf } from "../customers/account/auditActor"
 import { encodeCrockford, newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
 import { getMarketingCampaign, type MarketingCampaign } from "./read"

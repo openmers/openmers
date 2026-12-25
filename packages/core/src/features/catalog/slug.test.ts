@@ -1,5 +1,5 @@
+import { toSlug } from "@openmers/contract/slug"
 import { describe, expect, it } from "vitest"
-import { toSlug } from "./slug"
 
 describe("toSlug", () => {
   it("transliterates Turkish letters", () => {
@@ -8,6 +8,7 @@ describe("toSlug", () => {
 
   it("uses the German locale map", () => {
     expect(toSlug("Grün & Blau", "de")).toBe("gruen-und-blau")
+    expect(toSlug("Kahve & Şeker", "tr-TR")).toBe("kahve-ve-seker")
   })
 
   it("treats dots and slashes as word separators", () => {

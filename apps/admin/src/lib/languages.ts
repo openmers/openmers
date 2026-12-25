@@ -83,3 +83,17 @@ export function mainTranslation<T extends { lang: string }>(
   const lang = firstLanguage(items, languages)
   return items.find((item) => item.lang === lang)
 }
+
+/**
+ * The entries to show, each with its place in `items`. Texts in a language the shop took out stay
+ * stored, but are shown only when a record has nothing in the shop's own languages.
+ */
+export function shownTranslations<T extends { lang: string }>(
+  items: readonly T[],
+  languages: readonly string[],
+): (T & { index: number })[] {
+  const main = firstLanguage(items, languages)
+  return items
+    .map((item, index) => ({ ...item, index }))
+    .filter(({ lang }) => languages.includes(lang) || lang === main)
+}

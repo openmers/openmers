@@ -1,7 +1,7 @@
+import { toSlug } from "@openmers/contract/slug"
 import { collectionTranslations } from "@openmers/db"
 import { and, eq, ne } from "drizzle-orm"
 import type { Db } from "../../../platform"
-import { toSlug } from "../../catalog"
 import { CollectionError } from "./types"
 
 const MAX_SLUG_LENGTH = 200
@@ -70,8 +70,8 @@ export async function resolveCreateSlug(
 
 /**
  * Update: a provided slug equal to the stored one is kept verbatim (existing URLs never change),
- * any other provided slug is normalized (collision is a DB `CONFLICT`), and a missing slug keeps the
- * stored one or is generated when that language has no stored row yet.
+ * any other provided slug is normalized (collision is a DB `CONFLICT`), an empty one is
+ * generated anew, and a missing one keeps the stored slug, or is generated when there is none yet.
  */
 export async function resolveUpdateSlug(
   db: Db,
@@ -85,6 +85,6 @@ export async function resolveUpdateSlug(
     if (storedSlug !== undefined && slug.trim() === storedSlug) return storedSlug
     return normalizeManualSlug(slug, lang)
   }
-  if (storedSlug !== undefined) return storedSlug
+  if (storedSlug !== undefined && slug === undefined) return storedSlug
   return generateSlug(db, lang, name, collectionId)
 }

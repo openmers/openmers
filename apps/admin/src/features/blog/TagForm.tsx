@@ -12,7 +12,8 @@ import {
 } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
-import { firstLanguage, useShopLanguages } from "../../lib/languages"
+import { SlugField } from "../../components/SlugField"
+import { firstLanguage, shownTranslations, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import type { TagErrors, TagFormValues, TagTranslationValues } from "./tagsForm"
 
@@ -37,6 +38,7 @@ export function TagForm({
   children?: ReactNode
 }) {
   const languages = useShopLanguages()
+  const shown = shownTranslations(values.translations, languages)
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -59,13 +61,13 @@ export function TagForm({
         <fieldset className="flex flex-col gap-3" disabled={!canSave}>
           <Tabs defaultValue={firstLanguage(values.translations, languages)}>
             <TabsList>
-              {values.translations.map((item) => (
+              {shown.map((item) => (
                 <TabsTrigger key={item.lang} value={item.lang}>
                   <LanguageLabel code={item.lang} />
                 </TabsTrigger>
               ))}
             </TabsList>
-            {values.translations.map((item, index) => (
+            {shown.map(({ index, ...item }) => (
               <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
                 <div className="flex flex-col gap-1">
                   <Label htmlFor={`name-${item.lang}`}>{m.name()}</Label>
@@ -77,16 +79,12 @@ export function TagForm({
                     onChange={(event) => rename(index, { name: event.target.value })}
                   />
                 </div>
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor={`slug-${item.lang}`}>{m.slug()}</Label>
-                  <Input
-                    id={`slug-${item.lang}`}
-                    value={item.slug}
-                    maxLength={200}
-                    onChange={(event) => rename(index, { slug: event.target.value })}
-                  />
-                  <Hint>{m.leave_empty_to_generate_from_the_name_an()}</Hint>
-                </div>
+                <SlugField
+                  lang={item.lang}
+                  value={item.slug}
+                  name={item.name}
+                  onChange={(slug) => rename(index, { slug })}
+                />
               </TabsContent>
             ))}
           </Tabs>

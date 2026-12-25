@@ -15,11 +15,13 @@ function primarySubtag(lang: string): string {
  * lowercased, de-duplicated to single `-`, trimmed and limited to 200 characters.
  */
 export function toSlug(input: string, lang: string): string {
-  const spaced = input.replace(WORD_SEPARATORS, " ")
+  const locale = primarySubtag(lang)
+  // the library knows "and" in some languages, Turkish is not one of them
+  const spaced = input.replace(WORD_SEPARATORS, " ").replace(/&/g, locale === "tr" ? " ve " : "&")
   const slug = slugify(spaced, {
     lower: true,
     trim: true,
-    locale: primarySubtag(lang),
+    locale,
     remove: KEEP,
   })
   return slug

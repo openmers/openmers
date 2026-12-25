@@ -1,6 +1,8 @@
 import { Hint, Input, Label, Tabs, TabsContent, TabsList, TabsTrigger } from "@openmers/ui"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { RichTextEditor } from "../../components/RichTextEditor"
+import { SlugField } from "../../components/SlugField"
+import { shownTranslations, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import type { FieldErrors, ProductFormValues, ProductTranslationValues } from "./productFormState"
 
@@ -32,18 +34,19 @@ export function ProductTranslationFields({
   lang: string
   onLangChange: (lang: string) => void
 }) {
+  const shown = shownTranslations(values.translations, useShopLanguages())
   return (
     <div className="flex flex-col gap-2">
       <Label>{m.translations()}</Label>
       <Tabs value={lang} onValueChange={onLangChange}>
         <TabsList>
-          {values.translations.map((item) => (
+          {shown.map((item) => (
             <TabsTrigger key={item.lang} value={item.lang}>
               <LanguageLabel code={item.lang} />
             </TabsTrigger>
           ))}
         </TabsList>
-        {values.translations.map((item, index) => (
+        {shown.map(({ index, ...item }) => (
           <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
               <Label htmlFor={`name-${item.lang}`}>{m.title()}</Label>
@@ -58,18 +61,12 @@ export function ProductTranslationFields({
                 }
               />
             </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor={`slug-${item.lang}`}>{m.handle()}</Label>
-              <Input
-                id={`slug-${item.lang}`}
-                value={item.slug}
-                maxLength={200}
-                onChange={(event) =>
-                  renameTranslation(values, onChange, index, { slug: event.target.value })
-                }
-              />
-              <Hint id="slug-hint">{m.generated_from_the_title_when_left_empty()}</Hint>
-            </div>
+            <SlugField
+              lang={item.lang}
+              value={item.slug}
+              name={item.name}
+              onChange={(slug) => renameTranslation(values, onChange, index, { slug })}
+            />
             <div className="flex flex-col gap-1">
               <Label htmlFor={`description-${item.lang}`}>{m.description()}</Label>
               <RichTextEditor

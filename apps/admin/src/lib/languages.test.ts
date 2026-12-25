@@ -5,6 +5,7 @@ import {
   languageName,
   mainTranslation,
   mergeLangs,
+  shownTranslations,
 } from "./languages"
 
 const text = (lang: string, name: string) => ({ lang, name })
@@ -42,4 +43,10 @@ it("calls a record by its name in the shop's main language, or what there is", (
   expect(mainTranslation(items, ["tr", "en"])?.name).toBe("Gömlek")
   expect(mainTranslation([text("en", "Shirt"), text("tr", "")], ["tr", "en"])?.name).toBe("Shirt")
   expect(mainTranslation([] as { lang: string }[], ["tr"])).toBeUndefined()
+})
+
+it("hides texts in a language the shop took out, unless a record has no others", () => {
+  const items = [text("en", "Shirt"), text("tr", "Gömlek")]
+  expect(shownTranslations(items, ["tr"])).toEqual([{ lang: "tr", name: "Gömlek", index: 1 }])
+  expect(shownTranslations([text("tr", ""), text("en", "Shirt")], ["tr"])).toHaveLength(2)
 })

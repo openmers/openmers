@@ -1,7 +1,7 @@
+import { toSlug } from "@openmers/contract/slug"
 import { productVariants } from "@openmers/db"
 import { and, gte, isNull, lt } from "drizzle-orm"
 import type { Db } from "../../../platform"
-import { toSlug } from "../slug"
 import type { ProductVariantInput } from "./types"
 
 const MAX_SKU_LENGTH = 200

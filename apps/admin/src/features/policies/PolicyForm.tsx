@@ -18,7 +18,7 @@ import { type FormEvent, useMemo, useState } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { mergeLangs, useShopLanguages } from "../../lib/languages"
+import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { serverLabel } from "../../lib/serverText"
 import { useUnsavedGuard } from "../../lib/useUnsavedGuard"
@@ -42,7 +42,7 @@ export function PolicyForm(props: Props) {
   const { role, label } = kind
   const navigate = useNavigate()
   const canWrite = usePermissions().can("pages:write")
-  const langs = mergeLangs(page?.translations ?? [], useShopLanguages())
+  const langs = useShopLanguages()
   const [lang, setLang] = useState(langs[0] ?? "en")
   const [automated, setAutomated] = useState(props.automated)
   const [drafts, setDrafts] = useState<Record<string, Draft>>({})

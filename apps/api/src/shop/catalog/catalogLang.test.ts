@@ -1,4 +1,5 @@
 import { createProduct, reindexProduct } from "@openmers/core"
+import { markets } from "@openmers/db"
 import { describe, expect, it } from "vitest"
 import { harness } from "./catalogHarness"
 
@@ -44,6 +45,17 @@ describe("shop catalog language", () => {
     const en = await h.get("product?slug=desk-lamp", { "x-openmers-lang": "en" })
     expect(en.status).toBe(200)
     expect(((await en.json()) as { product: { name: string } }).product.name).toBe("Desk Lamp")
+  })
+
+  it("shows a market in the shop's language when its own was taken out", async () => {
+    const h = await harness()
+    const market = { channelId: 1, currency: "USD", enabled: true, createdAt: 1, updatedAt: 1 }
+    await h.platform.db.insert(markets).values([
+      { ...market, publicId: "mkt_tr", name: "Türkiye", lang: "tr", position: 0 },
+      { ...market, publicId: "mkt_de", name: "Germany", lang: "de", position: 1 },
+    ])
+    const info = (await (await h.get("channel-info")).json()) as { markets: { lang: string }[] }
+    expect(info.markets.map(({ lang }) => lang)).toEqual(["tr", "en"])
   })
 
   it("sells a product without a translation in the default language, out of search engines", async () => {

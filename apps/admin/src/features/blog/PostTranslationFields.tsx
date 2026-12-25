@@ -12,6 +12,8 @@ import {
 import { useState } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { RichTextEditor } from "../../components/RichTextEditor"
+import { SlugField } from "../../components/SlugField"
+import { shownTranslations, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import { renderContent } from "./markdown"
 import type { PostErrors, PostFormValues, PostTranslationValues } from "./postsForm"
@@ -44,6 +46,7 @@ export function PostTranslationFields({
   lang: string
   onLangChange: (lang: string) => void
 }) {
+  const shown = shownTranslations(values.translations, useShopLanguages())
   const [preview, setPreview] = useState(false)
 
   return (
@@ -51,13 +54,13 @@ export function PostTranslationFields({
       <Label>{m.translations()}</Label>
       <Tabs value={lang} onValueChange={onLangChange}>
         <TabsList>
-          {values.translations.map((item) => (
+          {shown.map((item) => (
             <TabsTrigger key={item.lang} value={item.lang}>
               <LanguageLabel code={item.lang} />
             </TabsTrigger>
           ))}
         </TabsList>
-        {values.translations.map((item, index) => (
+        {shown.map(({ index, ...item }) => (
           <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
               <Label htmlFor={`title-${item.lang}`}>{m.title()}</Label>
@@ -70,17 +73,12 @@ export function PostTranslationFields({
                 }
               />
             </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor={`slug-${item.lang}`}>{m.slug()}</Label>
-              <Input
-                id={`slug-${item.lang}`}
-                value={item.slug}
-                onChange={(event) =>
-                  renameTranslation(values, onChange, index, { slug: event.target.value })
-                }
-              />
-              <Hint>{m.leave_empty_to_generate_from_the_title_an()}</Hint>
-            </div>
+            <SlugField
+              lang={item.lang}
+              value={item.slug}
+              name={item.title}
+              onChange={(slug) => renameTranslation(values, onChange, index, { slug })}
+            />
             <div className="flex flex-col gap-1">
               <Label htmlFor={`excerpt-${item.lang}`}>{m.excerpt()}</Label>
               <Textarea

@@ -1,7 +1,7 @@
+import { toSlug } from "@openmers/contract/slug"
 import { postTranslations } from "@openmers/db"
 import { and, eq, ne } from "drizzle-orm"
 import type { Db } from "../../platform"
-import { toSlug } from "../catalog"
 import { PostError } from "./types"
 
 const MAX_SLUG_LENGTH = 200
@@ -78,6 +78,6 @@ export async function resolveUpdateSlug(
     if (storedSlug !== undefined && slug.trim() === storedSlug) return storedSlug
     return normalizeManualSlug(slug, lang)
   }
-  if (storedSlug !== undefined) return storedSlug
+  if (storedSlug !== undefined && slug === undefined) return storedSlug
   return generateSlug(db, lang, title, postId)
 }

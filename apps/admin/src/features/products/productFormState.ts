@@ -149,7 +149,8 @@ function translations(values: ProductFormValues, stored?: readonly { lang: strin
   return filledTranslations(values.translations, stored).map((item) => ({
     lang: item.lang.trim(),
     name: item.name.trim(),
-    slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
+    // empty: the server writes one from the name
+    slug: item.slug.trim(),
     description: orNull(item.description),
     seoTitle: orNull(item.seoTitle),
     seoDescription: orNull(item.seoDescription),

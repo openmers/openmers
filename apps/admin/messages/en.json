@@ -397,7 +397,6 @@
   "create_tags_to_group_blog_posts": "Create tags to group blog posts.",
   "translations": "Translations",
   "title": "Title",
-  "leave_empty_to_generate_from_the_title_an": "Leave empty to generate from the title; an unchanged stored slug is kept.",
   "excerpt": "Excerpt",
   "preview": "Preview",
   "write_a_post_body": "Write a post body",
@@ -413,7 +412,6 @@
   "delete_tag": "Delete tag",
   "this_removes_the_tag_from_every_post_the": "This removes the tag from every post. The record is kept and can be restored later.",
   "tag_saved": "Tag saved",
-  "leave_empty_to_generate_from_the_name_an": "Leave empty to generate from the name; an unchanged stored slug is kept.",
   "admin_address": "Admin address",
   "admin_screen": "Admin screen",
   "the_agent_wants_to_read_this_address_which": "The agent wants to read this address, which is new to this chat.",
@@ -3954,5 +3952,7 @@
   "price_by_rate_title": "Set {currency} prices by the exchange rate?",
   "price_by_rate_text": "Every product without a {currency} price gets one from the exchange rate, new every working day. Prices you typed in stay as they are, and you can go back to a fixed price on any product. Now: {rate}.",
   "rate_tax_note_in": "Your {from} prices are without tax, {to} prices include it. The rate does not add the tax: to add it, enter it as a percentage in the rule of the {to} price list.",
-  "rate_tax_note_out": "Your {from} prices include tax, {to} prices are without it. The rate does not take the tax out: to do that, enter a decrease in the rule of the {to} price list."
+  "rate_tax_note_out": "Your {from} prices include tax, {to} prices are without it. The rate does not take the tax out: to do that, enter a decrease in the rule of the {to} price list.",
+  "address_ending": "Address ending (slug)",
+  "address_ending_hint": "The end of its web address. Change it as you like: letters, spaces and signs become a proper address. Left empty, it comes from the name. The old address leads to the new one."
 }

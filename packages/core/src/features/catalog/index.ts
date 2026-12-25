@@ -1,3 +1,4 @@
+export { toSlug } from "@openmers/contract/slug"
 export { catalogEvents, PRODUCT_CHANGED } from "./events"
 export {
   PRODUCT_IMPORT_MAX_ROWS,
@@ -75,7 +76,6 @@ export {
   type VariantPatch,
 } from "./products/types"
 export { updateProduct } from "./products/updateProduct"
-export { toSlug } from "./slug"
 export { addVariant } from "./variants/addVariant"
 export type { VariantComponent } from "./variants/components"
 export { removeVariant } from "./variants/removeVariant"

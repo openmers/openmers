@@ -42,6 +42,16 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
       .where(and(eq(channelStockLocations.channelId, channel.id), isNull(stockLocations.deletedAt)))
       .orderBy(asc(channelStockLocations.priority), asc(stockLocations.id))
       .limit(1)
+    const shopMarkets = await platform.db
+      .select({
+        id: markets.publicId,
+        name: markets.name,
+        currency: markets.currency,
+        lang: markets.lang,
+      })
+      .from(markets)
+      .where(and(eq(markets.channelId, channel.id), eq(markets.enabled, true)))
+      .orderBy(asc(markets.position), asc(markets.id))
     return c.json(
       out({
         code: channel.code,
@@ -51,16 +61,11 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
         defaultLang: channel.defaultLang,
         langs: [...channel.langs],
         texts,
-        markets: await platform.db
-          .select({
-            id: markets.publicId,
-            name: markets.name,
-            currency: markets.currency,
-            lang: markets.lang,
-          })
-          .from(markets)
-          .where(and(eq(markets.channelId, channel.id), eq(markets.enabled, true)))
-          .orderBy(asc(markets.position), asc(markets.id)),
+        // a market may still name a language the shop took out; its pages do not exist
+        markets: shopMarkets.map((market) => ({
+          ...market,
+          lang: channel.langs.includes(market.lang) ? market.lang : channel.defaultLang,
+        })),
         customerEvents: { ...events, pixels: events.pixels.filter((pixel) => pixel.enabled) },
         tipPercents: options.tipping ? options.tipPercents : null,
         checkoutFields: await getCheckoutFields(platform.db, channel.id),

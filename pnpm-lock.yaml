@@ -352,12 +352,18 @@ importers:
       hono:
         specifier: 5.0.0
         version: 5.0.0
+      slugify:
+        specifier: 1.6.6
+        version: 1.6.6
       zod:
         specifier: 4.6.7
         version: 4.6.7
 
   packages/core:
     dependencies:
+      '@openmers/contract':
+        specifier: workspace:*
+        version: link:../contract
       '@openmers/db':
         specifier: workspace:*
         version: link:../db
@@ -370,9 +376,6 @@ importers:
       markdown-it:
         specifier: ^15.0.3
         version: 15.0.3
-      slugify:
-        specifier: 1.6.6
-        version: 1.6.6
       zod:
         specifier: 4.6.7
         version: 4.6.7

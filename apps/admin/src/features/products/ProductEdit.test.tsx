@@ -96,7 +96,7 @@ describe("ProductEdit", () => {
   it("limits translation fields to the contract lengths", async () => {
     const { title } = await openEditor(WRITE, {})
     expect(title).toHaveAttribute("maxLength", "300")
-    expect(screen.getByLabelText("Handle")).toHaveAttribute("maxLength", "200")
+    expect(screen.getByLabelText("Address ending (slug)")).toHaveAttribute("maxLength", "200")
     expect(screen.getByLabelText("SEO title")).toHaveAttribute("maxLength", "200")
     expect(screen.getByLabelText("SEO description")).toHaveAttribute("maxLength", "500")
   })
@@ -227,7 +227,7 @@ describe("ProductCreate", () => {
     const { router } = renderApp("/products/new?embedded=1")
 
     await user.type(await screen.findByLabelText("Title"), "Mug")
-    await user.type(screen.getByLabelText("Handle"), "mug")
+    await user.type(screen.getByLabelText("Address ending (slug)"), "mug")
     await user.type(screen.getByLabelText("SKU"), "MUG-1")
     await user.click(screen.getByRole("combobox", { name: "Tax category" }))
     await user.click(await screen.findByRole("option", { name: "Reduced" }))

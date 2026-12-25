@@ -10,10 +10,12 @@
     "./appLibraries": "./src/shared/appLibraries.ts",
     "./client": "./src/client/index.ts",
     "./countries": "./src/shared/countries.ts",
+    "./slug": "./src/shared/slug.ts",
     "./unitMeasure": "./src/shared/unitMeasure.ts"
   },
   "dependencies": {
     "hono": "5.0.0",
+    "slugify": "1.6.6",
     "zod": "4.6.7"
   }
 }

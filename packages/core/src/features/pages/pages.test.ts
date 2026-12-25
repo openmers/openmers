@@ -44,6 +44,15 @@ describeOnTargets("page admin", (getDb) => {
       patch: {},
     })
     expect((await getPage(s.ctx, first.publicId))?.translations[0]?.slug).toBe("about-deals")
+
+    // An emptied one is written from the title again.
+    await updatePage(s.ctx, {
+      publicId: first.publicId,
+      version: 2,
+      translations: [{ lang: "en", title: "About Us", slug: "" }],
+      patch: {},
+    })
+    expect((await getPage(s.ctx, first.publicId))?.translations[0]?.slug).toBe("about-us")
   })
 
   it("retargets a reused old slug to its newest owner and keeps the earlier redirect", async () => {

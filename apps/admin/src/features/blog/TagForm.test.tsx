@@ -19,6 +19,6 @@ describe("TagForm length caps", () => {
     )
 
     expect(screen.getByLabelText("Name")).toHaveAttribute("maxlength", "200")
-    expect(screen.getByLabelText("Slug")).toHaveAttribute("maxlength", "200")
+    expect(screen.getByLabelText("Address ending (slug)")).toHaveAttribute("maxlength", "200")
   })
 })
