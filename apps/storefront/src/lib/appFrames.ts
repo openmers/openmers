@@ -1,6 +1,7 @@
 import { type AppPage, hostAppFrame } from "@openmers/contract/appFrame"
 import { shareAppPage } from "./appShare"
 import { appFieldName } from "./checkoutAppFields"
+import { shopLook, watchShopLook } from "./shopLook"
 
 type Shown = {
   app: string
@@ -10,7 +11,6 @@ type Shown = {
   load?: string
   /** The app may put items into the cart. */
   cart: boolean
-  vars: Record<string, string>
   props: Record<string, unknown>
 }
 
@@ -40,7 +40,7 @@ async function codeOf({ app, view, version }: Shown) {
 
 /** The frame itself is loading already; its scripts and first data are asked for beside it. */
 function start(iframe: HTMLIFrameElement, shown: Shown): void {
-  const { app, view, load, vars, props, cart } = shown
+  const { app, view, load, props, cart } = shown
   const page = codeOf(shown)
   // an app that was switched off meanwhile just is not there
   page.then(
@@ -55,7 +55,8 @@ function start(iframe: HTMLIFrameElement, shown: Shown): void {
     page,
     props,
     load,
-    shop: { vars },
+    shop: shopLook(),
+    watchLook: watchShopLook,
     onSize: (height) => {
       iframe.style.height = `${height}px`
       if (height > 0) sessionStorage.setItem(heightKey, String(height))

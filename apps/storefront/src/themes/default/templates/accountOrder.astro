@@ -6,6 +6,8 @@ import DownloadSection from "../components/DownloadSection.astro"
 import GiftCardSection from "../components/GiftCardSection.astro"
 import OrderDetail from "../components/OrderDetail.astro"
 import ReturnSection from "../components/ReturnSection.astro"
+import Alert from "../components/ui/Alert.astro"
+import Button from "../components/ui/Button.astro"
 import Layout from "../Layout.astro"
 
 type Props = AccountOrderDetailProps
@@ -44,7 +46,6 @@ const {
   errorMessage,
 } = Astro.props
 const { t } = Astro.locals
-const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
 ---
 
 <Layout
@@ -58,54 +59,51 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
 >
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
-      <p class="txt-compact-small text-muted-foreground">{dateText}</p>
+      <p class="text-sm text-muted-foreground">{dateText}</p>
       <h1 class="text-3xl font-semibold">{m.order({ number })}</h1>
     </div>
     <div class="flex flex-wrap items-center gap-4">
       <form method="post" action={returnActionPath}>
         <input type="hidden" name="action" value="reorder" />
-        <button
+        <Button size="sm"
           type="submit"
-          class="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:opacity-90"
         >
           {m.buy_again()}
-        </button>
+        </Button>
       </form>
       {
         cancellable && (
           <form method="post" action={returnActionPath}>
             <input type="hidden" name="action" value="cancel" />
-            <button
+            <Button variant="destructive" size="sm"
               type="submit"
-              class="rounded-md border border-border px-3 py-1.5 text-sm text-fg-error hover:bg-muted"
             >
               {m.cancel_order()}
-            </button>
+            </Button>
           </form>
         )
       }
-      <a href={documentPath} target="_blank" rel="noopener" class={linkClass}>
+      <a href={documentPath} target="_blank" rel="noopener" class="text-sm text-primary underline underline-offset-4 hover:text-primary/80">
         {m.print_download_order_summary()}
       </a>
-      <a href={ordersPath} class={linkClass}>{m.all_orders()}</a>
+      <a href={ordersPath} class="text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.all_orders()}</a>
     </div>
   </div>
 
   {
     statusMessage && (
-      <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm">
+      <Alert class="mb-6">
         {t(statusMessage)}
-      </p>
+      </Alert>
     )
   }
   {
     errorMessage && (
-      <p
-        role="alert"
-        class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error"
+      <Alert variant="destructive"
+        class="mb-6"
       >
         {t(errorMessage)}
-      </p>
+      </Alert>
     )
   }
 
@@ -136,5 +134,5 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
     actionPath={returnActionPath}
   />
 
-  <a href={accountPath} class={`${linkClass} mt-8 inline-block`}>{m.back_to_your_account()}</a>
+  <a href={accountPath} class="mt-8 inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.back_to_your_account()}</a>
 </Layout>

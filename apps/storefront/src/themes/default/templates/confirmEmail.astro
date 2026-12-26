@@ -1,6 +1,8 @@
 ---
 import type { ConfirmEmailProps } from "../../../lib/confirmEmailPage"
 import { m } from "../../../paraglide/messages.js"
+import Button from "../components/ui/Button.astro"
+import Card from "../components/ui/Card.astro"
 import Layout from "../Layout.astro"
 
 type Props = ConfirmEmailProps
@@ -9,8 +11,8 @@ const title = m.confirm_your_e_mail_address()
 ---
 
 <Layout title={title} lang={lang} defaultLang={defaultLang} canonicalPath={canonicalPath} description={title} robots="noindex">
-  <section class="max-w-md rounded-lg border border-border p-6">
-    <h1 class="txt-compact-large-plus">{title}</h1>
+  <Card as="section" class="max-w-md">
+    <h1 class="text-base font-medium">{title}</h1>
     {
       confirmed === null ? (
         <>
@@ -19,12 +21,11 @@ const title = m.confirm_your_e_mail_address()
           </p>
           <form method="post" action={canonicalPath} class="mt-4">
             <input type="hidden" name="token" value={token} />
-            <button
+            <Button
               type="submit"
-              class="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
             >
               {m.confirm()}
-            </button>
+            </Button>
           </form>
         </>
       ) : (
@@ -35,5 +36,5 @@ const title = m.confirm_your_e_mail_address()
         </p>
       )
     }
-  </section>
+  </Card>
 </Layout>

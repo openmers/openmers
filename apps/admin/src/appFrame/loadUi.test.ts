@@ -2,7 +2,8 @@ import * as ui from "@openmers/ui"
 import * as utils from "@openmers/ui/utils"
 import { expect, it, vi } from "vitest"
 import { uiParts } from "../../uiParts"
-import { loadUi, usedOf } from "./loadUi"
+import { loadUi } from "./loadUi"
+import { usedOf } from "./usedOf"
 
 vi.stubGlobal("__UI_PARTS__", uiParts())
 

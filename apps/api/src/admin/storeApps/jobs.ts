@@ -1,6 +1,5 @@
 import {
   defineHandlers,
-  draftOfUpdate,
   type JobHandler,
   type JobHandlers,
   loadChannels,
@@ -8,9 +7,11 @@ import {
   logError,
   noteFailedRun,
   noteGoodRun,
+  PAGES,
   type Platform,
   queueEventRuns,
   queueScheduledRuns,
+  SHELL,
   STORE_APP_CHECK,
   STORE_APP_EVENTS,
   STORE_APP_RUN,
@@ -21,6 +22,7 @@ import type { CommerceConfigSource } from "../../commerce/config"
 import { backgroundAdminContext } from "../../rpc/background"
 import { checkApp } from "./check"
 import { runFunction } from "./runFunction"
+import { updateFromStore } from "./updateFromStore"
 
 const mainChannel = async (platform: Platform) => (await loadChannels(platform))[0]
 
@@ -65,10 +67,13 @@ const runQueued =
     if (run === STORE_APP_CHECK) {
       const ctx = { platform, now, actor: { type: "system" as const } }
       // tomorrow is soon enough when the store does not answer
-      await draftOfUpdate(ctx, { key, unattended: true }, fetch).catch((error) =>
-        logError(`${key}: could not look for an update`, error),
-      )
-      const [problem] = await checkApp(context, app)
+      const updated = await updateFromStore(ctx, { key, unattended: true }).catch((error) => {
+        logError(`${key}: could not look for an update`, error)
+        return null
+      })
+      const isNew = updated !== null && updated.version !== null
+      if (isNew) await platform.purge([SHELL, PAGES])
+      const [problem] = await checkApp(context, isNew ? await loadLiveCode(platform, key) : app)
       // once more in a minute, as a single failure may pass; then not before tomorrow
       if (problem && job.attempts === 0) throw new Error(`${key}: ${problem}`)
       return

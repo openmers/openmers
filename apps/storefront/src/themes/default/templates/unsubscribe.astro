@@ -1,13 +1,13 @@
 ---
 import type { UnsubscribeProps } from "../../../lib/unsubscribePage"
 import { m } from "../../../paraglide/messages.js"
+import Button from "../components/ui/Button.astro"
+import Card from "../components/ui/Card.astro"
 import Layout from "../Layout.astro"
 
 type Props = UnsubscribeProps
 const { lang, defaultLang, canonicalPath, title, description, token, done } = Astro.props
 const { t } = Astro.locals
-const buttonClass =
-  "rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
 ---
 
 <Layout
@@ -18,8 +18,8 @@ const buttonClass =
   description={description}
   robots="noindex"
 >
-  <section class="max-w-md rounded-lg border border-border p-6">
-    <h1 class="txt-compact-large-plus">{t(title)}</h1>
+  <Card as="section" class="max-w-md">
+    <h1 class="text-base font-medium">{t(title)}</h1>
     {
       done ? (
         <p role="status" class="mt-2 text-sm text-muted-foreground">
@@ -32,12 +32,12 @@ const buttonClass =
           </p>
           <form method="post" action={canonicalPath} class="mt-4">
             <input type="hidden" name="token" value={token} />
-            <button type="submit" class={buttonClass}>
+            <Button type="submit">
               {m.unsubscribe()}
-            </button>
+            </Button>
           </form>
         </>
       )
     }
-  </section>
+  </Card>
 </Layout>

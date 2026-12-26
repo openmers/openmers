@@ -1,13 +1,14 @@
 ---
 import type { InstructionsModel } from "../../../lib/checkoutInstructions"
 import { m } from "../../../paraglide/messages.js"
+import Card from "../components/ui/Card.astro"
 
 type Props = { instructions: InstructionsModel; emailed: boolean }
 const { instructions, emailed } = Astro.props
 ---
 
-<div class="max-w-xl rounded-lg border border-border p-6">
-  <h2 class="txt-compact-large-plus">{m.complete_your_bank_transfer()}</h2>
+<Card class="max-w-xl">
+  <h2 class="text-base font-medium">{m.complete_your_bank_transfer()}</h2>
   <p class="mt-2 text-sm text-muted-foreground">
     {m.your_order_is_reserved_use_the_reference_below()}
     {emailed ? ` ${m.we_have_also_e_mailed_you_these_details()}` : null}
@@ -50,4 +51,4 @@ const { instructions, emailed } = Astro.props
       </div>
     )}
   </dl>
-</div>
+</Card>

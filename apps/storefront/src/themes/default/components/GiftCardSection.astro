@@ -1,6 +1,7 @@
 ---
 import type { GiftCardModel } from "../../../lib/orderGiftCards"
 import { m } from "../../../paraglide/messages.js"
+import Card from "./ui/Card.astro"
 
 // Gift cards bought with an order: the buyer reads or passes on the codes from here.
 type Props = { giftCards: GiftCardModel[] }
@@ -8,8 +9,8 @@ const { giftCards } = Astro.props
 ---
 
 {giftCards.length > 0 && (
-  <section class="mb-6 rounded-lg border border-border p-4">
-    <h2 class="txt-compact-large-plus mb-2">{m.gift_cards()}</h2>
+  <Card as="section" size="sm" class="mb-6">
+    <h2 class="text-base font-medium mb-2">{m.gift_cards()}</h2>
     <p class="mb-3 text-sm text-muted-foreground">
       {m.whoever_has_the_code_can_add_its_value()}
     </p>
@@ -21,5 +22,5 @@ const { giftCards } = Astro.props
         </li>
       ))}
     </ul>
-  </section>
+  </Card>
 )}

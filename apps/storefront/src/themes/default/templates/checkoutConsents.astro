@@ -1,5 +1,7 @@
 ---
 import { m } from "../../../paraglide/messages.js"
+import Checkbox from "../components/ui/Checkbox.astro"
+import Label from "../components/ui/Label.astro"
 
 type Props = {
   agreementLinks: { href: string; label: string }[]
@@ -15,25 +17,25 @@ const [termsBefore, termsAfter] = m.i_agree_to_the({ terms: "{terms}" }).split("
 ---
 {
   agreementLinks.length > 0 && (
-    <label class="flex items-start gap-2 text-sm">
-      <input type="checkbox" name="consents" value="terms" checked={ticked.includes("terms")} required class="mt-1" />
+    <Label class="items-start leading-snug font-normal">
+      <Checkbox name="consents" value="terms" checked={ticked.includes("terms")} required />
       <span>
         {termsBefore}
         {agreementLinks.map((link, index) => (
           <>{index > 0 && ", "}<a
             href={link.href}
             target="_blank"
-            class="text-fg-interactive underline hover:text-fg-interactive-hover"
+            class="underline underline-offset-4"
           >{t(link.label)}</a></>
         ))}{termsAfter}
       </span>
-    </label>
+    </Label>
   )
 }
 {
   marketingEmail !== true && (
-    <label class="flex items-start gap-2 text-sm">
-      <input type="checkbox" name="consents" value="marketing_email" checked={ticked.includes("marketing_email")} class="mt-1" />
+    <Label class="items-start leading-snug font-normal">
+      <Checkbox name="consents" value="marketing_email" checked={ticked.includes("marketing_email")} />
       <span class="flex flex-col">
         {m.send_me_marketing_e_mails()}
         {marketingEmail === null && (
@@ -42,6 +44,6 @@ const [termsBefore, termsAfter] = m.i_agree_to_the({ terms: "{terms}" }).split("
           </span>
         )}
       </span>
-    </label>
+    </Label>
   )
 }

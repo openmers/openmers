@@ -8,8 +8,9 @@ import { rpcAdminRoutes } from "../../rpc"
 import { signedIn } from "../../shop/checkout/testHarness"
 import { testCodeRunner } from "./__testing__/codeRunner"
 import { type ExampleKey, liveExample } from "./__testing__/liveExample"
-import { draftProblems, uiProblems } from "./compile"
+import { draftProblems } from "./compile"
 import examples from "./examples.json" with { type: "json" }
+import { uiProblems } from "./uiProblems"
 
 const codeRunner = testCodeRunner()
 afterAll(() => codeRunner.close())

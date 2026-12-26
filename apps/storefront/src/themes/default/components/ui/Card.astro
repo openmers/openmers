@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from "astro/types"
+import { cn } from "cn"
+
+/** shadcn/ui card around plain content; `as` keeps the element the page needs. */
+type Props = Omit<HTMLAttributes<"details">, "class"> & {
+  as?: "div" | "section" | "aside" | "ul" | "dl" | "li" | "form" | "details"
+  size?: "default" | "sm"
+  class?: string
+  [attribute: string]: unknown
+}
+const { as: Tag = "div", size, class: own, ...rest } = Astro.props
+const look = "rounded-xl bg-card text-sm text-card-foreground shadow-xs ring-1 ring-foreground/10"
+---
+
+<Tag data-slot="card" class={cn(look, size === "sm" ? "p-4" : "p-6", own)} {...rest}><slot /></Tag>

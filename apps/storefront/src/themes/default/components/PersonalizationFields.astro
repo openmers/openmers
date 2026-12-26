@@ -1,6 +1,11 @@
 ---
 import type { PersonalizationFieldModel } from "../../../lib/personalization"
 import { m } from "../../../paraglide/messages.js"
+import Checkbox from "./ui/Checkbox.astro"
+import Input from "./ui/Input.astro"
+import Label from "./ui/Label.astro"
+import NativeSelect from "./ui/NativeSelect.astro"
+import Textarea from "./ui/Textarea.astro"
 
 // Personalization inputs of the add-to-cart form. Field names carry the value type
 // (`personalization[text][key]`, …) so the JS-free cart handler rebuilds the object without the
@@ -8,7 +13,6 @@ import { m } from "../../../paraglide/messages.js"
 // input; the product template switches its form to multipart so the cart handler can upload it.
 type Props = { fields: PersonalizationFieldModel[]; suffix: string }
 const { fields, suffix } = Astro.props
-const inputClass = "rounded-md border border-input bg-background px-2 py-1.5 text-sm"
 ---
 
 {
@@ -20,74 +24,68 @@ const inputClass = "rounded-md border border-input bg-background px-2 py-1.5 tex
         const text = `${Astro.locals.own(field.label)}${field.required ? " *" : ""}`
         if (field.type === "text") {
           return (
-            <label for={id} class="flex flex-col gap-1 text-xs text-muted-foreground">
+            <Label for={id} class="flex-col items-stretch gap-2">
               <span>{text}</span>
               {field.multiline ? (
-                <textarea
+                <Textarea
                   id={id}
                   name={`personalization[text][${field.key}]`}
                   required={field.required}
                   maxlength={field.maxLength}
                   rows="3"
-                  class={inputClass}
                 />
               ) : (
-                <input
+                <Input
                   id={id}
                   name={`personalization[text][${field.key}]`}
                   type="text"
                   required={field.required}
                   maxlength={field.maxLength}
                   pattern={field.pattern ?? undefined}
-                  class={inputClass}
                 />
               )}
-            </label>
+            </Label>
           )
         }
         if (field.type === "image") {
           return (
-            <label for={id} class="flex flex-col gap-1 text-xs text-muted-foreground">
+            <Label for={id} class="flex-col items-stretch gap-2">
               <span>{text}</span>
-              <input
+              <Input
                 id={id}
                 name={`personalization[image][${field.key}]`}
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 required={field.required}
-                class={inputClass}
               />
-            </label>
+            </Label>
           )
         }
         if (field.type === "select") {
           return (
-            <label for={id} class="flex flex-col gap-1 text-xs text-muted-foreground">
+            <Label for={id} class="flex-col items-stretch gap-2">
               <span>{text}</span>
-              <select
+              <NativeSelect
                 id={id}
                 name={`personalization[select][${field.key}]`}
                 required={field.required}
-                class={inputClass}
               >
                 <option value="">{m.choose()}</option>
                 {field.options.map((option) => (
                   <option value={option}>{Astro.locals.own(option)}</option>
                 ))}
-              </select>
-            </label>
+              </NativeSelect>
+            </Label>
           )
         }
         return (
-          <label class="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+          <Label class="leading-snug font-normal">
+            <Checkbox
               name={`personalization[boolean][${field.key}]`}
               required={field.required}
-              class="size-4 rounded border-border"
             />
             <span>{text}</span>
-          </label>
+          </Label>
         )
       })}
     </fieldset>

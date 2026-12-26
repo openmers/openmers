@@ -1,0 +1,18 @@
+---
+import { alertVariants } from "@openmers/shop-ui/components/alert"
+import type { HTMLAttributes } from "astro/types"
+import { cn } from "cn"
+
+type Props = Omit<HTMLAttributes<"div">, "class"> & {
+  variant?: "default" | "destructive"
+  class?: string
+}
+const {
+  variant,
+  role = variant === "destructive" ? "alert" : "status",
+  class: own,
+  ...rest
+} = Astro.props
+---
+
+<div data-slot="alert" role={role} class={cn(alertVariants({ variant }), own)} {...rest}><slot /></div>

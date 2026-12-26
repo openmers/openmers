@@ -2,6 +2,8 @@
 import type { CheckoutReturnProps } from "../../../lib/checkoutView"
 import { buildPath } from "../../../lib/routes"
 import { m } from "../../../paraglide/messages.js"
+import Card from "../components/ui/Card.astro"
+import Empty from "../components/ui/Empty.astro"
 import Layout from "../Layout.astro"
 
 type Props = CheckoutReturnProps
@@ -34,44 +36,43 @@ const reloadPath = `${returnPath}?reservation=${encodeURIComponent(reservation)}
 
   {
     status === "pending" ? (
-      <div class="max-w-xl rounded-lg border border-border p-6">
-        <h2 class="txt-compact-large-plus">{m.your_payment_is_being_confirmed()}</h2>
+      <Card class="max-w-xl">
+        <h2 class="text-base font-medium">{m.your_payment_is_being_confirmed()}</h2>
         <p class="mt-2 text-sm text-muted-foreground">
           {m.we_have_your_reservation_and_will_place_the()}
         </p>
         <a
           href={reloadPath}
-          class="mt-4 inline-block text-fg-interactive hover:text-fg-interactive-hover"
+          class="mt-4 inline-block text-primary underline underline-offset-4 hover:text-primary/80"
         >
           {m.reload()}
         </a>
-      </div>
+      </Card>
     ) : status === "failed" ? (
-      <div class="max-w-xl rounded-lg border border-border p-6">
-        <h2 class="txt-compact-large-plus">{m.the_payment_could_not_be_completed()}</h2>
+      <Card class="max-w-xl">
+        <h2 class="text-base font-medium">{m.the_payment_could_not_be_completed()}</h2>
         <p class="mt-2 text-sm text-muted-foreground">
           {m.your_card_or_payment_provider_did_not_confirm()}
         </p>
         <a
           href={checkoutPath}
-          class="mt-4 inline-block text-fg-interactive hover:text-fg-interactive-hover"
+          class="mt-4 inline-block text-primary underline underline-offset-4 hover:text-primary/80"
         >
           {m.back_to_checkout()}
         </a>
-      </div>
+      </Card>
     ) : (
-      <div class="rounded-lg border border-dashed border-border p-12 text-center">
-        <h2 class="txt-compact-large-plus">{m.payment_not_found()}</h2>
+      <Empty title={m.payment_not_found()}>
         <p class="mt-2 text-muted-foreground">
           {m.we_could_not_find_a_payment_for_this()}
         </p>
         <a
           href={cartPath}
-          class="mt-6 inline-block text-fg-interactive hover:text-fg-interactive-hover"
+          class="text-primary underline underline-offset-4 hover:text-primary/80"
         >
           {m.back_to_cart()}
         </a>
-      </div>
+      </Empty>
     )
   }
 </Layout>

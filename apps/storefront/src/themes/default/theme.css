@@ -1,3 +1,5 @@
 @import "tailwindcss";
-/* Design tokens generated from packages/tokens (shared with admin and mobile). */
-@import "../../../../../packages/ui/src/theme.css";
+@import "@openmers/shop-ui/theme.css";
+
+/* This theme's own look: set any shadcn/ui token here, e.g. :root { --primary: oklch(0.5 0.2 260); --radius: 0.25rem; }.
+   Small apps shown in the shop follow it. */

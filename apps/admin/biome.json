@@ -5,7 +5,8 @@
     "includes": [
       "**",
       "!src/style.css",
-      "!src/appFrame/style.css",
+      "!src/appFrame/*.css",
+      "!src/shopFrame/style.css",
       "!src/routeTree.gen.ts",
       "!src/paraglide",
       "!dist"

@@ -1,5 +1,9 @@
 ---
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
+import Checkbox from "./ui/Checkbox.astro"
+import Label from "./ui/Label.astro"
 
 type Props = {
   actionPath: string
@@ -8,34 +12,30 @@ type Props = {
 }
 
 const { actionPath, marketingEmail } = Astro.props
-const buttonClass =
-  "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
 ---
 
 {
   marketingEmail !== null && (
-    <section class="mt-6 max-w-md rounded-lg border border-border p-6">
-      <h2 class="txt-compact-large-plus">{m.marketing_e_mails()}</h2>
+    <Card as="section" class="mt-6 max-w-md">
+      <h2 class="text-base font-medium">{m.marketing_e_mails()}</h2>
       <p class="mt-2 text-sm text-muted-foreground">
         {m.choose_whether_we_may_send_you_marketing_e()}
       </p>
       <form method="post" action={actionPath} class="mt-3 flex flex-col gap-2">
         <input type="hidden" name="action" value="setConsent" />
-        <label for="marketing-email" class="flex items-center gap-2 text-sm text-foreground">
-          <input
+        <Label for="marketing-email" class="leading-snug font-normal">
+          <Checkbox
             id="marketing-email"
             name="marketingEmail"
-            type="checkbox"
             value="true"
             checked={marketingEmail}
-            class="size-4 rounded border border-input"
           />
           {m.send_me_marketing_e_mails()}
-        </label>
-        <button type="submit" class={buttonClass}>
+        </Label>
+        <Button type="submit" class="mt-2">
           {m.save_preference()}
-        </button>
+        </Button>
       </form>
-    </section>
+    </Card>
   )
 }

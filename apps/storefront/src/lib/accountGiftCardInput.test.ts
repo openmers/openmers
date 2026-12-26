@@ -8,7 +8,7 @@ const file = readFileSync(
 
 describe("gift card code input", () => {
   it("caps the gift code input at the contract limit of 64 characters", () => {
-    const input = file.match(/<input[^>]*name="code"[^>]*>/)?.[0] ?? ""
+    const input = file.match(/<Input[^>]*name="code"[^>]*>/)?.[0] ?? ""
     expect(input).toContain('maxlength="64"')
   })
 })

@@ -1,45 +1,31 @@
-import { Button } from "@openmers/ui"
-import { Send } from "@openmers/ui/icons"
-import type { Look } from "../lib/link"
+import { Button, Spinner } from "@openmers/shop-ui"
+import { Send } from "@openmers/shop-ui/icons"
+import { colorsOf, type Look } from "../lib/look"
 
-/** Black or white, whichever is easier to read on the color. */
-function textOn(color: string): string {
-  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((at) =>
-    Number.parseInt(color.slice(at, at + 2), 16),
-  )
-  return red * 0.299 + green * 0.587 + blue * 0.114 > 140 ? "black" : "white"
-}
+const VARIANTS = { filled: "default", outline: "outline", plain: "ghost" } as const
 
-const VARIANTS = { filled: "primary", outline: "secondary", plain: "transparent" } as const
-
-/** The button as the shop wants it, on the cart page and in its preview. */
+/** The button as the shop wants it; without a color of its own it follows the theme. */
 export function ShareButton({
-  look: { text, style, color },
+  look,
   label,
   busy,
   onClick,
 }: {
   look: Look
   label: string
-  busy?: boolean
-  onClick?: () => void
+  busy: boolean
+  onClick: () => void
 }) {
-  const own =
-    color === null
-      ? undefined
-      : style === "filled"
-        ? { backgroundColor: color, color: textOn(color) }
-        : { color, ...(style === "outline" ? { borderColor: color } : {}) }
   return (
     <Button
-      variant={VARIANTS[style]}
+      variant={VARIANTS[look.style]}
       className="w-full"
-      style={own}
-      isLoading={busy}
+      style={colorsOf(look)}
+      disabled={busy}
       onClick={onClick}
     >
-      <Send />
-      {text || label}
+      {busy ? <Spinner /> : <Send />}
+      {look.text || label}
     </Button>
   )
 }

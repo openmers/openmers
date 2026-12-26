@@ -5,12 +5,13 @@ sidebar:
   label: "Themes"
 ---
 
-The theme is the folder `apps/storefront/src/themes/default`. It has a layout, one template per page, shared components and a stylesheet, written in Astro with Tailwind CSS 4.
+The theme is the folder `apps/storefront/src/themes/default`. It has a layout, one template per page, shared components and a stylesheet, written in Astro with Tailwind CSS 4 and [shadcn/ui](https://ui.shadcn.com).
 
 ```txt
 themes/default/
   Layout.astro
   components/
+    ui/
   templates/
   theme.css
   theme.json
@@ -26,6 +27,55 @@ themes/default/
 | `cart.astro`, `checkout.astro` | Cart and checkout |
 | `account*.astro` | Customer account |
 | `page.astro`, `blog.astro`, `post.astro` | Content |
+
+## How do you change colors, corners and the font?
+
+The theme uses the [tokens of shadcn/ui](https://ui.shadcn.com/docs/theming). Set the ones you want to change in `theme.css`:
+
+```css title="theme.css"
+@import "tailwindcss";
+@import "@openmers/shop-ui/theme.css";
+
+:root {
+  --primary: oklch(0.52 0.2 262);
+  --primary-foreground: oklch(0.98 0 0);
+  --radius: 0.25rem;
+  --font-body: Georgia, serif;
+}
+```
+
+A theme from the shadcn/ui site can be pasted there as it is. [Apps](/develop/storefront-apps#how-does-a-part-get-the-look-of-the-theme) in the shop take on the same tokens. The colors chosen under **Settings → Theme** come after the file and win.
+
+For dark mode, set the class `dark` on `<html>`. The dark values are in place already.
+
+## Which components does a theme use?
+
+`components/ui` has the shadcn/ui look for plain HTML: `Button`, `Input`, `Textarea`, `NativeSelect`, `Checkbox`, `Radio`, `Label`, `Card`, `Alert`, `Badge`, `Table` and `Empty`. They take the same variants and send no JavaScript to the visitor.
+
+```astro
+---
+import Button from "../components/ui/Button.astro"
+---
+
+<Button type="submit" size="lg">Add to cart</Button>
+<Button href="/search" variant="outline">Search</Button>
+```
+
+For something that moves, such as a dialog or a carousel, add the React component with the shadcn/ui command and give it a `client:` directive:
+
+```bash
+pnpm dlx shadcn@latest add dialog -c packages/shop-ui
+```
+
+```astro
+---
+import SizeGuide from "../components/SizeGuide"
+---
+
+<SizeGuide client:visible />
+```
+
+`SizeGuide.tsx` is your component. It imports the dialog from `@openmers/shop-ui/components/dialog`.
 
 ## Which rules does a theme follow?
 

@@ -1,5 +1,5 @@
 import { shop } from "@openmers/app"
-import { Alert, Button, Text } from "@openmers/ui"
+import { Alert, Button } from "@openmers/shop-ui"
 import { useState } from "react"
 import type { Mine } from "../functions/mine"
 
@@ -42,11 +42,11 @@ export default function MyPoints({ lang, loaded }: { lang: string; loaded: Mine 
     }
   }
 
-  const failed = problem ? <Alert variant="error">{problem}</Alert> : null
+  const failed = problem ? <Alert variant="destructive">{problem}</Alert> : null
   if (mine === null) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <Text>{t.signIn}</Text>
+        <p>{t.signIn}</p>
         <Button onClick={() => shop.open("/account/sign-in")}>{t.toAccount}</Button>
       </div>
     )
@@ -58,12 +58,12 @@ export default function MyPoints({ lang, loaded }: { lang: string; loaded: Mine 
   }
   return (
     <div className="flex flex-col items-start gap-3">
-      <Text weight="plus">{t.have(mine.points.toLocaleString(lang))}</Text>
-      <Text size="small">{t.earn(money(mine.spend))}</Text>
+      <p className="font-medium">{t.have(mine.points.toLocaleString(lang))}</p>
+      <p className="text-sm">{t.earn(money(mine.spend))}</p>
       <Button disabled={busy || mine.points < mine.step} onClick={redeem}>
         {t.turn(mine.step.toLocaleString(lang), money(mine.credit))}
       </Button>
-      {given ? <Alert variant="success">{t.done(money(given))}</Alert> : null}
+      {given ? <Alert role="status">{t.done(money(given))}</Alert> : null}
       {failed}
     </div>
   )

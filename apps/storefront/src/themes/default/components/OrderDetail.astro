@@ -9,6 +9,7 @@ import {
 } from "../../../lib/orderLabels"
 import { m } from "../../../paraglide/messages.js"
 import PersonalizationLines from "./PersonalizationLines.astro"
+import Card from "./ui/Card.astro"
 
 // Order status, lines, totals, payments and shipments; shared by the account and guest order pages.
 type Props = Pick<
@@ -47,48 +48,48 @@ const waiting = collected && fulfillments.some((fulfillment) => fulfillment.stat
 const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentStatus, collected)
 ---
 
-<dl class="mb-8 grid grid-cols-2 gap-3 rounded-lg border border-border p-4 text-sm md:grid-cols-4">
+<Card as="dl" size="sm" class="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
   <div><dt class="text-muted-foreground">{m.state()}</dt><dd>{t(orderStateLabel(state))}</dd></div>
   <div><dt class="text-muted-foreground">{m.payment()}</dt><dd>{t(paymentStatusLabel(paymentStatus, state))}</dd></div>
   <div><dt class="text-muted-foreground">{m.fulfillment()}</dt><dd>{t(progress)}</dd></div>
   <div><dt class="text-muted-foreground">{m.total()}</dt><dd>{totals.totalText}</dd></div>
-</dl>
+</Card>
 
 {paymentTermsText && <p class="mb-8 text-sm text-muted-foreground">{paymentTermsText}</p>}
 
 {info.length > 0 && (
-  <dl class="mb-8 flex flex-col gap-2 rounded-lg border border-border p-4 text-sm">
+  <Card as="dl" size="sm" class="mb-8 flex flex-col gap-2">
     {info.map(({ label, value }) => (
       <div>
         <dt class="text-muted-foreground">{label}</dt>
         <dd class="break-words whitespace-pre-line">{value}</dd>
       </div>
     ))}
-  </dl>
+  </Card>
 )}
 
 <section class="mb-8">
-  <h2 class="txt-compact-large-plus mb-3">{m.items()}</h2>
-  <ul class="divide-y divide-border rounded-lg border border-border">
+  <h2 class="text-base font-medium mb-3">{m.items()}</h2>
+  <Card as="ul" class="divide-y px-0 py-0">
     {lines.map((line) => (
       <li class="flex flex-col gap-1 px-4 py-3 md:flex-row md:items-center md:justify-between">
         <div class="flex flex-col gap-1">
           <span class="font-medium">{line.name}</span>
           {line.contents.map((part) => (
-            <span class="txt-compact-small text-muted-foreground">{part}</span>
+            <span class="text-sm text-muted-foreground">{part}</span>
           ))}
           <PersonalizationLines name={line.name} entries={line.personalization} />
-          {line.sku && <span class="txt-compact-small text-muted-foreground">{line.sku}</span>}
+          {line.sku && <span class="text-sm text-muted-foreground">{line.sku}</span>}
         </div>
         <span class="text-sm">{line.quantity} × {line.unitText} = {line.totalText}</span>
       </li>
     ))}
-  </ul>
+  </Card>
 </section>
 
 <div class="mb-8 grid gap-8 lg:grid-cols-2">
   <section>
-    <h2 class="txt-compact-large-plus mb-3">{m.totals()}</h2>
+    <h2 class="text-base font-medium mb-3">{m.totals()}</h2>
     <dl class="flex flex-col gap-2 text-sm">
       <div class="flex justify-between"><dt class="text-muted-foreground">{m.subtotal()}</dt><dd>{totals.subtotalText}</dd></div>
       <div class="flex justify-between"><dt class="text-muted-foreground">{m.shipping()}</dt><dd>{totals.shippingText}</dd></div>
@@ -106,7 +107,7 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
     </dl>
   </section>
   <section>
-    <h2 class="txt-compact-large-plus mb-3">{m.payments()}</h2>
+    <h2 class="text-base font-medium mb-3">{m.payments()}</h2>
     {paymentMethod && <p class="mb-2 text-sm">{Astro.locals.own(paymentMethod)}</p>}
     {payments.length === 0
       ? !paymentMethod && <p class="text-sm text-muted-foreground">{m.no_payments_recorded()}</p>
@@ -127,7 +128,7 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
 
 {deliveryLines.length > 0 && !collected && (
   <section class="mb-8">
-    <h2 class="txt-compact-large-plus mb-3">{m.delivery_address()}</h2>
+    <h2 class="text-base font-medium mb-3">{m.delivery_address()}</h2>
     <address class="text-sm not-italic">
       {deliveryLines.map((line) => <span class="block">{line}</span>)}
     </address>
@@ -135,13 +136,13 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
 )}
 
 <section class="mb-8">
-  <h2 class="txt-compact-large-plus mb-3">{m.fulfillments()}</h2>
+  <h2 class="text-base font-medium mb-3">{m.fulfillments()}</h2>
   {fulfillments.length === 0
     ? <p class="text-sm text-muted-foreground">{m.no_shipments_yet()}</p>
     : (
       <ul class="flex flex-col gap-2 text-sm">
         {fulfillments.map((fulfillment) => (
-          <li class="flex flex-wrap justify-between gap-2 rounded-lg border border-border px-4 py-3">
+          <Card as="li" size="sm" class="flex flex-wrap justify-between gap-2">
             <span>{t(shipmentStateLabel(fulfillment.state, collected))}</span>
             {!collected && (
               <span class="text-muted-foreground">
@@ -149,10 +150,10 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
               </span>
             )}
             {fulfillment.trackingUrl && (
-              <a href={fulfillment.trackingUrl} target="_blank" rel="noopener noreferrer" class="text-fg-interactive hover:text-fg-interactive-hover">{m.track_the_parcel()}</a>
+              <a href={fulfillment.trackingUrl} target="_blank" rel="noopener noreferrer" class="text-primary underline underline-offset-4 hover:text-primary/80">{m.track_the_parcel()}</a>
             )}
             {fulfillment.deliveredText && <span>{collected ? m.picked_up_2({ date: fulfillment.deliveredText }) : m.delivered_2({ date: fulfillment.deliveredText })}</span>}
-          </li>
+          </Card>
         ))}
       </ul>
     )}

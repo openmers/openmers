@@ -62,11 +62,11 @@ export const adminStoreAppDrafts = {
       agentTool({
         risk: "write",
         summary:
-          "Look for a newer version of a live app that came from the app store; opens a draft of it, or answers null.",
+          "Bring a live app from the app store to its newest version. It is live at once (version) unless it asks for new rights or cannot work here: then it waits as a draft (id) for a person. Both null: up to date.",
       }),
     )
     .input(z.object({ key: appKey }))
-    .output(z.object({ id: z.string().nullable() })),
+    .output(z.object({ id: z.string().nullable(), version: z.number().int().nullable() })),
   review: adminProcedure("apps:read")
     .meta(
       agentTool({

@@ -2,6 +2,8 @@
 import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
 import { countryOptions } from "../../../lib/countries"
 import { m } from "../../../paraglide/messages.js"
+import Label from "../components/ui/Label.astro"
+import NativeSelect from "../components/ui/NativeSelect.astro"
 
 type Props = {
   id: string
@@ -11,33 +13,21 @@ type Props = {
   lang: string
   required?: boolean
   only?: readonly string[] | null
-  selectClass: string
   error?: string
 }
-const {
-  id,
-  name,
-  label,
-  value,
-  lang,
-  required = false,
-  only = null,
-  selectClass,
-  error,
-} = Astro.props
+const { id, name, label, value, lang, required = false, only = null, error } = Astro.props
 const { t } = Astro.locals
 const options = countryOptions(lang, only)
 const selected = value.trim().toUpperCase()
 ---
 
-<div class="flex flex-col gap-1">
-  <label for={id} class="txt-compact-small text-muted-foreground">{label}</label>
-  <select
+<div class="flex flex-col gap-2">
+  <Label for={id}>{label}</Label>
+  <NativeSelect
     id={id}
     name={name}
     autocomplete="country"
     required={required}
-    class={`${selectClass} ${error ? "border-border-error" : ""}`}
     {...fieldErrorAria(name, error)}
   >
     <option value="">{m.select_a_country()}</option>
@@ -48,10 +38,10 @@ const selected = value.trim().toUpperCase()
         </option>
       ))
     }
-  </select>
+  </NativeSelect>
   {
     error && (
-      <p id={fieldErrorId(name)} class="txt-compact-small text-fg-error">
+      <p id={fieldErrorId(name)} class="text-sm text-destructive">
         {t(error)}
       </p>
     )

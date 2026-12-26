@@ -5,6 +5,9 @@ import { getChannelInfo } from "../../../lib/api"
 import { CLOSED_PATH, type ClosedShop } from "../../../lib/closedShop"
 import { directionOf } from "../../../lib/i18n"
 import { themeVarsStyle } from "../../../lib/themeVarsStyle"
+import Button from "../components/ui/Button.astro"
+import Input from "../components/ui/Input.astro"
+import Label from "../components/ui/Label.astro"
 
 type Props = ClosedShop
 const { message, password, to, wrong } = Astro.props
@@ -33,29 +36,27 @@ const logo = info?.brand?.logoUrl
         password && (
           <form method="post" action={CLOSED_PATH} class="flex w-full flex-col gap-3 text-start">
             <input type="hidden" name="to" value={to} />
-            <label class="flex flex-col gap-1 text-sm">
+            <Label class="flex-col items-stretch gap-2">
               {m.password()}
-              <input
+              <Input
                 type="password"
                 name="password"
                 required
                 maxlength="100"
                 aria-invalid={wrong ? "true" : undefined}
                 aria-describedby={wrong ? "password-error" : undefined}
-                class="rounded-md border border-input bg-background px-3 py-2"
               />
-            </label>
+            </Label>
             {wrong && (
-              <p id="password-error" role="alert" class="text-sm text-fg-error">
+              <p id="password-error" role="alert" class="text-sm text-destructive">
                 {m.that_password_is_not_right()}
               </p>
             )}
-            <button
+            <Button
               type="submit"
-              class="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
             >
               {m.enter()}
-            </button>
+            </Button>
           </form>
         )
       }

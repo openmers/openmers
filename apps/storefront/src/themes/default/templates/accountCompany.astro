@@ -2,6 +2,11 @@
 import { taxIdHint, taxIdTypeHint } from "../../../lib/accountCompany"
 import type { AccountCompanyProps } from "../../../lib/accountCompanyView"
 import { m } from "../../../paraglide/messages.js"
+import Alert from "../components/ui/Alert.astro"
+import Button from "../components/ui/Button.astro"
+import Card from "../components/ui/Card.astro"
+import Input from "../components/ui/Input.astro"
+import Label from "../components/ui/Label.astro"
 import Layout from "../Layout.astro"
 
 type Props = AccountCompanyProps
@@ -19,11 +24,6 @@ const {
   form,
 } = Astro.props
 const { t } = Astro.locals
-const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-const buttonClass =
-  "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
-const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
-const labelClass = "txt-compact-small text-muted-foreground"
 ---
 
 <Layout
@@ -36,21 +36,21 @@ const labelClass = "txt-compact-small text-muted-foreground"
 >
   <div class="mb-4 flex items-center justify-between gap-4">
     <h1 class="text-3xl font-semibold">{t(title)}</h1>
-    <a href={accountPath} class={linkClass}>{m.account()}</a>
+    <a href={accountPath} class="text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.account()}</a>
   </div>
 
   {
     statusMessage && (
-      <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+      <Alert class="mb-6">
         {t(statusMessage)}
-      </p>
+      </Alert>
     )
   }
   {
     errorMessage && (
-      <p role="alert" class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error">
+      <Alert variant="destructive" class="mb-6">
         {t(errorMessage)}
-      </p>
+      </Alert>
     )
   }
 
@@ -58,8 +58,8 @@ const labelClass = "txt-compact-small text-muted-foreground"
     memberships.length > 0 ? (
       <div class="flex max-w-md flex-col gap-4">
         {memberships.map((membership) => (
-          <section class="max-w-md rounded-lg border border-border p-6">
-            <p class="txt-compact-large-plus">{membership.name}</p>
+          <Card as="section" class="max-w-md">
+            <p class="text-base font-medium">{membership.name}</p>
             <dl class="mt-4 flex flex-col gap-2 text-sm">
               <div class="flex justify-between gap-4">
                 <dt class="text-muted-foreground">{m.status()}</dt>
@@ -86,26 +86,25 @@ const labelClass = "txt-compact-small text-muted-foreground"
                 )
               }
             </dl>
-          </section>
+          </Card>
         ))}
       </div>
     ) : (
-      <section class="max-w-md rounded-lg border border-border p-6">
-        <h2 class="txt-compact-large-plus mb-4">{m.apply_for_a_company_account()}</h2>
+      <Card as="section" class="max-w-md">
+        <h2 class="text-base font-medium mb-4">{m.apply_for_a_company_account()}</h2>
         <form method="post" action={companyPath} class="flex flex-col gap-3">
           <input type="hidden" name="action" value="apply" />
-          <label for="company-name" class={labelClass}>{m.company_name()}</label>
-          <input
+          <Label for="company-name">{m.company_name()}</Label>
+          <Input
             id="company-name"
             name="name"
             type="text"
             required
             maxlength={200}
             value={form.name}
-            class={inputClass}
           />
-          <label for="company-tax-id" class={labelClass}>{m.tax_id_2()}</label>
-          <input
+          <Label for="company-tax-id">{m.tax_id_2()}</Label>
+          <Input
             id="company-tax-id"
             name="taxId"
             type="text"
@@ -113,11 +112,10 @@ const labelClass = "txt-compact-small text-muted-foreground"
             maxlength={32}
             aria-describedby="company-tax-id-hint"
             value={form.taxId}
-            class={inputClass}
           />
-          <p id="company-tax-id-hint" class="txt-compact-small text-muted-foreground">{taxIdHint()}</p>
-          <label for="company-tax-id-type" class={labelClass}>{m.tax_id_type_2()}</label>
-          <input
+          <p id="company-tax-id-hint" class="text-sm text-muted-foreground">{taxIdHint()}</p>
+          <Label for="company-tax-id-type">{m.tax_id_type_2()}</Label>
+          <Input
             id="company-tax-id-type"
             name="taxIdType"
             type="text"
@@ -127,14 +125,13 @@ const labelClass = "txt-compact-small text-muted-foreground"
             aria-describedby="company-tax-id-type-hint"
             placeholder={m.e_g_tr()}
             value={form.taxIdType}
-            class={inputClass}
           />
-          <p id="company-tax-id-type-hint" class="txt-compact-small text-muted-foreground">{taxIdTypeHint()}</p>
-          <button type="submit" class={buttonClass}>{m.submit_application()}</button>
+          <p id="company-tax-id-type-hint" class="text-sm text-muted-foreground">{taxIdTypeHint()}</p>
+          <Button type="submit" class="mt-2">{m.submit_application()}</Button>
         </form>
-      </section>
+      </Card>
     )
   }
 
-  <a href={accountPath} class={`${linkClass} mt-8 inline-block`}>{m.back_to_your_account()}</a>
+  <a href={accountPath} class="mt-8 inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.back_to_your_account()}</a>
 </Layout>

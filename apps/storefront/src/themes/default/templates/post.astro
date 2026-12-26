@@ -9,6 +9,7 @@ import { m } from "../../../paraglide/messages.js"
 import BlogComments from "../components/BlogComments.astro"
 import CustomFields from "../components/CustomFields.astro"
 import RichText from "../components/RichText.astro"
+import Badge from "../components/ui/Badge.astro"
 import Layout from "../Layout.astro"
 
 type Props = {
@@ -79,9 +80,9 @@ const jsonLd = jsonLdScript(
         <ul class="flex flex-wrap gap-2">
           {post.tags.map((tag) => (
             <li>
-              <a href={tag.href} class="rounded-full border border-border px-3 py-0.5">
+              <Badge variant="outline" href={tag.href}>
                 {tag.name}
-              </a>
+              </Badge>
             </li>
           ))}
         </ul>

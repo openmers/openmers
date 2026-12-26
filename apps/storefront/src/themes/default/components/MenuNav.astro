@@ -31,7 +31,7 @@ const ariaCurrent = (href: string) => {
             <a
               href={item.href}
               aria-current={ariaCurrent(item.href)}
-              class="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
+              class="text-sm uppercase text-muted-foreground hover:text-foreground"
             >
               {Astro.locals.own(item.label)}
             </a>
@@ -42,7 +42,7 @@ const ariaCurrent = (href: string) => {
                     <a
                       href={child.href}
                       aria-current={ariaCurrent(child.href)}
-                      class="txt-compact-small text-muted-foreground hover:text-foreground"
+                      class="text-sm text-muted-foreground hover:text-foreground"
                     >
                       {Astro.locals.own(child.label)}
                     </a>

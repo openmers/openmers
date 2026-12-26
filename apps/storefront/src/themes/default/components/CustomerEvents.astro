@@ -3,6 +3,10 @@ import type { CustomerEvents } from "@openmers/contract"
 import { jsonLdScript } from "../../../lib/jsonld"
 import type { ShopEvent } from "../../../lib/shopEvents"
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
+import Checkbox from "./ui/Checkbox.astro"
+import Label from "./ui/Label.astro"
 
 // Pixels of the shop and the cookie notice in front of them; rendered only when one is on.
 type Props = { events: CustomerEvents; event: ShopEvent | null; privacyHref: string | null }
@@ -12,7 +16,6 @@ const purposes = [
   { value: "analytics", label: "Measuring how the shop is used" },
   { value: "marketing", label: "Advertising" },
 ].filter(({ value }) => events.pixels.some((pixel) => pixel.purpose === value))
-const button = "rounded-md border border-border px-4 py-2 text-sm hover:bg-muted"
 ---
 
 <script type="application/json" id="om-pixels" set:html={jsonLdScript({ events, event })} is:inline></script>
@@ -20,11 +23,11 @@ const button = "rounded-md border border-border px-4 py-2 text-sm hover:bg-muted
   <button type="button" data-consent-open class="mx-auto block px-4 pb-6 text-sm text-muted-foreground hover:text-foreground">
     {m.cookie_choices()}
   </button>
-  <section
+  <Card as="section" size="sm"
     data-consent
     hidden
     aria-label={m.cookie_choices()}
-    class="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-2xl rounded-lg border border-border bg-background p-4 shadow-lg"
+    class="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-2xl"
   >
     <p class="text-sm">
       {m.we_would_like_to_use_cookies_of_other()}
@@ -32,18 +35,18 @@ const button = "rounded-md border border-border px-4 py-2 text-sm hover:bg-muted
     </p>
     <div class="my-3 flex flex-wrap gap-4">
       {purposes.map(({ value, label }) => (
-        <label class="flex items-center gap-2 text-sm">
-          <input type="checkbox" value={value} />
+        <Label class="leading-snug font-normal">
+          <Checkbox value={value} />
           <span>{t(label)}</span>
-        </label>
+        </Label>
       ))}
     </div>
     <div class="flex flex-wrap gap-2">
-      <button type="button" data-consent-all class={button}>{m.accept_all()}</button>
-      <button type="button" data-consent-none class={button}>{m.decline()}</button>
-      <button type="button" data-consent-save class={button}>{m.save_my_choice()}</button>
+      <Button variant="outline" type="button" data-consent-all>{m.accept_all()}</Button>
+      <Button variant="outline" type="button" data-consent-none>{m.decline()}</Button>
+      <Button variant="outline" type="button" data-consent-save>{m.save_my_choice()}</Button>
     </div>
-  </section>
+  </Card>
 )}
 <script>
   import { installPixels } from "../../../lib/pixels"

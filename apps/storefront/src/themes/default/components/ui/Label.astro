@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from "astro/types"
+import { cn } from "cn"
+
+type Props = Omit<HTMLAttributes<"label">, "class"> & { class?: string }
+const { class: own, ...rest } = Astro.props
+const look =
+  "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
+---
+
+<label data-slot="label" class={cn(look, own)} {...rest}><slot /></label>

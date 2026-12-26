@@ -2,8 +2,8 @@ import { parseManifest, rightsFor } from "@openmers/core"
 import { afterAll, afterEach, describe, expect, it } from "vitest"
 import { addAdmin, closeAll, harness } from "../agent/__testing__/harness"
 import { testCodeRunner } from "./__testing__/codeRunner"
-import { uiProblems } from "./compile"
 import { lookAt } from "./look"
+import { uiProblems } from "./uiProblems"
 
 const codeRunner = testCodeRunner()
 afterAll(() => codeRunner.close())

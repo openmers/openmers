@@ -1,6 +1,7 @@
 import { type DraftRow, loadDraft, versionFiles } from "./drafts"
 import { readFiles } from "./files"
 import { MANIFEST_FILE, parseManifest, type StoreAppManifest } from "./manifest"
+import { moreRights } from "./moreRights"
 import { type FileMap, type StoreAppCtx, StoreAppError } from "./types"
 
 export type FileChange = { name: string; before: string | null; after: string | null }
@@ -14,6 +15,8 @@ export type DraftReview = {
   outdated: boolean
   changes: FileChange[]
   permissions: { added: string[]; removed: string[]; kept: string[] }
+  /** What it may do that the live version may not; NULL without a live version to compare with. */
+  moreRights: string[] | null
   files: Record<string, string>
 }
 
@@ -45,7 +48,8 @@ export async function reviewDraft(ctx: P, publicId: string): Promise<DraftReview
   ])
   const names = [...new Set([...Object.keys(before), ...Object.keys(files)])].sort()
   const { manifest, problem } = readManifest(files)
-  const had = readManifest(before).manifest?.permissions ?? []
+  const old = readManifest(before).manifest
+  const had = old?.permissions ?? []
   // an unreadable manifest says nothing about rights; `problem` keeps it from being applied
   const asks = manifest?.permissions ?? had
   return {
@@ -61,6 +65,7 @@ export async function reviewDraft(ctx: P, publicId: string): Promise<DraftReview
       removed: had.filter((permission) => !asks.includes(permission)),
       kept: asks.filter((permission) => had.includes(permission)),
     },
+    moreRights: old && manifest ? moreRights(old, manifest) : null,
     files,
   }
 }

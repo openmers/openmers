@@ -1,0 +1,14 @@
+---
+import { badgeVariants } from "@openmers/shop-ui/components/badge"
+import type { HTMLAttributes } from "astro/types"
+import { cn } from "cn"
+
+type Props = Omit<HTMLAttributes<"a">, "class"> & {
+  variant?: "default" | "secondary" | "outline" | "destructive"
+  class?: string
+}
+const { variant = "secondary", class: own, ...rest } = Astro.props
+const Tag = rest.href === undefined ? "span" : "a"
+---
+
+<Tag data-slot="badge" class={cn(badgeVariants({ variant }), own)} {...rest}><slot /></Tag>

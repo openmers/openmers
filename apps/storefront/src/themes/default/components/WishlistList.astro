@@ -1,14 +1,16 @@
 ---
 import type { FavouriteModel } from "../../../lib/wishlist"
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
 
 type Props = { actionPath: string; favourites: FavouriteModel[] }
 
 const { actionPath, favourites } = Astro.props
 ---
 
-<section class="mt-6 max-w-md rounded-lg border border-border p-6">
-  <h2 class="txt-compact-large-plus">{m.favourites()}</h2>
+<Card as="section" class="mt-6 max-w-md">
+  <h2 class="text-base font-medium">{m.favourites()}</h2>
   {
     favourites.length === 0 ? (
       <p class="mt-2 text-sm text-muted-foreground">{m.no_favourites_yet()}</p>
@@ -25,17 +27,17 @@ const { actionPath, favourites } = Astro.props
               <input type="hidden" name="action" value="removeFavourite" />
               <input type="hidden" name="productId" value={item.productId} />
               {item.variantId && <input type="hidden" name="variantId" value={item.variantId} />}
-              <button
+              <Button variant="link" size="sm"
                 type="submit"
                 aria-label={`${m.remove()}: ${item.name}`}
-                class="text-fg-interactive hover:text-fg-interactive-hover"
+                class="px-0"
               >
                 {m.remove()}
-              </button>
+              </Button>
             </form>
           </li>
         ))}
       </ul>
     )
   }
-</section>
+</Card>

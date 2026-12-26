@@ -7,13 +7,24 @@ import { readFiles } from "./files"
 import { MANIFEST_FILE, parseManifest } from "./manifest"
 import { type FileMap, type StoreAppCtx, StoreAppError } from "./types"
 
+async function ownerOf(ctx: StoreAppCtx, app: { id: number; currentVersion: number | null }) {
+  const [live] = await ctx.platform.db
+    .select({ owner: storeAppVersions.appliedByAdminId })
+    .from(storeAppVersions)
+    .where(
+      and(eq(storeAppVersions.appId, app.id), eq(storeAppVersions.number, app.currentVersion ?? 0)),
+    )
+  return live?.owner ?? null
+}
+
 /**
  * Makes the reviewed draft the live version, in one `atomic()`. `revision` is the one the person saw:
  * a later edit, or another version applied meanwhile, refuses the whole step. Trial data is dropped.
+ * `sameOwner`: its unattended runs go on in the name of whoever applied the live version.
  */
 export async function applyDraft(
   ctx: StoreAppCtx,
-  input: { publicId: string; revision: number; passOnFailure?: boolean },
+  input: { publicId: string; revision: number; passOnFailure?: boolean; sameOwner?: boolean },
 ): Promise<{ version: number }> {
   const draft = await loadDraft(ctx, input.publicId)
   const { app } = draft
@@ -24,6 +35,8 @@ export async function applyDraft(
   const manifest = parseManifest(texts[MANIFEST_FILE] ?? "", Object.keys(texts))
   const passOnFailure = manifest.checkout?.rule !== undefined && input.passOnFailure === true
   const version = (app.currentVersion ?? 0) + 1
+  const actor = ctx.actor.type === "admin" ? ctx.actor.id : null
+  const appliedByAdminId = input.sameOwner ? await ownerOf(ctx, app) : actor
   const reviewed = sql`EXISTS (SELECT 1 FROM "store_app_drafts" WHERE "id" = ${draft.id}
     AND "status" = 'open' AND "revision" = ${input.revision})
     AND EXISTS (SELECT 1 FROM "store_apps" WHERE "id" = ${app.id}
@@ -52,7 +65,7 @@ export async function applyDraft(
         number: version,
         files: draft.files,
         manifest,
-        appliedByAdminId: ctx.actor.type === "admin" ? ctx.actor.id : undefined,
+        appliedByAdminId,
         createdAt: ctx.now,
       },
       reviewed,

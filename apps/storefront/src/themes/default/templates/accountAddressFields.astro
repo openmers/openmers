@@ -3,6 +3,8 @@ import type { AddressFormField, AddressFormModel } from "../../../lib/accountAdd
 import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
 import { placeList } from "../../../lib/turkishDistricts"
 import { m } from "../../../paraglide/messages.js"
+import Input from "../components/ui/Input.astro"
+import Label from "../components/ui/Label.astro"
 import CountrySelect from "./countrySelect.astro"
 import TurkishPlaces from "./turkishPlaces.astro"
 
@@ -15,7 +17,6 @@ type Props = {
 const { form, idPrefix, lang, errors = {} } = Astro.props
 const { t } = Astro.locals
 
-const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
 const fields: {
   name: AddressFormField
   label: string
@@ -43,11 +44,11 @@ const fields: {
 {form.country === "TR" && <TurkishPlaces />}
 {
   fields.map((field) => (
-    <div class="flex flex-col gap-1">
-      <label for={`${idPrefix}-${field.name}`} class="txt-compact-small text-muted-foreground">
+    <div class="flex flex-col gap-2">
+      <Label for={`${idPrefix}-${field.name}`}>
         {t(field.label)}
-      </label>
-      <input
+      </Label>
+      <Input
         id={`${idPrefix}-${field.name}`}
         name={field.name}
         type={field.name === "phone" ? "tel" : "text"}
@@ -57,12 +58,12 @@ const fields: {
         maxlength={field.maxLength}
         pattern={field.pattern}
         value={form[field.name]}
-        class={`${inputClass} ${errors[field.name] ? "border-border-error" : ""}`}
+       
         {...fieldErrorAria(field.name, errors[field.name])}
       />
       {
         errors[field.name] && (
-          <p id={fieldErrorId(field.name)} class="txt-compact-small text-fg-error">
+          <p id={fieldErrorId(field.name)} class="text-sm text-destructive">
             {t(errors[field.name])}
           </p>
         )
@@ -78,6 +79,5 @@ const fields: {
   value={form.country}
   lang={lang}
   required
-  selectClass={inputClass}
   error={errors.country}
 />

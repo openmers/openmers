@@ -6,6 +6,8 @@ export type AppPage = { entry: string; modules: Record<string, string> }
 /** A page of the shop to pass on; `device` is the share menu of a phone. */
 export type AppShare = { path: string; text: string; by: "device" | "whatsapp" | "copy" }
 export type AppShared = "shared" | "copied" | "opened" | "cancelled"
+/** The look of the page around a part of the shop: its shadcn/ui tokens, and whether it is dark. */
+export type ShopLook = { vars: Record<string, string>; dark?: boolean }
 export type AppCartLine = { variant: string; quantity: number }
 
 export type ToFrame =
@@ -17,11 +19,13 @@ export type ToFrame =
       look?: string[]
       /** Given to the component, e.g. the product a visitor looks at. */
       props?: Record<string, unknown>
-      /** Shown inside a page of the shop: its colours, and no margin of its own. */
-      shop?: { vars: Record<string, string> }
+      /** Shown inside a page of the shop. */
+      shop?: ShopLook
       /** Shown instead of the component. */
       problem?: string
     } & AppPage)
+  /** The page of the shop changed its look, e.g. to dark. */
+  | { type: "openmers:app:theme"; shop: ShopLook }
   | { type: "openmers:app:result"; id: number; ok: true; output: unknown }
   | { type: "openmers:app:result"; id: number; ok: false; message: string }
 
@@ -102,6 +106,8 @@ export type AppFrameHost = Pick<Load, "look" | "props" | "shop"> & {
   items?(variants: string[]): Promise<unknown>
   addToCart?(lines: AppCartLine[]): Promise<unknown>
   share?(what: AppShare): Promise<AppShared>
+  /** Calls back whenever the page around the frame changes its look; answers how to stop. */
+  watchLook?(changed: (shop: ShopLook) => void): () => void
   onError?(message: string): void
   onSeen?(text: string): void
   onSize?(height: number): void
@@ -178,6 +184,10 @@ export function hostAppFrame(iframe: HTMLIFrameElement, host: AppFrameHost): () 
     }
   }
   window.addEventListener("message", listen)
+  const unwatch = host.watchLook?.((shop) => send({ type: "openmers:app:theme", shop }))
   send({ type: "openmers:app:hello" })
-  return () => window.removeEventListener("message", listen)
+  return () => {
+    unwatch?.()
+    window.removeEventListener("message", listen)
+  }
 }

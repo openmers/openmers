@@ -18,6 +18,7 @@ export function AppFrame({
   target,
   title,
   props,
+  inShop,
   onError,
   look,
   onSeen,
@@ -27,6 +28,8 @@ export function AppFrame({
   title: string
   /** For a view of the shop: what the component gets there. */
   props?: Record<string, unknown>
+  /** Shown as visitors see it, in the look of the shop. */
+  inShop?: boolean
   onError: (message: string) => void
   /** Asks the page for its text, after pressing these buttons. */
   look?: string[]
@@ -63,7 +66,7 @@ export function AppFrame({
     <iframe
       ref={frame}
       title={title}
-      src={`${import.meta.env.BASE_URL}app-frame`}
+      src={`${import.meta.env.BASE_URL}${inShop ? "app-frame-shop" : "app-frame"}`}
       className="block min-h-96 w-full flex-1 rounded-lg bg-background shadow-(--elevation-card)"
     />
   )

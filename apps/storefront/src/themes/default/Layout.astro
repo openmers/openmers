@@ -16,6 +16,7 @@ import { themeVarsStyle as buildThemeVarsStyle } from "../../lib/themeVarsStyle"
 import AppParts from "./components/AppParts.astro"
 import CustomerEvents from "./components/CustomerEvents.astro"
 import MenuNav from "./components/MenuNav.astro"
+import Input from "./components/ui/Input.astro"
 import VisitBeacon from "./components/VisitBeacon.astro"
 
 type Props = {
@@ -122,7 +123,7 @@ const others = languages
     </a>
     <header class="border-b border-border">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
-        <a href={buildPath({ lang }, defaultLang)} class="txt-compact-large-plus">
+        <a href={buildPath({ lang }, defaultLang)} class="text-base font-medium">
           {logo ? (
             <img src={logo} alt={siteName ?? m.store()} class="h-10 w-auto max-w-48 object-contain" />
           ) : (
@@ -136,29 +137,29 @@ const others = languages
             role="search"
             class="hidden items-center gap-2 sm:flex"
           >
-            <input
+            <Input
               type="search"
               name="q"
               placeholder={m.search()}
               aria-label={m.search_products()}
-              class="w-36 rounded-md border border-input bg-background px-2 py-1 text-sm"
+              class="w-36"
             />
           </form>
           <a
             href={searchPath(lang, defaultLang)}
-            class="txt-compact-small uppercase text-muted-foreground hover:text-foreground sm:hidden"
+            class="text-sm uppercase text-muted-foreground hover:text-foreground sm:hidden"
           >
             {m.search()}
           </a>
           <a
             href={buildPath({ lang, section: "cart" }, defaultLang)}
-            class="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
+            class="text-sm uppercase text-muted-foreground hover:text-foreground"
           >
             {m.cart()}
           </a>
           <a
             href={accountPath(lang, defaultLang)}
-            class="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
+            class="text-sm uppercase text-muted-foreground hover:text-foreground"
           >
             {m.account()}
           </a>
@@ -169,7 +170,7 @@ const others = languages
                   href={marketSwitchHref(Astro.originPathname, alternates, market)}
                   aria-current={market.id === activeMarketId ? "true" : undefined}
                   lang={market.lang}
-                  class="txt-compact-small uppercase text-muted-foreground hover:text-foreground aria-[current=true]:text-foreground aria-[current=true]:underline"
+                  class="text-sm uppercase text-muted-foreground hover:text-foreground aria-[current=true]:text-foreground aria-[current=true]:underline"
                 >
                   {Astro.locals.own(market.name)} ({market.currency})
                 </a>
@@ -182,7 +183,7 @@ const others = languages
                 <a
                   href={alternate.path}
                   hreflang={alternate.lang}
-                  class="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
+                  class="text-sm uppercase text-muted-foreground hover:text-foreground"
                 >
                   {alternate.lang}
                 </a>
@@ -210,7 +211,7 @@ const others = languages
               {legalLinks.map((link) => (
                 <a
                   href={link.href}
-                  class="txt-compact-small text-muted-foreground hover:text-foreground"
+                  class="text-sm text-muted-foreground hover:text-foreground"
                 >
                   {t(link.label)}
                 </a>

@@ -1,5 +1,5 @@
 import { shop } from "@openmers/app"
-import { Alert, Button, Text } from "@openmers/ui"
+import { Alert, Button } from "@openmers/shop-ui"
 import { useState } from "react"
 import type { Free } from "../functions/free"
 import type { Held } from "../functions/hold"
@@ -64,15 +64,15 @@ export default function Pick({
       month: "short",
     })
   return (
-    <div className="flex flex-col gap-3 p-1">
-      <Text weight="plus">{t.title}</Text>
-      {days.length === 0 ? <Text>{t.none}</Text> : null}
+    <div className="flex flex-col gap-3">
+      <p className="font-medium">{t.title}</p>
+      {days.length === 0 ? <p>{t.none}</p> : null}
       <div className="flex flex-wrap gap-2">
         {days.map((date) => (
           <Button
             key={date}
-            size="small"
-            variant={date === shown ? "primary" : "secondary"}
+            size="sm"
+            variant={date === shown ? "default" : "outline"}
             aria-pressed={date === shown}
             onClick={() => setDay(date)}
           >
@@ -86,8 +86,8 @@ export default function Pick({
           .map((start) => (
             <Button
               key={start}
-              size="small"
-              variant="secondary"
+              size="sm"
+              variant="outline"
               disabled={busy}
               onClick={() => pick(start)}
             >
@@ -95,9 +95,9 @@ export default function Pick({
             </Button>
           ))}
       </div>
-      {problem ? <Alert variant="error">{problem}</Alert> : null}
+      {problem ? <Alert variant="destructive">{problem}</Alert> : null}
       {value ? (
-        <Alert variant="success">
+        <Alert role="status">
           {name(value.slice(0, 10))} {value.slice(11, 16)} {t.held}
         </Alert>
       ) : null}

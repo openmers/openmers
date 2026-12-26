@@ -1,40 +1,40 @@
 ---
 import { MIN_PASSWORD, passwordHint } from "../../../lib/accountHints"
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Input from "./ui/Input.astro"
+import Label from "./ui/Label.astro"
 
 type Props = { signUpPath: string; signInPath: string }
 const { signUpPath, signInPath } = Astro.props
-const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
 ---
 
 <form method="post" action={signUpPath} class="flex max-w-sm flex-col gap-3">
-  <label for="name" class="txt-compact-small text-muted-foreground">
+  <Label for="name">
     {m.name()}
-  </label>
-  <input
+  </Label>
+  <Input
     id="name"
     name="name"
     type="text"
     autocomplete="name"
     maxlength="100"
-    class={inputClass}
   />
-  <label for="email" class="txt-compact-small text-muted-foreground">
+  <Label for="email">
     {m.email()}
-  </label>
-  <input
+  </Label>
+  <Input
     id="email"
     name="email"
     type="email"
     autocomplete="username"
     maxlength="254"
     required
-    class={inputClass}
   />
-  <label for="password" class="txt-compact-small text-muted-foreground">
+  <Label for="password">
     {m.password()}
-  </label>
-  <input
+  </Label>
+  <Input
     id="password"
     name="password"
     type="password"
@@ -43,13 +43,12 @@ const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 tex
     maxlength="128"
     aria-describedby="password-hint"
     required
-    class={inputClass}
   />
-  <p id="password-hint" class="txt-compact-small text-muted-foreground">{passwordHint()}</p>
-  <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
+  <p id="password-hint" class="text-sm text-muted-foreground">{passwordHint()}</p>
+  <Button type="submit" class="mt-2">
     {m.create_account()}
-  </button>
-  <a href={signInPath} class="mt-2 text-sm text-fg-interactive hover:text-fg-interactive-hover">
+  </Button>
+  <a href={signInPath} class="mt-2 text-sm text-primary underline underline-offset-4 hover:text-primary/80">
     {m.already_have_an_account_sign_in()}
   </a>
 </form>

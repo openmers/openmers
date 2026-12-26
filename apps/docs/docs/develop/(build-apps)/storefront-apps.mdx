@@ -30,7 +30,7 @@ Every component also gets `lang`. Parts get `path`, the address of the app's own
 3. At the same moment the storefront runs the function named under `load`, on the server. It reads the app's records or the shop.
 4. The component gets the answer as `loaded`. Later it calls `shop.run` to do more, for example after a press.
 
-The frame keeps an app away from the page around it, its cookies and the checkout. It also means that a part cannot float over the page or change the look of the theme.
+The frame keeps an app away from the page around it, its cookies and the checkout. It also means that a part cannot float over the page or change the theme.
 
 ## How do you build one?
 
@@ -99,11 +99,11 @@ export const MAX_LENGTH = 200
 The component for the shop shows nothing until there is a note:
 
 ```tsx title="storefront/note.tsx"
-import { Alert } from "@openmers/ui"
+import { Alert } from "@openmers/shop-ui"
 
 /** `loaded` is what the function named under `load` in app.json answered. */
 export default function Note({ loaded }: { loaded: string }) {
-  return loaded ? <Alert variant="info">{loaded}</Alert> : null
+  return loaded ? <Alert role="status">{loaded}</Alert> : null
 }
 ```
 
@@ -174,6 +174,34 @@ it("lets only the staff change it", async () => {
 })
 ```
 
+## How does a part get the look of the theme?
+
+Take its controls from `@openmers/shop-ui`. These are [shadcn/ui](https://ui.shadcn.com/docs/components) components, the same ones the theme is made of. The page hands its colors, corners and font to the frame, so a button of your app looks like the shop's own **Add to cart** button in every shop, in dark mode too. When the owner changes the color of the shop, your part follows.
+
+```tsx
+import { Badge, Button, Card, CardContent } from "@openmers/shop-ui"
+import { Gift } from "@openmers/shop-ui/icons"
+
+export default function Offer() {
+  return (
+    <Card>
+      <CardContent className="flex items-center justify-between gap-4">
+        <span className="text-muted-foreground">Gift wrap</span>
+        <Badge variant="secondary">Free</Badge>
+        <Button variant="outline" size="sm">
+          <Gift /> Add
+        </Button>
+      </CardContent>
+    </Card>
+  )
+}
+```
+
+- Props are those of shadcn/ui, for example `variant="outline"` and `variant="destructive"`.
+- For your own elements use token classes such as `bg-card`, `text-muted-foreground`, `border-border` and `text-primary`. A fixed color would look wrong in the next shop.
+- `@openmers/ui` is the look of the admin. A new version that uses it in `storefront/` cannot be applied. Apps that are live already go on working.
+- A font file of your theme does not reach the frame. Fonts of the device and the ones Openmers brings do.
+
 ## How do you put it live?
 
 <Steps>
@@ -212,7 +240,7 @@ A component that asks for its first data in `useEffect` makes the visitor wait t
 
 ```tsx
 export default function Note({ loaded }: { loaded: string }) {
-  return loaded ? <Alert variant="info">{loaded}</Alert> : null
+  return loaded ? <Alert role="status">{loaded}</Alert> : null
 }
 ```
 
@@ -246,7 +274,7 @@ for (const { key, loads } of apps.filter(({ places }) => places.includes("produc
     page: shop.apps.code({ app: key, view: "product" }),
     props: { lang: "en", path: `/apps/${key}`, product: { id, title } },
     load: loads.product,
-    shop: { vars: {} },
+    shop: { vars: { "--primary": "#1a73e8", "--radius": "0.5rem" } },
     onSize: (height) => { iframe.style.height = `${height}px` },
     onOpen: (path) => location.assign(path),
     run,
@@ -254,7 +282,7 @@ for (const { key, loads } of apps.filter(({ places }) => places.includes("produc
 }
 ```
 
-`iframe` starts with `src="/admin/app-frame"`, on the same address as your storefront. Give `items`, `addToCart` and `share` too if your apps use them, as [the default storefront does](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts).
+`iframe` starts with `src="/admin/app-frame-shop"`, on the same address as your storefront. `vars` holds the [tokens](/develop/themes#how-do-you-change-colors-corners-and-the-font) of your design. Give `items`, `addToCart` and `share` too if your apps use them, as [the default storefront does](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts).
 
 ## What is not possible?
 

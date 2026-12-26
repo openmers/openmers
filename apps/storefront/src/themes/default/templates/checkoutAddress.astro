@@ -6,6 +6,10 @@ import type { CheckoutAddressModel } from "../../../lib/checkoutView"
 import { COUNTRIES_WITH_REGIONS } from "../../../lib/countries"
 import { placeList } from "../../../lib/turkishDistricts"
 import { m } from "../../../paraglide/messages.js"
+import Button from "../components/ui/Button.astro"
+import Card from "../components/ui/Card.astro"
+import Input from "../components/ui/Input.astro"
+import Label from "../components/ui/Label.astro"
 import CountrySelect from "./countrySelect.astro"
 import TurkishPlaces from "./turkishPlaces.astro"
 
@@ -41,7 +45,6 @@ const { t } = Astro.locals
 const turkeyOnly = deliveryCountries?.length === 1 && deliveryCountries[0] === "TR"
 const turkey = turkeyOnly || address.country === "TR"
 const turkishPlaces = turkey || billing.country === "TR"
-const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
 const allFields: {
   name: keyof CheckoutAddressModel
   label: string
@@ -96,13 +99,13 @@ const shippingFields = visibleFields
   .filter((field) => field.name !== "region" || field.required || address.region || !noRegion)
 ---
 
-<section class="rounded-lg border border-border p-4">
-  <h2 class="txt-compact-large-plus mb-4">{m.contact_and_shipping_address()}</h2>
+<Card as="section" size="sm">
+  <h2 class="text-base font-medium mb-4">{m.contact_and_shipping_address()}</h2>
   {
     signInPath && (
       <a
         href={signInPath}
-        class="mb-4 inline-block text-sm text-fg-interactive hover:text-fg-interactive-hover"
+        class="mb-4 inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80"
       >
         {m.already_have_an_account_sign_in()}
       </a>
@@ -112,12 +115,11 @@ const shippingFields = visibleFields
     saved.length > 1 && (
       <nav aria-label={m.your_addresses()} class="mb-4 flex flex-wrap gap-2">
         {saved.map((option) => (
-          <a
+          <Button variant="outline" size="sm"
             href={`${checkoutPath}?edit=address&address=${encodeURIComponent(option.id)}`}
-            class="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
           >
             {option.text}
-          </a>
+          </Button>
         ))}
       </nav>
     )
@@ -125,9 +127,9 @@ const shippingFields = visibleFields
   {turkishPlaces && <TurkishPlaces />}
   <form method="post" action={checkoutPath} class="flex flex-col gap-3">
     <input type="hidden" name="action" value="address" />
-    <div class="flex flex-col gap-1">
-      <label for="checkout-email" class="txt-compact-small text-muted-foreground">{m.email()}</label>
-      <input
+    <div class="flex flex-col gap-2">
+      <Label for="checkout-email">{m.email()}</Label>
+      <Input
         id="checkout-email"
         name="email"
         type="email"
@@ -135,12 +137,12 @@ const shippingFields = visibleFields
         maxlength="254"
         required
         value={email}
-        class={`${inputClass} ${errors.email ? "border-border-error" : ""}`}
+       
         {...fieldErrorAria("email", errors.email)}
       />
       {
         errors.email && (
-          <p id={fieldErrorId("email")} class="txt-compact-small text-fg-error">
+          <p id={fieldErrorId("email")} class="text-sm text-destructive">
             {t(errors.email)}
           </p>
         )
@@ -148,11 +150,11 @@ const shippingFields = visibleFields
     </div>
     {
       shippingFields.map((field) => (
-        <div class="flex flex-col gap-1">
-          <label for={`checkout-${field.name}`} class="txt-compact-small text-muted-foreground">
+        <div class="flex flex-col gap-2">
+          <Label for={`checkout-${field.name}`}>
             {field.required ? t(field.label) : m.optional({ label: t(field.label) })}
-          </label>
-          <input
+          </Label>
+          <Input
             id={`checkout-${field.name}`}
             name={field.name}
             type={field.name === "phone" ? "tel" : "text"}
@@ -162,12 +164,12 @@ const shippingFields = visibleFields
             maxlength={field.maxLength}
             pattern={field.pattern}
             value={address[field.name]}
-            class={`${inputClass} ${errors[field.name] ? "border-border-error" : ""}`}
+           
             {...fieldErrorAria(field.name, errors[field.name])}
           />
           {
             errors[field.name] && (
-              <p id={fieldErrorId(field.name)} class="txt-compact-small text-fg-error">
+              <p id={fieldErrorId(field.name)} class="text-sm text-destructive">
                 {t(errors[field.name])}
               </p>
             )
@@ -183,11 +185,10 @@ const shippingFields = visibleFields
       lang={lang}
       required
       only={deliveryCountries}
-      selectClass={inputClass}
       error={errors.country}
     />
-    <details
-      class="rounded-md border border-border p-3"
+    <Card as="details" size="sm"
+     
       open={hasBillingAddress}
     >
       <summary class="cursor-pointer text-sm font-medium">{m.billing_address_is_different()}</summary>
@@ -197,14 +198,13 @@ const shippingFields = visibleFields
       <div class="mt-3 flex flex-col gap-3">
         {
           visibleFields.map((field) => (
-            <div class="flex flex-col gap-1">
-              <label
+            <div class="flex flex-col gap-2">
+              <Label
                 for={`checkout-billing-${field.name}`}
-                class="txt-compact-small text-muted-foreground"
               >
                 {t(field.label)}
-              </label>
-              <input
+              </Label>
+              <Input
                 id={`checkout-billing-${field.name}`}
                 name={`billing_${field.name}`}
                 type={field.name === "phone" ? "tel" : "text"}
@@ -213,12 +213,11 @@ const shippingFields = visibleFields
                 maxlength={field.maxLength}
                 pattern={field.pattern}
                 value={billing[field.name]}
-                class={`${inputClass} ${errors[`billing_${field.name}`] ? "border-border-error" : ""}`}
                 {...fieldErrorAria(`billing_${field.name}`, errors[`billing_${field.name}`])}
               />
               {
                 errors[`billing_${field.name}`] && (
-                  <p id={fieldErrorId(`billing_${field.name}`)} class="txt-compact-small text-fg-error">
+                  <p id={fieldErrorId(`billing_${field.name}`)} class="text-sm text-destructive">
                     {t(errors[`billing_${field.name}`])}
                   </p>
                 )
@@ -232,16 +231,15 @@ const shippingFields = visibleFields
           label={m.country()}
           value={billing.country}
           lang={lang}
-          selectClass={inputClass}
-          error={errors.billing_country}
+              error={errors.billing_country}
         />
       </div>
-    </details>
-    <button
+    </Card>
+    <Button
       type="submit"
-      class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+      class="mt-2"
     >
       {m.save_address()}
-    </button>
+    </Button>
   </form>
-</section>
+</Card>

@@ -1,12 +1,14 @@
 ---
 import { m } from "../../../paraglide/messages.js"
+import Input from "../components/ui/Input.astro"
+import Label from "../components/ui/Label.astro"
 ---
 
-<div class="flex flex-col gap-1">
-  <label for="checkout-phone-code" class="txt-compact-small text-muted-foreground">
+<div class="flex flex-col gap-2">
+  <Label for="checkout-phone-code">
     {m.code_from_the_sms()}
-  </label>
-  <input
+  </Label>
+  <Input
     id="checkout-phone-code"
     name="phoneCode"
     inputmode="numeric"
@@ -14,9 +16,9 @@ import { m } from "../../../paraglide/messages.js"
     maxlength="20"
     autofocus
     aria-describedby="checkout-phone-code-hint"
-    class="w-40 rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+    class="w-40"
   />
-  <p id="checkout-phone-code-hint" class="txt-compact-small text-muted-foreground">
+  <p id="checkout-phone-code-hint" class="text-sm text-muted-foreground">
     {
       m.no_message_after_a_minute_leave_the_code()
     }

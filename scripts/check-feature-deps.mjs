@@ -149,7 +149,9 @@ async function main() {
     declared: manifest.featureDependencies,
     allowedCycles: manifest.allowedCycles,
     browserDirs: [
-      ...["packages/contract/src", "packages/ui/src", "apps/admin/src"].map((d) => join(root, d)),
+      ...["packages/contract/src", "packages/ui/src", "packages/shop-ui/src", "apps/admin/src"].map(
+        (d) => join(root, d),
+      ),
       // Storefront client code only: `client/**` and `*.client.ts(x)`; `.astro` pages stay server-side.
       { dir: join(root, "apps/storefront/src"), clientOnly: true },
     ],

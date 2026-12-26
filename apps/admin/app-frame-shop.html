@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- Holds app-view-shop.html, for what small apps show in the shop. Its own policy lets nothing but this site load inside, so an app cannot send
+     data away by moving its frame to another address. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>App</title>
+    <link rel="stylesheet" href="./src/shopFrame/style.css" />
+  </head>
+  <body>
+    <iframe title="App" sandbox="allow-scripts allow-forms" src="./app-view-shop" class="block h-screen w-full"></iframe>
+  </body>
+</html>

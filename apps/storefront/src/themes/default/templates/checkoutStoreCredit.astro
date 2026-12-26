@@ -1,23 +1,24 @@
 ---
 import { m } from "../../../paraglide/messages.js"
+import Checkbox from "../components/ui/Checkbox.astro"
+import Label from "../components/ui/Label.astro"
 
 type Props = { available: number; availableText: string; currency: string; lang: string }
 const { available, availableText, currency, lang } = Astro.props
 ---
 
-<label class="flex items-start gap-2 text-sm">
-  <input
+<Label class="items-start leading-snug font-normal">
+  <Checkbox
     id="checkout-use-credit"
-    type="checkbox"
     name="useStoreCredit"
     value="1"
-    class="mt-1"
+   
     data-credit-available={available}
     data-credit-currency={currency}
     data-credit-lang={lang}
   />
   <span>{m.use_store_credit_available({ amount: availableText })}</span>
-</label>
+</Label>
 
 <script>
   const box = document.getElementById("checkout-use-credit") as HTMLInputElement | null

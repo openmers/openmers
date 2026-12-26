@@ -19,6 +19,10 @@ import ProductCard from "../components/ProductCard.astro"
 import ProductGallery from "../components/ProductGallery.astro"
 import ReviewsSection from "../components/ReviewsSection.astro"
 import RichText from "../components/RichText.astro"
+import Alert from "../components/ui/Alert.astro"
+import Button from "../components/ui/Button.astro"
+import Input from "../components/ui/Input.astro"
+import Label from "../components/ui/Label.astro"
 import VariantPicker from "../components/VariantPicker.astro"
 import WishlistToggle from "../components/WishlistToggle.astro"
 import Layout from "../Layout.astro"
@@ -84,16 +88,16 @@ const breadcrumbLd = jsonLdScript(
     <ProductGallery images={gallery} videos={product.videos} title={product.title} />
     <div class="flex flex-col gap-4">
       <div class="flex flex-col gap-1">
-        {product.vendor && <p class="txt-compact-small text-muted-foreground">{product.vendor}</p>}
+        {product.vendor && <p class="text-sm text-muted-foreground">{product.vendor}</p>}
         <h1 class="text-3xl font-semibold">{product.title}</h1>
       </div>
       <div>
-        <p class="txt-compact-xlarge"><Price
+        <p class="text-lg font-medium"><Price
             priceText={(current ?? product).priceText}
             wasText={(current ?? product).wasText}
           /></p>
         {current?.unitPriceText && (
-          <p class="txt-compact-small text-muted-foreground">{current.unitPriceText}</p>
+          <p class="text-sm text-muted-foreground">{current.unitPriceText}</p>
         )}
       </div>
       {
@@ -115,9 +119,9 @@ const breadcrumbLd = jsonLdScript(
       <CustomFields fields={[...(product.fields ?? []), ...(current?.fields ?? [])]} lang={lang} />
       {
         backInStock?.notice && (
-          <p role="status" class="rounded-md border border-border px-3 py-2 text-sm">
+          <Alert>
             {t(backInStock.notice)}
-          </p>
+          </Alert>
         )
       }
       {
@@ -142,7 +146,7 @@ const breadcrumbLd = jsonLdScript(
           </div>
         )
       }
-      {current && !current.inStock && <p class="text-sm text-fg-error">{m.out_of_stock()}</p>}
+      {current && !current.inStock && <p class="text-sm text-destructive">{m.out_of_stock()}</p>}
       {
         current && !current.inStock && backInStock && (
           <BackInStockForm
@@ -170,24 +174,24 @@ const breadcrumbLd = jsonLdScript(
               <PersonalizationFields fields={product.personalization.fields} suffix={current.id} />
             )}
             <div class="flex items-end gap-2">
-              <label for="quantity" class="flex flex-col gap-1 text-xs text-muted-foreground">
+              <Label for="quantity" class="flex-col items-stretch gap-2">
                 {m.quantity()}
-                <input
+                <Input
                   id="quantity"
                   name="quantity"
                   type="number"
                   min="1"
                   max="9999"
                   value="1"
-                  class="h-10 w-20 rounded-md border border-input bg-background px-2 text-sm"
+                  class="w-20"
                 />
-              </label>
-              <button
+              </Label>
+              <Button
                 type="submit"
-                class="h-10 rounded-md bg-primary px-6 text-sm text-primary-foreground hover:opacity-90"
+                class="px-6"
               >
                 {m.add_to_cart()}
-              </button>
+              </Button>
             </div>
           </form>
         )

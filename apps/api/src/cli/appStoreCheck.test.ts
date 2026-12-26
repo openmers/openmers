@@ -77,3 +77,26 @@ it("asks for a higher version, and takes changes only from the publisher or a ma
   mkdirSync(join(root, "apps/other"))
   expect((await check("mallory")).join()).toContain("only a maintainer takes an app out")
 })
+
+it("needs nobody for a new version that may do nothing new", async () => {
+  const base = store(put(FILES))
+  const next = (more: object, over: object = {}) => {
+    const root = store(
+      put({
+        "app.json": JSON.stringify({ ...manifest, ...more }),
+        "add.js": "export default async () => 2",
+        "listing.json": JSON.stringify({ ...listing, version: "1.0.1", ...over }),
+      }),
+      base,
+    )
+    return checkAppStore({ root, base }).then(({ updatesOnly }) => updatesOnly)
+  }
+  expect(await next({})).toBe(true)
+  expect(await next({ permissions: ["orders:read"] })).toBe(false)
+  expect(await next({}, { publisher: "mallory" })).toBe(false)
+  expect(await next({}, { version: "1.0.0" })).toBe(false)
+  expect((await checkAppStore({ root: base, base })).updatesOnly).toBe(false)
+  const added = store(put(FILES))
+  rmSync(join(added, "apps/depot"), { recursive: true })
+  expect((await checkAppStore({ root: base, base: added })).updatesOnly).toBe(false)
+})

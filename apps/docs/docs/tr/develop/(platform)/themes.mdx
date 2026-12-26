@@ -5,12 +5,13 @@ sidebar:
   label: "Temalar"
 ---
 
-Tema `apps/storefront/src/themes/default` klasöründedir. İçinde bir yerleşim dosyası, sayfa başına bir şablon, ortak bileşenler ve bir stil dosyası bulunur. Astro ve Tailwind CSS 4 ile yazıldı.
+Tema `apps/storefront/src/themes/default` klasöründedir. İçinde bir yerleşim dosyası, sayfa başına bir şablon, ortak bileşenler ve bir stil dosyası bulunur. Astro, Tailwind CSS 4 ve [shadcn/ui](https://ui.shadcn.com) ile yazıldı.
 
 ```txt
 themes/default/
   Layout.astro
   components/
+    ui/
   templates/
   theme.css
   theme.json
@@ -26,6 +27,55 @@ themes/default/
 | `cart.astro`, `checkout.astro` | Sepet ve ödeme sayfası |
 | `account*.astro` | Müşteri hesabı |
 | `page.astro`, `blog.astro`, `post.astro` | İçerik |
+
+## Renk, köşe ve yazı tipi nasıl değişir?
+
+Tema [shadcn/ui değişkenlerini](https://ui.shadcn.com/docs/theming) kullanır. Değiştirmek istediklerinizi `theme.css` içinde ayarlayın:
+
+```css title="theme.css"
+@import "tailwindcss";
+@import "@openmers/shop-ui/theme.css";
+
+:root {
+  --primary: oklch(0.52 0.2 262);
+  --primary-foreground: oklch(0.98 0 0);
+  --radius: 0.25rem;
+  --font-body: Georgia, serif;
+}
+```
+
+shadcn/ui sitesindeki bir temayı buraya olduğu gibi yapıştırabilirsiniz. Mağazadaki [uygulamalar](/develop/storefront-apps) aynı değişkenleri alır. **Ayarlar → Tema** altında seçilen renkler bu dosyadan sonra gelir ve geçerli olan onlardır.
+
+Koyu görünüm için `<html>` öğesine `dark` sınıfını verin. Koyu değerler hazırdır.
+
+## Tema hangi bileşenleri kullanır?
+
+`components/ui` klasörü düz HTML öğelerine shadcn/ui görünüşünü verir: `Button`, `Input`, `Textarea`, `NativeSelect`, `Checkbox`, `Radio`, `Label`, `Card`, `Alert`, `Badge`, `Table` ve `Empty`. Aynı çeşitleri alırlar ve ziyaretçiye JavaScript göndermezler.
+
+```astro
+---
+import Button from "../components/ui/Button.astro"
+---
+
+<Button type="submit" size="lg">Sepete ekle</Button>
+<Button href="/search" variant="outline">Ara</Button>
+```
+
+Pencere veya kaydırmalı görsel gibi hareketli bir şey için React bileşenini shadcn/ui komutuyla ekleyin ve `client:` yönergesi verin:
+
+```bash
+pnpm dlx shadcn@latest add dialog -c packages/shop-ui
+```
+
+```astro
+---
+import SizeGuide from "../components/SizeGuide"
+---
+
+<SizeGuide client:visible />
+```
+
+`SizeGuide.tsx` sizin bileşeninizdir. Pencereyi `@openmers/shop-ui/components/dialog` içinden alır.
 
 ## Tema hangi kurallara uyar?
 

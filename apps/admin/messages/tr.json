@@ -3995,13 +3995,13 @@
   "add_an_app": "Uygulama ekle",
   "check_for_updates": "Güncelleme ara",
   "app_is_up_to_date": "Uygulama güncel",
-  "update_available": "Güncelleme var",
+  "update_available": "Güncelleme onay bekliyor",
   "review_update_from": "{updatedAt} tarihli güncellemeyi incele",
   "server_app_files_bytes": "Dosyalar {a} bayt, en fazla {b} olabilir",
   "server_app_files_count": "Bir uygulamada en fazla {a} dosya olabilir",
   "server_app_key_form": "Uygulama anahtarı 2-40 karakter olmalı, yalnız a-z, 0-9 ve tire içerebilir",
   "app_store": "Uygulama mağazası",
-  "app_store_hint": "Başkalarının yaptığı uygulamalar. Her sürüm listelenmeden önce okunur ve onaylanır. Eklediğiniz uygulama taslak olarak açılır, neler yapabileceğini önce görürsünüz.",
+  "app_store_hint": "Başkalarının yaptığı uygulamalar. Her uygulama listelenmeden önce okunup onaylanır. Eklediğinizde taslak açılır, neler yapabileceğini önce görürsünüz. Yeni sürümler, yeni yetki istemedikçe kendiliğinden yayına girer.",
   "search_apps": "Uygulama ara",
   "no_app_fits": "Bu aramaya uyan uygulama yok",
   "app_store_silent": "Uygulama mağazası şu an yanıt vermiyor. Daha sonra yeniden deneyin.",
@@ -4021,5 +4021,7 @@
   "on_the_page_of_an_order": "Sipariş sayfasında, satın aldıktan sonra da",
   "at_the_bottom_of_every_page": "Her sayfanın altında",
   "this_is_only_a_preview_visitors_see_it": "Bu bir önizlemedir. Uygulamayı uyguladığınızda ziyaretçiler onu mağazada, aşağıda yazan yerlerde görür.",
-  "paused_app_hint": "Duraklatıldı: menüde ve mağazada görünmez, verisi silinmez. Yeniden açmak için Sürdür'e basın."
+  "paused_app_hint": "Duraklatıldı: menüde ve mağazada görünmez, verisi silinmez. Yeniden açmak için Sürdür'e basın.",
+  "app_was_updated": "{version}. sürüme güncellendi",
+  "update_waits_for_you": "Yeni sürümler kendiliğinden yayına girer. Bu sürüm yeni bir yetki istediği ya da burada henüz çalışamadığı için bekliyor."
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { lstatSync, readdirSync, readFileSync } from "node:fs"
+import { appendFileSync, lstatSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 import {
@@ -11,9 +11,15 @@ import {
   listingSchema,
 } from "@openmers/contract/appCatalog"
 import { isAppFile } from "@openmers/contract/appFiles"
-import { MAX_APP_BYTES, MAX_APP_FILES, parseManifest, type StoreAppManifest } from "@openmers/core"
+import {
+  MAX_APP_BYTES,
+  MAX_APP_FILES,
+  moreRights,
+  parseManifest,
+  type StoreAppManifest,
+} from "@openmers/core"
 import { codeProblems } from "../admin/storeApps/check"
-import { uiProblems } from "../admin/storeApps/compile"
+import { uiProblems } from "../admin/storeApps/uiProblems"
 
 // Run by github.com/openmers/apps on every pull request: reads the files as text and never runs one of them.
 
@@ -104,6 +110,20 @@ function summary(key: string, now: Folder, before: Folder | null): string {
     .join("\n")
 }
 
+/** A new version by the same publisher that may do nothing its approved one could not. */
+function isPlainUpdate(now: Folder, before: Folder | null): boolean {
+  const [had, has] = [before && manifestOf(before.files), manifestOf(now.files)]
+  if (!had || !has || !before?.listing || !now.listing) return false
+  const kept = (["publisher", "source", "withdrawn"] as const).every(
+    (field) => now.listing?.[field] === before.listing?.[field],
+  )
+  return (
+    kept &&
+    isNewer(now.listing.version, before.listing.version) &&
+    moreRights(had, has).length === 0
+  )
+}
+
 /**
  * Checks every app under `root`; against `base`, the approved state, also what a change may do: only its publisher sends
  * a new version, and other files need a higher number. `author` opened the request; maintainers may do both.
@@ -113,12 +133,14 @@ export async function checkAppStore(input: {
   base?: string
   author?: string
   maintainers?: readonly string[]
-}): Promise<{ problems: string[]; report: string }> {
+  /** `updatesOnly`: nothing but new versions that may do what the approved ones could, so nobody has to approve them. */
+}): Promise<{ problems: string[]; report: string; updatesOnly: boolean }> {
   const { root, base, author } = input
   const known = base ? folders(base) : []
   const trusted = !author || (input.maintainers ?? []).includes(author)
   const problems: string[] = []
   const changed: string[] = []
+  const plain: boolean[] = []
   const now = folders(root)
   for (const key of now) {
     const folder = readFolder(join(root, "apps", key))
@@ -136,19 +158,27 @@ export async function checkAppStore(input: {
     if (touched && !trusted && owner?.toLowerCase() !== author?.toLowerCase()) {
       own.push(`only ${owner} may send this app, not ${author}`)
     }
-    if (touched && base) changed.push(summary(key, folder, before))
+    if (touched && base) {
+      changed.push(summary(key, folder, before))
+      plain.push(isPlainUpdate(folder, before))
+    }
     problems.push(...own.map((problem) => `${key}: ${problem}`))
   }
+  const gone = known.filter((key) => !now.includes(key))
   if (!trusted) {
-    const gone = known.filter((key) => !now.includes(key))
     problems.push(...gone.map((key) => `${key}: only a maintainer takes an app out`))
   }
-  return { problems, report: changed.join("\n\n") || "No app changed." }
+  return {
+    problems,
+    report: changed.join("\n\n") || "No app changed.",
+    updatesOnly:
+      problems.length === 0 && gone.length === 0 && plain.length > 0 && plain.every(Boolean),
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [root = ".", base] = process.argv.slice(2)
-  const { problems, report } = await checkAppStore({
+  const { problems, report, updatesOnly } = await checkAppStore({
     root,
     base,
     author: process.env.PR_AUTHOR,
@@ -158,5 +188,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (problems.length > 0)
     console.log(`\n### Problems\n${problems.map((p) => `- ${p}`).join("\n")}`)
   else console.log("\nNo problems found.")
+  if (updatesOnly) console.log("\nOnly new versions that ask for nothing new: no approval needed.")
+  const { GITHUB_OUTPUT } = process.env
+  if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `updates-only=${updatesOnly}\n`)
   process.exit(problems.length > 0 ? 1 : 0)
 }

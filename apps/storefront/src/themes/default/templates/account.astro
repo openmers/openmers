@@ -10,6 +10,10 @@ import AccountOverview from "../components/AccountOverview.astro"
 import AccountResendVerification from "../components/AccountResendVerification.astro"
 import AccountSignUp from "../components/AccountSignUp.astro"
 import AccountVerify from "../components/AccountVerify.astro"
+import Alert from "../components/ui/Alert.astro"
+import Button from "../components/ui/Button.astro"
+import Input from "../components/ui/Input.astro"
+import Label from "../components/ui/Label.astro"
 import WishlistList from "../components/WishlistList.astro"
 import Layout from "../Layout.astro"
 
@@ -43,10 +47,6 @@ const {
   marketingEmail,
 } = Astro.props
 const { t } = Astro.locals
-const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-const buttonClass =
-  "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
-const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
 ---
 
 <Layout
@@ -61,22 +61,20 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
 
   {
     statusMessage && (
-      <p
-        role="status"
-        class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground"
+      <Alert
+        class="mb-6"
       >
         {t(statusMessage)}
-      </p>
+      </Alert>
     )
   }
   {
     errorMessage && (
-      <p
-        role="alert"
-        class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error"
+      <Alert variant="destructive"
+        class="mb-6"
       >
         {t(errorMessage)}
-      </p>
+      </Alert>
     )
   }
 
@@ -110,41 +108,39 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
     kind === "signIn" && (
       <form method="post" action={signInPath} class="flex max-w-sm flex-col gap-3">
         {next && <input type="hidden" name="next" value={next} />}
-        <label for="email" class="txt-compact-small text-muted-foreground">
+        <Label for="email">
           {m.email()}
-        </label>
-        <input
+        </Label>
+        <Input
           id="email"
           name="email"
           type="email"
           autocomplete="username"
           maxlength="254"
           required
-          class={inputClass}
         />
-        <label for="password" class="txt-compact-small text-muted-foreground">
+        <Label for="password">
           {m.password()}
-        </label>
-        <input
+        </Label>
+        <Input
           id="password"
           name="password"
           type="password"
           autocomplete="current-password"
           maxlength="128"
           required
-          class={inputClass}
         />
-        <button type="submit" class={buttonClass}>
+        <Button type="submit" class="mt-2">
           {m.sign_in()}
-        </button>
+        </Button>
         <div class="mt-2 flex flex-col gap-1">
-          <a href={signUpPath} class={linkClass}>
+          <a href={signUpPath} class="text-sm text-primary underline underline-offset-4 hover:text-primary/80">
             {m.create_an_account()}
           </a>
-          <a href={forgotPath} class={linkClass}>
+          <a href={forgotPath} class="text-sm text-primary underline underline-offset-4 hover:text-primary/80">
             {m.forgot_your_password()}
           </a>
-          <a href={guestOrderPath(lang, defaultLang)} class={linkClass}>
+          <a href={guestOrderPath(lang, defaultLang)} class="text-sm text-primary underline underline-offset-4 hover:text-primary/80">
             {m.ordered_without_an_account_find_your_order()}
           </a>
         </div>
@@ -162,7 +158,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
 
   {
     kind === "signUp" && (statusMessage || needsEmail) && (
-      <a href={signInPath} class={linkClass}>
+      <a href={signInPath} class="text-sm text-primary underline underline-offset-4 hover:text-primary/80">
         {m.back_to_sign_in()}
       </a>
     )
@@ -177,22 +173,21 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
   {
     kind === "forgot" && !needsEmail && (
       <form method="post" action={forgotPath} class="flex max-w-sm flex-col gap-3">
-        <label for="email" class="txt-compact-small text-muted-foreground">
+        <Label for="email">
           {m.email()}
-        </label>
-        <input
+        </Label>
+        <Input
           id="email"
           name="email"
           type="email"
           autocomplete="username"
           maxlength="254"
           required
-          class={inputClass}
         />
-        <button type="submit" class={buttonClass}>
+        <Button type="submit" class="mt-2">
           {m.send_reset_link()}
-        </button>
-        <a href={signInPath} class={`${linkClass} mt-2`}>
+        </Button>
+        <a href={signInPath} class="mt-2 text-sm text-primary underline underline-offset-4 hover:text-primary/80">
           {m.back_to_sign_in()}
         </a>
       </form>
@@ -203,10 +198,10 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
     kind === "reset" && token && (
       <form method="post" action={resetPath} class="flex max-w-sm flex-col gap-3">
         <input type="hidden" name="token" value={token} />
-        <label for="password" class="txt-compact-small text-muted-foreground">
+        <Label for="password">
           {m.new_password()}
-        </label>
-        <input
+        </Label>
+        <Input
           id="password"
           name="password"
           type="password"
@@ -215,12 +210,11 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
           maxlength="128"
           aria-describedby="password-hint"
           required
-          class={inputClass}
         />
-        <p id="password-hint" class="txt-compact-small text-muted-foreground">{passwordHint()}</p>
-        <button type="submit" class={buttonClass}>
+        <p id="password-hint" class="text-sm text-muted-foreground">{passwordHint()}</p>
+        <Button type="submit" class="mt-2">
           {m.save_new_password()}
-        </button>
+        </Button>
       </form>
     )
   }

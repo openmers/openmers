@@ -6,6 +6,8 @@ import DownloadSection from "../components/DownloadSection.astro"
 import GiftCardSection from "../components/GiftCardSection.astro"
 import OrderDetail from "../components/OrderDetail.astro"
 import ReturnSection from "../components/ReturnSection.astro"
+import Alert from "../components/ui/Alert.astro"
+import Button from "../components/ui/Button.astro"
 import Layout from "../Layout.astro"
 
 type Props = GuestOrderProps
@@ -51,36 +53,34 @@ const { t } = Astro.locals
 >
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
-      <p class="txt-compact-small text-muted-foreground">{dateText}</p>
+      <p class="text-sm text-muted-foreground">{dateText}</p>
       <h1 class="text-3xl font-semibold">{m.order({ number })}</h1>
     </div>
     {/* No action: the form posts back to this URL, token included. */}
     <form method="post">
       <input type="hidden" name="action" value="reorder" />
-      <button
+      <Button size="sm"
         type="submit"
-        class="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:opacity-90"
       >
         {m.buy_again()}
-      </button>
+      </Button>
     </form>
   </div>
 
   {
     statusMessage && (
-      <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm">
+      <Alert class="mb-6">
         {t(statusMessage)}
-      </p>
+      </Alert>
     )
   }
   {
     errorMessage && (
-      <p
-        role="alert"
-        class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error"
+      <Alert variant="destructive"
+        class="mb-6"
       >
         {t(errorMessage)}
-      </p>
+      </Alert>
     )
   }
 

@@ -1,5 +1,7 @@
 ---
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
 
 type Props = {
   /** The overview path this form posts back to. */
@@ -8,11 +10,10 @@ type Props = {
   requestedAt: string | null
 }
 const { path, requestedAt } = Astro.props
-const buttonClass = "rounded-md border px-4 py-2 text-sm hover:bg-muted"
 ---
 
-<section class="mt-8 max-w-md rounded-lg border border-border p-6">
-  <h2 class="txt-compact-large-plus">{m.delete_my_account()}</h2>
+<Card as="section" class="mt-8 max-w-md">
+  <h2 class="text-base font-medium">{m.delete_my_account()}</h2>
   <p class="mt-2 text-sm text-muted-foreground">
     {m.your_account_is_erased_after_10_days_unless()}
   </p>
@@ -22,18 +23,18 @@ const buttonClass = "rounded-md border px-4 py-2 text-sm hover:bg-muted"
         <p class="text-sm text-foreground">{m.deletion_requested_on({ date: requestedAt })}</p>
         <form method="post" action={path} class="mt-4">
           <input type="hidden" name="action" value="cancelDeletion" />
-          <button type="submit" class={`${buttonClass} border-border text-foreground`}>
+          <Button variant="outline" type="submit">
             {m.cancel_deletion()}
-          </button>
+          </Button>
         </form>
       </div>
     ) : (
       <form method="post" action={path} class="mt-4">
         <input type="hidden" name="action" value="requestDeletion" />
-        <button type="submit" class={`${buttonClass} border-border-error text-fg-error`}>
+        <Button variant="destructive" type="submit">
           {m.delete_my_account()}
-        </button>
+        </Button>
       </form>
     )
   }
-</section>
+</Card>

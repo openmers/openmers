@@ -63,14 +63,14 @@ it("adds an app from the store as a draft, and marks one the shop has", async ()
 it("shows that a new version waits, and looks when asked", async () => {
   const { callsTo } = mockApi({
     ...base,
-    "admin.storeApps.drafts.update": () => ({ id: null }),
+    "admin.storeApps.drafts.update": () => ({ id: null, version: null }),
   })
   renderApp("/settings/apps?embedded=1")
   expect(await screen.findByRole("link", { name: "App store: acme, 1.0.0" })).toHaveAttribute(
     "href",
     "https://apps.openmers.com/depot",
   )
-  expect(screen.getByText("Update available")).toBeInTheDocument()
+  expect(screen.getByText("Update waits for approval")).toBeInTheDocument()
   await userEvent.click(screen.getByRole("button", { name: "Check for updates" }))
   expect(await screen.findByText("This app is up to date")).toBeInTheDocument()
   expect(callsTo("admin.storeApps.drafts.update")[0]?.input).toEqual({ key: "depot" })

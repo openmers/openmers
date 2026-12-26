@@ -19,6 +19,7 @@
     "@editorjs/table": "2.4.6",
     "@nanostores/react": "^2.0.1",
     "@openmers/contract": "workspace:*",
+    "@openmers/shop-ui": "workspace:*",
     "@openmers/ui": "workspace:*",
     "@tanstack/react-query": "^5.107.1",
     "@tanstack/react-router": "^1.170.46",

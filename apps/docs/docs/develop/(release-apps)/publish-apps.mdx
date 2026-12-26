@@ -56,7 +56,7 @@ To correct something while you wait, change your repository and send the app aga
 
 - The files are only `app.json`, scripts, `listing.json` and a `README.md`, within the [limits](/develop/app-files).
 - Every call exists and has the permission it needs.
-- Pages use the controls of `@openmers/ui`.
+- Pages use the controls of `@openmers/ui` in the admin and `@openmers/shop-ui` in the shop.
 - The app asks for no more permissions and services than it uses, and does what `about` says.
 - The code can be read. Minified or scrambled code is refused.
 
@@ -64,7 +64,16 @@ To correct something while you wait, change your repository and send the app aga
 
 Change your repository, send the app again and raise the version. Only the account the app belongs to can do this. A push to the repository alone changes nothing in the store.
 
-Shops look for new versions every morning. An approved one waits there as a draft, with new permissions marked, until someone in the shop applies it.
+A new version needs no approval as long as it may do no more than the one before. The check passes, the request is merged by itself, and shops put the version live the next morning.
+
+A person looks at it first, here and in every shop, when the version
+
+- asks for a new permission
+- sends data to a new service, or a saved key to one
+- wants to write lines on orders, e-mail buyers or give more store credit
+- gets a rule that may refuse orders, or a part on the cart page
+
+In a shop such a version waits as a draft. A version that cannot work there, for example because a key is missing, waits too. An app the shop changed for itself is left alone.
 
 ## How is an app taken out?
 

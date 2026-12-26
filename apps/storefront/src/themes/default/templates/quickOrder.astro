@@ -1,14 +1,17 @@
 ---
 import type { QuickOrderProps } from "../../../lib/quickOrderPage"
 import { m } from "../../../paraglide/messages.js"
+import Button from "../components/ui/Button.astro"
+import Card from "../components/ui/Card.astro"
+import Label from "../components/ui/Label.astro"
+import Table from "../components/ui/Table.astro"
+import Textarea from "../components/ui/Textarea.astro"
 import Layout from "../Layout.astro"
 
 type Props = QuickOrderProps
 const { lang, defaultLang, canonicalPath, title, description, cartPath, csv, outcome } = Astro.props
 const { t } = Astro.locals
 const added = outcome?.results.filter((r) => r.status === "added").length ?? 0
-const buttonClass =
-  "rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
 ---
 
 <Layout
@@ -21,22 +24,22 @@ const buttonClass =
 >
   <h1 class="text-3xl font-semibold mb-6">{t(title)}</h1>
 
-  <form method="post" action={canonicalPath} class="mb-8 max-w-2xl rounded-lg border border-border p-4">
-    <label class="mb-2 block text-sm font-medium" for="quick-order-csv">
+  <Card as="form" size="sm" method="post" action={canonicalPath} class="mb-8 max-w-2xl">
+    <Label class="mb-2" for="quick-order-csv">
       {m.one_product_per_line_sku_quantity()}
-    </label>
-    <textarea
+    </Label>
+    <Textarea
       id="quick-order-csv"
       name="csv"
       rows="10"
       maxlength="100000"
       required
       placeholder={"SKU-1,2\nSKU-2,10"}
-      class="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
-    >{csv}</textarea>
+      class="font-mono"
+    >{csv}</Textarea>
     <p class="mt-2 text-xs text-muted-foreground">{m.up_to_500_lines()}</p>
-    <button type="submit" class={`mt-4 ${buttonClass}`}>{m.add_to_cart()}</button>
-  </form>
+    <Button type="submit" class="mt-4">{m.add_to_cart()}</Button>
+  </Card>
 
   {
     outcome?.failed && (
@@ -49,7 +52,7 @@ const buttonClass =
   {
     outcome && !outcome.failed && (
       <section aria-labelledby="quick-order-results" class="max-w-2xl">
-        <h2 id="quick-order-results" class="txt-compact-large-plus mb-3">
+        <h2 id="quick-order-results" class="text-base font-medium mb-3">
           {m.of_lines_added({ added, total: outcome.results.length })}
         </h2>
         {outcome.errors.length > 0 && (
@@ -62,7 +65,7 @@ const buttonClass =
           </ul>
         )}
         {outcome.results.length > 0 && (
-          <table class="w-full text-start text-sm">
+          <Table class="text-start">
             <thead>
               <tr class="border-b border-border">
                 <th scope="col" class="py-2 font-medium">SKU</th>
@@ -81,12 +84,12 @@ const buttonClass =
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         )}
         {added > 0 && (
-          <a href={cartPath} class={`mt-6 inline-block ${buttonClass}`}>
+          <Button href={cartPath} class="mt-6">
             {m.go_to_cart()}
-          </a>
+          </Button>
         )}
       </section>
     )

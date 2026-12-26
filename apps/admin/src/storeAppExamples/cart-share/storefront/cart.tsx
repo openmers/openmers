@@ -1,8 +1,9 @@
 import { shop } from "@openmers/app"
-import { Alert, Button, Text } from "@openmers/ui"
-import { Copy, MessageCircle, Send } from "@openmers/ui/icons"
+import { Alert, Button } from "@openmers/shop-ui"
+import { Copy, MessageCircle, Send } from "@openmers/shop-ui/icons"
 import { useState } from "react"
-import type { Look, Line as SharedLine } from "../lib/link"
+import type { Line as SharedLine } from "../lib/link"
+import type { Look } from "../lib/look"
 import { ShareButton } from "./shareButton"
 import { wordsOf } from "./words"
 
@@ -55,18 +56,18 @@ export default function ShareCart({
 
   if (lines.length === 0) return null
   return (
-    <div className="flex flex-col gap-2 p-1">
+    <div className="flex flex-col gap-2">
       {link ? (
         <div className="flex flex-col gap-2">
-          <Button variant="secondary" onClick={() => pass("whatsapp")}>
+          <Button variant="outline" onClick={() => pass("whatsapp")}>
             <MessageCircle />
             {words.whatsapp}
           </Button>
-          <Button variant="secondary" onClick={() => pass("device")}>
+          <Button variant="outline" onClick={() => pass("device")}>
             <Send />
             {words.device}
           </Button>
-          <Button variant="secondary" onClick={() => pass("copy")}>
+          <Button variant="outline" onClick={() => pass("copy")}>
             <Copy />
             {words.copy}
           </Button>
@@ -74,13 +75,11 @@ export default function ShareCart({
       ) : (
         <ShareButton look={look} label={words.share} busy={busy} onClick={make} />
       )}
-      {copied ? <Alert variant="success">{words.copied}</Alert> : null}
+      {copied ? <Alert role="status">{words.copied}</Alert> : null}
       {lines.length < cart.lines.length ? (
-        <Text size="small" className="text-muted-foreground">
-          {words.personalized}
-        </Text>
+        <p className="text-sm text-muted-foreground">{words.personalized}</p>
       ) : null}
-      {problem ? <Alert variant="error">{problem}</Alert> : null}
+      {problem ? <Alert variant="destructive">{problem}</Alert> : null}
     </div>
   )
 }

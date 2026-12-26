@@ -1,6 +1,10 @@
 ---
 import { appFieldName, type CheckoutAppField } from "../../../lib/checkoutAppFields"
 import { m } from "../../../paraglide/messages.js"
+import Checkbox from "../components/ui/Checkbox.astro"
+import Input from "../components/ui/Input.astro"
+import Label from "../components/ui/Label.astro"
+import NativeSelect from "../components/ui/NativeSelect.astro"
 
 type Props = {
   fields: CheckoutAppField[]
@@ -9,8 +13,6 @@ type Props = {
   refused: string | null
 }
 const { fields, values, refused } = Astro.props
-const inputClass =
-  "rounded-md border border-input bg-background px-3 py-1.5 text-sm aria-invalid:border-border-error"
 const invalid = (id: string) => (id === refused ? "true" : undefined)
 ---
 
@@ -22,34 +24,31 @@ const invalid = (id: string) => (id === refused ? "true" : undefined)
     }
     if (type === "checkbox") {
       return (
-        <label class="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
+        <Label class="items-start leading-snug font-normal">
+          <Checkbox
             name={name}
             value="yes"
             checked={values[id] === "yes"}
             required={required}
             autofocus={id === refused}
             aria-invalid={invalid(id)}
-            class="mt-1"
           />
           <span>{label}</span>
-        </label>
+        </Label>
       )
     }
     return (
-      <div class="flex flex-col gap-1">
-        <label for={name} class="txt-compact-small text-muted-foreground">
+      <div class="flex flex-col gap-2">
+        <Label for={name}>
           {required ? label : m.optional({ label })}
-        </label>
+        </Label>
         {type === "choice" ? (
-          <select
+          <NativeSelect
             id={name}
             name={name}
             required={required}
             autofocus={id === refused}
             aria-invalid={invalid(id)}
-            class={inputClass}
           >
             <option value="">{m.choose()}</option>
             {options.map((option) => (
@@ -57,9 +56,9 @@ const invalid = (id: string) => (id === refused ? "true" : undefined)
                 {option.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         ) : (
-          <input
+          <Input
             id={name}
             name={name}
             value={values[id] ?? ""}
@@ -67,7 +66,6 @@ const invalid = (id: string) => (id === refused ? "true" : undefined)
             maxlength="200"
             autofocus={id === refused}
             aria-invalid={invalid(id)}
-            class={inputClass}
           />
         )}
       </div>

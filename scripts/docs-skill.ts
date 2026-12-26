@@ -21,7 +21,7 @@ A small app cannot take payments, change prices in the cart or add pages to the 
 2. Write app.json, the functions (.js) and the pages (.tsx) as described under Files. There is no build step, no
    package.json and no npm package. Ask only for the permissions the calls need.
 3. Check it yourself: every file named in app.json exists, every function named in events, schedules, checkout and
-   storefront is listed in functions, pages take every control from @openmers/ui, every store() call has its permission, and events may come twice.
+   storefront is listed in functions, admin pages take every control from @openmers/ui and views of the shop from @openmers/shop-ui, every store() call has its permission, and events may come twice.
 4. Ask the person to open Settings → Apps, choose "Upload app" and pick the folder. That makes a draft. Problems are
    listed on its page. Correct the files, then "Replace files" on the same page.
 5. Ask them to run each function there with input like the real one, and one that changes the shop on a copy of it.

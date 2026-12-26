@@ -10,7 +10,7 @@ import type { AdminRouteMeta } from "../../rpc/adminRoute"
 import { allFunctionCode } from "./functionCode"
 import { BUYER_CALLS } from "./toBuyer"
 
-const PAGE_FILE = /\.(tsx|jsx|ts)$/
+export const PAGE_FILE = /\.(tsx|jsx|ts)$/
 
 /** What a page may import beside its own files; the frame it is shown in provides these. */
 const PAGE_IMPORTS = new Set([
@@ -18,11 +18,13 @@ const PAGE_IMPORTS = new Set([
   "react/jsx-runtime",
   "@openmers/ui",
   "@openmers/ui/icons",
+  "@openmers/shop-ui",
+  "@openmers/shop-ui/icons",
   "@openmers/app",
 ])
 
 /** A page's file as a script that calls `require`. */
-const compileFile = (name: string, text: string): string =>
+export const compileFile = (name: string, text: string): string =>
   transform(text, {
     transforms: ["typescript", "jsx", "imports"],
     jsxRuntime: "automatic",
@@ -30,7 +32,7 @@ const compileFile = (name: string, text: string): string =>
     filePath: name,
   }).code
 
-const REQUIRE = /\brequire\((['"])(.+?)\1\)/g
+export const REQUIRE = /\brequire\((['"])(.+?)\1\)/g
 
 /** The file an import points to. The frame resolves names the same way. */
 function resolves(from: string, target: string, names: readonly string[]): string | undefined {
@@ -113,42 +115,6 @@ export function draftProblems(
   return [...problems]
 }
 
-/** HTML that `@openmers/ui` has its own piece for. */
-const OWN_PIECE: Record<string, string> = {
-  button: "Button",
-  input: "Input, Checkbox or Switch",
-  select: "Select",
-  textarea: "Textarea",
-  table: "Table",
-  dialog: "FocusModal or prompt",
-  h1: "Heading",
-  h2: "Heading",
-  h3: "Heading",
-  style: "Tailwind classes",
-}
-const ELEMENT = /\b(?:jsxs?|createElement)(?:\.call)?\(\s*(?:void 0,\s*)?(['"])([a-z][a-z0-9]*)\1/g
-
-/**
- * Pages that build their own controls instead of taking those of `@openmers/ui`. Asked of drafts only: a live
- * app from before this rule goes on working.
- */
-export function uiProblems(files: Readonly<Record<string, string>>): string[] {
-  return Object.keys(files)
-    .filter((name) => PAGE_FILE.test(name))
-    .flatMap((name) => {
-      let code: string
-      try {
-        code = compileFile(name, files[name] ?? "")
-      } catch {
-        return [] // `draftProblems` says why
-      }
-      const used = new Set([...code.matchAll(ELEMENT)].map(([, , tag = ""]) => tag))
-      return [...used]
-        .filter((tag) => Object.hasOwn(OWN_PIECE, tag))
-        .map((tag) => `${name}: use ${OWN_PIECE[tag]} of @openmers/ui instead of <${tag}>`)
-    })
-}
-
 /** A view's script with every file it imports, and no other: the rest of an app is not for visitors. */
 export function viewCode(files: Readonly<Record<string, string>>, entry: string) {
   const names = Object.keys(files).filter((name) => PAGE_FILE.test(name))
@@ -168,10 +134,27 @@ export function viewCode(files: Readonly<Record<string, string>>, entry: string)
 
 /** The files of all the app's pages and parts. */
 function viewFiles(files: Readonly<Record<string, string>>, manifest: StoreAppManifest) {
-  const { pages = [], functions: _, ...parts } = manifest.storefront ?? {}
-  const entries = [manifest.page, ...pages, ...Object.values(parts)].flatMap((view) => view ?? [])
+  return new Set([
+    ...(manifest.page ? filesOfViews(files, [manifest.page]) : []),
+    ...shopFiles(files, manifest),
+  ])
+}
+
+/** The files behind what visitors of the shop see. */
+export function shopFiles(
+  files: Readonly<Record<string, string>>,
+  { storefront }: Pick<StoreAppManifest, "storefront">,
+) {
+  const { pages = [], functions: _, ...parts } = storefront ?? {}
+  return filesOfViews(
+    files,
+    [...pages, ...Object.values(parts)].flatMap((view) => view ?? []),
+  )
+}
+
+function filesOfViews(files: Readonly<Record<string, string>>, views: { file: string }[]) {
   return new Set(
-    entries.flatMap(({ file }) => {
+    views.flatMap(({ file }) => {
       try {
         return Object.keys(viewCode(files, file).modules)
       } catch {

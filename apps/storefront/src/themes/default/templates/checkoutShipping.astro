@@ -2,6 +2,10 @@
 import type { CheckoutStep } from "../../../lib/checkoutStep"
 import type { CheckoutShippingModel } from "../../../lib/checkoutView"
 import { m } from "../../../paraglide/messages.js"
+import Button from "../components/ui/Button.astro"
+import Card from "../components/ui/Card.astro"
+import Label from "../components/ui/Label.astro"
+import Radio from "../components/ui/Radio.astro"
 import CheckoutSaved from "./checkoutSaved.astro"
 
 type Props = { checkoutPath: string; options: CheckoutShippingModel[]; step: CheckoutStep | null }
@@ -16,8 +20,8 @@ const chosen = options.find((option) => option.selected)
     editHref={options.length > 1 ? `${checkoutPath}?edit=shipping` : null}
   />
 ) : (
-<section id="shipping" class="rounded-lg border border-border p-4">
-  <h2 class="txt-compact-large-plus mb-4">{m.shipping()}</h2>
+<Card as="section" size="sm" id="shipping">
+  <h2 class="text-base font-medium mb-4">{m.shipping()}</h2>
   {
     step === "address" ? (
       <p class="text-sm text-muted-foreground">{m.save_your_address_first()}</p>
@@ -27,9 +31,8 @@ const chosen = options.find((option) => option.selected)
       <form method="post" action={checkoutPath} class="flex flex-col gap-3">
         <input type="hidden" name="action" value="shipping" />
         {options.map((option) => (
-          <label class="flex items-center gap-2 text-sm">
-            <input
-              type="radio"
+          <Label class="leading-snug font-normal">
+            <Radio
               name="method"
               value={option.id}
               checked={option.selected}
@@ -41,13 +44,13 @@ const chosen = options.find((option) => option.selected)
               {option.arrivesText && <span class="text-muted-foreground">{option.arrivesText}</span>}
             </span>
             <span class="text-muted-foreground">{option.amountText}</span>
-          </label>
+          </Label>
         ))}
-        <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
+        <Button type="submit" class="mt-2">
           {m.save_shipping()}
-        </button>
+        </Button>
       </form>
     )
   }
-</section>
+</Card>
 )}

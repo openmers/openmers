@@ -3995,13 +3995,13 @@
   "add_an_app": "Add an app",
   "check_for_updates": "Check for updates",
   "app_is_up_to_date": "This app is up to date",
-  "update_available": "Update available",
+  "update_available": "Update waits for approval",
   "review_update_from": "Review update from {updatedAt}",
   "server_app_files_bytes": "the files are {a} bytes; {b} fit",
   "server_app_files_count": "an app has at most {a} files",
   "server_app_key_form": "the app key needs 2-40 of a-z, 0-9 and dashes",
   "app_store": "App store",
-  "app_store_hint": "Apps made by others. Every version is read and approved before it is listed. Adding one opens a draft, so you see what it may do first.",
+  "app_store_hint": "Apps made by others. Every app is read and approved before it is listed. Adding one opens a draft, so you see what it may do first. New versions then go live by themselves unless they ask for new rights.",
   "search_apps": "Search apps",
   "no_app_fits": "No app fits this search",
   "app_store_silent": "The app store does not answer right now. Try again later.",
@@ -4021,5 +4021,7 @@
   "on_the_page_of_an_order": "On the page of an order, after buying too",
   "at_the_bottom_of_every_page": "At the bottom of every page",
   "this_is_only_a_preview_visitors_see_it": "This is a preview. Once you apply the app, visitors see it in the shop, in the places named below.",
-  "paused_app_hint": "Paused: it is not in the menu or in the shop, and its data is kept. Choose Resume to open it again."
+  "paused_app_hint": "Paused: it is not in the menu or in the shop, and its data is kept. Choose Resume to open it again.",
+  "app_was_updated": "Updated to version {version}",
+  "update_waits_for_you": "New versions go live by themselves. This one waits because it asks for something new or cannot work here yet."
 }

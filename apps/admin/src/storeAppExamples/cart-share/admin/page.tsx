@@ -16,7 +16,7 @@ import {
 import { Send } from "@openmers/ui/icons"
 import { useEffect, useState } from "react"
 import type { Links } from "../functions/links"
-import type { Look } from "../lib/link"
+import type { Look } from "../lib/look"
 import { Settings } from "./settings"
 import { adminWordsOf } from "./words"
 

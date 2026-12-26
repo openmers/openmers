@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "@openmers/shop-ui/theme.css";
+@import "../appFrame/classes.css";
+@source "./";
+@source "../../app-frame-shop.html";
+@source inline("{bg,text,border}-{primary,secondary,accent,muted,card,destructive}");
+@source inline("text-{primary,secondary,accent,card}-foreground");
+@source inline("{rounded-sm,rounded-xl,rounded-full,shadow-xs,shadow-sm,divide-y,underline,underline-offset-4,line-through}");
+
+/* the page of the shop shows through */
+body {
+  background-color: transparent;
+}

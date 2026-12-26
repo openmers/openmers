@@ -1,5 +1,6 @@
 ---
 import { m } from "../../../paraglide/messages.js"
+import Card from "../components/ui/Card.astro"
 
 type Props = {
   title: string
@@ -10,15 +11,15 @@ type Props = {
 const { title, lines, editHref } = Astro.props
 ---
 
-<section class="rounded-lg border border-border p-4">
+<Card as="section" size="sm">
   <div class="mb-2 flex items-center justify-between gap-4">
-    <h2 class="txt-compact-large-plus">{title}</h2>
+    <h2 class="text-base font-medium">{title}</h2>
     {
       editHref && (
         <a
           href={editHref}
           aria-label={`${m.change()}: ${title}`}
-          class="text-sm text-fg-interactive hover:text-fg-interactive-hover"
+          class="text-sm text-primary underline underline-offset-4 hover:text-primary/80"
         >
           {m.change()}
         </a>
@@ -26,4 +27,4 @@ const { title, lines, editHref } = Astro.props
     }
   </div>
   {lines.map((line) => <p class="break-words text-sm text-muted-foreground">{line}</p>)}
-</section>
+</Card>

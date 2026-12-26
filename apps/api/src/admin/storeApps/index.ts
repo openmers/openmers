@@ -5,7 +5,6 @@ import {
   type DraftReview,
   discardDraft,
   draftFromStore,
-  draftOfUpdate,
   editDraft,
   listStoreApps,
   listStoreAppVersions,
@@ -33,13 +32,15 @@ import type { RpcEnv } from "../../rpc/context"
 import { purgeShell } from "../../rpc/purgeShell"
 import { assertGlobalAppsWrite } from "../apps/globalWrite"
 import { checkApp } from "./check"
-import { draftProblems, pageOf, uiProblems } from "./compile"
+import { pageOf } from "./compile"
 import examples from "./examples.json" with { type: "json" }
 import { appGuide } from "./guide"
 import { lookAt } from "./look"
+import { problemsOf } from "./problemsOf"
 import { rehearse } from "./rehearse"
 import { runFunction } from "./runFunction"
-import { serviceProblems, serviceStates } from "./services"
+import { serviceStates } from "./services"
+import { updateFromStore } from "./updateFromStore"
 import { resultView, reviewView } from "./views"
 
 const shape = contract.admin.storeApps
@@ -65,13 +66,6 @@ const apply = fromContract(shape.drafts.apply)
 const discard = fromContract(shape.drafts.discard)
 const page = fromContract(shape.page)
 const run = fromContract(shape.run)
-
-/** Everything that keeps a draft from going live. */
-const problemsOf = async (platform: Pick<Platform, "db">, draft: DraftReview) => [
-  ...draftProblems(draft, rpcAdminRoutes),
-  ...uiProblems(draft.files),
-  ...(await serviceProblems(platform, draft.manifest)),
-]
 
 /** Apps work in every channel, so changing them needs `apps:write` in all of them. */
 function writeCtx(rpc: ApiContext): StoreAppCtx {
@@ -161,9 +155,10 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const { publicId } = await draftFromStore(writeCtx(c.var.rpc), c.req.valid("json"), fetch)
     return c.json({ id: publicId }, 200)
   })
-  .post("/drafts/update", update.guard, update.input, async (c) => {
-    const draft = await draftOfUpdate(writeCtx(c.var.rpc), c.req.valid("json"), fetch)
-    return c.json({ id: draft?.publicId ?? null }, 200)
+  .post("/drafts/update", purgeShell, update.guard, update.input, async (c) => {
+    const done = await updateFromStore(writeCtx(c.var.rpc), c.req.valid("json"))
+    const { draft = null, version = null } = done ?? {}
+    return c.json({ id: version === null ? draft : null, version }, 200)
   })
   .post("/drafts/review", review.guard, review.input, async (c) => {
     const { platform, ctx } = c.var.rpc

@@ -1,5 +1,5 @@
 import type { AppFunction } from "@openmers/app"
-import type { Look } from "../lib/link"
+import type { Look } from "../lib/look"
 
 const STYLES = ["filled", "outline", "plain"] as const
 

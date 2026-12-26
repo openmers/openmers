@@ -2,7 +2,7 @@ import type { Lang } from "./words"
 
 const en = {
   title: "Publish an app",
-  lead: "Connect GitHub, choose the repository of your app and send it. A person reads it before shops see it.",
+  lead: "Connect GitHub, choose the repository of your app and send it. A person reads it before shops see it. New versions that ask for nothing new are listed right away.",
   connect: "Continue with GitHub",
   failed: "GitHub did not let you in. Try again.",
   off: "Sending apps from here is not set up yet.",
@@ -45,7 +45,7 @@ const en = {
 
 const tr: typeof en = {
   title: "Uygulama yayınlayın",
-  lead: "GitHub'ı bağlayın, uygulamanızın deposunu seçin ve gönderin. Mağazalar görmeden önce bir insan okur.",
+  lead: "GitHub'ı bağlayın, uygulamanızın deposunu seçin ve gönderin. Mağazalar görmeden önce bir insan okur. Yeni yetki istemeyen yeni sürümler beklemeden yayına girer.",
   connect: "GitHub ile devam et",
   failed: "GitHub girişinize izin vermedi. Yeniden deneyin.",
   off: "Buradan uygulama gönderme henüz ayarlanmadı.",

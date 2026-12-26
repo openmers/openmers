@@ -125,12 +125,14 @@ Ayrıntılar [Ödeme adımı](/develop/app-checkout) sayfasında.
 
 ## Bir sayfa neleri kullanabilir?
 
-- `react`, `@openmers/ui` ve `@openmers/ui/icons`
+- `react`
+- panelde `@openmers/ui` ve `@openmers/ui/icons`
+- mağazada [temaya uyan](/develop/storefront-apps) `@openmers/shop-ui` ve `@openmers/shop-ui/icons`
 - `@openmers/app` içinden `shop`: `run`, görseller için `upload`, mağazanın bir sayfasına gitmek için `open`, gizli ödeme alanını doldurmak için `answer`
 - `recharts`, `qrcode.react` ve Editor.js
 - kendi dosyalarınız
 
-Her düğme, alan, tablo ve başlık `@openmers/ui` içinden gelmek zorundadır. Düz `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<h1>` veya `<style>` içeren taslak uygulanamaz, sayfası yerine ne kullanılacağını yazar. Yerleşim için Tailwind sınıflı `<div>` kullanın.
+Her düğme, alan ve tablo bu paketten gelmek zorundadır, panelde başlıklar da öyle. Düz `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<h1>` veya `<style>` içeren taslak uygulanamaz, sayfası yerine ne kullanılacağını yazar. Yerleşim için Tailwind sınıflı `<div>` kullanın.
 
 Sayfanın kendi ağı, çerezi ve deposu yoktur. Mağazadaki sayfalar `lang` ve `query`, bölümler `lang`, `path` ve [bulundukları yerin bilgisini](/develop/storefront-apps) alır.
 

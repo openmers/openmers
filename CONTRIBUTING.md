@@ -47,6 +47,7 @@ packages/core         domain logic (no Node.js APIs, no process.env)
 packages/contract     shared Zod schemas and RPC contract
 packages/db           Drizzle schema, migrations, queries
 packages/ui           shared admin component library (@openmers/ui)
+packages/shop-ui      shadcn/ui components and tokens of the shop, for the theme and apps in it (@openmers/shop-ui)
 packages/modules      payment and e-mail providers
 packages/*            tokens, theme-kit, app-sdk, app-bridge, test-utils, generators
 integration-tests     api, core, race, contract, money path, load and chat agent suites
@@ -74,7 +75,7 @@ Other useful scripts: `pnpm format` (Biome auto-fix), `pnpm test:e2e` (end-to-en
 ## Code rules
 
 - Write comments and commit messages in English. Keep code identifiers and existing strings unchanged unless the change requires it.
-- Admin and storefront styling uses Tailwind CSS 4 utility classes only. In admin, use `@openmers/ui` components and theme tokens: no raw colors, arbitrary Tailwind values, inline styles, `<style>` blocks, or other component libraries. No custom CSS; add a missing primitive to `packages/ui` first.
+- Admin and storefront styling uses Tailwind CSS 4 utility classes only. In admin, use `@openmers/ui` components and theme tokens: no raw colors, arbitrary Tailwind values, inline styles, `<style>` blocks, or other component libraries. No custom CSS; add a missing primitive to `packages/ui` first. The storefront uses shadcn/ui: `themes/default/components/ui` and the tokens of `packages/shop-ui/src/theme.css`; add parts with `pnpm dlx shadcn@latest add <name> -c packages/shop-ui`.
 - Contract changes are additive-only. Add new fields, schemas, or procedures instead of removing or changing the meaning of existing ones.
 - Before adding or changing an admin screen, read `apps/admin/REACT.md`: forms, effects, loading data and links.
 - Admin and chat-agent tool parity: every admin procedure must carry `agentTool` metadata or be listed with a reason in `packages/contract/src/admin/agentExempt.ts`. A contract test enforces this; a new admin endpoint cannot merge without one of the two.

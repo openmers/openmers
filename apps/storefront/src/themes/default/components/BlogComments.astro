@@ -1,6 +1,11 @@
 ---
 import type { BlogCommentsModel } from "../../../lib/blogComments"
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
+import Input from "./ui/Input.astro"
+import Label from "./ui/Label.astro"
+import Textarea from "./ui/Textarea.astro"
 
 type Props = {
   postId: string
@@ -17,11 +22,11 @@ const { t } = Astro.locals
   {comments.items.length > 0 ? (
     <ul class="mb-8 flex flex-col gap-4">
       {comments.items.map((comment) => (
-        <li class="rounded-lg border border-border p-4">
+        <Card as="li" size="sm">
           <p class="text-sm font-medium">{comment.authorName}</p>
           <p class="text-xs text-muted-foreground">{comment.dateText}</p>
           <p class="mt-2 whitespace-pre-line text-sm leading-relaxed">{comment.body}</p>
-        </li>
+        </Card>
       ))}
     </ul>
   ) : (
@@ -32,23 +37,23 @@ const { t } = Astro.locals
     <input type="hidden" name="action" value="blogComment" />
     <input type="hidden" name="postId" value={postId} />
     <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
-      <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+      <Label>Website <Input name="website" tabindex="-1" autocomplete="off" /></Label>
     </div>
-    <label class="flex flex-col gap-1 text-sm">
+    <Label class="flex-col items-stretch gap-2">
       {m.name()}
-      <input name="authorName" required maxlength="100" class="rounded-lg border border-input bg-background px-3 py-2" />
-    </label>
-    <label class="flex flex-col gap-1 text-sm">
+      <Input name="authorName" required maxlength="100" />
+    </Label>
+    <Label class="flex-col items-stretch gap-2">
       {m.email_optional()}
-      <input name="authorEmail" type="email" maxlength="254" class="rounded-lg border border-input bg-background px-3 py-2" />
-    </label>
-    <label class="flex flex-col gap-1 text-sm">
+      <Input name="authorEmail" type="email" maxlength="254" />
+    </Label>
+    <Label class="flex-col items-stretch gap-2">
       {m.comment()}
-      <textarea name="body" required maxlength="5000" rows="4" class="rounded-lg border border-input bg-background px-3 py-2"></textarea>
-    </label>
-    <button type="submit" class="self-start rounded-lg border border-border bg-foreground px-5 py-2.5 text-sm text-background">
+      <Textarea name="body" required maxlength="5000" rows="4"></Textarea>
+    </Label>
+    <Button type="submit" class="self-start">
       {m.post_comment()}
-    </button>
+    </Button>
   </form>
   ) : (
     <p class="text-sm text-muted-foreground">{m.comments_are_closed_for_this_post()}</p>

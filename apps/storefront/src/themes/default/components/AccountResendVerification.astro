@@ -1,5 +1,9 @@
 ---
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
+import Input from "./ui/Input.astro"
+import Label from "./ui/Label.astro"
 
 type Props = {
   /** The verify page path this form posts to. */
@@ -8,27 +12,26 @@ type Props = {
 const { path } = Astro.props
 ---
 
-<details class="mt-8 max-w-sm rounded-lg border border-border p-4">
-  <summary class="cursor-pointer text-sm text-fg-interactive hover:text-fg-interactive-hover">
+<Card as="details" size="sm" class="mt-8 max-w-sm">
+  <summary class="cursor-pointer text-sm text-primary underline underline-offset-4 hover:text-primary/80">
     {m.didnt_get_the_verification_email()}
   </summary>
   <form method="post" action={path} class="mt-4 flex flex-col gap-3">
     <input type="hidden" name="action" value="resendVerification" />
-    <label for="resend-email" class="txt-compact-small text-muted-foreground"> {m.email()} </label>
-    <input
+    <Label for="resend-email"> {m.email()} </Label>
+    <Input
       id="resend-email"
       name="email"
       type="email"
       autocomplete="email"
       maxlength="254"
       required
-      class="rounded-md border border-input bg-background px-3 py-1.5 text-sm"
     />
-    <button
+    <Button
       type="submit"
-      class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+      class="mt-2"
     >
       {m.send_a_new_link()}
-    </button>
+    </Button>
   </form>
-</details>
+</Card>

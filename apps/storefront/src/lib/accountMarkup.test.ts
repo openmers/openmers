@@ -7,7 +7,7 @@ const file = ["templates/account.astro", "components/AccountSignUp.astro"]
 
 describe("account password inputs", () => {
   it("caps every password input at 128 characters", () => {
-    const passwordInputs = file.match(/<input[^>]*type="password"[^>]*>/g) ?? []
+    const passwordInputs = file.match(/<Input[^>]*type="password"[^>]*>/g) ?? []
     expect(passwordInputs).toHaveLength(3)
     for (const input of passwordInputs) expect(input).toContain('maxlength="128"')
   })

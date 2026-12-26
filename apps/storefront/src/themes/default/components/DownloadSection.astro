@@ -1,6 +1,8 @@
 ---
 import { DOWNLOAD_FIELD, type DownloadModel } from "../../../lib/orderDownloads"
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
 
 // Digital downloads of an order. Each button posts the entitlement id; the server answers with a
 // redirect to a short-lived link, so the page itself never holds one. Without `actionPath` the
@@ -10,8 +12,8 @@ const { downloads, actionPath } = Astro.props
 ---
 
 {downloads.length > 0 && (
-  <section class="mb-6 rounded-lg border border-border p-4">
-    <h2 class="txt-compact-large-plus mb-2">{m.downloads()}</h2>
+  <Card as="section" size="sm" class="mb-6">
+    <h2 class="text-base font-medium mb-2">{m.downloads()}</h2>
     <ul class="flex flex-col gap-3">
       {downloads.map((item) => (
         <li class="flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -22,13 +24,12 @@ const { downloads, actionPath } = Astro.props
           {item.available ? (
             <form method="post" action={actionPath}>
               <input type="hidden" name={DOWNLOAD_FIELD} value={item.id} />
-              <button
+              <Button
                 type="submit"
                 aria-label={m.download_2({ file: item.label })}
-                class="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
               >
                 {m.download()}
-              </button>
+              </Button>
             </form>
           ) : (
             <span class="text-muted-foreground">{m.unavailable()}</span>
@@ -36,5 +37,5 @@ const { downloads, actionPath } = Astro.props
         </li>
       ))}
     </ul>
-  </section>
+  </Card>
 )}

@@ -81,7 +81,8 @@ function main(target) {
     return
   }
   const client = join(root, "apps/storefront/dist-cloudflare/client")
-  const pages = ["app-frame.html", "app-view.html"]
+  // without the admin's own frame: visitors only see the one in the look of the shop
+  const pages = ["app-frame-shop.html", "app-view-shop.html"]
   if (!pages.every((page) => existsSync(join(admin, page)))) {
     console.warn("The admin is not built: the storefront will not show the shop's own small apps.")
     return

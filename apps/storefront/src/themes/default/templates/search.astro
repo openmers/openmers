@@ -3,6 +3,13 @@ import { emptyCatalogFilters, hasCatalogFilters, SORT_OPTIONS } from "../../../l
 import type { SearchProps } from "../../../lib/searchPage"
 import { m } from "../../../paraglide/messages.js"
 import ProductCard from "../components/ProductCard.astro"
+import Button from "../components/ui/Button.astro"
+import Card from "../components/ui/Card.astro"
+import Checkbox from "../components/ui/Checkbox.astro"
+import Empty from "../components/ui/Empty.astro"
+import Input from "../components/ui/Input.astro"
+import Label from "../components/ui/Label.astro"
+import NativeSelect from "../components/ui/NativeSelect.astro"
 import Layout from "../Layout.astro"
 
 type Props = SearchProps
@@ -22,7 +29,6 @@ const {
 const { t } = Astro.locals
 // The number of cards is the number of results only when they all fit on one page.
 const paged = Boolean(nextPagePath) || Astro.url.searchParams.has("page")
-const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
 ---
 
 <Layout
@@ -36,18 +42,17 @@ const inputClass = "w-full rounded-md border border-input bg-background px-3 py-
 >
   <h1 class="text-3xl font-semibold mb-6">{m.search()}</h1>
 
-  <form method="get" action={actionPath} role="search" class="mb-8 rounded-lg border border-border p-4">
+  <Card as="form" size="sm" method="get" action={actionPath} role="search" class="mb-8">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto] md:items-end">
       <div class="flex flex-wrap gap-6">
         <div class="min-w-48 flex-1">
-          <label class="mb-2 block text-sm font-medium" for="catalog-search-q">{m.search()}</label>
-          <input
+          <Label class="mb-2" for="catalog-search-q">{m.search()}</Label>
+          <Input
             id="catalog-search-q"
             type="search"
             name="q"
             value={query}
             placeholder={m.search_products()}
-            class={inputClass}
           />
         </div>
         {
@@ -56,28 +61,25 @@ const inputClass = "w-full rounded-md border border-input bg-background px-3 py-
               <legend class="mb-2 text-sm font-medium">{group.label}</legend>
               <div class="flex flex-col gap-1.5">
                 {group.options.map((option) => (
-                  <label class="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
+                  <Label class="leading-snug font-normal">
+                    <Checkbox
                       name="facet"
                       value={option.ref}
                       checked={option.checked}
-                      class="rounded border-border"
                     />
                     <span>{option.label}</span>
                     <span class="text-muted-foreground">({option.count})</span>
-                  </label>
+                  </Label>
                 ))}
               </div>
             </fieldset>
           ))
         }
         <div class="min-w-40">
-          <label class="mb-2 block text-sm font-medium" for="catalog-sort">{m.sort()}</label>
-          <select
+          <Label class="mb-2" for="catalog-sort">{m.sort()}</Label>
+          <NativeSelect
             id="catalog-sort"
             name="sort"
-            class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           >
             {
               SORT_OPTIONS.map((option) => (
@@ -86,16 +88,15 @@ const inputClass = "w-full rounded-md border border-input bg-background px-3 py-
                 </option>
               ))
             }
-          </select>
+          </NativeSelect>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button
+        <Button
           type="submit"
-          class="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
         >
           {m.apply()}
-        </button>
+        </Button>
         {
           hasCatalogFilters(filters) && (
             <a href={canonicalPath} class="text-sm text-muted-foreground hover:text-foreground">
@@ -105,18 +106,17 @@ const inputClass = "w-full rounded-md border border-input bg-background px-3 py-
         }
       </div>
     </div>
-  </form>
+  </Card>
 
   {
     query.length === 0 ? (
       <p class="text-muted-foreground">{m.enter_a_term_to_search_the_catalog()}</p>
     ) : cards.length === 0 ? (
-      <div class="rounded-lg border border-dashed border-border p-12 text-center">
-        <p class="txt-compact-large-plus">{m.no_results_for({ query })}</p>
-        <p class="mt-2 text-sm text-muted-foreground">
+      <Empty title={m.no_results_for({ query })}>
+        <p class="text-sm text-muted-foreground">
           {m.try_a_different_spelling_or_a_broader_term()}
         </p>
-      </div>
+      </Empty>
     ) : (
       <>
         <p class="mb-4 text-sm text-muted-foreground">
@@ -134,9 +134,9 @@ const inputClass = "w-full rounded-md border border-input bg-background px-3 py-
   {
     nextPagePath && (
       <nav class="mt-10 flex justify-center" aria-label={m.pagination()}>
-        <a href={nextPagePath} class="rounded-lg border border-border px-5 py-2.5 text-sm">
+        <Button variant="outline" href={nextPagePath}>
           {m.next()}
-        </a>
+        </Button>
       </nav>
     )
   }

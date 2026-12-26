@@ -1,6 +1,16 @@
 import { type ShopItem, shop } from "@openmers/app"
-import { Alert, Badge, Button, Empty, Skeleton, Text } from "@openmers/ui"
-import { ShoppingCart } from "@openmers/ui/icons"
+import {
+  Alert,
+  Badge,
+  Button,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+  Skeleton,
+  Spinner,
+} from "@openmers/shop-ui"
+import { ShoppingCart } from "@openmers/shop-ui/icons"
 import { useEffect, useState } from "react"
 import type { Line } from "../lib/link"
 import { wordsOf } from "./words"
@@ -44,11 +54,19 @@ export default function SharedCart({
   }, [loaded])
 
   if (!rows) {
-    return problem ? <Alert variant="error">{problem}</Alert> : <Skeleton className="h-40 w-full" />
+    return problem ? (
+      <Alert variant="destructive">{problem}</Alert>
+    ) : (
+      <Skeleton className="h-40 w-full" />
+    )
   }
   if (rows.length === 0) {
     return (
-      <Empty icon={ShoppingCart} title={words.gone} description={words.goneHint}>
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>{words.gone}</EmptyTitle>
+          <EmptyDescription>{words.goneHint}</EmptyDescription>
+        </EmptyHeader>
         <Button onClick={() => shop.open("/")}>{words.toShop}</Button>
       </Empty>
     )
@@ -75,7 +93,7 @@ export default function SharedCart({
 
   const total = buyable.reduce((sum, { price, quantity }) => sum + (price ?? 0) * quantity, 0)
   return (
-    <div className="flex flex-col gap-4 p-1">
+    <div className="flex flex-col gap-4">
       <ul className="flex flex-col divide-y">
         {rows.map((row) => (
           <li key={row.variant} className="flex items-center gap-4 py-3">
@@ -87,44 +105,38 @@ export default function SharedCart({
               />
             ) : null}
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <Text weight="plus">{row.name}</Text>
-              {row.options ? <Text size="small">{row.options}</Text> : null}
-              <Text size="small" className="text-muted-foreground">
+              <span className="font-medium">{row.name}</span>
+              {row.options ? <span className="text-sm">{row.options}</span> : null}
+              <span className="text-sm text-muted-foreground">
                 {words.pieces} {row.quantity}
-              </Text>
-              {canBuy(row) ? null : (
-                <div>
-                  <Badge>{words.out}</Badge>
-                </div>
-              )}
+              </span>
+              {canBuy(row) ? null : <Badge variant="secondary">{words.out}</Badge>}
             </div>
             {row.price === null ? null : (
-              <Text>{money(row.price * row.quantity, row.currency, lang)}</Text>
+              <span>{money(row.price * row.quantity, row.currency, lang)}</span>
             )}
           </li>
         ))}
       </ul>
       {buyable[0] ? (
-        <div className="flex justify-between gap-4">
-          <Text weight="plus">{words.total}</Text>
-          <Text weight="plus">{money(total, buyable[0].currency, lang)}</Text>
+        <div className="flex justify-between gap-4 font-medium">
+          <span>{words.total}</span>
+          <span>{money(total, buyable[0].currency, lang)}</span>
         </div>
       ) : null}
-      {problem ? <Alert variant="error">{problem}</Alert> : null}
+      {problem ? <Alert variant="destructive">{problem}</Alert> : null}
       {cart ? (
         <>
-          <Alert variant="warning">{words.some}</Alert>
+          <Alert role="status">{words.some}</Alert>
           <Button onClick={() => shop.open(cart)}>{words.toCart}</Button>
         </>
       ) : (
         <>
-          <Button size="large" isLoading={busy} disabled={buyable.length === 0} onClick={add}>
-            <ShoppingCart />
+          <Button size="lg" disabled={busy || buyable.length === 0} onClick={add}>
+            {busy ? <Spinner /> : <ShoppingCart />}
             {words.add}
           </Button>
-          <Text size="small" className="text-muted-foreground">
-            {words.kept}
-          </Text>
+          <p className="text-sm text-muted-foreground">{words.kept}</p>
         </>
       )}
     </div>

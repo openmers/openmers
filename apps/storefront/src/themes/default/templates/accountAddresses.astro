@@ -1,6 +1,13 @@
 ---
 import type { AccountAddressesListProps } from "../../../lib/accountAddressesView"
 import { m } from "../../../paraglide/messages.js"
+import Alert from "../components/ui/Alert.astro"
+import Badge from "../components/ui/Badge.astro"
+import Button from "../components/ui/Button.astro"
+import Card from "../components/ui/Card.astro"
+import Checkbox from "../components/ui/Checkbox.astro"
+import Empty from "../components/ui/Empty.astro"
+import Label from "../components/ui/Label.astro"
 import Layout from "../Layout.astro"
 import AccountAddressFields from "./accountAddressFields.astro"
 
@@ -21,8 +28,6 @@ const {
   fieldErrors,
 } = Astro.props
 const { t } = Astro.locals
-const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
-const secondaryButton = "rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
 ---
 
 <Layout
@@ -35,51 +40,50 @@ const secondaryButton = "rounded-md border border-border px-3 py-1.5 text-sm hov
 >
   <div class="mb-4 flex items-center justify-between gap-4">
     <h1 class="text-3xl font-semibold">{t(title)}</h1>
-    <a href={accountPath} class={linkClass}>{m.account()}</a>
+    <a href={accountPath} class="text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.account()}</a>
   </div>
 
   {
     statusMessage && (
-      <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+      <Alert class="mb-6">
         {t(statusMessage)}
-      </p>
+      </Alert>
     )
   }
   {
     errorMessage && (
-      <p role="alert" class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error">
+      <Alert variant="destructive" class="mb-6">
         {t(errorMessage)}
-      </p>
+      </Alert>
     )
   }
 
   {
     rows.length === 0 ? (
-      <div class="rounded-lg border border-dashed border-border p-12 text-center">
-        <p class="txt-compact-large-plus">{m.you_have_no_saved_addresses_yet()}</p>
-      </div>
+      <Empty title={m.you_have_no_saved_addresses_yet()}>
+      </Empty>
     ) : (
-      <ul class="mb-6 divide-y divide-border rounded-lg border border-border">
+      <Card as="ul" class="mb-6 divide-y px-0 py-0">
         {rows.map((address) => (
           <li class="flex flex-col gap-3 px-4 py-4">
             <div class="flex flex-col gap-1">
-              <a href={address.editPath} class="font-medium text-fg-interactive hover:text-fg-interactive-hover">
+              <a href={address.editPath} class="font-medium text-primary underline underline-offset-4 hover:text-primary/80">
                 {address.title}
               </a>
               {address.lines.map((line) => (
-                <span class="txt-compact-small text-muted-foreground">{line}</span>
+                <span class="text-sm text-muted-foreground">{line}</span>
               ))}
             </div>
             <div class="flex flex-wrap items-center gap-2">
               {address.isDefaultShipping && (
-                <span class="rounded-full border border-border px-3 py-1 txt-compact-small">
+                <Badge variant="outline">
                   {m.default_shipping()}
-                </span>
+                </Badge>
               )}
               {address.isDefaultBilling && (
-                <span class="rounded-full border border-border px-3 py-1 txt-compact-small">
+                <Badge variant="outline">
                   {m.default_billing()}
-                </span>
+                </Badge>
               )}
               {!address.isDefaultShipping && (
                 <form method="post" action={addressesPath}>
@@ -87,7 +91,7 @@ const secondaryButton = "rounded-md border border-border px-3 py-1.5 text-sm hov
                   <input type="hidden" name="id" value={address.id} />
                   <input type="hidden" name="version" value={version} />
                   <input type="hidden" name="kind" value="shipping" />
-                  <button type="submit" class={secondaryButton}>{m.set_default_shipping()}</button>
+                  <Button variant="outline" size="sm" type="submit">{m.set_default_shipping()}</Button>
                 </form>
               )}
               {!address.isDefaultBilling && (
@@ -96,47 +100,47 @@ const secondaryButton = "rounded-md border border-border px-3 py-1.5 text-sm hov
                   <input type="hidden" name="id" value={address.id} />
                   <input type="hidden" name="version" value={version} />
                   <input type="hidden" name="kind" value="billing" />
-                  <button type="submit" class={secondaryButton}>{m.set_default_billing()}</button>
+                  <Button variant="outline" size="sm" type="submit">{m.set_default_billing()}</Button>
                 </form>
               )}
               <form method="post" action={addressesPath}>
                 <input type="hidden" name="action" value="delete" />
                 <input type="hidden" name="id" value={address.id} />
                 <input type="hidden" name="version" value={version} />
-                <button type="submit" aria-label={`${m.delete()}: ${address.title || address.lines[0]}`} class={secondaryButton}>
+                <Button variant="outline" size="sm" type="submit" aria-label={`${m.delete()}: ${address.title || address.lines[0]}`}>
                   {m.delete()}
-                </button>
+                </Button>
               </form>
-              <a href={address.editPath} class={linkClass}>{m.edit()}</a>
+              <a href={address.editPath} class="text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.edit()}</a>
             </div>
           </li>
         ))}
-      </ul>
+      </Card>
     )
   }
 
-  <section class="max-w-md rounded-lg border border-border p-4">
-    <h2 class="txt-compact-large-plus mb-4">{m.add_address()}</h2>
+  <Card as="section" size="sm" class="max-w-md">
+    <h2 class="text-base font-medium mb-4">{m.add_address()}</h2>
     <form method="post" action={addressesPath} class="flex flex-col gap-3">
       <input type="hidden" name="action" value="create" />
       <input type="hidden" name="version" value={version} />
       <AccountAddressFields form={form} idPrefix="address-new" lang={lang} errors={fieldErrors} />
-      <label class="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="defaultShipping" value="on" />
+      <Label class="leading-snug font-normal">
+        <Checkbox name="defaultShipping" value="on" />
         {m.default_shipping_address()}
-      </label>
-      <label class="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="defaultBilling" value="on" />
+      </Label>
+      <Label class="leading-snug font-normal">
+        <Checkbox name="defaultBilling" value="on" />
         {m.default_billing_address()}
-      </label>
-      <button
+      </Label>
+      <Button
         type="submit"
-        class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+        class="mt-2"
       >
         {m.add_address()}
-      </button>
+      </Button>
     </form>
-  </section>
+  </Card>
 
-  <a href={accountPath} class={`${linkClass} mt-8 inline-block`}>{m.back_to_your_account()}</a>
+  <a href={accountPath} class="mt-8 inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.back_to_your_account()}</a>
 </Layout>

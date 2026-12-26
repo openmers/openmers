@@ -1,5 +1,7 @@
 ---
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
 
 type Props = {
   verifyPath: string
@@ -7,18 +9,16 @@ type Props = {
 }
 
 const { verifyPath, token } = Astro.props
-const buttonClass =
-  "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
 ---
 
-<div class="max-w-md rounded-lg border border-border p-6">
+<Card class="max-w-md">
   <p class="text-sm text-muted-foreground">
     {m.confirm_that_this_address_belongs_to_you_opening()}
   </p>
   <form method="post" action={verifyPath} class="mt-4">
     <input type="hidden" name="token" value={token} />
-    <button type="submit" class={buttonClass}>
+    <Button type="submit" class="mt-2">
       {m.confirm_my_email()}
-    </button>
+    </Button>
   </form>
-</div>
+</Card>

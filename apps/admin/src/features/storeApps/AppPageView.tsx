@@ -46,6 +46,7 @@ export function AppPageView({
         target={target}
         title={page.data.name}
         props={props}
+        inShop={view !== undefined}
         onError={addError}
       />
     </div>

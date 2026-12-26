@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from "astro/types"
+import { cn } from "cn"
+
+type Props = Omit<HTMLAttributes<"input">, "class"> & { class?: string }
+const { class: own, ...rest } = Astro.props
+const look =
+  "grid size-4 place-content-center rounded-full before:size-2 before:scale-0 before:rounded-full before:bg-primary-foreground checked:before:scale-100 shrink-0 appearance-none border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary dark:bg-input/30 dark:checked:bg-primary forced-colors:appearance-auto"
+---
+
+<input type="radio" data-slot="radio" class={cn(look, own)} {...rest} />

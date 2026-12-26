@@ -29,6 +29,7 @@ export {
   STORE_APP_EVENTS,
   type StoreAppManifest,
 } from "./manifest"
+export { moreRights } from "./moreRights"
 export {
   listStoreApps,
   listStoreAppVersions,

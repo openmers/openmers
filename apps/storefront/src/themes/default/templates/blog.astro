@@ -2,6 +2,9 @@
 import type { PostCardModel } from "../../../lib/presentBlog"
 import type { Alternate } from "../../../lib/routes"
 import { m } from "../../../paraglide/messages.js"
+import Badge from "../components/ui/Badge.astro"
+import Button from "../components/ui/Button.astro"
+import Empty from "../components/ui/Empty.astro"
 import Layout from "../Layout.astro"
 
 type Props = {
@@ -48,9 +51,8 @@ const feedPath =
   <h1 class="text-3xl font-semibold mb-6">{heading}</h1>
   {
     cards.length === 0 ? (
-      <div class="rounded-lg border border-dashed border-border p-12 text-center">
-        <p class="txt-compact-large-plus">{m.no_posts_yet()}</p>
-      </div>
+      <Empty title={m.no_posts_yet()}>
+      </Empty>
     ) : (
       <div class="flex flex-col gap-8">
         {cards.map((card) => (
@@ -76,9 +78,9 @@ const feedPath =
               <ul class="mt-2 flex flex-wrap gap-2 text-sm">
                 {card.tags.map((tag) => (
                   <li>
-                    <a href={tag.href} class="rounded-full border border-border px-3 py-0.5">
+                    <Badge variant="outline" href={tag.href}>
                       {tag.name}
-                    </a>
+                    </Badge>
                   </li>
                 ))}
               </ul>
@@ -91,9 +93,9 @@ const feedPath =
   {
     nextPagePath && (
       <nav class="mt-10 flex justify-center" aria-label={m.pagination()}>
-        <a href={nextPagePath} class="rounded-lg border border-border px-5 py-2.5 text-sm">
+        <Button variant="outline" href={nextPagePath}>
           {m.next()}
-        </a>
+        </Button>
       </nav>
     )
   }

@@ -728,7 +728,7 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | `storeApps_setEnabled` | destructive | `apps:write` | Pause one of the shop's own apps, or let it run again; its data stays. |
 | `storeApps_drafts_create` | write | `apps:write` | Open a draft of a new app (new key, empty or from a ready example), of the live version, or with the files of an older version. |
 | `storeApps_drafts_fromStore` | write | `apps:write` | Open a draft of an app from the app store, by its key there (storeApps_catalog lists them). |
-| `storeApps_drafts_update` | write | `apps:write` | Look for a newer version of a live app that came from the app store; opens a draft of it, or answers null. |
+| `storeApps_drafts_update` | write | `apps:write` | Bring a live app from the app store to its newest version. It is live at once (version) unless it asks for new rights or cannot work here: then it waits as a draft (id) for a person. Both null: up to date. |
 | `storeApps_drafts_review` | read | `apps:read` | Read a draft: files, changes against the live version, permissions, problems. |
 | `storeApps_drafts_files_get` | read | `apps:read` | Read one file of an app draft, whole. |
 | `storeApps_drafts_files_write` | write | `apps:write` | Write whole files of an app draft (text null deletes one); answers the problems left. |

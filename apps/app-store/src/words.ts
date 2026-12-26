@@ -1,6 +1,6 @@
 const en = {
   title: "Apps for your shop",
-  lead: "Every version is read and approved before it is listed here. You see what an app may do before you add it.",
+  lead: "Every app is read and approved before it is listed here, and again when a new version wants to do more. You see what an app may do before you add it.",
   search: "Search apps",
   find: "Search",
   none: "No app fits this search.",
@@ -27,7 +27,7 @@ const en = {
 
 const tr: typeof en = {
   title: "Mağazanız için uygulamalar",
-  lead: "Her sürüm burada yer almadan önce okunur ve onaylanır. Bir uygulamanın neler yapabileceğini eklemeden önce görürsünüz.",
+  lead: "Her uygulama burada yer almadan önce okunur ve onaylanır, yeni sürüm daha fazla yetki isterse yeniden okunur. Bir uygulamanın neler yapabileceğini eklemeden önce görürsünüz.",
   search: "Uygulama ara",
   find: "Ara",
   none: "Bu aramaya uyan uygulama yok.",

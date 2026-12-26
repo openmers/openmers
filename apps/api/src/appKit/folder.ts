@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { isAppFile } from "@openmers/contract/appFiles"
 import { codeProblems } from "../admin/storeApps/check"
-import { uiProblems } from "../admin/storeApps/compile"
+import { uiProblems } from "../admin/storeApps/uiProblems"
 
 /** The files of the app in a folder, by their path in it; tests, notes and settings of an editor stay behind. */
 export function readAppFolder(folder: string): Record<string, string> {

@@ -6,6 +6,10 @@ import { buildPath } from "../../../lib/routes"
 import { savedAddressLines } from "../../../lib/savedAddress"
 import { m } from "../../../paraglide/messages.js"
 import PersonalizationLines from "../components/PersonalizationLines.astro"
+import Button from "../components/ui/Button.astro"
+import Card from "../components/ui/Card.astro"
+import Label from "../components/ui/Label.astro"
+import Radio from "../components/ui/Radio.astro"
 import Layout from "../Layout.astro"
 import CheckoutAddress from "./checkoutAddress.astro"
 import CheckoutAppFields from "./checkoutAppFields.astro"
@@ -74,7 +78,7 @@ const agreementLinks = legalLinks.filter(({ role }) =>
         role={phoneCode?.sent ? "status" : "alert"}
         class:list={[
           "mb-6 rounded-lg border bg-muted px-4 py-3 text-sm",
-          phoneCode?.sent ? "border-border" : "border-border-error text-fg-error",
+          phoneCode?.sent ? "border-border" : "border-destructive text-destructive",
         ]}
       >
         {t(errorMessage)}
@@ -121,8 +125,8 @@ const agreementLinks = legalLinks.filter(({ role }) =>
           )}
           <CheckoutShipping checkoutPath={checkoutPath} options={checkout.shippingOptions} step={step} />
           {step === "payment" && Astro.props.tip && <CheckoutTip checkoutPath={checkoutPath} tip={Astro.props.tip} />}
-          <section id="payment" class="rounded-lg border border-border p-4">
-            <h2 class="txt-compact-large-plus mb-4">{m.payment()}</h2>
+          <Card as="section" size="sm" id="payment">
+            <h2 class="text-base font-medium mb-4">{m.payment()}</h2>
             {
               step !== "payment" ? (
                 <p class="text-sm text-muted-foreground">
@@ -142,13 +146,13 @@ const agreementLinks = legalLinks.filter(({ role }) =>
                     )
                   }
                   {checkout.paymentMethods.map((method) => (
-                    <label class="flex items-center gap-2 text-sm">
-                      <input type="radio" name="paymentMethod" value={method.code} checked={kept ? kept.paymentMethod === method.code : checkout.paymentMethods.length === 1} required />
+                    <Label class="leading-snug font-normal">
+                      <Radio name="paymentMethod" value={method.code} checked={kept ? kept.paymentMethod === method.code : checkout.paymentMethods.length === 1} required />
                       <span>{Astro.locals.own(method.name)}</span>
                       {method.feeText && (
                         <span class="text-muted-foreground">{m.service_fee({ amount: method.feeText })}</span>
                       )}
-                    </label>
+                    </Label>
                   ))}
                   <CheckoutAppFields fields={appFields} values={kept?.appFields ?? {}} refused={refusedField} />
                   <CheckoutNote value={kept?.note} />
@@ -157,16 +161,16 @@ const agreementLinks = legalLinks.filter(({ role }) =>
                   )}
                   <CheckoutConsents agreementLinks={agreementLinks} ticked={kept?.consents ?? []} marketingEmail={marketingEmail} />
                   {phoneCode && <CheckoutPhoneCode />}
-                  <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
+                  <Button type="submit" class="mt-2">
                     {m.place_order()}
-                  </button>
+                  </Button>
                 </form>
               )
             }
-          </section>
+          </Card>
         </div>
-        <aside class="h-fit rounded-lg border border-border p-4">
-          <h2 class="txt-compact-large-plus mb-3">{m.order_summary()}</h2>
+        <Card as="aside" size="sm" class="h-fit">
+          <h2 class="text-base font-medium mb-3">{m.order_summary()}</h2>
           <ul class="flex flex-col gap-2 text-sm">
             {checkout.summary.lines.map((line) => (
               <li class="flex justify-between gap-4">
@@ -220,10 +224,10 @@ const agreementLinks = legalLinks.filter(({ role }) =>
               </div>
             )}
           </dl>
-          <a href={cartPath} class="mt-4 inline-block text-sm text-fg-interactive hover:text-fg-interactive-hover">
+          <a href={cartPath} class="mt-4 inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80">
             {m.back_to_cart()}
           </a>
-        </aside>
+        </Card>
       </div>
     ) : null
   }

@@ -31,21 +31,24 @@ export function DraftSource({ review }: { review: DraftReview }) {
   return revision > 0 ? (
     <Alert variant="warning">{m.draft_changed_since_store(source)}</Alert>
   ) : (
-    <Alert variant="info">{m.draft_from_app_store(source)}</Alert>
+    <Alert variant="info">
+      {m.draft_from_app_store(source)}
+      {review.liveVersion === null ? null : ` ${m.update_waits_for_you()}`}
+    </Alert>
   )
 }
 
-/** Looks for a newer version in the store now; the shop does it once a day by itself. */
+/** Takes a newer version from the store now; the shop does it once a day by itself. */
 export function CheckForUpdate({ appKey }: { appKey: string }) {
   const { canGlobal } = usePermissions()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const look = useMutation({
     mutationFn: () => rpc.admin.storeApps.drafts.update({ key: appKey }),
-    onSuccess: ({ id }) => {
+    onSuccess: ({ id, version }) => {
       void queryClient.invalidateQueries({ queryKey: rpc.admin.storeApps.key() })
       if (id) void navigate({ to: "/settings/apps/drafts/$draftId", params: { draftId: id } })
-      else toast.success(m.app_is_up_to_date())
+      else toast.success(version ? m.app_was_updated({ version }) : m.app_is_up_to_date())
     },
     onError: (error) => toast.error(appStoreError(error)),
   })

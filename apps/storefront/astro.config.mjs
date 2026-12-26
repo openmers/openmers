@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import node from "@astrojs/node"
+import react from "@astrojs/react"
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig } from "astro/config"
 
@@ -18,5 +19,7 @@ export default defineConfig({
   i18n: { locales, defaultLocale: baseLocale, routing: "manual" },
   // Behind a proxy Astro's own origin check compares against the wrong URL; middleware.ts does it.
   security: { checkOrigin: false },
+  // shadcn/ui components: drawn on the server, in the browser only with a `client:` directive.
+  integrations: [react()],
   vite: { plugins: [tailwindcss()] },
 })

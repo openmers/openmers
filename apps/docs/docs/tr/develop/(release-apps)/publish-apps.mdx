@@ -57,7 +57,7 @@ Beklerken bir şeyi düzeltmek için deponuzu değiştirip uygulamayı yeniden g
 
 - Klasörde yalnız `app.json`, betikler, `listing.json` ve `README.md` vardır, [sınırlar](/develop/app-files) aşılmaz.
 - Her çağrı gerçekten vardır ve gereken yetkisi istenmiştir.
-- Sayfalar `@openmers/ui` bileşenlerini kullanır.
+- Sayfalar panelde `@openmers/ui`, mağazada `@openmers/shop-ui` bileşenlerini kullanır.
 - Uygulama kullandığından fazla yetki ve servis istemez, `about` metninde yazanı yapar.
 - Kod okunabilir. Sıkıştırılmış veya karıştırılmış kod kabul edilmez.
 
@@ -65,7 +65,16 @@ Beklerken bir şeyi düzeltmek için deponuzu değiştirip uygulamayı yeniden g
 
 Deponuzu değiştirin, uygulamayı yeniden gönderin ve sürümü yükseltin. Bunu yalnız uygulamanın sahibi olan hesap yapabilir. Depoya yalnız kod göndermek mağazada hiçbir şeyi değiştirmez.
 
-Mağazalar her sabah yeni sürüme bakar. Onaylanan sürüm orada taslak olarak bekler ve yeni yetkileri işaretli görünür. Mağazadan biri uygulayana kadar hiçbir şey değişmez.
+Yeni sürüm öncekinden fazlasını yapamıyorsa onay gerekmez. Kontrol geçince istek kendiliğinden birleşir, mağazalar sürümü ertesi sabah yayına alır.
+
+Şu durumlarda sürüme hem burada hem de her mağazada önce bir insan bakar:
+
+- yeni bir yetki istiyorsa
+- yeni bir servise veri veya kayıtlı bir anahtarı gönderiyorsa
+- siparişe satır yazmak, alıcıya e-posta göndermek veya daha çok mağaza kredisi vermek istiyorsa
+- sipariş reddedebilen bir kural veya sepet sayfasında bir bölüm ekliyorsa
+
+Böyle bir sürüm mağazada taslak olarak bekler. Orada çalışamayan sürüm de bekler, örneğin bir anahtar eksikse. Mağazanın kendisi için değiştirdiği uygulamaya dokunulmaz.
 
 ## Uygulama nasıl çekilir?
 

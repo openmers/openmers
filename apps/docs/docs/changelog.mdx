@@ -10,6 +10,9 @@ Notable changes, newest first. Every commit is on [GitHub](https://github.com/op
 
 ## Not released yet
 
+- The storefront is made with [shadcn/ui](https://ui.shadcn.com). A theme changes colors, corners and the font with its [tokens](/develop/themes#how-do-you-change-colors-corners-and-the-font). Buttons, fields, messages and lists look tidier, and links and errors have their color again.
+- Parts of apps in the shop follow the theme, in color, corners, font and dark mode. Developers take them from [`@openmers/shop-ui`](/develop/storefront-apps#how-does-a-part-get-the-look-of-the-theme).
+- New versions of apps from the app store [go live by themselves](/develop/publish-apps#how-do-you-bring-out-a-new-version) every morning. Only a version that wants to do more than before waits for your approval.
 - The documentation has a new look, with a section for each part of Openmers at the top, and a start page that leads to the common tasks.
 - New for developers: [start an app](/develop/app-starter) with `pnpm app new`, see every saved change live with `pnpm app dev`, and [test it](/develop/app-testing) in a real shop in memory with `pnpm app test`.
 - Functions of apps can be written in TypeScript. Your editor knows every call of the shop, its input and its answer. Apps can sort their files into folders. Functions in `.js` go on working.
@@ -21,7 +24,7 @@ Notable changes, newest first. Every commit is on [GitHub](https://github.com/op
 - **Details** on an app in the list shows again what you read before you applied it: what it may do, when it runs, where it appears in the shop, and its files. **Versions** moved there.
 - An app you paused says so in the list, and how to open it again.
 - Apps can show items with their current price and add them to the cart. See [App reference](/develop/app-files#how-does-an-app-work-with-the-cart).
-- **Settings → Apps → App store** has apps made by others, also at [apps.openmers.com](https://apps.openmers.com). Every version is read and approved before it is listed, and opens as a draft in your shop. New versions are offered every morning. Developers [publish their own](/develop/publish-apps) by connecting GitHub and choosing a repository.
+- **Settings → Apps → App store** has apps made by others, also at [apps.openmers.com](https://apps.openmers.com). Every app is read and approved before it is listed, and opens as a draft in your shop. Developers [publish their own](/develop/publish-apps) by connecting GitHub and choosing a repository.
 - Apps have an icon in one glossy style, in lists and at the top of their page. The menu shows the same sign in gray. A dot in the menu marks an app or version you have not opened yet, and the title **Apps** folds the list.
 - Pages of apps have to use the controls of `@openmers/ui`. Apps that are live already go on working.
 - New ready app: **Team tasks**, a shared to-do list. Ask the assistant for it.

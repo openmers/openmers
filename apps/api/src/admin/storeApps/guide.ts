@@ -55,7 +55,7 @@ They also show how to write a race-free booking (records.claim) and a balance (r
 ## The app store
 storeApps_catalog lists apps by others, each version checked before it was listed. Look there before you write a new app,
 and offer one that fits: storeApps_drafts_fromStore opens its draft. Say who made it, what it may do and which services it
-talks to. storeApps_drafts_update looks for a newer version. An app from anywhere else is not added; its owner can
+talks to. Newer versions go live by themselves each morning, or with storeApps_drafts_update now; one that asks for new rights waits as a draft. An app from anywhere else is not added; its owner can
 upload the folder of their own app under Settings → Apps.
 
 ## Repairing an app that fails
@@ -126,8 +126,7 @@ are typed by their name. AppStore, AppRecord, AppEvent, CheckoutInput and Checko
 - In a draft the records work (kept apart, dropped when it closes), but the shop can only be read; calls that change
   it work in a rehearsal and once the app is applied.
 
-The page is a .tsx file, its default export is a React 19 component. It may import react, @openmers/ui,
-@openmers/ui/icons, @openmers/app, its own files and the libraries below; nothing else can be installed. const { shop } from "@openmers/app": await shop.run("add", input)
+The page is a .tsx file, its default export is a React 19 component. It may import react, @openmers/ui, @openmers/ui/icons, @openmers/app, its own files and the libraries below; nothing else can be installed. const { shop } from "@openmers/app": await shop.run("add", input)
 runs a function. The page has no network, cookies or storage. Every control, title and table must come
 from @openmers/ui; a draft with plain <button>, <input>, <select>, <textarea>, <table>, <h1> or <style> cannot be applied.
 There are Container, Heading, Text,
@@ -141,7 +140,10 @@ Libraries (only those a page imports are loaded; use one instead of writing its 
 ${Object.entries(APP_LIBRARIES)
   .map(([name, use]) => `- ${name}: ${use}`)
   .join("\n")}
-A view of the shop is such a component too. A page gets { lang, query }. A part gets { lang, path }, where path is the app's own page, and
+A view of the shop is such a component too, but takes its controls from @openmers/shop-ui (and /icons), never @openmers/ui: these are
+shadcn/ui parts with shadcn's own props (Button variant="outline" size="sm", Input, Label, NativeSelect, Card, Alert variant="destructive",
+Badge, Empty, Skeleton, Spinner ...), and they take the colours, corners and font of the shop's theme by themselves. Style with its tokens
+(bg-card, text-muted-foreground, border-border ...), never with fixed colours; plain h2 and p are fine there. A page gets { lang, query }. A part gets { lang, path }, where path is the app's own page, and
 of its place: product { id, title }, collection { slug, title }, cart { lines: [{ variant, name, quantity, personalized }] },
 order { number }. Name the function of its first data next to its file, e.g. "cart": { "file": "storefront/cart.tsx", "load": "look" }:
 it runs while the code is on its way, gets the same props as input, and its answer is the prop \`loaded\`. That is much

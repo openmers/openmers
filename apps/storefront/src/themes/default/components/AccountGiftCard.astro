@@ -1,6 +1,11 @@
 ---
 import type { AccountCreditEntry } from "../../../lib/accountCredit"
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
+import Input from "./ui/Input.astro"
+import Label from "./ui/Label.astro"
+import Table from "./ui/Table.astro"
 
 type Props = {
   actionPath: string
@@ -10,13 +15,10 @@ type Props = {
 
 const { actionPath, balanceText, creditHistory } = Astro.props
 const { t } = Astro.locals
-const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-const buttonClass =
-  "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
 ---
 
-<section class="mt-6 max-w-md rounded-lg border border-border p-6">
-  <h2 class="txt-compact-large-plus">{m.redeem_a_gift_card()}</h2>
+<Card as="section" class="mt-6 max-w-md">
+  <h2 class="text-base font-medium">{m.redeem_a_gift_card()}</h2>
   {
     balanceText && (
       <p class="mt-2 text-sm text-muted-foreground">
@@ -26,8 +28,8 @@ const buttonClass =
   }
   {
     creditHistory && creditHistory.length > 0 && (
-      <table class="mt-4 w-full text-start text-sm">
-        <thead class="txt-compact-small text-muted-foreground">
+      <Table class="mt-4 text-start">
+        <thead class="text-sm text-muted-foreground">
           <tr>
             <th class="pb-1 font-normal">{m.date()}</th>
             <th class="pb-1 font-normal">{m.amount()}</th>
@@ -43,15 +45,15 @@ const buttonClass =
             </tr>
           ))}
         </tbody>
-      </table>
+      </Table>
     )
   }
   <form method="post" action={actionPath} class="mt-3 flex flex-col gap-3">
     <input type="hidden" name="action" value="redeemGiftCard" />
-    <label for="gift-card-code" class="txt-compact-small text-muted-foreground">
+    <Label for="gift-card-code">
       {m.gift_card_code()}
-    </label>
-    <input
+    </Label>
+    <Input
       id="gift-card-code"
       name="code"
       type="text"
@@ -59,10 +61,9 @@ const buttonClass =
       maxlength="64"
       required
       placeholder="XXXX-XXXX-XXXX-XXXX"
-      class={inputClass}
     />
-    <button type="submit" class={buttonClass}>
+    <Button type="submit" class="mt-2">
       {m.redeem_gift_card()}
-    </button>
+    </Button>
   </form>
-</section>
+</Card>

@@ -3,6 +3,8 @@ import type { CartModel } from "../../../lib/cartView"
 import { checkoutPath } from "../../../lib/checkoutRoutes"
 import { m } from "../../../paraglide/messages.js"
 import AppParts from "./AppParts.astro"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
 
 /** The totals of the cart, the way to checkout, and what the shop's own apps add below it. */
 type Props = { cart: CartModel; lang: string; defaultLang: string }
@@ -17,7 +19,7 @@ const lines = cart.lines.map(({ variant, name, quantity, personalization }) => (
 }))
 ---
 
-<aside class="h-fit rounded-lg border border-border p-4">
+<Card as="aside" size="sm" class="h-fit">
   <dl class="flex flex-col gap-2 text-sm">
     <div class="flex justify-between">
       <dt class="text-muted-foreground">{m.subtotal()}</dt>
@@ -50,16 +52,16 @@ const lines = cart.lines.map(({ variant, name, quantity, personalization }) => (
       </div>
     )}
   </dl>
-  <a
+  <Button
     href={checkoutPath(lang, defaultLang)}
-    class="mt-4 block rounded-md bg-primary px-4 py-2 text-center text-sm text-primary-foreground hover:opacity-90"
+    class="mt-4 w-full"
   >
     {m.checkout()}
-  </a>
+  </Button>
   {/* an order the shop prepared has prices of its own, so apps leave it alone */}
   {
     !cart.prepared && (
       <AppParts place="cart" lang={lang} defaultLang={defaultLang} title={m.cart()} data={{ cart: { lines } }} />
     )
   }
-</aside>
+</Card>

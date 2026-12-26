@@ -1,35 +1,40 @@
 ---
 import type { CheckoutTipModel } from "../../../lib/checkoutTip"
 import { m } from "../../../paraglide/messages.js"
+import Button from "../components/ui/Button.astro"
+import Card from "../components/ui/Card.astro"
+import Input from "../components/ui/Input.astro"
+import Label from "../components/ui/Label.astro"
+import Radio from "../components/ui/Radio.astro"
 
 type Props = { checkoutPath: string; tip: CheckoutTipModel }
 const { checkoutPath, tip } = Astro.props
 const { t } = Astro.locals
 ---
 
-<section id="tip" class="rounded-lg border border-border p-4">
-  <h2 class="txt-compact-large-plus mb-1">{m.add_a_tip()}</h2>
+<Card as="section" size="sm" id="tip">
+  <h2 class="text-base font-medium mb-1">{m.add_a_tip()}</h2>
   <p class="mb-4 text-sm text-muted-foreground">{m.show_your_support_for_the_team_it_is()}</p>
   <form method="post" action={checkoutPath} class="flex flex-col gap-3">
     <input type="hidden" name="action" value="tip" />
     <input type="hidden" name="digits" value={tip.digits} />
     {tip.options.map((option) => (
-      <label class="flex items-center gap-2 text-sm">
-        <input type="radio" name="tip" value={option.value} checked={option.selected} />
+      <Label class="leading-snug font-normal">
+        <Radio name="tip" value={option.value} checked={option.selected} />
         <span>{t(option.label)}</span>
-      </label>
+      </Label>
     ))}
-    <label class="flex flex-col gap-1 text-sm">
+    <Label class="flex-col items-stretch gap-2">
       <span class="text-muted-foreground">{m.amount_2({ currency: tip.currency })}</span>
-      <input
+      <Input
         name="amount"
         inputmode="decimal"
         value={tip.amountText}
-        class="w-40 rounded-md border border-border bg-background px-3 py-2"
+        class="w-40"
       />
-    </label>
-    <button type="submit" class="mt-2 w-fit rounded-md border border-border px-4 py-2 text-sm hover:bg-muted">
+    </Label>
+    <Button variant="outline" type="submit" class="mt-2">
       {m.update_tip()}
-    </button>
+    </Button>
   </form>
-</section>
+</Card>

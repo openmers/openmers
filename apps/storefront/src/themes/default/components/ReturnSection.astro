@@ -4,6 +4,12 @@ import { MAX_WANTED_LENGTH, returnableLines } from "../../../lib/returnForm"
 import { returnKindLabel, returnStateLabel } from "../../../lib/returnLabels"
 import type { ReturnSettingsModel } from "../../../lib/returnSettings"
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
+import Input from "./ui/Input.astro"
+import Label from "./ui/Label.astro"
+import Radio from "./ui/Radio.astro"
+import Textarea from "./ui/Textarea.astro"
 
 // Returns block of an order page: policy, earlier returns and the JS-free request form. Without
 // `actionPath` the form posts back to the current URL.
@@ -17,13 +23,10 @@ type Props = {
 const { returnSettings, returns, lines, idempotencyKey, actionPath } = Astro.props
 const { t } = Astro.locals
 const formLines = returnableLines(lines)
-const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-const buttonClass =
-  "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
 ---
 
-<section class="rounded-lg border border-border p-4">
-  <h2 class="txt-compact-large-plus mb-2">{m.returns()}</h2>
+<Card as="section" size="sm">
+  <h2 class="text-base font-medium mb-2">{m.returns()}</h2>
   <p class="text-sm text-muted-foreground">{returnSettings.description}</p>
   <p class="mt-1 text-sm text-muted-foreground">{m.returns_are_accepted_within_days({ days: returnSettings.maxDays })}</p>
 
@@ -60,31 +63,31 @@ const buttonClass =
     <form method="post" action={actionPath} class="mt-6 flex flex-col gap-4">
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <fieldset class="flex flex-col gap-2">
-        <legend class="txt-compact-small text-muted-foreground">{m.items_to_return()}</legend>
+        <legend class="text-sm text-muted-foreground">{m.items_to_return()}</legend>
         {formLines.map((line) => (
-          <label class="flex items-center justify-between gap-4 text-sm">
+          <Label class="justify-between gap-4 font-normal">
             <span>{line.name} ({m.returnable({ count: line.returnableQuantity })})</span>
-            <input
+            <Input
               type="number"
               name={`quantity-${line.id}`}
               min="0"
               max={line.returnableQuantity}
               value="0"
-              class={`${inputClass} w-20`}
+              class="w-20"
             />
-          </label>
+          </Label>
         ))}
       </fieldset>
       <fieldset class="flex flex-col gap-2">
-        <legend class="txt-compact-small text-muted-foreground">{m.type()}</legend>
-        <label class="flex items-center gap-2 text-sm">
-          <input type="radio" name="kind" value="withdrawal" required />
+        <legend class="text-sm text-muted-foreground">{m.type()}</legend>
+        <Label class="leading-snug font-normal">
+          <Radio name="kind" value="withdrawal" required />
           <span>{m.withdrawal()}</span>
-        </label>
-        <label class="flex items-center gap-2 text-sm">
-          <input type="radio" name="kind" value="other" />
+        </Label>
+        <Label class="leading-snug font-normal">
+          <Radio name="kind" value="other" />
           <span>{m.other()}</span>
-        </label>
+        </Label>
         {(returnSettings.fees?.percent ?? 0) > 0 && (
           <p class="text-sm text-muted-foreground">{m.for_other_of_the_price_is_kept({ percent: returnSettings.fees?.percent ?? 0 })}</p>
         )}
@@ -95,15 +98,15 @@ const buttonClass =
           <p class="text-sm text-muted-foreground">{m.some_products_are_sold_without_returns_your_legal()}</p>
         )}
       </fieldset>
-      <label class="flex flex-col gap-2">
-        <span class="txt-compact-small text-muted-foreground">{m.reason_optional()}</span>
-        <textarea name="reason" maxlength="500" rows="3" class={inputClass}></textarea>
-      </label>
-      <label class="flex flex-col gap-2">
-        <span class="txt-compact-small text-muted-foreground">{m.want_an_exchange_instead_of_your_money_write()}</span>
-        <input type="text" name="wantsInstead" maxlength={MAX_WANTED_LENGTH} class={inputClass} />
-      </label>
-      <button type="submit" class={buttonClass}>{m.request_return()}</button>
+      <Label class="flex-col items-stretch gap-2">
+        <span class="text-sm text-muted-foreground">{m.reason_optional()}</span>
+        <Textarea name="reason" maxlength="500" rows="3"></Textarea>
+      </Label>
+      <Label class="flex-col items-stretch gap-2">
+        <span class="text-sm text-muted-foreground">{m.want_an_exchange_instead_of_your_money_write()}</span>
+        <Input type="text" name="wantsInstead" maxlength={MAX_WANTED_LENGTH} />
+      </Label>
+      <Button type="submit" class="mt-2">{m.request_return()}</Button>
     </form>
   )}
-</section>
+</Card>

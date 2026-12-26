@@ -2,6 +2,10 @@
 import { MIN_PASSWORD, passwordHint } from "../../../lib/accountHints"
 import type { AccountCustomerModel } from "../../../lib/accountView"
 import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
+import Input from "./ui/Input.astro"
+import Label from "./ui/Label.astro"
 
 type Props = {
   customer: AccountCustomerModel
@@ -12,70 +16,61 @@ type Props = {
   companyPath: string
 }
 const { customer, accountPath, ordersPath, addressesPath, companyPath } = Astro.props
-const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-const buttonClass =
-  "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
-const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
-const labelClass = "txt-compact-small text-muted-foreground"
-const sectionClass = "mt-8 flex max-w-md flex-col gap-3 rounded-lg border border-border p-6"
 ---
 
-<div class="max-w-md rounded-lg border border-border p-6">
-  <p class="txt-compact-large-plus">{customer.displayName}</p>
+<Card class="max-w-md">
+  <p class="text-base font-medium">{customer.displayName}</p>
   <p class="mt-1 text-sm text-muted-foreground">{customer.email}</p>
-  <a href={ordersPath} class={`${linkClass} mt-4 inline-block`}>{m.my_orders()}</a>
-  <a href={addressesPath} class={`${linkClass} mt-2 block`}>{m.my_addresses()}</a>
-  <a href={companyPath} class={`${linkClass} mt-2 block`}>{m.company_account()}</a>
+  <a href={ordersPath} class="mt-4 inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.my_orders()}</a>
+  <a href={addressesPath} class="mt-2 block text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.my_addresses()}</a>
+  <a href={companyPath} class="mt-2 block text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.company_account()}</a>
   <form method="post" action={accountPath} class="mt-2">
     <input type="hidden" name="action" value="exportData" />
-    <button type="submit" class={linkClass}>{m.download_my_data()}</button>
+    <Button variant="link" size="sm" type="submit" class="px-0">{m.download_my_data()}</Button>
   </form>
   <form method="post" action={accountPath} class="mt-6">
-    <button type="submit" class={buttonClass}>{m.sign_out()}</button>
+    <Button type="submit" class="mt-2">{m.sign_out()}</Button>
   </form>
-</div>
+</Card>
 
-<form method="post" action={accountPath} class={sectionClass}>
-  <h2 class="txt-compact-large-plus">{m.your_name()}</h2>
+<Card as="form" method="post" action={accountPath} class="mt-8 flex max-w-md flex-col gap-3">
+  <h2 class="text-base font-medium">{m.your_name()}</h2>
   <input type="hidden" name="action" value="updateProfile" />
   <input type="hidden" name="version" value={customer.version} />
-  <label for="firstName" class={labelClass}>{m.first_name()}</label>
-  <input
+  <Label for="firstName">{m.first_name()}</Label>
+  <Input
     id="firstName"
     name="firstName"
     autocomplete="given-name"
     maxlength={100}
     value={customer.firstName}
-    class={inputClass}
   />
-  <label for="lastName" class={labelClass}>{m.last_name()}</label>
-  <input
+  <Label for="lastName">{m.last_name()}</Label>
+  <Input
     id="lastName"
     name="lastName"
     autocomplete="family-name"
     maxlength={100}
     value={customer.lastName}
-    class={inputClass}
   />
-  <button type="submit" class={buttonClass}>{m.save_name()}</button>
-</form>
+  <Button type="submit" class="mt-2">{m.save_name()}</Button>
+</Card>
 
-<form method="post" action={accountPath} class={sectionClass}>
-  <h2 class="txt-compact-large-plus">{m.change_password()}</h2>
+<Card as="form" method="post" action={accountPath} class="mt-8 flex max-w-md flex-col gap-3">
+  <h2 class="text-base font-medium">{m.change_password()}</h2>
   <input type="hidden" name="action" value="changePassword" />
   <input type="hidden" name="username" autocomplete="username" value={customer.email} />
-  <label for="currentPassword" class={labelClass}>{m.current_password()}</label>
-  <input
+  <Label for="currentPassword">{m.current_password()}</Label>
+  <Input
     id="currentPassword"
     name="currentPassword"
     type="password"
     autocomplete="current-password"
     maxlength={128}
     required
-    class={inputClass}
   />
-  <label for="newPassword" class={labelClass}>{m.new_password()}</label>
-  <input
+  <Label for="newPassword">{m.new_password()}</Label>
+  <Input
     id="newPassword"
     name="newPassword"
     type="password"
@@ -84,9 +79,8 @@ const sectionClass = "mt-8 flex max-w-md flex-col gap-3 rounded-lg border border
     aria-describedby="newPassword-hint"
     maxlength={128}
     required
-    class={inputClass}
   />
-  <p id="newPassword-hint" class="txt-compact-small text-muted-foreground">{passwordHint()}</p>
+  <p id="newPassword-hint" class="text-sm text-muted-foreground">{passwordHint()}</p>
   <p class="text-sm text-muted-foreground">{m.other_devices_will_be_signed_out()}</p>
-  <button type="submit" class={buttonClass}>{m.change_password()}</button>
-</form>
+  <Button type="submit" class="mt-2">{m.change_password()}</Button>
+</Card>

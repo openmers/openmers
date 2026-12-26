@@ -116,12 +116,14 @@ describe("admin site", () => {
 
   it("closes the frame an app's page is shown in", async () => {
     const dir = await adminDir()
-    for (const name of ["app-frame.html", "app-view.html"]) await writeFile(join(dir, name), "x")
+    for (const name of ["app-frame.html", "app-view.html", "app-view-shop.html"])
+      await writeFile(join(dir, name), "x")
     const port = await start(dir)
     const policy = async (name: string) =>
       String((await get(port, `/admin/${name}`)).headers["content-security-policy"])
     expect(await policy("app-frame.html")).toContain("frame-src 'self'")
     const view = await policy("app-view.html")
+    expect(await policy("app-view-shop.html")).toBe(view)
     expect(view).toContain("sandbox allow-scripts allow-forms; default-src 'none'")
     expect(view).not.toMatch(/allow-same-origin|connect-src|https?:/)
   })

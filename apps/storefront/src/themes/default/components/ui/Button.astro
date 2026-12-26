@@ -1,0 +1,17 @@
+---
+import { buttonVariants } from "@openmers/shop-ui/components/button"
+import type { HTMLAttributes } from "astro/types"
+import { cn } from "cn"
+
+/** shadcn/ui button; with `href` it is a link that looks like one. */
+type Props = Omit<HTMLAttributes<"button">, "class"> &
+  Pick<HTMLAttributes<"a">, "href" | "rel" | "target" | "download"> & {
+    variant?: "default" | "outline" | "secondary" | "ghost" | "destructive" | "link"
+    size?: "default" | "sm" | "lg" | "icon"
+    class?: string
+  }
+const { variant, size, class: own, ...rest } = Astro.props
+const Tag = rest.href === undefined ? "button" : "a"
+---
+
+<Tag data-slot="button" class={cn(buttonVariants({ variant, size }), own)} {...rest}><slot /></Tag>

@@ -7,6 +7,8 @@
     "paths": {
       "@openmers/app": ["../apps/admin/src/appFrame/app.ts"],
       "@openmers/app/testing": ["../apps/api/src/appKit/testing.ts"],
+      "@openmers/shop-ui": ["../packages/shop-ui/src/index.ts"],
+      "@openmers/shop-ui/icons": ["../packages/shop-ui/src/icons.ts"],
       "@openmers/ui": ["../packages/ui/src/index.ts"],
       "@openmers/ui/icons": ["../packages/ui/src/icons.ts"],
       "react": ["../node_modules/@types/react/index.d.ts"],

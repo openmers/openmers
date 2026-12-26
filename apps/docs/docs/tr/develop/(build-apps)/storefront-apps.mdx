@@ -99,11 +99,11 @@ export const MAX_LENGTH = 200
 Mağazadaki bileşen, not yazılana kadar hiçbir şey göstermez:
 
 ```tsx title="storefront/note.tsx"
-import { Alert } from "@openmers/ui"
+import { Alert } from "@openmers/shop-ui"
 
 /** `loaded` is what the function named under `load` in app.json answered. */
 export default function Note({ loaded }: { loaded: string }) {
-  return loaded ? <Alert variant="info">{loaded}</Alert> : null
+  return loaded ? <Alert role="status">{loaded}</Alert> : null
 }
 ```
 
@@ -174,6 +174,34 @@ it("lets only the staff change it", async () => {
 })
 ```
 
+## Bölüm temanın görünüşünü nasıl alır?
+
+Düğme ve alanları `@openmers/shop-ui` içinden alın. Bunlar temanın da kullandığı [shadcn/ui](https://ui.shadcn.com/docs/components) bileşenleridir. Sayfa kendi renklerini, köşe yuvarlaklığını ve yazı tipini çerçeveye verir. Uygulamanızın düğmesi her mağazada, koyu görünümde de mağazanın **Sepete ekle** düğmesine benzer. Mağaza sahibi rengi değiştirince bölümünüz de değişir.
+
+```tsx
+import { Badge, Button, Card, CardContent } from "@openmers/shop-ui"
+import { Gift } from "@openmers/shop-ui/icons"
+
+export default function Offer() {
+  return (
+    <Card>
+      <CardContent className="flex items-center justify-between gap-4">
+        <span className="text-muted-foreground">Hediye paketi</span>
+        <Badge variant="secondary">Ücretsiz</Badge>
+        <Button variant="outline" size="sm">
+          <Gift /> Ekle
+        </Button>
+      </CardContent>
+    </Card>
+  )
+}
+```
+
+- Özellikler shadcn/ui ile aynıdır, örneğin `variant="outline"` ve `variant="destructive"`.
+- Kendi öğelerinizde `bg-card`, `text-muted-foreground`, `border-border` ve `text-primary` gibi sınıflar kullanın. Sabit bir renk başka mağazada yanlış durur.
+- `@openmers/ui` panelin görünüşüdür. Onu `storefront/` içinde kullanan yeni sürüm uygulanamaz. Yayındaki uygulamalar çalışmaya devam eder.
+- Temanızın yazı tipi dosyası çerçeveye ulaşmaz. Cihazdaki ve Openmers ile gelen yazı tipleri ulaşır.
+
 ## Nasıl yayına alınır?
 
 <Steps>
@@ -212,7 +240,7 @@ Bileşen ilk verisini `useEffect` içinde isterse ziyaretçi iki kez bekler: ön
 
 ```tsx
 export default function Note({ loaded }: { loaded: string }) {
-  return loaded ? <Alert variant="info">{loaded}</Alert> : null
+  return loaded ? <Alert role="status">{loaded}</Alert> : null
 }
 ```
 
@@ -246,7 +274,7 @@ for (const { key, loads } of apps.filter(({ places }) => places.includes("produc
     page: shop.apps.code({ app: key, view: "product" }),
     props: { lang: "en", path: `/apps/${key}`, product: { id, title } },
     load: loads.product,
-    shop: { vars: {} },
+    shop: { vars: { "--primary": "#1a73e8", "--radius": "0.5rem" } },
     onSize: (height) => { iframe.style.height = `${height}px` },
     onOpen: (path) => location.assign(path),
     run,
@@ -254,7 +282,7 @@ for (const { key, loads } of apps.filter(({ places }) => places.includes("produc
 }
 ```
 
-`iframe` öğesinin `src` değeri `/admin/app-frame` olmalı ve vitrininizle aynı adreste durmalı. Uygulamalarınız kullanıyorsa `items`, `addToCart` ve `share` da verin. [Varsayılan vitrin](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts) bunu böyle yapıyor.
+`vars` tasarımınızın [değişkenlerini](/develop/themes) taşır. `iframe` öğesinin `src` değeri `/admin/app-frame-shop` olmalı ve vitrininizle aynı adreste durmalı. Uygulamalarınız kullanıyorsa `items`, `addToCart` ve `share` da verin. [Varsayılan vitrin](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts) bunu böyle yapıyor.
 
 ## Neler yapılamaz?
 

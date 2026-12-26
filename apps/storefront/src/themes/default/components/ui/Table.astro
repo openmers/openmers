@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from "astro/types"
+import { cn } from "cn"
+
+type Props = Omit<HTMLAttributes<"table">, "class"> & { class?: string }
+const { class: own, ...rest } = Astro.props
+const look = "w-full caption-bottom text-sm"
+---
+
+<table data-slot="table" class={cn(look, own)} {...rest}><slot /></table>

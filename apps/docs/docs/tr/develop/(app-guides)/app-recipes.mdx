@@ -64,7 +64,6 @@ export default limit
 ## Ürün sayfasında geri sayım nasıl gösterilir?
 
 ```tsx title="storefront/countdown.tsx"
-import { Text } from "@openmers/ui"
 import { useEffect, useState } from "react"
 
 /** `loaded` is the end in milliseconds, or null. */
@@ -78,9 +77,9 @@ export default function Countdown({ loaded }: { loaded: number | null }) {
   const left = Math.floor((loaded - now) / 1000)
   const two = (value: number) => String(value).padStart(2, "0")
   return (
-    <Text weight="plus">
+    <p className="font-medium">
       {Math.floor(left / 3600)}:{two(Math.floor(left / 60) % 60)}:{two(left % 60)}
-    </Text>
+    </p>
   )
 }
 ```
@@ -91,7 +90,7 @@ Varyantları bir kayıtta tutun, güncel fiyatı mağaza söylesin:
 
 ```tsx title="storefront/together.tsx"
 import { type ShopItem, shop } from "@openmers/app"
-import { Button, Text } from "@openmers/ui"
+import { Button } from "@openmers/shop-ui"
 import { useEffect, useState } from "react"
 
 export default function Together({ loaded }: { loaded: string[] }) {

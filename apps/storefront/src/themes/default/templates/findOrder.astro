@@ -1,14 +1,16 @@
 ---
 import type { FindOrderProps } from "../../../lib/findOrder"
 import { m } from "../../../paraglide/messages.js"
+import Alert from "../components/ui/Alert.astro"
+import Button from "../components/ui/Button.astro"
+import Input from "../components/ui/Input.astro"
+import Label from "../components/ui/Label.astro"
 import Layout from "../Layout.astro"
 
 type Props = FindOrderProps
 const { lang, defaultLang, canonicalPath, needsEmail, number, email, statusMessage, errorMessage } =
   Astro.props
 const { t } = Astro.locals
-const labelClass = "txt-compact-small text-muted-foreground"
-const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
 ---
 
 <Layout
@@ -21,14 +23,14 @@ const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 tex
 >
   <h1 class="mb-6 text-3xl font-semibold">{m.find_your_order()}</h1>
   {statusMessage && (
-    <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+    <Alert class="mb-6">
       {t(statusMessage)}
-    </p>
+    </Alert>
   )}
   {errorMessage && (
-    <p role="alert" class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error">
+    <Alert variant="destructive" class="mb-6">
       {t(errorMessage)}
-    </p>
+    </Alert>
   )}
   {needsEmail ? (
     <p class="max-w-sm text-sm text-muted-foreground">
@@ -39,10 +41,10 @@ const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 tex
       <p class="text-sm text-muted-foreground">
         {m.enter_your_order_number_and_the_e_mail()}
       </p>
-      <label for="number" class={labelClass}>{m.order_number()}</label>
-      <input id="number" name="number" maxlength="64" value={number} required class={inputClass} />
-      <label for="email" class={labelClass}>{m.email()}</label>
-      <input
+      <Label for="number">{m.order_number()}</Label>
+      <Input id="number" name="number" maxlength="64" value={number} required />
+      <Label for="email">{m.email()}</Label>
+      <Input
         id="email"
         name="email"
         type="email"
@@ -50,14 +52,13 @@ const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 tex
         maxlength="254"
         value={email}
         required
-        class={inputClass}
       />
-      <button
+      <Button
         type="submit"
-        class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+        class="mt-2"
       >
         {m.send_the_link()}
-      </button>
+      </Button>
     </form>
   )}
 </Layout>

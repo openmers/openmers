@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "radix-vega",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/theme.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@openmers/shop-ui/components",
+    "ui": "@openmers/shop-ui/components",
+    "utils": "cn",
+    "hooks": "@openmers/shop-ui/hooks",
+    "lib": "@openmers/shop-ui/lib"
+  }
+}

@@ -20,7 +20,7 @@ A small app cannot take payments, change prices in the cart or add pages to the 
 2. Write app.json, the functions (.js) and the pages (.tsx) as described under Files. There is no build step, no
    package.json and no npm package. Ask only for the permissions the calls need.
 3. Check it yourself: every file named in app.json exists, every function named in events, schedules, checkout and
-   storefront is listed in functions, pages take every control from @openmers/ui, every store() call has its permission, and events may come twice.
+   storefront is listed in functions, admin pages take every control from @openmers/ui and views of the shop from @openmers/shop-ui, every store() call has its permission, and events may come twice.
 4. Ask the person to open Settings → Apps, choose "Upload app" and pick the folder. That makes a draft. Problems are
    listed on its page. Correct the files, then "Replace files" on the same page.
 5. Ask them to run each function there with input like the real one, and one that changes the shop on a copy of it.
@@ -99,8 +99,7 @@ are typed by their name. AppStore, AppRecord, AppEvent, CheckoutInput and Checko
 - In a draft the records work (kept apart, dropped when it closes), but the shop can only be read; calls that change
   it work in a rehearsal and once the app is applied.
 
-The page is a .tsx file, its default export is a React 19 component. It may import react, @openmers/ui,
-@openmers/ui/icons, @openmers/app, its own files and the libraries below; nothing else can be installed. const { shop } from "@openmers/app": await shop.run("add", input)
+The page is a .tsx file, its default export is a React 19 component. It may import react, @openmers/ui, @openmers/ui/icons, @openmers/app, its own files and the libraries below; nothing else can be installed. const { shop } from "@openmers/app": await shop.run("add", input)
 runs a function. The page has no network, cookies or storage. Every control, title and table must come
 from @openmers/ui; a draft with plain <button>, <input>, <select>, <textarea>, <table>, <h1> or <style> cannot be applied.
 There are Container, Heading, Text,
@@ -120,7 +119,10 @@ Libraries (only those a page imports are loaded; use one instead of writing its 
 - @editorjs/image: image block; config.uploader.uploadByFile answers { success: 1, file: { url } }
 - recharts: charts as React components
 - qrcode.react: QR codes: QRCodeSVG
-A view of the shop is such a component too. A page gets { lang, query }. A part gets { lang, path }, where path is the app's own page, and
+A view of the shop is such a component too, but takes its controls from @openmers/shop-ui (and /icons), never @openmers/ui: these are
+shadcn/ui parts with shadcn's own props (Button variant="outline" size="sm", Input, Label, NativeSelect, Card, Alert variant="destructive",
+Badge, Empty, Skeleton, Spinner ...), and they take the colours, corners and font of the shop's theme by themselves. Style with its tokens
+(bg-card, text-muted-foreground, border-border ...), never with fixed colours; plain h2 and p are fine there. A page gets { lang, query }. A part gets { lang, path }, where path is the app's own page, and
 of its place: product { id, title }, collection { slug, title }, cart { lines: [{ variant, name, quantity, personalized }] },
 order { number }. Name the function of its first data next to its file, e.g. "cart": { "file": "storefront/cart.tsx", "load": "look" }:
 it runs while the code is on its way, gets the same props as input, and its answer is the prop `loaded`. That is much

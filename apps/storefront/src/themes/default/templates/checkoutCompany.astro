@@ -1,6 +1,8 @@
 ---
 import type { CheckoutCompanyModel } from "../../../lib/checkoutView"
 import { m } from "../../../paraglide/messages.js"
+import Label from "../components/ui/Label.astro"
+import Radio from "../components/ui/Radio.astro"
 
 type Props = { options: CheckoutCompanyModel[] }
 const { options } = Astro.props
@@ -8,18 +10,16 @@ const { t } = Astro.locals
 ---
 
 <fieldset class="mb-2 flex flex-col gap-2">
-  <legend class="txt-compact-small text-muted-foreground">{m.order_for()}</legend>
+  <legend class="text-sm text-muted-foreground">{m.order_for()}</legend>
   {
     options.map((company) => (
-      <label class="flex items-start gap-2 text-sm">
-        <input
-          type="radio"
+      <Label class="items-start leading-snug font-normal">
+        <Radio
           name="company"
           value={company.id}
           checked={company.selected}
           disabled={company.disabled}
           required={!company.disabled}
-          class="mt-1"
         />
         <span>
           {company.name}
@@ -27,7 +27,7 @@ const { t } = Astro.locals
             <span class="block text-muted-foreground">{t(company.reason)}</span>
           )}
         </span>
-      </label>
+      </Label>
     ))
   }
 </fieldset>

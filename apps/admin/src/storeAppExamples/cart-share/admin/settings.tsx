@@ -15,13 +15,15 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Send } from "@openmers/ui/icons"
 import { type FormEvent, useState } from "react"
-import type { Look } from "../lib/link"
-import { ShareButton } from "../storefront/shareButton"
+import { colorsOf, type Look } from "../lib/look"
 import { wordsOf } from "../storefront/words"
 import type { adminWordsOf } from "./words"
 
-/** How the button on the cart page looks, with a preview. */
+const VARIANTS = { filled: "primary", outline: "secondary", plain: "transparent" } as const
+
+/** How the button on the cart page looks, with a preview: there it has the corners and font of the theme. */
 export function Settings({
   saved,
   suggested,
@@ -115,7 +117,10 @@ export function Settings({
           <Text size="small" weight="plus">
             {words.preview}
           </Text>
-          <ShareButton look={look} label={wordsOf(lang).share} />
+          <Button type="button" variant={VARIANTS[look.style]} style={colorsOf(look)}>
+            <Send />
+            {look.text || wordsOf(lang).share}
+          </Button>
         </div>
         {problem ? <Alert variant="error">{problem}</Alert> : null}
         <div>

@@ -40,7 +40,9 @@ export function applyAdminFileHeaders(
   res: ServerResponse,
   mediaUrl?: string,
 ): void {
-  const policy = framePolicy(mediaUrl ? ` ${new URL(mediaUrl).origin}` : "")[relative]
+  const policy = framePolicy(mediaUrl ? ` ${new URL(mediaUrl).origin}` : "")[
+    relative.replace("-shop.html", ".html")
+  ]
   if (policy) res.setHeader("Content-Security-Policy", policy)
   if (relative.startsWith("assets/")) res.setHeader("Access-Control-Allow-Origin", "*")
 }
