@@ -9,11 +9,10 @@ type Props = {
   place: AppPlace
   lang: string
   defaultLang: string
-  title: string
   /** Given to the app's component beside `lang` and `path`. */
   data?: Record<string, unknown>
 }
-const { place, lang, defaultLang, title, data } = Astro.props
+const { place, lang, defaultLang, data } = Astro.props
 const apps = ((await getChannelInfo().catch(() => null))?.apps ?? []).filter((app) =>
   app.places?.includes(place),
 )
@@ -25,7 +24,6 @@ const apps = ((await getChannelInfo().catch(() => null))?.apps ?? []).filter((ap
       <AppView
         app={key}
         view={place}
-        title={title}
         data={{ lang, path: appPagePath(lang, defaultLang, key, ""), ...data }}
       />
     </div>

@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { filesOf, frameHeaders, imageOrigins } from "./app-frame.mjs"
+import { frameHeaders, imageOrigins, workerHeaders } from "./app-frame.mjs"
 import { hitStartupLimit, shopConfigs, withShopUrl, withUrl } from "./cloudflare-config.mjs"
 import { withPreviousAssets } from "./previous-assets.mjs"
 
@@ -45,21 +45,12 @@ const deployed = ["a", "b", "c"].map((build) => {
 rmSync(dir, { recursive: true })
 assert.deepEqual(deployed, ["a.css", "a.css,b.css", "b.css,c.css"])
 
-// The frame of small apps goes to the storefront with what it loads later, and shows the shop's images.
-const built = {
-  "view-1.js": 'import"./react-1.js";()=>import(`./chart-1.js`)',
-  "chart-1.js": "math.js",
-  "react-1.js": "",
-}
-const wanted = filesOf('<script src="/admin/assets/view-1.js">', (file) => built[file] ?? null)
-assert.deepEqual(wanted.sort(), ["chart-1.js", "react-1.js", "view-1.js"])
+// The frame of small apps shows the shop's images, and what they run in is shut.
 const images = imageOrigins([
   '"OPENMERS_MEDIA_URL": "https://cdn.test/x", "OTHER": "https://no.test"',
 ])
 assert.deepEqual(images, ["https://cdn.test"])
-assert.match(
-  frameHeaders(images, ""),
-  /assets\/\*\n.+\n {2}Cache-Control: public, max-age=31536000/,
-)
-assert.match(frameHeaders(images, ""), /img-src 'self' data: blob: https:\/\/cdn\.test;/)
+assert.match(frameHeaders(images), /assets\/\*\n.+\n {2}Cache-Control: public, max-age=31536000/)
+assert.match(frameHeaders(images), /img-src 'self' data: blob: https:\/\/cdn\.test;/)
+assert.match(workerHeaders, /default-src 'none'; script-src 'self'\n/)
 console.log("cloudflare-config self-test ok")

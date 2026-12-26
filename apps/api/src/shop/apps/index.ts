@@ -1,38 +1,23 @@
-import { contract, RpcError } from "@openmers/contract"
-import {
-  isWorthNoting,
-  loadLiveCode,
-  noteGoodRun,
-  StoreAppError,
-  shopItems,
-  storefrontView,
-} from "@openmers/core"
+import { contract } from "@openmers/contract"
+import { loadLiveCode, shopItems } from "@openmers/core"
 import { Hono } from "hono"
 import { viewCode } from "../../admin/storeApps/compile"
-import { runFunction } from "../../admin/storeApps/runFunction"
-import { backgroundAdminContext } from "../../rpc/background"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
 import { catalogPriceLists, withFeedPrices } from "../catalog/companyPrices"
+import { drawView } from "./drawView"
+import { checkInput, liveView, runForVisitor } from "./runForVisitor"
 
 const shape = contract.shop.apps
 const itemsOut = shopOutput(shape.items)
-const RUN_MS = 5000
-const MAX_INPUT_CHARS = 20_000
 
-/**
- * The shop's own apps as visitors meet them (`/rpc/shop/apps/*`). A run works with the rights of who applied
- * the app, cut down to its manifest, like one started by an event. Failures are not counted against the
- * app: any visitor could cause them, and ten would stop it.
- */
+/** The shop's own apps as visitors meet them (`/rpc/shop/apps/*`). */
 export const shopAppsRoutes = new Hono<RpcEnv>()
   .use(shopContext)
   .post("/code", shopInput(shape.code), async (c) => {
     const { app, view } = c.req.valid("json")
-    const code = await loadLiveCode(c.var.rpc.platform, app)
-    const shown = storefrontView(code.manifest, view)
-    if (!shown) throw new StoreAppError("NOT_FOUND", "the app does not show this")
-    return c.json({ ...viewCode(code.files, shown.file), version: code.version }, 200)
+    const { app: live, shown } = await liveView(c.var.rpc.platform, app, view)
+    return c.json({ ...viewCode(live.files, shown.file), version: live.version }, 200)
   })
   .post("/items", shopInput(shape.items), async (c) => {
     const context = c.var.rpc
@@ -45,39 +30,22 @@ export const shopAppsRoutes = new Hono<RpcEnv>()
     return c.json(itemsOut({ items: priced }), 200)
   })
   .post("/run", shopInput(shape.run), async (c) => {
-    const { platform, ctx, commerce, customer } = c.var.rpc
-    const { app: key, run: name, input } = c.req.valid("json")
-    if (JSON.stringify(input ?? null).length > MAX_INPUT_CHARS) {
-      throw new RpcError("INVALID_INPUT", { message: "too much input" })
+    const context = c.var.rpc
+    const { app: key, run, input } = c.req.valid("json")
+    checkInput(input)
+    const app = await loadLiveCode(context.platform, key)
+    return c.json(await runForVisitor(context, app, run, input), 200)
+  })
+  .post("/view", shopInput(shape.view), async (c) => {
+    const context = c.var.rpc
+    const { app: key, view, props } = c.req.valid("json")
+    checkInput(props)
+    const { app, shown } = await liveView(context.platform, key, view)
+    const first = shown.load ? await runForVisitor(context, app, shown.load, props) : null
+    if (first?.ok === false) {
+      return c.json({ tree: null, loaded: null, problem: first.message }, 200)
     }
-    const app = await loadLiveCode(platform, key)
-    if (!app.manifest.storefront?.functions.includes(name)) {
-      throw new StoreAppError("NOT_FOUND", `visitors cannot run ${name}`)
-    }
-    const { appliedByAdminId } = app
-    const behind =
-      appliedByAdminId === null
-        ? null
-        : await backgroundAdminContext(platform, {
-            adminUserId: appliedByAdminId,
-            channelId: ctx.channel.id,
-            now: ctx.now,
-            commerce,
-          })
-    if (!behind) throw new StoreAppError("OFF", "this app is not available")
-    const result = await runFunction(behind, app, {
-      name,
-      input,
-      timeoutMs: RUN_MS,
-      unattended: true,
-      customer: customer ? { id: customer.publicId } : null,
-    })
-    if (!result.ok) {
-      console.warn(`[storeApp.visitor] ${key}/${name}: ${result.message}`)
-      // the app's own words are for the visitor; why the server could not run it is not
-      const message = result.error === "FAILED" ? result.message : "the app did not answer"
-      return c.json({ ok: false, output: null, message }, 200)
-    }
-    if (isWorthNoting(app, ctx.now)) await noteGoodRun(platform, { key, kind: "run" }, ctx.now)
-    return c.json({ ok: true, output: result.output, message: null }, 200)
+    const loaded = first?.output ?? null
+    const tree = await drawView(context, app, shown.file, first ? { ...props, loaded } : props)
+    return c.json({ tree, loaded, problem: null }, 200)
   })

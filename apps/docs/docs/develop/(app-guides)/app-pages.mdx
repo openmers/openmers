@@ -5,7 +5,7 @@ sidebar:
   label: "Pages"
 ---
 
-A page is a React component in a `.tsx` file. The shop compiles it, so there is no build step. It runs in a closed frame without network, cookies or storage, and `shop.run` is its way to your functions.
+A page is a React component in a `.tsx` file. The shop compiles it, so there is no build step. In the admin it runs in a closed frame without network, cookies or storage, and `shop.run` is its way to your functions. What visitors see [works differently](/develop/storefront-apps#how-do-the-pieces-connect).
 
 ```json title="app.json"
 "page": { "file": "admin/page.tsx", "load": "list" }

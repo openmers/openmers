@@ -174,8 +174,7 @@ export const settings: Scene[] = [
       await page.goto(
         new URL(`/products/${slug(say("Stoneware mug", "Seramik kupa"))}`, page.url()).href,
       )
-      const shown = page.frameLocator("iframe[data-app-view]").frameLocator("iframe")
-      await shown.getByText(note).waitFor()
+      await page.locator("[data-app-part]").getByText(note).waitFor()
       await cam.still(page.locator("[data-app-part]").first())
     },
   },

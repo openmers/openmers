@@ -6,7 +6,7 @@ import { createRoot } from "react-dom/client"
 import { loadLibraries } from "./libraries"
 import { loadModules } from "./loadModules"
 import { look } from "./look"
-import { admin, send, settle, shop } from "./shop"
+import { admin, openCalls, send, settle, shop } from "./shop"
 
 type Load = Extract<ToFrame, { type: "openmers:app:load" }>
 
@@ -20,12 +20,10 @@ type Look = {
   problem(text: string): React.ReactNode
   /** Where questions and notices of the kit appear. */
   hosts?(kits: Record<string, unknown>): React.ReactNode
-  /** The page around changed its colours. */
-  onTheme?(theme: Extract<ToFrame, { type: "openmers:app:theme" }>["shop"]): void
 }
 
-/** Runs an app's page in this frame, in the look of the admin or of the shop. */
-export function startFrame({ kits, prepare, wrap, problem, hosts, onTheme }: Look): void {
+/** Runs an app's page in this frame, in the look of the admin. */
+export function startFrame({ kits, prepare, wrap, problem, hosts }: Look): void {
   const report = (error: unknown) => {
     const message = error instanceof Error ? error.message : String(error)
     send({ type: "openmers:app:error", message })
@@ -45,7 +43,6 @@ export function startFrame({ kits, prepare, wrap, problem, hosts, onTheme }: Loo
     if (event.source !== admin) return
     const message = event.data
     if (message.type === "openmers:app:result") settle(message)
-    if (message.type === "openmers:app:theme") onTheme?.(message.shop)
     if (message.type === "openmers:app:hello" && !loaded) send({ type: "openmers:app:ready" })
     // asked twice when the page around began to listen just as this one started
     if (message.type !== "openmers:app:load" || loaded) return
@@ -58,7 +55,6 @@ export function startFrame({ kits, prepare, wrap, problem, hosts, onTheme }: Loo
         react: React,
         "react/jsx-runtime": jsxRuntime,
         "@openmers/ui/icons": icons,
-        "@openmers/shop-ui/icons": icons,
         "@openmers/app": { shop },
         ...parts,
         ...libraries,
@@ -72,14 +68,11 @@ export function startFrame({ kits, prepare, wrap, problem, hosts, onTheme }: Loo
         ),
       )
       if (message.look) {
-        void look(message.look).then((text) => send({ type: "openmers:app:seen", text }))
+        void look(message.look, openCalls).then((text) => send({ type: "openmers:app:seen", text }))
       }
     } catch (error) {
       root.render(wrap(problem(report(error))))
     }
   })
-  new ResizeObserver(() =>
-    send({ type: "openmers:app:size", height: element.offsetHeight }),
-  ).observe(element)
   send({ type: "openmers:app:ready" })
 }

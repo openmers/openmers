@@ -1,0 +1,32 @@
+{
+  "name": "@openmers/app-view",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./tree": "./src/tree.ts",
+    "./page": "./src/page.ts",
+    "./remote": "./src/remote/index.ts",
+    "./remote/modules": "./src/remote/loadModules.ts",
+    "./remote/once": "./src/remote/once.ts",
+    "./remote/shop": "./src/remote/shop.ts",
+    "./host": "./src/host/index.ts",
+    "./host/server": "./src/host/server.tsx"
+  },
+  "dependencies": {
+    "@nanostores/react": "^2.0.1",
+    "@openmers/contract": "workspace:*",
+    "@openmers/shop-ui": "workspace:*",
+    "nanostores": "^1.5.5",
+    "qrcode.react": "4.2.0",
+    "react-reconciler": "0.34.0"
+  },
+  "devDependencies": {
+    "@types/react-reconciler": "0.34.1"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}

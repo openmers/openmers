@@ -1,5 +1,5 @@
 import { APP_COLORS, APP_GLYPHS } from "@openmers/contract/appIcon"
-import { APP_LIBRARIES } from "@openmers/contract/appLibraries"
+import { APP_LIBRARIES, SHOP_LIBRARIES } from "@openmers/contract/appLibraries"
 import { APP_PLACES } from "@openmers/contract/appPlaces"
 import { APP_PERMISSIONS, STORE_APP_EVENTS } from "@openmers/core"
 import { z } from "zod"
@@ -152,7 +152,10 @@ faster than useEffect; in the shop it has to be in storefront.functions, and "pa
 was, currency, stockBucket, image: { url } }] as this visitor sees them, never take names or prices from anyone else;
 shop.addToCart([{ variant, quantity }]) adds to the visitor's cart and answers { added, refused: [variant], cart: path },
 only in an app with a cart part; shop.share({ path, text, by: "device" | "whatsapp" | "copy" }) passes a page of the shop
-on and answers "shared", "opened", "copied" or "cancelled". The last two work only right after a press. shop.open("/cart") leads to a page of the shop; plain links do not work. No heading: the page
+on and answers "shared", "opened", "copied" or "cancelled". The last two work only right after a press. shop.open("/cart") or a link with href="/cart" leads to a page of the shop; links to other sites are dropped. A view is drawn
+on the server first and is in the page at once; in the browser its code runs apart from the page: no window, document or
+storage, a ref holds no element, event.target has value, checked and name, and new FormData(event.currentTarget) works in
+onSubmit. Images: the shop's own (shop.items, shop.upload). Of the libraries only ${SHOP_LIBRARIES.join(", ")} work there. No heading: the page
 has one. Keep it light and let it work on a phone. A part renders null when it has nothing to say there.
 
 ## Example

@@ -32,11 +32,26 @@ Her bileşen ayrıca `lang` alır. Bölümler `path` da alır, bu uygulamanın k
 ## Parçalar birbirine nasıl bağlanır?
 
 1. Ziyaretçi bir sayfa açar. Vitrin, orada bölümü olan canlı uygulamaları mağazaya sorar.
-2. Her bölüm, ekrana yaklaşınca kapalı bir çerçevede yüklenir.
-3. Vitrin aynı anda `load` altında yazan işlevi sunucuda çalıştırır. İşlev uygulamanın kayıtlarını veya mağazayı okur.
-4. Bileşen yanıtı `loaded` olarak alır. Sonradan bir şey yapmak için, örneğin bir düğmeye basılınca, `shop.run` çağırır.
+2. Sunucu `load` altında yazan işlevi çalıştırır. İşlev uygulamanın kayıtlarını veya mağazayı okur.
+3. Sunucu bileşeni bir kez çizer ve yanıtı ona `loaded` olarak verir. Sonuç, temanın kendi bileşenlerinden oluşan düz HTML olarak sayfanın içinde gider. Ziyaretçi bölümünüzü sayfanın geri kalanıyla birlikte görür.
+4. Aynı bileşen tarayıcıda yeniden başlar ve bölümü canlandırır. Sonradan bir şey yapmak için, örneğin bir düğmeye basılınca, `shop.run` çağırır.
 
-Çerçeve uygulamayı çevresindeki sayfadan, çerezlerden ve ödemeden uzak tutar. Bu yüzden bölüm sayfanın üzerinde yüzemez ve temanın görünümünü değiştiremez.
+Arada bir çerçeve yoktur. Kodunuz tarayıcıda sayfadan ayrı, bir [worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) içinde çalışır ve ne gösterileceğini sayfaya söyler. Sayfa bunu temanın bileşenleriyle çizer. Böylece uygulama çerezlere, ödemeye ve sayfanın geri kalanına ulaşamaz.
+
+## Sıradan bir web sayfasından farkı nedir?
+
+Bileşeniniz durumları, etkileri ve olaylarıyla bildiğiniz React bileşenidir. Sayfanın kendisini gerektiren şeyler `storefront/` içinde bulunmaz:
+
+| Olmayan | Yerine |
+| --- | --- |
+| `window`, `document`, `localStorage` | Durum veya `shop.run` ile kayıtlar |
+| Öğe olarak `ref.current` | `value` ve `onChange` |
+| Olayın tamamı | `event.target.value`, `checked` ve `name`, `event.key`, `onSubmit` içinde `new FormData(event.currentTarget)` |
+| `fetch` | `shop.run` ve [işlevin içinde](/develop/app-services) `fetch` |
+| Başka sitelere bağlantı ve görsel | `/cart` gibi mağaza sayfaları ve ortam kitaplığındaki görseller |
+| `recharts` gibi kendi çizim yapan kitaplıklar | `qrcode.react`, `nanostores` ve `@nanostores/react` çalışır |
+
+Mağaza taslakta bunları denetler ve hangi dosyada olduğunu söyler.
 
 ## Nasıl yapılır?
 
@@ -182,7 +197,7 @@ it("lets only the staff change it", async () => {
 
 ## Bölüm temanın görünüşünü nasıl alır?
 
-Düğme ve alanları `@openmers/shop-ui` içinden alın. Bunlar temanın da kullandığı [shadcn/ui](https://ui.shadcn.com/docs/components) bileşenleridir. Sayfa kendi renklerini, köşe yuvarlaklığını ve yazı tipini çerçeveye verir. Uygulamanızın düğmesi her mağazada, koyu görünümde de mağazanın **Sepete ekle** düğmesine benzer. Mağaza sahibi rengi değiştirince bölümünüz de değişir.
+Düğme ve alanları `@openmers/shop-ui` içinden alın. Bunlar temanın da kullandığı [shadcn/ui](https://ui.shadcn.com/docs/components) bileşenleridir. Bölümünüz sayfanın içinde durur. Uygulamanızın düğmesi her mağazada, koyu görünümde de mağazanın **Sepete ekle** düğmesine benzer. Mağaza sahibi rengi değiştirince bölümünüz de değişir.
 
 ```tsx
 import { Badge, Button, Card, CardContent } from "@openmers/shop-ui"
@@ -206,7 +221,7 @@ export default function Offer() {
 - Özellikler shadcn/ui ile aynıdır, örneğin `variant="outline"` ve `variant="destructive"`.
 - Kendi öğelerinizde `bg-card`, `text-muted-foreground`, `border-border` ve `text-primary` gibi sınıflar kullanın. Sabit bir renk başka mağazada yanlış durur.
 - `@openmers/ui` panelin görünüşüdür. Onu `storefront/` içinde kullanan yeni sürüm uygulanamaz. Yayındaki uygulamalar çalışmaya devam eder.
-- Temanızın yazı tipi dosyası çerçeveye ulaşmaz. Cihazdaki ve Openmers ile gelen yazı tipleri ulaşır.
+- `flex`, `gap-4` ve `p-4` gibi yerleşim sınıfları çalışır. `w-[137px]` gibi kendi değerinizi yazdığınız sınıflar çalışmaz. Onlar için `style` kullanın.
 
 ## Nasıl yayına alınır?
 
@@ -238,7 +253,7 @@ Uygulamayı açın, bir cümle kaydedin, sonra mağazada bir ürün açın.
 
 ## Bölüm nasıl hızlı açılır?
 
-Bileşen ilk verisini `useEffect` içinde isterse ziyaretçi iki kez bekler: önce kod, sonra veri gelir. `load` ile bir işlevin adını verin. Vitrin onu kodla aynı anda çalıştırır ve yanıtı bileşene `loaded` olarak verir:
+Bileşen ilk verisini `useEffect` içinde isterse ziyaretçi iki kez bekler: önce kod, sonra veri gelir. `load` ile bir işlevin adını verin. Sunucu onu çalıştırır ve bileşeni `loaded` yanıtıyla çizer. Bölümünüz baştan sayfanın içinde olur:
 
 ```json
 "product": { "file": "storefront/note.tsx", "load": "read" }
@@ -250,45 +265,40 @@ export default function Note({ loaded }: { loaded: string }) {
 }
 ```
 
-İşlev girdi olarak bileşenin aldıklarını alır, örneğin `product.id`. Bölümlerde ve sayfalarda bu işlev `storefront.functions` içinde olmalı. Panel sayfası için `page` içine de yazılabilir. İşlev hata verirse bileşenin yerinde hata iletisi görünür.
+İşlev girdi olarak bileşenin aldıklarını alır, örneğin `product.id`. Bölümlerde ve sayfalarda bu işlev `storefront.functions` içinde olmalı. Panel sayfası için `page` içine de yazılabilir. İşlev hata verirse bileşenin yerinde hata iletisi görünür. Sayfa bir uygulamayı en çok 0,4 saniye bekler. Daha yavaş bölüm biraz sonra görünür.
 
 ## Temayı değiştirdiyseniz ne olur?
 
 Yerler şablonlarda birer satırdır. Şablonu değiştirirken bu satırı koruyun veya uygulamaların görünmesini istediğiniz yere taşıyın:
 
 ```astro
-<AppParts place="product" lang={lang} defaultLang={defaultLang} title={title} data={{ product: { id: product.id, title: product.title } }} />
+<AppParts place="product" lang={lang} defaultLang={defaultLang} data={{ product: { id: product.id, title: product.title } }} />
 ```
 
 Hiçbir şablonda bulunmayan yer boş kalır.
 
 ## Kendi vitrininizi yaptıysanız ne yapmalısınız?
 
-`channelInfo` canlı uygulamaları ve `places` listesini verir. Görünümün kodunu alıp çerçeveye verin. Örnekte `shop`, [tipli istemcidir](/develop/api):
+`channelInfo` canlı uygulamaları ve `places` listesini verir. `apps.view` önce `load` işlevini çalıştırır, sonra görünümü çizip veri olarak yanıtlar. Bu veriyi sunucunuzda HTML'e çevirin. Örnekte `shop`, [tipli istemcidir](/develop/api):
 
-```ts
-import { hostAppFrame } from "@openmers/contract/appFrame"
+```tsx
+import { appViewHtml } from "@openmers/app-view/host/server"
 
-const { apps } = await shop.catalog.channelInfo()
-for (const { key, loads } of apps.filter(({ places }) => places.includes("product"))) {
-  const run = async (name, input) => {
-    const { ok, output, message } = await shop.apps.run({ app: key, run: name, input })
-    if (!ok) throw new Error(message ?? "")
-    return output
-  }
-  hostAppFrame(iframe, {
-    page: shop.apps.code({ app: key, view: "product" }),
-    props: { lang: "en", path: `/apps/${key}`, product: { id, title } },
-    load: loads.product,
-    shop: { vars: { "--primary": "#1a73e8", "--radius": "0.5rem" } },
-    onSize: (height) => { iframe.style.height = `${height}px` },
-    onOpen: (path) => location.assign(path),
-    run,
-  })
+const { apps, mediaOrigin } = await shop.catalog.channelInfo()
+for (const { key } of apps.filter(({ places }) => places.includes("product"))) {
+  const props = { lang: "en", path: `/apps/${key}`, product: { id, title } }
+  const { tree, loaded } = await shop.apps.view({ app: key, view: "product", props })
+  const html = tree ? appViewHtml(tree, { app: key, images: [mediaOrigin], dir: "ltr" }) : ""
 }
 ```
 
-`vars` tasarımınızın [değişkenlerini](/develop/themes) taşır. `iframe` öğesinin `src` değeri `/admin/app-frame-shop` olmalı ve vitrininizle aynı adreste durmalı. Uygulamalarınız kullanıyorsa `items`, `addToCart` ve `share` da verin. [Varsayılan vitrin](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts) bunu böyle yapıyor.
+Tarayıcıda `@openmers/app-view/host` içindeki `showAppView` bu HTML'i canlandırır. `@openmers/app-view/remote` içindeki `startRemote` uygulamayı bir worker içinde çalıştırır. Varsayılan vitrinde bunun için üç dosya var, onları kopyalayın: sayfa için [`AppView.astro`](https://github.com/openmers/openmers/blob/main/apps/storefront/src/themes/default/components/AppView.astro), tarayıcı için [`appViews.ts`](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appViews.ts), worker için [`app.worker.ts`](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/app.worker.ts).
+
+<Callout type="warning">
+
+Worker dosyasını `Content-Security-Policy: default-src 'none'; script-src 'self'` başlığıyla sunun. Bu başlık olmazsa uygulama başka sitelere veri gönderebilir.
+
+</Callout>
 
 ## Neler yapılamaz?
 

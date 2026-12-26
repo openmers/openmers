@@ -7,7 +7,7 @@ sidebar:
 
 ## apps.code
 
-The code of an app's part, for its frame.
+The code of an app's part, for the worker it runs in.
 
 `POST /rpc/shop/apps/code`
 
@@ -65,6 +65,32 @@ Variants with their current name, price and stock.
       alt?: string
     } | null
   }[]
+}
+```
+
+## apps.view
+
+What an app's part shows first, with its first data.
+
+`POST /rpc/shop/apps/view`
+
+**Input**
+
+```ts
+{
+  app: string // up to 40 characters
+  view: string // up to 80 characters
+  props: Record<string, unknown>
+}
+```
+
+**Answer**
+
+```ts
+{
+  tree: unknown[] | null
+  loaded: unknown
+  problem: string | null
 }
 ```
 

@@ -2,8 +2,8 @@
 export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
   health: ["Whether the API answers.", "API'nin yanıt verip vermediği."],
   "apps.code": [
-    "The code of an app's part, for its frame.",
-    "Uygulama bölümünün, çerçevesinde çalışan kodu.",
+    "The code of an app's part, for the worker it runs in.",
+    "Uygulama bölümünün worker içinde çalışan kodu.",
   ],
   "apps.items": [
     "Variants with their current name, price and stock.",
@@ -12,6 +12,10 @@ export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
   "apps.run": [
     "Runs a function an app opened to visitors.",
     "Uygulamanın ziyaretçiye açtığı bir işlevi çalıştırır.",
+  ],
+  "apps.view": [
+    "What an app's part shows first, with its first data.",
+    "Uygulama bölümünün ilk görünüşü ve ilk verisi.",
   ],
   "account.auth.signUp": [
     "Creates an account and sends a confirmation e-mail. Always answers `ok`, so nobody learns who has an account.",

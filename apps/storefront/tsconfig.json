@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["node", "astro/client"] },
+  "compilerOptions": { "jsx": "react-jsx", "types": ["node", "astro/client"] },
   "include": ["src"]
 }

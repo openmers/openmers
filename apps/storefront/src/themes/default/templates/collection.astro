@@ -213,7 +213,6 @@ const breadcrumbLd = jsonLdScript([
     place="collection"
     lang={lang}
     defaultLang={defaultLang}
-    title={title}
     data={{ collection: { slug: canonicalPath.split("/").at(-1), title: collection.title } }}
   />
   <script type="application/ld+json" set:html={breadcrumbLd} />

@@ -61,7 +61,7 @@ const lines = cart.lines.map(({ variant, name, quantity, personalization }) => (
   {/* an order the shop prepared has prices of its own, so apps leave it alone */}
   {
     !cart.prepared && (
-      <AppParts place="cart" lang={lang} defaultLang={defaultLang} title={m.cart()} data={{ cart: { lines } }} />
+      <AppParts place="cart" lang={lang} defaultLang={defaultLang} data={{ cart: { lines } }} />
     )
   }
 </Card>

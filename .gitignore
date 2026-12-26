@@ -3,6 +3,8 @@ dist
 .blume
 # Typed message functions, made from messages/*.json by scripts/messages.mjs
 paraglide/
+# What draws apps on the server, bundled by scripts/app-runtime.mjs
+*.generated.ts
 dist-cloudflare
 .wrangler
 .dev.vars

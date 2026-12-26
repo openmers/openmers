@@ -205,6 +205,15 @@ describe("the look of apps", () => {
       "page.tsx: use Button of @openmers/ui instead of <button>",
       "page.tsx: use Heading of @openmers/ui instead of <h1>",
     ])
+    const inShop = {
+      "app.json": JSON.stringify({ name: "Shown", storefront: { cart: { file: "cart.tsx" } } }),
+      "cart.tsx": `import { BarChart } from "recharts"
+        export default ({ state }) => <p onClick={() => document.title = state.window.x}><BarChart /></p>`,
+    }
+    expect(uiProblems(inShop)).toEqual([
+      "cart.tsx: recharts works in the admin only, not in what visitors see",
+      "cart.tsx: there is no document in what visitors see",
+    ])
   })
 })
 

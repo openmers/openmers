@@ -201,6 +201,16 @@ describe("storefront site", () => {
     expect(reply.headers["cache-control"]).toBe("public, max-age=31536000, immutable")
   })
 
+  it("shuts in the script small apps run in, and nothing else", async () => {
+    const dir = await storefrontDir()
+    await writeFile(join(dir, "client", "_astro", "app.worker-abc.js"), "")
+    const port = await start(undefined, dir)
+    const policy = async (name: string) =>
+      (await get(port, `/_astro/${name}`)).headers["content-security-policy"]
+    expect(await policy("app.worker-abc.js")).toBe("default-src 'none'; script-src 'self'")
+    expect(await policy("app.css")).toBeUndefined()
+  })
+
   it("delegates other paths to the storefront handler and 404s unmatched routes", async () => {
     const port = await start(undefined, await storefrontDir())
     const product = await get(port, "/products/shoe")

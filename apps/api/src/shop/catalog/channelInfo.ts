@@ -8,6 +8,7 @@ import {
   listStorefrontApps,
   loadShopTexts,
   loadStoreBrand,
+  type Platform,
   textIn,
   themeSettingsToCssVars,
   themeState,
@@ -20,6 +21,15 @@ import { shopOutput, shopQuery } from "../../rpc/shopRoute"
 
 const shape = contract.shop.catalog.channelInfo
 const out = shopOutput(shape)
+
+/** Where the shop's images come from; `null` for a shop without storage. */
+function mediaOrigin({ storage }: Pick<Platform, "storage">): string | null {
+  try {
+    return new URL(storage.url("public/x")).origin
+  } catch {
+    return null
+  }
+}
 
 /** `GET /api/catalog/channel-info`: the resolved channel's code, default language and languages. */
 export const channelInfoRoute = new Hono<RpcEnv>().get(
@@ -73,6 +83,7 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
         closed: lock.closed ? { message: lock.message, password: lock.hasPassword } : null,
         themeVars: themeSettingsToCssVars(theme.settings.published),
         brand,
+        mediaOrigin: mediaOrigin(platform),
         apps: (await listStorefrontApps(platform)).map(({ pages, ...app }) => ({
           ...app,
           pages: pages.map(({ path, title }) => ({

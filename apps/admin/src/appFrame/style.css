@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "@openmers/ui/theme.css";
-@import "./classes.css";
+@import "@openmers/shop-ui/app-classes.css";
 @source "../../../../packages/ui/src";
 @source "./";
 @source "../../app-frame.html";

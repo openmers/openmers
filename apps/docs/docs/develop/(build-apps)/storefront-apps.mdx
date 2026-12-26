@@ -32,11 +32,26 @@ Every component also gets `lang`. Parts get `path`, the address of the app's own
 ## How do the pieces connect?
 
 1. A visitor opens a page. The storefront asks the shop which live apps have a part there.
-2. Each part loads in a closed frame, once it comes near the visible part of the page.
-3. At the same moment the storefront runs the function named under `load`, on the server. It reads the app's records or the shop.
-4. The component gets the answer as `loaded`. Later it calls `shop.run` to do more, for example after a press.
+2. The server runs the function named under `load`. It reads the app's records or the shop.
+3. The server draws the component once, with the answer as `loaded`. The result is in the page it sends, as plain HTML made of the theme's own parts. The visitor sees your part together with the rest of the page.
+4. In the browser the same component starts again and brings the part to life. It calls `shop.run` to do more, for example after a press.
 
-The frame keeps an app away from the page around it, its cookies and the checkout. It also means that a part cannot float over the page or change the theme.
+There is no frame. In the browser your code runs in a [worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API), apart from the page, and tells the page what to show. The page draws it with the parts of the theme. This keeps an app away from cookies, the checkout and the rest of the page.
+
+## What is different from a normal web page?
+
+Your component is ordinary React with state, effects and events. What needs the page itself is missing in `storefront/`:
+
+| Not there | Use instead |
+| --- | --- |
+| `window`, `document`, `localStorage` | State, or records through `shop.run` |
+| `ref.current` as an element | `value` and `onChange` |
+| All of an event | `event.target.value`, `checked` and `name`, `event.key`, and `new FormData(event.currentTarget)` in `onSubmit` |
+| `fetch` | `shop.run`, and `fetch` [in the function](/develop/app-services) |
+| Links and images from other sites | Pages of the shop such as `/cart`, and images from its media library |
+| Libraries that draw by themselves, such as `recharts` | `qrcode.react`, `nanostores` and `@nanostores/react` work |
+
+The shop checks a draft for these and names the file.
 
 ## How do you build one?
 
@@ -182,7 +197,7 @@ it("lets only the staff change it", async () => {
 
 ## How does a part get the look of the theme?
 
-Take its controls from `@openmers/shop-ui`. These are [shadcn/ui](https://ui.shadcn.com/docs/components) components, the same ones the theme is made of. The page hands its colors, corners and font to the frame, so a button of your app looks like the shop's own **Add to cart** button in every shop, in dark mode too. When the owner changes the color of the shop, your part follows.
+Take its controls from `@openmers/shop-ui`. These are [shadcn/ui](https://ui.shadcn.com/docs/components) components, the same ones the theme is made of. Your part stands in the page itself, so a button of your app looks like the shop's own **Add to cart** button in every shop, in dark mode too. When the owner changes the color of the shop, your part follows.
 
 ```tsx
 import { Badge, Button, Card, CardContent } from "@openmers/shop-ui"
@@ -206,7 +221,7 @@ export default function Offer() {
 - Props are those of shadcn/ui, for example `variant="outline"` and `variant="destructive"`.
 - For your own elements use token classes such as `bg-card`, `text-muted-foreground`, `border-border` and `text-primary`. A fixed color would look wrong in the next shop.
 - `@openmers/ui` is the look of the admin. A new version that uses it in `storefront/` cannot be applied. Apps that are live already go on working.
-- A font file of your theme does not reach the frame. Fonts of the device and the ones Openmers brings do.
+- Layout classes such as `flex`, `gap-4` and `p-4` work. Classes with a value of your own, such as `w-[137px]`, do not. Use `style` for those.
 
 ## How do you put it live?
 
@@ -238,7 +253,7 @@ Use `shop.items`, `shop.addToCart` and `shop.share`. They are described under [H
 
 ## How do you make a part appear fast?
 
-A component that asks for its first data in `useEffect` makes the visitor wait twice, for the code and then for the data. Name a function under `load` instead. The storefront runs it while the code is on its way and gives the answer to the component as `loaded`:
+A component that asks for its first data in `useEffect` makes the visitor wait twice, for the code and then for the data. Name a function under `load` instead. The server runs it and draws the component with the answer as `loaded`, so your part is in the page from the start:
 
 ```json
 "product": { "file": "storefront/note.tsx", "load": "read" }
@@ -250,45 +265,40 @@ export default function Note({ loaded }: { loaded: string }) {
 }
 ```
 
-The function gets the component's props as input, for example `product.id`. For parts and pages of the shop it has to be in `storefront.functions`. `page` of the admin takes `load` too. When the function fails, its message appears in place of the component.
+The function gets the component's props as input, for example `product.id`. For parts and pages of the shop it has to be in `storefront.functions`. `page` of the admin takes `load` too. When the function fails, its message appears in place of the component. The page waits at most 0.4 seconds for an app. A slower part appears a moment later.
 
 ## What if you changed the theme?
 
 The spots are one line each in the templates. Keep it when you change a template, or move it to where apps should appear:
 
 ```astro
-<AppParts place="product" lang={lang} defaultLang={defaultLang} title={title} data={{ product: { id: product.id, title: product.title } }} />
+<AppParts place="product" lang={lang} defaultLang={defaultLang} data={{ product: { id: product.id, title: product.title } }} />
 ```
 
 A place that no template has simply shows nothing.
 
 ## What if you built your own storefront?
 
-`channelInfo` lists the live apps and their `places`. Get the code of a view and give it to the frame. This uses the [typed client](/develop/api) as `shop`:
+`channelInfo` lists the live apps and their `places`. `apps.view` runs `load`, draws the view and answers it as data. Turn that into HTML on your server. This uses the [typed client](/develop/api) as `shop`:
 
-```ts
-import { hostAppFrame } from "@openmers/contract/appFrame"
+```tsx
+import { appViewHtml } from "@openmers/app-view/host/server"
 
-const { apps } = await shop.catalog.channelInfo()
-for (const { key, loads } of apps.filter(({ places }) => places.includes("product"))) {
-  const run = async (name, input) => {
-    const { ok, output, message } = await shop.apps.run({ app: key, run: name, input })
-    if (!ok) throw new Error(message ?? "")
-    return output
-  }
-  hostAppFrame(iframe, {
-    page: shop.apps.code({ app: key, view: "product" }),
-    props: { lang: "en", path: `/apps/${key}`, product: { id, title } },
-    load: loads.product,
-    shop: { vars: { "--primary": "#1a73e8", "--radius": "0.5rem" } },
-    onSize: (height) => { iframe.style.height = `${height}px` },
-    onOpen: (path) => location.assign(path),
-    run,
-  })
+const { apps, mediaOrigin } = await shop.catalog.channelInfo()
+for (const { key } of apps.filter(({ places }) => places.includes("product"))) {
+  const props = { lang: "en", path: `/apps/${key}`, product: { id, title } }
+  const { tree, loaded } = await shop.apps.view({ app: key, view: "product", props })
+  const html = tree ? appViewHtml(tree, { app: key, images: [mediaOrigin], dir: "ltr" }) : ""
 }
 ```
 
-`iframe` starts with `src="/admin/app-frame-shop"`, on the same address as your storefront. `vars` holds the [tokens](/develop/themes#how-do-you-change-colors-corners-and-the-font) of your design. Give `items`, `addToCart` and `share` too if your apps use them, as [the default storefront does](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts).
+In the browser, `showAppView` of `@openmers/app-view/host` brings the HTML to life, and `startRemote` of `@openmers/app-view/remote` runs the app in a worker. Copy the three files the default storefront has for this: [`AppView.astro`](https://github.com/openmers/openmers/blob/main/apps/storefront/src/themes/default/components/AppView.astro) for the page, [`appViews.ts`](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appViews.ts) for the browser and [`app.worker.ts`](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/app.worker.ts) for the worker.
+
+<Callout type="warning">
+
+Serve the worker's file with the header `Content-Security-Policy: default-src 'none'; script-src 'self'`. Without it an app could send data to other sites.
+
+</Callout>
 
 ## What is not possible?
 

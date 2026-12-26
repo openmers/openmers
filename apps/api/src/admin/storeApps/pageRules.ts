@@ -10,6 +10,6 @@ export const PAGE_RULES = `## How a page is written
 - No yes/no props that change what a component is (isEditing); make two components that share their parts. children
   instead of renderX props. ref is a normal prop, use(Context) replaces useContext.
 - State lives in the lowest component all its readers share. For parts far apart in one page: a nanostores atom in a file
-  of its own, read with useStore. A store does not outlive the page and is not shared between the frames of an app.
+  of its own, read with useStore. A store does not outlive the page and is not shared between the views of an app.
 - Calls that do not need each other start together with Promise.all. Copy a list before you sort it (toSorted).
 - count > 0 ? <List /> : null, never count && <List />. Keys are ids, not positions.`

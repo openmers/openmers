@@ -132,7 +132,10 @@ faster than useEffect; in the shop it has to be in storefront.functions, and "pa
 was, currency, stockBucket, image: { url } }] as this visitor sees them, never take names or prices from anyone else;
 shop.addToCart([{ variant, quantity }]) adds to the visitor's cart and answers { added, refused: [variant], cart: path },
 only in an app with a cart part; shop.share({ path, text, by: "device" | "whatsapp" | "copy" }) passes a page of the shop
-on and answers "shared", "opened", "copied" or "cancelled". The last two work only right after a press. shop.open("/cart") leads to a page of the shop; plain links do not work. No heading: the page
+on and answers "shared", "opened", "copied" or "cancelled". The last two work only right after a press. shop.open("/cart") or a link with href="/cart" leads to a page of the shop; links to other sites are dropped. A view is drawn
+on the server first and is in the page at once; in the browser its code runs apart from the page: no window, document or
+storage, a ref holds no element, event.target has value, checked and name, and new FormData(event.currentTarget) works in
+onSubmit. Images: the shop's own (shop.items, shop.upload). Of the libraries only qrcode.react, nanostores, @nanostores/react work there. No heading: the page
 has one. Keep it light and let it work on a phone. A part renders null when it has nothing to say there.
 
 ## Example
@@ -188,7 +191,7 @@ call, input), shop.service(host, (request) => ({ status, body })), shop.mails() 
 - No yes/no props that change what a component is (isEditing); make two components that share their parts. children
   instead of renderX props. ref is a normal prop, use(Context) replaces useContext.
 - State lives in the lowest component all its readers share. For parts far apart in one page: a nanostores atom in a file
-  of its own, read with useStore. A store does not outlive the page and is not shared between the frames of an app.
+  of its own, read with useStore. A store does not outlive the page and is not shared between the views of an app.
 - Calls that do not need each other start together with Promise.all. Copy a list before you sort it (toSorted).
 - count > 0 ? <List /> : null, never count && <List />. Keys are ids, not positions.
 ## Events

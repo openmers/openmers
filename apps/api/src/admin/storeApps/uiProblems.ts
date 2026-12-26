@@ -1,3 +1,4 @@
+import { isAppLibrary, SHOP_LIBRARIES } from "@openmers/contract/appLibraries"
 import { MANIFEST_FILE, parseManifest } from "@openmers/core"
 import { compileFile, PAGE_FILE, REQUIRE, shopFiles } from "./compile"
 
@@ -23,7 +24,20 @@ const SHOP_PIECE: Record<string, string> = {
   table: "Table",
   style: "Tailwind classes",
 }
+/** What code apart from the page does not have. */
+const PAGE_ONLY = /(?<![\w$.])(window|document|localStorage|sessionStorage|navigator)\s*\./g
 const ELEMENT = /\b(?:jsxs?|createElement)(?:\.call)?\(\s*(?:void 0,\s*)?(['"])([a-z][a-z0-9]*)\1/g
+
+/** What works in the admin's frame and not in the shop, where a view's code never touches the page. */
+function apartProblems(name: string, code: string, imports: ReadonlySet<string | undefined>) {
+  const names = new Set([...code.matchAll(PAGE_ONLY)].map(([, word = ""]) => word))
+  return [
+    ...[...imports]
+      .filter((target = "") => isAppLibrary(target) && !SHOP_LIBRARIES.includes(target))
+      .map((target) => `${name}: ${target} works in the admin only, not in what visitors see`),
+    ...[...names].map((word) => `${name}: there is no ${word} in what visitors see`),
+  ]
+}
 
 function inShop(files: Readonly<Record<string, string>>): ReadonlySet<string> {
   try {
@@ -55,6 +69,7 @@ export function uiProblems(files: Readonly<Record<string, string>>): string[] {
       const imports = new Set([...code.matchAll(REQUIRE)].map(([, , target]) => target))
       const used = new Set([...code.matchAll(ELEMENT)].map(([, , tag = ""]) => tag))
       return [
+        ...(shop.has(name) ? apartProblems(name, code, imports) : []),
         ...(imports.has(other)
           ? [`${name}: ${who} see it, so use ${kit} instead of ${other}`]
           : []),

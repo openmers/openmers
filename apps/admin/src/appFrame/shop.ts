@@ -1,77 +1,12 @@
-import type {
-  AppCartLine,
-  AppShare,
-  AppShared,
-  FromFrame,
-  ToFrame,
-} from "@openmers/contract/appFrame"
+import { createShop } from "@openmers/app-view/remote/shop"
+import type { FromFrame } from "@openmers/contract/appFrame"
 
-/** app-view.html sits in app-frame.html, which sits in a page of the admin or the shop. */
+export type { ShopItem } from "@openmers/app-view/remote/shop"
+
+/** app-view.html sits in app-frame.html, which sits in a page of the admin. */
 export const admin = window.parent.parent
 
 export const send = (message: FromFrame) => admin.postMessage(message, "*")
 
-type Waiting = { resolve(output: unknown): void; reject(error: Error): void }
-const waiting = new Map<number, Waiting>()
-let last = 0
-
-export function settle(message: Extract<ToFrame, { type: "openmers:app:result" }>): void {
-  const call = waiting.get(message.id)
-  waiting.delete(message.id)
-  if (message.ok) call?.resolve(message.output)
-  else call?.reject(new Error(message.message))
-}
-
-/** Calls the page still waits for. */
-export const openCalls = () => waiting.size
-
-type WithoutId<T> = T extends { id: number } ? Omit<T, "id"> : never
-type Question = WithoutId<FromFrame>
-
-/** A variant as the visitor sees it; `price` is in minor units, `null` when it has none. */
-export type ShopItem = {
-  variant: string
-  slug: string
-  name: string
-  options: string
-  price: number | null
-  was: number | null
-  currency: string
-  stockBucket: "out" | "low" | "in_stock"
-  image: { url: string } | null
-}
-
-function ask(question: Question): Promise<unknown> {
-  last += 1
-  const id = last
-  return new Promise((resolve, reject) => {
-    waiting.set(id, { resolve, reject })
-    send({ ...question, id })
-  })
-}
-
-/** `@openmers/app`: what a page can do beside drawing itself. */
-export const shop = {
-  /** Runs one of the app's functions; rejects with its error message. */
-  run: <Output = unknown>(name: string, input?: unknown) =>
-    ask({ type: "openmers:app:run", run: name, input: input ?? null }) as Promise<Output>,
-  /** Puts an image into the shop's media library; its address goes into the app's records. */
-  upload: (file: File) =>
-    ask({ type: "openmers:app:upload", file }) as Promise<{ id: string; url: string }>,
-  /** Up to 50 variants by id as this visitor sees them; those no longer sold are left out. */
-  items: (variants: string[]) =>
-    ask({ type: "openmers:app:items", variants }) as Promise<ShopItem[]>,
-  /** Adds to what is in the visitor's cart, after they pressed a button; `cart` is the path of the cart page. */
-  addToCart: (lines: AppCartLine[]) =>
-    ask({ type: "openmers:app:add", lines }) as Promise<{
-      added: number
-      refused: string[]
-      cart: string
-    }>,
-  /** Passes a page of the shop on, after a press; `device` copies the link where there is no share menu. */
-  share: (what: AppShare) => ask({ type: "openmers:app:share", ...what }) as Promise<AppShared>,
-  /** Fills one of the app's hidden checkout fields for this visitor. */
-  answer: (key: string, value: string): void => send({ type: "openmers:app:answer", key, value }),
-  /** Leads the visitor to a page of the shop, e.g. `/cart`. */
-  open: (path: string): void => send({ type: "openmers:app:open", path }),
-}
+/** `@openmers/app`, the answers to its calls, and how many the page still waits for. */
+export const { shop, settle, openCalls } = createShop(send)

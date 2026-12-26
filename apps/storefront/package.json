@@ -15,6 +15,7 @@
     "@astrojs/cloudflare": "14.4.11",
     "@astrojs/node": "^11.1.15",
     "@astrojs/react": "^7.1.11",
+    "@openmers/app-view": "workspace:*",
     "@openmers/contract": "workspace:*",
     "@openmers/shop-ui": "workspace:*",
     "astro": "^7.4.14",

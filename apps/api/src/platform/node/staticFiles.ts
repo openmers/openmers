@@ -39,7 +39,7 @@ export function resolveInside(root: string, relative: string): string | null {
 function cacheControl(relative: string): string {
   const immutable = relative.startsWith("assets/") || relative.startsWith("_astro/")
   if (immutable) return "public, max-age=31536000, immutable"
-  // the same words as in `scripts/app-frame.mjs`: visitors of the shop load these on every page with an app
+  // the same words as in `scripts/app-frame.mjs`: the admin loads these for every page of an app
   return /^app-(frame|view)(-shop)?\.html$/.test(relative) ? "public, max-age=600" : "no-cache"
 }
 

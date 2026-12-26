@@ -39,7 +39,7 @@ const page = { entry: "a.tsx", modules: { "a.tsx": "" } }
 it("asks for the first data at once and hands it over with the scripts", async () => {
   const { iframe, sent, ready } = around()
   const run = vi.fn(async (_: string, input: unknown) => ({ got: input }))
-  hostAppFrame(iframe, { page: Promise.resolve(page), props: { lang: "en" }, load: "look", run })
+  hostAppFrame(iframe, { page, props: { lang: "en" }, load: "look", run })
   expect(run).toHaveBeenCalledWith("look", { lang: "en" })
   await ready()
   const props = { lang: "en", loaded: { got: { lang: "en" } } }
@@ -49,14 +49,10 @@ it("asks for the first data at once and hands it over with the scripts", async (
   ])
 })
 
-it("tells the frame when the first data failed, and nothing when the app is gone", async () => {
+it("tells the frame when the first data failed", async () => {
   const { iframe, sent, ready } = around()
   const run = () => Promise.reject(new Error("Closed today"))
   hostAppFrame(iframe, { page, load: "look", run })
   await ready()
   expect(sent.at(-1)).toMatchObject({ type: "openmers:app:load", problem: "Closed today" })
-  const gone = around()
-  hostAppFrame(gone.iframe, { page: Promise.resolve(null), run })
-  await gone.ready()
-  expect(gone.sent).toEqual([{ type: "openmers:app:hello" }])
 })

@@ -19,5 +19,5 @@ const { app, view, title, query, ...page } = Astro.props
 
 <Layout title={title} {...page}>
   <h1 class="mb-6 text-3xl font-semibold text-foreground">{title}</h1>
-  <AppView app={app} view={view} title={title} data={{ lang: page.lang, query }} />
+  <AppView app={app} view={view} data={{ lang: page.lang, query }} />
 </Layout>

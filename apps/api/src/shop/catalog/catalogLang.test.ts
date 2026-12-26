@@ -31,6 +31,7 @@ describe("shop catalog language", () => {
       },
       timezone: "UTC",
       closed: null,
+      mediaOrigin: "https://media.test",
       apps: [],
       themeVars: {},
       sendsEmail: false,

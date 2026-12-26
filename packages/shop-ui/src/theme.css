@@ -1,9 +1,14 @@
 /* The shop's look in shadcn/ui tokens (ui.shadcn.com/docs/theming). A theme imports this after "tailwindcss" and sets
-   the tokens it wants to change below it; small apps shown in the shop get the values of the page around them. */
+   the tokens it wants to change below it; small apps are drawn into the page with the same parts. */
 @import "tw-animate-css";
 @import "inter-ui/inter-variable.css";
 @import "@fontsource-variable/noto-sans-arabic";
+@import "./app-classes.css";
 @source "./components";
+/* colours and shapes apps may use beside the layout classes */
+@source inline("{bg,text,border}-{primary,secondary,accent,muted,card,destructive}");
+@source inline("text-{primary,secondary,accent,card}-foreground");
+@source inline("{rounded-sm,rounded-xl,rounded-full,shadow-xs,shadow-sm,divide-y,underline,underline-offset-4,line-through}");
 
 @custom-variant dark (&:is(.dark *));
 

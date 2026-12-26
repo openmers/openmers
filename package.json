@@ -13,7 +13,7 @@
     "app": "apps/api/node_modules/.bin/tsx apps/api/src/appKit/cli.ts",
     "messages": "node scripts/messages.mjs",
     "translations": "lunaria build",
-    "postinstall": "node scripts/messages.mjs",
+    "postinstall": "node scripts/messages.mjs && node scripts/app-runtime.mjs",
     "backup": "node scripts/backup.mjs backup",
     "restore": "node scripts/backup.mjs restore",
     "test": "vitest run --passWithNoTests",

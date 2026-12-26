@@ -15,6 +15,7 @@
       "!**/.blume",
       "!apps/docs/openapi.json",
       "!**/paraglide",
+      "!**/*.generated.ts",
       "!**/dist-cloudflare",
       "!**/.wrangler",
       "!**/wrangler.*.jsonc",

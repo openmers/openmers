@@ -1,7 +1,11 @@
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { extname, join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { applyAdminFileHeaders, applyAdminHeaders } from "./adminHeaders"
+import {
+  applyAdminFileHeaders,
+  applyAdminHeaders,
+  applyStorefrontFileHeaders,
+} from "./adminHeaders"
 import { notFound, resolveInside, sendFile, serverError } from "./staticFiles"
 
 /**
@@ -106,6 +110,7 @@ async function serveStorefrontClient(
     notFound(res)
     return true
   }
+  applyStorefrontFileHeaders(relative, res)
   return sendFile(file, relative, req, res)
 }
 

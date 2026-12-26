@@ -1,5 +1,5 @@
 {
   "root": false,
   "extends": "//",
-  "files": { "includes": ["**", "!src/components", "!src/theme.css"] }
+  "files": { "includes": ["**", "!src/components", "!src/theme.css", "!src/app-classes.css"] }
 }

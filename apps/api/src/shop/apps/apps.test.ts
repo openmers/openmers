@@ -51,7 +51,13 @@ async function setup() {
       "admin.tsx": "export default () => <p>staff only</p>",
       "shop.tsx": `import { label } from "./label"\nexport default () => <p>{label}</p>`,
       "label.ts": `export const label = "Licence"`,
-      "part.tsx": "export default () => null",
+      "part.tsx": `import { useState } from "react"
+import { Button } from "@openmers/shop-ui"
+export default ({ loaded, product }) => {
+  const [open] = useState(product.id === "prd_1")
+  if (product.id === "boom") throw new Error("no such thing")
+  return <Button onClick={() => {}}>{open ? "Open" : "Shut"} {loaded.input.product.id}</Button>
+}`,
     },
   })
   await applyDraft(ctx, { publicId, revision })
@@ -118,6 +124,32 @@ it("runs only what the app lists for visitors, and says which customer asks", as
   // visitors cannot stop an app by making it fail
   expect(h.one("SELECT failures FROM store_apps")).toBe(0)
   expect(routeGroup("/rpc/shop/apps/run")).toBe("appRun")
+})
+
+it("draws the first picture of a view with its first data", async () => {
+  vi.spyOn(console, "warn").mockImplementation(() => undefined)
+  const h = await setup()
+  const view = async (view: string, props: unknown) =>
+    (await h.client().call("shop/apps/view", { app: "licences", view, props })).json
+  expect(await view("product", { product: { id: "prd_1" } })).toEqual({
+    tree: [
+      {
+        id: 1,
+        type: "ui:Button",
+        props: { onClick: { $call: "1.onClick" } },
+        children: ["Open", " ", "prd_1"],
+      },
+    ],
+    loaded: { input: { product: { id: "prd_1" } }, me: null, customer: null },
+    problem: null,
+  })
+  // a view that breaks is left to the browser, with the data that is there already
+  expect(await view("product", { product: { id: "boom" } })).toMatchObject({
+    tree: null,
+    loaded: { me: null },
+  })
+  expect(await view("page:", {})).toMatchObject({ tree: [{ type: "p" }], problem: null })
+  expect(routeGroup("/rpc/shop/apps/view")).toBe("appRun")
 })
 
 it("shows items as the shop sells them and adds them to what is in the cart", async () => {

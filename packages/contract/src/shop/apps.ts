@@ -22,7 +22,7 @@ export const storefrontAppSchema = z.object({
 })
 
 export const shopApps = {
-  /** Scripts of one view (one of `places`, or `page:` and its path) for the closed frame it is shown in. */
+  /** Scripts of one view (one of `places`, or `page:` and its path) ; the storefront runs them apart from its pages. */
   code: procedure.input(z.object({ app, view: z.string().min(1).max(80) })).output(
     z.object({
       entry: z.string(),
@@ -50,6 +50,25 @@ export const shopApps = {
             image: shopImage.nullable(),
           }),
         ),
+      }),
+    ),
+  /**
+   * The first picture of a view, so that it is in the page the storefront sends. `tree` is `null` when the server could
+   * not draw it: the browser does. `loaded` is what the view's `load` function answered, `problem` why it did not.
+   */
+  view: procedure
+    .input(
+      z.object({
+        app,
+        view: z.string().min(1).max(80),
+        props: z.record(z.string(), z.unknown()),
+      }),
+    )
+    .output(
+      z.object({
+        tree: z.array(z.unknown()).nullable(),
+        loaded: z.unknown(),
+        problem: z.string().nullable(),
       }),
     ),
   /** Runs a function the app lists for visitors; it learns who the signed-in customer is, nothing else. */

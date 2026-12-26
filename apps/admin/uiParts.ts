@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs"
-import { basename, join } from "node:path"
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 
 const kit = (name: string) => join(import.meta.dirname, "../../packages", name, "src")
 
@@ -29,16 +29,6 @@ export function uiParts(): Record<string, string> {
   return Object.fromEntries(
     [...index.matchAll(/"\.\/components\/(.+?)"/g)].flatMap(([, part = ""]) =>
       namesIn(join(src, "components", part, "index.ts")).map((name) => [name, part]),
-    ),
-  )
-}
-
-/** Export of `@openmers/shop-ui` → file of its component. */
-export function shopUiParts(): Record<string, string> {
-  const src = join(kit("shop-ui"), "components")
-  return Object.fromEntries(
-    readdirSync(src).flatMap((file) =>
-      namesIn(join(src, file)).map((name) => [name, basename(file, ".tsx")]),
     ),
   )
 }

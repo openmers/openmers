@@ -1,29 +1,53 @@
 ---
+import { appViewHtml } from "@openmers/app-view/host/server"
 import { getChannelInfo } from "../../../lib/api"
+import { appPicture } from "../../../lib/appPicture"
+import { directionOf } from "../../../lib/i18n"
 
-/** A view of one of the shop's own apps, in a frame that can reach neither the page nor its cookies. */
+/**
+ * A view of one of the shop's own apps, drawn into the page with the parts of the theme. Its code never runs here: the
+ * API sends a picture of it as data, and in the browser it runs in a worker (lib/appViews.ts).
+ */
 type Props = {
   app: string
   /** A place such as `product`, or `page:` and the path. */
   view: string
-  title: string
   /** What the app's component is given. */
-  data: Record<string, unknown>
+  data: Record<string, unknown> & { lang: string }
 }
-const { app, view, title, data } = Astro.props
-const { apps } = await getChannelInfo()
+const { app, view, data } = Astro.props
+const { apps, mediaOrigin } = await getChannelInfo()
 const own = apps?.find(({ key }) => key === app)
-const cart = own?.places?.includes("cart") === true
-const { version, loads } = own ?? {}
+const place = { app, images: mediaOrigin ? [mediaOrigin] : [], dir: directionOf(data.lang) }
+const load = own?.loads?.[view]
+const picture = own
+  ? await appPicture(Astro, { app, view, loads: load !== undefined, props: data })
+  : null
+/** An app that sends nonsense costs its own view, not the page. */
+const html = () => {
+  try {
+    return picture?.first ? appViewHtml(picture.first, place) : ""
+  } catch {
+    return ""
+  }
+}
+const shown = {
+  ...place,
+  ...picture,
+  view,
+  version: own?.version,
+  load,
+  cart: own?.places?.includes("cart") === true,
+}
 ---
 
-<iframe
-  title={title}
-  src="/admin/app-frame-shop"
-  loading="lazy"
-  data-app-view={JSON.stringify({ app, view, version, load: loads?.[view], cart, props: data })}
-  class="-m-1 block h-40 w-[calc(100%+0.5rem)]"></iframe>
+{/* the padding leaves room for the ring of a focused control; nothing of an app is drawn outside of this box */}
+<div
+  data-app-view={JSON.stringify(shown)}
+  class="-m-1 contain-content p-1"
+  set:html={html()}
+/>
 <script>
-  import { installAppFrames } from "../../../lib/appFrames"
-  installAppFrames()
+  import { installAppViews } from "../../../lib/appViews"
+  installAppViews()
 </script>

@@ -47,6 +47,15 @@ export function applyAdminFileHeaders(
   if (relative.startsWith("assets/")) res.setHeader("Access-Control-Allow-Origin", "*")
 }
 
+/** The script the shop's small apps run in: it loads their code from here and reaches nothing else. */
+export const WORKER_POLICY = "default-src 'none'; script-src 'self'"
+
+/** Headers of a file of the storefront. */
+export function applyStorefrontFileHeaders(relative: string, res: ServerResponse): void {
+  if (/^_astro\/app\.worker[\w.-]*\.js$/.test(relative))
+    res.setHeader("Content-Security-Policy", WORKER_POLICY)
+}
+
 /** Sets the headers before any `writeHead`, which merges them into every admin response. */
 export function applyAdminHeaders(req: IncomingMessage, res: ServerResponse): void {
   for (const [name, value] of Object.entries(adminHeaders(req))) res.setHeader(name, value)

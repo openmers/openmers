@@ -125,6 +125,8 @@ export const shopCatalog = {
       closed: z.object({ message: z.string(), password: z.boolean() }).nullable(),
       /** Without an e-mail service a new account cannot be confirmed, nor a password reset. */
       sendsEmail: z.boolean(),
+      /** Origin of the shop's images; an app's view may show those and the storefront's own. */
+      mediaOrigin: z.string().nullable(),
       /** What the shop's own small apps add to it. */
       apps: z.array(storefrontAppSchema),
       /** Store details the merchant filled in; empty text and `null` show nothing. */

@@ -20,7 +20,13 @@ export default defineConfig({
         test: {
           name: "unit",
           include: ["packages/**/*.test.ts", "apps/**/*.test.ts"],
-          exclude: ["packages/ui/**", "apps/admin/**", "**/node_modules/**", "**/dist/**"],
+          exclude: [
+            "packages/ui/**",
+            "packages/app-view/**",
+            "apps/admin/**",
+            "**/node_modules/**",
+            "**/dist/**",
+          ],
         },
       },
       // Sözleşme testleri gerçek migration'lı SQLite'ta koşar (Node); `unit` yalnız packages/ ve apps/ tarar.
@@ -52,6 +58,15 @@ export default defineConfig({
           globalSetup: ["integration-tests/money/support/build.ts"],
           testTimeout: 60_000,
           hookTimeout: 120_000,
+        },
+      },
+      // Views of apps in the shop: the page's side and the app's side together.
+      {
+        plugins: [react()],
+        test: {
+          name: "app-view",
+          environment: "jsdom",
+          include: ["packages/app-view/**/*.test.{ts,tsx}"],
         },
       },
       {

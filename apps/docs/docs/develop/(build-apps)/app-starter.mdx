@@ -69,7 +69,8 @@ Only `app.json` has a fixed name and place. The other folders are a convention t
 | Runs where? | Folder | May use |
 | --- | --- | --- |
 | On the server, closed off | `functions/`, `lib/` | `store` and your own files |
-| In the browser, in a closed frame | `admin/`, `storefront/`, `lib/` | React, `@openmers/ui` in the admin, `@openmers/shop-ui` in the shop, your own files |
+| In the admin, in a closed frame | `admin/`, `lib/` | React, `@openmers/ui`, your own files |
+| In the shop, on the server first and then apart from the page | `storefront/`, `lib/` | React, `@openmers/shop-ui`, your own files |
 | On your computer | `tests/` | Everything |
 
 A file in `lib/` can be used by both sides. That is the place for types, limits and texts.

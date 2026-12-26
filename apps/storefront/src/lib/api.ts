@@ -28,7 +28,10 @@ export type ChannelInfo = {
     key: string
     pages: { path: string; title: Record<string, string> }[]
     places: AppPlace[]
+    version?: number
+    loads?: Record<string, string>
   }[]
+  mediaOrigin?: string | null
   brand?: {
     logoUrl: string | null
     address: string

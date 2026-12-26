@@ -18,6 +18,9 @@ export const APP_LIBRARIES = {
   "@nanostores/react": "useStore($store) for the stores above",
 } as const
 
+/** Those that work in a view of the shop too, whose code runs without a document; `packages/app-view` provides them. */
+export const SHOP_LIBRARIES: readonly string[] = ["qrcode.react", "nanostores", "@nanostores/react"]
+
 export type AppLibrary = keyof typeof APP_LIBRARIES
 
 export const isAppLibrary = (name: string): name is AppLibrary => Object.hasOwn(APP_LIBRARIES, name)
