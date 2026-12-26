@@ -304,9 +304,37 @@ header[data-blume-header] a[aria-current="page"] {
   background: var(--accent);
 }
 
+/* The shop bag of the panel, a little larger than a line of text. */
+header[data-blume-header] img[src$="/icon.png"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  max-width: none;
+}
+
+header[data-blume-header] span:has(> img[src$="/icon.png"]) {
+  height: 1.75rem;
+}
+
+/* What is read is full black, not gray: the menus, the outline and the text. */
+:root {
+  --docs-ink: #000000;
+}
+
+:root[data-theme="dark"] {
+  --docs-ink: #ffffff;
+}
+
+.blume-nav-link,
+.blume-nav-summary,
+.blume-nav-summary > :is(span, svg),
+header[data-blume-header] nav :is(a, summary),
+blume-toc a,
+.prose :is(p, li, td, th):not(.text-muted-foreground) {
+  color: var(--docs-ink) !important;
+}
+
 .blume-nav-link[aria-current="page"] {
   background: var(--accent);
-  color: var(--foreground);
   font-weight: 500;
 }
 

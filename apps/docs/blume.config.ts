@@ -14,7 +14,7 @@ const tab = (en: string, tr: string, path: string, entries: Entry[] = []) => ({
 export default defineConfig({
   title: "Openmers Docs",
   description: "How to install, run and extend Openmers, the open-source commerce platform.",
-  logo: { image: "/logo.svg", text: "Openmers", href: "/" },
+  logo: { image: "/icon.png", text: "Openmers", href: "/" },
   content: { root: "docs" },
   github: { owner: "openmers", repo: "openmers", branch: "main", dir: "apps/docs" },
   i18n: {
