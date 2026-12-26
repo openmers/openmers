@@ -7,6 +7,7 @@ const source = (path: string) => join(import.meta.dirname, "..", path)
 export const appAlias = {
   "@openmers/app/testing": source("apps/api/src/appKit/testing.ts"),
   "@openmers/app": source("apps/admin/src/appFrame/app.ts"),
+  nanostores: source("apps/admin/node_modules/nanostores"),
   vitest: source("node_modules/vitest"),
 }
 

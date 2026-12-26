@@ -57,6 +57,9 @@ delivery-note/
 │   └── note.ts
 ├── tests/                never uploaded
 │   └── note.test.ts
+├── .claude/skills/       guides for coding agents
+├── AGENTS.md             tells an agent which guide to read when
+├── CLAUDE.md             the same for Claude Code
 ├── tsconfig.json         types for your editor
 └── README.md
 ```
@@ -78,7 +81,8 @@ A file in `lib/` can be used by both sides. That is the place for types, limits 
 | `pnpm app new <name>` | Makes an app in `my-apps/<name>` |
 | `pnpm app dev <folder>` | Puts every saved change live in the shop on your computer |
 | `pnpm app test <folder>` | Runs the [tests](/develop/app-testing). Add `--watch` to repeat them on every change |
-| `pnpm app check <folder>` | Says what a shop would refuse, without running anything |
+| `pnpm app check <folder>` | Says what a shop would refuse, without running anything, and which React effects you do not need |
+| `pnpm app skills <folder>` | Installs the [skills for coding agents](/develop/coding-agents), or brings them up to date |
 
 ## Where do you keep the code?
 

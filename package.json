@@ -17,7 +17,7 @@
     "backup": "node scripts/backup.mjs backup",
     "restore": "node scripts/backup.mjs restore",
     "test": "vitest run --passWithNoTests",
-    "lint": "biome check . && oxlint --deny-warnings --report-unused-disable-directives apps/admin/src packages/ui/src",
+    "lint": "biome check . && oxlint --deny-warnings --report-unused-disable-directives apps/admin/src packages/ui/src packages/shop-ui/src templates",
     "format": "biome check --write .",
     "examples": "node scripts/pack-examples.mjs",
     "check:size": "sh scripts/check-file-size.sh",

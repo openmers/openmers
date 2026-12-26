@@ -7,9 +7,31 @@ sidebar:
 
 [**skills.md**](https://docs.openmers.com/skills.md) teaches a coding agent how to write an app for Openmers. It has the rules, a working example, all events and all calls of the shop. It is made from the same text the shop's own assistant reads, so both know the same.
 
-## How do you install it?
+## Which skills does a new app have?
 
-For Claude Code, run this in the folder where you keep your apps:
+[`pnpm app new`](/develop/app-starter) puts five skills into `.claude/skills/` of the app. You install nothing. `AGENTS.md` tells every agent which one to read when.
+
+| Skill | What the agent learns |
+| --- | --- |
+| `openmers-apps` | The files, events and calls of an app. This is `skills.md` |
+| `react-you-might-not-need-an-effect` | When `useEffect` is wrong, and what to write instead |
+| `composition-patterns` | How to split a page into parts |
+| `react-best-practices` | How to keep a page fast |
+| `nanostore` | How distant parts of a page share state |
+
+For an app you made earlier, and to get newer versions, run this in the folder of your shop:
+
+```bash
+pnpm app skills my-apps/delivery-note
+```
+
+It replaces these five skills. It leaves an `AGENTS.md` or `CLAUDE.md` of your own as it is.
+
+`pnpm app check` also finds effects a page does not need. That is advice, a shop does not refuse the app for it. The shop's own assistant follows a short form of the same rules.
+
+## How do you install only skills.md?
+
+Without the source of a shop on your computer, take the one file. For Claude Code, run this in the folder where you keep your apps:
 
 ```bash
 mkdir -p .claude/skills/openmers-apps

@@ -57,6 +57,9 @@ delivery-note/
 │   └── note.ts
 ├── tests/                hiç yüklenmez
 │   └── note.test.ts
+├── .claude/skills/       kodlama ajanları için rehberler
+├── AGENTS.md             ajana hangi rehberi ne zaman okuyacağını söyler
+├── CLAUDE.md             Claude Code için aynısı
 ├── tsconfig.json         düzenleyiciniz için tipler
 └── README.md
 ```
@@ -78,7 +81,8 @@ Yalnız `app.json` dosyasının adı ve yeri sabittir. Diğer klasörler bütün
 | `pnpm app new <ad>` | `my-apps/<ad>` içinde bir uygulama oluşturur |
 | `pnpm app dev <klasör>` | Kaydettiğiniz her değişikliği bilgisayarınızdaki mağazada yayına alır |
 | `pnpm app test <klasör>` | [Testleri](/develop/app-testing) çalıştırır. `--watch` eklerseniz her değişiklikte tekrarlar |
-| `pnpm app check <klasör>` | Hiçbir şey çalıştırmadan bir mağazanın neyi reddedeceğini söyler |
+| `pnpm app check <klasör>` | Hiçbir şey çalıştırmadan bir mağazanın neyi reddedeceğini ve hangi React effect'lerinin gereksiz olduğunu söyler |
+| `pnpm app skills <klasör>` | [Kodlama ajanı skill'lerini](/develop/coding-agents) kurar veya günceller |
 
 ## Kod nerede durur?
 

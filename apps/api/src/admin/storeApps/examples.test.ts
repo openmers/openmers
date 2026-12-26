@@ -103,7 +103,7 @@ describe("appointments", () => {
     const placed = await buy(jane, value, "buy-right")
     const order = placed.json.order.id as string
     await h.work()
-    expect(await h.admin("bookings")).toEqual([
+    expect((await h.admin("overview")).bookings).toEqual([
       expect.objectContaining({ start: second, order, clash: false, service: "Pen" }),
     ])
     const seen = (await jane.call("shop/orders/get", { id: order })).json.order
@@ -115,7 +115,7 @@ describe("appointments", () => {
     )
 
     await h.event("order.cancelled", order)
-    expect(await h.admin("bookings")).toEqual([])
+    expect((await h.admin("overview")).bookings).toEqual([])
     expect(await free()).toContain(second)
   })
 })
@@ -154,7 +154,7 @@ describe("loyalty points", () => {
     )
     await h.event("refund.settled", order)
     expect((await mine("mine")).output.points).toBe(0)
-    const [card] = (await h.admin("cards")) as unknown as { points: number }[]
+    const [card] = (await h.admin("overview")).cards as unknown as { points: number }[]
     expect(card?.points).toBeLessThanOrEqual(0)
   })
 })

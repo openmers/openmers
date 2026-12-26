@@ -11,7 +11,7 @@
     "links": { "file": "functions/links.ts" },
     "save": { "file": "functions/save.ts" }
   },
-  "page": { "file": "admin/page.tsx" },
+  "page": { "file": "admin/page.tsx", "load": "links" },
   "storefront": {
     "pages": [
       {

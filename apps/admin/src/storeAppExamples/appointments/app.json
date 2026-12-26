@@ -5,10 +5,8 @@
   "permissions": ["products:read", "orders:read", "customers:read_pii"],
   "records": ["service", "slot"],
   "functions": {
-    "products": { "file": "functions/products.ts" },
-    "services": { "file": "functions/services.ts" },
+    "overview": { "file": "functions/overview.ts" },
     "save": { "file": "functions/save.ts" },
-    "bookings": { "file": "functions/bookings.ts" },
     "free": { "file": "functions/free.ts" },
     "hold": { "file": "functions/hold.ts" },
     "check": { "file": "functions/check.ts" },
@@ -16,7 +14,7 @@
     "cancel": { "file": "functions/cancel.ts" },
     "remind": { "file": "functions/remind.ts" }
   },
-  "page": { "file": "admin/page.tsx" },
+  "page": { "file": "admin/page.tsx", "load": "overview" },
   "events": [
     { "on": "order.placed", "run": "confirm" },
     { "on": "order.cancelled", "run": "cancel" }

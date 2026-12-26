@@ -7,9 +7,31 @@ sidebar:
 
 [**skills.md**](https://docs.openmers.com/skills.md) bir kodlama ajanına Openmers uygulaması yazmayı öğretir. İçinde kurallar, çalışan bir örnek, bütün olaylar ve mağazanın bütün çağrıları var. Mağazanın kendi asistanının okuduğu metinden üretilir, bu yüzden ikisi de aynı şeyi bilir. Dosya İngilizcedir.
 
-## Nasıl kurulur?
+## Yeni uygulamada hangi skill'ler var?
 
-Claude Code için, uygulamalarınızı tuttuğunuz klasörde şunu çalıştırın:
+[`pnpm app new`](/develop/app-starter) uygulamanın `.claude/skills/` klasörüne beş skill koyar. Ayrıca bir şey kurmanız gerekmez. `AGENTS.md` her ajana hangisini ne zaman okuyacağını söyler. Skill'ler İngilizcedir.
+
+| Skill | Ajan ne öğrenir? |
+| --- | --- |
+| `openmers-apps` | Uygulamanın dosyaları, olayları ve çağrıları. Bu, `skills.md` dosyasıdır |
+| `react-you-might-not-need-an-effect` | `useEffect` ne zaman yanlıştır, yerine ne yazılır |
+| `composition-patterns` | Sayfa parçalara nasıl bölünür |
+| `react-best-practices` | Sayfa nasıl hızlı kalır |
+| `nanostore` | Sayfanın birbirinden uzak parçaları durumu nasıl paylaşır |
+
+Daha önce yaptığınız bir uygulamaya kurmak veya yeni sürümlerini almak için mağazanızın klasöründe şunu çalıştırın:
+
+```bash
+pnpm app skills my-apps/delivery-note
+```
+
+Komut bu beş skill'i yeniler. Kendi yazdığınız `AGENTS.md` ve `CLAUDE.md` dosyalarına dokunmaz.
+
+`pnpm app check` sayfadaki gereksiz effect'leri de bulur. Bu bir öneridir, mağaza uygulamayı bu yüzden reddetmez. Mağazanın kendi asistanı da aynı kuralların kısa halini izler.
+
+## Yalnız skills.md nasıl kurulur?
+
+Bilgisayarınızda mağazanın kaynak kodu yoksa tek dosyayı alın. Claude Code için, uygulamalarınızı tuttuğunuz klasörde şunu çalıştırın:
 
 ```bash
 mkdir -p .claude/skills/openmers-apps

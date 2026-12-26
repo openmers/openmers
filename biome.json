@@ -5,6 +5,7 @@
       "!apps/docs/public/skills.md",
       "!docs",
       "!.claude",
+      "!templates/skills",
       "!graphify-out",
       "!my-apps",
       "!.orkestra",

@@ -11,6 +11,8 @@ const loaders: Record<AppLibrary, () => Promise<object>> = {
   "@editorjs/image": () => import("@editorjs/image"),
   recharts: () => import("recharts"),
   "qrcode.react": () => import("qrcode.react"),
+  nanostores: () => import("nanostores"),
+  "@nanostores/react": () => import("@nanostores/react"),
 }
 
 /** The approved libraries a page's scripts import, loaded; a page without any waits for nothing. */

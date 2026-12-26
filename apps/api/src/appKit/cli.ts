@@ -8,6 +8,7 @@ import { openNodeSqlite } from "../platform/node/sqlite"
 import { appFolderOf, appKeyOf, problemsOf, readAppFolder } from "./folder"
 import { pushFolder } from "./link"
 import { newApp } from "./newApp"
+import { installSkills } from "./skills"
 
 // `pnpm app <command> <folder>`: what a developer of small apps needs beside an editor. pnpm runs it in the folder
 // of the shop, whatever folder it was called from.
@@ -22,7 +23,8 @@ const show = (folder: string) => {
 const USAGE = `pnpm app new <name>       a new app in my-apps/<name>
 pnpm app dev <folder>     puts every saved change live in the shop on this computer
 pnpm app test <folder>    runs the tests in tests/ (more words go to vitest, e.g. --watch)
-pnpm app check <folder>   says what a shop would refuse`
+pnpm app check <folder>   says what a shop would refuse
+pnpm app skills <folder>  installs the skills for coding agents, or brings them up to date`
 
 /** The database `pnpm start` uses, or the one named in the settings. */
 function openShopHere() {
@@ -83,8 +85,22 @@ function test(folder: string, more: string[]): never {
   process.exit(spawnSync(process.execPath, args, { stdio: "inherit", cwd: folder }).status ?? 1)
 }
 
+/** The rules about needless effects, as advice: a shop does not refuse an app for them. */
+function lintEffects(folder: string): void {
+  const args = [join(root, "node_modules/oxlint/bin/oxlint"), "--no-ignore", "--format=unix"]
+  const { stdout } = spawnSync(
+    process.execPath,
+    [...args, "-c", join(root, "oxlint.config.ts"), "."],
+    { cwd: folder, encoding: "utf8" },
+  )
+  const found = stdout.split("\n").filter((line) => /^\S.*:\d+:\d+: /.test(line))
+  if (found.length === 0) return
+  console.log("Better without an effect, though a shop takes it:")
+  for (const line of found) console.log(`- ${line}`)
+}
+
 async function main([command, name, ...more]: string[]): Promise<void> {
-  if (!name || !["new", "dev", "test", "check"].includes(command ?? "")) {
+  if (!name || !["new", "dev", "test", "check", "skills"].includes(command ?? "")) {
     console.log(USAGE)
     process.exit(command ? 1 : 0)
   }
@@ -98,6 +114,12 @@ async function main([command, name, ...more]: string[]): Promise<void> {
   const folder = appFolderOf([resolve(from, name), join(root, name)].find(existsSync) ?? name)
   if (command === "dev") return dev(folder)
   if (command === "test") return test(folder, more)
+  if (command === "skills") {
+    installSkills(folder)
+    console.log(`The skills are in ${show(join(folder, ".claude/skills"))}.`)
+    return
+  }
+  lintEffects(folder)
   const problems = problemsOf(readAppFolder(folder))
   console.log(problems.map((line) => `- ${line}`).join("\n") || "No problems found.")
   if (problems.length > 0) process.exit(1)

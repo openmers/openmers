@@ -14,6 +14,8 @@ export const APP_LIBRARIES = {
     "image block; config.uploader.uploadByFile answers { success: 1, file: { url } }",
   recharts: "charts as React components",
   "qrcode.react": "QR codes: QRCodeSVG",
+  nanostores: "stores for state that components far apart share: atom, map, computed",
+  "@nanostores/react": "useStore($store) for the stores above",
 } as const
 
 export type AppLibrary = keyof typeof APP_LIBRARIES

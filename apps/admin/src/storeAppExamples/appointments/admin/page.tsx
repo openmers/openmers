@@ -1,6 +1,5 @@
 import { shop } from "@openmers/app"
 import {
-  Alert,
   Badge,
   Container,
   Heading,
@@ -12,34 +11,20 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
-import { useCallback, useEffect, useState } from "react"
-import type { Booking } from "../lib/records"
-import { type ListedService, Services } from "./services"
+import { useState } from "react"
+import type { Overview } from "../functions/overview"
+import { Services } from "./services"
 
-export default function Page() {
-  const [bookings, setBookings] = useState<Booking[]>()
-  const [services, setServices] = useState<ListedService[]>([])
-  const [problem, setProblem] = useState<string>()
-  const load = useCallback(async () => {
-    const [booked, offered] = await Promise.all([
-      shop.run<Booking[]>("bookings"),
-      shop.run<ListedService[]>("services"),
-    ])
-    setBookings(booked)
-    setServices(offered)
-  }, [])
-  useEffect(() => {
-    load().catch((error: Error) => setProblem(error.message))
-  }, [load])
+export default function Page({ loaded }: { loaded: Overview }) {
+  const [{ bookings, services, products }, setOverview] = useState(loaded)
+  const reload = async () => setOverview(await shop.run<Overview>("overview"))
 
   return (
     <div className="flex flex-col gap-4">
-      {problem ? <Alert variant="error">{problem}</Alert> : null}
       <Container className="flex flex-col gap-3">
         <Heading level="h1">Appointments</Heading>
-        {!bookings && !problem ? <Text>Loading…</Text> : null}
-        {bookings?.length === 0 ? <Text>No appointments yet.</Text> : null}
-        {bookings && bookings.length > 0 ? (
+        {bookings.length === 0 ? <Text>No appointments yet.</Text> : null}
+        {bookings.length > 0 ? (
           <Table>
             <TableHeader>
               <TableRow>
@@ -65,7 +50,7 @@ export default function Page() {
           </Table>
         ) : null}
       </Container>
-      <Services services={services} onChange={load} />
+      <Services services={services} products={products} onChange={reload} />
     </div>
   )
 }

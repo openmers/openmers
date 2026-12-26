@@ -11,6 +11,8 @@
       "@openmers/shop-ui/icons": ["../packages/shop-ui/src/icons.ts"],
       "@openmers/ui": ["../packages/ui/src/index.ts"],
       "@openmers/ui/icons": ["../packages/ui/src/icons.ts"],
+      "@nanostores/react": ["../apps/admin/node_modules/@nanostores/react"],
+      "nanostores": ["../apps/admin/node_modules/nanostores"],
       "react": ["../node_modules/@types/react/index.d.ts"],
       "react/jsx-runtime": ["../node_modules/@types/react/jsx-runtime.d.ts"],
       "vitest": ["../node_modules/vitest"]

@@ -5,14 +5,13 @@
   "permissions": ["orders:read"],
   "records": ["settings", "card"],
   "functions": {
-    "settings": { "file": "functions/settings.ts" },
+    "overview": { "file": "functions/overview.ts" },
     "save": { "file": "functions/save.ts" },
-    "cards": { "file": "functions/cards.ts" },
     "earn": { "file": "functions/earn.ts" },
     "mine": { "file": "functions/mine.ts" },
     "redeem": { "file": "functions/redeem.ts" }
   },
-  "page": { "file": "admin/page.tsx" },
+  "page": { "file": "admin/page.tsx", "load": "overview" },
   "events": [{ "on": "order.completed", "run": "earn" }, { "on": "refund.settled", "run": "earn" }],
   "storefront": {
     "pages": [

@@ -14,33 +14,24 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
-import { type FormEvent, useEffect, useState } from "react"
-import type { Service } from "../lib/records"
+import { type FormEvent, useState } from "react"
+import type { Overview } from "../functions/overview"
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 const WEEK = [1, 2, 3, 4, 5, 6, 0]
 /** Offered for a product that has no hours yet: working days. */
 const USUAL = Object.fromEntries([1, 2, 3, 4, 5].map((day) => [day, ["09:00", "17:00"]]))
 
-export type ListedService = { key: string; data: Service }
-
 /** Which products are sold with a time, how long it takes and when the shop is open for it. */
 export function Services({
   services,
+  products,
   onChange,
-}: {
-  services: ListedService[]
+}: Pick<Overview, "services" | "products"> & {
   onChange(): Promise<void>
 }) {
-  const [products, setProducts] = useState<{ id: string; name: string }[]>([])
   const [product, setProduct] = useState("")
   const [problem, setProblem] = useState<string>()
-  useEffect(() => {
-    shop
-      .run<typeof products>("products")
-      .then(setProducts)
-      .catch((error: Error) => setProblem(error.message))
-  }, [])
   const current = services.find(({ key }) => key === product)?.data
 
   async function send(input: object, done: string) {

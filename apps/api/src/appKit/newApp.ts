@@ -2,6 +2,7 @@ import { cpSync, existsSync, readdirSync, readFileSync, renameSync, writeFileSyn
 import { join, relative } from "node:path"
 import { catalogKey } from "@openmers/contract/appCatalog"
 import { appKeyOf } from "./folder"
+import { installSkills } from "./skills"
 
 const root = join(import.meta.dirname, "../../../..")
 
@@ -17,6 +18,7 @@ export function newApp(folder: string): void {
     throw new Error(`${folder} is not empty`)
   }
   cpSync(join(root, "templates/app"), folder, { recursive: true })
+  installSkills(folder)
   // git would obey a file of this name in the template too
   renameSync(join(folder, "gitignore"), join(folder, ".gitignore"))
   const edit = (name: string, change: (text: string) => string) =>

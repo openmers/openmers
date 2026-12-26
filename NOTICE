@@ -5,3 +5,6 @@ Copyright (c) Openmers contributors.
 packages/shop-ui/src/components is taken from shadcn/ui (https://ui.shadcn.com), as is the look of
 apps/storefront/src/themes/default/components/ui.
 MIT License, Copyright (c) 2023 shadcn.
+
+templates/skills holds guides for coding agents by others, each with its license beside it: React (CC BY 4.0),
+Vercel (MIT) and Nano Stores (MIT).

@@ -4,6 +4,7 @@ import { APP_PLACES } from "@openmers/contract/appPlaces"
 import { APP_PERMISSIONS, STORE_APP_EVENTS } from "@openmers/core"
 import { z } from "zod"
 import type { AdminRouteMeta } from "../../rpc/adminRoute"
+import { PAGE_RULES } from "./pageRules"
 
 const RULES = `# Small apps of this shop
 
@@ -186,7 +187,8 @@ export default function Page({ loaded }: { loaded: AppRecord<Note>[] }) {
 
 ## On a computer with the shop's source
 pnpm app new <name> makes a folder with one file of each kind, pnpm app dev <folder> puts every saved change live in the
-shop there, pnpm app test <folder> runs tests/*.test.ts, pnpm app check <folder> says what a shop would refuse. A test:
+shop there, pnpm app test <folder> runs tests/*.test.ts, pnpm app check <folder> says what a shop would refuse and which
+effects are not needed, pnpm app skills <folder> brings the skills for coding agents there. A test:
 import { openShop } from "@openmers/app/testing"
 it("notes an order", async () => {
   const shop = await openShop() // sells one product, a pen for 10.00 USD
@@ -213,6 +215,7 @@ export function appReference(routes: Routes): string {
   }
   return [
     FILES,
+    PAGE_RULES,
     `## Events\n${STORE_APP_EVENTS.join(", ")}`,
     "## Shop calls by permission (* changes the shop)",
     "Input and output are those of the agent tool for the same call: load its area to see the fields.",

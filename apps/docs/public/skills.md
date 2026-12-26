@@ -119,6 +119,8 @@ Libraries (only those a page imports are loaded; use one instead of writing its 
 - @editorjs/image: image block; config.uploader.uploadByFile answers { success: 1, file: { url } }
 - recharts: charts as React components
 - qrcode.react: QR codes: QRCodeSVG
+- nanostores: stores for state that components far apart share: atom, map, computed
+- @nanostores/react: useStore($store) for the stores above
 A view of the shop is such a component too, but takes its controls from @openmers/shop-ui (and /icons), never @openmers/ui: these are
 shadcn/ui parts with shadcn's own props (Button variant="outline" size="sm", Input, Label, NativeSelect, Card, Alert variant="destructive",
 Badge, Empty, Skeleton, Spinner ...), and they take the colours, corners and font of the shop's theme by themselves. Style with its tokens
@@ -165,7 +167,8 @@ export default function Page({ loaded }: { loaded: AppRecord<Note>[] }) {
 
 ## On a computer with the shop's source
 pnpm app new <name> makes a folder with one file of each kind, pnpm app dev <folder> puts every saved change live in the
-shop there, pnpm app test <folder> runs tests/*.test.ts, pnpm app check <folder> says what a shop would refuse. A test:
+shop there, pnpm app test <folder> runs tests/*.test.ts, pnpm app check <folder> says what a shop would refuse and which
+effects are not needed, pnpm app skills <folder> brings the skills for coding agents there. A test:
 import { openShop } from "@openmers/app/testing"
 it("notes an order", async () => {
   const shop = await openShop() // sells one product, a pen for 10.00 USD
@@ -174,6 +177,20 @@ it("notes an order", async () => {
 })
 Also shop.customer(email), visitor.run(name, input), shop.unattended(name, input), shop.event(name, data), shop.call(admin
 call, input), shop.service(host, (request) => ({ status, body })), shop.mails() and shop.product.
+## How a page is written
+- First data comes from "load" as the prop loaded, one function for all of it: useState(loaded), no loading state. After
+  a change run that function again in the handler.
+- useEffect only for something outside React: a timer, a listener, data only the browser can ask for (shop.items). Never
+  to calculate a value (do it while rendering), to answer a press (do it in the handler), to copy a prop into state, to
+  reset a form (give it a key) or to tell the parent (call onChange in the same handler).
+- One component, one job, one file: the page file puts components together, each part with a name of its own gets a file
+  beside it. No component inside another one. Texts and types in their own files.
+- No yes/no props that change what a component is (isEditing); make two components that share their parts. children
+  instead of renderX props. ref is a normal prop, use(Context) replaces useContext.
+- State lives in the lowest component all its readers share. For parts far apart in one page: a nanostores atom in a file
+  of its own, read with useStore. A store does not outlive the page and is not shared between the frames of an app.
+- Calls that do not need each other start together with Promise.all. Copy a list before you sort it (toSorted).
+- count > 0 ? <List /> : null, never count && <List />. Keys are ids, not positions.
 ## Events
 order.placed, order.amended, order.fulfilled, order.completed, order.cancelled, fulfillment.shipped, fulfillment.delivered, return.requested, return.approved, return.rejected, refund.settled, refund.failed, review.pending, stock.low
 ## Shop calls by permission (* changes the shop)
