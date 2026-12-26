@@ -1,0 +1,72 @@
+---
+title: "How do staff sign in?"
+description: "The first owner, invites, sign-in with a second step, forgotten passwords, limits and suspended accounts."
+sidebar:
+  label: "Staff sign-in"
+---
+
+Staff accounts are made by the setup or by an invite. Nobody can register for the admin.
+
+## Where does the first account come from?
+
+`setup/create` makes it. The call writes the owner, the role SuperAdmin and a lock in one step. A second call answers `SETUP_DONE`, also when two arrive at once.
+
+## How does an invite work?
+
+```ts
+await admin("invites/create", {
+  email: "ada@example.com",
+  assignments: [{ roleId: "rol_4K2M9QX7TB", channelId: null }], // null = every channel
+})
+```
+
+1. The account is written with the status `invited` and its roles. It cannot sign in yet.
+2. A mail goes out with a link that works for seven days and once. The database holds only the hash of its token.
+3. `auth/acceptInvite` takes the token and the first password. The status becomes `active`.
+
+A new invite to the same address replaces the link before it. Nobody can give a role that holds more than they may do themselves.
+
+See the exact input under [Admin API: invites](/reference/admin-invites).
+
+## How do you sign in from code?
+
+```ts
+const answer = await post("/rpc/admin/auth/login", { email, password })
+
+if (answer.twoFactor) {
+  // No session yet. Ask for the code of the authenticator app or a recovery code.
+  await post("/rpc/admin/auth/twoFactorVerify", { code, trustDevice: true })
+}
+
+const me = await post("/rpc/admin/me", {})
+```
+
+Keep the cookies between the calls. The first one sets a short-lived cookie that the second needs. For a script take an [API key](/develop/auth-api-keys) instead.
+
+`me` tells who is signed in and what they may do in this channel. The panel hides menu entries and buttons with it. The API checks again anyway.
+
+## How does two-step sign-in work?
+
+| Call | What it does |
+| --- | --- |
+| `auth/twoFactorStart` | Asks for the password, answers with the address for the QR code and the recovery codes |
+| `auth/twoFactorConfirm` | Turns it on after the first right code |
+| `auth/twoFactorVerify` | Finishes a sign-in, with a code or a recovery code |
+| `auth/twoFactorCodes` | Makes new recovery codes |
+| `auth/twoFactorStop` | Turns it off, with the password |
+
+The secret of the app and the recovery codes are encrypted. Someone who lost both the phone and the codes needs a colleague, who turns it off on their page in the admin (`admins/resetTwoFactor`). That colleague has to hold every right the person has, and all sessions of the person end.
+
+## What if a password is forgotten?
+
+`auth/requestPasswordReset` always answers `ok`. Active staff get a link that works for one hour and once. `auth/resetPassword` takes the token and the new password, and ends every session. This needs a working [e-mail service](/settings/notifications).
+
+## What stops someone from guessing?
+
+- Requests to sign in are counted for each address on the network and, on top, for each e-mail. Above that comes `RATE_LIMITED`.
+- A wrong password, an unknown e-mail and a suspended account all get the same answer, `UNAUTHENTICATED`, after about the same time.
+- Too many wrong second codes lock the step for a while.
+
+## How do you take someone's access away?
+
+`admins/setStatus` with `suspended`. Their sessions end at once, their open reset links stop working, and so do the API keys they made. Accounts are not deleted, because the audit log refers to them. The last active SuperAdmin cannot be suspended.

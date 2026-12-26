@@ -1,0 +1,108 @@
+---
+title: "How do you check and add permissions in code?"
+description: "Roles per channel, the access of a call, a permission of your own, granting rights safely and hiding what someone may not use."
+sidebar:
+  label: "Permissions in code"
+---
+
+A permission is a word such as `orders:write`. Roles hold permissions, and people hold roles, either in one channel or in all of them. All words are in the [list of permissions](/reference/permissions).
+
+```text
+admin_users ── admin_role_assignments ── roles ── role_permissions
+                 channel_id
+                 null = every channel
+```
+
+The role SuperAdmin has no rows of its own. It always holds every permission, also ones added later.
+
+## How does a call ask for a permission?
+
+Its contract names it:
+
+```ts
+export const couriers = {
+  list: adminProcedure("couriers:read").output(couriersSchema),
+  save: adminProcedure("couriers:write").input(courierSchema).output(okOutput),
+}
+```
+
+| Access | Who may call |
+| --- | --- |
+| `"orders:read"` | Whoever holds it in this channel, also with an API key |
+| `"session"` | Every signed-in person, no API key. For their own things |
+| `"public"` | Anyone. Only for sign-in and setup |
+
+A call without it is closed, and a test finds it.
+
+## How do you check something finer?
+
+Read the set of the person inside the route:
+
+```ts
+const mayReadPii = c.var.rpc.ctx.actor.permissions.has("customers:read_pii")
+const phone = mayReadPii ? customer.phone : maskPhone(customer.phone)
+```
+
+The guard has looked only at the channel of the request. If a call names another channel or a record of one, check that as well. See [Access to single records](/develop/auth-records).
+
+## How do you add a permission?
+
+<Steps>
+<Step title="Register the word">
+
+Add it to `CORE_PERMISSIONS` in `packages/core/src/features/auth/permissions/registry.ts`:
+
+```ts
+"couriers:read",
+"couriers:write",
+```
+
+The form is `<record>:<action>`. Use `read` and `write`, and a third word only for something that one of them should not allow, such as `companies:approve`.
+
+</Step>
+<Step title="Name it in the panel">
+
+The editor for roles shows a name for each word. Add it to the message files of the panel. `pnpm typecheck` and the tests of the roles page tell you what is missing.
+
+</Step>
+<Step title="Give it to existing roles">
+
+SuperAdmin has it at once. Others need a [migration](/develop/core-database) if they should have it:
+
+```sql
+INSERT OR IGNORE INTO role_permissions (role_id, permission, created_at)
+SELECT role_id, 'couriers:read', unixepoch() * 1000
+FROM role_permissions WHERE permission = 'orders:read';
+```
+
+</Step>
+<Step title="Bring the reference up to date">
+
+Run `pnpm docs:reference`. The page with all permissions is made from the code.
+
+</Step>
+</Steps>
+
+## How does nobody give away more than they have?
+
+`assertCanGrant` is behind every call that gives or takes rights. The person needs `admins:write` or `roles:write`, and every permission in question, in the same channel. A right in one channel never allows giving it in all.
+
+```ts
+assertCanGrant(ctx.actor.assignments, ["orders:write"], channelId, "admins:write")
+```
+
+Use it if you write something that passes rights on. Changing a role ends the sessions of everyone who holds it, so that the new set applies at once.
+
+## How does the panel hide what someone may not use?
+
+```tsx
+const { can } = usePermissions()
+
+{can("couriers:write") && <Button onClick={save}>{m.save()}</Button>}
+```
+
+An entry in `lib/nav.ts` takes `permission` and disappears with its page. Both are only for convenience. The API decides.
+
+## What about apps and the assistant?
+
+An [app](/develop/app-functions) lists the permissions it needs in `app.json`, and the shop owner approves them. The assistant works with the rights of the person who writes to it, never with more.

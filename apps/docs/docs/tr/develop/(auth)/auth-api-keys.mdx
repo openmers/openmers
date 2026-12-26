@@ -1,0 +1,71 @@
+---
+title: "API anahtarları nasıl çalışır?"
+description: "Anahtar oluşturmak, neler yapabildiği, nasıl saklandığı, sınırlar, süre ve kesintisiz değiştirmek."
+sidebar:
+  label: "API anahtarları"
+---
+
+API anahtarıyla bir betik, başka bir sistem veya yapay zekâ ajanı, oturum açmadan [Admin API](/develop/api) ve [MCP](/agent/mcp) kullanabilir.
+
+## Nasıl oluşturulur?
+
+Panelde **Ayarlar → API anahtarları** altında veya açık bir oturumla koddan:
+
+```ts
+const { key, publicId } = await admin("apiKeys/create", {
+  name: "Warehouse",
+  permissions: ["orders:read", "stock:write"],
+  channelIds: ["chn_4K2M9QX7TB"],
+  expiresAt: Date.now() + 90 * 86_400_000,
+})
+```
+
+`key`, `omk_live_` ile başlar ve 64 karakterle devam eder. Yalnız bu kez gösterilir. `channelIds` verilmezse her kanalda çalışır, `expiresAt` verilmezse süresi dolmaz.
+
+`omk_test_` ile başlayan anahtar da aynı şekilde çalışır. Ön ek yalnız ayırt etmenize yarar.
+
+## Nasıl kullanılır?
+
+```bash
+curl -X POST "https://your-shop.com/rpc/admin/orders/list" \
+  -H "Authorization: Bearer $OPENMERS_KEY" \
+  -H "Content-Type: application/json" \
+  -H "x-openmers-channel: default" \
+  -d '{}'
+```
+
+Bu başlık varsa yalnız anahtar geçerlidir. Aynı istekteki çerez dikkate alınmaz.
+
+| Yanıt | Nedeni |
+| --- | --- |
+| `UNAUTHENTICATED` | Anahtar bilinmiyor, iptal edilmiş, süresi dolmuş ya da onu oluşturan kişi askıya alınmış |
+| `FORBIDDEN` | Yetki yok, bu kanalda geçerli değil ya da bu işi hiçbir anahtar yapamaz |
+| `RATE_LIMITED` | Çok fazla istek geldi. `Retry-After` kadar bekleyin |
+
+## Anahtar neler yapabilir?
+
+Hem kendinde yazan hem de onu oluşturan kişinin hâlâ yapabildiği işleri. Kişi bir yetkisini kaybederse anahtar da kaybeder. Kişi askıya alınırsa anahtarları durur.
+
+Şunları hiçbir anahtar yapamaz: ekip, roller, diğer anahtarlar, asistan ve uygulama kurma. `session` isteyen çağrılar da anahtara kapalıdır. Çalınan bir anahtar bu sayede kendini güçlendiremez.
+
+Kişinin [kayıt ilkeleri](/develop/auth-records) anahtar için de geçerlidir.
+
+## Nasıl saklanır?
+
+Yalnız SHA-256 özeti ve listede tanımanız için ilk on iki karakteri saklanır. Anahtarın kendisi yeniden gösterilemez. `last_used_at` en fazla beş dakikada bir yazılır. Anahtarla yapılan değişiklikler denetim kaydında onun adını taşır.
+
+## Kaç istek gönderilebilir?
+
+Kendi sunucunuzda her anahtar için dakikada 600. Her ağ adresi için de ayrıca aynı sınır vardır. Cloudflare'de sayılar Wrangler yapılandırmasının `ratelimits` bölümündedir.
+
+## Anahtar kesintisiz nasıl değiştirilir?
+
+1. Aynı yetkilerle ikinci bir anahtar oluşturun.
+2. Sisteminize yazın ve listede **son kullanım** bilgisini izleyin.
+3. Eskisini iptal edin. Hemen durur.
+
+Anahtarı bilen biri ayrılınca bunu yapın. Anahtar başkasının eline geçtiyse önce iptal edin, yenisini sonra oluşturun.
+
+## Nerede saklanmalı?
+
+Sunucunuzun ortam değişkenlerinde veya gizli değerler için bir kasada. Depoya, sayfaya veya telefondaki bir uygulamaya yazmayın. Ziyaretçinin tarayıcısı anahtara ihtiyaç duymaz, çünkü [Shop API](/develop/own-storefront) anahtarsız çalışır.

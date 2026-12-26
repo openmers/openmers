@@ -1,0 +1,128 @@
+---
+title: "Google ile giriş nasıl eklenir?"
+description: "Kodda üç değişiklik: sağlayıcı, müşteriyi oluşturan kanca ve kimlik kodunu alan rota."
+sidebar:
+  label: "Google ile giriş"
+---
+
+Google'ın düğmesi sayfanıza bir kimlik kodu (ID token) verir. Bu, kişinin kim olduğunu söyleyen imzalı bir belgedir. API onu kontrol eder ve normal bir `om_s` oturumu açar. Sonrası parolayla girişle aynıdır.
+
+Google Cloud konsolundan "Web application" türünde bir OAuth istemcisi gerekir. Mağazanızın adresini izin verilen kaynaklara ekleyin. İstemci kimliği (client ID) gizli değildir.
+
+<Steps>
+<Step title="Sağlayıcıyı ve kancayı ekleyin">
+
+`apps/api/src/auth/customerAuth.ts` dosyasında `betterAuth({ ... })` içine:
+
+```ts
+socialProviders: {
+  google: { clientId: "1234.apps.googleusercontent.com", clientSecret: "" },
+},
+databaseHooks: {
+  user: {
+    create: {
+      // A person from Google has a confirmed address, so there is no mail to click.
+      async after(user, context) {
+        if (!user.emailVerified) return
+        const from = await requestChannel(platform, context?.request)
+        await linkUserOnVerified(
+          { platform, now: now(), requestId: "auth" },
+          { userId: Number(user.id), channelId: from?.channel.id ?? null },
+        )
+      },
+    },
+  },
+  session: {
+    // leave what is here
+  },
+},
+```
+
+Kanca olmadan hesabın müşterisi olmaz ve oturum kancası onu reddeder.
+
+</Step>
+<Step title="Çağrıyı sözleşmeye ekleyin">
+
+`packages/contract/src/shop/account.ts` dosyasında `signIn` yanına:
+
+```ts
+/** The ID token Google's button gives the page; cookie `om_s`. */
+signInGoogle: procedure
+  .input(z.object({ token: z.string().min(1).max(4096) }))
+  .output(okOutput),
+```
+
+</Step>
+<Step title="Rotayı ekleyin">
+
+`apps/api/src/shop/account/auth.ts` dosyasına:
+
+```ts
+.post("/signInGoogle", shopInput(auth.signInGoogle), async (c) => {
+  const context = c.var.rpc
+  try {
+    const { headers } = await context.customerAuth.api.signInSocial({
+      body: { provider: "google", idToken: { token: c.req.valid("json").token } },
+      headers: context.reqHeaders,
+      request: c.req.raw,
+      returnHeaders: true,
+    })
+    // Better Auth answers without a session when the address is not verified.
+    if (!headers.getSetCookie().some((cookie) => cookie.startsWith("om_s="))) {
+      throw new RpcError("UNAUTHENTICATED")
+    }
+    forwardSetCookies(headers, context.resHeaders, context.https)
+  } catch (error) {
+    if (isAPIError(error)) throw new RpcError("UNAUTHENTICATED")
+    throw error
+  }
+  return c.json(ok, 200)
+})
+```
+
+Kodun imzasını, istemci kimliğini ve süresini Better Auth kontrol eder.
+
+</Step>
+<Step title="Düğmeyi gösterin">
+
+```html
+<script src="https://accounts.google.com/gsi/client" async></script>
+<div id="g_id_onload"
+  data-client_id="1234.apps.googleusercontent.com"
+  data-callback="onGoogle"></div>
+<div class="g_id_signin"></div>
+
+<form id="google" method="post">
+  <input type="hidden" name="google" />
+</form>
+<script>
+  function onGoogle({ credential }) {
+    const form = document.getElementById("google")
+    form.elements.google.value = credential
+    form.submit()
+  }
+</script>
+```
+
+Sayfanız formu sunucuda alır ve kodla `account/auth/signInGoogle` çağrısını yapar. Parola için aynı işi `apps/storefront/src/lib/accountSignIn.ts` içindeki `runSignIn` yapıyor.
+
+</Step>
+</Steps>
+
+## Hesabı olanlara ne olur?
+
+| Adres | Sonuç |
+| --- | --- |
+| Yeniyse | Hesap ve müşteri, Google'daki adla oluşturulur |
+| Misafir olarak alışveriş yaptıysa | Hesap o müşteriye ve siparişlerine bağlanır |
+| Parolalı ve onaylı hesabı varsa | Google eklenir. İki yol da çalışır |
+| Hiç onaylanmamış hesabı varsa | `UNAUTHENTICATED`. Kişi önce e-postadaki bağlantıyı açmalıdır |
+| Google tarafından doğrulanmamışsa | `UNAUTHENTICATED` |
+
+## Başka sağlayıcılarla da olur mu?
+
+Better Auth birçok sağlayıcıyı tanır. Apple gibi kimlik kodu verenler aynı yolu izler. Kişiyi kendi sayfasına gönderip geri döndüren sağlayıcı ise bir dönüş adresi ister. Bu adres Openmers'ta açık değildir, sizin eklemeniz gerekir.
+
+## Ne test edilmeli?
+
+Testte sağlayıcıya `verifyIdToken: async () => true` verin ve kendi hazırladığınız bir kod gönderin. Yukarıdaki tablonun her satırını deneyin. API'nin bellekte nasıl başlatıldığını `apps/api/src/shop/account/account.test.ts` gösteriyor.

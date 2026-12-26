@@ -1,0 +1,67 @@
+---
+title: "How do payments and refunds work inside?"
+description: "What the core asks of a provider, the states of a payment, webhooks as a hint, authorised amounts and refunds without a double payout."
+sidebar:
+  label: "Payments and refunds"
+---
+
+The core does not know any provider. It talks to a **handler**, an object with a few functions, and each payment method names one. Bank transfer, cash on delivery and pay by invoice are part of the core, the others come from [modules](/develop/payment-module).
+
+```text
+payment_methods   "Card", handler: stripe, settings, fee, channels
+      │
+checkout_reservations ──► payments ──► refunds
+```
+
+Keys are not in this table. They lie encrypted in `secrets` and are handed to the handler for the length of one call.
+
+## Which states does a payment have?
+
+| State | Meaning |
+| --- | --- |
+| `authorized` | The bank holds the amount, nothing is taken yet |
+| `settled` | The money is there |
+| `declined`, `cancelled` | Nothing came |
+
+An order can have several payments, for example store credit and a card. `payment_status` on the order is worked out from them.
+
+## Why is a webhook not simply believed?
+
+`POST /hooks/payments/<method>` is open to everyone. So it takes three steps:
+
+1. `verifyWebhook` checks the signature. If it is wrong the answer is an error and nothing happens.
+2. The core asks the provider with `fetchStatus` what is true now.
+3. That answer, and not the text of the webhook, goes to `settle` or `release`.
+
+So an old message that arrives late cannot undo anything. If no message comes at all, the regular check asks by itself.
+
+Amount and currency have to match the reservation. If they do not, no order is made from it.
+
+## How is an authorised amount taken?
+
+If the method is set to charge later, the order is `authorized`. `payments/capture` takes the amount. Cancelling the order gives it back without charging. Most banks let the hold lapse after about a week.
+
+## How does a refund avoid paying twice?
+
+```text
+1. atomic   a row "pending", only if it fits under what was paid
+2. ask      the provider, with the same idempotency key
+3. atomic   "settled" or "failed"
+```
+
+If the connection breaks in step 2, nobody knows whether the money went out. The row becomes `unknown`. It is not sent again. The regular check finds out what happened and closes it.
+
+| State | Meaning |
+| --- | --- |
+| `pending` | Being asked for |
+| `settled` | Paid back |
+| `failed` | The provider said no |
+| `unknown` | No answer, is being checked |
+
+A refund made in the provider's own dashboard arrives by webhook and is added. Money you gave back by hand can be recorded in the admin.
+
+## How do you try it without money?
+
+Use the test mode of the provider and its test cards. In your tests, a fake server in `apps/api/src/shop/checkout/__testing__/providers.ts` answers in its place.
+
+A provider reaches your computer only through a public address. Without one, the return page and the regular check are enough to finish an order.

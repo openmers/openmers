@@ -32,7 +32,7 @@ It exports a `PaymentHandlerDefinition`:
 | `form` | Label, fields, keys and webhook events shown in the admin |
 | `hostArgs` | Settings only the server knows, such as the return address |
 
-`packages/modules/payment-stripe` is a complete example.
+[Write a payment module](/develop/payment-module) builds one from start to end, and `packages/modules/payment-stripe` is a complete example.
 
 ## Which rules protect the money?
 
@@ -44,5 +44,7 @@ It exports a `PaymentHandlerDefinition`:
 Every payment module has to pass `providerContract.test.ts` with a fake server of the provider.
 
 ## What does an e-mail or SMS module contain?
+
+[Write an e-mail or SMS module](/develop/message-module) has a complete one.
 
 The environment variable that turns it on, and a `create` function that returns a provider with `send`. Throw when sending fails, and the message is tried again with the same `idempotencyKey`. An SMS module returns `{ rejected }` for a number that can never be reached.

@@ -1,0 +1,76 @@
+---
+title: "Erişim tek tek kayıtlarla nasıl sınırlanır?"
+description: "Başka kanalların kayıtları, sipariş, müşteri ve ürün için kayıt ilkeleri ve ikisini uygulayan yardımcılar."
+sidebar:
+  label: "Tek tek kayıtlara erişim"
+---
+
+Yetki, birinin siparişleri okuyabildiğini söyler ama hangilerini okuyabildiğini söylemez. Bunu iki kontrol belirler: kaydın kanalı ve ilkeler.
+
+## Kayıt bu kişinin kanalında mı?
+
+`guard` yetkiyi isteğin kanalında kontrol etti. Girdideki kimlik yine de başka bir kanala ait olabilir. Okumadan veya değiştirmeden önce sorun:
+
+```ts
+.post("/archive", archive.guard, archive.input, async (c) => {
+  const { id } = c.req.valid("json")
+  await assertRecordAccess(c.var.rpc, contract.admin.couriers.archive, "couriers", id)
+  // ...
+})
+```
+
+| İşlem | Yetkinin bulunması gereken yer |
+| --- | --- |
+| Okumak | Kaydın kanallarından biri |
+| Yazmak | Kaydın bütün kanalları |
+
+Hiçbirinde yetki yoksa yanıt `FORBIDDEN` değil `NOT_FOUND` olur. Kaydın var olduğu böylece öğrenilemez.
+
+Her kayıt türünün kanallarını nasıl bulacağını `apps/api/src/admin/recordChannels.ts` bilir. Kendi kaydınızı oraya ekleyin. Ürünlerin ayrı bir `assertProductAccess` işlevi vardır. Çağrı doğrudan bir kanal alıyorsa `assertChannelAccess` kullanın.
+
+## Kayıt ilkesi nedir?
+
+Bir rolü veya kişiyi bazı kayıtlarla sınırlayan koşuldur, örneğin "yalnız bana atanan siparişler". `access_policies` tablosunda bir satırdır:
+
+| Sütun | Örnek |
+| --- | --- |
+| `role_id` veya `admin_id` | İkisinden biri |
+| `resource` | `orders` |
+| `condition` | `{"assigned_to": 7}` |
+| `active` | `1` |
+
+Panelde ilkeler için henüz sayfa yok. Satırı bir betikle veya migration ile yazın.
+
+Kullanılabilen alanlar:
+
+| Kayıt | Alanlar |
+| --- | --- |
+| `orders` | `channel_id`, `company_id`, `shipping_region`, `assigned_to` |
+| `customers` | `channel`, `group_id`, `country`, `assigned_to` |
+| `products` | `channel`, `collection_id` |
+
+Tek değer "eşit", liste "bunlardan biri" demektir. `{"op": "ne", "value": 3}` biçiminde işleç de yazılabilir: `eq`, `ne`, `in`, `not_in`, `is_null` veya `is_not_null`. Koşuldaki alanların hepsi sağlanmalıdır. Birden çok ilke varsa onların da hepsi sağlanmalıdır.
+
+## Sorgu ilkeyi nasıl uygular?
+
+```ts
+const scope = await adminScope(c.var.rpc, "orders")
+const { where } = withScope(scope, {
+  table: orders,
+  where: eq(orders.channelId, channel.id),
+})
+const rows = await platform.db.select().from(orders).where(where).limit(50)
+```
+
+`adminScope` kişinin ilkelerini yükler. API anahtarında, anahtarı oluşturan kişinin ilkelerini alır. `withScope`, kapsam verilmemişse veya başka bir tablo içinse hata fırlatır. Unutulan kontrol böylece sızıntı değil hata olur.
+
+## İlke yanlış yazılırsa ne olur?
+
+Hiçbir kayıt görünmez. Bilinmeyen alan, bilinmeyen işleç ve boş koşul "satır yok" demektir. Bütün kayıtları yalnız hiç ilkesi olmayan kişi görür.
+
+## Nerelerde akla gelmeli?
+
+- Listeler, tek kayıtlar, arama ve dışa aktarma
+- Müşteri adı içeren raporlar
+- Aynı rotadan geçmeyen asistan araçları
+- Birinin istediği arka plan işleri. O kişinin kapsamını işte yeniden yükleyin

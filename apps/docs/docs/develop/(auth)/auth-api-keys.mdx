@@ -1,0 +1,71 @@
+---
+title: "How do API keys work?"
+description: "Making a key, what it may do, how it is stored, limits, expiry and changing a key without a break."
+sidebar:
+  label: "API keys"
+---
+
+An API key lets a script, another system or an AI agent call the [Admin API](/develop/api) and [MCP](/agent/mcp) without signing in.
+
+## How do you make one?
+
+In the admin under **Settings → API keys**, or with a signed-in session:
+
+```ts
+const { key, publicId } = await admin("apiKeys/create", {
+  name: "Warehouse",
+  permissions: ["orders:read", "stock:write"],
+  channelIds: ["chn_4K2M9QX7TB"],
+  expiresAt: Date.now() + 90 * 86_400_000,
+})
+```
+
+`key` looks like `omk_live_` and 64 more characters. It is shown this one time. Without `channelIds` it works in every channel, without `expiresAt` it never ends.
+
+A key with the prefix `omk_test_` works in the same way. The word only helps you tell them apart.
+
+## How do you use it?
+
+```bash
+curl -X POST "https://your-shop.com/rpc/admin/orders/list" \
+  -H "Authorization: Bearer $OPENMERS_KEY" \
+  -H "Content-Type: application/json" \
+  -H "x-openmers-channel: default" \
+  -d '{}'
+```
+
+If the header is there, only the key counts. A cookie in the same request is ignored.
+
+| Answer | Reason |
+| --- | --- |
+| `UNAUTHENTICATED` | The key is unknown, revoked or expired, or the person who made it is suspended |
+| `FORBIDDEN` | The permission is missing, or does not hold in this channel, or no key may do this |
+| `RATE_LIMITED` | Too many requests. Wait as long as `Retry-After` says |
+
+## What may a key do?
+
+What it carries **and** what the person who made it may still do. If that person loses a right, the key loses it too. If they are suspended, their keys stop.
+
+These things no key can do, whatever it carries: staff, roles, other keys, the assistant and installing apps. Calls with the access `session` are closed to it as well. This keeps a stolen key from making itself stronger.
+
+[Record policies](/develop/auth-records) of the person apply to the key too.
+
+## How is it stored?
+
+Only its SHA-256 hash and the first twelve characters, so that you recognise it in the list. The key itself cannot be shown again. `last_used_at` is written at most every five minutes. Changes made with a key carry its name in the audit log.
+
+## How many requests are allowed?
+
+On your own server 600 a minute for each key, and the same again for each address on the network. On Cloudflare the numbers are in the `ratelimits` of the Wrangler configuration.
+
+## How do you change a key without a break?
+
+1. Make a second key with the same rights.
+2. Put it into your system and watch **last used** in the list.
+3. Revoke the old one. It stops at once.
+
+Do this when someone who knew the key leaves. If a key got out, revoke it first and make the new one afterwards.
+
+## Where do you keep it?
+
+In the environment of your server or a store for secrets. Never in the repository, in a page or in an app on a phone. A visitor's browser needs no key, because the [Shop API](/develop/own-storefront) works without one.

@@ -1,0 +1,63 @@
+---
+title: "Stok nasıl sayılır?"
+description: "Eldeki, ayrılan ve güvenlik stoğu, her değişikliğin arkasındaki hareketler, birden çok depo ve son ürünün yalnız bir kez satılması."
+sidebar:
+  label: "Stok"
+---
+
+Her varyantın her depo için `stock_levels` tablosunda bir satırı vardır:
+
+| Sütun | Anlamı |
+| --- | --- |
+| `on_hand` | Raftaki adet |
+| `reserved` | Bunların satılan veya ödemesi yapılan ama gönderilmeyen bölümü |
+| `safety` | Kenarda tutulan, hiç satılmayan adet |
+
+Satılabilecek miktar `on_hand - reserved - safety` kadardır. Ön siparişle satılabilen adet buna eklenir.
+
+## Satışta ne olur?
+
+| Adım | `on_hand` | `reserved` | Hareket |
+| --- | --- | --- | --- |
+| Alıcı ödemeye geçer | | +1 | `reservation` |
+| Ödemez | | -1 | `release` |
+| Gönderi oluşturulur | -1 | -1 | `sale` |
+| Ürün geri gelir | +1 | | `return` |
+
+Her değişiklik, nedeniyle birlikte `stock_movements` tablosuna da bir satır yazar. Bu satırlar değiştirilmez ve silinmez. Panelde gördüğünüz geçmiş budur. Günlük bir kontrol iki tabloyu karşılaştırır.
+
+## Son ürün nasıl yalnız bir kez satılır?
+
+Kontrol ve değişiklik tek komuttur:
+
+```sql
+UPDATE stock_levels SET reserved = reserved + 1
+WHERE variant_id = ? AND location_id = ?
+  AND on_hand - reserved - safety >= 1
+```
+
+İki alıcı düğmeye aynı anda basabilir. Veritabanı komutları sırayla çalıştırır ve ikincisi stok bulamaz. Birden çok satır varsa ya hepsi ayrılır ya hiçbiri.
+
+Kendi kodunuzda önce okuyup sonra yazmayın. Hazır işlevleri kullanın:
+
+```ts
+import { adjustStock, setStock, transferStock } from "@openmers/core"
+```
+
+Dışarıdan, "üç tane geldi" için [`stock/levels/adjust`](/reference/admin-stock), "on iki tane var" için `stock/levels/set` kullanın. Arada satış olabilecekse `adjust` daha güvenlidir.
+
+## Sipariş hangi depodan alır?
+
+Satırın bütün adetlerini karşılayan, önceliği en yüksek depodan. Tek başına yeten yoksa birkaçından birlikte. Kanal yalnız kendisine bağlı depoları kullanır. Seçim rezervasyona yazılır ve değişmez.
+
+## Ziyaretçi neyi görür?
+
+Sayıyı değil yalnız düzeyi: `in_stock`, `low` veya `out`. `low` sınırı kanalın ayarıdır, varsayılanı beştir. Varyant bu sınıra inince `stock.low` olayı yazılır.
+
+## Paketler ve setler nasıl sayılır?
+
+Altılı paket, asıl varyanttan altı adet düşer. Set, parçalarının her birinden düşer. İkisinin de kendi stoğu yoktur, bu yüzden tek satış her yerde aynı anda doğru olur.
+
+## Stok başka bir sistemden nasıl alınır?
+
+Belirli aralıklarla `stock/levels/set` ile toplam adedi gönderin. Gönderilmemiş siparişler ayrılmış kalır, onları kendiniz düşmeyin. Büyük listeler için panelde içe aktarma vardır.

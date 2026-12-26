@@ -1,0 +1,72 @@
+---
+title: "Sipariş nasıl ilerler?"
+description: "Siparişin üç durumu, kargo, tamamlama, iptal, iadeler, satın almadan sonraki değişiklikler ve bunlara tepki vermek."
+sidebar:
+  label: "Siparişler"
+---
+
+Siparişin birbirinden bağımsız ilerleyen üç durumu vardır: siparişin kendisi, ödemesi ve gönderimi.
+
+| Sütun | Değerler |
+| --- | --- |
+| `state` | `placed`, `completed`, `cancelled` |
+| `payment_status` | `awaiting`, `authorized`, `paid`, `partially_refunded`, `refunded` |
+| `fulfillment_status` | `unfulfilled`, `partially_fulfilled`, `fulfilled`, `delivered`, `returned` |
+
+Yalnız `state` için biri karar verir. Diğer ikisi ödemelerden, geri ödemelerden ve gönderilerden hesaplanır ve bunlarla aynı adımda yazılır. Onları kendiniz yazmayın.
+
+```text
+placed ──┬──► completed   ödendi ve hepsi gönderildi
+         └──► cancelled   stok geri döner, para iade edilir
+```
+
+Buraya yeni durum eklenemez. "Kazıma yapılıyor" gibi kendi adımlarınız için etiket, not veya [uygulama kayıtları](/develop/app-data) kullanın.
+
+## Durum nasıl değiştirilir?
+
+```ts
+import { cancelOrder, transitionOrder } from "@openmers/core"
+
+await transitionOrder(ctx, { orderPublicId: "ord_4K2M9QX7TB", to: "completed" })
+```
+
+Alttaki `applyTransition` siparişin geçmişini, olayı, webhook'ları ve durumu tek adımda yazar ve hepsini okunan duruma bağlar. Başkası daha hızlıysa hiçbir şey yazılmaz ve `false` döner. `cancelOrder` stoğu ve parayı da geri verdiği için daha fazlasını yapar.
+
+Dışarıdan [`orders/transition`](/reference/admin-orders) ve `orders/cancel` kullanın.
+
+## Sipariş neleri hatırlar?
+
+Satıldığı andaki her şeyi: adlar, fiyatlar, vergi oranları, adres, koşulların sürümü, dil ve kur. Ürünü sonradan değiştirmek veya silmek eski siparişi değiştirmez. Siparişler silinmez.
+
+## Gönderim nasıl çalışır?
+
+Gönderi (`fulfillments`) satırların bir bölümünü içerir. Bir siparişin birden çok gönderisi olabilir. Gönderi oluşturulunca stok düşer, gönderilmeden iptal edilirse geri döner. `fulfillment.shipped` takip numaralı e-postayı gönderir. Durumları `pending`, `shipped`, `delivered` ve `cancelled` olur.
+
+Bekletilen sipariş (`held_at`), bekletme kaldırılana kadar gönderilemez.
+
+## Sipariş sonradan değiştirilebilir mi?
+
+Evet, gönderilmeden önce. Değişiklik önce yeni toplamı ve alınacak ya da iade edilecek tutarı gösteren bir önizleme olarak hesaplanır, sonra bütün olarak uygulanır. Kodu `features/orders/edit` içindedir.
+
+## İadeler nasıl çalışır?
+
+`requested`, ardından `approved` veya `rejected`, sonra `received`. Ürün gelince hangi adetlerin stoğa döneceğine ve ne kadar para iade edileceğine karar verirsiniz. Süre sınırı ve istisnalar ayarlardan gelir.
+
+## Siparişe nasıl tepki verilir?
+
+| İstediğiniz | Kullanacağınız |
+| --- | --- |
+| Mağazada bir iş yapmak | [Olay](/develop/app-events) dinleyen uygulama |
+| Başka bir sisteme bildirmek | [Webhook](/develop/webhooks) |
+| Çekirdekte yapmak | [İş](/develop/core-events) için bir işleyici |
+
+| Olay | Ne zaman? |
+| --- | --- |
+| `order.placed` | Sipariş oluştu |
+| `order.fulfilled` | Hepsi gönderildi |
+| `order.completed`, `order.cancelled` | Durum değişti |
+| `fulfillment.shipped`, `fulfillment.delivered` | Gönderi ilerledi |
+| `return.requested`, `return.approved`, `return.rejected` | İade ilerledi |
+| `refund.settled`, `refund.failed` | Sağlayıcı yanıt verdi |
+
+`order.placed` ödendi demek değildir. Kapıda ödemeli sipariş de bu olayı üretir. Geri alınamayacak bir şey göndermeden önce `payment_status` değerine bakın.

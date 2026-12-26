@@ -1,0 +1,73 @@
+---
+title: "Fiyat nasıl hesaplanır?"
+description: "Fiyat listeleri ve sırası, sepetten toplama kadar adımlar, yuvarlama ve indirimlerin sırası."
+sidebar:
+  label: "Fiyat ve toplamlar"
+---
+
+Sepet tutar saklamaz. Her okunuşta tutarları tek bir saf işlev hesaplar: `features/cart/calculate` içindeki `calculate`. Sepet, ödeme adımı, taslak siparişler ve teklifler aynı işlevi kullanır, bu yüzden sonuçları birbirini tutar.
+
+```text
+fiyatlar ──► promosyonlar ──► kargo ──► yeniden promosyonlar ──► vergi ──► toplamlar
+```
+
+Promosyonlar iki kez çalışır. Ücretsiz kargo indirimli tutara, indirim de kargo ücretine bağlı olabilir.
+
+## Varyantın hangi fiyatı geçerli?
+
+Her fiyat bir satırdır: fiyat listesi, varyant, en az adet ve tutar. Aralarından birini `resolvePrice` seçer:
+
+1. Yalnız şu an geçerli, bu para biriminde ve bu kişiye açık listeler alınır.
+2. Türe bakılır: önce `contract`, sonra `sale`, sonra `base`.
+3. Aynı türde `priority` değeri yüksek olan, sonra grupların listesinden önce şirketin listesi seçilir.
+4. O listede, adedin ulaştığı en yüksek `minQty` satırı alınır.
+
+En iyi listede uygun satır yoksa sıradakine bakılır. Hiçbirinde yoksa satır `NO_PRICE` olur ve sipariş edilemez. Eksik fiyat hiçbir zaman sıfır sayılmaz.
+
+| Tür | Kim alır? |
+| --- | --- |
+| `base` | Herkes |
+| `sale` | Belirli bir süre herkes. Asıl fiyat üstü çizili görünür |
+| `contract` | Bir şirket veya müşteri grubu |
+
+## Kodda fiyat nasıl sorulur?
+
+```ts
+import { getPrices, resolvePrice } from "@openmers/core"
+
+const result = resolvePrice({
+  candidates, // rows from getPrices
+  priceLists: ctx.priceListIds,
+  quantity: 12,
+  currency: ctx.currency,
+  now: ctx.now,
+})
+if (!result.ok) return null
+result.price.amount // 1090
+```
+
+Sorgu ve saat içermez, bu yüzden testi veritabanı istemez.
+
+## İndirimler hangi sırayla uygulanır?
+
+`priority` değeri yüksek olan önce gelir. Her indirim, öncekilerden kalan tutara uygulanır. Satır böylece sıfırın altına inmez. Sözleşmeli fiyatı olan satıra, promosyon aksini söylemedikçe dokunulmaz. [Promosyonlar](/develop/commerce-promotions) sayfasına bakın.
+
+## Nasıl yuvarlanır?
+
+- Bütün tutarlar en küçük birimde tam sayıdır.
+- Yarım birim yukarı yuvarlanır, her satırda bir kez.
+- Toplamlar satırların toplamıdır, yeniden yuvarlanmaz.
+- Fiyata vergi dahilse net tutar yuvarlanır, vergi kalan kısımdır. Net ile verginin toplamı böylece her zaman görünen fiyattır.
+
+```ts
+import { splitGrossNet } from "@openmers/core"
+
+splitGrossNet({ amount: 1000, rateBp: 2000, includesTax: true })
+// { net: 833, tax: 167, gross: 1000 }
+```
+
+Oranlar yüzdenin yüzde biri cinsindendir, yani `2000` yüzde 20 demektir.
+
+## Başka para birimlerinde ne olur?
+
+Başka para birimindeki fiyat ayrı bir satırdır. Elle girilir veya liste öyle ayarlandıysa kurdan hesaplanır. Sepet kendisi çevirme yapmaz. "5 indirim" gibi sabit tutarlı indirimler yalnız kanalın ana para biriminde geçerlidir.

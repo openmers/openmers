@@ -1,0 +1,128 @@
+---
+title: "How do you add sign-in with Google?"
+description: "Three changes in the code: the provider, a hook that makes the customer, and a route that takes the ID token."
+sidebar:
+  label: "Sign in with Google"
+---
+
+Google's button gives your page an ID token, a signed statement of who the person is. The API checks it and opens a normal session, `om_s`. Everything after that works as with a password.
+
+You need an OAuth client of the type "Web application" from the Google Cloud console, with the address of your shop as an allowed origin. Its client ID is not a secret.
+
+<Steps>
+<Step title="Add the provider and the hook">
+
+In `apps/api/src/auth/customerAuth.ts`, inside `betterAuth({ ... })`:
+
+```ts
+socialProviders: {
+  google: { clientId: "1234.apps.googleusercontent.com", clientSecret: "" },
+},
+databaseHooks: {
+  user: {
+    create: {
+      // A person from Google has a confirmed address, so there is no mail to click.
+      async after(user, context) {
+        if (!user.emailVerified) return
+        const from = await requestChannel(platform, context?.request)
+        await linkUserOnVerified(
+          { platform, now: now(), requestId: "auth" },
+          { userId: Number(user.id), channelId: from?.channel.id ?? null },
+        )
+      },
+    },
+  },
+  session: {
+    // leave what is here
+  },
+},
+```
+
+Without the hook the account has no customer, and the hook on sessions refuses it.
+
+</Step>
+<Step title="Add the call to the contract">
+
+In `packages/contract/src/shop/account.ts`, next to `signIn`:
+
+```ts
+/** The ID token Google's button gives the page; cookie `om_s`. */
+signInGoogle: procedure
+  .input(z.object({ token: z.string().min(1).max(4096) }))
+  .output(okOutput),
+```
+
+</Step>
+<Step title="Add the route">
+
+In `apps/api/src/shop/account/auth.ts`:
+
+```ts
+.post("/signInGoogle", shopInput(auth.signInGoogle), async (c) => {
+  const context = c.var.rpc
+  try {
+    const { headers } = await context.customerAuth.api.signInSocial({
+      body: { provider: "google", idToken: { token: c.req.valid("json").token } },
+      headers: context.reqHeaders,
+      request: c.req.raw,
+      returnHeaders: true,
+    })
+    // Better Auth answers without a session when the address is not verified.
+    if (!headers.getSetCookie().some((cookie) => cookie.startsWith("om_s="))) {
+      throw new RpcError("UNAUTHENTICATED")
+    }
+    forwardSetCookies(headers, context.resHeaders, context.https)
+  } catch (error) {
+    if (isAPIError(error)) throw new RpcError("UNAUTHENTICATED")
+    throw error
+  }
+  return c.json(ok, 200)
+})
+```
+
+Better Auth checks the signature, the client ID and the expiry of the token.
+
+</Step>
+<Step title="Show the button">
+
+```html
+<script src="https://accounts.google.com/gsi/client" async></script>
+<div id="g_id_onload"
+  data-client_id="1234.apps.googleusercontent.com"
+  data-callback="onGoogle"></div>
+<div class="g_id_signin"></div>
+
+<form id="google" method="post">
+  <input type="hidden" name="google" />
+</form>
+<script>
+  function onGoogle({ credential }) {
+    const form = document.getElementById("google")
+    form.elements.google.value = credential
+    form.submit()
+  }
+</script>
+```
+
+Your page takes the form on the server and calls `account/auth/signInGoogle` with the token, as `runSignIn` in `apps/storefront/src/lib/accountSignIn.ts` does for a password.
+
+</Step>
+</Steps>
+
+## What happens to people who have an account already?
+
+| The address | What happens |
+| --- | --- |
+| Is new | Account and customer are created, with the name from Google |
+| Bought as a guest | The account is joined to that customer and its orders |
+| Has a confirmed account with a password | Google is added. Both ways work from then on |
+| Has an account that was never confirmed | `UNAUTHENTICATED`. The person has to click the link in the mail first |
+| Is not verified by Google | `UNAUTHENTICATED` |
+
+## Does it work for other providers?
+
+Better Auth knows many, and those that give an ID token, such as Apple, take the same path. A provider that sends the person to its own page and back needs an address for the return. That one is not open in Openmers and you would have to add it.
+
+## What do you test?
+
+Set `verifyIdToken: async () => true` for the provider in the test, and send a token you made yourself. Try each row of the table above. `apps/api/src/shop/account/account.test.ts` shows how to start the API in memory.

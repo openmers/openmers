@@ -1,0 +1,93 @@
+---
+title: "How do promotions work, and how do you add a condition?"
+description: "Conditions and actions as small functions, which promotions go together, limits, and a condition of your own."
+sidebar:
+  label: "Promotions"
+---
+
+A promotion is a list of **conditions**, which all have to hold, and a list of **actions**, which give discounts. Both are small functions with a code, and the promotion stores the code and its settings:
+
+```json
+{
+  "conditions": [{ "code": "minAmount", "args": { "amount": 5000 } }],
+  "actions": [{ "code": "linePercent", "args": { "bp": 1000 } }]
+}
+```
+
+This gives 10 % from 50.00 on. `bp` counts hundredths of a percent.
+
+## What is there already?
+
+| Condition | Holds if |
+| --- | --- |
+| `minAmount` | The cart is worth at least that much |
+| `containsProducts` | Certain products, variants or collections are in it |
+| `customerGroup`, `customers`, `company` | The buyer belongs to them |
+| `firstOrder` | They have not ordered before |
+| `shipsTo` | The parcel goes to one of these countries |
+| `personalized` | Something in it is personalised |
+
+| Action | Gives |
+| --- | --- |
+| `linePercent`, `lineAmount` | Something off certain lines, or all |
+| `orderAmount` | An amount off the order, spread over the lines |
+| `shippingPercent` | Cheaper or free shipping |
+| `buyXGetY` | Pieces for free or cheaper when others are bought |
+
+## Which promotions apply together?
+
+They run by `priority`, higher first. `combinesWith` says with which kinds of discount one goes together: `product`, `order` or `shipping`. Both have to allow the other. A promotion that gives nothing does not block the others and uses up no coupon.
+
+Limits on use are counted when the order is reserved, in the same step. Ten people cannot use the last coupon at once.
+
+## How do you add a condition?
+
+For one shop, an [app](/develop/app-checkout) can check a cart and refuse it. A new kind of discount needs the core. This example holds from a number of pieces on.
+
+<Steps>
+<Step title="Write the function">
+
+```ts title="packages/core/src/features/promotions/operations/conditions/minQuantity.ts"
+import { z } from "zod"
+import type { ConditionDef } from "../../types"
+
+/** At least `quantity` pieces are in the cart. */
+export const minQuantity: ConditionDef<{ quantity: number }> = {
+  code: "minQuantity",
+  args: z.object({ quantity: z.number().int().min(1) }),
+  check: (args, view) => view.lines.reduce((sum, line) => sum + line.quantity, 0) >= args.quantity,
+}
+```
+
+It gets the settings and the cart, and answers yes or no. No queries and no clock.
+
+</Step>
+<Step title="Add it to the list">
+
+In `index.ts` beside it, add `minQuantity` to `BUILT_IN_CONDITIONS`. From now on the API takes the code and checks the settings with `args`.
+
+</Step>
+<Step title="Show it in the admin">
+
+`apps/admin/src/features/promotions/promotionsRegistry.ts` lists the codes with their fields. Add yours, and its texts to the message files.
+
+</Step>
+<Step title="Tell the assistant">
+
+`packages/contract/src/admin/promotions.ts` has a sentence with all codes for the model. Add the new one with its settings.
+
+</Step>
+<Step title="Test it">
+
+```ts
+expect(minQuantity.check({ quantity: 3 }, view([{ quantity: 2 }]))).toBe(false)
+```
+
+</Step>
+</Steps>
+
+An action works the same way in `operations/actions`. Its `run` gets the lines with what is left of their amount and answers a list of discounts. Never give more than `remaining`.
+
+## What if a condition needs data?
+
+It names it in `requires`, as `firstOrder` does. `requires/collectRequirements.ts` holds one query for each name and runs them together with the cart. So a condition costs no extra round trip, and it can still be tested without a database.

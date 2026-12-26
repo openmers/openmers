@@ -1,0 +1,76 @@
+---
+title: "How do you limit access to single records?"
+description: "Records of other channels, record policies for orders, customers and products, and the helpers that apply both."
+sidebar:
+  label: "Access to single records"
+---
+
+A permission says that someone may read orders. It does not say which. Two checks answer that: the channel of the record, and policies.
+
+## Does the record belong to a channel of this person?
+
+The guard checked the permission in the channel of the request. An id in the input can still belong to another channel. Ask before you read or change it:
+
+```ts
+.post("/archive", archive.guard, archive.input, async (c) => {
+  const { id } = c.req.valid("json")
+  await assertRecordAccess(c.var.rpc, contract.admin.couriers.archive, "couriers", id)
+  // ...
+})
+```
+
+| To | The person needs the permission in |
+| --- | --- |
+| Read | One of the channels of the record |
+| Write | Every channel of the record |
+
+If they have it in none, the answer is `NOT_FOUND` and not `FORBIDDEN`. So nobody learns that the record exists.
+
+`apps/api/src/admin/recordChannels.ts` knows how to find the channels of each kind of record. Add yours there. Products have their own `assertProductAccess`. If a call names a channel itself, use `assertChannelAccess`.
+
+## What is a record policy?
+
+A condition that limits a role or a person to some records, such as "only orders that are assigned to me". It is a row in `access_policies`:
+
+| Column | Example |
+| --- | --- |
+| `role_id` or `admin_id` | One of the two |
+| `resource` | `orders` |
+| `condition` | `{"assigned_to": 7}` |
+| `active` | `1` |
+
+The admin has no page for policies yet. Write the row in a script or a migration.
+
+These fields can be used:
+
+| Resource | Fields |
+| --- | --- |
+| `orders` | `channel_id`, `company_id`, `shipping_region`, `assigned_to` |
+| `customers` | `channel`, `group_id`, `country`, `assigned_to` |
+| `products` | `channel`, `collection_id` |
+
+A value means "equals", a list means "one of", and `{"op": "ne", "value": 3}` names the operator: `eq`, `ne`, `in`, `not_in`, `is_null` or `is_not_null`. Several fields in one condition all have to hold, and so do several policies.
+
+## How does a query apply it?
+
+```ts
+const scope = await adminScope(c.var.rpc, "orders")
+const { where } = withScope(scope, {
+  table: orders,
+  where: eq(orders.channelId, channel.id),
+})
+const rows = await platform.db.select().from(orders).where(where).limit(50)
+```
+
+`adminScope` loads the policies of the person. For an API key it takes those of the person who made it. `withScope` throws if the scope is missing or was made for another table. A forgotten check becomes an error and not a leak.
+
+## What if a policy is wrong?
+
+Then it shows nothing. An unknown field, an unknown operator and an empty condition all mean "no rows". Only someone without any policy sees every record.
+
+## Where do you have to think of it?
+
+- Lists, single records, search and exports
+- Reports with names of customers
+- Tools of the assistant, if they do not go through the same route
+- Background work that someone asked for: load the scope of that person again

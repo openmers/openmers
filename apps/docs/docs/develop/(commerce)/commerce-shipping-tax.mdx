@@ -1,0 +1,72 @@
+---
+title: "How are shipping and tax worked out?"
+description: "Zones, methods and calculators, a calculator of your own, tax rates per category, and an outside tax service."
+sidebar:
+  label: "Shipping and tax"
+---
+
+Both use the same **zones**: a list of countries, or parts of them such as `US-CA`. If several zones fit an address, the one that names the region wins.
+
+## Which shipping options does a buyer see?
+
+`quoteShipping` goes through the methods of the channel:
+
+1. Is there anything to ship? Digital goods need nothing.
+2. Does the zone of the method cover the address? For pickup: is it all in stock there?
+3. Do its own limits fit, such as postal codes or a least amount?
+4. What does the calculator say? If it has no answer, the method is left out.
+5. The delivery rules of the shop can rename or hide it.
+
+What is left is sorted by price.
+
+| Calculator | Price |
+| --- | --- |
+| `flat` | Always the same |
+| `freeOver` | Free from an amount on |
+| `weightTier` | By weight, in steps |
+| `desi` | By size, in steps. You set the divisor of your carrier |
+
+## How do you add a calculator?
+
+```ts title="packages/core/src/features/shipping/calculators/perKilo.ts"
+import { z } from "zod"
+import type { CalculatorDef } from "../types"
+
+/** A fee for each kilogram begun. */
+export const perKilo: CalculatorDef<{ amount: number }> = {
+  code: "perKilo",
+  args: z.object({ amount: z.number().int().min(0) }),
+  calculate: (args, parcel) =>
+    parcel.weightGrams === null
+      ? { ok: false, reason: "unknown_weight" }
+      : { ok: true, amount: Math.ceil(parcel.weightGrams / 1000) * args.amount },
+}
+```
+
+1. Add it to `BUILT_IN_CALCULATORS` in `index.ts` beside it.
+2. Describe its fields in `apps/admin/src/features/shipping/shippingCalculators.ts`.
+3. Test it with a parcel of known weight, unknown weight and zero.
+
+A weight nobody entered is `null`, not zero. Answer `ok: false` then, or a heavy parcel ships for nothing. Prices asked from a carrier while the buyer waits are not possible yet, because a calculator makes no calls.
+
+## How is tax worked out?
+
+Each variant, and each shipping method, has a tax **category**. A rate belongs to a category and a zone:
+
+```text
+standard + Germany = 1900   (19 %)
+reduced  + Germany =  700   ( 7 %)
+```
+
+1. The zone comes from the delivery address, or is that of the channel while there is none.
+2. The rate for this category in this zone is taken. A rate for the customer's group goes before the general one.
+3. Members of an exempt group pay none.
+4. A discount on the order is spread over the lines first, so each part is taxed at its own rate.
+
+No rate means no tax. Whether prices contain tax is a setting of the channel. [Prices and totals](/develop/commerce-pricing) explains the rounding.
+
+## Can an outside service work out the tax?
+
+Yes. Set `OPENMERS_EXTERNAL_TAX_URL` and, if needed, `OPENMERS_EXTERNAL_TAX_TOKEN`, and turn it on for the channel. Openmers sends a `POST` with the lines, their amounts and categories, and expects the tax for each line in the smallest unit.
+
+If there is no answer within two seconds, or it is not usable, the shop works with its own rates. Nobody is kept from buying by it.

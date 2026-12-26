@@ -1,0 +1,94 @@
+---
+title: "E-posta veya SMS modülü nasıl yazılır?"
+description: "Tam bir e-posta modülü, ne zaman hata fırlatılacağı, SMS için farkı ve iletinin olaydan gelen kutusuna yolu."
+sidebar:
+  label: "E-posta veya SMS modülü yazmak"
+---
+
+E-posta modülü, `send` işlevi olan tek bir nesnedir. Bu örnek eksiksizdir:
+
+```ts title="packages/modules/email-acme/src/index.ts"
+import type { EmailModule } from "@openmers/core"
+
+/** Acme Mail for `email` in `store.config.ts`. */
+export const acmeMail: EmailModule = {
+  env: "OPENMERS_ACME_MAIL_KEY",
+  expects: "an Acme Mail API key",
+  create: (key) => ({
+    async send({ to, from, replyTo, subject, html, text, idempotencyKey }) {
+      const response = await fetch("https://api.acme-mail.example/v1/messages", {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${key}`,
+          "content-type": "application/json",
+          "idempotency-key": idempotencyKey,
+        },
+        body: JSON.stringify({ to, from, replyTo, subject, html, text }),
+        signal: AbortSignal.timeout(10_000),
+      })
+      if (!response.ok) throw new Error(`acme mail answered ${response.status}`)
+      const { id } = (await response.json()) as { id: string }
+      return { providerId: id }
+    },
+  }),
+}
+```
+
+Modülü `store.config.ts` içindeki `email` listesine, paketi kökteki `package.json` dosyasına ekleyin. Sonra iki değişken girin:
+
+```bash
+OPENMERS_ACME_MAIL_KEY=...
+OPENMERS_EMAIL_FROM="My shop <hello@my-shop.com>"
+```
+
+Hangi modülün göndereceğine `env` içindeki değişken karar verir. Bunlardan yalnız biri dolu olmalıdır.
+
+## Ne zaman hata fırlatılır?
+
+| Ne oldu? | `send` ne yapar? |
+| --- | --- |
+| Servis iletiyi aldı | Numarasını döndürür |
+| Servis çalışmıyor veya sınıra ulaşıldı | Hata fırlatır. İş sonra yeniden denenir |
+| Anahtar yanlış | Hata fırlatır. Ekip başarısız işi görür |
+| Servis bu `idempotencyKey` değerini zaten aldığını söyledi | Döner, çünkü ileti gitmiştir |
+
+Bu anahtar her denemede aynıdır. Servis kabul ediyorsa iletin, yoksa kaybolan bir yanıt iki e-posta demektir. API anahtarınızı hata metnine yazmayın.
+
+## SMS modülünün farkı ne?
+
+```ts
+import type { SmsModule } from "@openmers/core"
+
+export const acmeSms: SmsModule = {
+  env: "OPENMERS_ACME_SMS_KEY",
+  expects: "an Acme SMS API key",
+  create: (key) => createAcmeSms(key), // { send({ to, from, text, idempotencyKey }) }
+}
+```
+
+Gönderen `OPENMERS_SMS_FROM` değeridir. `send` işlevinin bir yanıtı daha vardır: iletiyi hiçbir zaman alamayacak numara için `{ rejected: "..." }`. Bu ileti yeniden denenmez. Tam örnek `packages/modules/sms-netgsm` içinde.
+
+## İleti olaydan gelen kutusuna nasıl ulaşır?
+
+```text
+order.placed ──► işçi ──► alıcının dilindeki şablon ──► module.send
+```
+
+1. `features/notify` içindeki bir işleyici işi alır.
+2. İletinin bu kanalda açık olup olmadığına bakar.
+3. Şablonu doldurur. Ekip metinleri **Ayarlar → Bildirimler** altında değiştirebilir.
+4. Modül gönderir. Gönderildiği siparişin geçmişinde görünür.
+
+## Kendi bilgisayarınızda nasıl görülür?
+
+`smtp` modülünü, Mailpit gibi bilgisayarınızda çalışan bir e-posta yakalayıcıyla kullanın:
+
+```bash
+OPENMERS_SMTP_URL=smtp://localhost:1025
+```
+
+Hiç modül yoksa ileti gönderilmez. Mağaza, kayıt olmak gibi e-postaya bağlı bölümleri gizler.
+
+## Ulaşmayan e-postalar nasıl bildirilir?
+
+Servis, var olmayan adresleri `/hooks/email/<anahtar>` adresine bildirebilir. Adresin tamamı panelde e-posta servisinin yanında yazar. Bu kişilere artık e-posta gönderilmez.

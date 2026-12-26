@@ -1,0 +1,73 @@
+---
+title: "How is a price worked out?"
+description: "Price lists and their order, the steps from the cart to the total, rounding and the order of discounts."
+sidebar:
+  label: "Prices and totals"
+---
+
+A cart stores no amounts. Each time it is read, one pure function works them out, `calculate` in `features/cart/calculate`. Cart, checkout, draft orders and quotes all use it, so they cannot disagree.
+
+```text
+prices ──► promotions ──► shipping ──► promotions again ──► tax ──► totals
+```
+
+Promotions run twice, because free shipping can depend on the discounted amount and a discount can apply to shipping.
+
+## Which price does a variant have?
+
+Each price is a row with a price list, a variant, a least amount and a value. `resolvePrice` picks one:
+
+1. Only lists that are live now, in this currency, and open to this person.
+2. By type: `contract` before `sale` before `base`.
+3. Within a type: the higher `priority`, then the company's list before those of groups.
+4. In that list: the highest `minQty` the quantity reaches.
+
+If the best list has no fitting row, the next one is asked. If none has, the line answers `NO_PRICE` and cannot be ordered. A missing price is never taken as zero.
+
+| Type | Who gets it |
+| --- | --- |
+| `base` | Everyone |
+| `sale` | Everyone, for a time. The base price is shown crossed out |
+| `contract` | A company or a customer group |
+
+## How do you ask for a price in code?
+
+```ts
+import { getPrices, resolvePrice } from "@openmers/core"
+
+const result = resolvePrice({
+  candidates, // rows from getPrices
+  priceLists: ctx.priceListIds,
+  quantity: 12,
+  currency: ctx.currency,
+  now: ctx.now,
+})
+if (!result.ok) return null
+result.price.amount // 1090
+```
+
+It has no queries and no clock, so a test needs no database.
+
+## In which order do discounts apply?
+
+By `priority`, higher first. Each discount works on what the ones before left, so a line never goes below zero. A line with a contract price is left alone, unless the promotion says otherwise. See [Promotions](/develop/commerce-promotions).
+
+## How is it rounded?
+
+- Every amount is a whole number in the smallest unit.
+- Half a unit is rounded up, once per line.
+- Totals are the sum of the lines and are not rounded again.
+- If prices include tax, net is rounded and tax is the rest. So net and tax always add up to the price shown.
+
+```ts
+import { splitGrossNet } from "@openmers/core"
+
+splitGrossNet({ amount: 1000, rateBp: 2000, includesTax: true })
+// { net: 833, tax: 167, gross: 1000 }
+```
+
+Rates are in hundredths of a percent, so `2000` is 20 %.
+
+## What about other currencies?
+
+A price in another currency is its own row. It is either entered by hand or worked out from the exchange rate when the list says so. The cart itself never converts. Fixed discounts such as "5 off" count only in the main currency of the channel.

@@ -10,6 +10,8 @@ export default defineMeta({
     "build-apps",
     "app-guides",
     "release-apps",
+    "auth",
+    "commerce",
     "storefront",
     "admin-panel",
     "platform",

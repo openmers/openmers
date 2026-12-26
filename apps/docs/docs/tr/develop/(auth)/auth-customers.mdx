@@ -1,0 +1,72 @@
+---
+title: "Müşteriler nasıl oturum açar?"
+description: "Hesap ve müşteri kaydı, adresin onaylanması, sepete ne olduğu, oturumlar ve unutulan parolalar."
+sidebar:
+  label: "Müşteri girişi"
+---
+
+Hesap açmadan da alışveriş yapılabilir. Bu yüzden iki ayrı kayıt vardır: `customers` mağazanın satış yaptığı kişidir, `users` ise oturum açan hesaptır.
+
+```text
+users ─── accounts   parolanın özeti
+  │   └── sessions   her cihaz için bir satır
+  │
+  └── customers      ad, siparişler, adresler, gruplar
+```
+
+Misafir siparişi yalnız `customers` kaydı oluşturur. İkisi, adres onaylanınca bağlanır.
+
+## Adres neden önce onaylanmalı?
+
+Yoksa başkasının e-postasıyla kayıt olan biri onun misafir siparişlerini görebilirdi. Bu yüzden `signUp` hesabı oluşturur ama oturum açmaz ve müşteriye bağlamaz. E-postadaki bağlantı açılınca `linkUserOnVerified` çalışır:
+
+1. Bu e-postayla bir müşteri varsa hesap ona ve eski siparişlerine bağlanır.
+2. Yoksa yeni müşteri oluşturulur.
+3. Müşteri, isteğin geldiği kanala bağlanır.
+
+Onaylanmamış bir adresle yeniden kayıt olunursa yeni parola geçerli olur. Böylece adresi daha önce deneyen bir yabancı sonradan giremez.
+
+## Hangi çağrılar var?
+
+| Çağrı | Yanıt |
+| --- | --- |
+| `account/auth/signUp` | Bilinen adreste bile her zaman `ok` |
+| `account/auth/verifyEmail` | Yanlış veya eski bağlantıda `INVALID_INPUT` |
+| `account/auth/resendVerification` | Her zaman `ok`. En fazla dakikada bir, günde beş e-posta gider |
+| `account/auth/signIn` | `ok` ve `om_s` çerezi ya da `UNAUTHENTICATED` |
+| `account/auth/signOut` | Oturumu sonlandırır, bu cihazdaki sepeti unutur |
+| `account/auth/requestPasswordReset` | Her zaman `ok`. En fazla saatte üç e-posta gider |
+| `account/auth/confirmPasswordReset` | Parolayı değiştirir, bütün oturumları sonlandırır |
+| `account/auth/changePassword` | Geçerli parolayı ister, diğer oturumları sonlandırır |
+| `account/me` | Müşteri ya da `UNAUTHENTICATED` |
+
+Kendi sayfalarınızda kullanımı [Müşteri hesapları](/develop/storefront-accounts) sayfasında.
+
+E-postalardaki bağlantılar mağazanın `/account/verify` ve `/account/reset` sayfalarına gider. Adres, kanalın alan adlarından veya `OPENMERS_STOREFRONT_URL` değerinden alınır, isteğin başlığından alınmaz. Yoksa biri, müşterilere kendi sitesine giden bağlantılar gönderebilirdi.
+
+## Sepete ne olur?
+
+Ziyaretçinin doldurduğu sepet müşterinin olur. Eski sepetindeki ürünler buna eklenir. İkisinde de bulunan üründe yeni adet kalır. Bunu, sepeti okuyan ilk çağrıda `apps/api/src/shop/cart/current.ts` yapar.
+
+## Oturumda neler bulunur?
+
+`loadCustomerActor` müşteriyi, gruplarını ve bu grupların fiyat listelerini verir:
+
+```ts
+type CustomerActor = {
+  id: number
+  publicId: string
+  groupIds: number[]
+  priceListIds: number[]
+}
+```
+
+Biri kendi fiyatları olan bir gruba eklenince hesabın sürümü artar ve açık oturum grupları yeniden okur. Fiyatlarını görmek için kimsenin yeniden giriş yapması gerekmez.
+
+Devre dışı bırakılan veya verileri silinen müşteri, bir sonraki istekte oturumunu kaybeder.
+
+## Müşteriler Google ile giriş yapabilir mi?
+
+Hazır olarak gelmez. Gereken üç değişiklik [Google ile giriş](/develop/auth-google) sayfasında.
+
+SMS kodu, passkey ve parola yerine bağlantı da hazır değildir. Better Auth'un bunların her biri için bir eklentisi vardır. Eklenti `customerAuth.ts` dosyasına, rotası `signIn` rotasının yanına yazılır.

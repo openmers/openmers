@@ -1,0 +1,69 @@
+---
+title: "Sepet nasıl siparişe dönüşür?"
+description: "Rezervasyon, alıcı için ayrılan stok ve kuponlar, tek seferlik kesinleşme, geç ödemeler ve yanıt gelmezse olanlar."
+sidebar:
+  label: "Sepetten siparişe"
+---
+
+Sepet ile sipariş arasında üçüncü bir kayıt vardır: **rezervasyon**. Alıcı ödeme yaparken stoğu, kuponları ve toplamı onun için tutar.
+
+```text
+sepet ──reserve──► rezervasyon ──settle──► sipariş
+                        │
+                        └──release──► satış yok, stok yeniden açılır
+```
+
+## Rezervasyon ne yapar?
+
+`createReservation` hepsini tek bir `atomic` içinde yazar:
+
+- sepetin tam kopyasıyla rezervasyon: satırlar, fiyatlar, vergiler, adres, koşullar
+- serbest stoktan `reserved` bölümüne geçen adetler
+- sınırlı kuponların kullanımı
+
+Her komutun bir koşulu vardır: sepet hâlâ okunan sürümde, stok yeterli, kuponun hakkı var. Biri sağlanmazsa hiçbir şey yazılmaz. Alıcı `CART_CHANGED`, `INSUFFICIENT_STOCK` veya `COUPON_EXHAUSTED` alır.
+
+Bundan sonra kopya geçerlidir. Bir dakika sonra değişen fiyat onu etkilemez.
+
+| Ödeme | Ne kadar tutulur? |
+| --- | --- |
+| Sağlayıcının sayfasında | 35 dakika |
+| Banka havalesi | 72 saat ya da ödeme yönteminde yazan süre |
+
+## Ne zaman sipariş olur?
+
+Bunu `settle` yapar. Üç şey onu çağırabilir. Sıraları değişebilir, aynı anda da gelebilirler:
+
+1. Sağlayıcının webhook'u
+2. Alıcının döndüğü sayfa
+3. Açık rezervasyonları sağlayıcıya soran düzenli kontrol
+
+Yalnız biri kazanır. Siparişin `reservation_id` değeri benzersizdir ve diğer satırlar yalnız siparişi bu çağrı oluşturduysa yazılır. Ötekiler var olan siparişi okur. İki kez gelen webhook bu yüzden zarar vermez.
+
+Sipariş numarası, satırlar, ödeme, `order.placed` işi ve sepetin kapanışı aynı adımdadır. Sipariş numaralarında boşluk olmaz.
+
+## Ödeme geç gelirse ne olur?
+
+Rezervasyonun süresi dolmuş ama alıcı yine de ödemiş olabilir. Para geldiği için sipariş oluşturulur ve stok yeniden ayrılır. Stok kalmadıysa siparişe `stock_exception` yazılır. Ekip bunu panelde görür ve karar verir.
+
+Biri iki kez öderse ikinci ödeme aynı siparişe yazılır ve `payment.duplicate` ile bildirilir.
+
+## Sağlayıcı yanıt vermezse ne olur?
+
+Rezervasyon durur. Kontrol, sağlayıcının sayfasının süresi dolduktan bir saat sonrasına kadar sormaya devam eder. Rezervasyon ancak sağlayıcı "ödenmedi" derse veya bu saat geçerse bırakılır.
+
+## Hangi kod nerede?
+
+| `features/checkout` içindeki klasör | İçeriği |
+| --- | --- |
+| `reserve/` | Rezervasyonu oluşturmak, sağlayıcının sayfasını açmak |
+| `settle/` | Siparişe çevirmek, geç ve çift ödemeler |
+| `release/` | Stoğu ve kuponları geri vermek |
+| `reconcile/` | Sağlayıcıya sormak |
+| `jobs/` | Süresi dolanları bırakmak |
+
+## Ödeme adımına nasıl bir şey eklenir?
+
+Kendi sorunuz, kontrolünüz veya notunuz için burayı değiştirmeniz gerekmez. [Uygulamalar](/develop/app-checkout) alan ekleyebilir ve siparişi reddedebilir.
+
+Çekirdekte yeni veriyi kopyaya koyun (`reserve/buildSnapshot.ts`), sonra `settle/buildSettlement.ts` içinde siparişe yazın. Her yeni komutu yanındakilerle aynı koşula bağlayın. Ardından bir [yarış testi](/develop/core-testing) ekleyin: aynı anda gelen iki `settle` çağrısından tek sipariş çıkmalıdır.

@@ -32,7 +32,7 @@ Modül bir `PaymentHandlerDefinition` dışa aktarır:
 | `form` | Panelde görünen ad, alanlar, anahtarlar ve webhook olayları |
 | `hostArgs` | Dönüş adresi gibi yalnız sunucunun bildiği ayarlar |
 
-Tam bir örnek `packages/modules/payment-stripe` klasöründe.
+Tam bir örnek `packages/modules/payment-stripe` klasöründe. Baştan sona bir örneği [Ödeme modülü yazmak](/develop/payment-module) anlatır.
 
 ## Parayı hangi kurallar korur?
 
@@ -44,5 +44,7 @@ Tam bir örnek `packages/modules/payment-stripe` klasöründe.
 Her ödeme modülü, sağlayıcının sahte bir sunucusuyla `providerContract.test.ts` testini geçmek zorundadır.
 
 ## E-posta veya SMS modülünde neler bulunur?
+
+Tam bir örnek [E-posta veya SMS modülü yazmak](/develop/message-module) sayfasında.
 
 Modülü açan ortam değişkeni ve `send` işlevi olan bir sağlayıcı döndüren `create` işlevi bulunur. Gönderim başarısız olursa hata fırlatın. Mesaj aynı `idempotencyKey` ile yeniden denenir. SMS modülü hiçbir zaman ulaşılamayacak bir numara için `{ rejected }` döndürür.

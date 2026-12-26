@@ -1,0 +1,94 @@
+---
+title: "How do you write an e-mail or SMS module?"
+description: "A complete e-mail module, when to throw, the same for SMS, and how a message gets from an event to the inbox."
+sidebar:
+  label: "Write an e-mail or SMS module"
+---
+
+An e-mail module is one object with a function `send`. This one is complete:
+
+```ts title="packages/modules/email-acme/src/index.ts"
+import type { EmailModule } from "@openmers/core"
+
+/** Acme Mail for `email` in `store.config.ts`. */
+export const acmeMail: EmailModule = {
+  env: "OPENMERS_ACME_MAIL_KEY",
+  expects: "an Acme Mail API key",
+  create: (key) => ({
+    async send({ to, from, replyTo, subject, html, text, idempotencyKey }) {
+      const response = await fetch("https://api.acme-mail.example/v1/messages", {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${key}`,
+          "content-type": "application/json",
+          "idempotency-key": idempotencyKey,
+        },
+        body: JSON.stringify({ to, from, replyTo, subject, html, text }),
+        signal: AbortSignal.timeout(10_000),
+      })
+      if (!response.ok) throw new Error(`acme mail answered ${response.status}`)
+      const { id } = (await response.json()) as { id: string }
+      return { providerId: id }
+    },
+  }),
+}
+```
+
+List it in `store.config.ts` under `email`, add the package to the root `package.json`, and set two variables:
+
+```bash
+OPENMERS_ACME_MAIL_KEY=...
+OPENMERS_EMAIL_FROM="My shop <hello@my-shop.com>"
+```
+
+The variable in `env` decides which module sends. Only one of them may be set.
+
+## When do you throw?
+
+| What happened | What `send` does |
+| --- | --- |
+| The service took the message | Returns its id |
+| The service is down, or the limit is reached | Throws. The job tries again later |
+| The key is wrong | Throws. Staff see the failed job |
+| The service says it has this `idempotencyKey` already | Returns, because the message is out |
+
+The key stays the same on every try. Pass it on if the service takes one, or a lost answer means two mails. Leave your API key out of the error text.
+
+## How is an SMS module different?
+
+```ts
+import type { SmsModule } from "@openmers/core"
+
+export const acmeSms: SmsModule = {
+  env: "OPENMERS_ACME_SMS_KEY",
+  expects: "an Acme SMS API key",
+  create: (key) => createAcmeSms(key), // { send({ to, from, text, idempotencyKey }) }
+}
+```
+
+The sender is `OPENMERS_SMS_FROM`. `send` has one more answer: `{ rejected: "..." }` for a number that can never get the message. It is not tried again. `packages/modules/sms-netgsm` is a full example.
+
+## How does a message get from an event to the inbox?
+
+```text
+order.placed ──► worker ──► template in the buyer's language ──► module.send
+```
+
+1. A handler in `features/notify` takes the job.
+2. It looks whether this message is turned on for the channel.
+3. It fills the template. Staff can change texts under **Settings → Notifications**.
+4. The module sends it. The history of the order shows that it went out.
+
+## How do you see it on your computer?
+
+Use the module `smtp` with a mail catcher that runs locally, such as Mailpit:
+
+```bash
+OPENMERS_SMTP_URL=smtp://localhost:1025
+```
+
+Without any module nothing is sent, and the shop hides what depends on mail, such as registering.
+
+## What about reports of failed delivery?
+
+A service can report addresses that do not exist to `/hooks/email/<key>`. The full address is shown in the admin next to the mail service. These people get no more mail.

@@ -1,0 +1,72 @@
+---
+title: "How do customers sign in?"
+description: "Accounts and customer records, confirming an address, what happens to the cart, sessions and forgotten passwords."
+sidebar:
+  label: "Customer sign-in"
+---
+
+Someone can buy without an account. That is why there are two records: `customers` is the person the shop sells to, `users` is the account that signs in.
+
+```text
+users ─── accounts   the password hash
+  │   └── sessions   one row per device
+  │
+  └── customers      name, orders, addresses, groups
+```
+
+A guest order writes only `customers`. The two are joined when the address is confirmed.
+
+## Why does the address have to be confirmed first?
+
+Otherwise I could register with your e-mail and see your guest orders. So `signUp` creates the account but no session and no link to a customer. The click in the mail runs `linkUserOnVerified`:
+
+1. Is there a customer with this e-mail? The account is joined to it, with its earlier orders.
+2. If not, a new customer is created.
+3. The customer is linked to the channel of the request.
+
+If somebody signs up again with an address that was never confirmed, the newer password counts. A stranger who was first cannot get in later.
+
+## Which calls are there?
+
+| Call | Answer |
+| --- | --- |
+| `account/auth/signUp` | Always `ok`, also for a known address |
+| `account/auth/verifyEmail` | `INVALID_INPUT` for a wrong or old link |
+| `account/auth/resendVerification` | Always `ok`. At most one mail a minute and five a day |
+| `account/auth/signIn` | `ok` and the cookie `om_s`, or `UNAUTHENTICATED` |
+| `account/auth/signOut` | Ends the session and forgets the cart on this device |
+| `account/auth/requestPasswordReset` | Always `ok`. At most three mails an hour |
+| `account/auth/confirmPasswordReset` | Sets the password and ends every session |
+| `account/auth/changePassword` | Asks for the current one, ends the other sessions |
+| `account/me` | The customer, or `UNAUTHENTICATED` |
+
+How your own shop pages use them is under [Customer accounts](/develop/storefront-accounts).
+
+Links in mails lead to `/account/verify` and `/account/reset` of the shop. Their address comes from the domains of the channel or from `OPENMERS_STOREFRONT_URL`, never from a header of the request. Otherwise somebody could have links to their own site sent out.
+
+## What happens to the cart?
+
+If the visitor has filled a cart, it becomes the customer's. What was in their earlier cart is added. For an item in both, the newer amount stays. This happens in `apps/api/src/shop/cart/current.ts` with the first call that reads the cart.
+
+## What does a session carry?
+
+`loadCustomerActor` gives you the customer, their groups and the price lists of these groups:
+
+```ts
+type CustomerActor = {
+  id: number
+  publicId: string
+  groupIds: number[]
+  priceListIds: number[]
+}
+```
+
+If someone is added to a group with its own prices, the version of the account goes up and the open session reads the groups again. Nobody has to sign in anew to see their prices.
+
+A customer who is disabled or erased loses their session with the next request.
+
+## Can customers sign in with Google?
+
+Not out of the box. [Sign in with Google](/develop/auth-google) shows the three changes it takes.
+
+Codes by SMS, passkeys and links instead of a password are not built in either. Better Auth has a plugin for each. They go into `customerAuth.ts`, with a route next to `signIn`.

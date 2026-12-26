@@ -16,11 +16,11 @@ Her çağrı, sözleşmesi izin verene kadar kapalıdır. Bu sayfa var olan koru
 | `om_c` | Ziyaretçinin sepeti, imzalı |
 | `Authorization: Bearer` | API anahtarı olan betik veya ajan |
 
-Ekip iki adımlı girişi açabilir. API anahtarı ekip, rol, anahtar, asistan ve uygulama kurma yetkilerini hiç kullanamaz. Anahtar, onu oluşturan kişiden fazlasını da yapamaz.
+Her birini [Oturum nasıl çalışır](/develop/auth-overview) sayfası anlatır. Ekip iki adımlı girişi açabilir. API anahtarı ekip, rol, anahtar, asistan ve uygulama kurma yetkilerini hiç kullanamaz. Anahtar, onu oluşturan kişiden fazlasını da yapamaz.
 
 ## Yetkiler nasıl kontrol edilir?
 
-Yetki `orders:write` gibi `<kayıt>:<işlem>` biçimindedir. Rotanın `guard` bölümü onu kişinin bu kanaldaki rolüyle karşılaştırır. Tam liste [Yetkiler](/reference/permissions) sayfasında. Rol bazı kayıtlarla da sınırlanabilir. O durumda işlev, kaydı okumadan veya değiştirmeden önce `assertRecordAccess` ya da `assertProductAccess` çağırmalıdır.
+Yetki `orders:write` gibi `<kayıt>:<işlem>` biçimindedir. Rotanın `guard` bölümü onu kişinin bu kanaldaki rolüyle karşılaştırır. Tam liste [Yetkiler](/reference/permissions) sayfasında. Kimlik alan bir işlev o kaydın kanalını da kontrol etmelidir, listeler ise kayıt ilkelerini uygular. [Kodda yetkiler](/develop/auth-permissions) ve [Tek tek kayıtlara erişim](/develop/auth-records) sayfalarına bakın.
 
 Yeni yetkiyi `packages/core/src/features/auth/permissions/registry.ts` içindeki `CORE_PERMISSIONS` listesine ekleyin. Var olan roller de almalıysa bunu bir migration ile verin.
 

@@ -5,5 +5,13 @@ export default defineMeta({
   icon: "code",
   order: 6,
   collapsed: false,
-  pages: ["api", "webhooks", "modules", "translations", "contributing"],
+  pages: [
+    "api",
+    "webhooks",
+    "modules",
+    "payment-module",
+    "message-module",
+    "translations",
+    "contributing",
+  ],
 })

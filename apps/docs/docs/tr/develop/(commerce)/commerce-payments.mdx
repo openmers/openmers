@@ -1,0 +1,67 @@
+---
+title: "Ödemeler ve geri ödemeler içeride nasıl çalışır?"
+description: "Çekirdeğin sağlayıcıdan bekledikleri, ödemenin durumları, ipucu sayılan webhook'lar, bloke edilen tutarlar ve iki kez ödenmeyen geri ödemeler."
+sidebar:
+  label: "Ödemeler ve geri ödemeler"
+---
+
+Çekirdek hiçbir sağlayıcıyı tanımaz. Birkaç işlevi olan bir nesneyle, yani **işleyiciyle** konuşur. Her ödeme yöntemi bir işleyicinin adını taşır. Havale, kapıda ödeme ve faturayla ödeme çekirdekte gelir, diğerleri [modüllerden](/develop/payment-module) gelir.
+
+```text
+payment_methods   "Kart", işleyici: stripe, ayarlar, ücret, kanallar
+      │
+checkout_reservations ──► payments ──► refunds
+```
+
+Anahtarlar bu tabloda durmaz. `secrets` tablosunda şifreli saklanır ve işleyiciye yalnız tek bir çağrı süresince verilir.
+
+## Ödemenin hangi durumları var?
+
+| Durum | Anlamı |
+| --- | --- |
+| `authorized` | Banka tutarı bloke etti, para henüz çekilmedi |
+| `settled` | Para geldi |
+| `declined`, `cancelled` | Para gelmedi |
+
+Siparişin birden çok ödemesi olabilir, örneğin mağaza bakiyesi ve kart. Siparişteki `payment_status` bunlardan hesaplanır.
+
+## Webhook'a neden doğrudan inanılmaz?
+
+`POST /hooks/payments/<yöntem>` herkese açıktır. Bu yüzden üç adım izlenir:
+
+1. `verifyWebhook` imzayı kontrol eder. Yanlışsa hata döner ve hiçbir şey olmaz.
+2. Çekirdek, şu anki doğru durumu `fetchStatus` ile sağlayıcıya sorar.
+3. `settle` veya `release` işlevine webhook'un metni değil bu yanıt gider.
+
+Geç gelen eski bir ileti böylece hiçbir şeyi geri alamaz. Hiç ileti gelmezse düzenli kontrol kendisi sorar.
+
+Tutar ve para birimi rezervasyonla aynı olmalıdır. Değilse ondan sipariş oluşmaz.
+
+## Bloke edilen tutar nasıl çekilir?
+
+Yöntem sonradan çekmeye ayarlıysa sipariş `authorized` olur. Tutarı `payments/capture` çeker. Sipariş iptal edilirse tutar çekilmeden bırakılır. Bankaların çoğu blokeyi yaklaşık bir hafta sonra kaldırır.
+
+## Geri ödeme nasıl iki kez yapılmaz?
+
+```text
+1. atomic   ödenen tutarı aşmıyorsa "pending" satırı
+2. istek    sağlayıcıya, aynı yineleme anahtarıyla
+3. atomic   "settled" veya "failed"
+```
+
+Bağlantı ikinci adımda koparsa paranın gidip gitmediği bilinmez. Satır `unknown` olur ve istek yeniden gönderilmez. Düzenli kontrol ne olduğunu öğrenir ve satırı kapatır.
+
+| Durum | Anlamı |
+| --- | --- |
+| `pending` | İstek gönderiliyor |
+| `settled` | Geri ödendi |
+| `failed` | Sağlayıcı reddetti |
+| `unknown` | Yanıt gelmedi, araştırılıyor |
+
+Sağlayıcının kendi panelinden yapılan geri ödeme webhook ile gelir ve eklenir. Elden verdiğiniz para panelden kaydedilebilir.
+
+## Para harcamadan nasıl denenir?
+
+Sağlayıcının deneme modunu ve deneme kartlarını kullanın. Testlerde onun yerine `apps/api/src/shop/checkout/__testing__/providers.ts` içindeki sahte sunucu yanıt verir.
+
+Sağlayıcı bilgisayarınıza yalnız herkese açık bir adresle ulaşabilir. Adres yoksa dönüş sayfası ve düzenli kontrol siparişi tamamlamaya yeter.

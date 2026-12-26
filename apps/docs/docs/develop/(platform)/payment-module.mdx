@@ -1,0 +1,193 @@
+---
+title: "How do you write a payment module?"
+description: "A complete module for a made-up provider: the call that opens the payment page, the signed webhook, asking for the status and refunds."
+sidebar:
+  label: "Write a payment module"
+---
+
+This page builds a module for "Acme Pay", a provider with its own payment page. Most providers work like this. [Payments and refunds](/develop/commerce-payments) explains what the core does with it.
+
+<Steps>
+<Step title="Create the package">
+
+```json title="packages/modules/payment-acme/package.json"
+{
+  "name": "@openmers/builtin-payment-acme",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@openmers/core": "workspace:*", "zod": "4.6.7" }
+}
+```
+
+Copy `tsconfig.json` from, and use the same version of `zod` as, `packages/modules/payment-stripe`.
+
+</Step>
+<Step title="Write the handler">
+
+```ts title="packages/modules/payment-acme/src/index.ts"
+import {
+  constantTimeEqual,
+  type HandlerArgs,
+  modeField,
+  type Normalized,
+  type PaymentHandlerDefinition,
+} from "@openmers/core"
+import { z } from "zod"
+
+const settings = z.object({ mode: z.enum(["sandbox", "live"]) })
+const allArgs = settings.extend({
+  apiKey: z.string().min(1),
+  webhookSecret: z.string().min(1),
+  publicUrl: z.string().optional(),
+})
+
+type Payment = {
+  id: string
+  order: string
+  status: "open" | "paid" | "failed"
+  amount: number
+  currency: string
+}
+
+async function acme<T>(args: HandlerArgs, path: string, body?: object, key?: string): Promise<T> {
+  const { mode, apiKey } = allArgs.parse(args)
+  const host = mode === "live" ? "api.acme-pay.example" : "sandbox.acme-pay.example"
+  const response = await fetch(`https://${host}${path}`, {
+    method: body ? "POST" : "GET",
+    headers: {
+      authorization: `Bearer ${apiKey}`,
+      "content-type": "application/json",
+      ...(key ? { "idempotency-key": key } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(15_000),
+  })
+  if (!response.ok) throw new Error(`acme pay answered ${response.status}`)
+  return (await response.json()) as T
+}
+
+function normalize(payment: Payment): Normalized {
+  const base = {
+    eventId: `${payment.id}:${payment.status}`,
+    reservationPublicId: payment.order,
+    reference: payment.id,
+  }
+  if (payment.status === "open") return { ...base, kind: "pending" }
+  if (payment.status === "failed") return { ...base, kind: "release" }
+  const { amount, currency } = payment
+  return { ...base, kind: "paid", amount, currency, captured: true }
+}
+
+async function sign(body: string, secret: string): Promise<string> {
+  const encoder = new TextEncoder()
+  const algorithm = { name: "HMAC", hash: "SHA-256" }
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), algorithm, false, [
+    "sign",
+  ])
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(body)))
+  return [...mac].map((byte) => byte.toString(16).padStart(2, "0")).join("")
+}
+
+export const acmePay: PaymentHandlerDefinition = {
+  args: settings,
+  hostArgs: (publicUrl) => ({ publicUrl }),
+  form: {
+    label: "Acme Pay",
+    description: "Cards on Acme's payment page.",
+    fields: [modeField],
+    credentials: [
+      { name: "apiKey", label: "API key" },
+      { name: "webhookSecret", label: "Webhook secret" },
+    ],
+    webhookEvents: ["payment.paid", "payment.failed"],
+  },
+  handler: {
+    code: "acmePay",
+    kind: "hosted",
+    async createCheckout(_ctx, target, args) {
+      const shop = target.shopUrl ?? allArgs.parse(args).publicUrl
+      const payment = await acme<{ id: string; url: string }>(
+        args,
+        "/payments",
+        {
+          order: target.publicId,
+          amount: target.amount,
+          currency: target.currency,
+          returnUrl: `${shop}/checkout/return?reservation=${target.publicId}`,
+        },
+        target.publicId,
+      )
+      return { redirectUrl: payment.url, session: { reference: payment.id } }
+    },
+    async verifyWebhook(_ctx, request, args) {
+      const { webhookSecret } = allArgs.parse(args)
+      const given = request.headers.get("x-acme-signature") ?? ""
+      if (!constantTimeEqual(given, await sign(request.body, webhookSecret))) return null
+      const { payment } = JSON.parse(request.body) as { payment?: Payment }
+      return payment ? normalize(payment) : { kind: "ignored" }
+    },
+    fetchStatus: async (_ctx, reference, args) =>
+      normalize(await acme<Payment>(args, `/payments/${reference}`)),
+    async refund(_ctx, payment, amount, args, { idempotencyKey }) {
+      const path = `/payments/${payment.reference}/refunds`
+      const answer = await acme<{ id: string; refused?: string }>(
+        args,
+        path,
+        { amount },
+        idempotencyKey,
+      )
+      return answer.refused
+        ? { ok: false, reason: answer.refused }
+        : { ok: true, providerRefundId: answer.id }
+    },
+  },
+}
+```
+
+</Step>
+<Step title="Add it to the store">
+
+```ts title="store.config.ts"
+import { acmePay } from "@openmers/builtin-payment-acme"
+
+payments: [stripe, iyzico, acmePay],
+```
+
+Add `"@openmers/builtin-payment-acme": "workspace:*"` to the root `package.json`, run `pnpm install` and build again.
+
+</Step>
+<Step title="Turn it on">
+
+Under **Settings → Payments** the module can now be chosen. The form shows the fields and keys from `form`. The page of the method also shows the address for the provider's webhook, `/hooks/payments/<code>`.
+
+</Step>
+</Steps>
+
+## What is important in it?
+
+| Part | Rule |
+| --- | --- |
+| `args` | What staff may set. No keys, those are named in `credentials` and arrive in `args` when the handler is called |
+| `createCheckout` | Pass on `target.publicId` and use it as the idempotency key. Return the address and the provider's own number in `session` |
+| `verifyWebhook` | Check the signature over the raw text before you parse it. `null` means "not genuine" |
+| `fetchStatus` | The truth. It must work with the number from `session` |
+| `refund` | `ok: false` only if the provider said no. Throw if you do not know |
+
+If the provider writes amounts as `19.90`, convert at the edge. Do not divide by 100, because some currencies have no cents and some have three digits. `packages/modules/payment-stripe/src/money.ts` shows how, and refuses an amount it would have to round.
+
+If a card is declined but the buyer can try again on the same page, add `retryable: true` to `release`. The stock stays reserved then.
+
+`capture` and `release` are needed only if the provider can hold an amount and take it later.
+
+## How do you test it?
+
+1. Test `normalize` and the signature on their own.
+2. Write a fake server for the provider in `apps/api/src/shop/checkout/__testing__/providers.ts`.
+3. Add it to `providerContract.test.ts`. The test buys, pays, sends webhooks twice and in the wrong order, and refunds. Every module has to pass.
+4. Buy something with a test card of the provider, and refund it.
+
+## What must it not do?
+
+No packages that need Node.js, only `fetch` and Web Crypto, or it will not run on Cloudflare. No card numbers. No keys in errors or logs. No writing to the database, because the core does that.

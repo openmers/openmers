@@ -1,0 +1,84 @@
+---
+title: "Openmers'ta oturum açma nasıl çalışır?"
+description: "Ekip, müşteriler ve betikler, kullandıkları çerez ve anahtarlar, oturumun saklanması ve isteğin kimden geldiğinin bulunması."
+sidebar:
+  label: "Oturum nasıl çalışır"
+---
+
+API'yi üç tür çağıran kullanır: ekip, müşteriler ve betikler. Her birinin kendi girişi, tabloları ve gizli anahtarı vardır. Müşteri oturumu paneli açmaz, ekip oturumu da müşteri hesabını açmaz.
+
+| | Ekip | Müşteriler | Betikler ve ajanlar |
+| --- | --- | --- | --- |
+| Giriş | E-posta ve parola, açıksa ardından kod | E-posta ve parola | API anahtarı |
+| Gönderilen | `om_a` çerezi | `om_s` çerezi | `Authorization: Bearer omk_live_...` |
+| Süre | Kullanılmazsa 8 saat | Kullanılmazsa 30 gün | Süresi dolana veya iptal edilene kadar |
+| Tablolar | `admin_users`, `admin_sessions`, `admin_accounts` | `users`, `sessions`, `accounts`, `customers` | `api_keys` |
+| Geçerli olduğu yer | `/rpc/admin` | `/rpc/shop` | `/rpc/admin` ve `/api/mcp` |
+
+Oturum açmamış ziyaretçide yalnız `om_c`, yani sepetin imzalı çerezi bulunur.
+
+## İşi hangi kod yapar?
+
+Parolaları [Better Auth](https://www.better-auth.com) kontrol eder. Oturumları ve iki adımlı giriş kodlarını da o yönetir. Birbirinden ayrı iki örneği vardır:
+
+| Dosya | İçeriği |
+| --- | --- |
+| `apps/api/src/auth/adminAuth.ts` | Ekibin örneği |
+| `apps/api/src/auth/customerAuth.ts` | Müşterilerin örneği |
+| `apps/api/src/admin/auth/` | `auth/login` gibi ekip rotaları |
+| `apps/api/src/shop/account/auth.ts` | `account/auth/signIn` gibi müşteri rotaları |
+| `packages/core/src/features/auth/` | Roller, yetkiler, davetler, sıfırlama bağlantıları, API anahtarları |
+
+Better Auth'un kendi adresleri açık değildir. Her çağrı Openmers'ın bir rotasından geçer. İstek sınırlarını, denetim kaydını ve bilgi sızdırmayan yanıtları bu rotalar ekler.
+
+## Biri oturum açınca ne olur?
+
+```text
+POST /rpc/admin/auth/login { email, password }
+  1. sınırlar: önce ağ adresi, sonra e-posta için
+  2. Better Auth parolayı saklanan özetiyle karşılaştırır
+  3. askıya alınmış veya yalnız davet edilmiş kişi reddedilir
+  4. oturum satırı, kodunun özetiyle yazılır
+  5. yanıt om_a çerezini verir
+```
+
+Veritabanında oturum kodunun kendisi değil SHA-256 özeti durur (`hashedSessions.ts`). Tabloyu okuyan biri bununla oturum açamaz. Çerez `HttpOnly` ve `SameSite=Lax`, HTTPS'te ayrıca `Secure` olur.
+
+## İsteğin kimden geldiği nasıl bulunur?
+
+`/rpc/admin` için `apps/api/src/rpc/adminGuard.ts` içindeki kontrol her istekte bir kez çalışır:
+
+1. Mağazanın kurulumu bitti mi? Bitmediyse yalnız `setup.*` yanıt verir.
+2. Sözleşme hangi yetkiyi istiyor? Hiçbiri yazmıyorsa `FORBIDDEN` döner.
+3. Bearer başlığı varsa API anahtarı olarak kontrol edilir. Yoksa çerez okunur.
+4. Kişi ve bu kanaldaki rolleri yüklenir.
+5. İstenen yetki aralarında yoksa `FORBIDDEN` döner.
+
+`/rpc/shop` için `om_s` çerezini `loadShopCustomer` okur. Çerez yoksa veritabanına hiç sorulmaz.
+
+## Kodunuzda nasıl kullanılır?
+
+```ts
+// A route for staff. The guard has already checked the permission.
+const { actor, channel } = c.var.rpc.ctx
+actor.type // "admin" or "apiKey"
+actor.permissions.has("customers:read_pii")
+
+// A route for customers.
+import { requireCustomer } from "../account/requireCustomer"
+
+const customer = requireCustomer(c.var.rpc) // throws UNAUTHENTICATED
+customer.id
+```
+
+Müşteriyi buradan alın, girdiden almayın. Yoksa başka bir kimlik gönderen herkes başkasının siparişlerini okuyabilir.
+
+## Oturumlar nasıl sonlandırılır?
+
+Her hesabın bir `session_version` değeri vardır ve ekip oturumları bunun kopyasını taşır. İkisi farklıysa oturum geçersizdir. Yetki değiştiren `atomic` içine `bumpAdminSessionVersion` ekleyin. Değişiklik bir sonraki istekte geçerli olur.
+
+## Hangi gizli değer kullanılır?
+
+Çerezleri `OPENMERS_AUTH_SECRET` imzalar. Her amaç için ondan ayrı bir anahtar türetilir. Değiştirirseniz herkes yeniden oturum açar, ziyaretçilerin sepetleri kaybolur, hediye kartı kodları çalışmaz, iki adımlı girişi olan ekip üyeleri onu baştan kurar. Bu değeri [yedeğinizle](/hosting/backup) birlikte saklayın.
+
+Sırada [Ekip girişi](/develop/auth-staff), [Müşteri girişi](/develop/auth-customers), [Kodda yetkiler](/develop/auth-permissions) ve [API anahtarları](/develop/auth-api-keys) var.

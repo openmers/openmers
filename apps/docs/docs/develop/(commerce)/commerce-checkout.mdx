@@ -1,0 +1,69 @@
+---
+title: "How does a cart become an order?"
+description: "The reservation, stock and coupons held for the buyer, settling exactly once, late payments and what happens without an answer."
+sidebar:
+  label: "From cart to order"
+---
+
+Between the cart and the order there is a third thing, the **reservation**. It holds stock, coupons and the total while the buyer pays.
+
+```text
+cart ──reserve──► reservation ──settle──► order
+                     │
+                     └──release──► nothing sold, stock is free again
+```
+
+## What does a reservation do?
+
+`createReservation` writes everything in one `atomic`:
+
+- the reservation with a full copy of the cart: lines, prices, taxes, address, terms
+- the stock, moved from free to `reserved`
+- the use of coupons with a limit
+
+Each statement has a condition: the cart still has the version that was read, there is enough stock, the coupon has uses left. If one fails, nothing is written and the buyer gets `CART_CHANGED`, `INSUFFICIENT_STOCK` or `COUPON_EXHAUSTED`.
+
+The copy is what counts from now on. A price changed a minute later does not touch it.
+
+| Payment | How long it holds |
+| --- | --- |
+| On the page of a provider | 35 minutes |
+| Bank transfer | 72 hours, or what the payment method says |
+
+## When does it become an order?
+
+`settle` does it. Three things can call it, in any order and at the same time:
+
+1. The webhook of the provider
+2. The page the buyer comes back to
+3. A regular check that asks the provider about open reservations
+
+Only one wins. The order has a unique `reservation_id`, and all other rows are written only if this call created the order. The others read the order that is already there. That is why a webhook that arrives twice does no harm.
+
+In the same step come the order number, the lines, the payment, the job `order.placed` and the end of the cart. Order numbers have no gaps.
+
+## What if the payment comes too late?
+
+Say the reservation ran out and the buyer paid all the same. The order is created anyway, because the money is there. The stock is reserved again. If it is gone, the order gets `stock_exception`, and staff see it in the admin and decide.
+
+If someone pays twice, the second payment is written to the same order and reported with `payment.duplicate`.
+
+## What if the provider does not answer?
+
+The reservation stays. The check goes on asking, up to an hour after the page of the provider has expired. It is released only when the provider says "not paid" or that hour is over.
+
+## Which code is where?
+
+| Folder in `features/checkout` | Contents |
+| --- | --- |
+| `reserve/` | Creating the reservation, opening the page of the provider |
+| `settle/` | Turning it into an order, late and double payments |
+| `release/` | Giving back stock and coupons |
+| `reconcile/` | Asking the provider |
+| `jobs/` | Releasing what has expired |
+
+## How do you add something to checkout?
+
+An own question, a check or a note does not need a change here. [Apps](/develop/app-checkout) can add fields and refuse an order.
+
+In the core, put new data into the copy (`reserve/buildSnapshot.ts`) and write it to the order in `settle/buildSettlement.ts`. Bind each new statement to the same condition as its neighbours. Then add a [race test](/develop/core-testing): two calls of `settle` at once must leave one order.

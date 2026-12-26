@@ -1,0 +1,72 @@
+---
+title: "Kargo ve vergi nasıl hesaplanır?"
+description: "Bölgeler, yöntemler ve hesaplayıcılar, kendi hesaplayıcınız, kategoriye göre vergi oranları ve dış vergi servisi."
+sidebar:
+  label: "Kargo ve vergi"
+---
+
+İkisi de aynı **bölgeleri** kullanır. Bölge, ülkelerin veya `US-CA` gibi bölümlerinin listesidir. Adrese birden çok bölge uyuyorsa ülkenin bölümünü adıyla belirten kazanır.
+
+## Alıcı hangi kargo seçeneklerini görür?
+
+`quoteShipping` kanalın yöntemlerini tek tek inceler:
+
+1. Gönderilecek bir şey var mı? Dijital ürünler için gerekmez.
+2. Yöntemin bölgesi adresi kapsıyor mu? Mağazadan teslimde hepsi orada stokta mı?
+3. Posta kodu veya en az tutar gibi kendi sınırları uyuyor mu?
+4. Hesaplayıcı ne diyor? Yanıtı yoksa yöntem gösterilmez.
+5. Mağazanın teslimat kuralları yöntemin adını değiştirebilir veya onu gizleyebilir.
+
+Kalanlar fiyata göre sıralanır.
+
+| Hesaplayıcı | Fiyat |
+| --- | --- |
+| `flat` | Her zaman aynı |
+| `freeOver` | Belirli bir tutardan sonra ücretsiz |
+| `weightTier` | Ağırlığa göre basamaklı |
+| `desi` | Boyuta göre basamaklı. Kargo firmanızın bölenini siz girersiniz |
+
+## Hesaplayıcı nasıl eklenir?
+
+```ts title="packages/core/src/features/shipping/calculators/perKilo.ts"
+import { z } from "zod"
+import type { CalculatorDef } from "../types"
+
+/** A fee for each kilogram begun. */
+export const perKilo: CalculatorDef<{ amount: number }> = {
+  code: "perKilo",
+  args: z.object({ amount: z.number().int().min(0) }),
+  calculate: (args, parcel) =>
+    parcel.weightGrams === null
+      ? { ok: false, reason: "unknown_weight" }
+      : { ok: true, amount: Math.ceil(parcel.weightGrams / 1000) * args.amount },
+}
+```
+
+1. Yanındaki `index.ts` içinde `BUILT_IN_CALCULATORS` listesine ekleyin.
+2. Alanlarını `apps/admin/src/features/shipping/shippingCalculators.ts` içinde tanımlayın.
+3. Ağırlığı bilinen, bilinmeyen ve sıfır olan paketlerle test edin.
+
+Girilmemiş ağırlık sıfır değil `null` olur. O zaman `ok: false` döndürün, yoksa ağır paket bedavaya gider. Alıcı beklerken kargo firmasından fiyat sormak henüz mümkün değildir, çünkü hesaplayıcı dışarıya çağrı yapmaz.
+
+## Vergi nasıl hesaplanır?
+
+Her varyantın ve her kargo yönteminin bir vergi **kategorisi** vardır. Oran, kategori ve bölgeye bağlıdır:
+
+```text
+standard + Almanya = 1900   (%19)
+reduced  + Almanya =  700   (%7)
+```
+
+1. Bölge teslimat adresinden bulunur. Adres henüz yoksa kanalın bölgesi alınır.
+2. Bu bölgede bu kategorinin oranı kullanılır. Müşterinin grubuna özel oran genel orandan önce gelir.
+3. Vergiden muaf grubun üyeleri vergi ödemez.
+4. Siparişe yapılan indirim önce satırlara dağıtılır. Her bölüm böylece kendi oranıyla vergilenir.
+
+Oran yoksa vergi de yoktur. Fiyatlara verginin dahil olup olmadığı kanalın ayarıdır. Yuvarlamayı [Fiyat ve toplamlar](/develop/commerce-pricing) sayfası anlatır.
+
+## Vergiyi dış bir servis hesaplayabilir mi?
+
+Evet. `OPENMERS_EXTERNAL_TAX_URL` değerini ve gerekiyorsa `OPENMERS_EXTERNAL_TAX_TOKEN` değerini girin, sonra kanalda açın. Openmers satırları, tutarlarını ve kategorilerini `POST` ile gönderir ve her satırın vergisini en küçük birimde bekler.
+
+İki saniye içinde yanıt gelmezse veya yanıt kullanılamıyorsa mağaza kendi oranlarıyla hesaplar. Bu yüzden kimsenin alışverişi engellenmez.

@@ -1,0 +1,193 @@
+---
+title: "Ödeme modülü nasıl yazılır?"
+description: "Uydurma bir sağlayıcı için tam bir modül: ödeme sayfasını açan çağrı, imzalı webhook, durumu sormak ve geri ödeme."
+sidebar:
+  label: "Ödeme modülü yazmak"
+---
+
+Bu sayfa, kendi ödeme sayfası olan "Acme Pay" adlı uydurma bir sağlayıcı için modül yazar. Sağlayıcıların çoğu böyle çalışır. Çekirdeğin bununla ne yaptığını [Ödemeler ve geri ödemeler](/develop/commerce-payments) anlatır.
+
+<Steps>
+<Step title="Paketi oluşturun">
+
+```json title="packages/modules/payment-acme/package.json"
+{
+  "name": "@openmers/builtin-payment-acme",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@openmers/core": "workspace:*", "zod": "4.6.7" }
+}
+```
+
+`tsconfig.json` dosyasını ve `zod` sürümünü `packages/modules/payment-stripe` içinden alın.
+
+</Step>
+<Step title="İşleyiciyi yazın">
+
+```ts title="packages/modules/payment-acme/src/index.ts"
+import {
+  constantTimeEqual,
+  type HandlerArgs,
+  modeField,
+  type Normalized,
+  type PaymentHandlerDefinition,
+} from "@openmers/core"
+import { z } from "zod"
+
+const settings = z.object({ mode: z.enum(["sandbox", "live"]) })
+const allArgs = settings.extend({
+  apiKey: z.string().min(1),
+  webhookSecret: z.string().min(1),
+  publicUrl: z.string().optional(),
+})
+
+type Payment = {
+  id: string
+  order: string
+  status: "open" | "paid" | "failed"
+  amount: number
+  currency: string
+}
+
+async function acme<T>(args: HandlerArgs, path: string, body?: object, key?: string): Promise<T> {
+  const { mode, apiKey } = allArgs.parse(args)
+  const host = mode === "live" ? "api.acme-pay.example" : "sandbox.acme-pay.example"
+  const response = await fetch(`https://${host}${path}`, {
+    method: body ? "POST" : "GET",
+    headers: {
+      authorization: `Bearer ${apiKey}`,
+      "content-type": "application/json",
+      ...(key ? { "idempotency-key": key } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(15_000),
+  })
+  if (!response.ok) throw new Error(`acme pay answered ${response.status}`)
+  return (await response.json()) as T
+}
+
+function normalize(payment: Payment): Normalized {
+  const base = {
+    eventId: `${payment.id}:${payment.status}`,
+    reservationPublicId: payment.order,
+    reference: payment.id,
+  }
+  if (payment.status === "open") return { ...base, kind: "pending" }
+  if (payment.status === "failed") return { ...base, kind: "release" }
+  const { amount, currency } = payment
+  return { ...base, kind: "paid", amount, currency, captured: true }
+}
+
+async function sign(body: string, secret: string): Promise<string> {
+  const encoder = new TextEncoder()
+  const algorithm = { name: "HMAC", hash: "SHA-256" }
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), algorithm, false, [
+    "sign",
+  ])
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(body)))
+  return [...mac].map((byte) => byte.toString(16).padStart(2, "0")).join("")
+}
+
+export const acmePay: PaymentHandlerDefinition = {
+  args: settings,
+  hostArgs: (publicUrl) => ({ publicUrl }),
+  form: {
+    label: "Acme Pay",
+    description: "Cards on Acme's payment page.",
+    fields: [modeField],
+    credentials: [
+      { name: "apiKey", label: "API key" },
+      { name: "webhookSecret", label: "Webhook secret" },
+    ],
+    webhookEvents: ["payment.paid", "payment.failed"],
+  },
+  handler: {
+    code: "acmePay",
+    kind: "hosted",
+    async createCheckout(_ctx, target, args) {
+      const shop = target.shopUrl ?? allArgs.parse(args).publicUrl
+      const payment = await acme<{ id: string; url: string }>(
+        args,
+        "/payments",
+        {
+          order: target.publicId,
+          amount: target.amount,
+          currency: target.currency,
+          returnUrl: `${shop}/checkout/return?reservation=${target.publicId}`,
+        },
+        target.publicId,
+      )
+      return { redirectUrl: payment.url, session: { reference: payment.id } }
+    },
+    async verifyWebhook(_ctx, request, args) {
+      const { webhookSecret } = allArgs.parse(args)
+      const given = request.headers.get("x-acme-signature") ?? ""
+      if (!constantTimeEqual(given, await sign(request.body, webhookSecret))) return null
+      const { payment } = JSON.parse(request.body) as { payment?: Payment }
+      return payment ? normalize(payment) : { kind: "ignored" }
+    },
+    fetchStatus: async (_ctx, reference, args) =>
+      normalize(await acme<Payment>(args, `/payments/${reference}`)),
+    async refund(_ctx, payment, amount, args, { idempotencyKey }) {
+      const path = `/payments/${payment.reference}/refunds`
+      const answer = await acme<{ id: string; refused?: string }>(
+        args,
+        path,
+        { amount },
+        idempotencyKey,
+      )
+      return answer.refused
+        ? { ok: false, reason: answer.refused }
+        : { ok: true, providerRefundId: answer.id }
+    },
+  },
+}
+```
+
+</Step>
+<Step title="Mağazaya ekleyin">
+
+```ts title="store.config.ts"
+import { acmePay } from "@openmers/builtin-payment-acme"
+
+payments: [stripe, iyzico, acmePay],
+```
+
+Kökteki `package.json` dosyasına `"@openmers/builtin-payment-acme": "workspace:*"` satırını ekleyin, `pnpm install` çalıştırın ve yeniden derleyin.
+
+</Step>
+<Step title="Açın">
+
+Modül artık **Ayarlar → Ödemeler** altında seçilebilir. Form, `form` içindeki alanları ve anahtarları gösterir. Yöntemin sayfasında sağlayıcıya verilecek webhook adresi de yazar: `/hooks/payments/<kod>`.
+
+</Step>
+</Steps>
+
+## Nelere dikkat etmeli?
+
+| Bölüm | Kural |
+| --- | --- |
+| `args` | Ekibin değiştirebildiği ayarlar. Anahtar içermez. Anahtarlar `credentials` içinde adlandırılır ve işleyici çağrılırken `args` içinde gelir |
+| `createCheckout` | `target.publicId` değerini gönderin ve yineleme anahtarı olarak kullanın. Adresi ve `session` içinde sağlayıcının kendi numarasını döndürün |
+| `verifyWebhook` | İmzayı, metni çözümlemeden önce ham hâliyle kontrol edin. `null` "gerçek değil" demektir |
+| `fetchStatus` | Doğru durum buradan gelir. `session` içindeki numarayla çalışmalıdır |
+| `refund` | Yalnız sağlayıcı reddettiyse `ok: false` döner. Sonucu bilmiyorsanız hata fırlatın |
+
+Sağlayıcı tutarları `19.90` gibi yazıyorsa dönüşümü bu sınırda yapın. 100'e bölmeyin, çünkü bazı para birimlerinde kuruş yoktur, bazılarında üç basamak vardır. `packages/modules/payment-stripe/src/money.ts` bunu gösterir ve yuvarlanması gereken tutarı reddeder.
+
+Kart reddedildi ama alıcı aynı sayfada yeniden deneyebiliyorsa `release` yanıtına `retryable: true` ekleyin. Stok o zaman ayrılmış kalır.
+
+`capture` ve `release` yalnız sağlayıcı tutarı bloke edip sonradan çekebiliyorsa gerekir.
+
+## Nasıl test edilir?
+
+1. `normalize` işlevini ve imzayı tek başına test edin.
+2. `apps/api/src/shop/checkout/__testing__/providers.ts` içine sağlayıcının sahte sunucusunu yazın.
+3. Onu `providerContract.test.ts` dosyasına ekleyin. Test satın alır, öder, webhook'ları iki kez ve yanlış sırayla gönderir, para iade eder. Her modül bu testten geçmelidir.
+4. Sağlayıcının deneme kartıyla bir şey satın alın ve iade edin.
+
+## Modül neleri yapmamalı?
+
+Node.js isteyen paket kullanmayın, yalnız `fetch` ve Web Crypto kullanın. Yoksa Cloudflare'de çalışmaz. Kart numarası almayın. Hata ve günlüklere anahtar yazmayın. Veritabanına yazmayın, onu çekirdek yapar.

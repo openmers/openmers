@@ -1,0 +1,93 @@
+---
+title: "Promosyonlar nasıl çalışır, koşul nasıl eklenir?"
+description: "Küçük işlevler olarak koşul ve eylemler, birlikte uygulanan promosyonlar, sınırlar ve kendi koşulunuz."
+sidebar:
+  label: "Promosyonlar"
+---
+
+Promosyon, hepsi sağlanması gereken **koşullardan** ve indirim veren **eylemlerden** oluşur. İkisi de kodu olan küçük işlevlerdir. Promosyon, kodu ve ayarlarını saklar:
+
+```json
+{
+  "conditions": [{ "code": "minAmount", "args": { "amount": 5000 } }],
+  "actions": [{ "code": "linePercent", "args": { "bp": 1000 } }]
+}
+```
+
+Bu örnek 50,00 ve üzeri sepete yüzde 10 indirim verir. `bp`, yüzdenin yüzde biri cinsindendir.
+
+## Hazır olanlar neler?
+
+| Koşul | Ne zaman sağlanır? |
+| --- | --- |
+| `minAmount` | Sepet en az bu tutardaysa |
+| `containsProducts` | Belirli ürün, varyant veya koleksiyonlar sepetteyse |
+| `customerGroup`, `customers`, `company` | Alıcı bunlara dahilse |
+| `firstOrder` | Daha önce sipariş vermediyse |
+| `shipsTo` | Gönderi bu ülkelerden birine gidiyorsa |
+| `personalized` | Sepette kişiselleştirilmiş ürün varsa |
+
+| Eylem | Ne verir? |
+| --- | --- |
+| `linePercent`, `lineAmount` | Belirli satırlarda veya hepsinde indirim |
+| `orderAmount` | Siparişten düşülen ve satırlara dağıtılan tutar |
+| `shippingPercent` | Ucuz veya ücretsiz kargo |
+| `buyXGetY` | Başka ürünler alınınca bedava veya ucuz ürün |
+
+## Hangi promosyonlar birlikte uygulanır?
+
+`priority` değeri yüksek olan önce çalışır. `combinesWith`, promosyonun hangi indirim türleriyle birlikte olabildiğini söyler: `product`, `order` veya `shipping`. İkisi de diğerine izin vermelidir. İndirim vermeyen promosyon diğerlerini engellemez ve kupon hakkı harcamaz.
+
+Kullanım sınırları sipariş ayrılırken aynı adımda sayılır. Son kuponu on kişi aynı anda kullanamaz.
+
+## Koşul nasıl eklenir?
+
+Tek bir mağazada [uygulama](/develop/app-checkout) sepeti kontrol edip reddedebilir. Yeni bir indirim türü ise çekirdek ister. Bu örnek belirli bir adetten sonra sağlanır.
+
+<Steps>
+<Step title="İşlevi yazın">
+
+```ts title="packages/core/src/features/promotions/operations/conditions/minQuantity.ts"
+import { z } from "zod"
+import type { ConditionDef } from "../../types"
+
+/** At least `quantity` pieces are in the cart. */
+export const minQuantity: ConditionDef<{ quantity: number }> = {
+  code: "minQuantity",
+  args: z.object({ quantity: z.number().int().min(1) }),
+  check: (args, view) => view.lines.reduce((sum, line) => sum + line.quantity, 0) >= args.quantity,
+}
+```
+
+Ayarları ve sepeti alır, evet veya hayır döndürür. Sorgu yapmaz, saate bakmaz.
+
+</Step>
+<Step title="Listeye ekleyin">
+
+Yanındaki `index.ts` içinde `minQuantity` işlevini `BUILT_IN_CONDITIONS` listesine ekleyin. API artık bu kodu kabul eder ve ayarları `args` ile kontrol eder.
+
+</Step>
+<Step title="Panelde gösterin">
+
+`apps/admin/src/features/promotions/promotionsRegistry.ts` kodları ve alanlarını listeler. Kendinizinkini oraya, metinlerini ileti dosyalarına ekleyin.
+
+</Step>
+<Step title="Asistana bildirin">
+
+`packages/contract/src/admin/promotions.ts` içinde, model için bütün kodları sayan bir cümle vardır. Yenisini ayarlarıyla ekleyin.
+
+</Step>
+<Step title="Test edin">
+
+```ts
+expect(minQuantity.check({ quantity: 3 }, view([{ quantity: 2 }]))).toBe(false)
+```
+
+</Step>
+</Steps>
+
+Eylem de `operations/actions` içinde aynı şekilde çalışır. `run` işlevi satırları, kalan tutarlarıyla alır ve indirim listesi döndürür. `remaining` değerinden fazlasını vermeyin.
+
+## Koşulun veriye ihtiyacı varsa ne yapmalı?
+
+`firstOrder` gibi, adını `requires` içine yazar. `requires/collectRequirements.ts` her ad için bir sorgu tutar ve bunları sepetle birlikte çalıştırır. Koşul böylece veritabanına ek bir gidiş gelişe yol açmaz ve veritabanı olmadan test edilebilir.

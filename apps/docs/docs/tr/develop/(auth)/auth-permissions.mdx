@@ -1,0 +1,108 @@
+---
+title: "Yetkiler kodda nasıl kontrol edilir ve eklenir?"
+description: "Kanala göre roller, çağrının istediği yetki, kendi yetkiniz, güvenle yetki vermek ve kullanılamayanları gizlemek."
+sidebar:
+  label: "Kodda yetkiler"
+---
+
+Yetki `orders:write` gibi bir sözcüktür. Yetkiler rollerde, roller kişilerde bulunur. Rol tek bir kanalda veya hepsinde geçerli olabilir. Bütün sözcükler [Yetkiler](/reference/permissions) sayfasında.
+
+```text
+admin_users ── admin_role_assignments ── roles ── role_permissions
+                 channel_id
+                 null = bütün kanallar
+```
+
+SuperAdmin rolünün kendi satırları yoktur. Sonradan eklenenler dahil her yetkiye her zaman sahiptir.
+
+## Çağrı yetkiyi nasıl ister?
+
+Sözleşmesinde yazar:
+
+```ts
+export const couriers = {
+  list: adminProcedure("couriers:read").output(couriersSchema),
+  save: adminProcedure("couriers:write").input(courierSchema).output(okOutput),
+}
+```
+
+| Erişim | Kim çağırabilir? |
+| --- | --- |
+| `"orders:read"` | Bu kanalda yetkisi olan herkes, API anahtarıyla da |
+| `"session"` | Oturum açmış herkes, API anahtarı değil. Kişinin kendi işleri içindir |
+| `"public"` | Herkes. Yalnız giriş ve kurulum içindir |
+
+Bu bilgi yoksa çağrı kapalıdır ve bir test onu bulur.
+
+## Daha ince bir kontrol nasıl yapılır?
+
+Rotada kişinin yetkilerini okuyun:
+
+```ts
+const mayReadPii = c.var.rpc.ctx.actor.permissions.has("customers:read_pii")
+const phone = mayReadPii ? customer.phone : maskPhone(customer.phone)
+```
+
+`guard` yalnız isteğin kanalına bakmıştır. Çağrı başka bir kanalı veya onun kaydını alıyorsa orayı da kontrol edin. [Tek tek kayıtlara erişim](/develop/auth-records) sayfasına bakın.
+
+## Yetki nasıl eklenir?
+
+<Steps>
+<Step title="Sözcüğü kaydedin">
+
+`packages/core/src/features/auth/permissions/registry.ts` içindeki `CORE_PERMISSIONS` listesine ekleyin:
+
+```ts
+"couriers:read",
+"couriers:write",
+```
+
+Biçimi `<kayıt>:<işlem>` olur. `read` ve `write` kullanın. Üçüncü bir sözcüğü yalnız bu ikisinin izin vermemesi gereken işler için ekleyin, örneğin `companies:approve`.
+
+</Step>
+<Step title="Panelde adını yazın">
+
+Rol düzenleyicisi her sözcük için bir ad gösterir. Adı panelin ileti dosyalarına ekleyin. Eksik kalanı `pnpm typecheck` ve roller sayfasının testleri söyler.
+
+</Step>
+<Step title="Var olan rollere verin">
+
+SuperAdmin hemen alır. Diğer rollerin de alması gerekiyorsa bir [migration](/develop/core-database) yazın:
+
+```sql
+INSERT OR IGNORE INTO role_permissions (role_id, permission, created_at)
+SELECT role_id, 'couriers:read', unixepoch() * 1000
+FROM role_permissions WHERE permission = 'orders:read';
+```
+
+</Step>
+<Step title="Başvuruyu güncelleyin">
+
+`pnpm docs:reference` çalıştırın. Yetkiler sayfası koddan üretilir.
+
+</Step>
+</Steps>
+
+## Kimse kendinde olmayan yetkiyi nasıl veremez?
+
+Yetki veren veya alan her çağrının arkasında `assertCanGrant` vardır. Kişide aynı kanalda hem `admins:write` ya da `roles:write` hem de söz konusu yetkilerin tamamı bulunmalıdır. Tek kanaldaki yetki, onu bütün kanallarda vermeye yetmez.
+
+```ts
+assertCanGrant(ctx.actor.assignments, ["orders:write"], channelId, "admins:write")
+```
+
+Yetki aktaran bir kod yazarsanız siz de kullanın. Rol değişince o role sahip herkesin oturumu sonlanır. Yeni yetkiler böylece hemen geçerli olur.
+
+## Panel kullanılamayanları nasıl gizler?
+
+```tsx
+const { can } = usePermissions()
+
+{can("couriers:write") && <Button onClick={save}>{m.save()}</Button>}
+```
+
+`lib/nav.ts` içindeki kayıt `permission` alır ve sayfasıyla birlikte gizlenir. İkisi de yalnız kolaylık içindir. Kararı API verir.
+
+## Uygulamalar ve asistan nasıl davranır?
+
+[Uygulama](/develop/app-functions) ihtiyaç duyduğu yetkileri `app.json` içinde listeler, mağaza sahibi onaylar. Asistan, ona yazan kişinin yetkileriyle çalışır ve fazlasını yapamaz.

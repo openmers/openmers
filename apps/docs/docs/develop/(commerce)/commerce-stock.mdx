@@ -1,0 +1,63 @@
+---
+title: "How is stock counted?"
+description: "On hand, reserved and safety stock, the movements behind each change, several locations and selling the last piece only once."
+sidebar:
+  label: "Stock"
+---
+
+Each variant has one row in `stock_levels` for each location:
+
+| Column | Meaning |
+| --- | --- |
+| `on_hand` | Pieces on the shelf |
+| `reserved` | Of these, sold or being paid for, but not shipped |
+| `safety` | Kept back, never sold |
+
+What can be sold is `on_hand - reserved - safety`, plus what may go on backorder.
+
+## What happens on a sale?
+
+| Step | `on_hand` | `reserved` | Movement |
+| --- | --- | --- | --- |
+| The buyer goes to pay | | +1 | `reservation` |
+| They do not pay | | -1 | `release` |
+| The shipment is made | -1 | -1 | `sale` |
+| It comes back | +1 | | `return` |
+
+Every change also writes a row in `stock_movements`, with what caused it. These rows are never changed or deleted. They are the history you see in the admin. A daily check compares both tables.
+
+## How is the last piece sold only once?
+
+The check and the change are one statement:
+
+```sql
+UPDATE stock_levels SET reserved = reserved + 1
+WHERE variant_id = ? AND location_id = ?
+  AND on_hand - reserved - safety >= 1
+```
+
+Two buyers can press at the same moment. The database runs one after the other, and the second finds nothing left. For several lines all have to fit, or none is taken.
+
+Do not read first and then write in your own code. Take the functions that are there:
+
+```ts
+import { adjustStock, setStock, transferStock } from "@openmers/core"
+```
+
+From outside use [`stock/levels/adjust`](/reference/admin-stock) for "three came in" and `stock/levels/set` for "there are twelve". Prefer `adjust` if sales can happen in between.
+
+## Which location does an order take from?
+
+The first by priority that has all the pieces of a line. If none has enough, several together. A channel uses only the locations linked to it. The choice is written into the reservation and stays.
+
+## What does the visitor see?
+
+Never the number, only a bucket: `in_stock`, `low` or `out`. The limit for `low` is a setting of the channel, five by default. When a variant falls to it, the event `stock.low` is written.
+
+## How do packs and sets count?
+
+A pack of six takes six from its base variant. A set takes from each of its parts. Neither has a level of its own, so one sale is right everywhere at once.
+
+## How do you bring in stock from another system?
+
+Send whole levels with `stock/levels/set` at regular times. Orders that are not shipped yet stay reserved, so do not subtract them yourself. For big lists there is an import in the admin.

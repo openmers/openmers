@@ -1,0 +1,72 @@
+---
+title: "How does an order move on?"
+description: "The three states of an order, shipping, completing, cancelling, returns, changes after the purchase and reacting to them."
+sidebar:
+  label: "Orders"
+---
+
+An order has three states that move on their own: what it is, whether it is paid and whether it is shipped.
+
+| Column | Values |
+| --- | --- |
+| `state` | `placed`, `completed`, `cancelled` |
+| `payment_status` | `awaiting`, `authorized`, `paid`, `partially_refunded`, `refunded` |
+| `fulfillment_status` | `unfulfilled`, `partially_fulfilled`, `fulfilled`, `delivered`, `returned` |
+
+Only `state` is decided by someone. The other two are worked out from the payments, refunds and shipments, in the same step that changes one of them. Never write them yourself.
+
+```text
+placed ──┬──► completed   paid, and everything is shipped
+         └──► cancelled   stock goes back, money is refunded
+```
+
+You cannot add states to this. Use tags, notes or [records of an app](/develop/app-data) for steps of your own, such as "engraving".
+
+## How do you change the state?
+
+```ts
+import { cancelOrder, transitionOrder } from "@openmers/core"
+
+await transitionOrder(ctx, { orderPublicId: "ord_4K2M9QX7TB", to: "completed" })
+```
+
+`applyTransition` below it writes the history of the order, the event, the webhooks and the state in one step, all bound to the state that was read. If someone else was faster, nothing is written and you get `false`. `cancelOrder` does more, because it returns stock and money.
+
+From outside use [`orders/transition`](/reference/admin-orders) and `orders/cancel`.
+
+## What does an order remember?
+
+Everything it was sold with: names, prices, tax rates, address, the version of the terms, the language and the exchange rate. Changing or deleting a product later does not change an old order. Orders are never deleted.
+
+## How does shipping work?
+
+A shipment (`fulfillments`) holds some of the lines. An order can have several. Creating it takes the stock out, and cancelling it before it is shipped puts the stock back. `fulfillment.shipped` sends the mail with the tracking number. The states are `pending`, `shipped`, `delivered` and `cancelled`.
+
+An order on hold (`held_at`) cannot be shipped until the hold is taken off.
+
+## Can an order be changed afterwards?
+
+Yes, before it is shipped. The change is first worked out as a preview with the new total and what is owed or refunded, and then applied as a whole. The code is in `features/orders/edit`.
+
+## How do returns work?
+
+`requested`, then `approved` or `rejected`, then `received`. On receipt you decide which pieces go back into stock and what is refunded. The time limit and exceptions come from the settings.
+
+## How do you react to an order?
+
+| You want to | Use |
+| --- | --- |
+| Do something in the shop | An app with an [event](/develop/app-events) |
+| Tell another system | A [webhook](/develop/webhooks) |
+| Do it in the core | A handler for the [job](/develop/core-events) |
+
+| Event | When |
+| --- | --- |
+| `order.placed` | The order exists |
+| `order.fulfilled` | Everything is shipped |
+| `order.completed`, `order.cancelled` | The state changed |
+| `fulfillment.shipped`, `fulfillment.delivered` | A shipment moved on |
+| `return.requested`, `return.approved`, `return.rejected` | A return moved on |
+| `refund.settled`, `refund.failed` | The provider has answered |
+
+`order.placed` does not mean paid. An order with cash on delivery is placed too. Look at `payment_status` before you send out something that cannot be taken back.

@@ -1,0 +1,79 @@
+---
+title: "How are products stored and read?"
+description: "Products, variants and options, the tables the shop reads from, how a change gets there, and how search works."
+sidebar:
+  label: "Products and search"
+---
+
+There are two sets of tables. The first is what the admin edits, split up so that nothing is stored twice. The second is what the shop reads, prepared so that one query is enough.
+
+## What does the admin edit?
+
+```text
+products ──┬── product_translations     name, slug, description per language
+           ├── product_channels         where it is sold
+           ├── product_options ── values  Color: blue, red
+           ├── product_assets           pictures
+           └── product_variants ──┬── prices          per price list and amount
+                                  ├── stock_levels    per location
+                                  └── variant_components  for sets
+```
+
+What someone buys is always a **variant**. A product without options has exactly one. The variant carries the SKU, weight, tax category, stock and price.
+
+| Field of a variant | What it decides |
+| --- | --- |
+| `fulfillmentType` | `physical` is shipped, `digital` is delivered by download |
+| `trackInventory` | Off means it never sells out |
+| `allowBackorder`, `backorderFloor` | Whether it may be sold below zero, and how far |
+| `minOrderQty`, `orderMultiple` | Least amount, and steps such as six at a time |
+| `baseVariantId`, `unitFactor` | A pack that takes its stock from another variant |
+| `giftCard` | Each piece becomes a gift card code |
+
+A **set** has rows in `variant_components`. It has no stock of its own. It sells as many as its scarcest part allows.
+
+The status of a product is `draft`, `active` or `archived`. A draft with `publishAt` goes live by itself.
+
+## What does the shop read?
+
+| Table | For |
+| --- | --- |
+| `catalog_index` | Lists: one row per channel, language and variant, with name, price range, stock bucket and picture |
+| `catalog_index_facets`, `catalog_index_collections` | Filters and collections |
+| `product_view` | The product page: one JSON document per channel, language and slug |
+| `catalog_fts` | Search, with SQLite's full-text index |
+
+These tables are copies. You can empty and rebuild them at any time.
+
+## How does a change get into the shop?
+
+```text
+products.update ──► atomic: product + reindex job
+                                   │
+                          worker ◄─┘
+                          ├── loads the product with everything around it
+                          ├── builds rows and view for every channel and language
+                          ├── replaces the old rows
+                          └── purges the cached pages by tag
+```
+
+It takes about a second. If you write to `products` with your own SQL, no job is written and the shop goes on showing the old state. Use the functions in `features/catalog`, or add the job with `enqueueStatement`.
+
+Stock causes a rebuild only if the bucket changes, for example from `in_stock` to `low`. Selling one of a hundred pieces changes nothing in the shop.
+
+## How do you add something to the product page?
+
+1. Load it in `features/catalogIndex/load/loadProductSource.ts`.
+2. Put it into the document in `features/catalogIndex/build/buildProductView.ts`.
+3. Add it to the output in `packages/contract/src/shop/catalog.ts`. What is not listed there never reaches a visitor.
+4. Rebuild all products once. Call `startFullReindex(platform, Date.now())` in a [script](/develop/core-scripts), and the worker does the rest.
+
+For a simple value a [custom field](/store/custom-fields) does this without code.
+
+## How does search work?
+
+`GET /api/catalog/search` splits the words, takes accents off and looks for beginnings of words in name, SKU, filter values and description. The result has the same filters and cards as a list.
+
+An outside search engine can follow the same jobs. The type `SearchProvider` in `features/catalogIndex/search/port.ts` describes it. No such module exists yet and lists do not ask one, so you would have to connect it yourself.
+
+More for your own pages: [Products and lists](/develop/storefront-products).

@@ -1,0 +1,84 @@
+---
+title: "How does sign-in work in Openmers?"
+description: "Staff, customers and scripts, the cookies and keys they use, how a session is stored and how a request finds out who is asking."
+sidebar:
+  label: "How sign-in works"
+---
+
+Three kinds of callers use the API: staff, customers and scripts. Each has its own way in, its own tables and its own secret. A customer's session never opens the admin, and the other way round.
+
+| | Staff | Customers | Scripts and agents |
+| --- | --- | --- | --- |
+| Signs in with | E-mail and password, then a code if turned on | E-mail and password | API key |
+| Sent as | Cookie `om_a` | Cookie `om_s` | `Authorization: Bearer omk_live_...` |
+| Lasts | 8 hours without use | 30 days without use | Until it expires or is revoked |
+| Tables | `admin_users`, `admin_sessions`, `admin_accounts` | `users`, `sessions`, `accounts`, `customers` | `api_keys` |
+| Works on | `/rpc/admin` | `/rpc/shop` | `/rpc/admin` and `/api/mcp` |
+
+A visitor who has not signed in has only `om_c`, the signed cookie of the cart.
+
+## What does the work?
+
+[Better Auth](https://www.better-auth.com) checks passwords, creates sessions and handles two-step codes. There are two separate instances:
+
+| File | What it holds |
+| --- | --- |
+| `apps/api/src/auth/adminAuth.ts` | The staff instance |
+| `apps/api/src/auth/customerAuth.ts` | The customer instance |
+| `apps/api/src/admin/auth/` | Routes for staff, such as `auth/login` |
+| `apps/api/src/shop/account/auth.ts` | Routes for customers, such as `account/auth/signIn` |
+| `packages/core/src/features/auth/` | Roles, permissions, invites, reset links, API keys |
+
+The addresses of Better Auth itself are not open. Every call goes through a route of Openmers, which adds limits, the audit log and answers that give nothing away.
+
+## What happens when someone signs in?
+
+```text
+POST /rpc/admin/auth/login { email, password }
+  1. limits: this address on the network, then this e-mail
+  2. Better Auth compares the password with its hash
+  3. a hook refuses staff who are suspended or only invited
+  4. a session row is written, with the hash of its token
+  5. the answer sets the cookie om_a
+```
+
+The database holds only the SHA-256 hash of the token (`hashedSessions.ts`). Someone who reads the table cannot sign in with it. The cookie is `HttpOnly` and `SameSite=Lax`, and `Secure` over HTTPS.
+
+## How does a request find out who is asking?
+
+For `/rpc/admin`, the guard in `apps/api/src/rpc/adminGuard.ts` runs once per request:
+
+1. Is the shop set up? Before that only `setup.*` answers.
+2. Which permission does the contract name? None means `FORBIDDEN`.
+3. A Bearer header is checked as an API key. Otherwise the cookie is read.
+4. The person and their roles are loaded for this channel.
+5. Is the permission among them? If not, `FORBIDDEN`.
+
+For `/rpc/shop`, `loadShopCustomer` reads `om_s`. Without the cookie it asks the database nothing.
+
+## How do you use it in your code?
+
+```ts
+// A route for staff. The guard has already checked the permission.
+const { actor, channel } = c.var.rpc.ctx
+actor.type // "admin" or "apiKey"
+actor.permissions.has("customers:read_pii")
+
+// A route for customers.
+import { requireCustomer } from "../account/requireCustomer"
+
+const customer = requireCustomer(c.var.rpc) // throws UNAUTHENTICATED
+customer.id
+```
+
+Take the customer from here, never from the input. Otherwise anyone can read the orders of others by sending another id.
+
+## How do you end sessions?
+
+Every account has a `session_version`, and each staff session carries a copy. If the two differ, the session no longer counts. Add `bumpAdminSessionVersion` to the same `atomic` as a change of rights, and it applies from the next request on.
+
+## Which secrets are involved?
+
+`OPENMERS_AUTH_SECRET` signs the cookies. Each purpose uses its own key made from it. If you change it, everybody has to sign in again, carts of visitors are lost, gift card codes stop working and staff with two-step sign-in need to set it up again. Keep it with your [backup](/hosting/backup).
+
+Next: [Staff sign-in](/develop/auth-staff), [Customer sign-in](/develop/auth-customers), [Permissions in code](/develop/auth-permissions) and [API keys](/develop/auth-api-keys).

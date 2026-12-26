@@ -1,0 +1,79 @@
+---
+title: "Ürünler nasıl saklanır ve okunur?"
+description: "Ürün, varyant ve seçenekler, mağazanın okuduğu tablolar, değişikliğin oraya ulaşması ve aramanın çalışması."
+sidebar:
+  label: "Ürünler ve arama"
+---
+
+İki grup tablo vardır. İlki panelin düzenlediği tablolardır, hiçbir bilgi iki kez saklanmaz. İkincisi mağazanın okuduğu tablolardır, tek sorgu yetecek biçimde hazırlanır.
+
+## Panel neyi düzenler?
+
+```text
+products ──┬── product_translations     her dilde ad, slug, açıklama
+           ├── product_channels         satıldığı kanallar
+           ├── product_options ── değerler  Renk: mavi, kırmızı
+           ├── product_assets           görseller
+           └── product_variants ──┬── prices          fiyat listesi ve adede göre
+                                  ├── stock_levels    her depo için
+                                  └── variant_components  setler için
+```
+
+Satın alınan şey her zaman **varyanttır**. Seçeneği olmayan ürünün tek varyantı vardır. SKU, ağırlık, vergi kategorisi, stok ve fiyat varyanta aittir.
+
+| Varyantın alanı | Neyi belirler? |
+| --- | --- |
+| `fulfillmentType` | `physical` kargolanır, `digital` indirilir |
+| `trackInventory` | Kapalıysa ürün hiç tükenmez |
+| `allowBackorder`, `backorderFloor` | Sıfırın altında satılıp satılmayacağı ve sınırı |
+| `minOrderQty`, `orderMultiple` | En az adet ve altışar altışar gibi artış |
+| `baseVariantId`, `unitFactor` | Stoğunu başka bir varyanttan alan paket |
+| `giftCard` | Her adet bir hediye kartı koduna dönüşür |
+
+**Setin** `variant_components` tablosunda satırları vardır. Kendi stoğu yoktur. En az kalan parçası ne kadarına izin veriyorsa o kadar satılır.
+
+Ürünün durumu `draft`, `active` veya `archived` olur. `publishAt` değeri olan taslak kendiliğinden yayına girer.
+
+## Mağaza neyi okur?
+
+| Tablo | Ne için? |
+| --- | --- |
+| `catalog_index` | Listeler. Her kanal, dil ve varyant için ad, fiyat aralığı, stok düzeyi ve görsel içeren bir satır |
+| `catalog_index_facets`, `catalog_index_collections` | Filtreler ve koleksiyonlar |
+| `product_view` | Ürün sayfası. Her kanal, dil ve slug için bir JSON belgesi |
+| `catalog_fts` | SQLite'ın tam metin diziniyle arama |
+
+Bu tablolar kopyadır. Dilediğiniz zaman boşaltıp yeniden üretebilirsiniz.
+
+## Değişiklik mağazaya nasıl ulaşır?
+
+```text
+products.update ──► atomic: ürün + reindex işi
+                                   │
+                          işçi ◄───┘
+                          ├── ürünü çevresindeki her şeyle yükler
+                          ├── her kanal ve dil için satırları ve belgeyi üretir
+                          ├── eski satırları değiştirir
+                          └── önbellekteki sayfaları etikete göre siler
+```
+
+Bu yaklaşık bir saniye sürer. `products` tablosuna kendi SQL'inizle yazarsanız iş oluşmaz ve mağaza eski hâli göstermeye devam eder. `features/catalog` içindeki işlevleri kullanın ya da işi `enqueueStatement` ile ekleyin.
+
+Stok, yalnız düzeyi değişirse yeniden üretime yol açar, örneğin `in_stock` yerine `low` olunca. Yüz adetten birinin satılması mağazada bir şey değiştirmez.
+
+## Ürün sayfasına nasıl bilgi eklenir?
+
+1. Bilgiyi `features/catalogIndex/load/loadProductSource.ts` içinde yükleyin.
+2. `features/catalogIndex/build/buildProductView.ts` içinde belgeye koyun.
+3. `packages/contract/src/shop/catalog.ts` içindeki yanıta ekleyin. Orada yazmayan alan ziyaretçiye ulaşmaz.
+4. Bütün ürünleri bir kez yeniden üretin. Bir [betikte](/develop/core-scripts) `startFullReindex(platform, Date.now())` çağırın, gerisini işçi yapar.
+
+Basit bir değer için [özel alan](/store/custom-fields) aynı işi kodsuz yapar.
+
+## Arama nasıl çalışır?
+
+`GET /api/catalog/search` metni sözcüklere ayırır, aksanları kaldırır ve ad, SKU, filtre değerleri ve açıklamada sözcük başlarını arar. Sonuçta listelerdeki filtreler ve kartlar bulunur.
+
+Dışarıdaki bir arama motoru aynı işleri izleyebilir. Biçimini `features/catalogIndex/search/port.ts` içindeki `SearchProvider` tanımlar. Henüz böyle bir modül yoktur ve listeler ona sormaz, bağlantıyı sizin kurmanız gerekir.
+
+Kendi sayfalarınız için [Ürünler ve listeler](/develop/storefront-products) sayfasına bakın.

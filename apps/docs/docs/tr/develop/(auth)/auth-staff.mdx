@@ -1,0 +1,72 @@
+---
+title: "Ekip nasıl oturum açar?"
+description: "İlk sahip, davetler, ikinci adımlı giriş, unutulan parolalar, sınırlar ve askıya alınan hesaplar."
+sidebar:
+  label: "Ekip girişi"
+---
+
+Ekip hesabı ya kurulumda ya da davetle oluşur. Panele kimse kendi kendine kayıt olamaz.
+
+## İlk hesap nereden gelir?
+
+`setup/create` çağrısı oluşturur. Sahibi, SuperAdmin rolünü ve kurulum kilidini tek adımda yazar. İkinci çağrı `SETUP_DONE` döner. İki çağrı aynı anda gelse de yalnız biri geçer.
+
+## Davet nasıl çalışır?
+
+```ts
+await admin("invites/create", {
+  email: "ada@example.com",
+  assignments: [{ roleId: "rol_4K2M9QX7TB", channelId: null }], // null = every channel
+})
+```
+
+1. Hesap `invited` durumuyla ve rolleriyle yazılır. Henüz oturum açamaz.
+2. Yedi gün geçerli, tek kullanımlık bir bağlantı e-postayla gider. Veritabanında yalnız kodunun özeti durur.
+3. `auth/acceptInvite` kodu ve ilk parolayı alır. Durum `active` olur.
+
+Aynı adrese gönderilen yeni davet eskisini geçersiz kılar. Kimse kendi yetkilerinden fazlasını içeren bir rol veremez.
+
+Girdinin tamamı [Admin API: invites](/reference/admin-invites) sayfasında.
+
+## Koddan nasıl oturum açılır?
+
+```ts
+const answer = await post("/rpc/admin/auth/login", { email, password })
+
+if (answer.twoFactor) {
+  // No session yet. Ask for the code of the authenticator app or a recovery code.
+  await post("/rpc/admin/auth/twoFactorVerify", { code, trustDevice: true })
+}
+
+const me = await post("/rpc/admin/me", {})
+```
+
+Çerezleri çağrılar arasında saklayın. İlk çağrı, ikincinin ihtiyaç duyduğu kısa ömürlü bir çerez verir. Betik yazıyorsanız bunun yerine [API anahtarı](/develop/auth-api-keys) kullanın.
+
+`me`, oturumun kime ait olduğunu ve bu kanalda neler yapabildiğini söyler. Panel menüleri ve düğmeleri buna göre gizler. API her durumda yeniden kontrol eder.
+
+## İki adımlı giriş nasıl çalışır?
+
+| Çağrı | Ne yapar? |
+| --- | --- |
+| `auth/twoFactorStart` | Parolayı ister, QR kodunun adresini ve kurtarma kodlarını döndürür |
+| `auth/twoFactorConfirm` | İlk doğru koddan sonra özelliği açar |
+| `auth/twoFactorVerify` | Kodla veya kurtarma koduyla girişi tamamlar |
+| `auth/twoFactorCodes` | Yeni kurtarma kodları üretir |
+| `auth/twoFactorStop` | Parolayla kapatır |
+
+Uygulamanın gizli değeri ve kurtarma kodları şifreli saklanır. Hem telefonunu hem kodlarını kaybeden kişiye bir ekip arkadaşı yardım eder ve kişinin paneldeki sayfasından özelliği kapatır (`admins/resetTwoFactor`). Bunun için o arkadaşın, kişinin bütün yetkilerine sahip olması gerekir. Kişinin oturumları da sonlanır.
+
+## Parola unutulursa ne olur?
+
+`auth/requestPasswordReset` her zaman `ok` döner. Etkin ekip üyesine bir saat geçerli, tek kullanımlık bağlantı gider. `auth/resetPassword` kodu ve yeni parolayı alır, bütün oturumları sonlandırır. Bunun için çalışan bir [e-posta servisi](/settings/notifications) gerekir.
+
+## Parola denemeleri nasıl durdurulur?
+
+- Giriş istekleri hem ağ adresi hem e-posta için sayılır. Sınır aşılınca `RATE_LIMITED` döner.
+- Yanlış parola, bilinmeyen e-posta ve askıya alınmış hesap aynı `UNAUTHENTICATED` yanıtını yaklaşık aynı sürede alır.
+- İkinci adımda çok sayıda yanlış kod, bu adımı bir süre kilitler.
+
+## Birinin erişimi nasıl kaldırılır?
+
+`admins/setStatus` çağrısına `suspended` verin. Oturumları hemen sonlanır. Açık sıfırlama bağlantıları ve oluşturduğu API anahtarları da çalışmaz. Denetim kaydı onlara başvurduğu için hesaplar silinmez. Son etkin SuperAdmin askıya alınamaz.
