@@ -244,5 +244,13 @@
   "mail_warehouse_shipping": "Shipping method: {method}",
   "mail_warehouse_reply": "Once it is on its way, reply with the carrier and tracking number.",
   "mail_warehouse_cancelled": "Do not send order {number}: it was cancelled",
-  "mail_warehouse_cancelled_intro": "These items stay at {location}:"
+  "mail_warehouse_cancelled_intro": "These items stay at {location}:",
+  "mail_order_waits_for_your_approval": "An order of {company} waits for your approval",
+  "mail_buyer_asks_to_approve": "{buyer} asks you to approve an order for {company}.",
+  "mail_review_the_order": "Review the order",
+  "mail_your_order_was_approved": "Your order was approved",
+  "mail_your_order_was_not_approved": "Your order was not approved",
+  "mail_your_order_for_company_was_approved": "Your order of {total} for {company} was approved. It is not placed yet: open it to choose how to pay.",
+  "mail_your_order_for_company_was_not_approved": "Your order of {total} for {company} was not approved. You can change it and ask again.",
+  "mail_place_the_order": "Place the order"
 }

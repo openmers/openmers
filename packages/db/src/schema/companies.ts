@@ -27,6 +27,9 @@ export const companies = sqliteTable(
     // most the company may owe on orders paid later, in `credit_currency`; empty = no limit
     creditLimit: integer("credit_limit"),
     creditCurrency: text("credit_currency"),
+    // an order of this gross amount or more waits for an approver, in `approval_currency`; empty = never
+    approvalFrom: integer("approval_from"),
+    approvalCurrency: text("approval_currency"),
     // Company price list; takes precedence over customer-group price lists in cart pricing.
     priceListId: integer("price_list_id").references(() => priceLists.id),
     version: integer("version").notNull().default(0),

@@ -29,6 +29,7 @@ const {
   ordersPath,
   addressesPath,
   companyPath,
+  quickOrderPath,
   signInPath,
   signUpPath,
   forgotPath,
@@ -80,7 +81,7 @@ const { t } = Astro.locals
 
   {
     kind === "overview" && customer && (
-      <AccountOverview customer={customer} accountPath={accountPath} ordersPath={ordersPath} addressesPath={addressesPath} companyPath={companyPath} />
+      <AccountOverview customer={customer} accountPath={accountPath} ordersPath={ordersPath} addressesPath={addressesPath} companyPath={companyPath} quickOrderPath={quickOrderPath} />
     )
   }
 

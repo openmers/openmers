@@ -14,8 +14,11 @@ type Props = {
   ordersPath: string
   addressesPath: string
   companyPath: string
+  /** Only where companies buy. */
+  quickOrderPath: string | null
 }
-const { customer, accountPath, ordersPath, addressesPath, companyPath } = Astro.props
+const { customer, accountPath, ordersPath, addressesPath, companyPath, quickOrderPath } =
+  Astro.props
 ---
 
 <Card class="max-w-md">
@@ -24,6 +27,7 @@ const { customer, accountPath, ordersPath, addressesPath, companyPath } = Astro.
   <a href={ordersPath} class="mt-4 inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.my_orders()}</a>
   <a href={addressesPath} class="mt-2 block text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.my_addresses()}</a>
   <a href={companyPath} class="mt-2 block text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.company_account()}</a>
+  {quickOrderPath && <a href={quickOrderPath} class="mt-2 block text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.quick_order()}</a>}
   <form method="post" action={accountPath} class="mt-2">
     <input type="hidden" name="action" value="exportData" />
     <Button variant="link" size="sm" type="submit" class="px-0">{m.download_my_data()}</Button>

@@ -6,7 +6,7 @@ sidebar:
 ---
 
 ```ts
-import { expiredQuery } from "@openmers/core"
+import { approvalState } from "@openmers/core"
 ```
 
 ## Functions
@@ -17,6 +17,15 @@ Location allocation (pure): the total quantity of each stock-tracked variant goe
 
 ```ts
 function allocateStock(data: CartData): StockLine[];
+```
+
+### approvalState
+
+```ts
+function approvalState(company: {
+  id: number;
+  state: OrderCompanyState;
+} | null, data: CartData, totals: CartTotals): ApprovalState;
 ```
 
 ### availableCredit
@@ -60,6 +69,20 @@ function createReservation(ctx: {
 }>;
 ```
 
+### decideApproval
+
+The approver's answer, once; `CONFLICT` when somebody answered or the buyer took it back.
+
+```ts
+function decideApproval(ctx: ApprovalCtx, input: {
+  customerId: number;
+  cartPublicId: string;
+  version: number;
+  approved: boolean;
+  reason: string | null;
+}): Promise<void>;
+```
+
 ### expiredQuery
 
 Expired open reservations of the given methods (`checkout_reservations_open_idx`).
@@ -84,6 +107,17 @@ Stable policy version for a legal page set: `role:version` pairs sorted by role 
 function legalPolicyVersionFrom(versions: LegalPageVersions): string | null;
 ```
 
+### listApprovals
+
+Orders set aside for an answer: the customer's own, and those they may answer. Newest first.
+
+```ts
+function listApprovals(p: Pick<Platform, "batch">, input: {
+  customerId: number;
+  channelId: number;
+}): Promise<ApprovalItem[]>;
+```
+
 ### markPaymentPending
 
 `active → payment_pending` when the provider reports the payment as started. Release and settlement both accept `payment_pending`; a second call is a no-op.
@@ -95,6 +129,14 @@ function markPaymentPending(ctx: {
 }, input: {
   reservationPublicId: string;
 }): Promise<boolean>;
+```
+
+### readOrderCompany
+
+Current status and role of one customer in one company; `null` when the membership is gone.
+
+```ts
+function readOrderCompany(p: Pick<Platform, "batch">, customerId: number, companyId: number): Promise<OrderCompanyState>;
 ```
 
 ### reconcileJob
@@ -133,12 +175,39 @@ function releaseReservationStatements(reservation: {
 }): AtomicStatement[];
 ```
 
+### requestApproval
+
+Puts the cart aside until an approver of the company answers; the approvers get a mail.
+
+```ts
+function requestApproval(ctx: ApprovalCtx, input: {
+  data: CartData;
+  totals: CartTotals;
+  companyId: number;
+  customerId: number;
+  note: string | null;
+  lang: string;
+}): Promise<void>;
+```
+
 ### resolveOrderCompany
 
 Company an order belongs to. The company id, when given, is a public id and must match one of the customer's own memberships. Zero memberships means no company (an explicit id is refused); one membership binds automatically only when it can order (approved, order role), else the order stays personal (another id is refused); two or more require an explicit id. An explicit id is bound as is: approval and role checks stay in createReservation.
 
 ```ts
 function resolveOrderCompany(p: Pick<Platform, "batch">, customerId: number | null, companyPublicId?: string): Promise<number | null>;
+```
+
+### resumeApproval
+
+The buyer goes on with the order: to pay it once approved, or to change it.
+
+```ts
+function resumeApproval(ctx: Pick<ApprovalCtx, "platform" | "now">, input: {
+  customerId: number;
+  channelId: number;
+  cartPublicId: string;
+}): Promise<void>;
 ```
 
 ### settle
@@ -215,10 +284,44 @@ const checkoutEvents: readonly [EventDefinition<"order.placed", {
   order: string;
   reservation: string;
   late: boolean;
+}>, EventDefinition<"company.approval_requested", {
+  cart: string;
+}>, EventDefinition<"company.approval_decided", {
+  cart: string;
 }>];
 ```
 
 ## Types
+
+### ApprovalItem
+
+```ts
+type ApprovalItem = {
+  id: string;
+  version: number;
+  company: {
+    id: string;
+    name: string;
+  };
+  buyer: {
+    name: string | null;
+    email: string;
+  };
+  approval: CartApproval;
+  /** The reader asked for it. */
+  own: boolean;
+  /** The reader may answer. */
+  canDecide: boolean;
+};
+```
+
+### ApprovalState
+
+`needed`: an approver of the company has to agree first. `approved`: they did, to this order.
+
+```ts
+type ApprovalState = "none" | "needed" | "approved";
+```
 
 ### CheckoutErrorCode
 

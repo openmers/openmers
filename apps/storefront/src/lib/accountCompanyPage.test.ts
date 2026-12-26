@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { type AccountCompanyContext, handleAccountCompany } from "./accountCompanyPage"
 
 const api = vi.hoisted(() => ({
-  account: { company: { get: vi.fn(), apply: vi.fn() } },
+  account: {
+    company: {
+      get: vi.fn(),
+      apply: vi.fn(),
+      approvals: { list: vi.fn(async () => ({ items: [] })), decide: vi.fn(), resume: vi.fn() },
+    },
+  },
 }))
 
 vi.mock("./api", () => ({
@@ -47,6 +53,27 @@ beforeEach(() => {
 })
 
 describe("handleAccountCompany", () => {
+  it("answers an order that waits, and opens the checkout of one's own", async () => {
+    const post = async (fields: Record<string, string>) => {
+      const formData = new FormData()
+      for (const [name, value] of Object.entries(fields)) formData.set(name, value)
+      const result = await handleAccountCompany(context({ method: "POST", formData }))
+      return "response" in result ? result.response.headers.get("location") : null
+    }
+    const { decide, resume } = api.account.company.approvals
+    expect(await post({ action: "reject", id: "cart_1", version: "3", reason: " No " })).toBe(
+      "/account/company?status=approval_rejected",
+    )
+    expect(decide).toHaveBeenCalledWith({ id: "cart_1", version: 3, approve: false, reason: "No" })
+    expect(await post({ action: "resume", id: "cart_1", company: "com_1" })).toBe(
+      "/checkout?company=com_1",
+    )
+    resume.mockRejectedValueOnce(new RpcError("NOT_FOUND"))
+    expect(await post({ action: "resume", id: "cart_1" })).toBe(
+      "/account/company?error=approval_gone",
+    )
+  })
+
   it("answers an unknown language with 404 and skips the API", async () => {
     const Astro = context({ lang: "zz" })
     const result = await handleAccountCompany(Astro)

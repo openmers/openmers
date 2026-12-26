@@ -2,6 +2,7 @@
 import { taxIdHint, taxIdTypeHint } from "../../../lib/accountCompany"
 import type { AccountCompanyProps } from "../../../lib/accountCompanyView"
 import { m } from "../../../paraglide/messages.js"
+import CompanyApprovals from "../components/CompanyApprovals.astro"
 import Alert from "../components/ui/Alert.astro"
 import Button from "../components/ui/Button.astro"
 import Card from "../components/ui/Card.astro"
@@ -22,6 +23,7 @@ const {
   errorMessage,
   memberships,
   form,
+  approvals,
 } = Astro.props
 const { t } = Astro.locals
 ---
@@ -132,6 +134,8 @@ const { t } = Astro.locals
       </Card>
     )
   }
+
+  {approvals.length > 0 && <CompanyApprovals approvals={approvals} actionPath={companyPath} />}
 
   <a href={accountPath} class="mt-8 inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80">{m.back_to_your_account()}</a>
 </Layout>

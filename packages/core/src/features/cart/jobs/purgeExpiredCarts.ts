@@ -10,15 +10,14 @@ export type PurgeExpiredCartsInput = {
 }
 
 /**
- * Carts eligible for deletion: `active` carts past `expires_at` with no checkout reservation,
+ * Carts eligible for deletion: open carts (also those nobody approved) past `expires_at` with no checkout reservation,
  * order or payment attempt pointing at them. A reservation may already be released or expired but
- * is kept for its own retention window, so it still blocks the cart. `closed` and
- * `awaiting_approval` carts are left alone (abandoned carts are stale `active` ones; there is no
- * separate `abandoned` status). Oldest expiry first, bounded.
+ * is kept for its own retention window, so it still blocks the cart. `closed`
+ * carts are left alone (there is no separate `abandoned` status). Oldest expiry first, bounded.
  */
 function eligibleCartsSql(now: number, limit: number) {
   return sql`SELECT "id" FROM "carts" c
-    WHERE c."status" = 'active' AND c."expires_at" < ${now} AND c."draft" IS NULL
+    WHERE c."status" IN ('active', 'awaiting_approval') AND c."expires_at" < ${now} AND c."draft" IS NULL
       AND NOT EXISTS (SELECT 1 FROM "checkout_reservations" r WHERE r."cart_id" = c."id")
       AND NOT EXISTS (SELECT 1 FROM "orders" o
         JOIN "checkout_reservations" r ON o."reservation_id" = r."id" WHERE r."cart_id" = c."id")

@@ -9,7 +9,7 @@ import { findPriceList } from "../priceLists/statements"
 import type { PricingCtx } from "../types"
 
 /**
- * Takes the prices of these variants out of the list, quantity tiers included. A list that follows
+ * Takes the prices of these variants out of the list, quantity tiers included unless `minQty` names one. A list that follows
  * another one gives them the price of its rule again. Variants `mayWrite` refuses are left alone.
  */
 export async function clearPrices(
@@ -17,6 +17,7 @@ export async function clearPrices(
   input: {
     priceListPublicId: string
     variantPublicIds: readonly string[]
+    minQty?: number
     mayWrite?: (variantPublicId: string) => Promise<boolean>
   },
 ): Promise<{ cleared: number }> {
@@ -28,7 +29,8 @@ export async function clearPrices(
   const list = await findPriceList(p.db, input.priceListPublicId, channel.id)
   if (variants.length === 0) return { cleared: 0 }
   await p.atomic([
-    sqlStatement(sql`DELETE FROM "prices" WHERE "price_list_id" = ${list.id} AND "variant_id" IN
+    sqlStatement(sql`DELETE FROM "prices" WHERE "price_list_id" = ${list.id}
+      AND ${input.minQty === undefined ? sql`TRUE` : sql`"min_qty" = ${input.minQty}`} AND "variant_id" IN
       (SELECT "id" FROM "product_variants"
         WHERE "public_id" IN (SELECT value FROM json_each(${JSON.stringify(variants)})))`),
     ...(await refollowStatements(p.db, list, variants, now)),

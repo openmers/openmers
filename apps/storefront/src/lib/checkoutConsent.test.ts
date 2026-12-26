@@ -9,7 +9,12 @@ function form(entries: Record<string, string>): FormData {
   return data
 }
 
-const context = { checkoutPath: "/checkout", cartPath: "/cart", headers: {} }
+const context = {
+  checkoutPath: "/checkout",
+  cartPath: "/cart",
+  companyPath: "/account/company",
+  headers: {},
+}
 
 function client(reserve: ReturnType<typeof vi.fn>) {
   return {

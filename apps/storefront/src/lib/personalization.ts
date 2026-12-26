@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { formatPrice } from "./money"
 
 // Storefront view of a product's personalization definition (05-sepet §1.1). The API revalidates
 // every submitted value; this only decides which inputs to render and how to read them back from a
@@ -28,9 +29,25 @@ const fieldSchema = z.discriminatedUnion("type", [
 const definitionSchema = z.object({
   enabled: z.literal(true),
   fields: z.array(fieldSchema).min(1).max(10),
+  surcharge: z
+    .array(
+      z.union([
+        z.object({ when: key, percent: z.number() }),
+        z.object({ when: key, amount: z.number(), currency: z.string() }),
+        z.object({ when: key, amount: z.record(z.string(), z.number()) }),
+      ]),
+    )
+    .catch([]),
 })
+type Surcharge = z.infer<typeof definitionSchema>["surcharge"]
 
-type BaseField = { key: string; label: string; required: boolean }
+type BaseField = {
+  key: string
+  label: string
+  required: boolean
+  /** What filling it in adds to each piece, e.g. `+$5.00`. */
+  extraText?: string
+}
 export type PersonalizationFieldModel =
   | (BaseField & {
       type: "text"
@@ -49,11 +66,30 @@ function labelText(raw: z.infer<typeof label>, lang: string, fallback: string): 
   return raw?.[lang] ?? fallback
 }
 
+function extraText(rules: Surcharge, field: string, currency: string, lang: string) {
+  const parts = rules.flatMap((rule) => {
+    if (rule.when !== field) return []
+    if ("percent" in rule) return rule.percent > 0 ? [`+${rule.percent}%`] : []
+    const amount =
+      typeof rule.amount !== "number"
+        ? rule.amount[currency]
+        : "currency" in rule && rule.currency === currency
+          ? rule.amount
+          : undefined
+    return amount ? [`+${formatPrice(amount, currency, lang)}`] : []
+  })
+  return parts.length > 0 ? { extraText: parts.join(" ") } : {}
+}
+
 /**
  * `product_view.data.personalization` → render model. A disabled, missing or malformed definition is
  * `null`, matching the server's "never trust the storefront flag" rule for `enabled`.
  */
-export function toPersonalization(raw: unknown, lang: string): PersonalizationModel | null {
+export function toPersonalization(
+  raw: unknown,
+  lang: string,
+  currency: string,
+): PersonalizationModel | null {
   const parsed = definitionSchema.safeParse(raw)
   if (!parsed.success) return null
   return {
@@ -62,6 +98,7 @@ export function toPersonalization(raw: unknown, lang: string): PersonalizationMo
         key: field.key,
         label: labelText(field.label, lang, field.key),
         required: field.required,
+        ...extraText(parsed.data.surcharge, field.key, currency, lang),
       }
       if (field.type === "text") {
         return {

@@ -525,6 +525,88 @@ Applies for a company account.
 }
 ```
 
+## account.company.approvals.list
+
+Orders of the company that wait for approval, and the customer's own requests.
+
+`POST /rpc/shop/account/company/approvals/list`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    version: number
+    company: {
+      id: string
+      name: string
+    }
+    buyer: {
+      name: string | null
+      email: string
+    }
+    requestedAt: number
+    note: string | null
+    status: "waiting" | "approved" | "rejected"
+    reason: string | null
+    total: number
+    currency: string
+    lines: {
+      name: string
+      sku: string
+      quantity: number
+      amount: number
+    }[]
+    own: boolean
+    canDecide: boolean
+  }[]
+}
+```
+
+## account.company.approvals.decide
+
+Approves or declines a waiting order.
+
+`POST /rpc/shop/account/company/approvals/decide`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  approve: boolean
+  reason?: string // up to 1000 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## account.company.approvals.resume
+
+Makes the order the buyer's cart again after the answer, or takes back one that still waits.
+
+`POST /rpc/shop/account/company/approvals/resume`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`account.company.approvals.decide`](#accountcompanyapprovalsdecide)
+
 ## account.credit.get
 
 Store credit the customer can spend.

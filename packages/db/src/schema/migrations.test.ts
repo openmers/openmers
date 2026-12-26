@@ -133,6 +133,7 @@ describe("migrations", () => {
       "0115_location-fulfillment-email.sql",
       "0116_marketing.sql",
       "0117_store-app-source.sql",
+      "0118_order-approval.sql",
     ])
   })
 

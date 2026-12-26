@@ -36,6 +36,7 @@ import { createShopApi, getChannelInfo } from "./api"
 import { safeNextPath } from "./nextPath"
 import { langInPath } from "./pageAddress"
 import { formatPrice } from "./present"
+import { quickOrderPath } from "./quickOrderPage"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 import { loadFavourites } from "./wishlist"
 
@@ -201,6 +202,7 @@ export async function handleAccountPage(
     description: accountTitle(kind),
     kind,
     ...paths(lang, defaultLang),
+    quickOrderPath: info.type === "b2c" ? null : quickOrderPath(lang, defaultLang),
     needsEmail: info.sendsEmail === false && (kind === "signUp" || kind === "forgot"),
     statusMessage: accountStatusMessage(Astro.url.searchParams.get("status")),
     errorMessage:

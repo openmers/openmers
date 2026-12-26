@@ -99,6 +99,13 @@ const breadcrumbLd = jsonLdScript(
         {current?.unitPriceText && (
           <p class="text-sm text-muted-foreground">{current.unitPriceText}</p>
         )}
+        {current?.quantityPrices && (
+          <ul class="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">
+            {current.quantityPrices.map((price) => (
+              <li>{m.or_more_each({ from: price.from, price: price.priceText })}</li>
+            ))}
+          </ul>
+        )}
       </div>
       {
         wishlist && product.id && (

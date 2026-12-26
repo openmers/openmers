@@ -13,7 +13,7 @@ const definition = {
 
 describe("toPersonalization", () => {
   it("resolves labels and text defaults for the requested language", () => {
-    const model = toPersonalization(definition, "tr")
+    const model = toPersonalization(definition, "tr", "USD")
     expect(model?.fields).toEqual([
       {
         key: "engraving",
@@ -31,10 +31,10 @@ describe("toPersonalization", () => {
   })
 
   it("returns null for a disabled, missing or malformed definition", () => {
-    expect(toPersonalization({ enabled: false }, "en")).toBeNull()
-    expect(toPersonalization(null, "en")).toBeNull()
-    expect(toPersonalization({ enabled: true, fields: [] }, "en")).toBeNull()
-    expect(toPersonalization({ enabled: true }, "en")).toBeNull()
+    expect(toPersonalization({ enabled: false }, "en", "USD")).toBeNull()
+    expect(toPersonalization(null, "en", "USD")).toBeNull()
+    expect(toPersonalization({ enabled: true, fields: [] }, "en", "USD")).toBeNull()
+    expect(toPersonalization({ enabled: true }, "en", "USD")).toBeNull()
   })
 })
 
@@ -61,5 +61,23 @@ describe("personalizationFromFormData", () => {
   it("is undefined when the form has no personalization fields", () => {
     expect(personalizationFromFormData(form([["quantity", "1"]]))).toBeUndefined()
     expect(personalizationFromFormData(form([["personalization[text][x]", "   "]]))).toBeUndefined()
+  })
+
+  it("says what a field adds to the price in the shown currency", () => {
+    const raw = {
+      enabled: true,
+      fields: [
+        { key: "gift", type: "boolean" },
+        { key: "text", type: "text" },
+        { key: "size", type: "select", options: ["S"] },
+      ],
+      surcharge: [
+        { when: "gift", amount: { USD: 500, EUR: 450 } },
+        { when: "text", percent: 10 },
+        { when: "size", amount: 100, currency: "EUR" },
+      ],
+    }
+    const extras = toPersonalization(raw, "en", "USD")?.fields.map((field) => field.extraText)
+    expect(extras).toEqual(["+$5.00", "+10%", undefined])
   })
 })

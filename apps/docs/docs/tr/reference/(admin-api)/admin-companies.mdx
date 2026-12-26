@@ -86,6 +86,10 @@ Read one company with its members, credit limit and what it owes.
       amount: number // 0 to 1000000000000
       currency: string
     } | null
+    approvalLimit: {
+      amount: number // 0 to 1000000000000
+      currency: string
+    } | null
     owed: {
       amount: number
       currency: string
@@ -178,7 +182,7 @@ Create a company; the default status is pending.
 
 ## companies.update
 
-Update a company's name, tax fields, payment terms, credit limit, price list or status with a version check.
+Update a company's name, tax fields, payment terms, credit limit, order approval limit, price list or status with a version check.
 
 `POST /rpc/admin/companies/update` Yetki: `customers:write`
 
@@ -194,6 +198,10 @@ Update a company's name, tax fields, payment terms, credit limit, price list or 
     taxIdType?: string | null
     paymentTermsDays?: number | null
     creditLimit?: {
+      amount: number // 0 to 1000000000000
+      currency: string
+    } | null
+    approvalLimit?: {
       amount: number // 0 to 1000000000000
       currency: string
     } | null

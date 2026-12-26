@@ -46,6 +46,7 @@ export {
 } from "./personalization/validate"
 export type {
   CartAddress,
+  CartApproval,
   CartData,
   CartDraft,
   CartLineData,

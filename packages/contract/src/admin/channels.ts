@@ -29,7 +29,11 @@ const domainSchema = z
   .max(253)
   .regex(/^[A-Za-z0-9.-]+(:\d+)?\.?$/)
 
+const channelTypeSchema = z.enum(["b2c", "b2b", "hybrid"])
+
 const channelDetailSchema = channelItemSchema.extend({
+  /** Who buys here: shoppers, companies or both. */
+  type: channelTypeSchema,
   syncPrices: z.boolean(),
   langs: z.array(z.string()),
   /** Added languages buyers do not see yet; texts can already be written in them. */
@@ -63,6 +67,11 @@ export const channelUpdateInputSchema = z.object({
   version: z.number().int().min(0),
   statementName: z.string().trim().max(200).nullable().optional(),
   syncPrices: z.boolean().optional(),
+  type: channelTypeSchema
+    .optional()
+    .describe(
+      "Who buys here: b2c = shoppers, b2b = companies, hybrid = both. b2b and hybrid open the quick order page.",
+    ),
   defaultCurrency: currencySchema,
   currencies: z.array(currencySchema).min(1).max(50),
   defaultLang: langSchema,
@@ -83,7 +92,7 @@ export const adminChannelsUpdate = adminProcedure("channels:write")
     agentTool({
       risk: "write",
       summary:
-        "Update a channel's store name, default currency, timezone and languages: add, publish, hide or remove one.",
+        "Update a channel's store name, buyers (shoppers, companies or both), default currency, timezone and languages: add, publish, hide or remove one.",
     }),
   )
   .input(channelUpdateInputSchema)

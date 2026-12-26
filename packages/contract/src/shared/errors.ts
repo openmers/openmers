@@ -25,6 +25,8 @@ export const errorCodes = [
   "REFUND_EXCEEDS",
   // B2B: the company is not approved or the member role may not order.
   "COMPANY_ORDER_NOT_ALLOWED",
+  // B2B: an approver of the company has to agree to the order first.
+  "APPROVAL_REQUIRED",
   // Channel domains: the write would leave the store or the caller's own host unreachable.
   "DOMAIN_LOCKED",
   // Setup gate (`setupGate`): admin is closed before setup / setup is locked afterwards.

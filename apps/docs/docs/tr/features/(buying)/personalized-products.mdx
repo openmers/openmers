@@ -30,4 +30,6 @@ Siparişin satırında. Aynı ürün iki farklı metinle sepette iki satır olur
 
 ## Ek ücret alınabilir mi?
 
-Alınabilir. Doldurulan her alan için sabit tutar veya yüzde eklenir. Ürün formunda henüz alanı olmadığı için tutar [Admin API](/reference/admin-products) ile `personalization.surcharge` içine yazılır.
+Alınabilir. Alanın **Ek ücret** ayarında tutar veya fiyatın yüzdesini seçin. Alıcı alanı doldurunca her adede eklenir. Ürün sayfası ek ücreti sorunun yanında gösterir, örneğin "Kazıma (+₺50,00)".
+
+Tutar, kanalın her para birimi için ayrı istenir. Alıcının para biriminde tutar yoksa ürün o alan doluyken satın alınamaz.

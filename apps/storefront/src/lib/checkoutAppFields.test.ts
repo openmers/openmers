@@ -3,7 +3,12 @@ import { expect, it, vi } from "vitest"
 import { runCheckoutAction } from "./checkout"
 import { keepOrderForm } from "./checkoutAppFields"
 
-const context = { checkoutPath: "/checkout", cartPath: "/cart", headers: {} }
+const context = {
+  checkoutPath: "/checkout",
+  cartPath: "/cart",
+  companyPath: "/account/company",
+  headers: {},
+}
 
 function orderForm() {
   const form = new FormData()

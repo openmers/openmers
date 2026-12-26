@@ -32,6 +32,16 @@ const answer = await shop.call(
 - **`total`**: ziyaretçinin gördüğü tutar. Fiyat bu arada değiştiyse `CART_CHANGED` döner ve kimse onaylamadığı bir tutarı ödemez.
 - **`consents`**: mağazanın yayında satış koşulları varsa `terms` gerekir. Bağlantısını `catalog/legal-pages` verir.
 
+## Şirketin siparişi onaylaması gerekiyorsa ne yapılır?
+
+Şirketler büyük siparişler için [onay](/store/companies) isteyebilir. Giriş yapmış üyede ödeme yöntemlerini göstermeden önce sepeti `checkout/cart` ile okuyun. Yanıttaki `approval` değeri `none`, `needed` veya `approved` olur. `needed` iken `reserve` çağrısı `APPROVAL_REQUIRED` döndürür. Siparişi onaylayanlara gönderin:
+
+```ts
+await shop.call("checkout/requestApproval", { note: "Cuma gününe lazım" })
+```
+
+Sepet kenara alınır ve ziyaretçi boş bir sepetle devam eder. `account/company/approvals/list` bekleyenleri gösterir, `decide` yanıtlar, `resume` onaylanan siparişi yeniden alıcının sepeti yapar. Sonra `reserve` çağrılır.
+
 ## Sonra ne olur?
 
 | `next.kind` | Yapılacak |

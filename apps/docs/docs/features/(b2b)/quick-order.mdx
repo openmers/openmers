@@ -27,4 +27,6 @@ The page answers line by line: added, SKU not found, or could not be added. Prod
 
 ## Where is the quick order page?
 
-At `/quick-order`, and only in channels of the kind `b2b` or `hybrid`. There is no field for this in the admin yet: a new channel is always `b2c`, and the page then answers "not found". A developer can change `type` in the table [`channels`](/reference/db-channels). The API call behind the page, [`cart.addMany`](/reference/shop-cart), works in every channel.
+Open **Settings → Channels**, choose the channel and set **Who buys here** to **Companies** or **Shoppers and companies**. The page then stands at `/quick-order`, and signed-in customers find a link to it in their account. In a channel for shoppers only, the address answers "not found".
+
+The API call behind the page, [`cart.addMany`](/reference/shop-cart), works in every channel.

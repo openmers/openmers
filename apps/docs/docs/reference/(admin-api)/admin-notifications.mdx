@@ -34,7 +34,7 @@ No input.
     } | null
   }
   items: {
-    type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+    type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "company_approval_requested" | "company_approval_decided" | "app_message"
     lang: string // up to 10 characters
     channel: "email"
     enabled: boolean
@@ -58,7 +58,7 @@ Read one effective notification template with its default and variables.
 
 ```ts
 {
-  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "company_approval_requested" | "company_approval_decided" | "app_message"
   lang: string // up to 10 characters
 }
 ```
@@ -88,7 +88,7 @@ Save a notification template after it renders against the type's sample data.
 
 ```ts
 {
-  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "company_approval_requested" | "company_approval_decided" | "app_message"
   lang: string // up to 10 characters
   subject: string // up to 100000 characters
   html: string // up to 100000 characters
@@ -113,7 +113,7 @@ Drop a stored template and use the built-in default.
 
 ```ts
 {
-  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "company_approval_requested" | "company_approval_decided" | "app_message"
   lang: string // up to 10 characters
 }
 ```
@@ -136,7 +136,7 @@ Render an unsaved or effective template with sample data; stores nothing.
 
 ```ts
 {
-  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "company_approval_requested" | "company_approval_decided" | "app_message"
   lang: string // up to 10 characters
   subject?: string // up to 100000 characters
   html?: string // up to 100000 characters
@@ -162,7 +162,7 @@ Send the template as a test e-mail to the signed-in admin only.
 
 ```ts
 {
-  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "company_approval_requested" | "company_approval_decided" | "app_message"
   lang: string // up to 10 characters
   subject?: string // up to 100000 characters
   html?: string // up to 100000 characters
@@ -273,7 +273,7 @@ Enable or disable a notification type.
 
 ```ts
 {
-  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "company_approval_requested" | "company_approval_decided" | "app_message"
   enabled: boolean
   channel?: "email" | "sms"
 }

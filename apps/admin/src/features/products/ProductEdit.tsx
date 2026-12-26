@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { useActiveChannel } from "../../lib/useChannelCurrency"
 import { m } from "../../paraglide/messages.js"
 import { CustomFieldsCard } from "../customFields/CustomFieldsEditor"
 import type { FieldValues } from "../customFields/fieldTypes"
@@ -64,6 +65,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
   const { can } = usePermissions()
   const canSave = can("products:write")
   const options = useFacetValueOptions()
+  const channel = useActiveChannel()
   const [base, setBase] = useState(product)
   const languages = useShopLanguages()
   const [values, setValues] = useState(() => toValues(product, languages))
@@ -169,6 +171,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
           <Container>
             <PersonalizationFields
               value={personalization}
+              currencies={channel?.currencies}
               disabled={!canSave}
               error={errors.personalization}
               onChange={setPersonalization}

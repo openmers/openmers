@@ -7,6 +7,7 @@ export type UpdateInput = Parameters<Client["admin"]["channels"]["update"]>[0]
 
 export type ChannelFormValues = {
   statementName: string
+  type: ChannelDetail["type"]
   syncPrices: boolean
   defaultCurrency: string
   currencies: string[]
@@ -18,6 +19,7 @@ export type FieldErrors = Partial<Record<ChannelField | "form", string>>
 export function toValues(channel: ChannelDetail): ChannelFormValues {
   return {
     statementName: channel.statementName ?? "",
+    type: channel.type,
     syncPrices: channel.syncPrices,
     defaultCurrency: channel.defaultCurrency,
     currencies: channel.currencies,
@@ -30,6 +32,7 @@ export function toUpdateInput(channel: ChannelDetail, values: ChannelFormValues)
     id: channel.id,
     version: channel.version,
     statementName: values.statementName.trim() || null,
+    type: values.type,
     syncPrices: values.syncPrices,
     defaultCurrency: values.defaultCurrency,
     currencies: values.currencies,

@@ -21,7 +21,7 @@ const { fields, suffix } = Astro.props
       <legend class="px-1 text-xs text-muted-foreground">{m.personalization()}</legend>
       {fields.map((field) => {
         const id = `personalization-${field.key}-${suffix}`
-        const text = `${Astro.locals.own(field.label)}${field.required ? " *" : ""}`
+        const text = `${Astro.locals.own(field.label)}${field.required ? " *" : ""}${field.extraText ? ` (${field.extraText})` : ""}`
         if (field.type === "text") {
           return (
             <Label for={id} class="flex-col items-stretch gap-2">

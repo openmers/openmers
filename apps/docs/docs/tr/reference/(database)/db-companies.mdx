@@ -18,6 +18,8 @@ sidebar:
 | `payment_terms_days` | integer | boş olabilir |  |
 | `credit_limit` | integer | boş olabilir | most the company may owe on orders paid later, in `credit_currency`; empty = no limit |
 | `credit_currency` | text | boş olabilir |  |
+| `approval_from` | integer | boş olabilir | an order of this gross amount or more waits for an approver, in `approval_currency`; empty = never |
+| `approval_currency` | text | boş olabilir |  |
 | `price_list_id` | integer | boş olabilir, → `price_lists.id` | Company price list; takes precedence over customer-group price lists in cart pricing. |
 | `version` | integer | varsayılanı var |  |
 | `custom_fields` | json | boş olabilir | values of the shop's own fields, by key (`field_definitions`) |

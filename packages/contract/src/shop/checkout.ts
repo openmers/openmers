@@ -2,6 +2,7 @@ import { z } from "zod"
 import { procedure } from "../shared/procedure"
 import { customerEmailSchema } from "./account"
 import { shopCartView } from "./cart"
+import { approvalNote } from "./companyApprovals"
 import { orderRefSchema } from "./orders"
 
 // Checkout (05-sepet §3, §5-6): `reserve` needs an `Idempotency-Key` header (same key + same body
@@ -80,8 +81,18 @@ export const shopCheckout = {
       ),
     }),
   ),
-  /** The caller's cart priced for one of the customer's companies (that company's price list). */
-  cart: procedure.input(z.object({ company: z.string().min(1).max(64) })).output(shopCartView),
+  /**
+   * The caller's cart priced for the company the order would be for (that company's price list);
+   * `company` may be left out with a single membership. `approval` says whether an approver of the
+   * company has to agree first: ask with `requestApproval`.
+   */
+  cart: procedure
+    .input(z.object({ company: z.string().min(1).max(64).optional() }))
+    .output(shopCartView.extend({ approval: z.enum(["none", "needed", "approved"]) })),
+  /** Puts the cart aside until an approver of the company answers (`shop.account.company.approvals`). */
+  requestApproval: procedure
+    .input(z.object({ company: z.string().min(1).max(64).optional(), note: approvalNote }))
+    .output(okOutput),
   return: procedure
     .input(
       z.object({

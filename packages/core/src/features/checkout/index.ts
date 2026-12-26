@@ -1,3 +1,6 @@
+export { type ApprovalState, approvalState } from "./approval/approvalRule"
+export { decideApproval, requestApproval, resumeApproval } from "./approval/approvalWrites"
+export { type ApprovalItem, listApprovals } from "./approval/listApprovals"
 export { checkoutEvents, ORDER_PLACED } from "./events"
 export { expiredQuery, type SweepInput, sweepExpired } from "./jobs/sweepExpired"
 export { markPaymentPending } from "./pending/markPaymentPending"
@@ -25,7 +28,7 @@ export {
   type ReservationSource,
 } from "./reserve/createReservation"
 export { availableCredit } from "./reserve/creditHold"
-export { resolveOrderCompany } from "./reserve/orderCompany"
+export { readOrderCompany, resolveOrderCompany } from "./reserve/orderCompany"
 export { startCheckout } from "./reserve/startCheckout"
 export {
   type SettleCtx,

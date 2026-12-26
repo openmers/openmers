@@ -9,6 +9,7 @@ import { followPriceList } from "../priceLists/followList"
 import { clearPrices } from "../prices/clearPrices"
 import { importPrices } from "../prices/importPrices"
 import { setPrices } from "../prices/setPrices"
+import { getPrices } from "./getPrices"
 import { listPrices } from "./listPrices"
 
 const NOW = Date.UTC(2026, 11, 25, 12)
@@ -123,6 +124,22 @@ describeOnTargets("a price list as a table", (getDb) => {
     ])
     await clearPrices(ctx, { priceListPublicId, variantPublicIds })
     expect((await short())[2]).toEqual(["BAG", "none", null, null, null])
+  })
+
+  it("clears one quantity price and keeps the others", async () => {
+    const { ctx, canada, id } = await setup()
+    const priceListPublicId = canada
+    const variantPublicId = id("BAG")
+    await setPrices(ctx, {
+      priceListPublicId,
+      items: [1, 10, 50].map((minQty) => ({ variantPublicId, minQty, amount: 700 - minQty })),
+    })
+    await clearPrices(ctx, { priceListPublicId, variantPublicIds: [variantPublicId], minQty: 10 })
+    const rows = await getPrices(ctx, {
+      variantPublicIds: [variantPublicId],
+      priceListPublicIds: [priceListPublicId],
+    })
+    expect(rows.map((row) => row.minQty).sort((a, b) => a - b)).toEqual([1, 50])
   })
 
   it("imports only the prices that differ, so the others keep following the rule", async () => {

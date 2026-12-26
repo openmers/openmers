@@ -1,9 +1,15 @@
 // Editor model for a product's `personalization` definition (05-sepet §1.1). The API stores the
 // definition as JSON; this module maps it to flat form rows and merges edits back without dropping
-// server-only properties (surcharge, pattern, per-language labels, image limits, ...).
+// server-only properties (pattern, per-language labels, image limits, ...).
 
 import { m } from "../../paraglide/messages.js"
 import { patternProblem } from "./personalizationPattern"
+import {
+  type SurchargeValues,
+  surchargeProblem,
+  toSurcharge,
+  toSurchargeRules,
+} from "./personalizationSurcharge"
 
 export const PERSONALIZATION_TYPES = ["text", "select", "image", "boolean"] as const
 export type PersonalizationFieldType = (typeof PERSONALIZATION_TYPES)[number]
@@ -34,6 +40,7 @@ export type PersonalizationFieldValues = {
   multiline: boolean
   /** Select field only; comma-separated for the input element. */
   options: string
+  surcharge: SurchargeValues
   /** Original server object, so unknown properties survive a save. */
   source: unknown
 }
@@ -73,6 +80,7 @@ export function emptyPersonalizationField(): PersonalizationFieldValues {
     maxLength: "250",
     multiline: false,
     options: "",
+    surcharge: { kind: "none" },
     source: null,
   }
 }
@@ -95,6 +103,7 @@ export function toPersonalizationValues(raw: unknown, lang = "en"): Personalizat
       options: Array.isArray(field.options)
         ? field.options.filter((option): option is string => typeof option === "string").join(", ")
         : "",
+      surcharge: toSurcharge(raw.surcharge, field.key),
       source: field,
     })),
   }
@@ -153,7 +162,7 @@ function buildField(row: PersonalizationFieldValues, lang: string): Record<strin
 }
 
 /**
- * Editable rows → stored definition. Top-level server properties (`surcharge`, ...) and each
+ * Editable rows → stored definition. Unknown top-level properties and each
  * field's unknown properties are carried over; turning the feature off clears the definition.
  */
 export function toPersonalizationPatch(
@@ -167,6 +176,7 @@ export function toPersonalizationPatch(
     ...definition,
     enabled: true,
     fields: value.fields.map((row) => buildField(row, lang)),
+    surcharge: value.fields.flatMap((row) => toSurchargeRules(row.surcharge, row.key.trim())),
   }
 }
 
@@ -191,6 +201,8 @@ export function personalizationError(value: PersonalizationValues): string | nul
     }
     if (keys.has(key)) return m.field_keys_must_be_unique({ position })
     keys.add(key)
+    const extra = surchargeProblem(row.surcharge, position)
+    if (extra) return extra
 
     if (row.type === "select") {
       const options = splitOptions(row.options)

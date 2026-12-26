@@ -23,6 +23,27 @@ export type CartRow = {
   tip?: CartTip | null
   /** Set on the cart of a draft order. */
   draft?: CartDraft | null
+  approval?: CartApproval | null
+}
+
+/** An order a company's approver was asked about: what they saw and what they answered. */
+export type CartApproval = {
+  companyId: number
+  requestedAt: number
+  /** Language of the buyer, for the mail with the answer. */
+  lang: string
+  note: string | null
+  total: number
+  currency: string
+  lines: {
+    variant: string
+    lineKey: string
+    name: string
+    sku: string
+    quantity: number
+    amount: number
+  }[]
+  decision?: { approved: boolean; at: number; by: number; reason: string | null }
 }
 
 /** A share of the discounted items, or an amount that only counts in its own currency. */

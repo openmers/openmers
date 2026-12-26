@@ -67,6 +67,7 @@ describe("company memberships page model", () => {
       errorMessage: null,
       memberships: [NEWER, COMPANY].map(toCompanyMembershipModel),
       form: { name: "", taxId: "", taxIdType: "" },
+      approvals: [],
     }
     expect(props.memberships).toHaveLength(2)
   })

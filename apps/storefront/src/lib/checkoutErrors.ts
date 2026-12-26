@@ -16,6 +16,7 @@ export type CheckoutErrorCode =
   | "terms_required"
   | "company_required"
   | "company_blocked"
+  | "approval_required"
   | "phone_code_sent"
   | "phone_code_wrong"
   | "phone_code_limit"
@@ -62,6 +63,7 @@ export function mapError(error: unknown, fallback: CheckoutErrorCode): CheckoutE
   if (error.code === "NOT_FOUND") return "cart_empty"
   if (error.code === "TERMS_REQUIRED") return "terms_required"
   if (error.code === "COMPANY_ORDER_NOT_ALLOWED") return "company_blocked"
+  if (error.code === "APPROVAL_REQUIRED") return "approval_required"
   if (error.code !== "INVALID_INPUT") return fallback
   return REFUSED.find(([message]) => message.test(error.message))?.[1] ?? fallback
 }
@@ -82,6 +84,7 @@ const CHECKOUT_ERROR_MESSAGES: Record<CheckoutErrorCode, string> = {
   company_required: "Choose the company to place this order for.",
   company_blocked:
     "Your company account can't place orders right now. Ask your company admin to check its status and your role.",
+  approval_required: "Your company has to approve this order first.",
   phone_code_sent: "We sent a code to your phone. Type it below to place your order.",
   phone_code_wrong: "That code is not right. Check the message and try again.",
   phone_code_limit: "Too many tries. Choose another payment method, or try again tomorrow.",

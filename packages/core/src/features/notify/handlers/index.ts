@@ -16,6 +16,7 @@ import { withOrderSms } from "../sms/orderSms"
 import { createBackInStockHandler } from "./backInStock"
 import { createBlogCommentAdminHandler } from "./blogCommentAdmin"
 import { createCartReminderHandler } from "./cartReminder"
+import { createApprovalDecidedHandler, createApprovalRequestedHandler } from "./companyApproval"
 import { companyApprovedHandler, companyRejectedHandler } from "./companyDecision"
 import { createDeliveryHandler, type DeliveryOptions } from "./delivery"
 import { createEmailConfirmHandler } from "./emailConfirm"
@@ -87,6 +88,8 @@ export function createNotifyHandlers(options: DeliveryOptions & SmsOptions = {})
     [EMAIL_CONFIRM_EVENT]: createEmailConfirmHandler(urls, options.confirm),
     "company.approved": companyApprovedHandler,
     "company.rejected": companyRejectedHandler,
+    "company.approval_requested": createApprovalRequestedHandler(urls),
+    "company.approval_decided": createApprovalDecidedHandler(urls),
     [NOTIFY_SEND_TOPIC]: (job, ctx) =>
       job.payload.channel === "sms" ? deliverSms(options)(job, ctx) : deliver(job, ctx),
     [PASSWORD_RESET_EMAIL_EVENT]: deliver,

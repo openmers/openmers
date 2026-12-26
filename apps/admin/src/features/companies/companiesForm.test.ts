@@ -21,6 +21,7 @@ const company: CompanyDetail = {
   members: [],
   addresses: [],
   creditLimit: { amount: 50000, currency: "USD" },
+  approvalLimit: null,
   owed: [],
 }
 
@@ -32,6 +33,7 @@ describe("company form values", () => {
       taxIdType: "VKN",
       paymentTermsDays: "30",
       creditLimit: "50000",
+      approvalLimit: "",
       priceListId: "",
       status: "approved",
     })
@@ -65,6 +67,7 @@ describe("buildCompanyCreate", () => {
       taxIdType: " VKN ",
       paymentTermsDays: "45",
       creditLimit: "",
+      approvalLimit: "",
       priceListId: "",
       status: "approved",
     })
@@ -107,10 +110,14 @@ describe("buildCompanyUpdate", () => {
       taxIdType: "",
       paymentTermsDays: "",
       creditLimit: "",
+      approvalLimit: "",
       priceListId: "",
       status: "suspended" as const,
     }
-    const { input, errors } = buildCompanyUpdate(company, values, "USD")
+    const { input, errors } = buildCompanyUpdate(company, values, {
+      credit: "USD",
+      approval: "USD",
+    })
     expect(errors).toEqual({})
     expect(input).toEqual({
       id: "cmp_1",
@@ -121,6 +128,7 @@ describe("buildCompanyUpdate", () => {
         taxIdType: null,
         paymentTermsDays: null,
         creditLimit: null,
+        approvalLimit: null,
         priceListId: null,
         status: "suspended",
       },

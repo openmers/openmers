@@ -3,6 +3,7 @@ import { applyCompany, listOwnCompanies } from "@openmers/core"
 import { Hono } from "hono"
 import type { RpcEnv } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
+import { companyApprovalRoutes } from "./companyApprovals"
 import { requireCustomer } from "./requireCustomer"
 
 const company = contract.shop.account.company
@@ -50,3 +51,4 @@ export const companyRoutes = new Hono<RpcEnv>()
     })
     return c.json(applyOut({ ok: true as const, company: toView(created) }), 200)
   })
+  .route("/approvals", companyApprovalRoutes)

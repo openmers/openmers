@@ -71,6 +71,7 @@ const cookieOf = (res: Response) =>
     ?.split(";")[0] ?? ""
 
 const settings = {
+  type: "hybrid" as const,
   id: "chn_main",
   statementName: "Acme Store",
   defaultCurrency: "EUR",

@@ -1,4 +1,5 @@
 import type { CompanyFormModel, CompanyMembershipModel } from "./accountCompany"
+import type { CompanyApprovalModel } from "./companyApprovals"
 
 export type AccountCompanyProps = {
   lang: string
@@ -13,6 +14,7 @@ export type AccountCompanyProps = {
   errorMessage: string | null
   memberships: CompanyMembershipModel[]
   form: CompanyFormModel
+  approvals: CompanyApprovalModel[]
 }
 
 export type AccountCompanyResult =

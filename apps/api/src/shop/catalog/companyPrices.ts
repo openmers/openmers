@@ -78,6 +78,23 @@ function unitPrice(
   return { amount: resolved.price.amount, was: priceBefore(resolved.price, input) }
 }
 
+/** What more pieces cost: each quantity from which the unit price is another one. */
+function quantityPrices(
+  candidates: readonly PriceCandidate[],
+  priceLists: readonly string[],
+  currency: string,
+  now: number,
+): { minQty: number; amount: number; currency: string }[] {
+  const steps = [...new Set(candidates.map((c) => c.minQty))].sort((a, b) => a - b)
+  let last: number | null = null
+  return steps.flatMap((quantity) => {
+    const hit = resolvePrice({ candidates, priceLists, quantity, currency, now })
+    if (!hit.ok || hit.price.amount === last) return []
+    last = hit.price.amount
+    return quantity > 1 ? [{ minQty: quantity, amount: last, currency }] : []
+  })
+}
+
 /** Requested currency price, falling back to the channel currency price; never converts. */
 function displayPrice(
   candidates: readonly PriceCandidate[],
@@ -125,11 +142,13 @@ export async function withProductPrices(
   const priced: (Shown & { currency: string })[] = []
   const nextVariants = variants.map((v) => {
     if (typeof v.id !== "string") return v
-    const hit = displayPrice(byVariant.get(v.id) ?? [], priceLists, requested, channelCurrency, now)
+    const own = byVariant.get(v.id) ?? []
+    const hit = displayPrice(own, priceLists, requested, channelCurrency, now)
     if (!hit) return { ...v, prices: [] }
     priced.push(hit)
     const { was, ...shown } = hit
-    return { ...v, prices: [{ minQty: 1, ...shown, ...(was === null ? {} : { was }) }] }
+    const first = { minQty: 1, ...shown, ...(was === null ? {} : { was }) }
+    return { ...v, prices: [first, ...quantityPrices(own, priceLists, hit.currency, now)] }
   })
   const preferred =
     requested && priced.some((p) => p.currency === requested) ? requested : channelCurrency

@@ -45,6 +45,7 @@ sidebar:
 | `version` | integer | varsayılanı var |  |
 | `expires_at` | integer |  |  |
 | `draft` | json | boş olabilir | an order the shop prepared: agreed prices, its own discount and delivery fee; the shopper can pay it but not change it |
+| `approval` | json | boş olabilir | the company's approval of this order: what was asked, by whom, and the answer |
 | `tip` | json | boş olabilir | what the shopper adds for the staff: &#123; percent &#125; or &#123; amount, currency &#125; |
 | `reminded_at` | integer | boş olabilir | set once when the abandoned-cart reminder was enqueued; never reset (one reminder per cart) |
 | `created_at` | integer |  |  |

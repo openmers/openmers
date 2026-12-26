@@ -89,7 +89,7 @@ Müşterinin bir şirketinin fiyatlarıyla sepet.
 
 ```ts
 {
-  company: string // up to 64 characters
+  company?: string // up to 64 characters
 }
 ```
 
@@ -169,6 +169,30 @@ Müşterinin bir şirketinin fiyatlarıyla sepet.
       gross: number
     }
   } | null
+  approval: "none" | "needed" | "approved"
+}
+```
+
+## checkout.requestApproval
+
+Sepeti sipariş etmek yerine şirketin onaylayanlarına gönderir.
+
+`POST /rpc/shop/checkout/requestApproval`
+
+**Girdi**
+
+```ts
+{
+  company?: string // up to 64 characters
+  note?: string // up to 1000 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
 }
 ```
 
@@ -232,10 +256,4 @@ O oturumu devralır. Bir kez çalışır.
 }
 ```
 
-**Yanıt**
-
-```ts
-{
-  ok: true
-}
-```
+**Yanıt**: Şununla aynı: [`checkout.requestApproval`](#checkoutrequestapproval)

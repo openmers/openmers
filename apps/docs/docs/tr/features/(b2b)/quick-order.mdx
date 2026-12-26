@@ -27,4 +27,6 @@ Sayfa her satır için sonucu yazar: eklendi, SKU bulunamadı veya eklenemedi. [
 
 ## Hızlı sipariş sayfası nerede?
 
-`/quick-order` adresinde ve yalnız türü `b2b` veya `hybrid` olan kanallarda. Panelde bunun için henüz alan yok. Yeni kanal her zaman `b2c` olur ve sayfa "bulunamadı" yanıtını verir. Bir geliştirici [`channels`](/reference/db-channels) tablosundaki `type` değerini değiştirebilir. Sayfanın arkasındaki [`cart.addMany`](/reference/shop-cart) çağrısı her kanalda çalışır.
+**Ayarlar → Kanallar** sayfasında kanalı açın ve **Burada kim alışveriş yapıyor?** alanında **Şirketler** veya **Bireysel müşteriler ve şirketler** seçeneğini seçin. Sayfa `/quick-order` adresinde açılır, giriş yapmış müşteriler hesaplarında bağlantısını görür. Yalnız bireysel müşterilere satan kanalda bu adres "bulunamadı" yanıtını verir.
+
+Sayfanın arkasındaki [`cart.addMany`](/reference/shop-cart) çağrısı her kanalda çalışır.

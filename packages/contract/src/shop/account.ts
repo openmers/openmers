@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { customerDataExportSchema } from "../shared/customerExport"
 import { procedure } from "../shared/procedure"
+import { shopCompanyApprovals } from "./companyApprovals"
 
 // Shop account endpoints (11-musteriler §9): RPC only (POST), every response `no-store`, the customer comes
 // from the `om_s` session and core queries filter by it (another customer's record is 404).
@@ -185,6 +186,7 @@ export const shopAccount = {
         }),
       )
       .output(z.object({ ok: z.literal(true), company: shopCompanyApplicationSchema })),
+    approvals: shopCompanyApprovals,
   },
   credit: {
     /** The session customer's own store credit balance in the requested (or channel) currency. */

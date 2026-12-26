@@ -174,3 +174,45 @@ describe("personalizationError", () => {
     expect(personalizationError({ enabled: true, fields: [] })).toMatch(/at least one field/)
   })
 })
+
+describe("extra price of a field", () => {
+  const field = { key: "gift", type: "boolean" }
+  const roundTrip = (surcharge: unknown[]) => {
+    const raw = { enabled: true, fields: [field], surcharge }
+    return toPersonalizationPatch(toPersonalizationValues(raw), raw).surcharge
+  }
+
+  it("keeps amounts per currency, percentages and rules the form cannot show", () => {
+    expect(roundTrip([{ when: "gift", amount: 500, currency: "USD" }])).toEqual([
+      { when: "gift", amount: { USD: 500 } },
+    ])
+    for (const rules of [
+      [{ when: "gift", amount: { USD: 500, JPY: 700 } }],
+      [{ when: "gift", percent: 10 }],
+      [
+        { when: "gift", percent: 10 },
+        { when: "gift", amount: { USD: 5 } },
+      ],
+    ]) {
+      expect(roundTrip(rules)).toEqual(rules)
+    }
+  })
+
+  it("follows a renamed field and leaves with a removed one", () => {
+    const raw = { enabled: true, fields: [field], surcharge: [{ when: "gift", percent: 10 }] }
+    const value = toPersonalizationValues(raw)
+    const renamed = { ...value, fields: value.fields.map((row) => ({ ...row, key: "wrap" })) }
+    expect(toPersonalizationPatch(renamed, raw).surcharge).toEqual([{ when: "wrap", percent: 10 }])
+    expect(toPersonalizationPatch({ ...value, fields: [] }, raw).surcharge).toEqual([])
+  })
+
+  it("refuses an empty amount and a percentage over 100", () => {
+    const value = toPersonalizationValues({ enabled: true, fields: [field] })
+    const withExtra = (surcharge: (typeof value.fields)[number]["surcharge"]) =>
+      personalizationError({ ...value, fields: value.fields.map((r) => ({ ...r, surcharge })) })
+    expect(withExtra({ kind: "none" })).toBeNull()
+    expect(withExtra({ kind: "amount", amounts: { USD: "" } })).not.toBeNull()
+    expect(withExtra({ kind: "percent", percent: "101" })).not.toBeNull()
+    expect(withExtra({ kind: "amount", amounts: { USD: "5" } })).toBeNull()
+  })
+})

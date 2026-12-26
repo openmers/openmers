@@ -14,7 +14,7 @@ async function saveAddress(methods: string[]) {
   await runCheckoutAction(
     form,
     { cart: { setAddress, setShippingMethod } } as unknown as ShopClient,
-    { checkoutPath: "/checkout", cartPath: "/cart", headers: {} },
+    { checkoutPath: "/checkout", cartPath: "/cart", companyPath: "/account/company", headers: {} },
   )
   return setShippingMethod.mock.calls
 }

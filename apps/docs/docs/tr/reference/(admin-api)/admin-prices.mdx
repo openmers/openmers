@@ -138,14 +138,14 @@ Set up to 500 variant prices in one list; per-entry results.
 } | {
   ok: false
   index: number // 0 or more
-  code: "INVALID_INPUT" | "TERMS_REQUIRED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "TOO_MANY" | "CHANNEL_UNKNOWN" | "INSUFFICIENT_STOCK" | "IDEMPOTENCY_MISMATCH" | "CART_CHANGED" | "COUPON_EXHAUSTED" | "INVALID_TRANSITION" | "REFUND_EXCEEDS" | "COMPANY_ORDER_NOT_ALLOWED" | "DOMAIN_LOCKED" | "SETUP_REQUIRED" | "SETUP_DONE" | "INTERNAL"
+  code: "INVALID_INPUT" | "TERMS_REQUIRED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "TOO_MANY" | "CHANNEL_UNKNOWN" | "INSUFFICIENT_STOCK" | "IDEMPOTENCY_MISMATCH" | "CART_CHANGED" | "COUPON_EXHAUSTED" | "INVALID_TRANSITION" | "REFUND_EXCEEDS" | "COMPANY_ORDER_NOT_ALLOWED" | "APPROVAL_REQUIRED" | "DOMAIN_LOCKED" | "SETUP_REQUIRED" | "SETUP_DONE" | "INTERNAL"
   message?: string // up to 500 characters
 }[]
 ```
 
 ## prices.clear
 
-Remove variants' prices from a list; where the list follows another one, its rule prices them again.
+Remove variants' prices, or only the one from a quantity, from a list; where the list follows another one, its rule prices them again.
 
 `POST /rpc/admin/prices/clear` Yetki: `prices:write`
 
@@ -155,6 +155,7 @@ Remove variants' prices from a list; where the list follows another one, its rul
 {
   priceListPublicId: string // up to 64 characters
   variantPublicIds: string[] // up to 100
+  minQty?: number // 1 or more
 }
 ```
 

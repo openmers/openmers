@@ -39,6 +39,8 @@ export type NotificationType =
   | "alert_admin"
   | "company_approved"
   | "company_rejected"
+  | "company_approval_requested"
+  | "company_approval_decided"
   | "app_message"
 
 /** Whom a mail is for; each has a page of its own. */
@@ -61,7 +63,15 @@ export const NOTIFICATION_GROUPS: Record<
       types: ["order_cancelled", "order_link", "return_approved", "return_rejected"],
     },
     { title: m.notify_account(), types: ["verification_email", "password_reset"] },
-    { title: m.companies(), types: ["company_approved", "company_rejected"] },
+    {
+      title: m.companies(),
+      types: [
+        "company_approved",
+        "company_rejected",
+        "company_approval_requested",
+        "company_approval_decided",
+      ],
+    },
     { title: m.notify_marketing(), types: ["cart_reminder", "back_in_stock", "email_confirm"] },
     { title: m.apps(), types: ["app_message"] },
   ],
@@ -124,6 +134,8 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   alert_admin: m.staff_mail_alert(),
   company_approved: m.company_approved(),
   company_rejected: m.company_rejected(),
+  company_approval_requested: m.order_waits_for_approval(),
+  company_approval_decided: m.answer_to_an_order_that_waited(),
   app_message: m.messages_of_your_own_apps(),
 }
 
@@ -147,6 +159,8 @@ export const NOTIFICATION_HINTS: Record<NotificationType, string> = {
   password_reset: m.when_password_reset(),
   company_approved: m.when_company_approved(),
   company_rejected: m.when_company_rejected(),
+  company_approval_requested: m.when_company_approval_requested(),
+  company_approval_decided: m.when_company_approval_decided(),
   cart_reminder: m.when_cart_reminder(),
   back_in_stock: m.when_back_in_stock(),
   email_confirm: m.when_email_confirm(),

@@ -27,6 +27,8 @@ export type AccountProps = {
   ordersPath: string
   addressesPath: string
   companyPath: string
+  /** Quick order page; `null` where only shoppers buy. */
+  quickOrderPath: string | null
   signInPath: string
   signUpPath: string
   forgotPath: string

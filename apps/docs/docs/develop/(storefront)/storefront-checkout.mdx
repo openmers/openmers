@@ -32,6 +32,16 @@ const answer = await shop.call(
 - **`total`**: what the visitor saw. If a price changed meanwhile, the answer is `CART_CHANGED`, and nobody pays an amount they did not agree to.
 - **`consents`**: `terms` is needed when the shop has published terms. `catalog/legal-pages` gives you the link.
 
+## What if a company has to approve the order?
+
+Companies can ask for an [approval](/store/companies#can-orders-wait-for-an-approval) of larger orders. For a signed-in member, read the cart with `checkout/cart` before you show the payment methods. Its `approval` is `none`, `needed` or `approved`. With `needed`, `reserve` answers `APPROVAL_REQUIRED`. Send the order to the approvers instead:
+
+```ts
+await shop.call("checkout/requestApproval", { note: "Needed before Friday" })
+```
+
+The cart is then set aside and the visitor starts an empty one. `account/company/approvals/list` shows what waits, `decide` answers it, and `resume` makes an approved order the buyer's cart again, ready for `reserve`.
+
 ## What comes next?
 
 | `next.kind` | Do |

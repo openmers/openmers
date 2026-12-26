@@ -26,6 +26,8 @@ export async function getCompany(
       paymentTermsDays: companies.paymentTermsDays,
       creditLimit: companies.creditLimit,
       creditCurrency: companies.creditCurrency,
+      approvalFrom: companies.approvalFrom,
+      approvalCurrency: companies.approvalCurrency,
       priceListId: priceLists.publicId,
       version: companies.version,
       createdAt: companies.createdAt,
@@ -98,6 +100,10 @@ export async function getCompany(
       row.creditLimit === null || row.creditCurrency === null
         ? null
         : { amount: row.creditLimit, currency: row.creditCurrency },
+    approvalLimit:
+      row.approvalFrom === null || row.approvalCurrency === null
+        ? null
+        : { amount: row.approvalFrom, currency: row.approvalCurrency },
     owed,
     priceListId: row.priceListId,
     version: row.version,

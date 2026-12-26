@@ -84,6 +84,8 @@ const creditLimit = z.object({
 const companyDetailSchema = adminCompanySummarySchema.extend({
   /** Most the company may owe on orders paid later; `null` = no limit. */
   creditLimit: creditLimit.nullable(),
+  /** Buyers' orders of this amount or more wait for an approver of the company; `null` = none do. */
+  approvalLimit: creditLimit.nullable(),
   /** What it owes now on orders paid later, per currency. */
   owed: z.array(z.object({ amount: z.number().int(), currency: z.string() })),
   members: z.array(adminCompanyMemberSchema),
@@ -138,7 +140,7 @@ export const adminCompaniesUpdate = adminProcedure("customers:write")
     agentTool({
       risk: "write",
       summary:
-        "Update a company's name, tax fields, payment terms, credit limit, price list or status with a version check.",
+        "Update a company's name, tax fields, payment terms, credit limit, order approval limit, price list or status with a version check.",
     }),
   )
   .input(
@@ -152,6 +154,12 @@ export const adminCompaniesUpdate = adminProcedure("customers:write")
         paymentTermsDays: paymentTermsDays.nullable().optional(),
         /** Most it may owe on orders paid later, in minor units; `null` removes the limit. */
         creditLimit: creditLimit.nullable().optional(),
+        approvalLimit: creditLimit
+          .nullable()
+          .optional()
+          .describe(
+            "Buyers' orders of this amount or more wait for a member who may approve; 0 = every order, null = none.",
+          ),
         priceListId: priceListId.nullable().optional(),
         status: status.optional(),
       }),

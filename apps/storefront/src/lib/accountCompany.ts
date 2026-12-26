@@ -95,12 +95,16 @@ export function toCompanyMembershipModel(company: CompanyItem): CompanyMembershi
 
 const STATUS_MESSAGES: Record<string, string> = {
   applied: "Your company application was submitted for review.",
+  approval_sent: "Your order waits for approval. You get an e-mail with the answer.",
+  approval_approved: "You approved the order. The buyer can place it now.",
+  approval_rejected: "You refused the order. The buyer gets an e-mail.",
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
   invalid: "Check the company fields and try again.",
   already_member: "This account already belongs to a company.",
   unverified: "Verify your email address before applying.",
+  approval_gone: "That order no longer waits for an answer.",
   rate_limited: "Too many attempts. Wait a moment and try again.",
   request_failed: "Something went wrong. Please try again in a moment.",
 }

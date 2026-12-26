@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../../platform"
-import { rolesWithAbility } from "../../companies"
+import { type CompanyRole, rolesWithAbility } from "../../companies"
 import { CheckoutError } from "../types"
 
 /** Roles that may place a company order (`order` ability). */
@@ -41,7 +41,10 @@ export async function resolveOrderCompany(
       throw new CheckoutError("COMPANY_ORDER_NOT_ALLOWED", "company is not one of the customer's")
     }
     if (!row) return null
-    const canOrder = orderCompanyAllowed({ status: String(row.status), role: String(row.role) })
+    const canOrder = orderCompanyAllowed({
+      status: String(row.status),
+      role: String(row.role) as CompanyRole,
+    })
     return companyPublicId !== undefined || canOrder ? Number(row.company_id) : null
   }
   if (companyPublicId === undefined) {
@@ -54,7 +57,12 @@ export async function resolveOrderCompany(
   return Number(match.company_id)
 }
 
-export type OrderCompanyState = { status: string; role: string } | null
+export type OrderCompanyState = {
+  status: string
+  role: CompanyRole
+  /** Orders of this gross amount or more need an approver; `null` = none do. */
+  approval?: { from: number; currency: string } | null
+} | null
 
 /** Current status and role of one customer in one company; `null` when the membership is gone. */
 export async function readOrderCompany(
@@ -63,12 +71,21 @@ export async function readOrderCompany(
   companyId: number,
 ): Promise<OrderCompanyState> {
   const [rows = []] = await p.batch([
-    sqlStatement(sql`SELECT c."status", m."role" FROM "company_members" m
+    sqlStatement(sql`SELECT c."status", c."approval_from", c."approval_currency", m."role"
+      FROM "company_members" m
       JOIN "companies" c ON c."id" = m."company_id"
       WHERE m."company_id" = ${companyId} AND m."customer_id" = ${customerId}`),
   ])
   const row = rows[0]
-  return row ? { status: String(row.status), role: String(row.role) } : null
+  if (!row) return null
+  return {
+    status: String(row.status),
+    role: String(row.role) as CompanyRole,
+    approval:
+      row.approval_from == null || row.approval_currency == null
+        ? null
+        : { from: Number(row.approval_from), currency: String(row.approval_currency) },
+  }
 }
 
 /** Approved company and a role with the `order` ability. */

@@ -13,6 +13,7 @@ afterEach(() => {
 const channel = (version = 3) => ({
   id: "chn_main",
   code: "main",
+  type: "b2c",
   statementName: null as string | null,
   syncPrices: false,
   defaultCurrency: "USD",
@@ -84,6 +85,7 @@ describe("Channels settings", () => {
       id: "chn_main",
       version: 3,
       statementName: "Acme Store",
+      type: "b2c",
       syncPrices: false,
       defaultCurrency: "EUR",
       currencies: ["USD", "EUR"],

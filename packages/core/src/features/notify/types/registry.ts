@@ -13,6 +13,7 @@ import { backInStockType } from "./back_in_stock"
 import { bankTransferType } from "./bank_transfer"
 import { blogCommentAdminType } from "./blog_comment_admin"
 import { cartReminderType } from "./cart_reminder"
+import { companyApprovalDecidedType, companyApprovalRequestedType } from "./company_approval"
 import { companyApprovedType } from "./company_approved"
 import { companyRejectedType } from "./company_rejected"
 import { draftOrderType } from "./draft_order"
@@ -102,6 +103,8 @@ export const NOTIFICATION_TYPES = {
   alert_admin: alertAdminType,
   company_approved: companyApprovedType,
   company_rejected: companyRejectedType,
+  company_approval_requested: companyApprovalRequestedType,
+  company_approval_decided: companyApprovalDecidedType,
   app_message: appMessageType,
 } as const satisfies Record<string, NotificationTypeDefinition>
 

@@ -539,5 +539,23 @@
       }
     }
   ],
-  "arrives": "Arrives {date}"
+  "arrives": "Arrives {date}",
+  "or_more_each": "{from} or more: {price} each",
+  "your_company_has_to_approve_this_order": "Someone at your company has to approve this order before you can place it.",
+  "your_company_approved_this_order": "Your company approved this order.",
+  "note_for_the_approver": "Note for the approver (optional)",
+  "send_for_approval": "Send for approval",
+  "orders_waiting_for_approval": "Orders to approve",
+  "answer": "Answer",
+  "message_to_the_buyer_optional": "Message to the buyer (optional)",
+  "approve": "Approve",
+  "refuse": "Refuse",
+  "change_the_order": "Change the order",
+  "take_it_back": "Take it back",
+  "your_order_waits_for_approval": "Your order waits for approval. You get an e-mail with the answer.",
+  "you_approved_the_order": "You approved the order. The buyer can place it now.",
+  "you_refused_the_order": "You refused the order. The buyer gets an e-mail.",
+  "that_order_no_longer_waits": "That order no longer waits for an answer.",
+  "waiting_for_approval": "Waiting for approval",
+  "your_company_has_to_approve_first": "Your company has to approve this order first."
 }

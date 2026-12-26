@@ -19,6 +19,7 @@ export type CompanyPatch = {
   taxIdType?: string | null
   paymentTermsDays?: number | null
   creditLimit?: CreditLimit | null
+  approvalLimit?: CreditLimit | null
   priceListId?: string | null
   status?: CompanyStatus
 }
@@ -64,6 +65,10 @@ export async function updateCompany(
   if (input.patch.creditLimit !== undefined) {
     patch.creditLimit = input.patch.creditLimit?.amount ?? null
     patch.creditCurrency = input.patch.creditLimit?.currency ?? null
+  }
+  if (input.patch.approvalLimit !== undefined) {
+    patch.approvalFrom = input.patch.approvalLimit?.amount ?? null
+    patch.approvalCurrency = input.patch.approvalLimit?.currency ?? null
   }
   if (input.patch.priceListId !== undefined) {
     patch.priceListId = await resolveCompanyPriceList(p.db, input.patch.priceListId)

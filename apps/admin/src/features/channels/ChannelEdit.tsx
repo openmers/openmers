@@ -22,9 +22,9 @@ import { m } from "../../paraglide/messages.js"
 import { usePageTitle } from "../shell/usePageTitle"
 import { ChannelDomains } from "./ChannelDomains"
 import { ChannelLanguages } from "./ChannelLanguages"
+import { ChannelTypeField } from "./ChannelTypeField"
 import {
   type ChannelDetail,
-  type ChannelField,
   type FieldErrors,
   toUpdateInput,
   toValues,
@@ -125,6 +125,10 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
               </div>
             )
           })}
+          <ChannelTypeField
+            value={values.type}
+            onChange={(type) => setValues({ ...values, type })}
+          />
           <div className="flex flex-col gap-1">
             <Label htmlFor="defaultCurrency">{m.default_currency()}</Label>
             <CurrencySelect

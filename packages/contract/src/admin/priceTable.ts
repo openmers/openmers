@@ -51,13 +51,19 @@ export const adminPricesClear = adminProcedure("prices:write")
     agentTool({
       risk: "destructive",
       summary:
-        "Remove variants' prices from a list; where the list follows another one, its rule prices them again.",
+        "Remove variants' prices, or only the one from a quantity, from a list; where the list follows another one, its rule prices them again.",
     }),
   )
   .input(
     z.object({
       priceListPublicId: publicIdSchema,
       variantPublicIds: z.array(publicIdSchema).min(1).max(100),
+      minQty: z
+        .number()
+        .int()
+        .min(1)
+        .optional()
+        .describe("Only the price from this quantity; without it, every price of the variant."),
     }),
   )
   .output(z.object({ cleared: z.number().int() }))

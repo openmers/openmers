@@ -16,9 +16,9 @@ import {
   buildCompanyUpdate,
   type CompanyFormValues,
   type CompanyStatus,
-  creditLimitOf,
   type CompanyDetail as Detail,
   type FieldErrors,
+  limitOf,
   toCompanyValues,
 } from "./companiesForm"
 
@@ -41,13 +41,17 @@ function EditCompany({ company }: { company: Detail }) {
   usePageTitle(base.name)
   const channelCurrency = useChannelCurrency()
   // A stored limit keeps the currency it was given in.
-  const currency = base.creditLimit?.currency ?? channelCurrency
+  const currencies = {
+    credit: base.creditLimit?.currency ?? channelCurrency,
+    approval: base.approvalLimit?.currency ?? channelCurrency,
+  }
   function update<K extends keyof CompanyFormValues>(key: K, value: CompanyFormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }))
   }
 
   const save = useMutation({
-    mutationFn: () => rpc.admin.companies.update(buildCompanyUpdate(base, values, currency).input),
+    mutationFn: () =>
+      rpc.admin.companies.update(buildCompanyUpdate(base, values, currencies).input),
     onSuccess: (result) => {
       const terms = values.paymentTermsDays.trim()
       setBase((current) => ({
@@ -56,7 +60,12 @@ function EditCompany({ company }: { company: Detail }) {
         taxId: values.taxId.trim() === "" ? null : values.taxId.trim(),
         taxIdType: values.taxIdType.trim() === "" ? null : values.taxIdType.trim(),
         paymentTermsDays: terms === "" ? null : Number(terms),
-        creditLimit: currency ? creditLimitOf(values, currency) : current.creditLimit,
+        creditLimit: currencies.credit
+          ? limitOf(values.creditLimit, currencies.credit)
+          : current.creditLimit,
+        approvalLimit: currencies.approval
+          ? limitOf(values.approvalLimit, currencies.approval)
+          : current.approvalLimit,
         priceListId: values.priceListId.trim() === "" ? null : values.priceListId.trim(),
         status: values.status,
         version: result.version,
@@ -170,7 +179,7 @@ function EditCompany({ company }: { company: Detail }) {
             values={values}
             errors={errors}
             canSave={canSave}
-            currency={currency}
+            currencies={currencies}
             owed={base.owed}
             update={update}
           />

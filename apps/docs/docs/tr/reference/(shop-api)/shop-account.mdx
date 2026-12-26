@@ -525,6 +525,88 @@ Girdi yok.
 }
 ```
 
+## account.company.approvals.list
+
+Şirketin onay bekleyen siparişleri ve müşterinin kendi istekleri.
+
+`POST /rpc/shop/account/company/approvals/list`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    version: number
+    company: {
+      id: string
+      name: string
+    }
+    buyer: {
+      name: string | null
+      email: string
+    }
+    requestedAt: number
+    note: string | null
+    status: "waiting" | "approved" | "rejected"
+    reason: string | null
+    total: number
+    currency: string
+    lines: {
+      name: string
+      sku: string
+      quantity: number
+      amount: number
+    }[]
+    own: boolean
+    canDecide: boolean
+  }[]
+}
+```
+
+## account.company.approvals.decide
+
+Bekleyen bir siparişi onaylar ya da reddeder.
+
+`POST /rpc/shop/account/company/approvals/decide`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  approve: boolean
+  reason?: string // up to 1000 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## account.company.approvals.resume
+
+Yanıttan sonra siparişi yeniden müşterinin sepeti yapar ya da hâlâ bekleyen isteği geri alır.
+
+`POST /rpc/shop/account/company/approvals/resume`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.company.approvals.decide`](#accountcompanyapprovalsdecide)
+
 ## account.credit.get
 
 Müşterinin harcayabileceği mağaza bakiyesi.

@@ -5,6 +5,7 @@ import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
 import { currentCart } from "../cart/current"
 import { cartView } from "../cart/view"
+import { approvalOf, askApproval } from "./approval"
 import { issue, redeem } from "./handoff"
 import { reserve } from "./reserve"
 import { checkoutReturn } from "./return"
@@ -31,15 +32,14 @@ export const checkoutRoutes = new Hono<RpcEnv>()
       context.customer?.id ?? null,
       company,
     )
-    const view = await cartView(
-      context,
-      await currentCart(context, { companyId }),
-      context.ctx.channel,
-      context.ctx.lang,
-      companyId,
-    )
-    return c.json(shopOutput(shape.cart)(view), 200)
+    const loaded = await currentCart(context, { companyId })
+    const view = await cartView(context, loaded, context.ctx.channel, context.ctx.lang, companyId)
+    const approval = await approvalOf(context, loaded, companyId)
+    return c.json(shopOutput(shape.cart)({ ...view, approval }), 200)
   })
+  .post("/requestApproval", shopInput(shape.requestApproval), async (c) =>
+    c.json(await askApproval(c.var.rpc, c.req.valid("json")), 200),
+  )
   .post("/return", shopInput(shape.return), async (c) =>
     c.json(await checkoutReturn(c.var.rpc, c.req.valid("json")), 200),
   )

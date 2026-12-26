@@ -58,7 +58,10 @@ describe("company price list on catalog reads", () => {
     })
     await setPrices(ctx, {
       priceListPublicId: companyList.publicId,
-      items: [{ variantPublicId: variant, amount: 700 }],
+      items: [
+        { variantPublicId: variant, amount: 700 },
+        { variantPublicId: variant, minQty: 10, amount: 600 },
+      ],
     })
 
     const memberCookie = await signInCookie(h, "member@example.com")
@@ -124,6 +127,11 @@ describe("company price list on catalog reads", () => {
     const product = await h.get("product?slug=desk-lamp", { cookie: memberCookie })
     const list = await h.get("list?limit=2", { cookie: memberCookie })
     expect(product.headers.get("cache-control")).toBe("private, no-store")
+    const prices = (await json(product)).product.variants[0].prices
+    expect(prices.map((p: { minQty: number; amount: number }) => [p.minQty, p.amount])).toEqual([
+      [1, 700],
+      [10, 600],
+    ])
     expect(list.headers.get("cache-control")).toBe("private, no-store")
   })
 

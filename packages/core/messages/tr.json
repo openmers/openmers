@@ -244,5 +244,13 @@
   "mail_warehouse_shipping": "Kargo yöntemi: {method}",
   "mail_warehouse_reply": "Yola çıkınca bu e-postayı kargo firması ve takip numarasıyla yanıtlayın.",
   "mail_warehouse_cancelled": "{number} numaralı siparişi göndermeyin, iptal edildi",
-  "mail_warehouse_cancelled_intro": "Şu ürünler {location} deposunda kalıyor:"
+  "mail_warehouse_cancelled_intro": "Şu ürünler {location} deposunda kalıyor:",
+  "mail_order_waits_for_your_approval": "{company} şirketinin bir siparişi onayınızı bekliyor",
+  "mail_buyer_asks_to_approve": "{buyer}, {company} için bir siparişi onaylamanızı istiyor.",
+  "mail_review_the_order": "Siparişi incele",
+  "mail_your_order_was_approved": "Siparişiniz onaylandı",
+  "mail_your_order_was_not_approved": "Siparişiniz onaylanmadı",
+  "mail_your_order_for_company_was_approved": "{company} için {total} tutarındaki siparişiniz onaylandı. Sipariş henüz verilmedi. Ödeme yöntemini seçmek için açın.",
+  "mail_your_order_for_company_was_not_approved": "{company} için {total} tutarındaki siparişiniz onaylanmadı. Siparişi değiştirip yeniden onay isteyebilirsiniz.",
+  "mail_place_the_order": "Siparişi ver"
 }

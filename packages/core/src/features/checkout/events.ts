@@ -6,4 +6,13 @@ export const ORDER_PLACED = defineEvent<
   { order: string; reservation: string; late: boolean }
 >("order.placed")
 
-export const checkoutEvents = [ORDER_PLACED] as const
+/** A buyer asked their company to approve an order. */
+export const APPROVAL_REQUESTED = defineEvent<"company.approval_requested", { cart: string }>(
+  "company.approval_requested",
+)
+/** An approver of the company answered. */
+export const APPROVAL_DECIDED = defineEvent<"company.approval_decided", { cart: string }>(
+  "company.approval_decided",
+)
+
+export const checkoutEvents = [ORDER_PLACED, APPROVAL_REQUESTED, APPROVAL_DECIDED] as const

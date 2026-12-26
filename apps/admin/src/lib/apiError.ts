@@ -26,6 +26,7 @@ const messages: Record<ApiErrorCode, string> = {
   INVALID_TRANSITION: m.this_status_change_is_not_allowed(),
   REFUND_EXCEEDS: m.the_refund_exceeds_the_captured_amount(),
   COMPANY_ORDER_NOT_ALLOWED: COMPANY_ORDER_NOT_ALLOWED_MESSAGE,
+  APPROVAL_REQUIRED: m.an_approver_of_the_company_has_to_agree(),
   DOMAIN_LOCKED: m.this_domain_keeps_the_store_or_this_admin(),
   SETUP_REQUIRED: m.the_store_is_not_set_up_yet(),
   SETUP_DONE: m.setup_is_already_complete(),

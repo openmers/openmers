@@ -13,7 +13,7 @@ function form(entries: Record<string, string>): FormData {
 }
 
 function context(headers: Record<string, string> = {}) {
-  return { checkoutPath: "/checkout", cartPath: "/cart", headers }
+  return { checkoutPath: "/checkout", cartPath: "/cart", companyPath: "/account/company", headers }
 }
 
 function fakeClient(overrides: Partial<Record<string, unknown>> = {}) {

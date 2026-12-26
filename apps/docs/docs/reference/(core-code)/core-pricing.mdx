@@ -13,12 +13,13 @@ import { convertCurrency } from "@openmers/core"
 
 ### clearPrices
 
-Takes the prices of these variants out of the list, quantity tiers included. A list that follows another one gives them the price of its rule again. Variants `mayWrite` refuses are left alone.
+Takes the prices of these variants out of the list, quantity tiers included unless `minQty` names one. A list that follows another one gives them the price of its rule again. Variants `mayWrite` refuses are left alone.
 
 ```ts
 function clearPrices(ctx: PricingCtx, input: {
   priceListPublicId: string;
   variantPublicIds: readonly string[];
+  minQty?: number;
   mayWrite?: (variantPublicId: string) => Promise<boolean>;
 }): Promise<{
   cleared: number;

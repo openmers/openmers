@@ -60,6 +60,8 @@ export type CompanyRow = CompanyListItem & {
 
 export type CompanyDetail = CompanyListItem & {
   creditLimit: CreditLimit | null
+  /** Buyers' orders of this amount or more wait for an approver. */
+  approvalLimit: CreditLimit | null
   /** What the company owes now on orders paid later, per currency. */
   owed: CreditLimit[]
   members: CompanyMember[]
@@ -73,6 +75,8 @@ export type CompanyFormValues = {
   paymentTermsDays: string
   /** Minor units of the limit's currency; empty = no limit. */
   creditLimit: string
+  /** Minor units; empty = orders need no approval, 0 = every order does. */
+  approvalLimit: string
   priceListId: string
   status: CompanyStatus
 }
@@ -85,6 +89,7 @@ export const emptyCompany: CompanyFormValues = {
   taxIdType: "",
   paymentTermsDays: "",
   creditLimit: "",
+  approvalLimit: "",
   priceListId: "",
   status: "pending",
 }
@@ -104,6 +109,7 @@ export type CompanyUpdatePatch = {
   taxIdType?: string | null
   paymentTermsDays?: number | null
   creditLimit?: CreditLimit | null
+  approvalLimit?: CreditLimit | null
   priceListId?: string | null
   status?: CompanyStatus
 }
@@ -122,6 +128,7 @@ export function toCompanyValues(company: CompanyDetail): CompanyFormValues {
     taxIdType: company.taxIdType ?? "",
     paymentTermsDays: company.paymentTermsDays === null ? "" : String(company.paymentTermsDays),
     creditLimit: company.creditLimit ? String(company.creditLimit.amount) : "",
+    approvalLimit: company.approvalLimit ? String(company.approvalLimit.amount) : "",
     priceListId: company.priceListId ?? "",
     status: company.status,
   }
@@ -163,6 +170,7 @@ function validateValues(values: CompanyFormValues, errors: FieldErrors) {
     errors.paymentTermsDays = m.payment_terms_must_be_between_0_and_3650()
   }
   if (!/^\d*$/.test(values.creditLimit)) errors.creditLimit = m.enter_an_amount_of_0_or_more()
+  if (!/^\d*$/.test(values.approvalLimit)) errors.approvalLimit = m.enter_an_amount_of_0_or_more()
 }
 
 /** Builds a create payload; empty optional fields are omitted so the API applies its defaults. */
@@ -184,16 +192,16 @@ export function buildCompanyCreate(values: CompanyFormValues): {
   return { input, errors }
 }
 
-export function creditLimitOf(values: CompanyFormValues, currency: string): CreditLimit | null {
-  return values.creditLimit === "" ? null : { amount: Number(values.creditLimit), currency }
+export function limitOf(amount: string, currency: string): CreditLimit | null {
+  return amount === "" ? null : { amount: Number(amount), currency }
 }
 
 /** Builds an update payload from the version the user loaded, so the API can reject stale saves. */
 export function buildCompanyUpdate(
   base: CompanyListItem,
   values: CompanyFormValues,
-  /** Currency of the limit; without one the limit is left as it is. */
-  currency?: string | null,
+  /** Currency of each limit; without one the limit is left as it is. */
+  currencies: { credit?: string | null; approval?: string | null } = {},
 ): { input: CompanyUpdateInput; errors: FieldErrors } {
   const errors: FieldErrors = {}
   validateValues(values, errors)
@@ -206,7 +214,10 @@ export function buildCompanyUpdate(
       taxId: orNull(values.taxId),
       taxIdType: orNull(values.taxIdType),
       paymentTermsDays: Number.isNaN(terms) ? null : terms,
-      ...(currency ? { creditLimit: creditLimitOf(values, currency) } : {}),
+      ...(currencies.credit ? { creditLimit: limitOf(values.creditLimit, currencies.credit) } : {}),
+      ...(currencies.approval
+        ? { approvalLimit: limitOf(values.approvalLimit, currencies.approval) }
+        : {}),
       priceListId: orNull(values.priceListId),
       status: values.status,
     },

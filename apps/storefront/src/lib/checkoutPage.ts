@@ -1,7 +1,7 @@
 import type { CheckoutFields } from "@openmers/contract"
 import { RpcError } from "@openmers/contract/client"
 import { loadMarketingConsent } from "./accountConsent"
-import { accountPath } from "./accountRoutes"
+import { accountCompanyPath, accountPath } from "./accountRoutes"
 import { checkoutAddressFieldErrors } from "./addressFormErrors"
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
 import { type CheckoutActionContext, runCheckoutAction } from "./checkout"
@@ -99,6 +99,7 @@ async function handleCheckout(
     const context: CheckoutActionContext = {
       checkoutPath: route.checkoutPath,
       cartPath: route.cartPath,
+      companyPath: accountCompanyPath(route.lang, info.defaultLang),
       headers: extraHeaders,
     }
     const formData = await Astro.request.formData()
@@ -133,6 +134,7 @@ async function handleCheckout(
           instructions: toInstructionsModel(result.instructions, route.lang),
           emailed: result.emailed,
           appFields: [],
+          approval: "none",
           kept: null,
           phoneCode: null,
           refusedField: null,
@@ -156,7 +158,10 @@ async function handleCheckout(
       companies,
       formText(formError?.formData, "company") || Astro.url.searchParams.get("company"),
     ).find((o) => o.selected)?.id ?? null
-  const data = company ? await api.checkout.cart({ company }) : await api.cart.get()
+  const data =
+    companies.length > 0
+      ? await api.checkout.cart(company ? { company } : {})
+      : { ...(await api.cart.get()), approval: "none" as const }
   try {
     if (data.cart) {
       const credit = await api.account.credit.get({ currency: data.cart.currency })
@@ -212,6 +217,7 @@ async function handleCheckout(
       instructions: null,
       emailed: false,
       appFields,
+      approval: data.approval,
       kept:
         formError && ORDER_FORM_ERRORS.has(formError.code)
           ? keepOrderForm(formError.formData)

@@ -30,15 +30,15 @@ export function CompanyFields({
   values,
   errors,
   canSave,
-  currency,
+  currencies,
   owed,
   update,
 }: {
   values: CompanyFormValues
   errors: FieldErrors
   canSave: boolean
-  /** Currency of the credit limit. */
-  currency: string | null | undefined
+  /** Currency of each limit. */
+  currencies: { credit: string | null | undefined; approval: string | null | undefined }
   owed: CreditLimit[]
   update: UpdateField
 }) {
@@ -103,9 +103,9 @@ export function CompanyFields({
         <MoneyField
           id="company-credit-limit"
           label={m.credit_limit()}
-          currency={currency}
+          currency={currencies.credit}
           value={values.creditLimit}
-          disabled={!canSave || currency === undefined}
+          disabled={!canSave || currencies.credit === undefined}
           onChange={(value) => update("creditLimit", value)}
         />
         {errors.creditLimit ? <FieldError>{errors.creditLimit}</FieldError> : null}
@@ -119,6 +119,18 @@ export function CompanyFields({
                 : "",
           })}
         </Hint>
+      </div>
+      <div className="flex flex-col gap-1">
+        <MoneyField
+          id="company-approval-limit"
+          label={m.orders_need_approval_from()}
+          currency={currencies.approval}
+          value={values.approvalLimit}
+          disabled={!canSave || currencies.approval === undefined}
+          onChange={(value) => update("approvalLimit", value)}
+        />
+        {errors.approvalLimit ? <FieldError>{errors.approvalLimit}</FieldError> : null}
+        <Hint>{m.a_buyers_order_of_this_amount_or_more_waits()}</Hint>
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="company-price-list">{m.price_list()}</Label>

@@ -44,6 +44,8 @@ const notificationTypeSchema = z.enum([
   "alert_admin",
   "company_approved",
   "company_rejected",
+  "company_approval_requested",
+  "company_approval_decided",
   "app_message",
 ])
 /** A language of the shop, also one Openmers has no texts of its own in. */

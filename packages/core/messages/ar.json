@@ -244,5 +244,13 @@
   "mail_warehouse_shipping": "طريقة الشحن: {method}",
   "mail_warehouse_reply": "بعد إرساله، ردّ بشركة الشحن ورقم التتبع.",
   "mail_warehouse_cancelled": "لا ترسل الطلب {number}: فقد أُلغي",
-  "mail_warehouse_cancelled_intro": "تبقى هذه المنتجات في {location}:"
+  "mail_warehouse_cancelled_intro": "تبقى هذه المنتجات في {location}:",
+  "mail_order_waits_for_your_approval": "طلب لشركة {company} بانتظار موافقتك",
+  "mail_buyer_asks_to_approve": "يطلب {buyer} موافقتك على طلب لشركة {company}.",
+  "mail_review_the_order": "مراجعة الطلب",
+  "mail_your_order_was_approved": "تمت الموافقة على طلبك",
+  "mail_your_order_was_not_approved": "لم تتم الموافقة على طلبك",
+  "mail_your_order_for_company_was_approved": "تمت الموافقة على طلبك بمبلغ {total} لشركة {company}. لم يُرسل الطلب بعد: افتحه لاختيار طريقة الدفع.",
+  "mail_your_order_for_company_was_not_approved": "لم تتم الموافقة على طلبك بمبلغ {total} لشركة {company}. يمكنك تعديله وطلب الموافقة مجددًا.",
+  "mail_place_the_order": "إتمام الطلب"
 }

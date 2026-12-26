@@ -11,6 +11,7 @@ import { type CompiledPromotion, collectRequirements } from "../../promotions"
 import { readShippingOptions, SHIPPING_OPTIONS_KEY } from "../../shipping/options"
 import type { PersonalizationValue } from "../personalization/schema"
 import {
+  type CartApproval,
   type CartData,
   type CartDraft,
   type CartLineData,
@@ -48,6 +49,7 @@ function mapCart(r: Record<string, unknown>): CartRow {
     version: Number(r.version),
     draft: json<CartDraft>(r.draft),
     tip: json<CartTip>(r.tip),
+    approval: json<CartApproval>(r.approval),
   }
 }
 

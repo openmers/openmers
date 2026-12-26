@@ -3,9 +3,9 @@ import { z } from "zod"
 import { m } from "../paraglide/messages.js"
 import type { ShopClient } from "./api"
 import { type ShownField, shownFieldsSchema } from "./customFields"
-import { t } from "./i18n"
 import { formatPrice, priceText, wasText } from "./money"
 import { type PersonalizationModel, toPersonalization } from "./personalization"
+import { quantityPrices } from "./quantityPrices"
 import type { CardRating } from "./ratings"
 import { buildPath } from "./routes"
 
@@ -36,6 +36,8 @@ export type VariantModel = {
   wasText?: string
   /** Minor units; `null` without a price. */
   price?: number | null
+  /** What each piece costs from a quantity on; only where more pieces cost less or more each. */
+  quantityPrices?: { from: number; priceText: string }[]
   /** Price per litre, kilogram…; only for a variant with a unit measure. */
   unitPriceText?: string
   inStock: boolean
@@ -155,6 +157,7 @@ const productViewSchema = z.object({
         prices: z
           .array(
             z.object({
+              minQty: z.number().catch(1),
               amount: z.number(),
               was: z.number().optional().catch(undefined),
               currency: z.string().optional(),
@@ -208,7 +211,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
     videos: view.videos.map((video) => video.url),
     price: { min: view.price.min, max: view.price.max, currency },
     stockBucket,
-    personalization: toPersonalization(data.personalization, lang),
+    personalization: toPersonalization(data.personalization, lang, currency),
     fields: view.fields,
     options: view.options.map((option) => ({ ...option, name: option.name ?? option.code })),
     variants: view.variants.map((v) => {
@@ -225,6 +228,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
           amount === null ? m.price_on_request() : formatPrice(amount, variantCurrency, lang),
         ...wasText(v.prices[0]?.was, variantCurrency, lang),
         price: amount,
+        ...quantityPrices(v.prices, variantCurrency, lang),
         ...(amount !== null && v.unitMeasure
           ? { unitPriceText: unitPriceText(amount, v.unitMeasure, variantCurrency, lang) }
           : {}),

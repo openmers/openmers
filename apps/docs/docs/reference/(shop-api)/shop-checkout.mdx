@@ -89,7 +89,7 @@ The cart at the prices of one of the customer's companies.
 
 ```ts
 {
-  company: string // up to 64 characters
+  company?: string // up to 64 characters
 }
 ```
 
@@ -169,6 +169,30 @@ The cart at the prices of one of the customer's companies.
       gross: number
     }
   } | null
+  approval: "none" | "needed" | "approved"
+}
+```
+
+## checkout.requestApproval
+
+Sends the cart to the company's approvers instead of ordering it.
+
+`POST /rpc/shop/checkout/requestApproval`
+
+**Input**
+
+```ts
+{
+  company?: string // up to 64 characters
+  note?: string // up to 1000 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
 }
 ```
 
@@ -232,10 +256,4 @@ Takes that session over. Works once.
 }
 ```
 
-**Answer**
-
-```ts
-{
-  ok: true
-}
-```
+**Answer**: Same as [`checkout.requestApproval`](#checkoutrequestapproval)

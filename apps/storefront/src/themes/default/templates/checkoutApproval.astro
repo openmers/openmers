@@ -1,0 +1,21 @@
+---
+import type { CheckoutCompanyModel } from "../../../lib/checkoutView"
+import { m } from "../../../paraglide/messages.js"
+import Button from "../components/ui/Button.astro"
+import Label from "../components/ui/Label.astro"
+import Textarea from "../components/ui/Textarea.astro"
+import CheckoutCompany from "./checkoutCompany.astro"
+
+// Takes the place of the payment form while an approver of the company has to agree first.
+type Props = { checkoutPath: string; companies: CheckoutCompanyModel[] }
+const { checkoutPath, companies } = Astro.props
+---
+
+<form method="post" action={checkoutPath} class="flex flex-col gap-3">
+  <input type="hidden" name="action" value="requestApproval" />
+  {companies.length > 0 && <CheckoutCompany options={companies} />}
+  <p class="text-sm text-muted-foreground">{m.your_company_has_to_approve_this_order()}</p>
+  <Label for="approval-note">{m.note_for_the_approver()}</Label>
+  <Textarea id="approval-note" name="note" rows="3" maxlength="1000" />
+  <Button type="submit" class="mt-2">{m.send_for_approval()}</Button>
+</form>

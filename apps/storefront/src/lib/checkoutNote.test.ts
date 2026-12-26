@@ -9,7 +9,12 @@ function form(entries: Record<string, string>): FormData {
 }
 
 function context() {
-  return { checkoutPath: "/checkout", cartPath: "/cart", headers: {} }
+  return {
+    checkoutPath: "/checkout",
+    cartPath: "/cart",
+    companyPath: "/account/company",
+    headers: {},
+  }
 }
 
 function client() {

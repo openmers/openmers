@@ -1,0 +1,69 @@
+---
+import type { CompanyApprovalModel } from "../../../lib/companyApprovals"
+import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
+import Input from "./ui/Input.astro"
+import Label from "./ui/Label.astro"
+
+type Props = { approvals: CompanyApprovalModel[]; actionPath: string }
+const { approvals, actionPath } = Astro.props
+const { t } = Astro.locals
+---
+
+<section class="mt-8 max-w-2xl" aria-labelledby="approvals">
+  <h2 id="approvals" class="mb-4 text-xl font-semibold">{m.orders_waiting_for_approval()}</h2>
+  <div class="flex flex-col gap-4">
+    {
+      approvals.map((order) => (
+        <Card as="article">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <p class="font-medium">{order.totalText}</p>
+            <p class="text-sm">{t(order.statusLabel)}</p>
+          </div>
+          <p class="mt-1 text-sm text-muted-foreground">
+            {[order.companyName, order.buyerName, order.dateText].join(" · ")}
+          </p>
+          <ul class="mt-4 flex flex-col gap-1 text-sm">
+            {order.lines.map((line) => (
+              <li class="flex justify-between gap-4">
+                <span>
+                  {line.name} × {line.quantity}
+                  <span class="ms-2 text-muted-foreground">{line.sku}</span>
+                </span>
+                <span>{line.amountText}</span>
+              </li>
+            ))}
+          </ul>
+          {order.note && <p class="mt-4 text-sm">“{order.note}”</p>}
+          {order.reason && (
+            <p class="mt-4 text-sm">
+              {m.answer()}: {order.reason}
+            </p>
+          )}
+          {order.canDecide && (
+            <form method="post" action={actionPath} class="mt-4 flex flex-col gap-3">
+              <input type="hidden" name="id" value={order.id} />
+              <input type="hidden" name="version" value={order.version} />
+              <Label for={`reason-${order.id}`}>{m.message_to_the_buyer_optional()}</Label>
+              <Input id={`reason-${order.id}`} name="reason" type="text" maxlength={1000} />
+              <div class="flex gap-2">
+                <Button type="submit" name="action" value="approve">{m.approve()}</Button>
+                <Button type="submit" name="action" value="reject" variant="outline">{m.refuse()}</Button>
+              </div>
+            </form>
+          )}
+          {order.own && (
+            <form method="post" action={actionPath} class="mt-4">
+              <input type="hidden" name="id" value={order.id} />
+              <input type="hidden" name="company" value={order.companyId} />
+              <Button type="submit" name="action" value="resume" variant={order.status === "approved" ? "default" : "outline"}>
+                {order.status === "approved" ? m.place_order() : order.status === "rejected" ? m.change_the_order() : m.take_it_back()}
+              </Button>
+            </form>
+          )}
+        </Card>
+      ))
+    }
+  </div>
+</section>

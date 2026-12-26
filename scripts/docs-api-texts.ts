@@ -63,6 +63,18 @@ export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
     "Müşterinin şirketleri ve rolleri.",
   ],
   "account.company.apply": ["Applies for a company account.", "Şirket hesabı için başvurur."],
+  "account.company.approvals.list": [
+    "Orders of the company that wait for approval, and the customer's own requests.",
+    "Şirketin onay bekleyen siparişleri ve müşterinin kendi istekleri.",
+  ],
+  "account.company.approvals.decide": [
+    "Approves or declines a waiting order.",
+    "Bekleyen bir siparişi onaylar ya da reddeder.",
+  ],
+  "account.company.approvals.resume": [
+    "Makes the order the buyer's cart again after the answer, or takes back one that still waits.",
+    "Yanıttan sonra siparişi yeniden müşterinin sepeti yapar ya da hâlâ bekleyen isteği geri alır.",
+  ],
   "account.credit.get": [
     "Store credit the customer can spend.",
     "Müşterinin harcayabileceği mağaza bakiyesi.",
@@ -164,6 +176,10 @@ export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
   "checkout.fields": [
     "Questions apps add to the order form.",
     "Uygulamaların sipariş formuna eklediği sorular.",
+  ],
+  "checkout.requestApproval": [
+    "Sends the cart to the company's approvers instead of ordering it.",
+    "Sepeti sipariş etmek yerine şirketin onaylayanlarına gönderir.",
   ],
   "checkout.cart": [
     "The cart at the prices of one of the customer's companies.",

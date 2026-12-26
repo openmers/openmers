@@ -2,6 +2,7 @@ import { RpcError } from "@openmers/contract/client"
 import { blamesBillingAddress } from "./addressFormErrors"
 import type { ShopClient } from "./api"
 import { readAppFields } from "./checkoutAppFields"
+import { askApproval } from "./checkoutApproval"
 import { appRefusal, type CheckoutErrorCode, mapError } from "./checkoutErrors"
 import { setPickup } from "./checkoutPickup"
 import type { PlacedOrder } from "./checkoutRoutes"
@@ -26,6 +27,7 @@ export type CheckoutActionResult =
 export type CheckoutActionContext = {
   checkoutPath: string
   cartPath: string
+  companyPath: string
   /** Headers merged into each API request; the reserve step writes the `Idempotency-Key` here. */
   headers: Record<string, string>
 }
@@ -242,6 +244,7 @@ export async function runCheckoutAction(
       return fail(context, mapError(error, "tip_invalid"))
     }
   }
+  if (action === "requestApproval") return askApproval(formData, api, context)
   if (action === "place") return placeOrder(formData, api, context)
   return fail(context, "checkout_failed")
 }

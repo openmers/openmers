@@ -31,7 +31,15 @@ It applies from its account page, or you create it. A new company is pending. Ap
 | Approver | No | Yes | No | Yes |
 | Viewer | No | No | No | Yes |
 
-The right to approve is stored but not used yet: an order of a buyer does not wait for an approver.
+## Can orders wait for an approval?
+
+Yes. On the company, enter an amount in **Orders need approval from**. A buyer's order of this amount or more then waits until an approver or an admin of the company agrees. `0` asks for every order, and an empty field for none.
+
+1. In the checkout, the buyer sees **Send for approval** instead of the payment methods and can add a note.
+2. Everyone in the company who may approve gets an e-mail. On **Company account** in the shop they see the items, the amount and the note, and approve or refuse with a message.
+3. The buyer gets the answer by e-mail. An approved order is placed from the same page: the buyer opens it and chooses how to pay.
+
+The approval holds for exactly these items and up to this amount. If the buyer changes the cart or the prices rise, the order has to be approved again. An order in a currency other than that of the limit always asks. Stock is not held while an order waits, and an order nobody answers is deleted after 30 days. Orders your staff prepare or place for the company do not wait.
 
 ## How do company prices work?
 

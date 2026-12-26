@@ -9,6 +9,7 @@ const send = async (fields: Record<string, string>) => {
   const result = await runCheckoutAction(form, { cart: { setPickup } } as unknown as ShopClient, {
     checkoutPath: "/checkout",
     cartPath: "/cart",
+    companyPath: "/account/company",
     headers: {},
   })
   return { result, calls: setPickup.mock.calls }

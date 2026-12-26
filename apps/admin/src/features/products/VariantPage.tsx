@@ -11,6 +11,7 @@ import { usePageTitle } from "../shell/usePageTitle"
 import { ChangeUnitFactorDialog } from "./ChangeUnitFactorDialog"
 import { DeleteVariantDialog } from "./DeleteVariantDialog"
 import { type ProductDetail, variantLabel } from "./productFormState"
+import { QuantityPricesCard } from "./QuantityPricesCard"
 import { SetContentsDialog } from "./SetContentsDialog"
 import { useVariantForm } from "./useVariantForm"
 import { VariantPriceCard } from "./VariantPriceCard"
@@ -71,6 +72,7 @@ export function VariantPage({ productId, variantId }: { productId: string; varia
             <Alert variant="error">{toApiError(categories.error).message}</Alert>
           ) : null}
           <VariantPriceCard key={variant.publicId} variant={variant} />
+          <QuantityPricesCard key={`${variant.publicId}:quantity`} variantId={variant.publicId} />
           <Details
             // a saved variant starts again from what was stored
             key={`${variant.publicId}:${variant.version}`}

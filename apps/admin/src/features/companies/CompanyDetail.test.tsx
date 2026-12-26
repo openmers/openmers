@@ -30,6 +30,7 @@ const company = {
     },
   ],
   creditLimit: null,
+  approvalLimit: null,
   owed: [],
   addresses: [],
 }
@@ -67,10 +68,14 @@ describe("CompanyDetail", () => {
     renderApp("/companies/cmp_1")
     expect(await screen.findByText(/Owes now: \$125\.00/)).toBeInTheDocument()
     await user.type(await screen.findByLabelText("Credit limit (USD)"), "500")
+    await user.type(await screen.findByLabelText("Orders need approval from (USD)"), "0")
     await user.click(screen.getByRole("button", { name: "Save" }))
     expect(await screen.findByText("Company saved")).toBeInTheDocument()
     expect(api.callsTo("admin.companies.update")[0]?.input).toMatchObject({
-      patch: { creditLimit: { amount: 50_000, currency: "USD" } },
+      patch: {
+        creditLimit: { amount: 50_000, currency: "USD" },
+        approvalLimit: { amount: 0, currency: "USD" },
+      },
     })
   })
 

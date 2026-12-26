@@ -86,6 +86,8 @@ export type CompanyAddressSummary = {
 export type CompanyDetail = CompanySummary & {
   /** Most the company may owe on orders paid later; `null` = no limit. */
   creditLimit: CreditLimit | null
+  /** Buyers' orders of this amount or more wait for an approver; `null` = none do. */
+  approvalLimit: CreditLimit | null
   /** What it owes now on orders paid later, per currency. */
   owed: CreditLimit[]
   members: CompanyMemberSummary[]

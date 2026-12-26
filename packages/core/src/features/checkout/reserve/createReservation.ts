@@ -13,6 +13,7 @@ import { minOrderTotal, qtyRules } from "../../cart/rules"
 import { newPublicId } from "../../ids"
 import { buildUsageStatements } from "../../promotions"
 import { lowStockConfig, reserveStatements, type StockRef, stockOpGuard } from "../../stock"
+import { approvalState } from "../approval/approvalRule"
 import { CheckoutError } from "../types"
 import { allocateStock, buildSnapshot, type SnapshotInput } from "./buildSnapshot"
 import { availableCredit, creditHoldGuard } from "./creditHold"
@@ -103,6 +104,11 @@ export async function createReservation(
     const state = await readOrderCompany(ctx.platform, customerId, companyId)
     if (!orderCompanyAllowed(state)) {
       throw new CheckoutError("COMPANY_ORDER_NOT_ALLOWED", "company cannot place orders")
+    }
+    // The staff of the shop answer for the orders they place themselves.
+    const asks = (input.source ?? "web") === "web"
+    if (asks && approvalState({ id: companyId, state }, data, totals) === "needed") {
+      throw new CheckoutError("APPROVAL_REQUIRED", "an approver of the company has to agree")
     }
   }
   // an order the buyer collects leaves from that place, not from the first one with stock

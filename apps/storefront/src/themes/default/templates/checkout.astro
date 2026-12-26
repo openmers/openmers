@@ -13,6 +13,7 @@ import Radio from "../components/ui/Radio.astro"
 import Layout from "../Layout.astro"
 import CheckoutAddress from "./checkoutAddress.astro"
 import CheckoutAppFields from "./checkoutAppFields.astro"
+import CheckoutApproval from "./checkoutApproval.astro"
 import CheckoutCompany from "./checkoutCompany.astro"
 import CheckoutConsents from "./checkoutConsents.astro"
 import CheckoutInstructions from "./checkoutInstructions.astro"
@@ -40,6 +41,7 @@ const {
   instructions,
   emailed,
   appFields,
+  approval,
   kept,
   phoneCode,
   refusedField,
@@ -132,6 +134,8 @@ const agreementLinks = legalLinks.filter(({ role }) =>
                 <p class="text-sm text-muted-foreground">
                   {step === "address" ? m.save_your_address_first() : m.save_your_shipping_choice_first()}
                 </p>
+              ) : approval === "needed" ? (
+                <CheckoutApproval checkoutPath={checkoutPath} companies={checkout.companyOptions} />
               ) : checkout.paymentMethods.length === 0 ? (
                 <p class="text-sm text-muted-foreground">{m.no_payment_methods_are_available()}</p>
               ) : (
@@ -140,11 +144,8 @@ const agreementLinks = legalLinks.filter(({ role }) =>
                   <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
                   <input type="hidden" name="version" value={checkout.version} />
                   <input type="hidden" name="total" value={checkout.summary.totals.totalMinor} />
-                  {
-                    checkout.companyOptions.length > 0 && (
-                      <CheckoutCompany options={checkout.companyOptions} />
-                    )
-                  }
+                  {approval === "approved" && <p class="text-sm text-muted-foreground">{m.your_company_approved_this_order()}</p>}
+                  {checkout.companyOptions.length > 0 && <CheckoutCompany options={checkout.companyOptions} />}
                   {checkout.paymentMethods.map((method) => (
                     <Label class="leading-snug font-normal">
                       <Radio name="paymentMethod" value={method.code} checked={kept ? kept.paymentMethod === method.code : checkout.paymentMethods.length === 1} required />

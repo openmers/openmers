@@ -52,6 +52,7 @@ Read one channel's settings and domains.
   currencies: string[]
   defaultLang: string
   isDefault: boolean
+  type: "b2c" | "b2b" | "hybrid"
   syncPrices: boolean
   langs: string[]
   unpublishedLangs: string[]
@@ -68,7 +69,7 @@ Read one channel's settings and domains.
 
 ## channels.update
 
-Update a channel's store name, default currency, timezone and languages: add, publish, hide or remove one.
+Update a channel's store name, buyers (shoppers, companies or both), default currency, timezone and languages: add, publish, hide or remove one.
 
 `POST /rpc/admin/channels/update` Permission: `channels:write`
 
@@ -80,6 +81,7 @@ Update a channel's store name, default currency, timezone and languages: add, pu
   version: number // 0 or more
   statementName?: string | null
   syncPrices?: boolean
+  type?: "b2c" | "b2b" | "hybrid"
   defaultCurrency: string
   currencies: string[] // up to 50
   defaultLang: string // up to 10 characters

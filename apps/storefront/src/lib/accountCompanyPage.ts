@@ -9,6 +9,8 @@ import { runApplyCompany } from "./accountCompanyActions"
 import type { AccountCompanyResult } from "./accountCompanyView"
 import { accountCompanyPath, accountPath, resolveAccountRoute } from "./accountRoutes"
 import { createShopApi, getChannelInfo } from "./api"
+import { checkoutPath } from "./checkoutRoutes"
+import { runApprovalAction, toApprovalModel } from "./companyApprovals"
 import { signInTo } from "./nextPath"
 import { langInPath } from "./pageAddress"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
@@ -86,11 +88,18 @@ export async function handleAccountCompany(
 
   try {
     if (Astro.request.method === "POST") {
-      const result = await runApplyCompany(await Astro.request.formData(), api, context)
+      const formData = await Astro.request.formData()
+      const result = formData.has("id")
+        ? await runApprovalAction(formData, api, {
+            ...context,
+            checkoutPath: checkoutPath(lang, defaultLang),
+          })
+        : await runApplyCompany(formData, api, context)
       return { response: redirectWithCookies(visitor, result.location, result.status) }
     }
 
     const { companies } = await api.account.company.get()
+    const approvals = companies.length > 0 ? (await api.account.company.approvals.list()).items : []
     copyResponseCookies(visitor, Astro.response.headers)
     return {
       view: "company",
@@ -107,6 +116,7 @@ export async function handleAccountCompany(
         errorMessage: companyErrorMessage(Astro.url.searchParams.get("error")),
         memberships: companies.map(toCompanyMembershipModel),
         form: emptyCompanyForm(),
+        approvals: approvals.map((item) => toApprovalModel(item, lang)),
       },
     }
   } catch (error) {

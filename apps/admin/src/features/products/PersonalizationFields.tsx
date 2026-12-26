@@ -21,6 +21,7 @@ import {
   type PersonalizationValues,
   personalizationTypeLabel,
 } from "./personalizationForm"
+import { SurchargeField } from "./SurchargeField"
 
 function TypeSelect({
   id,
@@ -50,10 +51,12 @@ function TypeSelect({
 function FieldRow({
   index,
   field,
+  currencies,
   onChange,
   onRemove,
 }: {
   index: number
+  currencies: readonly string[]
   field: PersonalizationFieldValues
   onChange: (field: PersonalizationFieldValues) => void
   onRemove: () => void
@@ -150,6 +153,12 @@ function FieldRow({
           <Hint id={`${id}-options-hint`}>{m.separate_options_with_commas()}</Hint>
         </div>
       ) : null}
+      <SurchargeField
+        id={`${id}-surcharge`}
+        value={field.surcharge}
+        shopCurrencies={currencies}
+        onChange={(surcharge) => update({ surcharge })}
+      />
     </div>
   )
 }
@@ -157,11 +166,14 @@ function FieldRow({
 /** Product personalization section: one switch plus up to ten editable field rows. */
 export function PersonalizationFields({
   value,
+  currencies = [],
   disabled,
   error,
   onChange,
 }: {
   value: PersonalizationValues
+  /** Currencies an extra price is asked in. */
+  currencies?: readonly string[]
   disabled: boolean
   error?: string
   onChange: (value: PersonalizationValues) => void
@@ -198,6 +210,7 @@ export function PersonalizationFields({
               key={field.id}
               index={index}
               field={field}
+              currencies={currencies}
               onChange={(next) => updateField(index, next)}
               onRemove={() => removeField(index)}
             />

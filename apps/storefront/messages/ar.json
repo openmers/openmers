@@ -559,5 +559,23 @@
       }
     }
   ],
-  "arrives": "موعد الوصول المتوقع: {date}"
+  "arrives": "موعد الوصول المتوقع: {date}",
+  "or_more_each": "{from} أو أكثر: {price} للقطعة",
+  "your_company_has_to_approve_this_order": "يجب أن يوافق شخص في شركتك على هذا الطلب قبل إتمامه.",
+  "your_company_approved_this_order": "وافقت شركتك على هذا الطلب.",
+  "note_for_the_approver": "ملاحظة للمعتمِد (اختياري)",
+  "send_for_approval": "إرسال للموافقة",
+  "orders_waiting_for_approval": "طلبات للموافقة",
+  "answer": "الرد",
+  "message_to_the_buyer_optional": "رسالة إلى المشتري (اختياري)",
+  "approve": "موافقة",
+  "refuse": "رفض",
+  "change_the_order": "تعديل الطلب",
+  "take_it_back": "استرجاع",
+  "your_order_waits_for_approval": "طلبك بانتظار الموافقة. ستصلك رسالة بالرد.",
+  "you_approved_the_order": "وافقت على الطلب. يمكن للمشتري إتمامه الآن.",
+  "you_refused_the_order": "رفضت الطلب. ستصل رسالة إلى المشتري.",
+  "that_order_no_longer_waits": "لم يعد هذا الطلب بانتظار رد.",
+  "waiting_for_approval": "بانتظار الموافقة",
+  "your_company_has_to_approve_first": "يجب أن توافق شركتك على هذا الطلب أولًا."
 }

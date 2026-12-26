@@ -18,6 +18,8 @@ export type CheckoutErrorCode =
   | "PAYMENT_MISMATCH"
   /** Company is not approved or the member role lacks the `order` ability. */
   | "COMPANY_ORDER_NOT_ALLOWED"
+  /** An approver of the company has to agree to this order first. */
+  | "APPROVAL_REQUIRED"
   /** Reservation state moved under a settlement twice in a row; retry later. */
   | "CONFLICT"
 
@@ -29,6 +31,7 @@ const CHECKOUT_STATUS = {
   COUPON_EXHAUSTED: 409,
   PAYMENT_MISMATCH: 409,
   COMPANY_ORDER_NOT_ALLOWED: 403,
+  APPROVAL_REQUIRED: 403,
   CONFLICT: 409,
 } as const satisfies Record<CheckoutErrorCode, number>
 registerDomainStatus(CHECKOUT_STATUS)
