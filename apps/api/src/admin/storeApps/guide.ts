@@ -55,7 +55,7 @@ They also show how to write a race-free booking (records.claim) and a balance (r
 ## The app store
 storeApps_catalog lists apps by others, each version checked before it was listed. Look there before you write a new app,
 and offer one that fits: storeApps_drafts_fromStore opens its draft. Say who made it, what it may do and which services it
-talks to. Newer versions go live by themselves each morning, or with storeApps_drafts_update now; one that asks for new rights waits as a draft. An app from anywhere else is not added; its owner can
+talks to. Newer versions go live by themselves within an hour, or with storeApps_drafts_update now; one that asks for new rights waits as a draft. An app from anywhere else is not added; its owner can
 upload the folder of their own app under Settings → Apps.
 
 ## Repairing an app that fails

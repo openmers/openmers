@@ -19,7 +19,7 @@ afterEach(async () => {
   await closeAll()
 })
 
-const EARLY = Date.UTC(2023, 10, 15, 5, 17)
+const HOURLY = Date.UTC(2023, 10, 15, 14, 37)
 
 /** A shop with version 1.0.0 of an app of the store, applied by its owner. */
 async function shop() {
@@ -53,22 +53,22 @@ async function shop() {
     }
     return Response.json({ apps: [app] })
   })
-  const owner = { platform, now: EARLY - 1, actor: { type: "admin" as const, id: 1 } }
+  const owner = { platform, now: HOURLY - 1, actor: { type: "admin" as const, id: 1 } }
   const { publicId } = await draftFromStore(owner, { app: "log" }, fetch)
   await applyDraft(owner, { publicId, revision: 0 })
   const release = (version: string, manifest: object, code = "export default () => 2") =>
     Object.assign(state, { version, manifest, code })
-  const system = { platform, now: EARLY, actor: { type: "system" as const } }
+  const system = { platform, now: HOURLY, actor: { type: "system" as const } }
   const live = () => loadLiveCode(platform, "log")
   return { platform, sqlite, purge, release, system, live }
 }
 
-it("puts a new version live in the morning, in the name of who let the app in", async () => {
+it("puts a new version live within the hour, in the name of who let the app in", async () => {
   const { platform, sqlite, purge, release, live } = await shop()
   release("1.1.0", {})
-  await storeAppClock(platform, EARLY)
+  await storeAppClock(platform, HOURLY)
   const handlers = storeAppHandlers({} as never)
-  for (const _ of [1, 2]) await runOutboxOnce(platform, handlers, { now: EARLY })
+  for (const _ of [1, 2]) await runOutboxOnce(platform, handlers, { now: HOURLY })
   const app = await live()
   expect(app.files["run.js"]).toBe("export default () => 2")
   expect(app.appliedByAdminId).toBe(1)

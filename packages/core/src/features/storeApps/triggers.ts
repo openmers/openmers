@@ -1,5 +1,5 @@
-import { orders, storeApps, storeAppVersions } from "@openmers/db"
-import { and, asc, eq } from "drizzle-orm"
+import { orders, storeAppDrafts, storeApps, storeAppVersions } from "@openmers/db"
+import { and, asc, eq, sql } from "drizzle-orm"
 import { matchesCron, utcMinuteKey, wallClock } from "../../lib/cron"
 import type { AtomicStatement, Platform } from "../../platform"
 import { newPublicId } from "../ids"
@@ -14,6 +14,9 @@ export const STORE_APP_RUN = "storeApp.run"
 export const STORE_APP_CHECK = "#check"
 /** Early, before most shops open. */
 const CHECK_CRON = "17 5 * * *"
+/** The same for an app of the app store: takes its newest version, every hour. */
+export const STORE_APP_UPDATE = "#update"
+const UPDATE_CRON = "37 * * * *"
 
 export type StoreAppRunPayload = {
   app: string
@@ -32,7 +35,13 @@ export type StoreAppTriggerInput = {
 }
 
 type P = Pick<Platform, "db" | "atomic">
-type LiveApp = { key: string; manifest: StoreAppManifest; liveSince: number; stopped: boolean }
+type LiveApp = {
+  key: string
+  manifest: StoreAppManifest
+  liveSince: number
+  stopped: boolean
+  fromStore: boolean
+}
 
 async function liveApps(p: Pick<Platform, "db">): Promise<LiveApp[]> {
   const rows = await p.db
@@ -41,6 +50,8 @@ async function liveApps(p: Pick<Platform, "db">): Promise<LiveApp[]> {
       manifest: storeAppVersions.manifest,
       liveSince: storeAppVersions.createdAt,
       failures: storeApps.failures,
+      fromStore: sql<number>`EXISTS (SELECT 1 FROM ${storeAppDrafts} WHERE ${storeAppDrafts.appId} = ${storeApps.id}
+        AND ${storeAppDrafts.status} = 'applied' AND ${storeAppDrafts.source} IS NOT NULL)`,
     })
     .from(storeApps)
     .innerJoin(
@@ -53,8 +64,9 @@ async function liveApps(p: Pick<Platform, "db">): Promise<LiveApp[]> {
     .where(eq(storeApps.enabled, true))
     .orderBy(asc(storeApps.id))
   // checked by `parseManifest` before it was stored
-  return rows.map(({ failures, ...row }) => ({
+  return rows.map(({ failures, fromStore, ...row }) => ({
     ...row,
+    fromStore: Boolean(fromStore),
     manifest: row.manifest as StoreAppManifest,
     stopped: failures >= STOP_AFTER,
   }))
@@ -133,9 +145,11 @@ export async function queueScheduledRuns(
 ): Promise<number> {
   const statements: Promise<AtomicStatement>[] = []
   const minutes = Array.from({ length: CATCH_UP_MINUTES + 1 }, (_, back) => now - back * 60_000)
-  for (const { key, manifest, liveSince, stopped } of await liveApps(p)) {
+  for (const { key, manifest, liveSince, stopped, fromStore } of await liveApps(p)) {
     const planned = stopped ? [] : (manifest.schedules ?? [])
-    for (const { cron, run } of [...planned, { cron: CHECK_CRON, run: STORE_APP_CHECK }]) {
+    const own = [{ cron: CHECK_CRON, run: STORE_APP_CHECK }]
+    if (fromStore) own.push({ cron: UPDATE_CRON, run: STORE_APP_UPDATE })
+    for (const { cron, run } of [...planned, ...own]) {
       const due = minutes.find(
         (minute) => minute >= liveSince && matchesCron(cron, wallClock(minute, shop.timeZone)),
       )

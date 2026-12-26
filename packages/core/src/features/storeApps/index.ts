@@ -56,6 +56,7 @@ export {
   queueScheduledRuns,
   STORE_APP_CHECK,
   STORE_APP_RUN,
+  STORE_APP_UPDATE,
   type StoreAppRunPayload,
   type StoreAppTriggerInput,
 } from "./triggers"
