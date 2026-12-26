@@ -1,0 +1,60 @@
+---
+title: "How do you count your stock?"
+description: "Count a warehouse row by row, see the differences, import stock from a file and read who changed what."
+sidebar:
+  label: "Counting stock"
+---
+
+Count under **Products → Stock → Count stock**. You type what is on the shelf, Openmers works out the difference and writes it into the history.
+
+## How do you count a warehouse?
+
+![Moving picture: How do you count a warehouse](../../media/en/stock-count.webp)
+
+1. Open **Products → Stock** and choose **Count stock**.
+2. Choose the location. Search by SKU, barcode or product to count only a part.
+3. Type the pieces you counted into **Counted**. The difference appears beside it.
+
+   ![Two rows are counted](../../media/en/stock-count-1.webp)
+
+4. Choose **Save count**. The button says how many rows it will save.
+
+Leave a row empty if you did not count it. Empty does not mean zero.
+
+## Can the shop stay open while you count?
+
+Yes. If a piece is sold between the moment you opened the page and the moment you save, that row is not saved. It is shown again with the new expected number, and you count just that row once more.
+
+## How do you set stock from a file?
+
+Open **Settings → Stock → Import stock CSV**, then paste the text or choose the file:
+
+```csv
+sku,location,on_hand
+STONEWARE-MUG,Main warehouse,35
+TRAVEL-MUG,Main warehouse,4
+```
+
+`on_hand` is the new number and not a difference. The location can be its name or its ID. Rows with a mistake are listed and skipped, the others are applied. Importing the same file twice does no harm.
+
+## How do you put pieces aside?
+
+Open a variant under **Products → Stock** and use **Held stock and shelf**. These pieces stay on hand but cannot be sold.
+
+- **Safety buffer:** pieces you never want to sell to the last one, for example because the same goods are on sale in a shop on the street
+- **Damaged:** broken pieces that are still there
+- **Quality control:** pieces somebody has to check first
+
+On the same form you enter the **shelf or bin**. The [pick list](/settings/documents) then follows the order of the shelves.
+
+## Which reasons can a change have?
+
+When you adjust stock by hand, choose one: correction, count, received, returned, damaged, theft or loss, gift or promotion, other. A note is optional. The reason costs a second and answers the question "why are three missing?" months later.
+
+## Who changed the stock?
+
+The **Stock history** on the variant's page lists every movement: sales, returns, shipments, moves between locations, counts and changes by hand. Each line says when it happened, who did it, and how on hand, reserved and held back changed.
+
+## Why is the shown stock lower than what lies on the shelf?
+
+Because some of it is promised. The number in the shop is on hand, minus reserved for orders and open checkouts, minus held back. The variant's page shows all of them.

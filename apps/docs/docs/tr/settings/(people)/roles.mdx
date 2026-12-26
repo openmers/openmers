@@ -1,0 +1,61 @@
+---
+title: "Panelde kim ne yapabilir?"
+description: "Hazır bir rolle başlayın veya izinleri kendiniz işaretleyin, hangilerine dikkat etmeniz gerektiğini bilin."
+sidebar:
+  label: "Roller"
+---
+
+Rol, adı olan bir izin listesidir. Herkese işinin gerektirdiği kadarını verin. Böylece bir hata veya çalınan bir şifre daha az zarar verir.
+
+## Rol nasıl oluşturulur?
+
+![Hareketli görüntü: Rol nasıl oluşturulur](../../../media/tr/role.webp)
+
+1. **Ayarlar → Roller** sayfasını açın ve **Yeni rol** düğmesine basın.
+2. **Hazır başlangıç** altında hazır bir rol seçin. Formu doldurur.
+
+   ![Hazır bir rol seçildi](../../../media/tr/role-1.webp)
+
+3. İşaretleri istediğiniz gibi değiştirip **Oluştur** düğmesine basın.
+4. Rolü [Ayarlar → Yöneticiler](/settings/access) altında bir kişiye verin.
+
+Rolün kodu sonradan değişmez, adı değişir.
+
+## Hazır roller ne yapabilir?
+
+| Rol | Değiştirebilir | Görebilir |
+| --- | --- | --- |
+| Sipariş ekibi | Siparişler, gönderiler, iadeler | Ürünler, stok, iletişim bilgisi gizlenmiş müşteriler |
+| Katalog ekibi | Ürünler, fiyatlar, stok, medya | Yalnız bunları |
+| Müşteri desteği | Müşteriler, siparişler, değerlendirmeler | Ürünler, tam e-posta ve telefon |
+| Pazarlama | Sayfalar, blog, promosyonlar, medya | Ürünler, raporlar |
+| Mağaza yöneticisi | Günlük işin ve ayarların tamamı | Raporlar, tam iletişim bilgileri |
+| SuperAdmin | Her şey | Her şey |
+
+Mağaza yöneticisi ekibi, rolleri ve anahtarları yönetemez. SuperAdmin mağaza sahibinin rolüdür ve izinleri azaltılamaz.
+
+## İzinler nasıl düzenlenir?
+
+Siparişler, ürünler veya ayarlar gibi alanlara ayrılır. Her alanda görme ve düzenleme izni, bazılarında onaylama veya dışa aktarma gibi ek izinler vardır. Görme izni olmayan sayfa menüde çıkmaz. Tam liste [Yetkiler](/reference/permissions) sayfasında.
+
+## Hangi izinlere dikkat etmeli?
+
+| İzin | Neden |
+| --- | --- |
+| E-posta ve telefonu tam gör | Kişisel veridir. İzin yoksa ekip `e***@example.com` görür. |
+| Ekip hesapları ve Roller, düzenleme | Sahip olan kişi başkalarına yetki verebilir |
+| Hizmet anahtarları ve şifreler | Ödeme ve e-posta sağlayıcısının anahtarları değiştirilebilir |
+| Siparişler, düzenleme | Para iadesi ve iptal de buna dahildir |
+| Ajan taslaklarını yayınla | Asistanın hazırladığı yayına girer |
+
+## Rol değişince ne olur?
+
+O role sahip herkes için hemen geçerli olur. Yeniden giriş yapmaları gerekmez.
+
+## Rol neden silinmiyor?
+
+Hâlâ birinde vardır. Önce ondan kaldırın. SuperAdmin hiç silinmez.
+
+## Rol yalnız bir mağaza için geçerli olabilir mi?
+
+Olabilir. Rolün kendisinde yer yazmaz, yeri rolü [kişiye verirken](/settings/access) seçersiniz.

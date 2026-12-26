@@ -4,5 +4,5 @@ export default defineMeta({
   title: "Nerede satıyorsunuz",
   icon: "globe",
   collapsed: false,
-  pages: ["channels", "languages", "tax"],
+  pages: ["channels", "markets", "languages", "translations", "tax"],
 })

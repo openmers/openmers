@@ -20,6 +20,24 @@ You can switch the question off, but the law in the EU, the UK, Türkiye and oth
 
 3. Choose **Save**.
 
+## Which kind do you need?
+
+| Kind | What you enter | For |
+| --- | --- | --- |
+| Google tag | An id that starts with `G-` or `AW-` | Google Analytics and Google Ads |
+| Meta pixel | The number of the pixel | Ads on Facebook and Instagram |
+| Own code | JavaScript, and what the visitor has to agree to | Any other service |
+
+You find the id in your account at the service. Do not paste the whole code snippet, only the id.
+
+## How do you test it?
+
+1. Open the shop in a private window and accept the cookie notice.
+2. Open a product and put it into the cart.
+3. Look at the live view of the service, such as *Realtime* in Google Analytics. Your visit should appear within a minute or two.
+
+If nothing arrives: the pixel is off, you did not accept the notice, or an ad blocker in your browser stops it.
+
 ## Which events are sent?
 
 `page_viewed`, `product_viewed`, `collection_viewed`, `search_submitted`, `product_added_to_cart`, `cart_viewed`, `checkout_started` and `checkout_completed`.

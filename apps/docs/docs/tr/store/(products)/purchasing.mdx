@@ -1,0 +1,62 @@
+---
+title: "Tedarikçiden nasıl sipariş verilir, stok nasıl taşınır?"
+description: "Tedarikçileri kaydedin, satın alma siparişi yazın, ürünleri parça parça teslim alın ve depolar arasında taşıyın."
+sidebar:
+  label: "Tedarikçiler ve taşımalar"
+---
+
+Ürünler satın alma siparişiyle gelir, depolarınız arasında taşımayla yer değiştirir. İkisi de ancak biri ürünlerin geldiğini onaylayınca stoğa eklenir.
+
+## Tedarikçiden nasıl sipariş verilir?
+
+![Hareketli görüntü: Tedarikçiden nasıl sipariş verilir](../../../media/tr/purchase-order.webp)
+
+1. **Ürünler → Tedarikçiler** sayfasını açın, **Yeni tedarikçi** düğmesine basın ve adını yazın. İlgili kişi, e-posta, telefon ve adres isteğe bağlıdır.
+
+   ![Yeni bir tedarikçi](../../../media/tr/purchase-order-1.webp)
+
+2. **Ürünler → Satın alma siparişleri** sayfasında yeni bir sipariş açın. Tedarikçiyi ve ürünlerin gideceği depoyu seçin.
+3. Ürünleri arayıp adet ve birim maliyetle ekleyin.
+
+   ![Siparişe ürün ekleniyor](../../../media/tr/purchase-order-2.webp)
+
+4. **Taslağı kaydet** düğmesine basın. Siparişi tedarikçiye gönderince **Sipariş verildi olarak işaretle** düğmesine basın.
+
+   ![Sipariş verildi olarak işaretlendi](../../../media/tr/purchase-order-3.webp)
+
+Siparişi tedarikçiye Openmers göndermez. Bunu örneğin e-postayla siz yaparsınız.
+
+## Siparişe neler yazılır?
+
+Tedarikçinin sipariş numarası gibi bir referans, ürünleri beklediğiniz gün, kargo firması, takip numarası ve not yazabilirsiniz. Sipariş açıkken varyantın stok sayfası bu adetleri **Yolda** olarak gösterir. Henüz satılmazlar.
+
+## Ürünler nasıl teslim alınır?
+
+Siparişi açın. Her satırda şimdi geleni ve reddettiğinizi yazıp **Teslim al** düğmesine basın. **Her şey geldi** kalanı sizin yerinize doldurur.
+
+- Gelen adetler hemen stoğa girer.
+- Reddedilenler girmez, siparişte reddedilmiş olarak kalır.
+- Eksik varsa sipariş **Kısmen teslim alındı** olur ve kalanı sonra alırsınız.
+- Kalan hiç gelmeyecekse **Kalanı olmadan bitir** düğmesine basın.
+
+## Stok bir depodan diğerine nasıl taşınır?
+
+1. **Ürünler → Taşımalar** sayfasında yeni bir taşıma açın.
+2. Ürünlerin nereden çıkıp nereye gideceğini seçin ve ürünleri ekleyin.
+3. **Taslağı kaydet** düğmesine basın. Koli yola çıkınca **Gönder** düğmesine basın. Adetler o anda ilk depodan düşer.
+4. Koli gelince satın alma siparişi gibi teslim alın.
+
+Bunun için ikinci bir depo gerekir. **Ayarlar → Stok** altında ekleyin.
+
+Hemen yer değiştiren birkaç parça için taşıma açmayın. Varyantın stok sayfasındaki **Stok taşı** bölümünü kullanın.
+
+## İptal edince ne olur?
+
+| | Yola çıkmadan iptal | Yoldayken iptal |
+| --- | --- | --- |
+| Satın alma siparişi | Listede iptal edilmiş olarak kalır | Stoğa başka ürün eklenmez |
+| Taşıma | Listede iptal edilmiş olarak kalır | Gelmeyen adetler ilk depoya döner |
+
+## Tedarikçi silinebilir mi?
+
+Silinebilir. Eski satın alma siparişleri adını korur.

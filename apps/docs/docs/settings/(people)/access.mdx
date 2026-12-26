@@ -1,11 +1,11 @@
 ---
-title: "How do you add staff and protect the admin?"
-description: "Invite admins, give them roles per channel, turn on two-step sign-in, create API keys and read the audit log."
+title: "How do you add people to your team?"
+description: "Invite colleagues, give them roles for all channels or one, suspend an account and help somebody who lost their phone."
 sidebar:
-  label: "Staff and security"
+  label: "Team"
 ---
 
-Invite people under **Settings → Admins** and give each a role. They get an e-mail with a link and choose their own password.
+Everybody who works in the admin has an account of their own. You invite them under **Settings → Admins** and give each a [role](/settings/roles). Do not share one account, because then the [audit log](/features/audit-log) cannot tell who did what.
 
 ## How do you invite a colleague?
 
@@ -16,24 +16,42 @@ Invite people under **Settings → Admins** and give each a role. They get an e-
    ![Open Settings → Admins and choose Invite admin](../../media/en/invite-1.webp)
 
 2. Enter the e-mail and the name.
-3. Add an assignment and choose the role, then choose **Send invite**.
+3. Add an assignment, choose the role and where it counts, then choose **Send invite**.
 
-   ![Add an assignment and choose the role, then choose Send invite](../../media/en/invite-2.webp)
+   ![The role is chosen](../../media/en/invite-2.webp)
 
-## How do roles work?
+They get an e-mail with a link and choose their own password. The link works for seven days. If it runs out, invite them again.
 
-A role is a set of permissions, such as reading orders or changing prices. Create your own under **Settings → Roles**, or start from a ready one: order staff, catalog staff, customer support or store manager. A role can be given for all channels or for one. The owner has the role SuperAdmin, which holds every permission.
+The mail needs [e-mail sending](/settings/notifications).
 
-See [Permissions](/reference/permissions) for the list. Developers find the details under [How sign-in works](/develop/auth-overview).
+## What is an assignment?
 
-## How do you turn on two-step sign-in?
+A role together with a place. **Everywhere** means all channels. With a single channel, the person sees and changes only that shop. One person can have several, for example *Order staff* in the German shop and *Catalog staff* everywhere.
 
-Open the user menu, choose **Two-step sign-in**, scan the code with an authenticator app and save the recovery codes. If a colleague loses their phone, turn it off for them on their admin page.
+Some pages, such as companies and tax, need a role that is given everywhere.
 
-## What are API keys for?
+## What do the states mean?
 
-They let a script or an [AI agent](/agent/mcp) work with the shop. A key gets the permissions you select and never more than the admin who made it. It is shown once and can expire. Keys can never manage staff, roles or other keys.
+| State | Meaning |
+| --- | --- |
+| Invited | Has not chosen a password yet |
+| Active | Can sign in |
+| Suspended | Cannot sign in. Everything they did stays. |
+
+## Somebody leaves the team. What do you do?
+
+1. Open them under **Settings → Admins** and suspend them. They are signed out.
+2. Under [Settings → API keys](/settings/api-keys), revoke keys that were made for their tools.
+3. Change passwords of other services that they knew, such as the mail or payment provider.
+
+## Somebody lost their phone. What do you do?
+
+If they still have a recovery code, they type it instead of the six digits. If not, open them under **Settings → Admins** and choose **Turn off for them** under two-step sign-in. They sign in with the password and set it up again. First make sure that it is really them who asks, for example by calling them.
+
+## Why can you not change your own role?
+
+So that nobody locks themselves out or gives themselves more rights. Another owner has to do it. It is wise to have two owners.
 
 ## Where can you see who did what?
 
-In **Settings → Audit log**. It lists every change with the person or key that made it.
+In **Settings → Audit log**. See [Audit log](/features/audit-log).

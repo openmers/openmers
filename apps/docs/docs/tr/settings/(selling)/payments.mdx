@@ -28,6 +28,17 @@ Alıcı sağlayıcının sayfasında ödediği için kart bilgisi mağazanızdan
 
 3. Hesap sahibini ve IBAN'ı girin, yöntemi açın ve **Oluştur** düğmesine basın.
 
+## Elle işlenen yöntemlerin alanları ne anlama gelir?
+
+| Yöntem | Alan | Ne yapar |
+| --- | --- | --- |
+| Havale | Hesap sahibi, IBAN, banka adı | Alıcı bunları siparişten sonra ve e-postada görür |
+| Havale | Stok kaç saat ayrılsın | Ürünlerin parayı ne kadar bekleyeceğidir. Başta 72, en çok 720 saattir |
+| Kapıda ödeme | Hizmet bedeli | Teslimat ücretine eklenir. Boşsa bedel alınmaz |
+| Kapıda ödeme | Telefonu SMS ile doğrula | Uydurma numarayla verilen siparişleri engeller. [SMS](/settings/notifications) kurulu olmalı |
+
+Her yöntemin ayrıca alıcının gördüğü bir adı, küçük sayının önce geldiği bir **sırası** ve sunulduğu kanallar vardır.
+
 ## Stripe nasıl bağlanır?
 
 <Steps>
@@ -59,7 +70,26 @@ iyzico'yu seçin, iyzico hesabınızdaki API anahtarını ve gizli anahtarı gir
 
 ## Anahtarlar nerede saklanır?
 
-Veritabanında, `OPENMERS_KEK` ile şifrelenmiş olarak saklanır. Kaydedilen anahtar bir daha gösterilmez, yalnız yenisiyle değiştirilir.
+Veritabanında, `OPENMERS_KEK` ile şifrelenmiş olarak saklanır. Kaydedilen anahtar bir daha gösterilmez, yalnız yenisiyle değiştirilir. Bütün kanallar aynı anahtarları kullanır. Sayfa anahtarların saklanamadığını yazıyorsa sunucuda `OPENMERS_KEK` eksiktir. Ayrıntılar [Ortam değişkenleri](/reference/environment) sayfasında.
+
+## Alıcı bir yöntemi neden görmüyor?
+
+1. Yöntem hâlâ kapalı.
+2. Bu kanalda sunulmuyor.
+3. Bir anahtarı eksik. Yöntemin sayfası bunu yazar.
+4. Sağlayıcı sepetin para birimini kabul etmiyor.
+5. **Faturayla sonra öde** yalnız [onaylı bir şirketin](/features/pay-by-invoice) üyelerine açıktır.
+
+## Canlıya nasıl geçilir?
+
+1. Yukarıdaki gibi bir deneme siparişi ödeyin ve parayı iade edin.
+2. Deneme anahtarlarını canlı anahtarlarla değiştirin ve kipi canlıya alın.
+3. Stripe kullanıyorsanız webhook'u canlı kipte yeniden oluşturun. Canlı webhook'un kendi imza anahtarı vardır.
+4. Kendi kartınızla ucuz bir ürün alın ve parayı iade edin.
+
+## Yöntem silinebilir mi?
+
+Hiçbir ödeme veya açık alışveriş kullanmıyorsa silinebilir. Kullanılıyorsa kapatın. Alıcılar artık görmez, eski siparişlerde kalır.
 
 ## Alıcı ödeyip mağazaya dönmezse ne olur?
 

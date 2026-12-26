@@ -1,0 +1,48 @@
+---
+title: "Müşteri ürünleri nasıl filtreler?"
+description: "Malzeme veya renk gibi özellikler oluşturun, değerlerini ürünlere ekleyin, filtrede ve koleksiyonlarda kullanın."
+sidebar:
+  label: "Özellikler ve filtreler"
+---
+
+Özellik, sabit değerleri olan bir bilgidir. Örneğin *Malzeme* özelliğinin değerleri *Pamuk* ve *Yün* olabilir. Müşteri buna göre filtreler, koleksiyonlar da buna göre kendiliğinden dolar. **Ayarlar → Özellikler** altındadır.
+
+## Özellik nasıl oluşturulur?
+
+![Hareketli görüntü: Özellik nasıl oluşturulur](../../../media/tr/facet.webp)
+
+1. **Ayarlar → Özellikler** sayfasını açın ve **Yeni özellik** düğmesine basın.
+2. `material` gibi bir kod ve müşterinin göreceği adı her dilde yazın.
+
+   ![Özelliğin kodu ve adı](../../../media/tr/facet-1.webp)
+
+3. **Oluştur** düğmesine basın. Sonra her değer için **Değer ekle** düğmesiyle kod ve ad girin.
+
+   ![Özelliğin bir değeri](../../../media/tr/facet-2.webp)
+
+## Ürüne nasıl eklenir?
+
+Ürünü açın ve **Özellik değerleri** altındaki değerleri işaretleyin. Değer yalnız bazı varyantlarda varsa varyanta ekleyin. Birçok ürün için [ürün içe aktarmadaki](/store/products) `facetValues` sütununu kullanın: `material:cotton|material:wool`.
+
+## Müşteri nerede görür?
+
+Koleksiyon sayfalarının ve arama sonuçlarının filtrelerinde görür. Bunun için oradaki ürünlerde bir değer olması yeterlidir. Hiçbir ürünün kullanmadığı özellik görünmez. Filtrelerin nasıl saydığı ve birleştiği [Arama ve filtreler](/features/search-and-filters) sayfasında.
+
+## Gizli özellik ne işe yarar?
+
+Kendi işiniz içindir. **Özel** anahtarını açarsanız müşteri görmez ama [koleksiyon](/store/collections) onu kural olarak kullanabilir. Örneğin *Sezon* özelliğinin *Kış 2027* değeri, filtrede görünmeden bir koleksiyonu doldurur.
+
+## Özellik mi, seçenek mi, etiket mi, özel alan mı?
+
+| İstediğiniz | Kullanın |
+| --- | --- |
+| Alıcı satın almadan önce seçsin, örneğin beden | [Seçenek](/store/variants) |
+| Müşteri buna göre filtrelesin | Özellik |
+| Ürünü yalnız siz kolay bulun | Etiket |
+| Bilgi gösterilsin, örneğin yıkama talimatı | [Özel alan](/store/custom-fields) |
+
+Renk ikisi birden olabilir. Alıcı seçsin diye seçenek, koleksiyon filtrelensin diye özellik olur.
+
+## Özelliğin adı değişir mi, silinir mi?
+
+Ad her zaman değişir. Kod da değişebilir, özelliği kullanan her şey yeni kodu izler. Bir üründe veya varyantta duran özellik ya da değer silinmez. Önce oradan kaldırın.

@@ -4,5 +4,14 @@ export default defineMeta({
   title: "İçerik ve pazarlama",
   icon: "megaphone",
   collapsed: false,
-  pages: ["content", "marketing", "tracking", "reports"],
+  pages: [
+    "content",
+    "blog",
+    "content-types",
+    "marketing",
+    "automations",
+    "abandoned-carts",
+    "tracking",
+    "reports",
+  ],
 })

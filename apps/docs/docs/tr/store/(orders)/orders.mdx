@@ -7,6 +7,16 @@ sidebar:
 
 Her satın alma **Siparişler** altında görünür. Alışılmış sıra ödemeyi kontrol etmek, paketlemek, takip numarasıyla gönderildi olarak işaretlemek ve siparişi tamamlamaktır.
 
+## Sipariş nasıl bulunur?
+
+Liste en yeni siparişi önce gösterir. Sipariş numarası veya e-postayla arayın ya da duruma, etikete ve tarihe göre süzün. Durum süzgecinde gönderilecek siparişler, **beklemede** olanlar ve **gecikmiş** faturalar gibi hazır gruplar da vardır. Kendi süzgeçlerinizi [Görünüm](/start/admin-tour#listeler-nasıl-çalışır) ile bir adla saklayabilirsiniz.
+
+| Sütun | Ne söyler |
+| --- | --- |
+| Durum | Verildi, tamamlandı veya iptal edildi |
+| Ödeme | Bekliyor, kartta bloke, alındı veya iade edildi |
+| Gönderim | Gönderilmedi, kısmen gönderildi, gönderildi veya teslim edildi |
+
 ## Sipariş adım adım nasıl kargolanır?
 
 ![Hareketli görüntü: Sipariş adım adım nasıl kargolanır](../../../media/tr/order.webp)
@@ -22,33 +32,50 @@ Her satın alma **Siparişler** altında görünür. Alışılmış sıra ödeme
 
 4. **Oluştur** düğmesine basın. Paket yola çıkınca gönderildi olarak işaretlersiniz.
 
-## Sipariş nasıl gönderilir?
+## Takip numarasında neler işe yarar?
 
-Bütün satırlarla veya bir kısmıyla bir gönderi oluşturun, kargo firmasını seçip takip numarasını girin. Gönderildi olarak işaretlediğinizde müşteriye e-posta gider. Bilinen firmaların takip bağlantısı hazır gelir. Diğer firmalarda bir paketin bağlantısını bir kez yapıştırmanız yeter, sonraki paketlerin bağlantısı kendiliğinden oluşur.
+Bilinen kargo firmalarının takip bağlantısı hazır gelir. Başka bir firmada bir paketin bağlantısını bir kez yapıştırmanız yeter, sonraki paketlerin bağlantısı kendiliğinden oluşur. Gönderiyi gönderildi olarak işaretleyince müşteriye bu bağlantıyla e-posta gider.
 
-Birçok siparişi seçip birlikte gönderebilir veya sevk listelerini tek seferde yazdırabilirsiniz.
+Yanlış numarayı **Takibi düzenle** ile düzeltirsiniz. Müşterinin sipariş sayfası hemen değişir. Haber vermek için kargo e-postasını geçmişten yeniden gönderin.
+
+Siparişi parça parça da gönderebilirsiniz. Yalnız şimdi çıkan satırları işaretleyin, kalanı için sonra ikinci bir gönderi oluşturun.
+
+## Birçok sipariş birlikte nasıl gönderilir?
+
+1. Listede siparişleri işaretleyin.
+2. Raflardan her şeyi tek seferde toplamak için **Toplama listesi yazdır**, paketler için **Paketleme fişlerini yazdır** düğmesine basın.
+3. **Gönder** düğmesine basın, her siparişin takip numarasını yazıp onaylayın. Bu siparişlerde kalan her şey gönderilir ve her müşteriye kargo e-postası gider.
+4. Paketler ulaşınca siparişleri yeniden işaretleyip **Teslim edildi olarak işaretle** düğmesine basın.
+
+Beklemedeki sipariş gönderilmez. Sayfa kaç siparişin işlendiğini yazar.
 
 ## Havale nasıl onaylanır?
 
-Havale beklenirken siparişin stoğu ayrılmış durumda kalır. Para gelince havaleyi referansıyla bulup onaylayın. Sipariş o anda oluşur.
+1. Banka hesabınıza bakın. Alıcıdan açıklamaya referansı yazması istenmiştir.
+2. **Siparişler** sayfasındaki **Havaleler** kartında aynı referanslı havaleyi bulun.
+3. Tutarı karşılaştırın ve **Alındığını onayla** düğmesine basın.
 
-## Sipariş değiştirilebilir mi?
+Sipariş o anda oluşur. O zamana kadar stok, [ödeme yönteminde](/settings/payments) belirlediğiniz süre boyunca ayrılmış kalır. Süre dolunca stok serbest kalır.
 
-- **Adet ve satırlar:** Gönderilmemiş olanlar değişebilir. Önce yeni toplamın önizlemesini görürsünüz.
-- **Adres:** Siparişin tamamı gönderilene kadar değişebilir. Vergi ve kargo ülkeye bağlı olduğu için ülke değişmez.
+## Sipariş değiştirilir, bekletilir, iptal veya iade edilir mi?
 
-## Siparişi bekletmek ne yapar?
-
-Siz bekletmeyi kaldırana kadar gönderi oluşturulamaz. Müşteriye haber verilmez.
-
-## İptal edince ne olur?
-
-Stok serbest kalır ve para ödeme sağlayıcısı üzerinden geri gider. Kartta yalnız bloke edilen tutar serbest bırakılır. Bu işlem geri alınamaz.
+Edilir. [Siparişi değiştirme](/store/order-changes) sayfası her adımı anlatır: kalemler, adres, bekletme, iptal, para iadesi ve elle kaydedilen ödemeler. Geri gelen ürünler için [İadeler](/store/returns) sayfasına bakın.
 
 ## Hangi belgeler yazdırılır?
 
-Toplama listesi, sipariş özeti, paketleme fişi, irsaliye ve iade etiketi yazdırabilirsiniz. Bunları [Ayarlar → Kargo](/settings/shipping) altında değiştirebilir, kendi belgenizi ekleyebilirsiniz. Türkiye'deki satışlarda alıcının onayladığı sözleşme, onay anındaki hâliyle siparişte saklanır.
+Siparişteki **Belgeler** bölümünde sipariş özeti, paketleme fişi, irsaliye, toplama listesi ve [kendi belgeleriniz](/settings/documents) bulunur. Türkiye'deki satışlarda alıcının onayladığı sözleşme de onay anındaki hâliyle orada saklanır.
+
+## Not ve etiketler ne işe yarar?
+
+- **Notlar** ekibiniz içindir. Telefonda konuşulanı yazın, herkesin önce görmesi gerekeni sabitleyin. Müşteri notları hiçbir zaman görmez. Müşterinin ödeme sayfasında yazdığı metin ayrıca **Müşteri notu** olarak durur.
+- **Etiketler** siparişleri *acil* veya *hediye* gibi gruplar. Siparişte tek tek, listede toplu ekleyin, sonra etikete göre süzün.
 
 ## Siparişin geçmişi nerede?
 
-Sipariş sayfasında durumları, gönderileri, ödemeleri, iadeleri, notları ve müşteriye giden e-posta ile SMS'leri görürsünüz. E-postaların çoğunu oradan yeniden gönderebilirsiniz.
+Sipariş sayfasındaki **Geçmiş** bölümündedir. Durum değişiklikleri, gönderiler, ödemeler, iadeler ve müşteriye giden e-posta ile SMS'ler, her birini yapan kişi veya uygulamayla birlikte yazar. Çoğu e-postayı **Yeniden gönder** ile tekrar yollayabilirsiniz.
+
+Altındaki **Adımlar** bölümü mağazanın bu sipariş için arka planda yaptığı işleri listeler. Biri başarısız olduysa nedeni orada yazar.
+
+## Sipariş ne zaman tamamlanır?
+
+**Siparişi tamamla** düğmesine bastığınızda. Sipariş kapanır ve bu geri alınamaz. Bunu listeyi kısa tutmak için kullanıyorsanız ürünlerin ulaşmasını ve iade süresinin geçmesini bekleyin.

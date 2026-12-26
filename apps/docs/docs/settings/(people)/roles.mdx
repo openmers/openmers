@@ -1,0 +1,61 @@
+---
+title: "What may each person do in the admin?"
+description: "Start from a ready role or tick the permissions yourself, and know which ones need care."
+sidebar:
+  label: "Roles"
+---
+
+A role is a list of permissions with a name. Give people what their work needs and no more, so that a mistake or a stolen password does less harm.
+
+## How do you create a role?
+
+![Moving picture: How do you create a role](../../media/en/role.webp)
+
+1. Open **Settings → Roles** and choose **New role**.
+2. Under **Start from**, choose a ready role. It fills in the form.
+
+   ![A ready role is chosen](../../media/en/role-1.webp)
+
+3. Change the ticks as you like, then choose **Create**.
+4. Give the role to a person under [Settings → Admins](/settings/access).
+
+The code of a role cannot be changed later, the name can.
+
+## What can the ready roles do?
+
+| Role | May change | May see |
+| --- | --- | --- |
+| Order staff | Orders, shipments, returns | Products, stock, customers with hidden contact details |
+| Catalog staff | Products, prices, stock, media | Only these |
+| Customer support | Customers, orders, reviews | Products, full e-mails and phone numbers |
+| Marketing | Pages, blog, promotions, media | Products, reports |
+| Store manager | Everything of the daily business and the settings | Reports, full contact details |
+| SuperAdmin | Everything | Everything |
+
+The store manager cannot manage staff, roles and keys. SuperAdmin is the role of the owner and cannot be made smaller.
+
+## How are permissions built?
+
+By area, such as orders, products or settings. Each area has **View** and **Edit**, and some have more, such as **Approve** or **Export**. Without **View**, the page is not in the menu. The full list is under [Permissions](/reference/permissions).
+
+## Which permissions need care?
+
+| Permission | Why |
+| --- | --- |
+| See full e-mail and phone | Personal data. Without it, staff see `e***@example.com`. |
+| Staff accounts and Roles, Edit | Whoever has them can give rights to others |
+| Service keys and passwords | Keys of payment and mail providers can be replaced |
+| Orders, Edit | Includes refunds and cancelling |
+| Publish agent drafts | What the assistant prepared goes live |
+
+## What happens when you change a role?
+
+It counts at once for everybody who has it. They do not have to sign in again.
+
+## Why can a role not be deleted?
+
+Because somebody still has it. Take it away from them first. SuperAdmin can never be deleted.
+
+## Can a role count for one shop only?
+
+Yes. The role itself has no place, you choose it when you [give it to a person](/settings/access).

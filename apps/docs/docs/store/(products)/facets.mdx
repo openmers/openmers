@@ -1,0 +1,48 @@
+---
+title: "How do you let shoppers filter products?"
+description: "Create facets such as material or color, put their values on products and use them for filters and collections."
+sidebar:
+  label: "Facets and filters"
+---
+
+A facet is a property with fixed values, such as *Material* with *Cotton* and *Wool*. Shoppers filter by it, and collections can fill themselves by it. You find them under **Settings → Facets**.
+
+## How do you create a facet?
+
+![Moving picture: How do you create a facet](../../media/en/facet.webp)
+
+1. Open **Settings → Facets** and choose **New facet**.
+2. Enter a code, such as `material`, and the name shoppers see in each language.
+
+   ![The code and the name of a facet](../../media/en/facet-1.webp)
+
+3. Choose **Create**, then **Add value** for every value, each with a code and a name.
+
+   ![A value of the facet](../../media/en/facet-2.webp)
+
+## How do you put it on a product?
+
+Open the product and tick the values under **Facet values**. If only some variants have the value, set it on the variant. For many products at once, use the `facetValues` column of the [product import](/store/products): `material:cotton|material:wool`.
+
+## Where do shoppers see it?
+
+In the filters of collection pages and search results, as soon as products there have a value. A facet nobody uses is not shown. How filters count and combine is under [Search and filters](/features/search-and-filters).
+
+## What is a private facet for?
+
+For yourself. Turn on **Private** and shoppers never see it, but a [collection](/store/collections) can still use it as its rule. An example is a facet *Season* with *Winter 2027*, which fills a collection without appearing as a filter.
+
+## Facet, option, tag or custom field?
+
+| You want | Use |
+| --- | --- |
+| the buyer to choose it before buying, such as a size | An [option](/store/variants) |
+| shoppers to filter by it | A facet |
+| only to find products yourself | A tag |
+| to show information, such as care instructions | A [custom field](/store/custom-fields) |
+
+A color can be both: an option, so that the buyer chooses it, and a facet, so that the collection can be filtered.
+
+## Can you rename or delete a facet?
+
+Names can change at any time. The code can change too, and everything that uses the facet follows. A facet or value that is still on a product or variant cannot be deleted. Take it off there first.

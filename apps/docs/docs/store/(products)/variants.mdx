@@ -1,0 +1,74 @@
+---
+title: "How do you set up sizes, colors and other variants?"
+description: "Create variants from options, set their price, stock, weight and barcode, change many at once and give prices by quantity."
+sidebar:
+  label: "Variants"
+---
+
+A variant is one version of a product that can be bought, such as a mug in blue. Price, stock, barcode and weight belong to the variant. A product without options has exactly one.
+
+## How do you add colors or sizes to a product?
+
+![Moving picture: How do you add colors to a product](../../media/en/variants.webp)
+
+1. Open the product and choose **Edit options**.
+2. Choose **Add option**. Write its name, such as *Color*, and the values, separated by commas. Put a value that contains a comma in quotes: `"1,5 L"`.
+3. Leave **Add a variant for every missing combination** ticked to have all of them made at once.
+
+   ![An option with its values](../../media/en/variants-1.webp)
+
+4. Choose **Save options**. The new variants start at the first variant's price and without stock.
+
+   ![The product with its new variants](../../media/en/variants-2.webp)
+
+One step can add up to 100 variants. Variants that exist already get the first value of a new option. A value can be removed once no variant uses it.
+
+## How do you change prices and stock quickly?
+
+In the table on the product page, type into the price and stock cells and choose **Save prices and stock**. With many variants, **Group variants** puts them together, for example by color, and one price in the group's row goes to all of them.
+
+To change more, select the variants and choose **Edit**. Whatever you fill in is changed on all of them, empty fields stay as they are.
+
+## What does the variant page hold?
+
+Choose a variant to open its own page.
+
+| Field | What it is for |
+| --- | --- |
+| SKU | Your own code for the item. It must be unique. Imports, stock lists and the quick order page find the variant by it. |
+| Barcode | The number under the bars, used in stock counts and shopping feeds |
+| Tax category | Decides the [tax](/settings/tax) rate |
+| Weight, length, width, height | Needed when the [shipping](/settings/shipping) fee depends on weight or size |
+| Cost per item | What you pay for it. Shoppers do not see it. The profit report needs it, and it counts for orders placed after you enter it. |
+| Country of origin, customs (HS) code | For parcels that cross a border |
+| Unit price | For goods sold by weight or volume, such as 750 ml priced per litre |
+| Fulfillment | Physical, digital or gift card, see [Products](/store/products) |
+
+## What do the stock settings mean?
+
+- **Track inventory:** off means the variant can always be bought and is never counted.
+- **Allow backorder:** the variant keeps selling when stock is at zero. **Backorder floor** says how far below zero it may go.
+- **Lead time:** the days until a backordered item is there.
+- **Min order qty** and **Order multiple:** for goods sold in packs. With 6 and 6, a buyer can take 6, 12 or 18.
+
+## How do you sell a pack that uses the same stock?
+
+Give the pack a variant of its own and set its **unit factor**. A pack of six with factor 6 takes six pieces from stock per sale. The factor can change only while no order or checkout holds the variant.
+
+## How do you give a lower price for larger quantities?
+
+![Moving picture: How do you give a lower price for larger quantities](../../media/en/quantity-price.webp)
+
+1. Open the variant and find **Quantity prices**.
+2. Choose the price list if you have several, then **Add quantity price**.
+3. Enter the quantity it starts at and the price of each piece.
+
+   ![A lower price from ten pieces](../../media/en/quantity-price-1.webp)
+
+4. Choose **Save quantity prices**.
+
+The first step can start at two pieces, and each quantity can have one price. The product page shows the steps to shoppers, and the cart uses the right one by itself.
+
+## Can a variant be deleted?
+
+Yes, on its page. Past orders keep its name, code and price. If you may sell it again, set its stock to zero instead.

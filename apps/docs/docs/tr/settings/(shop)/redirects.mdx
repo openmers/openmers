@@ -1,0 +1,58 @@
+---
+title: "Eski bağlantılar nasıl çalışmaya devam eder?"
+description: "Ziyaretçiyi eski adresten yenisine gönderin. Örneğin başka bir mağazadan geçerken tek tek veya liste olarak ekleyin."
+sidebar:
+  label: "Yönlendirmeler"
+---
+
+Yönlendirme, eski adresi açan kişiyi yeni adrese gönderir. Yönlendirme yoksa arama motorundaki veya eski bültendeki bağlantı "sayfa bulunamadı" ile biter.
+
+## Ne zaman gerekir?
+
+- **Başka bir mağaza sisteminden geçiyorsanız.** Onun adresleri farklıdır, örneğin `/urun/kupa-123.html`.
+- **Bir ürünü sildiyseniz** ve ziyaretçilerini benzerine göndermek istiyorsanız.
+- **Kısa bir adres bastırdıysanız**, örneğin `/bahar`, ve nereye gideceğini siz seçecekseniz.
+
+Ürün, koleksiyon, sayfa veya yazının adresinin sonunu değiştirince gerek **yoktur**. Eski adres kendiliğinden yenisine gider.
+
+## Yönlendirme nasıl eklenir?
+
+![Hareketli görüntü: Yönlendirme nasıl eklenir](../../../media/tr/redirect.webp)
+
+1. **Ayarlar → Yönlendirmeler** sayfasını açın.
+2. **Yeni yönlendirme** altında eski yolu ve yeni yolu yazın.
+
+   ![Eski ve yeni yol](../../../media/tr/redirect-1.webp)
+
+3. Değişiklik kalıcıysa **301** kalsın. Bir süreliğineyse **302** seçin, arama motorları eski adresi tutar.
+4. **Ekle** düğmesine basın, sonra eski adresi mağazada açıp deneyin.
+
+## Yol nasıl yazılır?
+
+| Doğru | Yanlış | Neden |
+| --- | --- | --- |
+| `/old-shop/mug` | `https://my-shop.com/old-shop/mug` | Yalnız alan adından sonrası yazılır |
+| `/old-shop/mug` | `old-shop/mug` | `/` ile başlar |
+| `/old-shop/mug` | `/old-shop/mug?color=blue` | `?` veya `#` sonrası yazılmaz |
+
+Yol en çok 500 karakter olur. Sondaki eğik çizgi fark etmez.
+
+## Birçoğu birlikte nasıl içe aktarılır?
+
+**Yönlendirmeleri içe aktar** altında her satıra bir çift yazın: eski yol, boşluk, yeni yol.
+
+```
+/urun/kupa-123.html /products/seramik-kupa
+/urun/moka-45.html /products/moka-pot
+/iletisim.html /iletisim
+```
+
+Sonuç kaçının oluşturulduğunu ve kaçının atlandığını söyler. Zaten yönlendirmesi olan yol atlanır. Aynı listeyi iki kez aktarmak zarar vermez.
+
+## Eski adresler nereden alınır?
+
+Eski mağazanın genellikle `/sitemap.xml` adresindeki site haritasından veya Google Search Console'daki sayfa listesinden alınır. En çok ziyaret edilen sayfalarla başlayın.
+
+## Hedefin kendisi de yönlendiriliyorsa ne olur?
+
+Openmers ikisini birleştirir. `/a` adresi `/b` adresine gidiyorsa ve siz `/b` adresini `/c` adresine gönderirseniz, `/a` doğrudan `/c` adresine gider. Kendisine giden yönlendirme kabul edilmez.

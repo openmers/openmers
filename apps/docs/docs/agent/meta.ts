@@ -4,5 +4,5 @@ export default defineMeta({
   title: "AI assistant",
   icon: "bot",
   order: 5,
-  pages: ["index", "agents", "small-apps", "mcp"],
+  pages: ["index", "chat", "memory", "drafts", "agents", "small-apps", "mcp"],
 })

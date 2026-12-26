@@ -31,18 +31,53 @@ Create discounts under **Promotions**. A promotion applies by itself, or only wi
 | Free shipping | Free delivery to chosen countries |
 | Custom rules | Your own conditions and savings together |
 
+## What does each field mean?
+
+| Field | What it does |
+| --- | --- |
+| Discount value | A percentage or an amount |
+| Applies to | The products or collections it is for |
+| Taken off each unit | With an amount: 5 off each shirt, and not 5 off all shirts together |
+| Coupon code | What buyers type in. Empty means that the discount applies by itself |
+| Usage limit | How many orders can use it in total. Empty means unlimited |
+| Per-customer limit | How often one customer can use it |
+| Starts at, ends at | When it runs. Without an end, it runs until you turn it off |
+| Priority | With several promotions, the higher number is applied first |
+| Apply to contract prices | Also discounts [prices agreed with a company](/features/contract-prices) |
+| Enabled | Off means that nobody gets it |
+
+## How do you set up the best-known offers?
+
+- **"Buy 2, get 1 free":** kind *Buy X get Y*. The customer buys 2 of the collection and gets 1 of the same collection, **Free**. Set **Most uses per order** if it should work only once per cart.
+- **"10% for the newsletter":** kind *Amount off order*, 10%, with one-time codes.
+- **"Free shipping from 50":** kind *Free shipping* with a minimum amount of 50. If it should always be so, use a [shipping method](/settings/shipping) that is free over a threshold.
+- **"15% for club members":** kind *Amount off order*, for a [customer group](/store/customer-groups).
+
 ## Who can get a promotion?
 
 Everyone, a customer group, chosen customers, a company, or only first orders. You can also ask for a minimum amount or for certain products in the cart, and limit the dates, the total uses and the uses per customer.
 
 ## How do codes work?
 
-Set one code for everybody, or make random codes that each work for one order, for example for a mailing. Once a promotion has one-time codes, it no longer applies by itself.
+- **One code for everybody**, such as `SUMMER15`. Limit its uses, because such codes are soon shared.
+- **One-time codes:** under **One-time codes** enter how many you need, up to 1,000 at a time, and what they start with. Each works for one order. **Download codes** gives you the list for a mailing, and the page shows which order used which code.
+
+Once a promotion has one-time codes, it no longer applies by itself. **Delete unused codes** ends an offer early for those who have not used theirs.
 
 ## Can discounts be combined?
 
 You choose per promotion which kinds it goes together with: product, order or shipping discounts. Both promotions have to allow it.
 
+## Why does a discount not apply?
+
+1. It is disabled, has not started, or has expired. The list shows it.
+2. The cart does not reach the minimum, or holds none of the chosen products.
+3. It is only for a group, and the customer is not signed in.
+4. Its total or per-customer limit is used up.
+5. Another discount is in the cart, and one of the two does not allow the other.
+6. The products have a contract price, and **Apply to contract prices** is off.
+7. It is not offered on this channel.
+
 ## Why can a promotion not be deleted?
 
-Because an order has used it. Disable it instead.
+Because an order has used it. Turn it off instead. For next year's sale, **Duplicate** makes a copy that is turned off, so you can change it in peace.

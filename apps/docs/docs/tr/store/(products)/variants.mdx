@@ -1,0 +1,74 @@
+---
+title: "Beden, renk ve diğer varyantlar nasıl eklenir?"
+description: "Seçeneklerden varyant oluşturun, fiyat, stok, ağırlık ve barkod girin, çoğunu birlikte değiştirin ve adede göre fiyat verin."
+sidebar:
+  label: "Varyantlar"
+---
+
+Varyant, ürünün satın alınabilen bir çeşididir, örneğin mavi kupa. Fiyat, stok, barkod ve ağırlık varyanta aittir. Seçeneği olmayan ürünün tek varyantı vardır.
+
+## Ürüne renk veya beden nasıl eklenir?
+
+![Hareketli görüntü: Ürüne renk nasıl eklenir](../../../media/tr/variants.webp)
+
+1. Ürünü açın ve **Seçenekleri düzenle** düğmesine basın.
+2. **Seçenek ekle** düğmesine basın. *Renk* gibi bir ad ve virgülle ayırarak değerleri yazın. İçinde virgül olan değeri tırnağa alın: `"1,5 L"`.
+3. Hepsinin birlikte oluşması için **Eksik her kombinasyon için ilk varyantın fiyatıyla varyant ekle** kutusu işaretli kalsın.
+
+   ![Değerleriyle birlikte bir seçenek](../../../media/tr/variants-1.webp)
+
+4. **Seçenekleri kaydet** düğmesine basın. Yeni varyantlar ilk varyantın fiyatıyla ve stoksuz başlar.
+
+   ![Yeni varyantlarıyla ürün](../../../media/tr/variants-2.webp)
+
+Bir seferde en çok 100 varyant eklenir. Önceden var olan varyantlar yeni seçeneğin ilk değerini alır. Hiçbir varyantın kullanmadığı değer kaldırılabilir.
+
+## Fiyat ve stok hızlıca nasıl değişir?
+
+Ürün sayfasındaki tabloda fiyat ve stok kutularına yazın, sonra **Fiyatları ve stoğu kaydet** düğmesine basın. Varyant çoksa **Varyantları grupla** onları örneğin renge göre toplar. Grubun satırına yazdığınız fiyat hepsine geçer.
+
+Daha fazlasını değiştirmek için varyantları seçip **Düzenle** düğmesine basın. Doldurduğunuz alanlar hepsinde değişir, boş alanlar olduğu gibi kalır.
+
+## Varyant sayfasında neler var?
+
+Bir varyanta basınca kendi sayfası açılır.
+
+| Alan | Ne işe yarar |
+| --- | --- |
+| SKU | Ürün için sizin kodunuz. Benzersiz olmalıdır. İçe aktarma, stok listeleri ve hızlı sipariş sayfası varyantı bununla bulur. |
+| Barkod | Çizgilerin altındaki numara. Stok sayımında ve alışveriş akışlarında kullanılır. |
+| Vergi kategorisi | [Vergi](/settings/tax) oranını belirler |
+| Ağırlık, uzunluk, genişlik, yükseklik | [Kargo](/settings/shipping) ücreti ağırlığa veya boyuta bağlıysa gerekir |
+| Birim maliyet | Ürünün size maliyeti. Müşteri görmez. Kâr raporu için gerekir ve girdikten sonraki siparişlerde sayılır. |
+| Menşe ülke, gümrük (HS) kodu | Yurt dışına giden paketler için |
+| Birim fiyat | Ağırlık veya hacimle satılan ürünler için, örneğin 750 ml'nin litre fiyatı |
+| Teslim türü | Fiziksel, dijital veya hediye kartı. Ayrıntılar [Ürünler](/store/products) sayfasında. |
+
+## Stok ayarları ne demek?
+
+- **Stok takibi yap:** Kapalıysa varyant her zaman satılır ve sayılmaz.
+- **Ön siparişe izin ver:** Stok sıfırken de satış sürer. **Ön sipariş alt sınırı** sıfırın ne kadar altına inilebileceğini söyler.
+- **Tedarik süresi:** Ön siparişle alınan ürünün kaç günde geleceği.
+- **En az sipariş adedi** ve **Sipariş katı:** Paketle satılan ürünler için. İkisi de 6 ise alıcı 6, 12 veya 18 adet alabilir.
+
+## Aynı stoğu kullanan paket nasıl satılır?
+
+Pakete kendi varyantını açın ve **birim katsayısını** girin. Katsayısı 6 olan altılı paket her satışta stoktan altı adet düşer. Katsayı yalnız varyantın açık siparişi veya ödemesi yokken değişir.
+
+## Çok alana daha düşük fiyat nasıl verilir?
+
+![Hareketli görüntü: Çok alana daha düşük fiyat nasıl verilir](../../../media/tr/quantity-price.webp)
+
+1. Varyantı açın ve **Adede göre fiyat** bölümünü bulun.
+2. Birden çok fiyat listeniz varsa listeyi seçin, sonra **Adet fiyatı ekle** düğmesine basın.
+3. Fiyatın kaç adetten başlayacağını ve bir adedin fiyatını yazın.
+
+   ![On adetten başlayan düşük fiyat](../../../media/tr/quantity-price-1.webp)
+
+4. **Adet fiyatlarını kaydet** düğmesine basın.
+
+İlk basamak en az iki adetten başlar ve her adet için tek fiyat olur. Ürün sayfası basamakları müşteriye gösterir, sepet doğru fiyatı kendisi seçer.
+
+## Varyant silinebilir mi?
+
+Kendi sayfasından silinir. Eski siparişler adını, kodunu ve fiyatını korur. Yeniden satma ihtimaliniz varsa silmek yerine stoğunu sıfırlayın.

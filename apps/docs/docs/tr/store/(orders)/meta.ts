@@ -4,5 +4,5 @@ export default defineMeta({
   title: "Siparişler",
   icon: "shopping-cart",
   collapsed: false,
-  pages: ["orders", "draft-orders", "returns"],
+  pages: ["orders", "order-changes", "draft-orders", "returns"],
 })

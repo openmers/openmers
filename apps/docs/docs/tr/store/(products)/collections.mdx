@@ -1,8 +1,8 @@
 ---
-title: "Ürünler nasıl gruplanır ve filtrelenir?"
-description: "Koleksiyonlarla ürünleri elle veya kuralla gruplayın, özelliklerle alıcının malzeme gibi bilgilere göre filtrelemesini sağlayın."
+title: "Ürünler nasıl gruplanır?"
+description: "Ürünleri elle veya kuralla gruplayın, sıralarını belirleyin ve koleksiyonları iç içe yerleştirin."
 sidebar:
-  label: "Koleksiyon ve özellikler"
+  label: "Koleksiyonlar"
 ---
 
 Koleksiyonlar ürünleri *Gömlekler* veya *Yeni gelenler* gibi sayfalarda toplar. Özellikler alıcının filtreleyebildiği bilgilerdir. İkisi de mağazada yalnız seçtiğiniz kanallarda görünür.
@@ -19,24 +19,35 @@ Koleksiyonlar ürünleri *Gömlekler* veya *Yeni gelenler* gibi sayfalarda topla
 
 ## Hangi koleksiyon türleri var?
 
-- **Elle:** Ürünleri siz ekler ve sıralarsınız.
-- **Kuralla:** Ürünler özellik değerlerine göre kendiliğinden girer ve çıkar. Elle ekleme ve sıralama yapılamaz.
+- **Elle:** Ürünleri siz ekler ve sıralarsınız. Yaz hediyeleri gibi küçük seçkilere uygundur.
+- **Otomatik:** Ürünler kendiliğinden girer ve çıkar. 500 TL altındaki bütün ürünler gibi bir kurala uyan her şey için uygundur. Elle ekleme ve sıralama yapılamaz.
 
-Bir koleksiyonun üst koleksiyonu olabilir. Bu durumda üsttekinin filtrelerini de alır. Koleksiyonu silmek için önce altındakileri taşıyın veya silin.
+Otomatik koleksiyonu elle yönetime geçirirseniz o andaki ürünleri kalır.
+
+## Kural neleri sorabilir?
+
+| Alan | Karşılaştırma |
+| --- | --- |
+| Ürün adı, marka, ürün türü, etiket, SKU | şuna eşit, şuna eşit değil, içerir, içermez, şununla başlar |
+| Fiyat | şundan küçük, şundan büyük |
+| Özellik değerleri | işaretlediğiniz değere sahip |
+
+Ürünün koşulların **hepsine** mi yoksa **birine** mi uyması gerektiğini seçin. Kaydettikten kısa süre sonra ürünler güncellenir.
+
+## Ürünlerin sırası nasıl belirlenir?
+
+Koleksiyondaki **Ürün sırası** ziyaretçinin önce ne göreceğini belirler: elle, çok satanlar, en yeni, fiyat veya ad. Elle sıralama yalnız elle yönetilen koleksiyonda, ürünlerin yanındaki oklarla yapılır. Ziyaretçi yine başka bir sıra seçebilir.
+
+## Koleksiyonlar iç içe olabilir mi?
+
+Olabilir, en çok üç kat. *Giyim → Gömlek → Keten* buna örnektir. **Üst koleksiyon** alanından seçin. **Üst koleksiyonun filtrelerini al** açıksa ürünün üsttekinin kurallarına da uyması gerekir.
+
+Koleksiyonu silmek için önce altındakileri taşıyın veya silin. Ürünler silinmez.
+
+## Alıcı koleksiyonda ne görür?
+
+Koleksiyon sayfasında ad, görsel, açıklama ve ürünler görünür. Bağlantı paylaşılınca da aynı görsel kullanılır. Alıcıyı oraya götürmek için koleksiyonu bir [menüye](/settings/menus) ekleyin.
 
 ## Mağazaya filtre nasıl eklenir?
 
-<Steps>
-<Step title="Özellik oluşturun">
-
-**Ayarlar → Özellikler** altında örneğin *Malzeme* özelliğini *Pamuk* ve *Yün* değerleriyle ekleyin.
-
-</Step>
-<Step title="Ürünlere verin">
-
-Değerleri üründe veya tek tek varyantlarda seçin. Alıcılar artık koleksiyonları ve arama sonuçlarını filtreleyebilir.
-
-</Step>
-</Steps>
-
-Özel (private) işaretli özellik kendi kurallarınız içindir ve alıcıya gösterilmez.
+[Özelliklerle](/store/facets) eklenir. *Pamuk* ve *Yün* değerleri olan *Malzeme* buna örnektir. Ürünlere değer verdikten sonra alıcılar koleksiyonları ve arama sonuçlarını bunlara göre filtreleyebilir.

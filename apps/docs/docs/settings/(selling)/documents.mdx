@@ -1,0 +1,56 @@
+---
+title: "How do you print packing slips and other documents?"
+description: "Know which documents there are, print them for one or many orders, change them and make your own."
+sidebar:
+  label: "Documents"
+---
+
+Openmers prints the papers that belong to an order: for the shelf, for the box and for the buyer. You can change each of them under **Settings → Shipping → Documents**.
+
+## Which documents are there?
+
+| Document | For whom | What is on it |
+| --- | --- | --- |
+| Pick list | Whoever fetches the goods | Shelf, picture, product, SKU and quantity, added up over several orders |
+| Packing slip | Goes into the box | Items and the delivery address, without prices |
+| Order summary | The buyer, or your files | Items, prices, tax and total |
+| Delivery note | Goes with the goods | Items, for whoever receives them |
+
+An invoice is not among them, because the rules differ from country to country. Use your accounting program or an [app](/settings/apps) for it.
+
+## How do you print one?
+
+- **For one order:** open it and choose the document under **Documents**.
+- **For many:** select the orders in the list and choose **Print packing slips** or **Print pick list**. The pick list is one list for all of them.
+
+## How do you make your own document?
+
+![Moving picture: How do you make your own document](../../media/en/document.webp)
+
+1. Open **Settings → Shipping** and choose **Create document**. Start empty or from a copy.
+
+   ![Start from a copy](../../media/en/document-1.webp)
+
+2. Give it a name and choose **Edit** to see its HTML.
+
+   ![The HTML of the document](../../media/en/document-2.webp)
+
+3. Choose **Preview** to see it with a sample order.
+
+   ![The preview](../../media/en/document-3.webp)
+
+4. Choose **Create**. The document now appears on every order beside the others.
+
+A gift note, a care card or a form for your warehouse are good examples.
+
+## What are the names in double braces?
+
+Places that are filled in when the document is printed. `{{ order.number }}` becomes the number of the order. All names you can use are listed below the text. Names that begin with `label` are words, such as "Quantity". They follow the language of the order, so a German buyer gets a German slip. What you write yourself is the same in every language.
+
+## How do you change the pick list?
+
+Open **Pick list** in the same place. Tick the columns you need and move them into the order you like: shelf, image, product, SKU, quantity, orders and order tags. The rows follow the shelves, and what is already shipped is left out. Enter the shelves on the [stock page](/store/stock-count) of a variant.
+
+## How do you undo a change?
+
+**Reset to default** brings a built-in document back to how it was at first. Your changes are lost then. Before a bigger change, choose **Duplicate** and work on the copy.

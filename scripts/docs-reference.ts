@@ -1,6 +1,6 @@
 // `pnpm docs:reference`: writes the parts of the docs that the code already knows (agent tools,
 // permissions, catalog API). `pnpm check:docs` (--check) fails when they are out of date, when a page has no
-// Turkish version, when a picture of `pnpm docs:media` is missing or unused, or when a setting of `.env.example` is not described.
+// Turkish version, when a screen of the admin has no page, when a picture of `pnpm docs:media` is missing or unused, or when a setting of `.env.example` is not described.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { appReference } from "../apps/api/src/admin/storeApps/guide"
@@ -11,6 +11,7 @@ import { allPermissions } from "../packages/core/src"
 import { apiPages } from "./docs-api"
 import { corePages, databasePages } from "./docs-code"
 import { withDeclarations } from "./docs-declarations"
+import { screenProblems } from "./docs-screens"
 import { SKILL } from "./docs-skill"
 import { componentPages } from "./docs-ui"
 
@@ -184,6 +185,8 @@ for (const [name, page] of Object.entries(lessons)) {
     }
   }
 }
+
+problems.push(...screenProblems(join(site, "../..")))
 
 const example = readFileSync(join(site, "../../.env.example"), "utf8")
 for (const lang of ["", "tr/"]) {

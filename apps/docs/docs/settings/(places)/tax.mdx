@@ -11,6 +11,14 @@ Under **Settings → Tax**, choose your country's preset. It creates the tax zon
 The presets are starting values and not tax advice. Check them with your accountant.
 :::
 
+## How do you start?
+
+1. Open **Settings → Tax**.
+2. Under **Apply country preset**, choose your country, and the region if it has one, then **Apply**.
+3. Compare the table with what your accountant says.
+
+Applying the preset again later brings changed rates up to date. The page says how many were created, updated and left as they were.
+
 ## How do you change a rate?
 
 ![Moving picture: How do you change a rate](../../media/en/tax.webp)
@@ -23,9 +31,19 @@ The presets are starting values and not tax advice. Check them with your account
 
 ## How do rates reach products?
 
-Every product belongs to a tax category, such as standard or reduced. The rate comes from the category and the buyer's tax zone. Shipping methods have a category as well.
+| Part | Example |
+| --- | --- |
+| Tax category of the product | Standard, or reduced for books |
+| Zone of the buyer | The country of the delivery address |
+| Rate | Where the two meet in the table |
 
-To sell without tax, set the rate to 0. Clearing a rate works only while nothing uses it.
+A shipping method has a tax category as well. If you sell to another country, apply its preset too, and buyers from there pay its rate.
+
+To sell without tax, set the rate to 0. **Clear rate** works only while no product or shipping method uses it.
+
+## Do prices include the tax?
+
+You decide that for each price list with **Prices include tax**, under **Settings → Price lists**. With it, a price of 19.90 is what the buyer pays, and the tax is taken out of it. Without it, the tax is added at the checkout. Shops for consumers usually include it, shops for companies often do not.
 
 ## Which countries have no preset?
 
@@ -38,3 +56,7 @@ Set `OPENMERS_EXTERNAL_TAX_URL` on the server, then turn it on under **Settings 
 ## Can a customer be free of tax?
 
 Yes. Put them into a manual customer group that is marked as tax exempt.
+
+## Where do you see the tax you owe?
+
+Under [Reports](/store/reports), in **Tax summary**: the taxable sales, the tax, and what went back with refunds, for each rate. **Download CSV** gives it to your accountant.

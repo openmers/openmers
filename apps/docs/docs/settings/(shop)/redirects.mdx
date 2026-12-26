@@ -1,0 +1,58 @@
+---
+title: "How do you keep old links working?"
+description: "Send visitors from an old address to the new one, one by one or as a list, for example when you move from another shop."
+sidebar:
+  label: "Redirects"
+---
+
+A redirect sends whoever opens an old address to a new one. Without it, a link in a search engine or an old newsletter ends on "page not found".
+
+## When do you need one?
+
+- **You move from another shop system.** Its addresses look different, such as `/urun/kupa-123.html`.
+- **You deleted a product** and want to send its visitors to a similar one.
+- **You printed a short address**, such as `/spring`, and want to choose where it leads.
+
+You do **not** need one when you change the address ending of a product, collection, page or post. The old address leads to the new one by itself.
+
+## How do you add a redirect?
+
+![Moving picture: How do you add a redirect](../../media/en/redirect.webp)
+
+1. Open **Settings → Redirects**.
+2. Under **New redirect**, enter the old path and the new path.
+
+   ![The old and the new path](../../media/en/redirect-1.webp)
+
+3. Leave **301** if the change is for good. Choose **302** if it is only for a while, so that search engines keep the old address.
+4. Choose **Add**, then open the old address in the shop to try it.
+
+## How do you write a path?
+
+| Right | Wrong | Why |
+| --- | --- | --- |
+| `/old-shop/mug` | `https://my-shop.com/old-shop/mug` | Only what stands after the domain |
+| `/old-shop/mug` | `old-shop/mug` | It starts with `/` |
+| `/old-shop/mug` | `/old-shop/mug?color=blue` | The part after `?` or `#` does not belong to it |
+
+A path can have up to 500 characters. A slash at the end makes no difference.
+
+## How do you import many at once?
+
+Under **Import redirects**, write one pair per line: the old path, a space, the new path.
+
+```
+/urun/kupa-123.html /products/stoneware-mug
+/urun/moka-45.html /products/moka-pot
+/iletisim.html /contact
+```
+
+The result says how many were created and how many were skipped. A path that already has a redirect is skipped, so importing the same list twice does no harm.
+
+## Where do you get the old addresses?
+
+From the site map of the old shop, usually at `/sitemap.xml`, or from the list of pages in Google Search Console. Begin with the pages that get the most visitors.
+
+## What if a target has a redirect itself?
+
+Openmers joins them. If `/a` leads to `/b` and you send `/b` to `/c`, then `/a` leads straight to `/c`. A redirect to itself is refused.

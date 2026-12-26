@@ -32,21 +32,19 @@ What the shop sells is on hand, minus reserved, minus held back. A variant can a
 
 ## How do you change or count stock?
 
-Adjust one variant, or count a whole warehouse. Leave a row empty if you did not count it. If units are sold while you count, the row is shown again. You can also set stock from CSV with the columns `sku,location,on_hand`.
+Adjust one variant as above, [count a whole warehouse](/store/stock-count), or set stock from a CSV file. Every change is in the variant's stock history, with who made it, why, and for which order.
 
-Every change is in the variant's stock history, with who made it, why, and for which order.
+## How do you move stock or order more?
 
-## How do you move stock between warehouses?
-
-Create a transfer under **Products → Transfers**. Sending it takes the units out of the first warehouse, and receiving it adds what arrived to the second. Partial deliveries are fine.
-
-## How do you order from suppliers?
-
-Add the supplier, then create a purchase order with quantities and costs. Receive goods as they come in. Rejected units are not added to stock.
+[Transfers](/store/purchasing#how-do-you-move-stock-between-two-warehouses) move goods between two warehouses, and [purchase orders](/store/purchasing) bring them from a supplier. Both add to the stock only what you mark as received.
 
 ## When are you warned?
 
 Set the low-stock threshold under **Settings → Stock**. The shop's owners get an e-mail when a variant falls to it.
+
+## Which warehouse is used first?
+
+Every warehouse under **Settings → Stock** has a priority. The one with the best priority that holds the goods sends the order. If none holds everything, the order is split. Under **Settings → Shipping** you can tell Openmers to look in the buyer's country first.
 
 ## Can another company send your orders?
 

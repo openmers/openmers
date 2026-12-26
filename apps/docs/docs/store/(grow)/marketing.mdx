@@ -1,49 +1,62 @@
 ---
-title: "How do you send campaigns and automatic e-mails?"
-description: "Write e-mail campaigns, turn on welcome and win-back e-mails, and remind customers of abandoned carts."
+title: "How do you send an e-mail campaign?"
+description: "Write a mailing from a template, choose who gets it, test it, send or schedule it, and see how it went."
 sidebar:
-  label: "Campaigns"
+  label: "E-mail campaigns"
 ---
 
-Write one-time mailings under **Promotions → E-mail campaigns**, and turn on e-mails that go out by themselves under **Promotions → Automations**. Both reach only customers who agreed to marketing e-mail. Set up [e-mail sending](/settings/notifications) first.
+A campaign is one e-mail to many customers at once. You write it under **Promotions → E-mail campaigns**. It reaches only customers who agreed to marketing e-mail. Set up [e-mail sending](/settings/notifications) first.
 
-## How do you send a campaign?
+## How do you send one, step by step?
 
-<Steps>
-<Step title="Write it">
+![Moving picture: How do you send a campaign](../../media/en/campaign.webp)
 
-Start from a ready template or an empty one. Your logo, address and an unsubscribe link are added for you.
+1. Choose **New campaign** and pick a template: new product, new collection, sale, customer favourites, come back, or an empty one.
 
-![Moving picture: writing a campaign](../../media/en/campaign.webp)
+   ![The templates](../../media/en/campaign-1.webp)
 
-![The ready templates](../../media/en/campaign-1.webp)
+2. Enter a name, the subject and the text. The name is only for you and for the reports.
+3. Under **To**, choose all subscribers or one group. The number beside it is how many people get it.
+4. Check the preview, then choose **Save**.
 
-![The campaign with its subject and text](../../media/en/campaign-2.webp)
+   ![The campaign with its preview](../../media/en/campaign-2.webp)
 
-</Step>
-<Step title="Choose who gets it">
+5. Choose **Send me a test** and read the mail on your phone.
+6. Choose **Send**. Leave the time empty to send now, or enter a day and an hour to schedule it.
 
-Everybody who agreed, or one customer group. You see how many people that is.
+Your logo, address and a personal unsubscribe link are added to every mail. You cannot leave the link out, because the law asks for it.
 
-</Step>
-<Step title="Test and send">
+## Who gets it?
 
-Send it to yourself, then send it now or at a set time. You can stop a campaign on its way, but e-mails already sent cannot be taken back.
+| Choice | Who |
+| --- | --- |
+| All e-mail subscribers | Everybody who agreed to marketing e-mail |
+| A manual [group](/store/customer-groups) | Its members who agreed |
+| A smart group | Whoever fits the rule when it is sent, and agreed |
 
-</Step>
-</Steps>
+Skipped are people whose mailbox no longer exists, who unsubscribed, or who asked to have their data erased.
 
-## Which e-mails can go out by themselves?
+## How do you write to customers who did not come back?
 
-- a welcome
-- thanks for the first order
-- an invitation to a second order
-- a win-back after a long silence
-- a reminder of an abandoned cart
-- a notice that a product is back in stock
+Create a smart group from the ready start **No order for 90 days**, then choose **Write e-mail** on it. A campaign for exactly this group opens.
 
-An automation starts with customers whose turn comes after you turn it on. For everybody before that, send a campaign.
+To have this happen by itself, use an [automation](/store/automations).
 
-## How do you measure a campaign?
+## What do the numbers in the list mean?
 
-Add `?utm_source=newsletter&utm_campaign=spring` to its links. [Marketing campaigns](/store/tracking) shows how many visitors and orders each name brought.
+**Sent** went out, **waiting** is still in line, **skipped** may not be written to, **failed** could not be delivered. A large list takes a while.
+
+## Can you stop a campaign?
+
+- **Scheduled:** choose **Unschedule**. It becomes a draft again and nothing is sent.
+- **Being sent:** choose **Stop**. Whoever has not got it yet gets nothing. It cannot be started again, but **Duplicate** makes a new draft.
+
+A mail that has gone out cannot be taken back.
+
+## How do you see what it brought?
+
+Add `?utm_source=newsletter&utm_campaign=spring` to the links in the text. [Marketing campaigns](/store/tracking) then shows visitors, orders and sales for this name.
+
+## How do people agree in the first place?
+
+At the checkout, in their account, or when they sign up. On the customer's page you can record a permission given elsewhere, such as a signed form, with a note on how it was given. That note is kept as proof. In an [import](/store/customers), mark only people who really agreed.

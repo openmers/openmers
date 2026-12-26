@@ -7,6 +7,25 @@ sidebar:
 
 Under **Agents**, start from a template or write your own instructions, choose the tools the agent may use, and set when it runs. It uses the same model as the chat.
 
+## How do you create an agent?
+
+![Moving picture: How do you create an agent](../media/en/agent.webp)
+
+1. Open **Agents**. Choose **Add** on a template, or **New agent** to begin with an empty one.
+2. Give it a name and say when it runs.
+3. Write the instructions: what it should do, with which limits, and what the result should look like.
+
+   ![The form of an agent](../media/en/agent-1.webp)
+
+4. Under **Allowed tools**, tick only what it needs. An agent that writes reports needs no tool that changes anything.
+5. Save it, turn it on with the switch, and choose **Run now** once to see how it does.
+
+## What do good instructions look like?
+
+"Every Monday, list the variants that will run out within 14 days at the pace of the last 30 days. For each, write the SKU, the stock and how many to order for 60 days. Change nothing. If nothing runs out, say so in one sentence."
+
+They name the time span, the numbers, the form of the answer, and what must not happen. After the first runs, add what was missing.
+
 ## When can an agent run?
 
 - **By hand:** when you press run.
@@ -35,3 +54,7 @@ Risky steps still wait for a person. A run that needs you is shown as waiting fo
 ## How do you see what an agent did?
 
 Open its runs. Each has a summary and a chat you can read. Changes are also in the audit log.
+
+## What does it cost?
+
+Each run uses your model as a chat does. An agent after every order costs more than one a day. The [daily limit](/agent/memory#how-do-you-set-a-limit) counts agents as well.

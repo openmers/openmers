@@ -1,0 +1,73 @@
+---
+title: "How do you change, hold, cancel or refund an order?"
+description: "Edit the items and the address, stop the shipping for a while, cancel, collect a held payment and give money back."
+sidebar:
+  label: "Changing an order"
+---
+
+Open the order under **Orders**. What you can still do depends on how far it is: before it is shipped nearly everything, afterwards mostly returns and refunds.
+
+## How do you change the items?
+
+1. Choose **Edit items**.
+2. Change a quantity, remove a line, or search under **Add a line** for a product to add.
+3. Choose **Preview**. You see the total before and after.
+4. Choose **Apply**.
+
+The change is written into the order's history. Stock is reserved or released to match.
+
+## Why can the items not be changed?
+
+The page names the reason. The usual ones:
+
+| Message | What to do |
+| --- | --- |
+| The order has discounts | Items of an order with a discount cannot be edited. Refund a part, or cancel it and make a [draft order](/store/draft-orders). |
+| The new total is below the amount already captured | Refund the difference instead of removing the line |
+| The quantity is below the shipped quantity | Take the goods back with a [return](/store/returns) |
+| There is not enough sellable stock | Add stock, or choose another product |
+| A bundle or multi-unit line cannot be changed | Cancel and make a new order |
+
+## How do you correct the address?
+
+Choose **Edit address** in the buyer's box, as long as the order is not fully shipped. The country stays as it is, because tax and shipping were calculated for it.
+
+## How do you stop the shipping for a while?
+
+Open **More**, choose **Put shipping on hold** and write a reason, for example that you wait for the customer to confirm the address. No shipment can be made until you release it. The customer is not told. The filter **On hold** in the list finds these orders.
+
+## How do you cancel an order?
+
+Choose **Cancel order** and write a reason if you like. Then
+
+- the reserved stock can be sold again,
+- money that was taken goes back through the payment provider,
+- an amount only held on the card is released,
+- and the customer gets the mail about the cancelled order.
+
+This cannot be undone. **Duplicate as a draft** under **More** makes a new draft with the same items.
+
+## What does "Capture payment" mean?
+
+With Stripe you can choose that a card is only checked when the order is placed. The money is then *held* and not taken. Choose **Capture payment** when you ship. Banks let a hold go after some days, usually seven, so do not wait too long.
+
+## How do you give money back?
+
+In the box **Payments**, choose **Refund** beside the payment. Enter the amount, up to what is left, and a reason.
+
+| How it was paid | What happens |
+| --- | --- |
+| Card | The money goes back to the card by itself |
+| Bank transfer, cash, invoice | You pay it back yourself, then choose **Record refund** |
+| Store credit | It goes back to the customer's credit |
+
+If the provider does not answer, Openmers checks again by itself and never pays twice.
+
+## How do you record a payment that came in?
+
+- **Bank transfer:** open the box **Bank transfers** above the order list and choose **Confirm received**. The order is placed at that moment.
+- **Cash or invoice:** choose **Mark as paid** on the order.
+
+## What else is under "More"?
+
+**Open the customer's page** shows the order as the buyer sees it. **Copy link to the customer's page** gives you the link to send. Whoever has it sees this order, so send it only to the buyer.

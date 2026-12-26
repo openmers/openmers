@@ -5,7 +5,7 @@ sidebar:
   label: "Ödeme sayfası"
 ---
 
-**Ayarlar → Ödeme sayfası** alıcının hangi adres alanlarını göreceğini ve siparişlerin nasıl numaralanacağını belirler. E-posta, adres, şehir ve ülke her zaman zorunludur.
+**Ayarlar → Ödeme sayfası** alıcının hangi adres alanlarını göreceğini ve siparişlerin nasıl numaralanacağını belirler. Her kanalın kendi ayarları vardır.
 
 ## Telefon numarası nasıl zorunlu yapılır?
 
@@ -19,18 +19,44 @@ sidebar:
 
 ## Hangi alanlar değişir?
 
-Şirket, ikinci adres satırı, telefon, ilçe, eyalet ve posta kodu alanlarının her birini zorunlu, isteğe bağlı veya gizli yapabilirsiniz.
+Bunların her birini zorunlu, isteğe bağlı veya gizli yapabilirsiniz:
 
-## Başka hangi ayarlar var?
+| Alan | Bilmekte yarar var |
+| --- | --- |
+| Şirket | Yalnız bireysel müşteriye satıyorsanız gizleyin |
+| Adres satırı 2 | Kat veya kapı kodu için. İsteğe bağlı kalsın. |
+| Telefon | Çoğu kargo firması ister. [SMS](/settings/notifications) için gerekir. |
+| İlçe | Türkiye'de gerekir |
+| İl veya bölge | Örneğin Amerika Birleşik Devletleri ve Kanada'da gerekir |
+| Posta kodu | Bir [teslimat kuralı](/settings/delivery-rules) veya yöntem buna bakıyorsa gerekir |
 
-- **Bahşiş:** En çok dört yüzde önerirsiniz, alıcı kendi tutarını da yazabilir.
-- **Sipariş numarası:** Başına ve sonuna metin, isterseniz yıl eklenir ve sayaç her yıl yeniden başlar. Eski siparişlerin numarası değişmez.
-- **Adet sınırı:** Bir üründen sepete en çok kaç adet eklenebileceğini belirler.
+E-posta, adres, şehir ve ülke her zaman zorunludur. Gizlediğiniz her alan vazgeçmek için bir neden eksiltir. Yalnız kullandığınızı sorun.
+
+## Bahşiş nasıl sunulur?
+
+**Müşteriler ödemede bahşiş ekleyebilsin** anahtarını açın ve `10, 15, 20` gibi en çok dört tam yüzde yazın. Müşteri kendi tutarını da girebilir. Bahşiş toplamda ve siparişte ayrı bir satırdır.
+
+## Sipariş numaraları nasıl değişir?
+
+- **Ön ek ve son ek:** Her biri en çok 16 karakter. `WEB-` yazarsanız numara `WEB-1043` olur. Numara okunur kalsın diye ön ek rakamla bitemez.
+- **Yılı göster ve her yıl baştan başla:** `2027000001` gibi numaralar verir.
+
+Sayfa sonraki siparişin nasıl görüneceğini gösterir. Eski siparişlerin numarası değişmez.
+
+## Adet nasıl sınırlanır?
+
+**Sepette aynı üründen en fazla adet** alanına 1 ile 9.999 arasında bir sayı yazın. Az bulunan ürünlerde işe yarar. Daha fazla isteyen müşteri sınırı görür. Sınır istemiyorsanız boş bırakın.
+
+Sınır her sepet için geçerlidir. Aynı kişinin iki kez sipariş vermesini engellemez.
 
 ## Alıcının üye olması gerekir mi?
 
-Gerekmez. Misafir olarak sipariş verir ve siparişini sonradan e-postasındaki bağlantıyla açar. İade, favori, değerlendirme ve mağaza kredisi için hesap gerekir.
+Gerekmez. Misafir olarak sipariş verir ve siparişini sonradan e-postasındaki bağlantıyla açar. İade, favori, değerlendirme ve mağaza kredisi için hesap gerekir. [Misafir ve hesap](/features/guest-and-account) sayfasına bakın.
 
 ## Kendi sorunuzu ekleyebilir misiniz?
 
 Bir [küçük uygulama](/agent/small-apps) ile ekleyebilirsiniz. Uygulama ödeme sayfasına alan ekler ve kurala uymayan siparişi, örneğin belge numarası eksik olanı reddeder.
+
+## Alıcı hangi kutuları işaretler?
+
+Kabul edilmesi gereken [politikalarınızın](/settings/policies) kutularını işaretler. Politika yayınlanınca kutu kendiliğinden görünür.

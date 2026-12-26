@@ -32,21 +32,19 @@ Mağazada satılabilen adet, elde olandan ayrılmış ve satışa kapalı olanla
 
 ## Stok nasıl değiştirilir veya sayılır?
 
-Tek bir varyantı düzeltebilir veya bütün depoyu sayabilirsiniz. Saymadığınız satırı boş bırakın. Siz sayarken satış olursa o satır yeniden önünüze gelir. Stoğu `sku,location,on_hand` sütunlu bir CSV ile de yazabilirsiniz.
+Yukarıdaki gibi tek bir varyantı düzeltebilir, [bütün depoyu sayabilir](/store/stock-count) veya stoğu bir CSV dosyasıyla yazabilirsiniz. Varyantın stok geçmişi her değişikliği kimin, neden ve hangi sipariş için yaptığını gösterir.
 
-Varyantın stok geçmişi her değişikliği kimin, neden ve hangi sipariş için yaptığını gösterir.
+## Stok nasıl taşınır, yenisi nasıl sipariş edilir?
 
-## Stok depolar arasında nasıl taşınır?
-
-**Ürünler → Taşımalar** altında bir taşıma oluşturun. Gönderdiğinizde ürünler ilk depodan çıkar, teslim aldığınızda gelen adet ikinci depoya eklenir. Parça parça teslim alabilirsiniz.
-
-## Tedarikçiden nasıl sipariş verilir?
-
-Tedarikçiyi ekleyin, ardından adet ve maliyetle bir satın alma siparişi oluşturun. Ürünler geldikçe teslim alın. Reddettiğiniz parçalar stoğa eklenmez.
+[Taşımalar](/store/purchasing#stok-bir-depodan-diğerine-nasıl-taşınır) ürünleri iki depo arasında taşır, [satın alma siparişleri](/store/purchasing) tedarikçiden getirir. İkisinde de stoğa yalnız teslim aldığınız adet eklenir.
 
 ## Ne zaman uyarı gelir?
 
 Düşük stok eşiğini **Ayarlar → Stok** altında belirleyin. Bir varyant bu eşiğe düşünce mağaza sahiplerine e-posta gider.
+
+## Önce hangi depo kullanılır?
+
+**Ayarlar → Stok** altındaki her deponun bir önceliği vardır. Ürünü bulunan depolardan önceliği en yüksek olan siparişi gönderir. Hiçbirinde hepsi yoksa sipariş bölünür. **Ayarlar → Kargo** altında önce alıcının ülkesindeki depoya bakılmasını seçebilirsiniz.
 
 ## Siparişleri başka bir firma gönderebilir mi?
 

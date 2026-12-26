@@ -5,7 +5,7 @@ sidebar:
   label: "Checkout"
 ---
 
-**Settings → Checkout** decides which address fields shoppers see and how orders are numbered. E-mail, address, city and country are always required.
+**Settings → Checkout** decides which address fields shoppers see and how orders are numbered. Each channel has its own settings.
 
 ## How do you make the phone number required?
 
@@ -19,18 +19,44 @@ sidebar:
 
 ## Which fields can you change?
 
-Company, second address line, phone, district, state and postal code can each be required, optional or hidden.
+Each of these can be required, optional or hidden:
 
-## What else is there?
+| Field | Good to know |
+| --- | --- |
+| Company | Hide it if you sell only to consumers |
+| Address line 2 | For the floor or the door code. Leave it optional. |
+| Phone | Many carriers ask for it. Needed for [SMS](/settings/notifications). |
+| District | Needed in Turkey |
+| State or region | Needed in the United States and Canada, for example |
+| Postal code | Needed when a [delivery rule](/settings/delivery-rules) or method looks at it |
 
-- **Tips:** up to four suggested percentages, and shoppers can type their own amount.
-- **Order numbers:** text before and after, with the year if you like, starting again every year. Earlier orders keep their number.
-- **Quantity limit:** the most pieces of one item in a cart.
+E-mail, address, city and country are always required. Every field you hide is one reason less to give up, so ask only for what you use.
+
+## How do you offer tips?
+
+Turn on **Let shoppers add a tip at checkout** and enter up to four whole percentages, such as `10, 15, 20`. Shoppers can also type an amount. The tip is a line of its own in the total and on the order.
+
+## How do you change the order numbers?
+
+- **Prefix and suffix:** up to 16 characters each. `WEB-` gives `WEB-1043`. A prefix may not end in a digit, so that the number stays readable.
+- **Show the year and start again every year:** gives numbers such as `2027000001`.
+
+The page shows how the next order will look. Earlier orders keep their number.
+
+## How do you limit the quantity?
+
+Enter the **Most pieces of one item in a cart**, from 1 to 9,999. It helps with scarce goods. A shopper who wants more sees the limit. Leave it empty for no limit.
+
+It counts for each cart. It does not stop the same person from ordering twice.
 
 ## Do shoppers need an account?
 
-No. They can order as a guest and open the order later through a link in their e-mail. Returns, favourites, reviews and store credit need an account.
+No. They can order as a guest and open the order later through a link in their e-mail. Returns, favourites, reviews and store credit need an account. See [Guests and accounts](/features/guest-and-account).
 
 ## Can you add your own question?
 
 Yes, with a [small app](/agent/small-apps). It can add fields to the checkout and refuse an order that does not meet a rule, for example a missing licence number.
+
+## Which boxes must a buyer tick?
+
+Those of your [policies](/settings/policies) that have to be accepted. They appear by themselves once the policy is published.

@@ -1,0 +1,59 @@
+---
+title: "Bir programa mağazaya erişim nasıl verilir?"
+description: "Betik, başka bir sistem veya yapay zekâ ajanı için API anahtarı oluşturun, yetkisini sınırlayın ve iptal edin."
+sidebar:
+  label: "API anahtarları"
+---
+
+API anahtarı bir programın mağazanızla şifresiz çalışmasını sağlar. Stok güncelleyen bir betik, muhasebeniz veya bir [yapay zekâ ajanı](/agent/mcp) olabilir. **Ayarlar → API anahtarları** altında oluşturulur.
+
+## Anahtar nasıl oluşturulur?
+
+![Hareketli görüntü: API anahtarı nasıl oluşturulur](../../../media/tr/api-key.webp)
+
+1. **Ayarlar → API anahtarları** sayfasını açın ve **API anahtarı oluştur** düğmesine basın.
+2. "Stok eşitleme" gibi, nerede kullanıldığını anlatan bir ad verin.
+
+   ![Anahtarın adı ve izinleri](../../../media/tr/api-key-1.webp)
+
+3. Yalnız programın ihtiyaç duyduğu izinleri işaretleyin.
+4. İsterseniz belli kanallarla sınırlayın. Hiçbirini işaretlemezseniz hepsinde çalışır.
+5. İş bir süreliğineyse biteceği günü girin.
+6. **Anahtar oluştur** düğmesine basıp kopyalayın.
+
+**Anahtar yalnız bir kez gösterilir.** Hemen programa girin. Kaybederseniz yenisini oluşturun.
+
+## Hangi izinler gerekir?
+
+| Program | İzinler |
+| --- | --- |
+| Depo sisteminden stok gönderen | Stok: görme ve düzenleme |
+| Muhasebe için sipariş okuyan | Siparişler: görme |
+| Ürünleri başka sitede gösteren | Ürünler: görme |
+| Ürün metni hazırlayan ajan | Ürünler: görme ve düzenleme, Medya: görme |
+
+Azla başlayın. Eksik varsa program, iznin adını yazan bir hata alır.
+
+Anahtar onu oluşturan yönetici adına çalışır ve ondan fazlasını yapamaz. Ne işaretlerseniz işaretleyin ekibi, rolleri, diğer anahtarları ve uygulamaları yönetemez.
+
+## Program anahtarı nasıl kullanır?
+
+Her isteğin başlığında gönderir:
+
+```bash
+Authorization: Bearer omk_…
+```
+
+Neleri çağırabileceği [Admin API](/reference/admin-orders) sayfalarında, nasıl başlanacağı [API](/develop/api) sayfasında. Yapay zekâ ajanları için sayfa, anahtarı oluşturduktan hemen sonra ikinci bir adres gösterir.
+
+## Anahtarın kullanılıp kullanılmadığı nasıl anlaşılır?
+
+Liste her anahtarın son kullanımını, ilk karakterlerini, izinlerini ve bitişini gösterir. Aylardır kullanılmayan anahtar kaldırılabilir.
+
+## Anahtar nasıl durdurulur?
+
+Satırındaki **İptal et** düğmesine basın. Hemen ve kalıcı olarak durur. Anahtarı başkaları görmüş olabilirse bunu yapın. Örneğin sohbette, ekran görüntüsünde veya herkese açık bir kod deposunda paylaşılmışsa. Sonra yenisini oluşturun.
+
+## Anahtarı oluşturan yönetici ayrılırsa ne yapılır?
+
+Önce başka bir hesapla yeni anahtar oluşturup programa girin, sonra eskisini iptal edin.

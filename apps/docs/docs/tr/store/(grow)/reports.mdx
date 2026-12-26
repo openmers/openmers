@@ -19,18 +19,51 @@ sidebar:
 
 ## Neler görülür?
 
-- **Satış:** Gün, ürün, koleksiyon, marka, tür, ülke, indirim ve ödeme yöntemine göre görülür.
-- **Kâr:** Satıştan ürün maliyeti çıkarılır. Maliyeti girilmemiş parçalar hesaba katılmaz ve ayrıca sayılır.
-- **Vergi:** Her oran için matrahı ve vergiyi gösterir.
-- **Müşteriler:** Yeni ve geri gelen müşterileri, en çok alışveriş yapanları gösterir.
-- **Ziyaretçiler:** Ürüne, sepete, ödemeye ve siparişe kaç kişinin ulaştığını, şu anda mağazada kimlerin olduğunu gösterir.
-- **Arama:** Ziyaretçilerin ne aradığını ve hangi aramaların boş döndüğünü gösterir.
-- **Stok:** Azalan varyantları gösterir.
+| Bölüm | Neyi yanıtlar |
+| --- | --- |
+| Üstteki sayılar | Ne kadar satıldığını, kaç sipariş geldiğini, ortalama sepeti ve iade oranını gösterir. Hepsi önceki dönemle karşılaştırılır |
+| Günlük gelir | Hangi günlerin iyi geçtiğini gösterir |
+| Ziyaretçiler ve dönüşüm | Kaç ziyaretçinin ürün açtığını, sepete eklediğini, ödemeye ulaştığını ve sipariş verdiğini gösterir |
+| Geldiği yer | Hangi sayfaların ve kampanya bağlantılarının ziyaretçi getirdiğini gösterir |
+| Satışlar | Ürün, koleksiyon, marka, tür, ülke veya indirime göre görülür |
+| Ödeme yöntemine göre satışlar | Alıcıların neyle ödediğini gösterir |
+| Kâr | Satıştan ürün maliyetini çıkarır |
+| Yeni ve dönen müşteriler | Alıcıların geri gelip gelmediğini gösterir |
+| En çok satan ürünler, en iyi müşteriler | En çok kazandıranları gösterir |
+| Mağazadaki aramalar | Ne arandığını ve neyin bulunamadığını gösterir |
+| Vergi özeti | Her oranın matrahını ve vergisini muhasebeciniz için verir |
+| Az stok | Neyin yeniden sipariş edileceğini gösterir |
+| Şu anda | Mağazada, dolu sepetle ve ödeme sayfasında kaç kişi olduğunu gösterir |
+
+## Sayılar nasıl hesaplanır?
+
+- **Satış** iadelerden sonra, vergi ve kargo hariç ürün tutarıdır.
+- **Dönüşüm** sipariş veren ziyaretçilerin payıdır.
+- **Kâr** her parçayı satıldığı andaki maliyetiyle hesaplar. Maliyeti olmayan parçalar katılmaz ve sayıları ayrıca yazar. Maliyeti varyanta girin. Yalnız yeni siparişlerde sayılır.
+- **Gün** [kanalın](/settings/channels) saat dilimine göre gece yarısı başlar.
+
+## Bu sayılarla ne yapılır?
+
+- **Çok kişi ödemeye ulaşıyor, az kişi sipariş veriyorsa:** Kargo ücretine ve ödeme yöntemlerine bakın, [terk edilen sepet hatırlatmasını](/store/abandoned-carts) açın.
+- **Çok kişi ürünü açıyor, az kişi sepete ekliyorsa:** Daha iyi görseller, açık bir fiyat ve [değerlendirmeler](/store/reviews) işe yarar.
+- **Bir arama sonuç bulmuyorsa:** Ürünü ekleyin veya eksik sözcüğü var olan ürünün adına ya da açıklamasına yazın.
+- **Az müşteri geri geliyorsa:** Bir [otomasyon](/store/automations) veya bir [gruba](/store/customer-groups) özel teklif deneyin.
 
 ## Ziyaretçi saymak için çerez gerekir mi?
 
 Gerekmez. Aynı kişi başka bir gün gelirse yeni ziyaretçi sayılır.
 
+## Bir bağlantının ne getirdiği nasıl görülür?
+
+Bağlantıyı paylaşmadan önce sonuna `?utm_source=newsletter&utm_campaign=spring` ekleyin. Getirdiği ziyaretçiler ve siparişler **Kampanya bağlantısı** altında görünür. [Sayılan bağlantılar](/store/tracking) böyle adresleri sizin için hazırlar.
+
 ## Veriler nasıl dışa aktarılır?
 
-Siparişleri, sipariş satırlarını, müşterileri, stoğu, ürünleri, azalan stoğu, en iyi müşterileri ve promosyonları CSV olarak alabilirsiniz. Büyük dosyalar arka planda hazırlanır, bağlantısı e-postayla gelir.
+1. **Raporlar** sayfasının altında veriyi seçin: siparişler, sipariş satırları, müşteriler, stok, ürünler, az stok, en iyi müşteriler veya promosyonlar.
+2. Günleri seçin ve **Dışa aktar** düğmesine basın.
+
+CSV dosyası her tablo programında açılır. Çok büyük dosyalar arka planda hazırlanır, bağlantısı e-postayla gelir.
+
+## Sayılar yanlış görünüyor, ne yapmalı?
+
+Önce döneme ve kanala bakın. Doğruysa **Özetleri yeniden hesapla** düğmesine basın. Bu kanalın bütün sayıları siparişlerden ve iadelerden yeniden hesaplanır, biraz sürebilir. Siparişlerde hiçbir şey değişmez.

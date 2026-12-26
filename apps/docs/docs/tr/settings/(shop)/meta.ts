@@ -4,5 +4,5 @@ export default defineMeta({
   title: "Görünüm ve iletiler",
   icon: "palette",
   collapsed: false,
-  pages: ["theme", "notifications", "customer-events"],
+  pages: ["store-details", "theme", "menus", "redirects", "notifications", "customer-events"],
 })

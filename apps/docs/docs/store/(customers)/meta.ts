@@ -4,5 +4,5 @@ export default defineMeta({
   title: "Customers",
   icon: "users",
   collapsed: false,
-  pages: ["customers", "companies", "engagement"],
+  pages: ["customers", "customer-groups", "companies", "reviews", "engagement"],
 })

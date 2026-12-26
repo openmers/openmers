@@ -1,0 +1,56 @@
+---
+title: "Siparişin ne zaman geleceği nasıl gösterilir?"
+description: "Ne kadar sürede paketlediğinizi ve kargonun yolda ne kadar kaldığını girin, alıcı her kargo yönteminin yanında tarih görsün."
+sidebar:
+  label: "Teslim tarihi"
+---
+
+"28 – 30 Aralık'ta gelir" yazısı, alıcının ödemeden önce en çok sorduğu soruyu yanıtlar. Nasıl çalıştığınızı bir kez girersiniz, tarihleri ödeme sayfası hesaplar.
+
+## Nasıl açılır?
+
+![Hareketli görüntü: Teslim tarihi nasıl açılır](../../../media/tr/delivery-dates.webp)
+
+1. **Ayarlar → Kargo → Tahmini teslim tarihi** sayfasını açın.
+2. **Tarihleri ödeme sayfasında göster** anahtarını açın.
+3. Nasıl çalıştığınızı doldurun, aşağıdaki tabloya bakın.
+4. Her kargo yöntemi için yolda geçen en kısa ve en uzun süreyi yazın.
+
+   ![Yolda bir ile üç iş günü](../../../media/tr/delivery-dates-1.webp)
+
+5. **Kaydet** düğmesine basın.
+
+## Alanlar ne anlama gelir?
+
+| Alan | Anlamı | Başta |
+| --- | --- | --- |
+| Siparişi hazırlama süresi | Siparişten paketin çıkmasına kadar. `0` aynı gün demektir. | 1 |
+| Günün son sipariş saati | Bu saatten sonraki sipariş ertesi günün sayılır. `14` saat 14.00'e kadar demektir. `24` bütün gün geçerli demektir. | 24 |
+| Çalışma günleri | Paketlerin çıktığı ve ulaştığı günler | Pazartesiden cumaya |
+| Yolda geçen süre | Yöntemin en kısa ve en uzun süresi | Boş |
+
+Boş bıraktığınız yöntemde tarih görünmez.
+
+## Tarih nasıl hesaplanır?
+
+Bir gün hazırlama, son saat 14, pazartesiden cumaya çalışma ve yolda bir ile üç gün için örnek:
+
+| Sipariş zamanı | Sayıldığı gün | Çıkış | Varış |
+| --- | --- | --- | --- |
+| Salı 10.00 | Salı | Çarşamba | Perşembe ile pazartesi arası |
+| Salı 16.00 | Çarşamba | Perşembe | Cuma ile salı arası |
+| Cumartesi | Pazartesi | Salı | Çarşamba ile cuma arası |
+
+Mağazanın saati geçerlidir. Bu, [kanalın](/settings/channels) saat dilimidir.
+
+## Openmers neyi bilmez?
+
+Resmî tatilleri bilmez. Tatilden önce hazırlama süresine bir gün ekleyin, sonra geri alın. İzne çıkarken de aynısını yapın.
+
+## Süre başka nereye yazılır?
+
+[Kargo yönteminin](/settings/shipping) "2–4 iş günü" gibi açıklaması adının altında görünür. Tarihler açıksa bu alanı başka notlar için kullanabilirsiniz.
+
+## En kısa süreyi mi yazmalı?
+
+Gerçek süreyi yazın. Bir gün erken gelen paket kimseyi kızdırmaz. Birçok ülkede satın almadan önce gösterilen tarih sözleşmenin parçasıdır.

@@ -1,0 +1,56 @@
+---
+title: "Paketleme fişi ve diğer belgeler nasıl yazdırılır?"
+description: "Hangi belgelerin olduğunu bilin, bir veya birçok sipariş için yazdırın, değiştirin ve kendi belgenizi hazırlayın."
+sidebar:
+  label: "Belgeler"
+---
+
+Openmers bir siparişe ait kâğıtları yazdırır: raf için, koli için ve alıcı için. Hepsini **Ayarlar → Kargo → Belgeler** altında değiştirebilirsiniz.
+
+## Hangi belgeler var?
+
+| Belge | Kimin için | Üzerinde ne var |
+| --- | --- | --- |
+| Toplama listesi | Ürünleri raftan alan kişi | Raf, görsel, ürün, SKU ve adet. Birkaç siparişin adetleri toplanır. |
+| Paketleme fişi | Koliye girer | Ürünler ve teslimat adresi, fiyat yazmaz |
+| Sipariş özeti | Alıcı veya dosyanız | Ürünler, fiyatlar, vergi ve toplam |
+| İrsaliye | Ürünle birlikte gider | Teslim alan kişi için ürünler |
+
+Fatura aralarında yoktur, çünkü kurallar ülkeden ülkeye değişir. Bunun için muhasebe programınızı veya bir [uygulamayı](/settings/apps) kullanın. Buradaki irsaliye bilgilendirme amaçlıdır, resmî e-irsaliye yerine geçmez.
+
+## Nasıl yazdırılır?
+
+- **Tek sipariş için:** Siparişi açın ve **Belgeler** altında belgeyi seçin.
+- **Birçok sipariş için:** Listede siparişleri seçin, **Paketleme fişlerini yazdır** veya **Toplama listesi yazdır** düğmesine basın. Toplama listesi hepsi için tek listedir.
+
+## Kendi belgeniz nasıl hazırlanır?
+
+![Hareketli görüntü: Kendi belgeniz nasıl hazırlanır](../../../media/tr/document.webp)
+
+1. **Ayarlar → Kargo** sayfasını açın ve **Belge oluştur** düğmesine basın. Boş veya bir kopyayla başlayın.
+
+   ![Kopyayla başlama](../../../media/tr/document-1.webp)
+
+2. Ad verin ve HTML'ini görmek için **Düzenle** sekmesine geçin.
+
+   ![Belgenin HTML'i](../../../media/tr/document-2.webp)
+
+3. Örnek bir siparişle görmek için **Önizleme** sekmesine geçin.
+
+   ![Önizleme](../../../media/tr/document-3.webp)
+
+4. **Oluştur** düğmesine basın. Belge artık her siparişte diğerlerinin yanında görünür.
+
+Hediye notu, bakım kartı veya deponuz için bir form iyi örneklerdir.
+
+## Çift süslü parantez içindeki adlar nedir?
+
+Belge yazdırılınca doldurulan yerlerdir. `{{ order.number }}` siparişin numarası olur. Kullanabileceğiniz bütün adlar metnin altında listelenir. `label` ile başlayanlar "Adet" gibi sözcüklerdir ve siparişin dilini izler. Alman alıcı Almanca fiş alır. Kendi yazdığınız metin her dilde aynıdır.
+
+## Toplama listesi nasıl değişir?
+
+Aynı yerde **Toplama listesi** satırını açın. İstediğiniz sütunları işaretleyin ve sıralayın: raf, görsel, ürün, SKU, adet, siparişler ve sipariş etiketleri. Satırlar raf sırasını izler, gönderilmiş ürünler listeye girmez. Rafları varyantın [stok sayfasında](/store/stock-count) girersiniz.
+
+## Değişiklik nasıl geri alınır?
+
+**Varsayılana dön** hazır belgeyi ilk hâline getirir. Değişiklikleriniz silinir. Büyük bir değişiklikten önce **Çoğalt** düğmesine basıp kopya üzerinde çalışın.

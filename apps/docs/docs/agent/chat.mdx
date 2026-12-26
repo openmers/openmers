@@ -1,0 +1,57 @@
+---
+title: "How do you work with the assistant?"
+description: "Start a session, attach a file, point at a part of the shop, approve steps, answer a key request and undo."
+sidebar:
+  label: "Working in the chat"
+---
+
+The assistant sits beside your shop: the chat on one side, your shop, the admin or the code on the other. Open it with the button at the bottom right of the admin. How to connect a model is under [Assistant](/agent).
+
+## How do you ask well?
+
+Say what you want to have in the end, and name the limits.
+
+| Instead of | Write |
+| --- | --- |
+| "Improve the products" | "Write descriptions of about 80 words for the five mugs. Mention size and dishwasher." |
+| "Make a sale" | "Prepare 15% off the collection Coffee beans from Friday to Sunday. Show it to me first." |
+| "How is it going?" | "Compare the sales of this week with last week, by product." |
+
+You can write in your own language. It answers in the same one.
+
+## What can you add to a message?
+
+- **A CSV file** up to 200 KB, with **Attach**. For example a price list from a supplier: "Take these purchase prices over as cost."
+- **A part of the shop.** In the **Store** tab, choose **Select element** and click something on the page. Then write "Make this text shorter." It knows what you mean.
+
+## What are the tabs for?
+
+- **Store** shows your shop as on a computer or a phone, and reloads after changes.
+- **Admin** shows the normal admin, so that you can check what was done.
+- **Code** shows files, if a theme repository is connected.
+
+## When does it ask you?
+
+Before it deletes, moves money, sends something out or changes live prices, a card appears with what exactly would happen, for example every old and new price. **Approve** does it, **Reject** does not, and you can say why. Nothing goes on until you answer.
+
+Also when it wants to read a web address that is new to this chat.
+
+## It asks for a key. Is that safe?
+
+When you connect a service, a card with its own field appears. The key goes from there into the encrypted store. The assistant never sees it, and it is only ever sent to the address on the card. **Never write a key or password into the message itself.**
+
+You find saved keys on the page **Settings → Apps** under **Keys of other services**. There you can replace or delete them.
+
+## How do you undo?
+
+Choose **Undo** below your own message. Everything the assistant changed because of it goes back to how it was before. Mails that went out and money that was paid back cannot be undone, which is why it asks first.
+
+## How do sessions work?
+
+Each session is a conversation with its own memory. Start a **New session** for a new subject. It then works faster, costs less and does not mix things up. Old sessions stay in the list. What it shall know in every session belongs into its [memory](/agent/memory).
+
+## It stopped or did something wrong. What helps?
+
+- "Stopped with an error": send a message to go on. If it happens again, the model or its key is the reason. The [setup](/agent) says what a model must be able to do.
+- It misunderstood: say what is wrong, or undo and ask again with more detail.
+- It keeps making the same mistake: write a rule into its [memory](/agent/memory).

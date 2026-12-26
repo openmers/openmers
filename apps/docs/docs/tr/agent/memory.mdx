@@ -1,0 +1,61 @@
+---
+title: "Asistana mağazanız nasıl öğretilir, masrafı nasıl sınırlanır?"
+description: "Her sohbette okuyacağı bilgi, kural ve notları yazın, günde kaç token kullanabileceğini belirleyin."
+sidebar:
+  label: "Hafıza ve masraf"
+---
+
+Asistan yeni bir sohbet başlatınca öncekini unutur. Her zaman bilmesi gerekeni hafızasına yazarsınız.
+
+## Hafızaya nasıl eklenir?
+
+![Hareketli görüntü: Hafızaya kural nasıl eklenir](../../media/tr/memory.webp)
+
+1. **Ayarlar → Hafıza** sayfasını açın.
+2. **Bilgi ekle**, **Kural ekle** veya **Not ekle** düğmesine basın.
+3. Tek bir şeyi bir iki cümleyle yazın.
+
+   ![Asistan için bir kural](../../media/tr/memory-1.webp)
+
+4. **Kaydet** düğmesine basın. Bir sonraki mesajdan itibaren geçerlidir.
+
+## Bilgi mi, kural mı, not mu?
+
+| Tür | Nedir | Örnek |
+| --- | --- | --- |
+| Bilgi | Mağaza hakkında bir gerçek | "Salı ve perşembe günleri kavuruyoruz." |
+| Kural | Uyması gereken şey | "Yüzde 20'den fazla indirim yapma." |
+| Not | Bilmesinde yarar olan şey | "Açıklamaları kısa cümlelerle ve ünlemsiz yaz." |
+
+Hafıza en çok 500 karakterlik 50 kayıt alır. Her [kanalın](/settings/channels) kendi hafızası vardır.
+
+## Kurallar mağazayı korumaya yeter mi?
+
+Kurallar ona yol gösterir ve onlara uyar. Neyi *yapabileceğini* ise [rolünüz](/settings/roles) ve onay bekleyen adımlar belirler. Bir şey asla olmamalıysa kural yazmak yerine izni kaldırın.
+
+## Hafızasına kendisi yazabilir mi?
+
+"Şunu hatırla…" derseniz yazar. Önce size sorar, çünkü kayıt sonraki bütün sohbetleri etkiler.
+
+## Asistan ne kadar tutar?
+
+Openmers bunun için para almaz. Modelinizin sağlayıcısı token başına ücret alır. Token, okuduğu ve yazdığı kelime parçalarıdır. Uzun sohbet kısa sohbetten pahalıdır, çünkü her mesajda öncekilerin hepsi yeniden okunur.
+
+## Sınır nasıl konur?
+
+![Hareketli görüntü: Günlük sınır nasıl konur](../../media/tr/usage.webp)
+
+1. **Ayarlar → Yapay zekâ kullanımı** sayfasını açın. Bugün ne kadar kullanıldığını görürsünüz.
+2. **Günlük token sınırı** alanını doldurun. `0` sınırsız demektir.
+
+   ![Günlük sınır](../../media/tr/usage-1.webp)
+
+3. **Kaydet** düğmesine basın.
+
+Sınıra gelince sohbet ve [ajanlar](/agent/agents) ertesi güne kadar durur. Gün UTC saatiyle gece yarısı başlar. Sağlayıcıda da bir sınır koyun, çünkü o sınır anahtarı kullanan her şey için geçerlidir.
+
+## Nasıl daha az harcanır?
+
+- Her konu için yeni oturum başlatın.
+- Zamanlı çalışan ajanlara yalnız gereken araçları verin ve saatte bir yerine günde bir çalıştırın.
+- Basit işler için daha küçük bir model kullanın.

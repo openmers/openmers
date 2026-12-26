@@ -1,0 +1,62 @@
+---
+title: "Kargo yöntemi nasıl gizlenir, adı veya sırası nasıl değişir?"
+description: "Yeni yöntem eklemeden belli ülke, posta kodu, tutar veya ürünler için kural koyun."
+sidebar:
+  label: "Teslimat kuralları"
+---
+
+Teslimat kuralı, alıcının ödeme sayfasında gördüğünü değiştirir. Yöntemi gizler, ona başka ad verir veya yerini değiştirir. Yöntemin kendisi aynı kalır.
+
+## Kural nasıl oluşturulur?
+
+![Hareketli görüntü: Teslimat kuralı nasıl oluşturulur](../../../media/tr/delivery-rule.webp)
+
+1. **Ayarlar → Kargo** sayfasını açın ve **Yeni teslimat kuralı** düğmesine basın.
+2. Bir ad verin. Bu adı yalnız siz görürsünüz.
+3. Ne yapacağını seçin ve değiştireceği yöntemleri işaretleyin.
+
+   ![Bir yöntemin adı değişiyor](../../../media/tr/delivery-rule-1.webp)
+
+4. Ne zaman geçerli olacağını doldurup **Kaydet** düğmesine basın.
+
+## Kural ne yapabilir?
+
+| İşlem | Örnek |
+| --- | --- |
+| Gizle | Adalara hızlı kargo sunulmaz |
+| Adını değiştir | Onlar için "Standart kargo" yerine "Feribotla" yazar. Yeni ad siparişe de yazılır. |
+| Başta göster | Sizin şehrinizdeki alıcıya mağazadan teslim en üstte görünür |
+| Sonda göster | Pahalı yöntem sona gider |
+
+## Ne zaman geçerli olur?
+
+Doldurduğunuz koşulların hepsi sağlanmalıdır. Hiçbirini doldurmazsanız kural her zaman geçerlidir.
+
+| Koşul | Nasıl yazılır |
+| --- | --- |
+| Ülkeler | Bir veya daha çok ülke seçin |
+| Posta kodları | Virgülle ayırın. `341*` 341 ile başlayan bütün kodlar demektir. |
+| En düşük, en yüksek sipariş | Kanalın ana para biriminde tutar. Başka para birimindeki sepet uymaz. |
+| Sepette şu koleksiyondan ürün var | *Mobilya* gibi bir koleksiyon |
+
+## Hangi örnekler çoğu mağazaya yarar?
+
+- **Ağır ürünler:** Bir koleksiyona koyun ve o koleksiyondan ürün olan sepetlerde küçük paketi gizleyin.
+- **Yalnız yakına hızlı kargo:** İki kural yapın veya posta kodlarını [yöntemin](/settings/shipping) kendisinde sınırlayın.
+- **Önce ücretsiz teslim alma:** Belli tutardan sonra mağazadan teslimi en üste taşıyın.
+
+## Kurallar hangi sırayla çalışır?
+
+Yukarıdan aşağıya çalışır. Listedeki oklar kuralı taşır. Bir kural yöntemi gizlerse sonraki kural geri getiremez.
+
+## Alıcı yöntemi zaten seçmişse ne olur?
+
+Örneğin adres değiştiği için yöntem artık gizliyse alıcıdan yeniden seçmesi istenir.
+
+## Kural bir süre nasıl durdurulur?
+
+Listedeki anahtarla durdurulur. Kuralı silerseniz alıcılar yöntemleri hemen onsuz görür.
+
+## Kural mı, bölge mi, sınır mı?
+
+Yöntem bir yerde hiç sunulmayacaksa bölgesini, posta kodlarını veya en az sipariş tutarını yöntemin kendisinde belirleyin. Sepete bağlı veya birkaç yöntemi birden ilgilendiren istisnalar için kural kullanın.

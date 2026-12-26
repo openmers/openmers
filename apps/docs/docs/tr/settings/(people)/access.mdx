@@ -1,11 +1,11 @@
 ---
-title: "Ekip nasıl eklenir ve panel nasıl korunur?"
-description: "Yönetici davet edin, kanal bazında rol verin, iki adımlı girişi açın, API anahtarı oluşturun ve işlem geçmişini okuyun."
+title: "Ekibe nasıl kişi eklenir?"
+description: "Çalışma arkadaşlarınızı davet edin, bütün kanallar veya tek kanal için rol verin, hesabı durdurun ve telefonunu kaybedene yardım edin."
 sidebar:
-  label: "Ekip ve güvenlik"
+  label: "Ekip"
 ---
 
-**Ayarlar → Yöneticiler** altında kişileri davet edin ve her birine rol verin. Davet edilen kişi e-postayla bir bağlantı alır ve şifresini kendisi belirler.
+Panelde çalışan herkesin kendi hesabı olur. **Ayarlar → Yöneticiler** altında davet eder ve herkese bir [rol](/settings/roles) verirsiniz. Tek hesabı paylaşmayın, çünkü o zaman [işlem geçmişi](/features/audit-log) kimin ne yaptığını söyleyemez.
 
 ## Ekip üyesi nasıl davet edilir?
 
@@ -16,24 +16,42 @@ sidebar:
    ![Ayarlar → Yöneticiler sayfasını açın ve Yönetici davet et düğmesine basın](../../../media/tr/invite-1.webp)
 
 2. E-postayı ve adı girin.
-3. **Atama ekle** düğmesine basıp rolü seçin, sonra **Davet gönder** düğmesine basın.
+3. **Atama ekle** düğmesine basın, rolü ve nerede geçerli olacağını seçin, sonra **Davet gönder** düğmesine basın.
 
-   ![Atama ekle düğmesine basıp rolü seçin, sonra Davet gönder düğmesine basın](../../../media/tr/invite-2.webp)
+   ![Rol seçildi](../../../media/tr/invite-2.webp)
 
-## Roller nasıl çalışır?
+Davet edilen kişi bağlantılı bir e-posta alır ve şifresini kendisi belirler. Bağlantı yedi gün çalışır. Süresi dolarsa yeniden davet edin.
 
-Rol, siparişleri okuma veya fiyat değiştirme gibi yetkilerden oluşur. **Ayarlar → Roller** altında kendi rolünüzü oluşturun veya hazır bir rolle başlayın. Hazır roller sipariş ekibi, katalog ekibi, müşteri desteği ve mağaza yöneticisidir. Rol bütün kanallar veya tek kanal için verilebilir. Mağaza sahibinin rolü bütün yetkileri taşıyan SuperAdmin'dir.
+E-posta için [e-posta gönderimi](/settings/notifications) kurulu olmalıdır.
 
-Yetkilerin listesi [Yetkiler](/reference/permissions) sayfasında. Geliştiriciler için ayrıntılar [Oturum nasıl çalışır](/develop/auth-overview) sayfasında.
+## Atama nedir?
 
-## İki adımlı giriş nasıl açılır?
+Bir rol ile geçerli olduğu yerdir. **Her yerde** bütün kanallar demektir. Tek kanal seçerseniz kişi yalnız o mağazayı görür ve değiştirir. Bir kişinin birden çok ataması olabilir, örneğin Almanya mağazasında *Sipariş ekibi*, her yerde *Katalog ekibi*.
 
-Kullanıcı menüsünde **İki adımlı giriş** seçeneğini açın, kodu bir doğrulama uygulamasıyla okutun ve kurtarma kodlarını saklayın. Ekipten biri telefonunu kaybederse kendi yönetici sayfasından onun için kapatabilirsiniz.
+Şirketler ve vergi gibi bazı sayfalar, rolün her yerde verilmiş olmasını ister.
 
-## API anahtarı ne işe yarar?
+## Durumlar ne demek?
 
-Bir betiğin veya [yapay zekâ ajanının](/agent/mcp) mağazayla çalışmasını sağlar. Anahtar seçtiğiniz yetkileri alır ve onu oluşturan yöneticinin yetkilerini aşamaz. Bir kez gösterilir ve süresi dolabilir. Anahtarlar ekibi, rolleri ve diğer anahtarları yönetemez.
+| Durum | Anlamı |
+| --- | --- |
+| Davet edildi | Henüz şifre belirlemedi |
+| Etkin | Giriş yapabilir |
+| Askıya alındı | Giriş yapamaz. Yaptığı her şey kalır. |
+
+## Biri ekipten ayrılınca ne yapılır?
+
+1. **Ayarlar → Yöneticiler** altında kişiyi açıp askıya alın. Oturumu kapanır.
+2. [Ayarlar → API anahtarları](/settings/api-keys) altında onun araçları için açılmış anahtarları iptal edin.
+3. E-posta veya ödeme sağlayıcısı gibi, bildiği diğer hizmetlerin şifrelerini değiştirin.
+
+## Biri telefonunu kaybederse ne yapılır?
+
+Kurtarma kodu varsa altı hane yerine onu yazar. Yoksa **Ayarlar → Yöneticiler** altında kişiyi açın ve iki adımlı giriş bölümünde **Onun için kapat** düğmesine basın. Şifresiyle girip yeniden kurar. Önce isteyenin gerçekten o olduğundan emin olun, örneğin telefonla arayın.
+
+## Neden kendi rolünüzü değiştiremezsiniz?
+
+Kimse kendini dışarıda bırakmasın veya kendine fazladan yetki vermesin diye. Bunu başka bir mağaza sahibi yapar. İki sahip olması akıllıca olur.
 
 ## Kimin ne yaptığı nerede görülür?
 
-**Ayarlar → İşlem geçmişi** her değişikliği, yapan kişi veya anahtarla birlikte listeler.
+**Ayarlar → İşlem geçmişi** altında görülür. [İşlem geçmişi](/features/audit-log) sayfasına bakın.

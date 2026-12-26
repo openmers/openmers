@@ -1,0 +1,55 @@
+---
+title: "How do you see whether the shop is healthy?"
+description: "Read the version, backups and database state, and find jobs in the background that failed."
+sidebar:
+  label: "System and background jobs"
+---
+
+**Settings → System** answers three questions: which version is running, whether the database is up to date, and whether anything got stuck.
+
+![Moving picture: A look at the system page](../../media/en/system.webp)
+
+## What does the page show?
+
+![The system page](../../media/en/system-1.webp)
+
+| Line | What is good |
+| --- | --- |
+| Version | The one you installed last, see [Update](/hosting/update) |
+| Migration status | **Up to date**. **Pending** means that a new version runs with an old database. Restart the shop. |
+| Backups | **Continuous copy is set up** on Docker with a copy target. Otherwise back up yourself, see [Backup](/hosting/backup). |
+| Server time | The right time. A wrong clock breaks two-step sign-in and planned prices. |
+| Outbox | **Failed** and **Dead** at 0 |
+
+## What is the outbox?
+
+Work the shop does after you or a customer did something, so that nobody has to wait for it: sending e-mails, refreshing the search, counting reports, telling other systems. Each piece is written down first and then done. If the mail provider is down for an hour, no mail is lost.
+
+## What do the states mean?
+
+![The background jobs](../../media/en/system-2.webp)
+
+| State | Meaning | What to do |
+| --- | --- | --- |
+| Pending | Waits for its turn, usually for seconds | Nothing |
+| Failed | Did not work and will be tried again | Usually nothing |
+| Dead | Failed ten times and is no longer tried | Look at it |
+
+The time between tries grows from one minute to one hour, so ten tries take several hours.
+
+## How do you repair a dead job?
+
+1. Open **Settings → Outbox** and choose **Dead**.
+2. Read **Last error**. It names the reason, such as a refused key or an address that does not exist.
+3. Remove the reason, for example by entering a new key at the mail provider.
+4. Choose **Requeue** in its row. The counter starts again at zero.
+
+If an address no longer exists, leave the job as it is. Trying again would not help.
+
+## Who is told when something is wrong?
+
+Admins with a role for all channels get the mail **System alert**, at most once a day for the same thing, when jobs are dead or have been waiting for too long. If e-mail itself is broken, it cannot arrive, so look at this page from time to time.
+
+## Why can some colleagues not see this page?
+
+The system page needs the permission **Audit log: View**, and the outbox needs **Background jobs: View** for all channels.

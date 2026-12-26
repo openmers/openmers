@@ -1,0 +1,60 @@
+---
+title: "Stok nasıl sayılır?"
+description: "Depoyu satır satır sayın, farkları görün, stoğu dosyadan içe aktarın ve kimin neyi değiştirdiğini okuyun."
+sidebar:
+  label: "Stok sayımı"
+---
+
+Sayım **Ürünler → Stok → Stok say** altında yapılır. Siz rafta ne olduğunu yazarsınız, Openmers farkı hesaplar ve geçmişe işler.
+
+## Bir depo nasıl sayılır?
+
+![Hareketli görüntü: Bir depo nasıl sayılır](../../../media/tr/stock-count.webp)
+
+1. **Ürünler → Stok** sayfasını açın ve **Stok say** düğmesine basın.
+2. Depoyu seçin. Yalnız bir bölümü sayacaksanız SKU, barkod veya ürün adıyla arayın.
+3. Saydığınız adedi **Sayılan** kutusuna yazın. Fark yanında görünür.
+
+   ![İki satır sayıldı](../../../media/tr/stock-count-1.webp)
+
+4. **Sayımı kaydet** düğmesine basın. Düğmede kaç satırın kaydedileceği yazar.
+
+Saymadığınız satırı boş bırakın. Boş, sıfır demek değildir.
+
+## Sayarken mağaza açık kalabilir mi?
+
+Kalabilir. Sayfayı açtığınız an ile kaydettiğiniz an arasında bir adet satılırsa o satır kaydedilmez. Yeni beklenen sayıyla tekrar gösterilir ve yalnız o satırı yeniden sayarsınız.
+
+## Stok dosyadan nasıl girilir?
+
+**Ayarlar → Stok → Stok CSV içe aktar** sayfasını açın, metni yapıştırın veya dosyayı seçin:
+
+```csv
+sku,location,on_hand
+SERAMIK-KUPA,Ana depo,35
+TERMOS-KUPA,Ana depo,4
+```
+
+`on_hand` yeni adettir, fark değildir. Depo olarak adını veya kimliğini yazabilirsiniz. Hatalı satırlar listelenip atlanır, diğerleri uygulanır. Aynı dosyayı iki kez yüklemek zarar vermez.
+
+## Bazı adetler satıştan nasıl ayrılır?
+
+**Ürünler → Stok** altında varyantı açın ve **Ayrılan stok ve raf** bölümünü kullanın. Bu adetler elde durur ama satılmaz.
+
+- **Güvenlik payı:** Son parçasına kadar satmak istemediğiniz adetler, örneğin aynı ürün dükkânda da satılıyorsa
+- **Hasarlı:** Bozuk olan ama hâlâ depoda duran parçalar
+- **Kalite kontrol:** Önce birinin bakması gereken parçalar
+
+Aynı formda **raf veya göz** bilgisini girersiniz. [Toplama listesi](/settings/documents) böylece raf sırasını izler.
+
+## Değişikliğin nedeni olarak ne seçilir?
+
+Stoğu elle düzeltirken birini seçersiniz: düzeltme, sayım, teslim alındı, iade edilen, hasarlı, hırsızlık veya kayıp, hediye veya tanıtım, diğer. Not isteğe bağlıdır. Neden seçmek bir saniye sürer ve aylar sonra "neden üç tane eksik?" sorusunu yanıtlar.
+
+## Stoğu kim değiştirdi?
+
+Varyant sayfasındaki **Stok geçmişi** her hareketi listeler: satış, iade, gönderi, depolar arası taşıma, sayım ve elle değişiklik. Her satırda ne zaman olduğu, kimin yaptığı ve eldeki, ayrılmış ve satışa kapalı adetlerin nasıl değiştiği yazar.
+
+## Mağazadaki adet neden raftakinden az?
+
+Bir kısmı söz verilmiştir. Mağazada görünen sayı, eldeki adetten siparişlere ve süren ödemelere ayrılanlar ile satışa kapalı olanlar çıkarılınca kalandır. Varyant sayfası hepsini gösterir.

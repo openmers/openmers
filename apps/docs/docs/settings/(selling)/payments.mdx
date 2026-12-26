@@ -28,6 +28,17 @@ Card data never passes through your shop, because buyers pay on the provider's p
 
 3. Enter the account holder and the IBAN, turn the method on and choose **Create**.
 
+## What does each field of the manual methods mean?
+
+| Method | Field | What it does |
+| --- | --- | --- |
+| Bank transfer | Account name, IBAN, bank name | What the buyer sees after ordering and in the e-mail |
+| Bank transfer | Reservation expires in hours | How long the goods wait for the money. 72 at first, up to 720 |
+| Cash on delivery | Service fee | Added to the delivery cost. Empty means no fee |
+| Cash on delivery | Confirm the phone by SMS | Keeps out orders with a made-up number. Needs [SMS](/settings/notifications) |
+
+Every method also has a name for buyers, a **position**, where lower numbers come first, and the channels it is offered on.
+
 ## How do you connect Stripe?
 
 <Steps>
@@ -59,7 +70,26 @@ Choose iyzico, enter the API key and the secret key from your iyzico account, an
 
 ## Where are the keys kept?
 
-In the database, encrypted with `OPENMERS_KEK`. A saved key is never shown again. You can only replace it.
+In the database, encrypted with `OPENMERS_KEK`. A saved key is never shown again. You can only replace it. All channels use the same keys. If the page says that keys cannot be stored, `OPENMERS_KEK` is missing on the server. See [Environment variables](/reference/environment).
+
+## Why does a buyer not see a method?
+
+1. It is still disabled.
+2. It is not offered on this channel.
+3. A key is missing. The method's page says so.
+4. The provider does not take the currency of the cart.
+5. **Pay later by invoice** is only for members of an [approved company](/features/pay-by-invoice).
+
+## How do you go live?
+
+1. Pay a test order and refund it, as above.
+2. Replace the test keys with the live ones and switch the mode to **Live**.
+3. With Stripe, create the webhook once more in live mode. It has a signing secret of its own.
+4. Buy something cheap with your own card, and refund it.
+
+## Can a method be deleted?
+
+Only if no payment or open checkout uses it. Otherwise disable it. Buyers no longer see it, and old orders keep it.
 
 ## What if a buyer pays but does not return to the shop?
 

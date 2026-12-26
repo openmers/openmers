@@ -7,6 +7,16 @@ sidebar:
 
 Every purchase appears under **Orders**. The usual path is to check the payment, pack, mark the order as shipped with a tracking number, and complete it.
 
+## How do you find an order?
+
+The list shows the newest orders first. Search by order number or e-mail, or filter by status, tag and date. The status filter also has the usual groups ready: orders **to ship**, orders **on hold** and invoices that are **overdue**. Keep your own filters under a name with [View](/start/admin-tour#how-do-lists-work).
+
+| Column | Says |
+| --- | --- |
+| Status | Placed, completed or cancelled |
+| Payment | Waiting, held on the card, received or refunded |
+| Shipping | Nothing sent, partly sent, sent or delivered |
+
 ## How do you ship an order, step by step?
 
 ![Moving picture: How do you ship an order, step by step](../../media/en/order.webp)
@@ -22,33 +32,50 @@ Every purchase appears under **Orders**. The usual path is to check the payment,
 
 4. Choose **Create**. You can mark the shipment as shipped when it leaves.
 
-## How do you ship an order?
+## What helps with the tracking number?
 
-Create a shipment with all or some of the lines, choose the carrier and enter the tracking number. Marking it as shipped e-mails the customer. The best-known carriers have their tracking link ready. For any other, paste the link of a parcel once, and later parcels get their own.
+The best-known carriers have their tracking link ready. For any other, paste the link of one parcel once, and later parcels get their own. Marking a shipment as shipped e-mails the customer with this link.
 
-You can select many orders and ship them together, or print their packing slips or one pick list for all of them.
+A wrong number is corrected with **Edit tracking**. The customer's order page changes at once. To tell them, send the shipping e-mail again from the history.
+
+You can ship an order in parts: tick only the lines that go out now, and create another shipment later.
+
+## How do you ship many orders at once?
+
+1. Tick the orders in the list.
+2. Choose **Print pick list** to fetch everything from the shelves in one walk, and **Print packing slips** for the parcels.
+3. Choose **Ship**, enter the tracking number of each order and confirm. Everything left on these orders goes out, and each customer gets the shipping e-mail.
+4. When the parcels have arrived, tick them again and choose **Mark as delivered**.
+
+An order on hold does not go out. The page tells you how many were done.
 
 ## How do you confirm a bank transfer?
 
-The order's stock stays reserved while the transfer is awaited. When the money arrives, find the transfer by its reference and confirm it. The order is placed at that moment.
+1. Look at your bank account. The buyer was asked to write the reference into the transfer.
+2. Under **Orders**, find the transfer with the same reference in the card **Bank transfers**.
+3. Compare the amount and choose **Confirm received**.
 
-## Can you change an order?
+The order is placed at that moment. Until then its stock stays reserved, for as long as you set on the [payment method](/settings/payments). After that the stock is free again.
 
-- **Quantities and lines:** as long as they are not shipped. You see a preview of the new total first.
-- **Address:** until the order is fully shipped. The country cannot change, because tax and shipping depend on it.
+## Can you change, hold, cancel or refund an order?
 
-## What does holding an order do?
-
-No shipment can be made until you release it. The customer is not told.
-
-## What happens when you cancel?
-
-The stock is released and the money goes back through the payment provider. An amount only held on a card is released. This cannot be undone.
+Yes. [Changing an order](/store/order-changes) explains each step: items, address, holding, cancelling, refunds and payments recorded by hand. For goods that come back, see [Returns](/store/returns).
 
 ## Which documents can you print?
 
-A pick list, an order summary, a packing slip, a delivery note and a return label. You can change them and add your own under [Settings → Shipping](/settings/shipping). For sales in Turkey, the agreement the buyer accepted is kept with the order as it was.
+On the order, under **Documents**: an order summary, a packing slip, a delivery note, a pick list and any [document of your own](/settings/documents). For sales in Turkey, the agreement the buyer accepted is kept there as it was.
+
+## What are notes and tags for?
+
+- **Notes** are for your team. Write down what was agreed on the phone, and pin what everybody should see first. The customer never sees them. What the customer wrote at the checkout stands apart as **Customer note**.
+- **Tags** sort orders, for example *urgent* or *gift*. Add them on the order, or to many at once in the list, then filter by them.
 
 ## Where is the order's history?
 
-On the order page: states, shipments, payments, refunds, notes, and the e-mails and SMS the customer got. You can send most of the e-mails again from there.
+On the order page under **History**: every change of state, shipments, payments, refunds, and the e-mails and SMS the customer got, each with the person or app behind it. Most e-mails can go out again with **Send again**.
+
+Below it, **Steps** lists the work the shop does in the background for this order. If one failed, the reason stands there.
+
+## When is an order completed?
+
+When you choose **Complete order**. It closes the order, and this cannot be undone. Wait until the goods have arrived and the time for returns has passed, if you use it to keep your list short.

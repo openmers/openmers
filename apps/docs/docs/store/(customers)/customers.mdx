@@ -18,32 +18,56 @@ sidebar:
 
 3. Choose **Create customer**. No e-mail is sent.
 
-## How do groups work?
+## How do groups and tags work?
 
-- **Manual group:** you add and remove members.
-- **Smart group:** a rule decides, for example "ordered twice". Members change by themselves.
+A [customer group](/store/customer-groups) decides something: a price, a discount, the tax, or who gets a campaign. A tag is a word on the customer, such as *vip* or *trade fair*, that helps you find them.
 
-A smart group can start from a ready one: e-mail subscribers, bought once, bought more than once, never bought, left a cart in the last 30 days, or no order for 90 days. Change its rule as you like. The list shows what share of your customers each group holds.
-
-**Write e-mail** on a group opens a new campaign for it. **Give a discount** opens a new promotion for it. For a smart group, its customers of that moment are copied into a new manual group first, and customers who match later are not added.
-
-Groups can decide prices, promotions, tax and who gets a campaign. A manual group affects prices only with **Affects commerce** on. Its members can also be free of tax.
+Add tags on the customer's page, or tick many customers in the list and choose **Add tag**. **Manage tags** renames a tag for everybody, and two tags become one if you give the first the name of the second. A customer can have 30.
 
 ## How do you import customers?
 
-Use CSV with an `email` column. Names, phone, tags, address and `accepts marketing` are optional. Customers you already have keep their data, and only empty fields are filled. Nobody gets an e-mail.
+1. Open **Customers** and choose **Import CSV**.
+2. Choose the file or paste its text. Files of other shop systems work as they are.
+3. Look at the **Preview**, then choose **Import**.
 
-Mark `accepts marketing` as yes only for people who agreed.
+```csv
+email,first name,last name,phone,tags,accepts marketing
+sam@example.com,Sam,Hill,+44 20 7946 0000,trade fair,yes
+```
+
+Only `email` is required. Other columns are `company`, `address1`, `address2`, `city`, `state`, `zip` and `country` with two letters. Customers you already have keep their data, and only empty fields are filled. Nobody gets an e-mail.
+
+Write `yes` under `accepts marketing` only for people who agreed.
 
 ## How do you merge two records of one person?
 
 Open one, choose the other, and look at the preview. Orders, addresses, notes, consents and tags move to the record you keep. This cannot be undone.
 
+## How do you change what a customer gets by e-mail?
+
+On the customer's page, **Allow marketing emails** and **Stop marketing emails** switch it. You are asked how they agreed or asked to stop, for example "signed the form in the store". Your answer is kept as proof.
+
+If the page says **Mail bounced**, their address did not accept a message, and the shop stopped writing to it. Correct the reason, then choose **Clear bounce mark**. This does not bring back their consent to marketing.
+
+## How do you give a customer credit?
+
+Under **Store credit**, enter an amount and a reason. A minus takes something away: `-5`. The customer sees the balance in their account and spends it at the checkout. See [Gift cards and credit](/store/gift-cards).
+
+## How do you stop somebody from ordering?
+
+Choose **Disable account**. They are signed out everywhere and cannot sign in again until you enable the account. Orders and data are kept. It does not keep them from ordering as a guest.
+
+## Why can you not change the e-mail address?
+
+Because the customer signs in with it. If they have a new address, they sign up with it, and you [merge](#how-do-you-merge-two-records-of-one-person) the old record into the new one.
+
 ## How do you answer a privacy request?
 
-- **Export:** downloads one customer's data as JSON.
-- **Erase:** removes the personal data for good. Orders, payments and documents are kept, because the law asks for them.
-- **Legal hold:** blocks erasing while it is on.
+- **Export data** downloads one customer's data as JSON.
+- **Anonymize** removes the personal data for good. Orders, payments and documents are kept, because the law asks for them. It waits until open orders, returns and payments are closed.
+- **Legal hold** blocks erasing while it is on, for example during a dispute.
+
+When a customer asks for deletion in their account, the date stands here, and the data is erased ten days later by itself.
 
 ## Who can see contact details?
 

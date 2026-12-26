@@ -1,42 +1,70 @@
 ---
 title: "How do returns and refunds work?"
-description: "Let customers request returns in their account, approve and receive them, refund the money or send a replacement."
+description: "Set the rules, let customers ask, approve and receive returns, give the money back or send a replacement."
 sidebar:
-  label: "Returns and refunds"
+  label: "Returns"
 ---
 
-A customer asks for a return in their account, you approve it, and receiving the goods starts the refund. You can also open a return for them.
+A return goes through four steps: the customer asks, you approve, the goods come back, and the money is refunded. You find all of them under **Orders → Returns**.
 
 ## How do you set the return period?
 
 ![Moving picture: How do you set the return period](../../media/en/return.webp)
 
 1. Open **Settings → Returns**.
-2. Enter how many days customers have.
+2. Enter how many days customers have, from 1 to 365.
 
    ![Enter how many days customers have](../../media/en/return-1.webp)
 
-3. Choose **Save**. The rules for requests and fees are on the same page.
+3. Choose **Save**.
 
-## How do you set the rules?
+The days begin with the delivery. So mark shipments as delivered, or the period does not begin.
 
-Under **Settings → Returns**:
+## What do the other rules mean?
 
-- how many days customers have
-- whether they can ask by themselves, and whether requests are approved at once
-- a restocking fee and a return shipping fee
-- a label for products that cannot be sent back
+| Setting | What it does |
+| --- | --- |
+| Description | A text on the return form, for example how to pack |
+| Allow customer requests | Customers ask in their account. When it is off, only you can open a return. |
+| Auto-approve returns | Requests are approved at once |
+| Auto-complete delivered orders | Completes a delivered order once its period is over |
+| Restocking fee | A share of the price that you keep |
+| Return shipping fee | An amount that you keep |
+| Final sale label | Products with this tag cannot be sent back by choice |
 
-The fees apply only to returns that are not a legal withdrawal. A legal withdrawal always gets the full price back.
+**The fees and the final sale label count only for the type "Other".** A legal withdrawal always gets the full price back, whatever you enter here. The written text for your customers is under [Settings → Policies](/settings/policies).
 
-## What happens when the goods arrive?
+## How does a customer ask for a return?
 
-Mark the return as received. The units go back into stock, and the refund goes through the payment provider. If the provider does not answer, Openmers checks again by itself and never refunds twice.
+In their account they open the order, tick the items, choose the quantity and the type, and write a reason. They can also say what they would like instead. The items must have been delivered.
+
+## How do you answer a request?
+
+Open **Orders → Returns** and choose the request.
+
+- **Approve:** the customer gets an e-mail with what to do next. You can print a return label with your address and the return code.
+- **Reject:** write a reason. The customer gets it by e-mail.
+
+You can enter the carrier and tracking number of the parcel that comes back.
+
+## What do you do when the goods arrive?
+
+1. Look at the goods.
+2. Leave **Restock** ticked for what can be sold again, and untick what is damaged.
+3. Choose **Receive**. The refund starts by itself.
+
+A card gets its money back through the payment provider. For a bank transfer or cash, pay the customer yourself and choose **Record refund**. If the provider does not answer, Openmers checks again by itself and never refunds twice.
+
+## How do you open a return for a customer?
+
+On the order, choose **Start return**. Pick the lines and quantities, the type and a reason. With **Approve immediately** you skip a step.
+
+## How do you send a replacement instead of money?
+
+On a return that has not been received yet, choose **Send a replacement instead of a refund**. A free [draft order](/store/draft-orders) with the same goods opens. Change the items or add a price difference, then place it. That return is then not refunded.
+
+If the customer asked for an exchange, the return says so. Start the replacement before you receive the goods, otherwise the money is paid back.
 
 ## How do you refund without a return?
 
-Open the payment on the order and refund all or part of it. Methods without automatic refunds, such as bank transfer or cash, need two steps: pay the customer yourself, then record it.
-
-## How do you send a replacement?
-
-Choose a replacement on a return that has not been received. A free draft order with the same goods opens, and you can change the items or add a price difference. That return is then not refunded.
+On the order, in the box **Payments**. See [Changing an order](/store/order-changes).

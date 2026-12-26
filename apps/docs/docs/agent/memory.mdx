@@ -1,0 +1,61 @@
+---
+title: "How do you teach the assistant about your shop and limit its cost?"
+description: "Write facts, rules and notes it reads in every chat, and set how many tokens it may use in a day."
+sidebar:
+  label: "Memory and cost"
+---
+
+The assistant forgets a conversation when you start a new one. What it shall always know, you write into its memory.
+
+## How do you add something to its memory?
+
+![Moving picture: How do you add a rule to the memory](../media/en/memory.webp)
+
+1. Open **Settings → Memory**.
+2. Choose **Add fact**, **Add rule** or **Add note**.
+3. Write one thing in one or two sentences.
+
+   ![A rule for the assistant](../media/en/memory-1.webp)
+
+4. Choose **Save**. It counts from the next message on.
+
+## Fact, rule or note?
+
+| Kind | What it is | Example |
+| --- | --- | --- |
+| Fact | Something about the shop | "We roast on Tuesdays and Thursdays." |
+| Rule | Something it must keep to | "Never give more than 20% off." |
+| Note | Something good to know | "Write descriptions in short sentences and without exclamation marks." |
+
+A memory holds 50 entries of up to 500 characters. Each [channel](/settings/channels) has its own.
+
+## Are rules enough to protect the shop?
+
+They guide it, and it follows them. What it *can* do at all is decided by your [role](/settings/roles) and by the steps that wait for approval. If something must never happen, take the permission away instead of writing a rule.
+
+## Can it write its own memory?
+
+Yes, when you tell it "Remember that…". It then asks you first, because an entry changes every later chat.
+
+## What does the assistant cost?
+
+Openmers itself charges nothing for it. The provider of your model charges for tokens, which are pieces of words that it reads and writes. A long conversation costs more than a short one, because everything before is read again with each message.
+
+## How do you set a limit?
+
+![Moving picture: How do you set a daily limit](../media/en/usage.webp)
+
+1. Open **Settings → AI usage**. You see how much was used today.
+2. Enter the **Daily token limit**. `0` means no limit.
+
+   ![The daily limit](../media/en/usage-1.webp)
+
+3. Choose **Save**.
+
+When the limit is reached, the chat and the [agents](/agent/agents) stop until the next day. The day begins at midnight UTC. Set a limit at the provider as well, because that one counts for everything that uses the key.
+
+## How do you spend less?
+
+- Start a new session for each subject.
+- Give agents that run on a schedule only the tools they need, and let them run once a day rather than every hour.
+- Use a smaller model for simple work.

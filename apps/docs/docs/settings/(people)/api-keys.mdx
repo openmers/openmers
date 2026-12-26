@@ -1,0 +1,59 @@
+---
+title: "How do you give a program access to your shop?"
+description: "Create an API key for a script, another system or an AI agent, limit what it may do and revoke it."
+sidebar:
+  label: "API keys"
+---
+
+An API key lets a program work with your shop without a password: a script that updates stock, your accounting, or an [AI agent](/agent/mcp). You create one under **Settings → API keys**.
+
+## How do you create a key?
+
+![Moving picture: How do you create an API key](../../media/en/api-key.webp)
+
+1. Open **Settings → API keys** and choose **Create API key**.
+2. Give it a name that says where it is used, such as "Stock sync".
+
+   ![The name and the permissions of a key](../../media/en/api-key-1.webp)
+
+3. Tick only the permissions the program needs.
+4. Limit it to some channels if you like. If you tick none, it works in all of them.
+5. Enter a day on which it ends, if the work is only for a while.
+6. Choose **Create key** and copy it.
+
+**The key is shown only once.** Put it into the program at once. If you lose it, make a new one.
+
+## Which permissions does it need?
+
+| The program | Permissions |
+| --- | --- |
+| Sends stock from a warehouse system | Stock: view and edit |
+| Reads orders for accounting | Orders: view |
+| Shows products on another site | Products: view |
+| An agent that prepares product texts | Products: view and edit, Media: view |
+
+Start small. If something is missing, the program gets an error that names the permission.
+
+A key works in the name of the admin who made it, and never may more than they do. It can never manage staff, roles, other keys or apps, whatever you tick.
+
+## How does a program use it?
+
+In the header of each request:
+
+```bash
+Authorization: Bearer omk_…
+```
+
+What it can call is in the [Admin API](/reference/admin-orders), and how to begin is in [API](/develop/api). For AI agents, the page shows a second address right after you create the key.
+
+## How do you see whether a key is still used?
+
+The list shows when each key was last used, its first characters, its permissions and its end. A key that nobody has used for months can go.
+
+## How do you stop a key?
+
+Choose **Revoke** in its row. It stops at once and for good. Do this when a key may have been seen by others, for example in a chat, a picture of your screen or a public code repository. Then make a new one.
+
+## What if the admin who made it leaves?
+
+Make a new key with another account first, put it into the program, then revoke the old one.

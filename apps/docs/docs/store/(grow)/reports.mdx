@@ -19,18 +19,51 @@ sidebar:
 
 ## What can you see?
 
-- **Sales:** by day, product, collection, brand, type, country, discount and payment method
-- **Profit:** sales minus the cost of goods. Pieces without a cost are left out and counted separately.
-- **Tax:** the taxable amount and the tax per rate
-- **Customers:** new and returning, and the ones who bought most
-- **Visitors:** how many reached a product, the cart, the checkout and an order, and who is in the shop now
-- **Search:** what visitors typed, and what found nothing
-- **Stock:** variants that are running low
+| Part | What it answers |
+| --- | --- |
+| Numbers at the top | How much was sold, in how many orders, how large the average basket is, and what share was refunded. Each is compared with the period before |
+| Daily revenue | Which days were strong |
+| Visitors and conversion | How many of the visitors opened a product, filled the cart, reached the checkout and ordered |
+| Came from | Which pages and campaign links brought them |
+| Sales by | Product, collection, brand, type, country or discount |
+| Sales by payment method | What buyers pay with |
+| Profit | Sales minus what the goods cost |
+| New vs returning customers | Whether people come back |
+| Top products and top customers | Who and what brings the most |
+| Searches in the store | What visitors looked for, and what found nothing |
+| Tax summary | The taxable amount and the tax for each rate, for your accountant |
+| Low stock | What to reorder |
+| Right now | Who is in the shop, with a full cart, in the checkout |
+
+## How are the numbers worked out?
+
+- **Sales** of goods are without tax and shipping, after returns.
+- **Conversion** is the share of visitors who ordered.
+- **Profit** counts a piece with the cost it had when it was sold. Pieces without a cost are left out, and their number is shown. Enter the cost on the variant. It counts for new orders only.
+- **The day** begins at midnight in the timezone of the [channel](/settings/channels).
+
+## What can you do with them?
+
+- **Many reach the checkout but few order:** look at the shipping fee and the payment methods, and turn on [abandoned cart reminders](/store/abandoned-carts).
+- **Many open a product but few fill the cart:** better pictures, a clear price and [reviews](/store/reviews) help.
+- **A search finds nothing:** add the product, or write the missing word into the name or description of one you have.
+- **Few customers return:** try an [automation](/store/automations) or a [group](/store/customer-groups) with an offer.
 
 ## Does counting visitors need cookies?
 
 No. The same person on another day counts as a new visitor.
 
+## How do you see what a link brought?
+
+Add `?utm_source=newsletter&utm_campaign=spring` to the link before you share it. Its visitors and orders then stand under **Campaign link**. [Tracked links](/store/tracking) make such addresses for you.
+
 ## How do you export data?
 
-Export orders, order lines, customers, stock, products, low stock, top customers or promotions as CSV. Large files are prepared in the background, and you get the link by e-mail.
+1. At the bottom of **Reports**, choose the data: orders, order lines, customers, stock, products, low stock, top customers or promotions.
+2. Choose the days, then **Export**.
+
+The CSV file opens in any spreadsheet program. Very large files are prepared in the background, and you get the link by e-mail.
+
+## The numbers look wrong. What now?
+
+Check the period and the channel first. If they are right, choose **Rebuild summaries**. It works out all numbers of this channel again from the orders and refunds, and takes a while. Nothing in the orders changes.

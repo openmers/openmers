@@ -1,49 +1,62 @@
 ---
-title: "Kampanya ve otomatik e-posta nasıl gönderilir?"
-description: "E-posta kampanyası yazın, hoş geldin ve geri kazanma e-postalarını açın, terk edilen sepetleri hatırlatın."
+title: "E-posta kampanyası nasıl gönderilir?"
+description: "Şablondan bir e-posta yazın, alıcıları seçin, deneyin, hemen veya sonra gönderin ve sonucu görün."
 sidebar:
-  label: "Kampanyalar"
+  label: "E-posta kampanyaları"
 ---
 
-Tek seferlik gönderimleri **Promosyonlar → E-posta kampanyaları**, kendiliğinden giden e-postaları **Promosyonlar → Otomasyonlar** altında yönetirsiniz. İkisi de yalnız pazarlama e-postasına izin veren müşterilere gider. Önce [e-posta gönderimini](/settings/notifications) kurun.
+Kampanya, birçok müşteriye birlikte giden tek bir e-postadır. **Promosyonlar → E-posta kampanyaları** altında yazılır. Yalnız pazarlama e-postasına izin veren müşterilere ulaşır. Önce [e-posta gönderimini](/settings/notifications) kurun.
 
-## Kampanya nasıl gönderilir?
+## Adım adım nasıl gönderilir?
 
-<Steps>
-<Step title="Yazın">
+![Hareketli görüntü: Kampanya nasıl gönderilir](../../../media/tr/campaign.webp)
 
-Hazır bir şablonla veya boş sayfayla başlayın. Logo, adres ve abonelikten çıkma bağlantısı sizin yerinize eklenir.
+1. **Yeni kampanya** düğmesine basıp bir şablon seçin: yeni ürün, yeni koleksiyon, indirim, müşterilerin sevdikleri, geri dönün veya boş.
 
-![Hareketli görüntü: kampanya yazma](../../../media/tr/campaign.webp)
+   ![Şablonlar](../../../media/tr/campaign-1.webp)
 
-![Hazır şablonlar](../../../media/tr/campaign-1.webp)
+2. Ad, konu ve metni yazın. Ad yalnız sizin ve raporlar içindir.
+3. **Kime** altında bütün aboneleri veya bir grubu seçin. Yanındaki sayı kaç kişiye gideceğidir.
+4. Önizlemeye bakıp **Kaydet** düğmesine basın.
 
-![Konusu ve metniyle kampanya](../../../media/tr/campaign-2.webp)
+   ![Önizlemesiyle kampanya](../../../media/tr/campaign-2.webp)
 
-</Step>
-<Step title="Alıcıları seçin">
+5. **Bana deneme gönder** düğmesine basın ve e-postayı telefonunuzda okuyun.
+6. **Gönder** düğmesine basın. Hemen göndermek için zamanı boş bırakın, zamanlamak için gün ve saat girin.
 
-İzin veren herkesi veya bir müşteri grubunu seçin. Kaç kişiye gideceğini görürsünüz.
+Her e-postaya logonuz, adresiniz ve kişiye özel abonelikten çıkma bağlantısı eklenir. Yasa istediği için bu bağlantı çıkarılamaz.
 
-</Step>
-<Step title="Deneyin ve gönderin">
+## Kimlere gider?
 
-Önce kendinize gönderin. Sonra hemen veya belirlediğiniz zamanda yollayın. Yoldaki kampanyayı durdurabilirsiniz ama giden e-postalar geri alınamaz.
+| Seçim | Kimler |
+| --- | --- |
+| Tüm e-posta aboneleri | Pazarlama e-postasına izin veren herkes |
+| Elle yönetilen [grup](/store/customer-groups) | İzin vermiş üyeleri |
+| Akıllı grup | Gönderim anında kurala uyan ve izin vermiş olanlar |
 
-</Step>
-</Steps>
+Posta kutusu artık olmayanlar, abonelikten çıkanlar ve verisinin silinmesini isteyenler atlanır.
 
-## Hangi e-postalar kendiliğinden gider?
+## Geri gelmeyen müşterilere nasıl yazılır?
 
-- hoş geldin mesajı
-- ilk siparişe teşekkür
-- ikinci siparişe davet
-- uzun süre gelmeyen müşteriyi geri çağırma
-- terk edilen sepet hatırlatması
-- yeniden stokta bildirimi
+**90 gündür sipariş yok** hazır başlangıcıyla akıllı grup oluşturun, sonra grupta **E-posta yaz** düğmesine basın. Yalnız bu grup için bir kampanya açılır.
 
-Otomasyon, siz açtıktan sonra sırası gelen müşterilerle başlar. Daha öncekilere kampanya gönderin.
+Bunun kendiliğinden olması için [otomasyon](/store/automations) kullanın.
 
-## Kampanyanın sonucu nasıl ölçülür?
+## Listedeki sayılar ne demek?
 
-Bağlantılara `?utm_source=bulten&utm_campaign=bahar` ekleyin. [Pazarlama kampanyaları](/tr/store/tracking) her adın kaç ziyaretçi ve sipariş getirdiğini gösterir.
+**Gönderildi** yola çıkanları, **bekliyor** sıradakileri, **atlandı** yazılamayanları, **başarısız** ulaşmayanları gösterir. Büyük bir liste zaman alır.
+
+## Kampanya durdurulabilir mi?
+
+- **Zamanlanmışsa:** **Zamanlamayı kaldır** düğmesine basın. Yeniden taslak olur, hiçbir şey gitmez.
+- **Gönderiliyorsa:** **Durdur** düğmesine basın. Henüz almamış olanlara gitmez. Yeniden başlatılamaz ama **Çoğalt** yeni bir taslak açar.
+
+Yola çıkmış e-posta geri alınamaz.
+
+## Ne getirdiği nasıl görülür?
+
+Metindeki bağlantıların sonuna `?utm_source=newsletter&utm_campaign=bahar` ekleyin. [Pazarlama kampanyaları](/store/tracking) bu ad için ziyaretçi, sipariş ve satışı gösterir.
+
+## Müşteri izni nerede verir?
+
+Ödeme sayfasında, hesabında veya üye olurken verir. Mağazada imzalanan form gibi başka yerde verilen izni müşterinin sayfasında, nasıl verildiğini yazarak kaydedersiniz. Bu not kanıt olarak saklanır. [İçe aktarmada](/store/customers) yalnız gerçekten izin verenleri işaretleyin.

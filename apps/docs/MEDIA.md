@@ -22,6 +22,12 @@ pnpm docs:media --all           # write every file, even where nothing changed
 `pnpm check:docs` fails when a page shows a picture that does not exist, or a picture is on no page. It cannot
 see that a picture is old: that is what the rule is for.
 
+## A new screen
+
+Every screen of the admin has a page in the docs. `scripts/docs-screens.ts` says which one, and `pnpm check:docs`
+fails when a screen is not in it. Write the page in English and Turkish: what the screen is for, the steps with a
+picture, what each field means, and what people get wrong.
+
 ## A new task
 
 1. Add a scene to `integration-tests/docs-media/scenes`. Name buttons by their text key in

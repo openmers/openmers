@@ -4,5 +4,5 @@ export default defineMeta({
   title: "People and keys",
   icon: "key-round",
   collapsed: false,
-  pages: ["access"],
+  pages: ["access", "roles", "account", "api-keys", "apps", "system"],
 })

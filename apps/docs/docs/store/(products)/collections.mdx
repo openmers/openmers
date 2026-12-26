@@ -1,8 +1,8 @@
 ---
-title: "How do you group and filter products?"
-description: "Use collections to group products by hand or by rule, and facets to let shoppers filter by properties such as material."
+title: "How do you group products?"
+description: "Group products by hand or by rule, set their order, and put collections inside each other."
 sidebar:
-  label: "Collections and facets"
+  label: "Collections"
 ---
 
 Collections group products on pages such as *Shirts* or *New in*. Facets are properties shoppers can filter by. Both appear in the shop only on the channels you choose.
@@ -19,24 +19,35 @@ Collections group products on pages such as *Shirts* or *New in*. Facets are pro
 
 ## What kinds of collections are there?
 
-- **Manual:** you add products and put them in order.
-- **By rule:** products join and leave by themselves, based on their facet values. You cannot add or sort them by hand.
+- **Manual:** you add products and put them in order. Best for a small choice, such as gifts for the summer.
+- **Automatic:** products join and leave by themselves. Best for everything that follows a rule, such as all products under 20. You cannot add or sort them by hand.
 
-A collection can have a parent, and it then also inherits the parent's filters. To delete a collection, move or delete the ones below it first.
+A collection that you change from automatic to manual keeps the products it has at that moment.
+
+## What can a rule ask?
+
+| Field | Comparisons |
+| --- | --- |
+| Product name, brand, product type, tag, SKU | is, is not, contains, does not contain, starts with |
+| Price | is less than, is more than |
+| Facet values | has the value you tick |
+
+Choose whether a product has to fit **everything** or only **one** of the conditions. After saving, the products follow within a short time.
+
+## How do you set the order of the products?
+
+**Product order** on the collection sets what visitors see first: by hand, best selling, newest, price or name. By hand works only in a manual collection, with the arrows next to each product. Visitors can still choose another order.
+
+## Can collections lie inside each other?
+
+Yes, up to three levels, such as *Clothes → Shirts → Linen*. Choose the **Parent collection**. With **Inherit filters from parent**, a product has to fit the rules of the parent as well.
+
+To delete a collection, move or delete the ones below it first. The products stay.
+
+## What do shoppers see of a collection?
+
+Its page shows the name, the picture, the description and the products. The picture is also used when someone shares the link. To lead people there, put the collection into a [menu](/settings/menus).
 
 ## How do you add filters to the shop?
 
-<Steps>
-<Step title="Create a facet">
-
-Under **Settings → Facets**, add for example *Material* with the values *Cotton* and *Wool*.
-
-</Step>
-<Step title="Set it on products">
-
-Choose the values on the product or on single variants. Shoppers can now filter collections and search results.
-
-</Step>
-</Steps>
-
-A private facet is for your own rules and is not shown to shoppers.
+With [facets](/store/facets), such as *Material* with *Cotton* and *Wool*. Once products carry the values, shoppers can filter collections and search results by them.

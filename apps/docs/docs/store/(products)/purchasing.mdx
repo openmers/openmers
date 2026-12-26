@@ -1,0 +1,62 @@
+---
+title: "How do you order from suppliers and move stock?"
+description: "Keep suppliers, write purchase orders, receive goods in parts and move stock between warehouses."
+sidebar:
+  label: "Suppliers and transfers"
+---
+
+Goods come in on a purchase order and move between your warehouses on a transfer. Both add to stock only when somebody confirms that the goods arrived.
+
+## How do you order from a supplier?
+
+![Moving picture: How do you order from a supplier](../../media/en/purchase-order.webp)
+
+1. Open **Products → Suppliers**, choose **New supplier** and enter the name. Contact person, e-mail, phone and address are optional.
+
+   ![A new supplier](../../media/en/purchase-order-1.webp)
+
+2. Open **Products → Purchase orders** and create a new one. Choose the supplier and the location the goods go to.
+3. Search for the products and add them, with quantity and unit cost.
+
+   ![Products are added to the order](../../media/en/purchase-order-2.webp)
+
+4. Choose **Save draft**. When you have sent the order to the supplier, choose **Mark as ordered**.
+
+   ![The order was marked as ordered](../../media/en/purchase-order-3.webp)
+
+Openmers does not send the order. You do that yourself, for example by e-mail.
+
+## What can you note on the order?
+
+A reference such as the supplier's order number, the day you expect the goods, the carrier, the tracking number and a note. While it is open, the variant's stock page shows its pieces as **Incoming**. They cannot be sold yet.
+
+## How do you receive the goods?
+
+Open the order. For each row, enter what arrived now and what you refuse, then choose **Receive**. **Everything arrived** fills in the rest for you.
+
+- Pieces that arrived go into stock at once.
+- Refused pieces do not, and stay on the order as refused.
+- If something is still missing, the order is **Partly received**, and you receive the rest later.
+- If the rest will never come, choose **Finish without the rest**.
+
+## How do you move stock between two warehouses?
+
+1. Open **Products → Transfers** and create a new one.
+2. Choose where the goods leave and where they go, and add the products.
+3. Choose **Save draft**. When the box leaves, choose **Send**. The pieces are taken out of the first location at that moment.
+4. When the box arrives, receive it like a purchase order.
+
+You need a second location for this. Add it under **Settings → Stock**.
+
+For a few pieces that change place right now, skip the transfer: open the variant's stock page and use **Move stock**.
+
+## What happens when you cancel?
+
+| | Cancelled before it left | Cancelled on the way |
+| --- | --- | --- |
+| Purchase order | Stays in the list as cancelled | Nothing more is added to stock |
+| Transfer | Stays in the list as cancelled | Pieces that did not arrive go back to the first location |
+
+## Can you delete a supplier?
+
+Yes. Past purchase orders keep the name.

@@ -1,0 +1,56 @@
+---
+title: "How do you show when an order arrives?"
+description: "Tell the shop how long you pack and how long parcels travel, and buyers see a date beside each delivery method."
+sidebar:
+  label: "Delivery dates"
+---
+
+"Arrives Dec 28 – 30" answers the question buyers have most often before they pay. You enter how you work once, and the checkout works out the dates.
+
+## How do you turn it on?
+
+![Moving picture: How do you turn on delivery dates](../../media/en/delivery-dates.webp)
+
+1. Open **Settings → Shipping → Delivery estimates**.
+2. Turn on **Show the dates at checkout**.
+3. Fill in how you work, see the table below.
+4. For each delivery method, enter the shortest and the longest time on the way.
+
+   ![One to three working days on the way](../../media/en/delivery-dates-1.webp)
+
+5. Choose **Save**.
+
+## What does each field mean?
+
+| Field | Meaning | At first |
+| --- | --- | --- |
+| Working days to prepare an order | From the order until the parcel leaves. `0` means the same day. | 1 |
+| Last hour of the day | Orders after this hour count as the next day's. `14` means until 2 pm. `24` means the whole day counts. | 24 |
+| Working days | Days on which parcels leave and arrive | Monday to Friday |
+| Working days on the way | Shortest and longest time of the method | Empty |
+
+A method left empty shows no date.
+
+## How is the date worked out?
+
+An example with one day of packing, last hour 14, Monday to Friday, and one to three days on the way:
+
+| Ordered | Counts as | Leaves | Arrives |
+| --- | --- | --- | --- |
+| Tuesday, 10 am | Tuesday | Wednesday | Thursday to Monday |
+| Tuesday, 4 pm | Wednesday | Thursday | Friday to Tuesday |
+| Saturday | Monday | Tuesday | Wednesday to Friday |
+
+The clock of the shop decides, which is the time zone of the [channel](/settings/channels).
+
+## What does Openmers not know?
+
+Public holidays. Before a holiday, add a day to the preparation time, and take it off afterwards. Do the same when you go on vacation.
+
+## Where else can you write the time?
+
+The description of a [delivery method](/settings/shipping), such as "2–4 working days", is shown under its name. With dates turned on, you can use it for other notes.
+
+## Should you promise the shortest time?
+
+Rather the honest one. A parcel that comes a day early makes nobody angry. In many countries the date shown before the purchase is part of the contract.

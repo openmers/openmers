@@ -11,6 +11,14 @@ sidebar:
 Hazır oranlar başlangıç değeridir ve vergi danışmanlığı yerine geçmez. Oranları muhasebecinizle kontrol edin.
 :::
 
+## Nereden başlanır?
+
+1. **Ayarlar → Vergi** sayfasını açın.
+2. **Ülke oranlarını uygula** bölümünde ülkenizi, varsa bölgenizi seçin ve **Uygula** düğmesine basın.
+3. Tabloyu muhasebecinizin söylediğiyle karşılaştırın.
+
+Hazır oranları sonradan yeniden uygularsanız değişen oranlar güncellenir. Sayfa kaç oranın oluşturulduğunu, güncellendiğini ve aynı kaldığını yazar.
+
 ## Vergi oranı nasıl değiştirilir?
 
 ![Hareketli görüntü: Vergi oranı nasıl değiştirilir](../../../media/tr/tax.webp)
@@ -23,9 +31,19 @@ Hazır oranlar başlangıç değeridir ve vergi danışmanlığı yerine geçmez
 
 ## Oranlar ürünlere nasıl uygulanır?
 
-Her ürünün standart veya indirimli gibi bir vergi türü vardır. Oran bu türden ve alıcının vergi bölgesinden gelir. Kargo yöntemlerinin de vergi türü olur.
+| Parça | Örnek |
+| --- | --- |
+| Ürünün vergi türü | Standart, kitaplarda indirimli |
+| Alıcının bölgesi | Teslimat adresinin ülkesi |
+| Oran | İkisinin tabloda kesiştiği yer |
 
-Vergisiz satmak için oranı 0 yapın. Oranı temizlemek yalnız onu kullanan kayıt yokken mümkündür.
+Kargo yönteminin de vergi türü vardır. Başka bir ülkeye satıyorsanız onun hazır oranlarını da uygulayın. Oradaki alıcı o ülkenin oranını öder.
+
+Vergisiz satmak için oranı 0 yapın. **Oranı temizle** yalnız hiçbir ürün veya kargo yöntemi o oranı kullanmıyorsa çalışır.
+
+## Fiyatlara vergi dahil mi?
+
+Bunu her fiyat listesinde **Fiyatlara vergi dahil** seçeneğiyle siz belirlersiniz. Yeri **Ayarlar → Fiyat listeleri** sayfasıdır. Dahilse alıcı yazan fiyatı öder, vergi bu tutarın içinden hesaplanır. Dahil değilse vergi ödeme sayfasında eklenir. Tüketiciye satan mağazalar genellikle dahil eder, şirketlere satanlar çoğu zaman etmez.
 
 ## Hangi ülkelerin hazır ayarı yok?
 
@@ -38,3 +56,7 @@ Sunucuda `OPENMERS_EXTERNAL_TAX_URL` değerini yazın, sonra **Ayarlar → Vergi
 ## Müşteri vergiden muaf tutulabilir mi?
 
 Tutulabilir. Müşteriyi vergiden muaf işaretli, elle yönetilen bir müşteri grubuna ekleyin.
+
+## Ödeyeceğiniz vergi nerede görünür?
+
+[Raporlar](/store/reports) sayfasındaki **Vergi özeti** bölümünde. Her oran için vergili satışı, vergiyi ve iadelerle geri gideni gösterir. **CSV indir** ile muhasebecinize verebilirsiniz.

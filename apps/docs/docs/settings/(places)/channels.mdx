@@ -2,33 +2,42 @@
 title: "How do you add channels, currencies, languages and domains?"
 description: "Set the shop's name, currencies, languages, time zone and domains under Channels, and sell to more countries with markets."
 sidebar:
-  label: "Channels and markets"
+  label: "Channels"
 ---
 
 **Settings → Channels** holds the shop's name, currencies, languages, time zone and domains. Most shops need one channel with one or more markets.
 
-## How do you add a market?
+## What can you set on a channel?
 
-![Moving picture: How do you add a market](../../media/en/market.webp)
+![The page of a channel](../../media/en/channel-type-1.webp)
 
-1. Open **Settings → Markets** and choose **New market**.
-2. Enter a name and choose the currency and the language. Both come from those of the channel.
-
-   ![Enter a name, the currency and the language](../../media/en/market-1.webp)
-
-3. Choose **Save**. The switch on its row turns it on and off.
+| Field | What it does |
+| --- | --- |
+| Store name | Stands on the storefront and in e-mails |
+| Timezone | Decides when a day begins in reports and delivery dates, and the times written in e-mails |
+| Who buys here | Shoppers, companies or both |
+| Default currency | The one your prices and shipping fees are written in |
+| Currencies | All that buyers can pay in |
+| Sync prices | Copies changes of a price list to other channels in the same currency |
+| Languages | What buyers can read. A new one stays hidden until you publish it |
+| Domains | The addresses of the shop |
 
 ## How do you add a currency or a language?
 
 Open the channel and choose the currency under **Currencies**. Languages have their own list on the same page, and [Settings → Languages](/settings/languages) shows it too. The default currency cannot change once the shop has orders, carts, gift cards, price lists or shipping methods. A currency in use cannot be removed.
 
-## What does a market do?
+## Where do you sell in another country?
 
-A market pairs a currency with a language, for example euro and German. Shoppers choose it in the storefront. Under **Settings → Markets** you turn a market on or off from its row. Open the row to change it and to see which products, collections and pages lack a translation for it.
+With a [market](/settings/markets). It pairs one of the channel's currencies with one of its languages, and buyers choose it in the shop.
 
 ## How do you add a domain?
 
-Add it to the channel and point its DNS at your server. One domain is the primary one; the others can redirect to it. On Cloudflare you also [add the route](/hosting/cloudflare).
+1. At your domain provider, point the DNS record at your server.
+2. Open the channel under **Settings → Channels** and find **Domains**.
+3. Enter the name without `https://`, such as `shop.example.com`, and choose **Add domain**.
+4. Choose **Make primary** for the address that buyers and search engines should see. The others can redirect to it.
+
+On Cloudflare you also [add the route](/hosting/cloudflare). If the new address shows an error, wait: a DNS change can take some hours to reach everybody.
 
 ## Who buys in the channel?
 

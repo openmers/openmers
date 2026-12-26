@@ -19,16 +19,34 @@ Create methods under **Settings → Shipping**. Shoppers see the ones that fit t
 
 4. Choose **Create**.
 
+## What does each field mean?
+
+| Field | What it does |
+| --- | --- |
+| Name | What the buyer reads at the checkout, such as "Standard delivery" |
+| Note for shoppers | Stands under the name, for example "2–4 working days" or the opening hours of a pickup place |
+| Zone | The countries it is for. Empty means everywhere |
+| Tax category | The tax on the fee, usually the standard one |
+| Calculator | How the fee is worked out, see below |
+| Only these postal codes | For local delivery |
+| Least order amount | Below it, the method is not offered |
+| Pickup location | Fill it in only for a method where customers come to you |
+| Channels | Where it is offered. Without a channel, nobody sees it |
+
 ## How can the fee be calculated?
 
-| Type | Fee |
-| --- | --- |
-| Flat | The same for every order |
-| Free over an amount | Free from a cart total you set, otherwise a fee |
-| By weight | Steps, such as up to 1 kg and up to 5 kg |
-| By size | Steps by volumetric weight |
+| Type | Fee | Example |
+| --- | --- | --- |
+| Flat fee | The same for every order | 4.90 |
+| Free over threshold | Free from a cart total you set, otherwise a fee | 4.90, free from 50 |
+| Weight tiers | Steps by the total weight in grams | Up to 1,000 g: 4.90. Up to 5,000 g: 7.90 |
+| Desi tiers | Steps by volumetric weight: the volume in cm³ divided by the number your carrier uses | Up to 3: 5.00 |
 
-For fees by weight, enter a weight on every variant. You can also set the weight of the box, which is added to each order.
+Tiers are read from the top, and the first one that fits counts. Leave the last upper limit empty, or orders above it do not get the method.
+
+For fees by weight or size, every variant needs its weight or its measures. **Fallback amount** is the fee for carts where one is missing. If it is empty, such a cart is not offered the method.
+
+Under **Packing and sending** you enter the weight of the box and its filling. It is added to each order when a fee depends on weight.
 
 ## Where does a method apply?
 
@@ -38,59 +56,41 @@ In a zone, which is one or more countries. For local delivery, limit it to posta
 
 Fees are in the channel's default currency and are not converted. Add a fee for each other currency in which you want to offer the method.
 
-## How do you hide, rename or move a method at checkout?
-
-![Moving picture: How do you hide or rename a shipping method](../../media/en/delivery-rule.webp)
-
-1. Under **Settings → Shipping → Delivery rules** choose **New delivery rule**.
-2. Choose what it does: hide, rename, show first or show last. Tick the methods it changes.
-
-   ![Choose what the rule does](../../media/en/delivery-rule-1.webp)
-
-3. Say when it applies: countries, postal codes, an order amount, or a product of a collection in the cart. All conditions you fill in must hold.
-4. Save it. The switch in the list turns a rule off, the arrows change the order. Rules run from top to bottom.
-
-A buyer who had chosen a method that is now hidden chooses again. The new name is also written on the order. An amount counts only for carts in the channel's default currency.
-
-## How do buyers see when an order arrives?
-
-Open **Settings → Shipping → Delivery estimates**. Enter the working days you need to prepare an order, the last hour of the day, your working days, and the shortest and longest time on the way for each method. The checkout then shows the dates next to the method, such as "Arrives Dec 28 – 30". Public holidays are not known to Openmers.
-
 ## Can customers pick up their order?
 
-Yes. Mark a warehouse as a pickup place and create a pickup method for it.
+Yes.
+
+1. Open the warehouse under **Settings → Stock** and mark it as a pickup place.
+2. Create a shipping method with this place as its **Pickup location**. Write the opening hours as the note, and 0 as the fee.
+
+On such an order you choose **Prepare for pickup** in place of a shipment. **Mark ready** tells the customer that they can come, and **Mark picked up** closes it.
+
+## Why does a buyer not see a method?
+
+Check these in order:
+
+1. It belongs to the channel the buyer is in.
+2. Its zone holds the buyer's country, and the postal codes fit.
+3. The cart reaches the least order amount.
+4. The method has a fee in the currency of the cart.
+5. All variants have a weight or measures, if the fee depends on them.
+6. No [delivery rule](/settings/delivery-rules) hides it.
+
+A cart with only [downloads](/features/sets-and-downloads) asks for no shipping at all.
+
+## Can a method be deleted?
+
+Only if no cart or order has used it. Otherwise take it off its channels, and it is no longer offered. **Duplicate** makes a copy on no channel, which is handy for a second zone.
+
+## What else belongs to shipping?
+
+- [Delivery rules](/settings/delivery-rules) hide, rename or move methods at the checkout.
+- [Delivery dates](/settings/delivery-dates) show buyers when the order should arrive.
+- [Printed documents](/settings/documents) are the pick list, packing slip and others.
 
 ## Which warehouse sends the order?
 
 The one with the best priority that has the goods. You can tell Openmers to prefer a warehouse in the buyer's country.
-
-## How do you change the printed documents?
-
-![Moving picture: How do you change the printed documents](../../media/en/document.webp)
-
-**Settings → Shipping → Documents** lists what you print for your orders: the pick list, the packing slip, the order summary and the delivery note.
-
-1. Open one of them to change it, or choose **Create document** to add your own, empty or from a copy.
-
-   ![Create document](../../media/en/document-1.webp)
-
-2. Under **Edit** you see its HTML. The names in double braces, such as `{{ order.number }}`, are filled in when it is printed. All of them are listed below the text.
-
-   ![Edit the HTML](../../media/en/document-2.webp)
-
-3. **Preview** prints it with a sample order.
-
-   ![Preview](../../media/en/document-3.webp)
-
-4. Save it. Your own documents appear on every [order](/store/orders) next to the built-in ones.
-
-Variables that start with `label` are the words of the document. They follow the language of the order. What you write yourself is printed the same in every language.
-
-**Reset to default** brings a built-in document back.
-
-## What is the pick list?
-
-One list of what to take from the shelves, for one order or many. The same product of several orders is summed, rows follow the shelf names, and what is already shipped is left out. Open it under **Documents** to choose its columns and their order.
 
 ## Can Openmers print carrier labels?
 

@@ -1,0 +1,62 @@
+---
+title: "How do you hide, rename or reorder delivery methods?"
+description: "Make rules for certain countries, postal codes, order amounts or products, without adding more methods."
+sidebar:
+  label: "Delivery rules"
+---
+
+A delivery rule changes what a buyer sees at the checkout: it hides a method, gives it another name or moves it. The method itself stays as it is.
+
+## How do you make a rule?
+
+![Moving picture: How do you make a delivery rule](../../media/en/delivery-rule.webp)
+
+1. Open **Settings → Shipping** and choose **New delivery rule**.
+2. Give it a name. Only you see it.
+3. Choose what it does and tick the methods it changes.
+
+   ![A method is renamed](../../media/en/delivery-rule-1.webp)
+
+4. Fill in when it applies, then choose **Save**.
+
+## What can a rule do?
+
+| Action | Example |
+| --- | --- |
+| Hide | No express delivery to islands |
+| Rename | "Parcel" is called "By ferry" for them. The new name is also written on the order. |
+| Show first | Pickup on top for buyers from your town |
+| Show last | The expensive method at the end |
+
+## When does it apply?
+
+All conditions you fill in must hold. Without any, the rule always applies.
+
+| Condition | How to write it |
+| --- | --- |
+| Countries | Choose one or more |
+| Postal codes | Separated by commas. `341*` means every code that starts with 341. |
+| Order from, order up to | An amount in the channel's main currency. Carts in another currency do not match. |
+| The cart has a product of | A collection, such as *Furniture* |
+
+## Which examples help most shops?
+
+- **Heavy goods:** put them into a collection, and hide the letter for carts with a product of it.
+- **Express only nearby:** make two rules, or limit the postal codes on the [method](/settings/shipping) itself.
+- **Free pickup first:** move pickup to the top from an amount on.
+
+## In which order do rules run?
+
+From top to bottom. The arrows in the list move a rule. If one rule hides a method, a later one cannot bring it back.
+
+## What if a buyer had already chosen a method?
+
+If it is hidden now, for example because the address changed, the buyer is asked to choose again.
+
+## How do you stop a rule for a while?
+
+With the switch in the list. If you delete a rule, buyers see the methods without it at once.
+
+## Rule, zone or limit?
+
+If a method is never offered somewhere, set its zone, postal codes or least order amount on the method. Use a rule for exceptions that depend on the cart, or that touch several methods at once.

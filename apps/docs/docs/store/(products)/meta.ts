@@ -4,5 +4,15 @@ export default defineMeta({
   title: "Products and stock",
   icon: "package",
   collapsed: false,
-  pages: ["products", "collections", "stock", "media", "custom-fields"],
+  pages: [
+    "products",
+    "variants",
+    "collections",
+    "facets",
+    "stock",
+    "stock-count",
+    "purchasing",
+    "media",
+    "custom-fields",
+  ],
 })

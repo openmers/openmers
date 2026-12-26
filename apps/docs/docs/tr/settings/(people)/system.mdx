@@ -1,0 +1,55 @@
+---
+title: "Mağazanın sağlıklı çalıştığı nasıl anlaşılır?"
+description: "Sürümü, yedekleri ve veritabanını okuyun, arka planda başarısız olan işleri bulun."
+sidebar:
+  label: "Sistem ve arka plan işleri"
+---
+
+**Ayarlar → Sistem** üç soruyu yanıtlar: hangi sürüm çalışıyor, veritabanı güncel mi, takılan bir şey var mı.
+
+![Hareketli görüntü: Sistem sayfasına bakış](../../../media/tr/system.webp)
+
+## Sayfa ne gösterir?
+
+![Sistem sayfası](../../../media/tr/system-1.webp)
+
+| Satır | İyi olan |
+| --- | --- |
+| Sürüm | En son kurduğunuz sürüm, [Güncelleme](/hosting/update) sayfasına bakın |
+| Veritabanı durumu | **Güncel**. **Bekleyen** yazıyorsa yeni sürüm eski veritabanıyla çalışıyordur. Mağazayı yeniden başlatın. |
+| Yedekler | Docker'da kopya hedefi varsa **Sürekli kopyalama ayarlı**. Yoksa yedeği siz alın, [Yedekleme](/hosting/backup) sayfasına bakın. |
+| Sunucu saati | Doğru saat. Yanlış saat iki adımlı girişi ve planlı fiyatları bozar. |
+| Arka plan işleri | **Başarısız** ve **Durdu** sayıları 0 |
+
+## Arka plan işleri nedir?
+
+Siz veya müşteri bir şey yaptıktan sonra mağazanın yaptığı işlerdir, böylece kimse beklemez: e-posta göndermek, aramayı yenilemek, raporları saymak, diğer sistemlere haber vermek. Her iş önce yazılır, sonra yapılır. E-posta sağlayıcısı bir saat kapalı kalsa da e-posta kaybolmaz.
+
+## Durumlar ne demek?
+
+![Arka plan işleri](../../../media/tr/system-2.webp)
+
+| Durum | Anlamı | Ne yapmalı |
+| --- | --- | --- |
+| Bekliyor | Sırasını bekler, genellikle birkaç saniye | Bir şey yapmayın |
+| Başarısız | Olmadı, yeniden denenecek | Genellikle bir şey yapmayın |
+| Durdu | On kez başarısız oldu, artık denenmez | Bakın |
+
+Denemeler arasındaki süre bir dakikadan bir saate kadar uzar. On deneme bu yüzden birkaç saat sürer.
+
+## Duran iş nasıl düzeltilir?
+
+1. **Ayarlar → Arka plan işleri** sayfasını açın ve **Durdu** sekmesini seçin.
+2. **Son hata** alanını okuyun. Reddedilen anahtar veya olmayan adres gibi nedeni yazar.
+3. Nedeni giderin, örneğin e-posta sağlayıcısının yeni anahtarını girin.
+4. Satırdaki **Yeniden sıraya al** düğmesine basın. Sayaç sıfırdan başlar.
+
+Adres artık yoksa işi olduğu gibi bırakın. Yeniden denemek işe yaramaz.
+
+## Sorun olunca kime haber verilir?
+
+Bütün kanallar için rolü olan yöneticilere **Sistem uyarısı** e-postası gider. Duran iş varsa veya işler çok uzun beklediyse aynı konu için günde en çok bir kez gelir. E-postanın kendisi bozuksa ulaşamaz, bu yüzden sayfaya arada bir bakın.
+
+## Bazı ekip üyeleri sayfayı neden göremez?
+
+Sistem sayfası işlem geçmişini görme iznini, arka plan işleri sayfası ise bütün kanallar için arka plan işlerini görme iznini ister.
