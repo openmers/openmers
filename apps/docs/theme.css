@@ -1,4 +1,4 @@
-/* The look of the admin panel on the docs site: a dark frame around a white page. The token block is
+/* The docs site in the colors of the admin panel: a white page with thin lines. The token block is
    written by `pnpm --filter @openmers/tokens build:theme`; everything below it is written by hand. */
 /* tokens:start */
 :root {
@@ -275,7 +275,6 @@
 }
 /* tokens:end */
 
-/* The search window opens from the dark bar but looks like a page. */
 :root,
 :root[data-theme="dark"],
 dialog[data-blume-search-dialog] {
@@ -289,11 +288,7 @@ dialog[data-blume-search-dialog] {
   --blume-action: var(--primary);
   --blume-action-foreground: var(--primary-foreground);
   --blume-code-background: var(--muted);
-  --blume-radius: var(--radius);
-}
-
-html {
-  background: var(--chrome);
+  --blume-radius: var(--radius-inner);
 }
 
 body {
@@ -301,57 +296,40 @@ body {
   font-feature-settings: "calt", "ss03", "cv02", "cv03", "cv04", "cv09";
 }
 
-/* The bar on top and the menu belong to the frame in both color modes. */
-header[data-blume-header],
-aside[data-blume-nav-drawer] {
-  --blume-background: var(--chrome);
-  --blume-foreground: var(--chrome-foreground);
-  --blume-muted: var(--chrome-control);
-  --blume-muted-foreground: var(--chrome-muted);
-  --blume-border: var(--chrome-control);
-  --blume-accent: var(--chrome-foreground);
-  color-scheme: dark;
-}
-
-aside[data-blume-nav-drawer] {
-  z-index: 35;
-}
-
 header[data-blume-header] {
-  background: var(--chrome);
-  backdrop-filter: none;
+  border-bottom: 1px solid var(--border);
 }
 
-dialog[data-blume-search-dialog] {
-  background: var(--background);
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] dialog[data-blume-search-dialog] {
-  color-scheme: dark;
-}
-
-.blume-nav-link,
-.blume-nav-summary {
-  border-radius: var(--radius-item);
+header[data-blume-header] a[aria-current="page"] {
+  background: var(--accent);
 }
 
 .blume-nav-link[aria-current="page"] {
-  background: var(--sidebar-accent);
-  box-shadow: var(--elevation-nav);
+  background: var(--accent);
+  color: var(--foreground);
+  font-weight: 500;
 }
 
-/* Holds the page like the panel's frame does: rounded corners that stay while the text scrolls. */
-@media (min-width: 64rem) {
-  body::after {
-    position: fixed;
-    inset: 4rem 0.25rem 0.25rem 17.5rem;
-    z-index: 30;
-    border-radius: var(--radius-popover);
-    box-shadow: 0 0 0 100vmax var(--chrome);
-    content: "";
-    pointer-events: none;
-  }
+/* Small captions in brackets, over the menu's groups, the outline and the parts of the start page. */
+.docs-caption,
+.blume-nav-summary > span:first-of-type,
+aside:not([data-blume-nav-drawer]) p.font-semibold:has(+ blume-toc) {
+  color: var(--muted-foreground);
+  font-family: var(--blume-font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.docs-caption::before,
+aside p.font-semibold:has(+ blume-toc)::before {
+  content: "[ ";
+}
+
+.docs-caption::after,
+aside p.font-semibold:has(+ blume-toc)::after {
+  content: " ]";
 }
 
 .prose :is(h1, h2, h3, h4) {
@@ -359,13 +337,13 @@ dialog[data-blume-search-dialog] {
 }
 
 .prose h1 {
-  font-size: 1.875rem;
-  line-height: 2.375rem;
+  font-size: 2rem;
+  line-height: 2.5rem;
 }
 
 .prose h2 {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
+  font-size: 1.375rem;
+  line-height: 1.875rem;
 }
 
 .prose h3 {
@@ -373,8 +351,89 @@ dialog[data-blume-search-dialog] {
   line-height: 1.5rem;
 }
 
+/* Code stands on a dark block in both color modes, with its file name on top. */
+pre.astro-code,
+blume-tabs:has(pre.astro-code) {
+  --blume-background: var(--chrome);
+  --blume-foreground: var(--chrome-foreground);
+  --blume-muted: var(--chrome-control);
+  --blume-muted-foreground: var(--chrome-muted);
+  --blume-border: var(--chrome-control);
+  --blume-code-background: var(--chrome);
+  --blume-accent: var(--chrome-foreground);
+  background-color: var(--chrome) !important;
+  color-scheme: dark;
+}
+
 /* Screenshots sit on the page like a card. */
 .prose img {
-  border-radius: var(--radius-card);
-  box-shadow: var(--elevation-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* The start page: one framed column, parts divided by lines, links in a grid. */
+article:has(.docs-groups) {
+  max-width: 72rem;
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+}
+
+article:has(.docs-groups) h1 {
+  max-width: 40rem;
+  margin: 0 0 1.25rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+}
+
+article:has(.docs-groups) h1 + p {
+  max-width: 40rem;
+  font-size: 1.0625rem;
+  line-height: 1.75rem;
+}
+
+article:has(.docs-groups) h2 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+}
+
+article:has(.docs-groups) [data-blume-prompt-copy] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.docs-groups {
+  margin-top: 2rem;
+  border: 1px solid var(--border);
+  background: var(--border);
+}
+
+.docs-group {
+  padding: 1.5rem;
+  background: var(--background);
+}
+
+.docs-group h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.docs-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-group a {
+  display: block;
+  padding: 0.3125rem 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.docs-group a:hover {
+  color: var(--foreground);
 }

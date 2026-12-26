@@ -1,0 +1,12 @@
+---
+/** One column of links inside a `Part`. */
+interface Props {
+  title: string
+}
+const { title } = Astro.props
+---
+
+<div class="docs-group">
+  <h3>{title}</h3>
+  <slot />
+</div>

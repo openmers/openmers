@@ -1,0 +1,24 @@
+---
+/** One framed part of the start page: a small caption, then Markdown. `cols` sets lists and cards side by side. */
+interface Props {
+  caption: string
+  cols?: 2 | 3 | 4
+}
+const { caption, cols } = Astro.props
+const columns = {
+  2: "lg:[&_.docs-groups]:grid-cols-2",
+  3: "lg:[&_.docs-groups]:grid-cols-3",
+  4: "lg:[&_.docs-groups]:grid-cols-4",
+}
+---
+
+<section
+  class:list={[
+    "border-border border-b px-5 py-12 sm:px-10 sm:py-16",
+    "[&_.docs-groups]:grid [&_.docs-groups]:gap-px [&_.docs-groups]:sm:grid-cols-2",
+    cols && columns[cols],
+  ]}
+>
+  <p class="docs-caption mt-0 mb-5">{caption}</p>
+  <slot />
+</section>

@@ -4,5 +4,5 @@ export default defineMeta({
   title: "Getting started",
   icon: "rocket",
   order: 1,
-  pages: ["quickstart", "first-sale", "concepts", "status"],
+  pages: ["introduction", "quickstart", "first-sale", "concepts", "status"],
 })

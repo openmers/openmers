@@ -1,44 +1,259 @@
 ---
-title: "Openmers nedir?"
-description: "Openmers kendi sunucunuzda çalıştırdığınız açık kaynaklı bir e-ticaret platformudur. Tüketiciye, şirketlere veya ikisine birden satış yapar."
+title: "Openmers Belgeleri"
+description: "Kendi sunucunuzda çalışan açık kaynaklı e-ticaret platformu Openmers nasıl kurulur, yönetilir ve geliştirilir?"
+mode: custom
 sidebar:
-  label: "Giriş"
+  label: "Ana sayfa"
   order: 0
 ---
 
-Openmers kendi sunucunuzda çalıştırdığınız açık kaynaklı bir e-ticaret platformudur. Vitrin, yönetim paneli, ödeme sayfası ve API tek bir kod tabanından gelir. Platform kendi sunucunuzda (Node.js ve SQLite) veya Cloudflare'de (Workers ve D1) çalışır. MIT lisanslıdır ve ücretsizdir.
+<Part caption="Openmers belgeleri">
 
-:::warning[Erken geliştirme aşaması]
-Openmers 0.1 sürümünde. Üründen sepete, ödemeye, siparişe, e-postaya ve iadeye giden yol iki ortamda da test ediliyor ama üzerinde henüz gerçek bir mağaza çalışmadı. Deneyebilirsiniz ama canlı mağazanızı şimdilik taşımayın.
-:::
+# Mağaza sizin olsun. Eksiğini siz ekleyin.
 
-<CardGroup cols={2}>
-  <Card title="Bilgisayarınızda deneyin" href="/start/quickstart" icon="rocket">İki komutla mağaza yerel adresinizde açılır.</Card>
-  <Card title="Yayına alın" href="/hosting" icon="cloud-upload">Kendi sunucunuzu, Docker'ı veya Cloudflare'i seçin.</Card>
-  <Card title="Mağazayı yönetin" href="/store/products" icon="store">Ürünler, siparişler, müşteriler ve içerik burada.</Card>
-  <Card title="Asistanla çalışın" href="/agent" icon="bot">Panel işlerini yapar, size küçük uygulamalar yazar.</Card>
-  <Card title="Üzerine geliştirin" href="/develop" icon="code">Tema, sağlayıcı modülü, API ve webhook'lar burada.</Card>
-  <Card title="Bir ayara bakın" href="/reference/environment" icon="list">Ortam değişkenleri, yetkiler ve ajan araçları burada.</Card>
-</CardGroup>
+Openmers açık kaynaklı bir e-ticaret platformudur. Vitrin, yönetim paneli, ödeme sayfası ve API birlikte gelir. Kendi sunucunuzda veya Cloudflare'de çalışır. [Openmers nedir?](/start/introduction)
 
-## Openmers kimler için uygun?
+<Prompt description="Kodlama ajanınızla kurun. Bunu kopyalayıp ajanınıza yapıştırın." actions={["copy"]}>
+  Openmers'ı bu bilgisayara `npm create openmers-app my-shop` ile kur, `pnpm start --apps` ile başlat ve bana mağazanın ve panelin adresini söyle. Belgeler için https://docs.openmers.com/llms.txt dosyasını, uygulama yazmadan önce https://docs.openmers.com/skills.md dosyasını oku.
+</Prompt>
 
-Mağazasının koduna ve verisine sahip olmak isteyen satıcılar ve geliştiriciler için uygundur. Bir Node.js uygulamasını veya Cloudflare hesabını yönetebilmeniz gerekir. Tek kurulumla birden çok kanalda, para biriminde ve dilde satış yapabilir, tüketicilere ve şirketlere yan yana hizmet verebilirsiniz.
+[Elle kurun](/start/quickstart) · [Uygulama yapın](/develop/app-starter) · [GitHub](https://github.com/openmers/openmers)
 
-Openmers barındırma hizmeti sunmaz. Güncellemeleri ve yedekleri siz yönetirsiniz.
+</Part>
 
-## Bugün neler çalışıyor?
+<Part caption="Buradan başlayın" cols={3}>
 
-| Alan | Durum |
-| --- | --- |
-| Katalog, arama, stok, fiyat, promosyon, sepet, ödeme sayfası, sipariş, iade | Node.js ve Cloudflare |
-| Ödeme | Stripe, iyzico, havale, kapıda ödeme, onaylı şirketlere faturayla sonra ödeme |
-| E-posta | İki ortamda Resend, yalnız Node.js'te SMTP veya web API'si olan başka bir servis |
-| SMS | NetGSM, şimdilik yalnız deneme ortamında denendi |
-| Sohbet asistanı | OpenAI uyumlu kendi model adresinizle |
-| Dış yapay zekâ ajanları (MCP) | API anahtarıyla, riskli adımlar onay bekler |
-| Arayüz dilleri | İngilizce, Türkçe ve Arapça |
+## Ne yapmak istiyorsunuz?
 
-## Neler henüz yok?
+<Groups>
+<Group title="Denemek">
 
-Kargo firmasında doğrudan gönderi oluşturma, e-fatura ve pazaryeri entegrasyonları henüz yapılmadı. Kargo takibi, firmanın kendi sayfasına bağlantı vererek çalışır. Tam liste [Durum ve sınırlar](/start/status) sayfasında.
+- [Bilgisayarınıza kurun](/start/quickstart)
+- [İlk satışı yapın](/start/first-sale)
+- [Temel kavramları öğrenin](/start/concepts)
+- [Henüz olmayanları görün](/start/status)
+
+</Group>
+<Group title="Yayına almak">
+
+- [Nerede çalışacağını seçin](/hosting)
+- [Kendi sunucunuz](/hosting/node)
+- [Docker](/hosting/docker)
+- [Cloudflare](/hosting/cloudflare)
+- [Yedek alın](/hosting/backup)
+
+</Group>
+<Group title="Geliştirmek">
+
+- [Uygulama türünü seçin](/develop/apps)
+- [Yeni uygulama başlatın](/develop/app-starter)
+- [Vitrini değiştirin](/develop/themes)
+- [API'yi kullanın](/develop/api)
+- [Webhook alın](/develop/webhooks)
+
+</Group>
+</Groups>
+
+</Part>
+
+<Part caption="Geliştirme">
+
+## Bir uygulama neye benzer?
+
+İşlevler TypeScript ile, sayfalar React ile yazılır. Testler bellekteki bütün bir mağazada çalışır. Bu örnek ilk dersteki [paketleme listesi](/develop/first-app).
+
+<CodeGroup>
+
+```ts title="functions/add.ts"
+import type { AppEvent, AppFunction } from "@openmers/app"
+import type { Task } from "../lib/task"
+
+const add: AppFunction<AppEvent> = async ({ data }, { store }) => {
+  if (await store("records.get", { type: "task", key: data.order })) return
+  const { order } = await store("orders.get", { id: data.order })
+  const task: Task = {
+    number: order.number,
+    lines: order.lines.map(({ name, quantity }) => ({ name, quantity })),
+    packedBy: null,
+  }
+  await store("records.put", { type: "task", key: order.id, data: task })
+}
+
+export default add
+```
+
+```tsx title="admin/page.tsx"
+import { type AppRecord, shop } from "@openmers/app"
+import { Alert, Button, Container, Heading, Text } from "@openmers/ui"
+import { useState } from "react"
+import type { Task } from "../lib/task"
+
+type Tasks = AppRecord<Task>[]
+
+export default function Page({ loaded }: { loaded: Tasks }) {
+  const [tasks, setTasks] = useState(loaded)
+  const [problem, setProblem] = useState<string>()
+
+  async function pack(key: string) {
+    setProblem(undefined)
+    try {
+      await shop.run("pack", key)
+      setTasks(await shop.run<Tasks>("list"))
+    } catch (error) {
+      setProblem((error as Error).message)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Heading level="h1">Packing list</Heading>
+      {problem ? <Alert variant="error">{problem}</Alert> : null}
+      {tasks.length === 0 ? <Text>Nothing to pack.</Text> : null}
+      {tasks.map(({ key, data }) => (
+        <Container key={key} className="flex items-center justify-between gap-4">
+          <div>
+            <Text weight="plus">{data.number}</Text>
+            {data.lines.map((line) => (
+              <Text key={line.name}>
+                {line.quantity} × {line.name}
+              </Text>
+            ))}
+          </div>
+          {data.packedBy ? (
+            <Text>Packed by {data.packedBy}</Text>
+          ) : (
+            <Button onClick={() => pack(key)}>Packed</Button>
+          )}
+        </Container>
+      ))}
+    </div>
+  )
+}
+```
+
+```ts title="tests/packing.test.ts"
+import type { AppRecord } from "@openmers/app"
+import { openShop } from "@openmers/app/testing"
+import { expect, it } from "vitest"
+import type { Task } from "../lib/task"
+
+it("puts a new order on the list until someone packs it", async () => {
+  const shop = await openShop()
+  const order = await shop.visitor().order({ quantity: 2 })
+  const [task] = await shop.admin<AppRecord<Task>[]>("list")
+  expect(task).toMatchObject({
+    key: order.id,
+    data: { number: order.number, lines: [{ name: "Pen", quantity: 2 }], packedBy: null },
+  })
+
+  await shop.admin("pack", order.id)
+  // the same event once more changes nothing
+  await shop.event("order.placed", { order: order.id })
+  expect(await shop.admin("list")).toMatchObject([{ data: { packedBy: "App" } }])
+})
+
+it("takes a cancelled order off the list", async () => {
+  const shop = await openShop()
+  const order = await shop.visitor().order()
+  await shop.event("order.cancelled", { order: order.id })
+  expect(await shop.admin("list")).toEqual([])
+  await expect(shop.admin("pack", order.id)).rejects.toThrow("no longer on the list")
+})
+```
+
+</CodeGroup>
+
+Kendinizinkini `pnpm app new my-idea` ile başlatın. [Bütün komutlar](/develop/app-starter)
+
+</Part>
+
+<Part caption="Rehberler" cols={4}>
+
+## Her parça nasıl yapılır?
+
+<Groups>
+<Group title="Kod">
+
+- [İşlevler](/develop/app-functions)
+- [Veri](/develop/app-data)
+- [Olaylar ve zamanlı işler](/develop/app-events)
+- [Dış servisler](/develop/app-services)
+
+</Group>
+<Group title="Arayüz">
+
+- [Sayfalar](/develop/app-pages)
+- [Vitrinde uygulamalar](/develop/storefront-apps)
+- [Ödeme adımı](/develop/app-checkout)
+- [Çeviriler](/develop/translations)
+
+</Group>
+<Group title="Kalite">
+
+- [Testler](/develop/app-testing)
+- [Hata bulmak](/develop/app-debugging)
+- [Tarifler](/develop/app-recipes)
+- [Uygulama yayınlamak](/develop/publish-apps)
+
+</Group>
+<Group title="Başvuru">
+
+- [Uygulama başvurusu](/develop/app-files)
+- [Ortam değişkenleri](/reference/environment)
+- [Komutlar](/reference/commands)
+- [Yetkiler](/reference/permissions)
+- [API işlemleri](/reference/catalog)
+
+</Group>
+</Groups>
+
+</Part>
+
+<Part caption="Mağazayı yönetmek" cols={4}>
+
+## Openmers ile bir mağaza nasıl yönetilir?
+
+<Groups>
+<Group title="Satış">
+
+- [Ürünler](/store/products)
+- [Stok](/store/stock)
+- [Fiyatlar](/store/prices)
+- [Promosyonlar](/store/promotions)
+
+</Group>
+<Group title="Hizmet">
+
+- [Siparişler](/store/orders)
+- [İadeler](/store/returns)
+- [Müşteriler](/store/customers)
+- [Şirketler](/store/companies)
+
+</Group>
+<Group title="Kurulum">
+
+- [Ödeme](/settings/payments)
+- [Kargo](/settings/shipping)
+- [Vergi](/settings/tax)
+- [E-posta ve SMS](/settings/notifications)
+
+</Group>
+<Group title="Asistan">
+
+- [Asistanla çalışın](/agent)
+- [Küçük uygulama isteyin](/agent/small-apps)
+- [Dış ajan bağlayın](/agent/mcp)
+- [Kodlama ajanları](/develop/coding-agents)
+
+</Group>
+</Groups>
+
+</Part>
+
+<Part caption="Durum">
+
+## Bugün gerçek bir mağazada kullanılabilir mi?
+
+Openmers 0.1 sürümünde. Üründen sepete, ödemeye, siparişe, e-postaya ve iadeye giden yol iki ortamda da test ediliyor ama üzerinde henüz gerçek bir mağaza çalışmadı. Deneyebilirsiniz ama canlı mağazanızı şimdilik taşımayın. Eksikleri [Durum ve sınırlar](/start/status), yenilikleri [değişiklikler](/changelog) sayfası listeler.
+
+</Part>

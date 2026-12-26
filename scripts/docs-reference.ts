@@ -160,9 +160,13 @@ for (const [name, page] of Object.entries(lessons)) {
     if (!/\.(json|tsx?)$/.test(file) || file === "tsconfig.json") continue
     const text = readFileSync(join(lesson, file), "utf8")
     for (const home of ["docs", "docs/tr"]) {
+      // The start page shows some of these files as well.
+      const start = readFileSync(join(site, home, "index.mdx"), "utf8")
       const shown = `title="${file.replaceAll("\\", "/")}"\n${text}\`\`\``
-      if (readFileSync(join(site, home, page), "utf8").includes(shown)) continue
-      problems.push(`${home}/${page}: ${file} differs from templates/${name}`)
+      if (name === "packing-list" && start.includes(`title="${file}"`) && !start.includes(shown))
+        problems.push(`${home}/index.mdx: ${file} differs from templates/${name}`)
+      if (!readFileSync(join(site, home, page), "utf8").includes(shown))
+        problems.push(`${home}/${page}: ${file} differs from templates/${name}`)
     }
   }
 }

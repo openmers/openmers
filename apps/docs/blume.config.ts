@@ -20,7 +20,18 @@ export default defineConfig({
   reference: [openapi({ route: "/reference/catalog", spec: "./openapi.json" })],
   navigation: {
     sidebar: { display: "group" },
+    tabs: [
+      tab("Start", "Başlangıç", "/start"),
+      tab("Store", "Mağaza", "/store"),
+      tab("Settings", "Ayarlar", "/settings"),
+      tab("Assistant", "Asistan", "/agent"),
+      tab("Hosting", "Barındırma", "/hosting"),
+      tab("Build", "Geliştirme", "/develop"),
+      tab("Reference", "Başvuru", "/reference"),
+    ],
   },
+  // Code stands on a dark block in both color modes.
+  markdown: { code: { theme: { light: "github-dark", dark: "github-dark" } } },
   // The answers would go nowhere: the site has no analytics.
   feedback: false,
   // Colors, radii and shadows are the panel's own: see theme.css.

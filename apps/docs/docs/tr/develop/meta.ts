@@ -4,5 +4,5 @@ export default defineMeta({
   title: "Geliştirme",
   icon: "code",
   order: 6,
-  pages: ["index", "setup", "(build-apps)", "(app-guides)", "(release-apps)", "(platform)"],
+  pages: ["index", "setup", "build-apps", "app-guides", "release-apps", "platform"],
 })

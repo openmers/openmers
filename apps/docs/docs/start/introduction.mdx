@@ -1,0 +1,34 @@
+---
+title: "What is Openmers?"
+description: "Openmers is an open-source commerce platform you host yourself, for shops that sell to consumers, to companies, or to both."
+sidebar:
+  label: "What is Openmers?"
+---
+
+Openmers is an open-source commerce platform you host yourself. It gives you a storefront, an admin panel, a checkout and an API from one codebase, and it runs either on your own server (Node.js with SQLite) or on Cloudflare (Workers with D1). It is free and MIT licensed.
+
+:::warning[Early development]
+Openmers is at version 0.1. The path from product to cart, payment, order, e-mail and refund is tested on both targets, but nobody has run a real shop on it yet. Try it; do not move a live shop to it.
+:::
+
+## Who is Openmers for?
+
+It fits merchants and developers who want to own their shop's code and data, and who are comfortable running a Node.js app or a Cloudflare account. One installation can serve several channels, currencies and languages, and sell to consumers and companies side by side.
+
+It is not a hosted service. You run the updates and the backups.
+
+## What works today?
+
+| Area | State |
+| --- | --- |
+| Catalog, search, stock, prices, promotions, cart, checkout, orders, returns, refunds | Node.js and Cloudflare |
+| Payments | Stripe, iyzico, bank transfer, cash on delivery, pay later by invoice for approved companies |
+| E-mail | Resend on both targets, SMTP on Node.js only, or another service through its web API |
+| SMS | NetGSM; tried only in its sandbox |
+| Chat assistant | With your own OpenAI-compatible model endpoint |
+| Outside AI agents (MCP) | With an API key; risky steps wait for approval |
+| Interface languages | English, Turkish and Arabic |
+
+## What is not built yet?
+
+Shipments booked directly with carriers, e-invoicing and marketplace integrations. Tracking works by linking to the carrier's page. See [Status and limits](/start/status) for the full list.

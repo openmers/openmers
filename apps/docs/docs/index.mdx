@@ -1,44 +1,259 @@
 ---
-title: "What is Openmers?"
-description: "Openmers is an open-source commerce platform you host yourself, for shops that sell to consumers, to companies, or to both."
+title: "Openmers Docs"
+description: "How to install, run and extend Openmers, the open-source commerce platform you host yourself."
+mode: custom
 sidebar:
-  label: "Introduction"
+  label: "Home"
   order: 0
 ---
 
-Openmers is an open-source commerce platform you host yourself. It gives you a storefront, an admin panel, a checkout and an API from one codebase, and it runs either on your own server (Node.js with SQLite) or on Cloudflare (Workers with D1). It is free and MIT licensed.
+<Part caption="Openmers documentation">
 
-:::warning[Early development]
-Openmers is at version 0.1. The path from product to cart, payment, order, e-mail and refund is tested on both targets, but nobody has run a real shop on it yet. Try it; do not move a live shop to it.
-:::
+# Run a shop that is yours. Build what it lacks.
 
-<CardGroup cols={2}>
-  <Card title="Try it on your computer" href="/start/quickstart" icon="rocket">Two commands, then a shop on localhost.</Card>
-  <Card title="Put it online" href="/hosting" icon="cloud-upload">Your own server, Docker or Cloudflare.</Card>
-  <Card title="Run the shop" href="/store/products" icon="store">Products, orders, customers and content.</Card>
-  <Card title="Work with the assistant" href="/agent" icon="bot">Let it do admin work, or write small apps for you.</Card>
-  <Card title="Build on it" href="/develop" icon="code">Themes, provider modules, API and webhooks.</Card>
-  <Card title="Look something up" href="/reference/environment" icon="list">Settings, permissions and every agent tool.</Card>
-</CardGroup>
+Openmers is an open-source commerce platform with a storefront, an admin, a checkout and an API. It runs on your own server or on Cloudflare. [What is Openmers?](/start/introduction)
 
-## Who is Openmers for?
+<Prompt description="Set up with your coding agent. Copy this and paste it there." actions={["copy"]}>
+  Install Openmers on this computer with `npm create openmers-app my-shop`, start it with `pnpm start --apps` and tell me the address of the shop and the admin. Read https://docs.openmers.com/llms.txt for the documentation and https://docs.openmers.com/skills.md before you write an app.
+</Prompt>
 
-It fits merchants and developers who want to own their shop's code and data, and who are comfortable running a Node.js app or a Cloudflare account. One installation can serve several channels, currencies and languages, and sell to consumers and companies side by side.
+[Set up by hand](/start/quickstart) · [Build an app](/develop/app-starter) · [GitHub](https://github.com/openmers/openmers)
 
-It is not a hosted service. You run the updates and the backups.
+</Part>
 
-## What works today?
+<Part caption="Start here" cols={3}>
 
-| Area | State |
-| --- | --- |
-| Catalog, search, stock, prices, promotions, cart, checkout, orders, returns, refunds | Node.js and Cloudflare |
-| Payments | Stripe, iyzico, bank transfer, cash on delivery, pay later by invoice for approved companies |
-| E-mail | Resend on both targets, SMTP on Node.js only, or another service through its web API |
-| SMS | NetGSM; tried only in its sandbox |
-| Chat assistant | With your own OpenAI-compatible model endpoint |
-| Outside AI agents (MCP) | With an API key; risky steps wait for approval |
-| Interface languages | English, Turkish and Arabic |
+## What do you want to do?
 
-## What is not built yet?
+<Groups>
+<Group title="Try it">
 
-Shipments booked directly with carriers, e-invoicing and marketplace integrations. Tracking works by linking to the carrier's page. See [Status and limits](/start/status) for the full list.
+- [Install it on your computer](/start/quickstart)
+- [Make a first sale](/start/first-sale)
+- [Learn the main terms](/start/concepts)
+- [See what is not built yet](/start/status)
+
+</Group>
+<Group title="Put it online">
+
+- [Choose where it runs](/hosting)
+- [Your own server](/hosting/node)
+- [Docker](/hosting/docker)
+- [Cloudflare](/hosting/cloudflare)
+- [Back it up](/hosting/backup)
+
+</Group>
+<Group title="Extend it">
+
+- [Choose the kind of app](/develop/apps)
+- [Start a new app](/develop/app-starter)
+- [Change the storefront](/develop/themes)
+- [Use the API](/develop/api)
+- [Receive webhooks](/develop/webhooks)
+
+</Group>
+</Groups>
+
+</Part>
+
+<Part caption="Build">
+
+## How does an app look?
+
+Functions in TypeScript, pages in React and tests that run in a whole shop in memory. This is the [packing list](/develop/first-app) from the first lesson.
+
+<CodeGroup>
+
+```ts title="functions/add.ts"
+import type { AppEvent, AppFunction } from "@openmers/app"
+import type { Task } from "../lib/task"
+
+const add: AppFunction<AppEvent> = async ({ data }, { store }) => {
+  if (await store("records.get", { type: "task", key: data.order })) return
+  const { order } = await store("orders.get", { id: data.order })
+  const task: Task = {
+    number: order.number,
+    lines: order.lines.map(({ name, quantity }) => ({ name, quantity })),
+    packedBy: null,
+  }
+  await store("records.put", { type: "task", key: order.id, data: task })
+}
+
+export default add
+```
+
+```tsx title="admin/page.tsx"
+import { type AppRecord, shop } from "@openmers/app"
+import { Alert, Button, Container, Heading, Text } from "@openmers/ui"
+import { useState } from "react"
+import type { Task } from "../lib/task"
+
+type Tasks = AppRecord<Task>[]
+
+export default function Page({ loaded }: { loaded: Tasks }) {
+  const [tasks, setTasks] = useState(loaded)
+  const [problem, setProblem] = useState<string>()
+
+  async function pack(key: string) {
+    setProblem(undefined)
+    try {
+      await shop.run("pack", key)
+      setTasks(await shop.run<Tasks>("list"))
+    } catch (error) {
+      setProblem((error as Error).message)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Heading level="h1">Packing list</Heading>
+      {problem ? <Alert variant="error">{problem}</Alert> : null}
+      {tasks.length === 0 ? <Text>Nothing to pack.</Text> : null}
+      {tasks.map(({ key, data }) => (
+        <Container key={key} className="flex items-center justify-between gap-4">
+          <div>
+            <Text weight="plus">{data.number}</Text>
+            {data.lines.map((line) => (
+              <Text key={line.name}>
+                {line.quantity} × {line.name}
+              </Text>
+            ))}
+          </div>
+          {data.packedBy ? (
+            <Text>Packed by {data.packedBy}</Text>
+          ) : (
+            <Button onClick={() => pack(key)}>Packed</Button>
+          )}
+        </Container>
+      ))}
+    </div>
+  )
+}
+```
+
+```ts title="tests/packing.test.ts"
+import type { AppRecord } from "@openmers/app"
+import { openShop } from "@openmers/app/testing"
+import { expect, it } from "vitest"
+import type { Task } from "../lib/task"
+
+it("puts a new order on the list until someone packs it", async () => {
+  const shop = await openShop()
+  const order = await shop.visitor().order({ quantity: 2 })
+  const [task] = await shop.admin<AppRecord<Task>[]>("list")
+  expect(task).toMatchObject({
+    key: order.id,
+    data: { number: order.number, lines: [{ name: "Pen", quantity: 2 }], packedBy: null },
+  })
+
+  await shop.admin("pack", order.id)
+  // the same event once more changes nothing
+  await shop.event("order.placed", { order: order.id })
+  expect(await shop.admin("list")).toMatchObject([{ data: { packedBy: "App" } }])
+})
+
+it("takes a cancelled order off the list", async () => {
+  const shop = await openShop()
+  const order = await shop.visitor().order()
+  await shop.event("order.cancelled", { order: order.id })
+  expect(await shop.admin("list")).toEqual([])
+  await expect(shop.admin("pack", order.id)).rejects.toThrow("no longer on the list")
+})
+```
+
+</CodeGroup>
+
+Start your own with `pnpm app new my-idea`. [All commands](/develop/app-starter)
+
+</Part>
+
+<Part caption="Guides" cols={4}>
+
+## How do you build each part?
+
+<Groups>
+<Group title="Code">
+
+- [Functions](/develop/app-functions)
+- [Data](/develop/app-data)
+- [Events and schedules](/develop/app-events)
+- [Outside services](/develop/app-services)
+
+</Group>
+<Group title="Interface">
+
+- [Pages](/develop/app-pages)
+- [Apps in the storefront](/develop/storefront-apps)
+- [Checkout](/develop/app-checkout)
+- [Translations](/develop/translations)
+
+</Group>
+<Group title="Quality">
+
+- [Tests](/develop/app-testing)
+- [Finding errors](/develop/app-debugging)
+- [Recipes](/develop/app-recipes)
+- [Publish an app](/develop/publish-apps)
+
+</Group>
+<Group title="Look it up">
+
+- [App reference](/develop/app-files)
+- [Environment variables](/reference/environment)
+- [Commands](/reference/commands)
+- [Permissions](/reference/permissions)
+- [API operations](/reference/catalog)
+
+</Group>
+</Groups>
+
+</Part>
+
+<Part caption="Run the shop" cols={4}>
+
+## How do you run a shop with it?
+
+<Groups>
+<Group title="Sell">
+
+- [Products](/store/products)
+- [Stock](/store/stock)
+- [Prices](/store/prices)
+- [Promotions](/store/promotions)
+
+</Group>
+<Group title="Serve">
+
+- [Orders](/store/orders)
+- [Returns](/store/returns)
+- [Customers](/store/customers)
+- [Companies](/store/companies)
+
+</Group>
+<Group title="Set up">
+
+- [Payments](/settings/payments)
+- [Shipping](/settings/shipping)
+- [Tax](/settings/tax)
+- [E-mails and SMS](/settings/notifications)
+
+</Group>
+<Group title="Assistant">
+
+- [Work with the assistant](/agent)
+- [Ask for a small app](/agent/small-apps)
+- [Connect an outside agent](/agent/mcp)
+- [Coding agents](/develop/coding-agents)
+
+</Group>
+</Groups>
+
+</Part>
+
+<Part caption="State">
+
+## Can you use it for a real shop today?
+
+Openmers is at version 0.1. The path from product to cart, payment, order, e-mail and refund is tested on both targets, but nobody has run a real shop on it yet. Try it, and do not move a live shop to it. [Status and limits](/start/status) lists what is missing, and the [changelog](/changelog) what is new.
+
+</Part>

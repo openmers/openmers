@@ -1,0 +1,34 @@
+---
+title: "Openmers nedir?"
+description: "Openmers kendi sunucunuzda çalıştırdığınız açık kaynaklı bir e-ticaret platformudur. Tüketiciye, şirketlere veya ikisine birden satış yapar."
+sidebar:
+  label: "Openmers nedir?"
+---
+
+Openmers kendi sunucunuzda çalıştırdığınız açık kaynaklı bir e-ticaret platformudur. Vitrin, yönetim paneli, ödeme sayfası ve API tek bir kod tabanından gelir. Platform kendi sunucunuzda (Node.js ve SQLite) veya Cloudflare'de (Workers ve D1) çalışır. MIT lisanslıdır ve ücretsizdir.
+
+:::warning[Erken geliştirme aşaması]
+Openmers 0.1 sürümünde. Üründen sepete, ödemeye, siparişe, e-postaya ve iadeye giden yol iki ortamda da test ediliyor ama üzerinde henüz gerçek bir mağaza çalışmadı. Deneyebilirsiniz ama canlı mağazanızı şimdilik taşımayın.
+:::
+
+## Openmers kimler için uygun?
+
+Mağazasının koduna ve verisine sahip olmak isteyen satıcılar ve geliştiriciler için uygundur. Bir Node.js uygulamasını veya Cloudflare hesabını yönetebilmeniz gerekir. Tek kurulumla birden çok kanalda, para biriminde ve dilde satış yapabilir, tüketicilere ve şirketlere yan yana hizmet verebilirsiniz.
+
+Openmers barındırma hizmeti sunmaz. Güncellemeleri ve yedekleri siz yönetirsiniz.
+
+## Bugün neler çalışıyor?
+
+| Alan | Durum |
+| --- | --- |
+| Katalog, arama, stok, fiyat, promosyon, sepet, ödeme sayfası, sipariş, iade | Node.js ve Cloudflare |
+| Ödeme | Stripe, iyzico, havale, kapıda ödeme, onaylı şirketlere faturayla sonra ödeme |
+| E-posta | İki ortamda Resend, yalnız Node.js'te SMTP veya web API'si olan başka bir servis |
+| SMS | NetGSM, şimdilik yalnız deneme ortamında denendi |
+| Sohbet asistanı | OpenAI uyumlu kendi model adresinizle |
+| Dış yapay zekâ ajanları (MCP) | API anahtarıyla, riskli adımlar onay bekler |
+| Arayüz dilleri | İngilizce, Türkçe ve Arapça |
+
+## Neler henüz yok?
+
+Kargo firmasında doğrudan gönderi oluşturma, e-fatura ve pazaryeri entegrasyonları henüz yapılmadı. Kargo takibi, firmanın kendi sayfasına bağlantı vererek çalışır. Tam liste [Durum ve sınırlar](/start/status) sayfasında.
