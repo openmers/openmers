@@ -1,0 +1,37 @@
+---
+title: "Admin API: System"
+description: "Calls of the Admin API under system, with permission, input and answer."
+sidebar:
+  label: "System"
+---
+
+## system.status
+
+Read the app version, migration state and outbox queue counts.
+
+`POST /rpc/admin/system/status` Permission: `audit:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  version: string
+  migrations: {
+    applied: number
+    latest: string | null
+    check: {
+      status: "ok" | "pending" | "unknown"
+      pending: number
+    }
+  }
+  outbox: {
+    pending: number
+    failed: number
+    dead: number
+  }
+  backup: "configured" | "missing" | "disabled"
+  time: number
+}
+```

@@ -1,0 +1,105 @@
+---
+title: "Shop API: Returns"
+description: "Shop API'nin returns altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Returns"
+---
+
+## returns.request
+
+Siparişteki ürünler için iade ister.
+
+`POST /rpc/shop/returns/request`
+
+**Girdi**
+
+```ts
+{
+  lines: {
+    orderLineId: string // up to 64 characters
+    quantity: number // 1 or more
+  }[] // up to 100
+  kind: "withdrawal" | "other"
+  reason?: string // up to 500 characters
+  wantsInstead?: string // up to 200 characters
+  token: string // up to 200 characters
+  orderId?: string // up to 64 characters
+} | {
+  lines: {
+    orderLineId: string // up to 64 characters
+    quantity: number // 1 or more
+  }[] // up to 100
+  kind: "withdrawal" | "other"
+  reason?: string // up to 500 characters
+  wantsInstead?: string // up to 200 characters
+  orderId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+}
+```
+
+## returns.list
+
+Siparişin iadeleri.
+
+`POST /rpc/shop/returns/list`
+
+**Girdi**
+
+```ts
+{
+  token: string // up to 200 characters
+  orderId?: string // up to 64 characters
+} | {
+  orderId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    orderId: string
+    state: "requested" | "approved" | "received" | "rejected"
+    kind: "withdrawal" | "other"
+    createdAt: number
+    noticeAt: number | null
+    rejectionReason: string | null
+    returnCode: string | null
+    shipmentCarrier: string | null
+  }[]
+}
+```
+
+## returns.settings
+
+Mağazanın iade kuralları.
+
+`POST /rpc/shop/returns/settings`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  maxDays: number
+  description: string
+  customerCanRequest: boolean
+  returnAddress: string
+  fees?: {
+    restockingPercent: number
+    shippingFee: number
+    currency: string
+  } | null
+  finalSale?: boolean
+}
+```

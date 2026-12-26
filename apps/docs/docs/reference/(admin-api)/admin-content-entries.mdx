@@ -1,0 +1,167 @@
+---
+title: "Admin API: Content entries"
+description: "Calls of the Admin API under contentEntries, with permission, input and answer."
+sidebar:
+  label: "Content entries"
+---
+
+## contentEntries.list
+
+List entries of one content type, newest first.
+
+`POST /rpc/admin/contentEntries/list` Permission: `pages:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  typeId: string
+  q?: string // up to 100 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    typeId: string
+    handle: string
+    name: string
+    status: "draft" | "active"
+    customFields: Record<string, unknown>
+    version: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## contentEntries.get
+
+Read one content entry with its field values.
+
+`POST /rpc/admin/contentEntries/get` Permission: `pages:read`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  item: {
+    id: string
+    typeId: string
+    handle: string
+    name: string
+    status: "draft" | "active"
+    customFields: Record<string, unknown>
+    version: number
+    updatedAt: number
+  }
+}
+```
+
+## contentEntries.create
+
+Add an entry to a content type. It shows in the shop where a custom field of type reference points at it, once active.
+
+`POST /rpc/admin/contentEntries/create` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  typeId: string
+  name: string // up to 200 characters
+  handle?: string // up to 80 characters
+  status?: "draft" | "active"
+  customFields?: Record<string, unknown>
+}
+```
+
+**Answer**
+
+```ts
+{
+  item: {
+    id: string
+    typeId: string
+    handle: string
+    name: string
+    status: "draft" | "active"
+    customFields: Record<string, unknown>
+    version: number
+    updatedAt: number
+  }
+}
+```
+
+## contentEntries.update
+
+Change a content entry; customFields replaces all.
+
+`POST /rpc/admin/contentEntries/update` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  patch: {
+    name?: string // up to 200 characters
+    handle?: string // up to 80 characters
+    status?: "draft" | "active"
+    customFields?: Record<string, unknown>
+  }
+}
+```
+
+**Answer**
+
+```ts
+{
+  item: {
+    id: string
+    typeId: string
+    handle: string
+    name: string
+    status: "draft" | "active"
+    customFields: Record<string, unknown>
+    version: number
+    updatedAt: number
+  }
+}
+```
+
+## contentEntries.delete
+
+Delete a content entry; pages that point at it stop showing it.
+
+`POST /rpc/admin/contentEntries/delete` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```

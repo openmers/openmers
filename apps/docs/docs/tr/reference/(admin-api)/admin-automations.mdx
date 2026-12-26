@@ -1,0 +1,83 @@
+---
+title: "Admin API: Automations"
+description: "Admin API'nin automations altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Automations"
+---
+
+## automations.list
+
+List the automatic marketing e-mails (welcome, thanks for the first order, invitation to a second order, win back) with their text, wait and how many were sent.
+
+`POST /rpc/admin/automations/list` Yetki: `customers:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    kind: "welcome" | "first_order" | "second_order" | "win_back"
+    enabled: boolean
+    delayHours: number
+    subject: string
+    body: string
+    sentCount: number
+  }[]
+}
+```
+
+## automations.update
+
+Turn an automatic marketing e-mail on or off, or change its wait, subject or body (simple HTML). While on it mails customers by itself; only those whose turn comes after it was turned on.
+
+`POST /rpc/admin/automations/update` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  kind: "welcome" | "first_order" | "second_order" | "win_back"
+  enabled?: boolean
+  delayHours?: number // 0 to 8760
+  subject?: string // up to 200 characters
+  body?: string // up to 100000 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  kind: "welcome" | "first_order" | "second_order" | "win_back"
+  enabled: boolean
+  delayHours: number
+  subject: string
+  body: string
+  sentCount: number
+}
+```
+
+## automations.testSend
+
+Send an automatic marketing e-mail to the signed-in admin only, to see it.
+
+`POST /rpc/admin/automations/testSend` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  kind: "welcome" | "first_order" | "second_order" | "win_back"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  status: "sent" | "failed"
+  error?: string
+}
+```

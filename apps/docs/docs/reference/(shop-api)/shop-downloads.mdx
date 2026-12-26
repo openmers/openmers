@@ -1,0 +1,65 @@
+---
+title: "Shop API: Downloads"
+description: "Calls of the Shop API under downloads, with input and answer."
+sidebar:
+  label: "Downloads"
+---
+
+## downloads.list
+
+Files and gift cards that came with an order.
+
+`POST /rpc/shop/downloads/list`
+
+**Input**
+
+```ts
+{
+  orderId: string // up to 64 characters
+} | {
+  token: string // up to 200 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    label: string
+    remaining: number
+    expiresAt: number
+  }[]
+  giftCards: {
+    code: string | null
+    last4: string
+    amount: number
+    currency: string
+    status: "active" | "redeemed" | "void"
+  }[]
+}
+```
+
+## downloads.claim
+
+A short-lived link to one file.
+
+`POST /rpc/shop/downloads/claim`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  token?: string // up to 200 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  url: string
+}
+```

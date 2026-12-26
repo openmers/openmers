@@ -1,0 +1,32 @@
+---
+title: "Admin API: Invites"
+description: "Calls of the Admin API under invites, with permission, input and answer."
+sidebar:
+  label: "Invites"
+---
+
+## invites.create
+
+`POST /rpc/admin/invites/create` Permission: `admins:write`
+
+**Input**
+
+```ts
+{
+  email: string // e-mail, up to 254 characters
+  name?: string // up to 100 characters
+  assignments?: {
+    roleId: string // up to 64 characters
+    channelId: string | null
+  }[] // up to 50
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  adminId: string
+}
+```

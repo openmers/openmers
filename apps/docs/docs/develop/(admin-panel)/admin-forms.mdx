@@ -1,0 +1,61 @@
+---
+title: "How do you load and save data in the admin?"
+description: "Queries, saving, forms that survive a reload of data, long lists, and state shared between screens."
+sidebar:
+  label: "Forms and data in the admin"
+---
+
+One fact explains most rules here: the admin reads its data again all the time, after every save and whenever someone returns to the window. Loaded data can be a new object at any moment, also while somebody types.
+
+The full list of rules is in `apps/admin/REACT.md`.
+
+## How do you save?
+
+```tsx
+const save = useMutation({
+  mutationFn: (input: GiftCardInput) => rpc.admin.giftCards.create(input),
+  onSuccess: () => toast.success(m.saved()),
+  onError: (error) => setProblem(toApiError(error).message),
+})
+```
+
+After a successful save the screen reads its data again by itself. Do what follows from a save in `onSuccess`, not in an effect that watches for it.
+
+## How does a form keep what was typed?
+
+Store only the change, and fall back to what is saved:
+
+```tsx
+function NoteForm({ saved }: { saved: string }) {
+  const [edited, setEdited] = useState<string>()
+  const note = edited ?? saved
+  return <Textarea value={note} onChange={(event) => setEdited(event.target.value)} />
+}
+```
+
+Do not copy loaded data into state with an effect. It would overwrite the text. To start over with another record, give the form a `key`:
+
+```tsx
+<ProductEdit key={product.id} product={product} />
+```
+
+## What if two people edit the same record?
+
+Send the `version` you loaded. The API answers `CONFLICT` if someone else was faster. Say so, and keep what was typed.
+
+## How do you show a long list?
+
+Ask for one page and load more with the cursor, through `infiniteOptions` and `useInfiniteQuery`. Do not collect pages in state, or rows that were deleted stay on the screen. Search fields wait a moment with `useDebouncedValue`.
+
+## When do you use a store?
+
+| What | Where |
+| --- | --- |
+| Data from the API | TanStack Query |
+| What one form or page needs | `useState` |
+| Filters and the open tab | The address, with search parameters |
+| What distant screens share, such as the chosen channel | A Nano Stores atom named `$name` |
+
+## When do you need an effect?
+
+Only to follow something outside React, such as a timer, a key press or a frame. `pnpm lint` finds the ones you do not need and says what to do instead.

@@ -1,0 +1,76 @@
+---
+title: "How does the API layer work?"
+description: "Contract, route and context of a call, permissions, repeated requests and tools of the assistant."
+sidebar:
+  label: "The API layer"
+---
+
+The API has two sides. The Shop API is for visitors, the Admin API for staff and scripts. Both are Hono routes that check a request and then call one function in `packages/core`.
+
+| Address | For whom |
+| --- | --- |
+| `GET /api/catalog/...` | Anyone, can be cached |
+| `POST /rpc/shop/...` | Visitors, by cookie |
+| `POST /rpc/admin/...` | Staff by cookie, scripts by API key |
+| `/api/mcp` | AI agents, by API key |
+
+Every call is listed in the [Shop API](/reference/shop-cart) and [Admin API](/reference/admin-orders) reference.
+
+## What is the contract?
+
+`packages/contract` describes each call once: permission, input and answer. The route, the admin, the storefront, the assistant and the reference pages all read it.
+
+```ts
+list: adminProcedure("orders:read")
+  .meta(agentTool({ risk: "read", summary: "List orders, newest first." }))
+  .input(z.object({ limit: z.number().int().min(1).max(100).optional() }))
+  .output(z.object({ items: z.array(orderSummary), nextCursor: z.string().nullable() })),
+```
+
+The contract only grows. Add fields and calls, and never remove one or change what it means, because apps and scripts of others depend on it.
+
+## What does a route do?
+
+```ts
+const list = fromContract(contract.admin.orders.list)
+
+export const ordersRoutes = new Hono<RpcEnv>().post("/list", list.guard, list.input, async (c) => {
+  const { ctx } = c.var.rpc
+  return c.json(await listOrders(ctx, c.req.valid("json")), 200)
+})
+```
+
+`guard` checks the session or key and the permission. `input` checks the body and answers `BAD_REQUEST` with the wrong fields. The handler stays thin. An Admin route without a guard fails a test.
+
+A Shop route also passes its answer through `shopOutput(...)`. A field the contract does not list never reaches a visitor.
+
+## What is in the context?
+
+`c.var.rpc` carries the request, and `c.var.rpc.ctx` what the logic needs:
+
+| Field | Meaning |
+| --- | --- |
+| `platform` | Database, storage, cache and the other [services](/develop/core-services#what-does-the-platform-offer) |
+| `channel` | The shop that was asked, found from the domain |
+| `lang`, `currency` | Those of this request |
+| `customer`, `company` | Who is signed in, on the Shop side |
+| `actor` | Who acts, with permissions |
+| `priceListIds` | Price lists that apply, in order |
+| `now`, `requestId` | Time and number of the request |
+
+Use `ctx.now` instead of `Date.now()`, so that tests can set the clock.
+
+## How do you keep a repeated request from acting twice?
+
+Wrap the work in `withIdempotency`. The caller sends an `Idempotency-Key` of 8 to 200 characters. The same key with the same body gets the first answer again, with another body `IDEMPOTENCY_MISMATCH`, and while the first one runs `CONFLICT`. Placing an order works this way.
+
+## How does a call become a tool of the assistant?
+
+Add `agentTool` with a risk and one sentence for the model.
+
+| Risk | What happens |
+| --- | --- |
+| `read`, `write` | Runs at once |
+| `destructive`, `money`, `external` | Waits for a person |
+
+The call then also works for agents over [MCP](/agent/mcp) and, with the permission in `app.json`, for [apps](/develop/app-functions). Keep passwords, keys and rights of people away from it, and give the reason in `packages/contract/src/admin/agentExempt.ts`.

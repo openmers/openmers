@@ -1,0 +1,68 @@
+---
+title: "Admin API: Back in stock"
+description: "Admin API'nin backInStock altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Back in stock"
+---
+
+## backInStock.settings.get
+
+Read whether back-in-stock alerts are enabled.
+
+`POST /rpc/admin/backInStock/settings/get` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  enabled: boolean
+}
+```
+
+## backInStock.settings.update
+
+Turn back-in-stock alert sign-ups on or off for the whole store.
+
+`POST /rpc/admin/backInStock/settings/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  enabled: boolean
+}
+```
+
+**Yanıt**: Şununla aynı: [`backInStock.settings.get`](#backinstocksettingsget)
+
+## backInStock.subscriptions.demand
+
+List out-of-stock variants with the most shoppers waiting for a restock alert.
+
+`POST /rpc/admin/backInStock/subscriptions/demand` Yetki: `stock:read`
+
+**Girdi**
+
+```ts
+{
+  limit?: number // 1 to 100
+  cursor?: string // up to 512 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    variantId: string
+    productId: string
+    sku: string
+    name: string
+    waiting: number
+  }[]
+  nextCursor: string | null
+}
+```

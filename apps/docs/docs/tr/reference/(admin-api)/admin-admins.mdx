@@ -1,0 +1,131 @@
+---
+title: "Admin API: Admins"
+description: "Admin API'nin admins altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Admins"
+---
+
+## admins.list
+
+List admin users with status and role assignments.
+
+`POST /rpc/admin/admins/list` Yetki: `admins:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  name: string
+  email: string
+  status: "invited" | "active" | "suspended"
+  twoFactor: boolean
+  assignments: {
+    roleId: string // up to 64 characters
+    channelId: string | null
+    roleCode: string
+  }[]
+  createdAt: number
+}[]
+```
+
+## admins.get
+
+Read one admin user with their role assignments.
+
+`POST /rpc/admin/admins/get` Yetki: `admins:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  name: string
+  email: string
+  status: "invited" | "active" | "suspended"
+  twoFactor: boolean
+  assignments: {
+    roleId: string // up to 64 characters
+    channelId: string | null
+    roleCode: string
+  }[]
+  createdAt: number
+}
+```
+
+## admins.assign
+
+`POST /rpc/admin/admins/assign` Yetki: `admins:write`
+
+**Girdi**
+
+```ts
+{
+  roleId: string // up to 64 characters
+  channelId: string | null
+  adminId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## admins.unassign
+
+`POST /rpc/admin/admins/unassign` Yetki: `admins:write`
+
+**Girdi**
+
+```ts
+{
+  roleId: string // up to 64 characters
+  channelId: string | null
+  adminId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`admins.assign`](#adminsassign)
+
+## admins.setStatus
+
+`POST /rpc/admin/admins/setStatus` Yetki: `admins:write`
+
+**Girdi**
+
+```ts
+{
+  adminId: string // up to 64 characters
+  status: "active" | "suspended"
+}
+```
+
+**Yanıt**: Şununla aynı: [`admins.assign`](#adminsassign)
+
+## admins.resetTwoFactor
+
+`POST /rpc/admin/admins/resetTwoFactor` Yetki: `admins:write`
+
+**Girdi**
+
+```ts
+{
+  adminId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`admins.assign`](#adminsassign)

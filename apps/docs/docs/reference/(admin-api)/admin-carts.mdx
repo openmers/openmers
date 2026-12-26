@@ -1,0 +1,103 @@
+---
+title: "Admin API: Carts"
+description: "Calls of the Admin API under carts, with permission, input and answer."
+sidebar:
+  label: "Carts"
+---
+
+## carts.abandonedList
+
+List the current channel's abandoned carts (idle for the reminder delay) with their products, newest first.
+
+`POST /rpc/admin/carts/abandonedList` Permission: `customers:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    cartId: string
+    email: string | null
+    itemCount: number
+    total: number
+    currency: string
+    updatedAt: number
+    reminderSentAt: number | null
+    canRemind: boolean
+    lines: {
+      name: string
+      quantity: number
+    }[]
+  }[]
+  nextCursor: string | null
+}
+```
+
+## carts.remind
+
+E-mail the owner of one abandoned cart a reminder now; only when `canRemind` is true in the list.
+
+`POST /rpc/admin/carts/remind` Permission: `customers:write`
+
+**Input**
+
+```ts
+{
+  cartId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## carts.reminder.get
+
+Read the current channel's cart reminder settings.
+
+`POST /rpc/admin/carts/reminder/get` Permission: `settings:read`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  enabled: boolean
+  delayHours: number // 1 to 168
+}
+```
+
+## carts.reminder.update
+
+Turn the abandoned-cart reminder e-mail on or off for the current channel and set its delay in hours.
+
+`POST /rpc/admin/carts/reminder/update` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  enabled?: boolean
+  delayHours?: number // 1 to 168
+}
+```
+
+**Answer**: Same as [`carts.reminder.get`](#cartsreminderget)

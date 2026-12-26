@@ -1,0 +1,310 @@
+---
+title: "Admin API: Notifications"
+description: "Calls of the Admin API under notifications, with permission, input and answer."
+sidebar:
+  label: "Notifications"
+---
+
+## notifications.list
+
+List notification types, languages, enabled state and stored templates.
+
+`POST /rpc/admin/notifications/list` Permission: `settings:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  emailConfigured: boolean
+  sender: string | null
+  staffEmails: string[]
+  smsConfigured: boolean
+  service: {
+    active: {
+      name: string
+      from: string
+      host: string
+    } | null
+    tried: {
+      name: string
+      from: string
+      host: string
+    } | null
+  }
+  items: {
+    type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+    lang: string // up to 10 characters
+    channel: "email"
+    enabled: boolean
+    templateStored: boolean
+  }[]
+  sms: {
+    type: "order_placed" | "order_shipped" | "order_ready" | "order_delivered"
+    enabled: boolean
+    sample: Record<string, string>
+  }[]
+}
+```
+
+## notifications.templates.get
+
+Read one effective notification template with its default and variables.
+
+`POST /rpc/admin/notifications/templates/get` Permission: `settings:read`
+
+**Input**
+
+```ts
+{
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  lang: string // up to 10 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  subject: string
+  html: string
+  default: {
+    subject: string
+    html: string
+  }
+  customized: boolean
+  variables: string[]
+}
+```
+
+## notifications.templates.save
+
+Save a notification template after it renders against the type's sample data.
+
+`POST /rpc/admin/notifications/templates/save` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  lang: string // up to 10 characters
+  subject: string // up to 100000 characters
+  html: string // up to 100000 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## notifications.templates.reset
+
+Drop a stored template and use the built-in default.
+
+`POST /rpc/admin/notifications/templates/reset` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  lang: string // up to 10 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## notifications.preview
+
+Render an unsaved or effective template with sample data; stores nothing.
+
+`POST /rpc/admin/notifications/preview` Permission: `settings:read`
+
+**Input**
+
+```ts
+{
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  lang: string // up to 10 characters
+  subject?: string // up to 100000 characters
+  html?: string // up to 100000 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  subject: string
+  html: string
+}
+```
+
+## notifications.testSend
+
+Send the template as a test e-mail to the signed-in admin only.
+
+`POST /rpc/admin/notifications/testSend` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  lang: string // up to 10 characters
+  subject?: string // up to 100000 characters
+  html?: string // up to 100000 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  status: "sent" | "skipped_no_provider" | "failed"
+  error?: string
+}
+```
+
+## notifications.service.try
+
+Set up the one POST request with which an outside service sends an e-mail, and send a test with it to the signed-in admin only. Write &#123;&#123;KEY_NAME&#125;&#125; for a saved key; &#123;&#123;to&#125;&#125; &#123;&#123;subject&#125;&#125; &#123;&#123;html&#125;&#125; &#123;&#123;text&#125;&#125; &#123;&#123;from&#125;&#125; (or &#123;&#123;fromEmail&#125;&#125; &#123;&#123;fromName&#125;&#125;) &#123;&#123;replyTo&#125;&#125; &#123;&#123;id&#125;&#125; for the message, &#123;&#123;id&#125;&#125; also as the service's idempotency header, and "&#123;&#123;headers&#125;&#125;" as the whole value where it takes extra mail headers. Nothing else changes yet.
+
+`POST /rpc/admin/notifications/service/try` Permission: `apps:write`
+
+**Input**
+
+```ts
+{
+  name: string // up to 60 characters
+  from: string // e-mail, up to 254 characters
+  url: string // up to 2000 characters
+  headers?: Record<string, string>
+  body: unknown
+}
+```
+
+**Answer**
+
+```ts
+{
+  status: "sent" | "failed"
+  error?: string
+}
+```
+
+## notifications.service.use
+
+Send all e-mail of the shop through the service that was tried, once the admin says the test e-mail arrived.
+
+`POST /rpc/admin/notifications/service/use` Permission: `apps:write`
+
+**Input**
+
+```ts
+{
+  name: string
+  from: string
+  host: string
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## notifications.service.events
+
+The shop's own secret address for the mail service's webhook: bounced addresses get no more e-mail, spam complaints no more marketing. The service must send its bounce and complaint events there as JSON.
+
+`POST /rpc/admin/notifications/service/events` Permission: `apps:write`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  url: string
+}
+```
+
+## notifications.service.stop
+
+Stop sending e-mail through the outside service; the server's own sender takes over if there is one.
+
+`POST /rpc/admin/notifications/service/stop` Permission: `apps:write`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**: Same as [`notifications.service.use`](#notificationsserviceuse)
+
+## notifications.settings.update
+
+Enable or disable a notification type.
+
+`POST /rpc/admin/notifications/settings/update` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  type: "order_placed" | "order_cancelled" | "order_shipped" | "order_ready" | "order_delivered" | "order_link" | "return_approved" | "return_rejected" | "payment_pending" | "payment_due" | "bank_transfer" | "new_order_admin" | "order_cancelled_admin" | "return_requested_admin" | "transfer_waiting_admin" | "warehouse_order" | "warehouse_order_cancelled" | "password_reset" | "verification_email" | "email_confirm" | "refund_settled" | "refund_failed_admin" | "store_app_failing_admin" | "export_ready" | "admin_invite" | "admin_password_reset" | "admin_email_changed" | "review_pending_admin" | "low_stock_admin" | "blog_comment_admin" | "cart_reminder" | "draft_order" | "gift_card" | "back_in_stock" | "alert_admin" | "company_approved" | "company_rejected" | "app_message"
+  enabled: boolean
+  channel?: "email" | "sms"
+}
+```
+
+**Answer**
+
+```ts
+{
+  enabled: boolean
+}
+```
+
+## notifications.settings.staff
+
+Replace the extra addresses that get the shop's own mails (new order, cancelled order, return request…); owners always get them.
+
+`POST /rpc/admin/notifications/settings/staff` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  emails: string[] // up to 10
+}
+```
+
+**Answer**
+
+```ts
+{
+  emails: string[]
+}
+```

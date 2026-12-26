@@ -1,0 +1,88 @@
+---
+title: "How do you show products?"
+description: "Lists with filters and sorting, search, the product page, choosing a variant, and menus."
+sidebar:
+  label: "Products and lists"
+---
+
+Reads of the catalog need no session and are cached. The examples use `shopFor` from [Your own storefront](/develop/own-storefront).
+
+## How do you list products?
+
+```ts
+const { items, nextCursor } = await shop.read("list", {
+  collection: "col_...",
+  sort: "price",
+  limit: "24",
+})
+```
+
+| Field | Meaning |
+| --- | --- |
+| `sort` | `default`, `name`, `newest`, `price`, `price_desc` or `sales` |
+| `priceMin`, `priceMax` | Lowest and highest price of the variants, in the smallest unit |
+| `priceWas` | The price before a discount, or `null` |
+| `stockBucket` | `in_stock`, `low` or `out`, never the exact number |
+| `thumb` | Picture with `url`, `width`, `height` and `srcset` |
+
+For the next page, send `nextCursor` as `cursor`. It is `null` on the last page. There are no page numbers, because products may be added while someone turns pages.
+
+## How do you filter?
+
+`facets` tells which values exist and how many products each has.
+
+```ts
+const { items: values } = await shop.read("facets", { collection: "col_..." })
+// [{ facet: "color", value: "blue", count: 12 }]
+```
+
+Send the chosen ones as `facets=color:blue`, repeated for each. A product has to match all of them. `search` takes the same fields and the text in `q`.
+
+## How do you build a product page?
+
+```ts
+const { product } = await shop.read("product", { slug: "house-blend-250-g" })
+```
+
+An unknown slug answers `NOT_FOUND`. Ask `resolve-slug` then. If the product was renamed, it knows the new slug, and you redirect with status 301.
+
+```json
+{
+  "product": "prod_NJ8ZH6D2ZC",
+  "name": "House blend",
+  "price": { "min": 1290, "max": 1690, "was": null, "currency": "EUR" },
+  "options": [],
+  "variants": [
+    {
+      "id": "var_24MVSGCH03",
+      "sku": "HOUSE-BLEND-250-G",
+      "options": {},
+      "prices": [{ "minQty": 1, "amount": 1290 }],
+      "stock": "in_stock",
+      "images": []
+    }
+  ],
+  "images": [],
+  "seo": { "title": null, "description": null },
+  "hreflang": [{ "lang": "en", "slug": "house-blend-250-g" }]
+}
+```
+
+What goes into the cart is a **variant**, also when a product has only one. Find the one whose `options` equal what the visitor picked. With several entries in `prices`, a larger amount is cheaper: take the last one whose `minQty` is reached.
+
+## How do you show the menu?
+
+```ts
+const { items } = await shop.read("menu", { handle: "main" })
+```
+
+The links are ready, in the language of the request, and only lead to what is visible. `footer` is the second menu of the default theme.
+
+## How do you write a price?
+
+```ts
+const format = new Intl.NumberFormat("de", { style: "currency", currency: "EUR" })
+format.format(1290 / 10 ** format.resolvedOptions().maximumFractionDigits)
+```
+
+This is also right for currencies without cents.

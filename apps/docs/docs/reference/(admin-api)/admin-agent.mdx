@@ -1,0 +1,355 @@
+---
+title: "Admin API: Agent"
+description: "Calls of the Admin API under agent, with permission, input and answer."
+sidebar:
+  label: "Agent"
+---
+
+## agent.sessions.list
+
+`POST /rpc/admin/agent/sessions/list` Permission: `agent:use`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    title: string
+    status: "idle" | "running" | "awaiting_approval" | "error"
+    model: string | null
+    createdAt: number
+    updatedAt: number
+  }[]
+}
+```
+
+## agent.sessions.create
+
+`POST /rpc/admin/agent/sessions/create` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  title?: string // up to 200 characters
+  model?: string // up to 200 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+}
+```
+
+## agent.sessions.get
+
+`POST /rpc/admin/agent/sessions/get` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  session: {
+    id: string
+    title: string
+    status: "idle" | "running" | "awaiting_approval" | "error"
+    model: string | null
+    createdAt: number
+    updatedAt: number
+  }
+  messages: {
+    seq: number
+    role: "user" | "assistant"
+    text: string | null
+    reasoning: string | null
+    undoable: boolean
+  }[]
+  toolCalls: {
+    messageSeq: number
+    callId: string
+    name: string
+    input: string
+    status: string
+    resultSummary: string | null
+    risk?: "read" | "write" | "destructive" | "money" | "external"
+    parsedInput?: Record<string, unknown> | null
+    subject?: string | null
+    currency?: string | null
+    prices?: {
+      name: string
+      minQty: number
+      before: number | null
+      amount: number
+      compareAtAmount: number | null
+    }[]
+  }[]
+}
+```
+
+## agent.send
+
+`POST /rpc/admin/agent/send` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  sessionId: string // up to 64 characters
+  text: string // up to 8000 characters
+  model?: string // up to 200 characters
+  page?: {
+    path: string // up to 200 characters
+    title?: string // up to 120 characters
+  }
+  element?: {
+    selector: string // up to 200 characters
+    text: string // up to 80 characters
+    path: string // up to 200 characters
+  }
+  attachment?: {
+    name: string // up to 120 characters
+    csv: string // up to 200000 characters
+  }
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## agent.events
+
+`POST /rpc/admin/agent/events` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  sessionId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  type: "text"
+  delta: string
+} | {
+  type: "reasoning"
+  delta: string
+} | {
+  type: "step"
+} | {
+  type: "done"
+  status: "idle" | "error" | "awaiting_approval"
+} | {
+  type: "run_report"
+  runId: string
+  agentName: string
+  status: "done" | "failed"
+  summary: string | null
+}
+```
+
+## agent.undo
+
+`POST /rpc/admin/agent/undo` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  sessionId: string // up to 64 characters
+  messageSeq: number // 1 or more
+}
+```
+
+**Answer**
+
+```ts
+{
+  undone: number
+  skipped: {
+    publicId: string
+    reason: string
+  }[]
+}
+```
+
+## agent.approve
+
+`POST /rpc/admin/agent/approve` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  sessionId: string // up to 64 characters
+  callId: string // up to 200 characters
+  decision: "approve" | "reject"
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## agent.usage.get
+
+Read today's agent token usage and daily limit for this channel.
+
+`POST /rpc/admin/agent/usage/get` Permission: `settings:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  used: number
+  limit: number
+}
+```
+
+## agent.usage.setLimit
+
+Set the channel's daily agent token limit (0 = unlimited).
+
+`POST /rpc/admin/agent/usage/setLimit` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  limit: number // 0 to 1000000000000
+}
+```
+
+**Answer**: Same as [`agent.usage.get`](#agentusageget)
+
+## agent.drafts.list
+
+List drafts the agent created that are still draft or disabled in this channel.
+
+`POST /rpc/admin/agent/drafts/list` Permission: `agent:use`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    kind: "product" | "promotion" | "paymentMethod"
+    publicId: string
+    name: string
+    sessionId: string
+    createdAt: number
+  }[]
+}
+```
+
+## agent.drafts.publish
+
+`POST /rpc/admin/agent/drafts/publish` Permission: `agent:publish`
+
+**Input**
+
+```ts
+{
+  items: {
+    kind: "product" | "promotion" | "paymentMethod"
+    publicId: string // up to 64 characters
+  }[] // up to 50
+} | {
+  kind: "product" | "promotion" | "paymentMethod"
+  publicId: string // up to 64 characters
+}[]
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    kind: "product" | "promotion" | "paymentMethod"
+    publicId: string
+    ok: boolean
+    error?: string
+  }[]
+}
+```
+
+## agent.drafts.recoverable
+
+List undone agent-created drafts still soft-deleted within the 7-day recovery window.
+
+`POST /rpc/admin/agent/drafts/recoverable` Permission: `agent:use`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    kind: "product" | "page" | "post" | "collection" | "variant"
+    publicId: string
+    name: string
+    sessionId: string
+    createdAt: number
+    undoneAt: number
+    productPublicId?: string
+  }[]
+  skippedKinds: string[]
+}
+```
+
+## agent.drafts.recover
+
+Restore one undone agent-created draft by kind and public id.
+
+`POST /rpc/admin/agent/drafts/recover` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  kind: "product" | "page" | "post" | "collection" | "variant" | "promotion" | "paymentMethod"
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  kind: string
+  publicId: string
+  ok: boolean
+  error?: string
+}
+```

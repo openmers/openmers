@@ -1,0 +1,93 @@
+---
+title: "Admin API: Outbox"
+description: "Admin API'nin outbox altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Outbox"
+---
+
+## outbox.list
+
+List outbox jobs filtered by status (pending, failed or dead).
+
+`POST /rpc/admin/outbox/list` Yetki: `outbox:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  status?: "pending" | "failed" | "dead"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    kind: string
+    topic: string
+    attempts: number
+    lastError: string | null
+    updatedAt: number
+    status: "pending" | "failed" | "dead"
+    nextAttemptAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## outbox.listDead
+
+List outbox jobs that exhausted their retries.
+
+`POST /rpc/admin/outbox/listDead` Yetki: `outbox:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    kind: string
+    topic: string
+    attempts: number
+    lastError: string | null
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## outbox.requeue
+
+Put a dead outbox job back in the queue; its retry counter restarts.
+
+`POST /rpc/admin/outbox/requeue` Yetki: `outbox:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```

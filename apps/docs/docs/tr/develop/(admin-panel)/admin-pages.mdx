@@ -1,0 +1,94 @@
+---
+title: "Yönetim paneline nasıl sayfa eklenir?"
+description: "Rota, menü kaydı, yetki, veri ve @openmers/ui bileşenleri."
+sidebar:
+  label: "Panelin sayfaları"
+---
+
+Panel, TanStack Router ve TanStack Query kullanan bir React uygulamasıdır. Tek mağazaya sayfa eklemek için [uygulama](/develop/app-pages) yazın. Paneli yalnız her mağazada bulunması gereken bir şey için değiştirin.
+
+## Bir sayfanın hangi dosyaları var?
+
+```text
+apps/admin/src/
+├── routes/_app/gift-cards.tsx              adres
+├── features/giftCards/
+│   ├── GiftCardsPage.tsx                   sayfa
+│   ├── CreateGiftCardDialog.tsx            her parça ayrı dosya
+│   └── GiftCardsPage.test.tsx
+├── lib/nav.ts                              menü
+└── lib/apiRpcGiftCards.ts                  çağrıları
+```
+
+<Steps>
+<Step title="Çağrıları tanıtın">
+
+```ts title="lib/apiRpcGiftCards.ts"
+const giftCards = client.admin.giftCards
+
+export const giftCardsRpc = {
+  giftCards: {
+    key: () => [["admin", "giftCards"]],
+    list: procedure(["admin", "giftCards", "list"], giftCards.list),
+    create: procedure(["admin", "giftCards", "create"], giftCards.create),
+  },
+}
+```
+
+Girdi ve yanıt tipleri [API'den](/develop/core-api) gelir. Hiçbir şey ikinci kez yazılmaz.
+
+</Step>
+<Step title="Sayfayı yazın">
+
+```tsx title="features/giftCards/GiftCardsPage.tsx"
+export function GiftCardsPage() {
+  const { can } = usePermissions()
+  const query = useQuery(rpc.admin.giftCards.list.queryOptions({ input: {} }))
+
+  if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
+  if (!query.data) return <Skeleton className="h-24 w-full" />
+  return (
+    <div className="flex flex-col gap-4">
+      <Heading level="h1">{m.gift_cards()}</Heading>
+      {can("customers:write") ? <CreateGiftCardDialog /> : null}
+      <GiftCardTable items={query.data.items} />
+    </div>
+  )
+}
+```
+
+Yalnız listeyi değil hata, yükleme ve boş durumlarını da gösterin.
+
+</Step>
+<Step title="Adres verin">
+
+```tsx title="routes/_app/gift-cards.tsx"
+export const Route = createFileRoute("/_app/gift-cards")({ component: GiftCardsPage })
+```
+
+</Step>
+<Step title="Menüye ekleyin">
+
+```ts title="lib/nav.ts"
+{ to: "/gift-cards", label: m.gift_cards(), permission: "customers:read" },
+```
+
+Yetkisi olmayan kişi menü kaydını görmez ve sayfayı açamaz. API her durumda yeniden kontrol eder. Sayfanın yüklediği veriyi `lib/screenReads.ts` içine de yazın. Böylece biri menü kaydının üzerine gelince yükleme başlar.
+
+</Step>
+</Steps>
+
+## Hangi bileşenler kullanılır?
+
+Yalnız `@openmers/ui` bileşenleri. Yerleşim Tailwind sınıflarıyla yapılır. Kendi CSS'iniz, başka kitaplık ve sabit renk kullanılmaz. Bunu `pnpm check:admin-ui` denetler. Eksik bir bileşeni önce `packages/ui` içine ekleyin. En sık kullanılanlar [uygulama sayfaları](/develop/app-pages) sayfasında.
+
+## Metinler nereye yazılır?
+
+`apps/admin/messages` içindeki `en.json`, `tr.json` ve `ar.json` dosyalarına. Ardından `pnpm messages` onlardan `m.gift_cards()` işlevini üretir. Eksikleri `pnpm check:messages` bulur.
+
+## Biten sayfada neler olmalı?
+
+- [Form](/develop/admin-forms), veri yeniden yüklenince yazılanı korur.
+- [Asistan](/develop/core-api) aynı işi yapabilir.
+- [Testi](/develop/core-testing) vardır.
+- Belgelerde `pnpm docs:media` ile çekilmiş görseli vardır.

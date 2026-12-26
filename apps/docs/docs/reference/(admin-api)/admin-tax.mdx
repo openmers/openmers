@@ -1,0 +1,148 @@
+---
+title: "Admin API: Tax"
+description: "Calls of the Admin API under tax, with permission, input and answer."
+sidebar:
+  label: "Tax"
+---
+
+## tax.categories.list
+
+List tax categories and their rates; use a code as taxCategoryCode.
+
+`POST /rpc/admin/tax/categories/list` Permission: `products:read`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    code: string
+    name: string
+    rates: {
+      zone: string
+      zoneId: string
+      rateBp: number
+    }[]
+  }[]
+  zones: {
+    id: string
+    name: string
+  }[]
+}
+```
+
+## tax.external.get
+
+Read whether external tax is on for this channel and configured on the server.
+
+`POST /rpc/admin/tax/external/get` Permission: `settings:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  enabled: boolean
+  configured: boolean
+}
+```
+
+## tax.external.update
+
+Turn external tax on or off for the current channel.
+
+`POST /rpc/admin/tax/external/update` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  enabled: boolean
+}
+```
+
+**Answer**: Same as [`tax.external.get`](#taxexternalget)
+
+## tax.presets.list
+
+List countries with a built-in tax preset and their rates.
+
+`POST /rpc/admin/tax/presets/list` Permission: `settings:read`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  reviewed: string
+  items: {
+    country: string
+    pricesIncludeTax: boolean
+    rates: {
+      code: string
+      rateBp: number
+    }[]
+  }[]
+}
+```
+
+## tax.presets.use
+
+Apply a country's tax preset: creates or updates that country's tax zone and rates.
+
+`POST /rpc/admin/tax/presets/use` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  country: string
+}
+```
+
+**Answer**
+
+```ts
+{
+  zone: string
+  created: number
+  updated: number
+  unchanged: number
+}
+```
+
+## tax.rates.set
+
+Set or clear one tax rate for a zone and category (basis points, 20% = 2000). Clearing a rate in use is refused; set 0 instead.
+
+`POST /rpc/admin/tax/rates/set` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  zoneId: string // up to 64 characters
+  categoryCode: string // up to 64 characters
+  rateBp: number | null
+}
+```
+
+**Answer**
+
+```ts
+{
+  change: "created" | "updated" | "deleted" | "unchanged"
+}
+```

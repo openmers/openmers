@@ -1,0 +1,60 @@
+---
+title: "Shop API: Blog comments"
+description: "Shop API'nin blogComments altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Blog comments"
+---
+
+## blogComments.list
+
+Bir yazının yorumları.
+
+`POST /rpc/shop/blogComments/list`
+
+**Girdi**
+
+```ts
+{
+  postId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    authorName: string
+    body: string
+    createdAt: number
+  }[]
+}
+```
+
+## blogComments.create
+
+Yorum gönderir.
+
+`POST /rpc/shop/blogComments/create`
+
+**Girdi**
+
+```ts
+{
+  postId: string // up to 64 characters
+  authorName: string // up to 100 characters
+  authorEmail?: string | null
+  body: string // up to 5000 characters
+  website?: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  status: "pending" | "spam"
+}
+```

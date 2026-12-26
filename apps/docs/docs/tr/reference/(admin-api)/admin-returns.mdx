@@ -1,0 +1,298 @@
+---
+title: "Admin API: Returns"
+description: "Admin API'nin returns altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Returns"
+---
+
+## returns.settings.get
+
+Read the current channel's return settings.
+
+`POST /rpc/admin/returns/settings/get` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  maxDays: number // 1 to 365
+  description: string // up to 4000 characters
+  customerCanRequest: boolean
+  autoApprove: boolean
+  autoCompleteDelivered: boolean
+  rules: {
+    restockingPercent: number // 0 to 100
+    shippingFee: number // 0 to 100000000
+    finalSaleTag: string // up to 100 characters
+  }
+}
+```
+
+## returns.settings.update
+
+Update the current channel's return window, text, request policy, fees, final-sale label and delivered-order auto-completion.
+
+`POST /rpc/admin/returns/settings/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  maxDays?: number // 1 to 365
+  description?: string // up to 4000 characters
+  customerCanRequest?: boolean
+  autoApprove?: boolean
+  autoCompleteDelivered?: boolean
+  rules?: {
+    restockingPercent: number // 0 to 100
+    shippingFee: number // 0 to 100000000
+    finalSaleTag: string // up to 100 characters
+  }
+}
+```
+
+**Yanıt**: Şununla aynı: [`returns.settings.get`](#returnssettingsget)
+
+## returns.list
+
+List returns, newest first; filter by order and state.
+
+`POST /rpc/admin/returns/list` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  orderId?: string // up to 64 characters
+  state?: "requested" | "approved" | "received" | "rejected"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    orderId: string
+    state: "requested" | "approved" | "received" | "rejected"
+    kind: "withdrawal" | "other"
+    createdAt: number
+    noticeAt: number | null
+    rejectionReason: string | null
+    returnCode: string | null
+    shipmentCarrier: string | null
+    orderNumber: string
+  }[]
+  nextCursor: string | null
+}
+```
+
+## returns.get
+
+Read one return with its lines. When manualRefund is set, pay it back outside the system and record it with the payments refund tool using idempotencyKey return:&#60;returnId&#62;:&#60;paymentId&#62;.
+
+`POST /rpc/admin/returns/get` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  return: {
+    id: string
+    orderId: string
+    state: "requested" | "approved" | "received" | "rejected"
+    kind: "withdrawal" | "other"
+    createdAt: number
+    noticeAt: number | null
+    rejectionReason: string | null
+    returnCode: string | null
+    shipmentCarrier: string | null
+    reason: string | null
+    wantsInstead?: string | null
+    noticeChannel: string | null
+    shipmentStatus: "awaiting" | "shipped" | "delivered" | null
+    trackingNumber: string | null
+    lines: {
+      orderLineId: string
+      quantity: number
+      restockable: boolean
+    }[]
+    restockingPercent?: number
+    returnShippingFee?: number
+    exchange?: {
+      draft: string
+      number: string
+      order: string | null
+    } | null
+  }
+  manualRefund: {
+    paymentId: string
+    amount: number
+  } | null
+}
+```
+
+## returns.create
+
+Open a return for a customer without the shop window.
+
+`POST /rpc/admin/returns/create` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  lines: {
+    orderLineId: string // up to 64 characters
+    quantity: number // 1 or more
+    restockable?: boolean
+  }[] // up to 100
+  kind: "withdrawal" | "other"
+  reason?: string // up to 500 characters
+  noticeChannel?: "form" | "email" | "written"
+  autoApprove?: boolean
+  waiveFees?: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+}
+```
+
+## returns.approve
+
+Approve a requested return.
+
+`POST /rpc/admin/returns/approve` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## returns.reject
+
+Reject a requested or approved return; the optional reason is e-mailed to the customer.
+
+`POST /rpc/admin/returns/reject` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  reason?: string // up to 1000 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## returns.receive
+
+Receive an approved return, restock its lines and queue the customer's refund.
+
+`POST /rpc/admin/returns/receive` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  restock?: {
+    orderLineId: string // up to 64 characters
+    restockable: boolean
+  }[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## returns.exchange
+
+Send a replacement instead of a refund: starts a free draft order with the goods of a return that was not received yet. Change its items or prices with the draft order tools; deleting the draft brings the refund back.
+
+`POST /rpc/admin/returns/exchange` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  draft: string
+}
+```
+
+## returns.setShipment
+
+Record the return shipment's code, carrier and status.
+
+`POST /rpc/admin/returns/setShipment` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  returnCode?: string // up to 120 characters
+  carrier?: string // up to 120 characters
+  trackingNumber?: string // up to 120 characters
+  status: "awaiting" | "shipped" | "delivered"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```

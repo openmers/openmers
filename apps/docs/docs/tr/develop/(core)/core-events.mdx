@@ -1,0 +1,78 @@
+---
+title: "Arka plandaki işler nasıl yürür?"
+description: "Outbox tablosu, olaylar ve işler, işleyiciler, yeniden deneme ve kendi olayınızı eklemek."
+sidebar:
+  label: "Olaylar ve işler"
+---
+
+Bir komut, değişikliği ve onun doğurduğu işleri tek adımda yazar. İşler `outbox` tablosunda birer satırdır. İşçi bu satırları alır ve başarısız olanları yeniden dener. Sunucu durduğu için e-posta kaybolmaz, kaydedilmemiş bir sipariş için de e-posta gitmez.
+
+```text
+sipariş ver ──► atomic: sipariş + "order.placed"
+                              │
+                     işçi ◄───┘ yaklaşık bir saniye içinde
+                     ├── e-postayı gönderir
+                     ├── raporlara ekler
+                     ├── webhook'lara haber verir
+                     └── dinleyen uygulama ve ajanları çalıştırır
+```
+
+## Olay nasıl eklenir?
+
+<Steps>
+<Step title="Ad verin">
+
+```ts
+export const GIFT_NOTE_ADDED = defineEvent<"gift_note.added", { order: string }>("gift_note.added")
+```
+
+Adlar küçük harflidir ve noktayla ayrılır. İçeriğe public id yazılır, ad, adres veya kaydın tamamı yazılmaz.
+
+</Step>
+<Step title="Değişiklikle birlikte yazın">
+
+```ts
+await ctx.platform.atomic([
+  saveNote,
+  enqueueStatement(
+    ctx.platform.db,
+    { kind: "event", event: GIFT_NOTE_ADDED.name, payload: { order } },
+    ctx.now,
+  ),
+])
+```
+
+</Step>
+<Step title="İşleyin">
+
+```ts
+export const giftNoteHandlers = defineHandlers({
+  "gift_note.added": async (job, { platform, now }) => {
+    const order = String(job.payload.order)
+    // read what is current, then act
+  },
+})
+```
+
+İşleyicileri `apps/api/src/server.ts` ve `apps/api/src/worker/jobHandlers.ts` içindeki `composeJobHandlers` çağrısına ekleyin. İlki Node.js, ikincisi Cloudflare içindir.
+
+</Step>
+</Steps>
+
+İşleyicisi olmayan olay hata verir. Olay yalnız başkalarına haber veriyorsa `packages/core/src/jobs/unconsumed.ts` listesine ekleyin.
+
+## İşleyici nelere dikkat etmeli?
+
+**İki kez çalışabilir.** İşçi, işi bitirip bunu kaydetmeden durabilir. İkinci çalışmayı zararsız yapın: e-postaya sabit bir anahtar verin, var olan satırı atlayan bir ekleme kullanın.
+
+**Bir olayı birden çok işleyici dinleyebilir.** Biri hata verse de hepsi çalışır. Sonra işin tamamı yeniden denenir.
+
+## İş başarısız olunca ne olur?
+
+Bir dakika bekler, sonra iki, dört diye artar. Bekleme en fazla bir saattir. On denemeden sonra vazgeçilir. Ekip bu işleri **Ayarlar → Arka plan işleri** altında görür ve yeniden başlatabilir. Biten satırlar bir hafta sonra silinir.
+
+## İş nasıl ileri bir zamana bırakılır?
+
+`enqueueStatement` işlevine `availableAt` verin. `dedupeKey` verirseniz ilki beklerken aynı iş ikinci kez eklenmez. Tekrarlanan iş için [zamanlı görev](/develop/core-schedules) kullanın.
+
+Uygulama yazanlar bunların hiçbiriyle uğraşmaz. [Uygulama olayları](/develop/app-events) `app.json` içinde bir satırdır. Diğer sistemler [webhook](/develop/webhooks) alır.

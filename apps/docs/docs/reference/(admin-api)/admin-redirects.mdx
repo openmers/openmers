@@ -1,0 +1,149 @@
+---
+title: "Admin API: Redirects"
+description: "Calls of the Admin API under redirects, with permission, input and answer."
+sidebar:
+  label: "Redirects"
+---
+
+## redirects.list
+
+List the current channel's URL redirects.
+
+`POST /rpc/admin/redirects/list` Permission: `settings:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  q?: string // up to 200 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    fromPath: string
+    toPath: string
+    status: 301 | 302
+    source: "manual" | "import" | "auto"
+    hits: number
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## redirects.create
+
+Create a 301/302 redirect for the current channel.
+
+`POST /rpc/admin/redirects/create` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  fromPath: string // up to 500 characters
+  toPath: string // up to 500 characters
+  status?: 301 | 302
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  fromPath: string
+  toPath: string
+  status: 301 | 302
+}
+```
+
+## redirects.update
+
+Update a redirect's target path and/or status code; chains are collapsed.
+
+`POST /rpc/admin/redirects/update` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  fromPath: string // up to 500 characters
+  toPath: string // up to 500 characters
+  status?: 301 | 302
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  fromPath: string
+  toPath: string
+  status: 301 | 302
+}
+```
+
+## redirects.delete
+
+Delete a redirect by its source path.
+
+`POST /rpc/admin/redirects/delete` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  fromPath: string // up to 500 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  fromPath: string
+}
+```
+
+## redirects.import
+
+Import up to 250 redirects; per-row results.
+
+`POST /rpc/admin/redirects/import` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  items: {
+    fromPath: string // up to 500 characters
+    toPath: string // up to 500 characters
+    status?: 301 | 302
+  }[] // up to 250
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    index: number // 0 or more
+    fromPath: string
+    status: "created" | "skipped"
+    reason?: string // up to 500 characters
+  }[]
+  created: number // 0 or more
+  skipped: number // 0 or more
+}
+```

@@ -1,0 +1,90 @@
+---
+title: "How do you add a page to the storefront?"
+description: "How an address becomes a page, where data is loaded, and how to add a page of your own."
+sidebar:
+  label: "Pages of the theme"
+---
+
+The storefront is an Astro app that renders on the server. [Themes](/develop/themes) covers how it looks. This page shows how a page gets its data and how you add one.
+
+## How does an address become a page?
+
+| Part | Does |
+| --- | --- |
+| `src/middleware.ts` | Finds shop, market and language, and guards forms |
+| `src/pages/` | One file for each fixed address, `[...path].astro` for products, collections and content |
+| `src/lib/` | Loads data and handles forms, in plain TypeScript |
+| `src/themes/default/templates/` | Draws the page from props |
+
+A template never loads anything. That way it can be redesigned without breaking a purchase, and the logic can be tested without a browser.
+
+## How do you add a page?
+
+This adds `/care` with the products of one collection.
+
+<Steps>
+<Step title="Load the data">
+
+```ts title="src/lib/carePage.ts"
+import { createShopApi } from "./api"
+import { type VisitorContext, visitorFrom } from "./visitor"
+
+export async function loadCarePage(context: VisitorContext, lang: string) {
+  const api = createShopApi(lang, visitorFrom(context))
+  const collection = await api.catalog.collection({ slug: "care" })
+  const { items } = await api.catalog.list({ collection: collection.publicId, limit: 12 })
+  return { title: collection.name, items }
+}
+```
+
+</Step>
+<Step title="Draw it">
+
+```astro title="src/themes/default/templates/care.astro"
+---
+import Layout from "../Layout.astro"
+import Button from "../components/ui/Button.astro"
+
+const { lang, defaultLang, title, items } = Astro.props
+---
+
+<Layout title={title} lang={lang} defaultLang={defaultLang} canonicalPath="/care" description="">
+  <h1 class="mb-6 text-3xl font-semibold">{title}</h1>
+  <ul class="grid gap-4 sm:grid-cols-3">
+    {items.map((item) => <li><Button href={`/products/${item.slug}`} variant="link">{item.name}</Button></li>)}
+  </ul>
+</Layout>
+```
+
+</Step>
+<Step title="Give it an address">
+
+```astro title="src/pages/[lang]/care.astro"
+---
+import { loadCarePage } from "../../lib/carePage"
+import CareView from "../../themes/default/templates/care.astro"
+
+const { lang, defaultLang } = Astro.locals
+const page = await loadCarePage(Astro, lang)
+---
+
+<CareView {...page} lang={lang} defaultLang={defaultLang} />
+```
+
+</Step>
+</Steps>
+
+The folder is `[lang]`, but the visitor does not see it. The middleware leads `/care` there for the main language and `/tr/care` for Turkish.
+
+A page of text needs no code. Create it under **Pages** in the admin.
+
+## How do you handle a form?
+
+Post it to the same address, as the cart does in `src/lib/cartActions.ts`: read the `FormData`, make the call, and answer with a redirect. Then it works without JavaScript, and reloading does not send it twice. Add a script only to make it smoother.
+
+## What do you keep in mind?
+
+- Texts come from `m.…()`, never written into the template. See [Translations](/develop/translations).
+- Everything about one person has `cache-control: private, no-store`.
+- Links use `buildPath` from `src/lib/routes.ts`, so that `/products` is `/urunler` in Turkish.
+- The page works on a phone and with the keyboard.

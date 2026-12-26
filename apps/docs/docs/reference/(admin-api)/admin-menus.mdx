@@ -1,0 +1,132 @@
+---
+title: "Admin API: Menus"
+description: "Calls of the Admin API under menus, with permission, input and answer."
+sidebar:
+  label: "Menus"
+---
+
+## menus.list
+
+List navigation menus of the current channel.
+
+`POST /rpc/admin/menus/list` Permission: `pages:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    publicId: string
+    handle: string
+    title: string
+    version: number
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## menus.get
+
+Read a navigation menu and its item tree.
+
+`POST /rpc/admin/menus/get` Permission: `pages:read`
+
+**Input**
+
+```ts
+{
+  handle: string // up to 40 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  handle: string
+  title: string
+  version: number
+  items: object[]
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## menus.set
+
+Create or replace a navigation menu tree.
+
+`POST /rpc/admin/menus/set` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  handle: string // up to 40 characters
+  title: string // up to 200 characters
+  version?: number // 0 or more
+  items: object[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+  handle: string
+  version: number
+}
+```
+
+## menus.duplicate
+
+Copy a navigation menu and its items under a new handle in the same channel.
+
+`POST /rpc/admin/menus/duplicate` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  handle: string // up to 40 characters
+}
+```
+
+**Answer**: Same as [`menus.set`](#menusset)
+
+## menus.delete
+
+Delete a navigation menu and its items.
+
+`POST /rpc/admin/menus/delete` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  handle: string // up to 40 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```

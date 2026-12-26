@@ -1,0 +1,601 @@
+---
+title: "Shop API: Catalog"
+description: "Shop API'nin catalog altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Catalog"
+---
+
+## catalog.post
+
+Bir blog yazısı.
+
+`GET /api/catalog/post`
+
+**Girdi**
+
+```ts
+{
+  slug: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  title: string
+  excerpt: string | null
+  bodyMd: string
+  seoTitle: string | null
+  seoDescription: string | null
+  robots: string | null
+  slug: string
+  authorName: string | null
+  commentsEnabled: boolean
+  publishedAt: number
+  updatedAt: number
+  tags: {
+    name: string
+    slug: string
+  }[]
+  alternates: {
+    lang: string
+    slug: string
+  }[]
+  cover: {
+    url: string
+    alt?: string
+  } | null
+  fields: {
+    key: string
+    name: string
+    type: string
+    value: unknown
+  }[]
+}
+```
+
+## catalog.posts
+
+Blog yazıları, en yenisi önce.
+
+`GET /api/catalog/posts`
+
+**Girdi**
+
+```ts
+{
+  tag?: string // up to 200 characters
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    title: string
+    excerpt: string | null
+    slug: string
+    publishedAt: number
+    tags: {
+      name: string
+      slug: string
+    }[]
+    cover: {
+      url: string
+      alt?: string
+    } | null
+  }[]
+  nextCursor: string | null
+}
+```
+
+## catalog.postTag
+
+Bir blog etiketi ve yazıları.
+
+`GET /api/catalog/post-tag`
+
+**Girdi**
+
+```ts
+{
+  slug: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  name: string
+  slug: string
+  alternates: {
+    lang: string
+    slug: string
+  }[]
+}
+```
+
+## catalog.channelInfo
+
+Mağazanın dilleri, para birimleri, markası ve ayarları. Önce bunu okuyun.
+
+`GET /api/catalog/channel-info`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  code: string
+  name: string | null
+  country: string | null
+  type: "b2c" | "b2b" | "hybrid"
+  defaultLang: string
+  texts: Record<string, Record<string, string>>
+  langs: string[]
+  markets: {
+    id: string
+    name: string
+    currency: string
+    lang: string
+  }[]
+  checkoutFields: {
+    company: "required" | "optional" | "hidden"
+    addressLine2: "required" | "optional" | "hidden"
+    phone: "required" | "optional" | "hidden"
+    district: "required" | "optional" | "hidden"
+    state: "required" | "optional" | "hidden"
+    postalCode: "required" | "optional" | "hidden"
+    taxId: "required" | "optional" | "hidden"
+  }
+  customerEvents: {
+    askConsent: boolean
+    pixels: {
+      id: string
+      name: string // up to 60 characters
+      purpose: "analytics" | "marketing"
+      enabled: boolean
+      kind: "google"
+      tag: string
+    } | {
+      id: string
+      name: string // up to 60 characters
+      purpose: "analytics" | "marketing"
+      enabled: boolean
+      kind: "meta"
+      tag: string
+    } | {
+      id: string
+      name: string // up to 60 characters
+      purpose: "analytics" | "marketing"
+      enabled: boolean
+      kind: "custom"
+      code: string // up to 20000 characters
+    }[] // up to 10
+  }
+  tipPercents: number[] | null
+  timezone: string
+  themeVars?: Record<string, string>
+  closed: {
+    message: string
+    password: boolean
+  } | null
+  sendsEmail: boolean
+  apps: {
+    key: string
+    pages: {
+      path: string
+      title: Record<string, string>
+    }[]
+    places: ("home" | "collection" | "product" | "cart" | "order" | "footer")[]
+    product: boolean
+    version: number
+    loads: Record<string, string>
+  }[]
+  brand: {
+    logoUrl: string | null
+    address: string
+    contactEmail: string
+    description: Record<string, string>
+  }
+}
+```
+
+## catalog.list
+
+Mağazanın veya bir koleksiyonun ürünleri, sayfa sayfa.
+
+`GET /api/catalog/list`
+
+**Girdi**
+
+```ts
+{
+  collection?: string // up to 64 characters
+  facets?: string[] // up to 10
+  sort?: "default" | "name" | "newest" | "price" | "price_desc" | "sales"
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    product: string
+    slug: string
+    name: string
+    sku: string
+    thumb: {
+      url: string
+      width: number | null
+      height: number | null
+      srcset: string | null
+      alt?: string
+    } | null
+    priceMin: number | null
+    priceMax: number | null
+    priceWas: number | null
+    currency: string
+    stockBucket: "out" | "low" | "in_stock"
+    leadTimeDays: number | null
+  }[]
+  nextCursor: string | null
+}
+```
+
+## catalog.facets
+
+Filtre değerleri ve her birindeki ürün sayısı.
+
+`GET /api/catalog/facets`
+
+**Girdi**
+
+```ts
+{
+  collection?: string // up to 64 characters
+  facets?: string[] // up to 10
+  q?: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    facet: string
+    value: string
+    count: number
+  }[]
+}
+```
+
+## catalog.search
+
+Bir metinle eşleşen ürünler.
+
+`GET /api/catalog/search`
+
+**Girdi**
+
+```ts
+{
+  collection?: string // up to 64 characters
+  facets?: string[] // up to 10
+  q: string // up to 200 characters
+  sort?: "default" | "name" | "newest" | "price" | "price_desc" | "sales"
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Yanıt**: Şununla aynı: [`catalog.list`](#cataloglist)
+
+## catalog.related
+
+Bir ürünün yanında gösterilen ürünler.
+
+`GET /api/catalog/related`
+
+**Girdi**
+
+```ts
+{
+  product: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`catalog.list`](#cataloglist)
+
+## catalog.product
+
+Ürün sayfasının gösterdiği her şey.
+
+`GET /api/catalog/product`
+
+**Girdi**
+
+```ts
+{
+  slug: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  product: Record<string, unknown>
+}
+```
+
+## catalog.collection
+
+Koleksiyon, üst ve alt koleksiyonlarıyla.
+
+`GET /api/catalog/collection`
+
+**Girdi**
+
+```ts
+{
+  slug: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  name: string
+  description: string | null
+  seoTitle: string | null
+  seoDescription: string | null
+  robots: string | null
+  slug: string
+  parent: {
+    name: string
+    slug: string
+  } | null
+  children: {
+    name: string
+    slug: string
+  }[]
+  image: {
+    url: string
+    alt?: string
+  } | null
+  defaultSort: "default" | "name" | "newest" | "price" | "price_desc" | "sales"
+  alternates: {
+    lang: string
+    slug: string
+  }[]
+  fields: {
+    key: string
+    name: string
+    type: string
+    value: unknown
+  }[]
+}
+```
+
+## catalog.page
+
+Yayındaki bir içerik sayfası.
+
+`GET /api/catalog/page`
+
+**Girdi**
+
+```ts
+{
+  slug: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  title: string
+  bodyMd: string
+  seoTitle: string | null
+  seoDescription: string | null
+  robots: string | null
+  slug: string
+  alternates: {
+    lang: string
+    slug: string
+  }[]
+  fields: {
+    key: string
+    name: string
+    type: string
+    value: unknown
+  }[]
+}
+```
+
+## catalog.menu
+
+Bağlantıları hazır bir menü. Bilinmeyen menü boş döner.
+
+`GET /api/catalog/menu`
+
+**Girdi**
+
+```ts
+{
+  handle: string // up to 40 characters
+  lang?: string // up to 16 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  handle: string
+  items: object[]
+}
+```
+
+## catalog.legalPages
+
+Koşullar ve gizlilik gibi yasal sayfalar.
+
+`GET /api/catalog/legal-pages`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    role: "terms" | "privacy" | "returns" | "shipping" | "distance-sales" | "pre-information" | "contact" | "legal-notice"
+    title: string
+    slug: string
+  }[]
+}
+```
+
+## catalog.resolveSlug
+
+Adı değişen ürün veya koleksiyonun güncel adresi.
+
+`GET /api/catalog/resolve-slug`
+
+**Girdi**
+
+```ts
+{
+  slug: string // up to 200 characters
+  kind?: "product" | "collection" | "page" | "post" | "postTag"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  slug: string
+}
+```
+
+## catalog.redirect
+
+Eski bir adresin nereye gittiği.
+
+`GET /api/catalog/redirect`
+
+**Girdi**
+
+```ts
+{
+  path: string // up to 500 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  to: string
+  status: 301 | 302
+}
+```
+
+## catalog.feed
+
+Alışveriş akışları için ürünler.
+
+`GET /api/catalog/feed`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 64 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    product: string
+    variant: string
+    slug: string
+    name: string
+    options: string
+    sku: string
+    brand: string | null
+    description: string | null
+    productType: string | null
+    googleCategory: string | null
+    barcode: string | null
+    price: number | null
+    was: number | null
+    currency: string
+    stockBucket: "out" | "low" | "in_stock"
+    image: {
+      url: string
+      width: number | null
+      height: number | null
+      srcset: string | null
+      alt?: string
+    } | null
+  }[]
+  nextCursor: string | null
+}
+```
+
+## catalog.sitemap
+
+Site haritası için adresler.
+
+`GET /api/catalog/sitemap`
+
+**Girdi**
+
+```ts
+{
+  type: "products" | "collections" | "pages" | "posts"
+  lang: string // up to 16 characters
+  cursor?: string // up to 64 characters
+  limit?: number // 1 to 1000
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    slug: string
+    lastmod: number
+    alternates: {
+      lang: string
+      slug: string
+    }[]
+  }[]
+  nextCursor: string | null
+}
+```

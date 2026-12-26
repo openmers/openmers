@@ -1,0 +1,281 @@
+---
+title: "Admin API: Shipping methods"
+description: "Admin API'nin shippingMethods altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Shipping methods"
+---
+
+## shippingMethods.optionsGet
+
+Read how this channel sends: package weight, warehouse routing, delivery rules of the checkout and delivery estimates.
+
+`POST /rpc/admin/shippingMethods/optionsGet` Yetki: `settings:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  packageWeight: number // 0 to 100000
+  sameCountryFirst: boolean
+  rules: {
+    id: string // up to 64 characters
+    name: string // up to 200 characters
+    enabled: boolean
+    action: "hide" | "rename" | "first" | "last"
+    methods: string[] // up to 100
+    title?: string // up to 200 characters
+    when: {
+      countries?: string[] // up to 250
+      postalCodes?: string[] // up to 500
+      minOrder?: number // 0 or more
+      maxOrder?: number // 0 or more
+      collections?: string[] // up to 50
+    }
+  }[] // up to 50
+  estimates: {
+    enabled: boolean
+    handlingDays: number // 0 to 120
+    cutoffHour: number // 1 to 24
+    workDays: number[] // up to 7
+    transit: Record<string, {
+      min: number // 0 to 120
+      max: number // 0 to 120
+    }>
+  }
+}
+```
+
+## shippingMethods.optionsUpdate
+
+Set the package weight, whether a warehouse in the buyer's country is used first, the checkout's delivery rules (hide, rename or move shipping methods; the list is replaced as a whole) and the delivery estimates buyers see.
+
+`POST /rpc/admin/shippingMethods/optionsUpdate` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  packageWeight?: number // 0 to 100000
+  sameCountryFirst?: boolean
+  rules?: {
+    id: string // up to 64 characters
+    name: string // up to 200 characters
+    enabled: boolean
+    action: "hide" | "rename" | "first" | "last"
+    methods: string[] // up to 100
+    title?: string // up to 200 characters
+    when: {
+      countries?: string[] // up to 250
+      postalCodes?: string[] // up to 500
+      minOrder?: number // 0 or more
+      maxOrder?: number // 0 or more
+      collections?: string[] // up to 50
+    }
+  }[] // up to 50
+  estimates?: {
+    enabled: boolean
+    handlingDays: number // 0 to 120
+    cutoffHour: number // 1 to 24
+    workDays: number[] // up to 7
+    transit: Record<string, {
+      min: number // 0 to 120
+      max: number // 0 to 120
+    }>
+  }
+}
+```
+
+**Yanıt**: Şununla aynı: [`shippingMethods.optionsGet`](#shippingmethodsoptionsget)
+
+## shippingMethods.list
+
+List shipping methods of the current channel and methods with no channel.
+
+`POST /rpc/admin/shippingMethods/list` Yetki: `settings:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    publicId: string
+    name: string
+    description: string | null
+    zoneId: string | null
+    checkerCode: string | null
+    checkerArgs: Record<string, unknown> | null
+    calculatorCode: string
+    calculatorArgs: Record<string, unknown>
+    taxCategoryCode: string
+    pickupLocationId: string | null
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## shippingMethods.get
+
+Read one shipping method with its channels.
+
+`POST /rpc/admin/shippingMethods/get` Yetki: `settings:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  name: string
+  description: string | null
+  zoneId: string | null
+  checkerCode: string | null
+  checkerArgs: Record<string, unknown> | null
+  calculatorCode: string
+  calculatorArgs: Record<string, unknown>
+  taxCategoryCode: string
+  pickupLocationId: string | null
+  createdAt: number
+  updatedAt: number
+  channelIds: string[]
+}
+```
+
+## shippingMethods.create
+
+Create a shipping method; it is offered on the current channel. calculatorArgs are in the channel's default currency; add calculatorArgs.currencies, e.g. &#123;EUR: &#123;amount: 450&#125;&#125;, to offer it in others. For local delivery use checkerCode "limits" with checkerArgs &#123;postalCodes: ["341*"], minOrder: 20000&#125;.
+
+`POST /rpc/admin/shippingMethods/create` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 200 characters
+  description?: string | null
+  zoneId?: string | null
+  checkerCode?: string | null
+  checkerArgs?: Record<string, unknown> | null
+  calculatorCode: string // up to 100 characters
+  calculatorArgs?: Record<string, unknown>
+  taxCategoryCode: string // up to 100 characters
+  pickupLocationId?: string | null
+  publicId?: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## shippingMethods.update
+
+Update a shipping method's calculator, zone or tax category. calculatorArgs replaces the whole set, fees per currency (calculatorArgs.currencies) included.
+
+`POST /rpc/admin/shippingMethods/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  patch: {
+    name?: string // up to 200 characters
+    description?: string | null
+    zoneId?: string | null
+    checkerCode?: string | null
+    checkerArgs?: Record<string, unknown> | null
+    calculatorCode?: string // up to 100 characters
+    calculatorArgs?: Record<string, unknown>
+    taxCategoryCode?: string // up to 100 characters
+    pickupLocationId?: string | null
+  }
+}
+```
+
+**Yanıt**: Şununla aynı: [`shippingMethods.create`](#shippingmethodscreate)
+
+## shippingMethods.duplicate
+
+Copy a shipping method with its rates and rules as a new inactive one (no channels).
+
+`POST /rpc/admin/shippingMethods/duplicate` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`shippingMethods.create`](#shippingmethodscreate)
+
+## shippingMethods.delete
+
+Delete an unused shipping method; methods in use must be unassigned instead.
+
+`POST /rpc/admin/shippingMethods/delete` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`shippingMethods.create`](#shippingmethodscreate)
+
+## shippingMethods.setChannels
+
+Replace a shipping method's channel assignment; an empty list disables it everywhere.
+
+`POST /rpc/admin/shippingMethods/setChannels` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  channelIds: string[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  channelIds: string[]
+}
+```

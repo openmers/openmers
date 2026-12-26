@@ -1,0 +1,81 @@
+---
+title: "Kendi vitrininizi nasıl yazarsınız?"
+description: "İstediğiniz çatıyı Shop API'ye bağlayın: küçük bir istemci, çerezler, diller ve sizin üstlendikleriniz."
+sidebar:
+  label: "Kendi vitrininiz"
+---
+
+Openmers ile gelen vitrin, Shop API'nin bir istemcisidir. İstediğiniz çatıyla başka bir tane yazabilirsiniz. Önce [temayı değiştirmeyi](/develop/themes) düşünün. Çok daha az iştir ve güncellemeleri almaya devam edersiniz.
+
+## Nasıl bağlanır?
+
+API'yi ziyaretçinin tarayıcısından değil **sunucunuzdan** çağırın. API CORS başlığı göndermez. Sunucunuz ziyaretçinin çerezlerini iki yönde de aktarır, çünkü sepet ve oturum onların içindedir.
+
+```ts title="shop.ts"
+const ORIGIN = process.env.SHOP_ORIGIN ?? "http://localhost:3000"
+
+export class ShopError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+    readonly data?: unknown,
+  ) {
+    super(message)
+  }
+}
+
+/** The shop as one visitor sees it. `cookies` are the visitor's own. */
+export function shopFor(cookies: Map<string, string>, lang = "en") {
+  async function send(path: string, init: RequestInit = {}) {
+    const res = await fetch(`${ORIGIN}${path}`, {
+      ...init,
+      headers: {
+        "content-type": "application/json",
+        "x-openmers-lang": lang,
+        cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join("; "),
+        ...init.headers,
+      },
+    })
+    for (const cookie of res.headers.getSetCookie()) {
+      const [pair = ""] = cookie.split(";")
+      const at = pair.indexOf("=")
+      cookies.set(pair.slice(0, at), pair.slice(at + 1))
+    }
+    const body = await res.json()
+    if (!res.ok) throw new ShopError(body.code, body.message, body.data)
+    return body
+  }
+  return {
+    read: (name: string, query: Record<string, string> = {}) =>
+      send(`/api/catalog/${name}?${new URLSearchParams(query)}`),
+    call: (path: string, input: object = {}, headers?: Record<string, string>) =>
+      send(`/rpc/shop/${path}`, { method: "POST", body: JSON.stringify(input), headers }),
+  }
+}
+```
+
+Sonraki sayfalar bu iki işlevi kullanır. Aldığınız `Set-Cookie` başlıklarını tarayıcıya değiştirmeden iletin. `HttpOnly` ve çerezin bitiş zamanı onların içindedir.
+
+Kodunuz deponun içindeyse `@openmers/contract/client` içindeki `createShopClient` işlevini kullanın. Bütün çağrıların tiplerini bilir.
+
+## Önce ne okunur?
+
+```ts
+const info = await shopFor(new Map()).read("channel-info")
+```
+
+Diller, para birimleri, pazarlar, mağazanın adı, logosu ve metinleri, sipariş formunun sorduğu alanlar ve mağazanın kapalı olup olmadığı bu yanıttadır. Birkaç saniye saklayabilirsiniz.
+
+## Dil ve para birimi nasıl seçilir?
+
+Her çağrıda `x-openmers-lang` ve `x-openmers-currency` gönderin. Sunucunuz API'yi başka adresten çağırıyorsa ziyaretçinin alan adını `x-openmers-host` ile iletin. API doğru [kanalı](/settings/channels) böyle bulur.
+
+## Sunucunuz başka neleri üstlenir?
+
+- Ziyaretçinin adresini `x-forwarded-for` ile iletin ve sunucunuzu `OPENMERS_TRUSTED_PROXIES` listesine ekleyin. Yoksa bütün ziyaretçiler tek bir istek sınırını paylaşır.
+- Başka sitelerden gönderilen formları reddedin. API, sunucunuzun arkasından bunu göremez.
+- `OPENMERS_STOREFRONT_URL` değerini kendi adresiniz yapın. Ödeme sağlayıcıları ve e-postalar oraya yönlendirir.
+- E-postaların ve ödemenin gösterdiği sayfaları hazırlayın: sipariş, adres onayı, yeni parola ve ödemeden dönüş.
+- Başlıklar, açıklamalar, `hreflang` ve site haritası size aittir. API [gereken verileri](/reference/shop-catalog) verir.
+
+[Uygulamaların](/develop/storefront-apps) mağazaya eklediği bölümler yalnız Openmers ile gelen vitrinde görünür.

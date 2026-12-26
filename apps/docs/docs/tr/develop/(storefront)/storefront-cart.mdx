@@ -1,0 +1,69 @@
+---
+title: "Sepet nasıl çalışır?"
+description: "Ürün eklemek, iki sekmeden gelen değişiklikler, kuponlar, adresler ve kargo seçenekleri."
+sidebar:
+  label: "Sepet"
+---
+
+Sepet sunucuda durur. Ziyaretçide ona götüren imzalı `om_c` çerezi vardır. Her çağrı sepetin tamamını yeniden hesaplayıp döndürür. Yani fiyatları hiçbir zaman siz toplamazsınız.
+
+## Ürün nasıl eklenir?
+
+```ts
+const { cart } = await shop.call("cart/addLine", { variant: "var_24MVSGCH03", quantity: 2 })
+```
+
+Sepeti ilk ürün oluşturur. Ondan önce `cart/get` çağrısı `cart: null` döner.
+
+Satır, `variant` ve `lineKey` birlikte verilerek bulunur. Çünkü üzerinde farklı yazı olan iki aynı kupa iki satırdır.
+
+```ts
+await shop.call("cart/updateLine", { variant, lineKey, quantity: 3, version: cart.version })
+await shop.call("cart/removeLine", { variant, lineKey, version: cart.version })
+```
+
+## `version` ne işe yarar?
+
+Mağaza iki sekmede açık olabilir. Gösterdiğiniz sepetin `version` değerini gönderin. Sepet o zamandan beri değiştiyse çağrı `CART_CHANGED` döner. Sepeti yeniden okuyup gösterin ve kararı ziyaretçiye bırakın.
+
+## Neler ters gidebilir?
+
+| Kod | Ne demeli? |
+| --- | --- |
+| `INSUFFICIENT_STOCK` | İstenen kadar kalmadı |
+| `NOT_FOUND` | Ürün artık satılmıyor |
+| `COUPON_EXHAUSTED` | Kuponun kullanım hakkı bitti |
+| `INVALID_INPUT` | Hatalı alan `data.field` içinde |
+
+Satır sonradan da satılamaz duruma gelebilir. O zaman `available: false` olur ve çıkarılana kadar sipariş verilemez.
+
+## Toplam nasıl gösterilir?
+
+`subtotal - discount + shipping + taxAdded + tip = gross`. Bu satırların toplamı her zaman tutar. `tax`, `gross` içindeki bütün vergidir. `taxAdded` satırını yalnız sıfırdan farklıysa ayrı gösterin.
+
+## Kargo seçenekleri nasıl gelir?
+
+Seçenekler adrese bağlıdır:
+
+```ts
+let { cart } = await shop.call("cart/setAddress", {
+  email: "ada@example.com",
+  shipping: {
+    firstName: "Ada",
+    lastName: "Lovelace",
+    addressLine1: "Lindenstrasse 12",
+    city: "Berlin",
+    postalCode: "10969",
+    country: "DE",
+  },
+})
+const [option] = cart.shippingOptions
+;({ cart } = await shop.call("cart/setShippingMethod", {
+  method: option.id,
+  version: cart.version,
+}))
+```
+
+`needsShipping` değeri `false` ise bu adımı atlayın, örneğin indirilen ürünlerde. `pickup` içinde yer varsa `cart/setPickup` onlardan birini seçer ve ad yeterlidir.
+
+Bütün çağrılar [Shop API: Cart](/reference/shop-cart) sayfasında. Sırada [ödeme adımı](/develop/storefront-checkout) var.

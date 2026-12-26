@@ -1,0 +1,51 @@
+---
+title: "How does Openmers protect a shop?"
+description: "Sessions, permissions, API keys, secrets, personal data and what new code has to keep."
+sidebar:
+  label: "Security"
+---
+
+Every call is closed until its contract opens it. This page lists what is there and what your change must not weaken.
+
+## Who is asking?
+
+| Cookie or header | Who |
+| --- | --- |
+| `om_a` | Staff |
+| `om_s` | A signed-in customer |
+| `om_c` | A visitor's cart, signed |
+| `Authorization: Bearer` | A script or agent with an API key |
+
+Staff can turn on two-step sign-in. An API key never uses the rights over staff, roles, keys, the assistant and installing apps. It can also do no more than the person who made it.
+
+## How are permissions checked?
+
+A permission is `<record>:<action>`, such as `orders:write`. The guard of the route compares it with the role in this channel. The full list is under [Permissions](/reference/permissions). A role can also be limited to some records. Then a handler has to ask `assertRecordAccess` or `assertProductAccess` before it reads or changes one.
+
+To add a permission, extend `CORE_PERMISSIONS` in `packages/core/src/features/auth/permissions/registry.ts` and give it to roles in a migration if existing ones should have it.
+
+## Where do keys and passwords go?
+
+Provider keys are encrypted with `OPENMERS_KEK` and kept in their own table. A setting whose name looks like a secret is refused. No answer ever contains a stored key, and the assistant cannot read or enter one. Passwords are stored as hashes only.
+
+## How is personal data treated?
+
+- Without `customers:read_pii`, e-mails and phones are masked, for the assistant too.
+- [Events](/develop/core-events) and logs carry ids, not people.
+- Sign-up, password reset and similar calls answer the same whether an account exists or not.
+- Changes are written to an audit log in which a later edit shows.
+
+## What protects the visitor's browser?
+
+A form sent from another site is refused by its `Origin`. There are no CORS headers, so scripts of other sites cannot read answers. Pages have a content security policy. Text from people is cleaned before it is stored as HTML. Requests are counted for each visitor and each key, and answer `RATE_LIMITED` above that.
+
+Calls to addresses a person typed, such as webhooks, go through `platform.outside` or the delivery guard. Both refuse private networks.
+
+## What do you check before you publish a change?
+
+- Does every new Admin call name the narrowest permission?
+- Does a Shop call find records by the session, not by an id from the input alone?
+- Does a query on orders or customers filter by channel?
+- Do errors and logs stay free of personal data?
+
+Report a weakness [privately](https://github.com/openmers/openmers/blob/main/SECURITY.md).

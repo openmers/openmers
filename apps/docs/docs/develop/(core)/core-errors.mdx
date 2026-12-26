@@ -1,0 +1,59 @@
+---
+title: "How do you report and handle errors?"
+description: "Domain errors with a code and status, what the caller sees, and unexpected failures."
+sidebar:
+  label: "Errors"
+---
+
+An expected failure has a code. The API turns it into JSON and the right HTTP status.
+
+```json
+{ "code": "INSUFFICIENT_STOCK", "message": "only 2 left", "data": { "variant": "var_..." } }
+```
+
+All codes are in the [list of error codes](/reference/errors).
+
+## How do you define one?
+
+Each feature has one error class and one table of codes:
+
+```ts
+const STATUS = { CONFLICT: 409, NOT_FOUND: 404 } as const
+registerDomainStatus(STATUS)
+
+export class SavedViewError extends DomainError<keyof typeof STATUS> {
+  constructor(
+    readonly code: keyof typeof STATUS,
+    message: string,
+  ) {
+    super(message, STATUS[code])
+  }
+}
+```
+
+Throw it in the core. The route needs no `try`.
+
+```ts
+if (!affected(result, 0)) throw new SavedViewError("NOT_FOUND", "view not found")
+```
+
+- Use an existing code when one fits.
+- Write the message for the person who reads it. It must not contain internal ids, SQL or personal data.
+- Put what a program needs, such as the field, into `data`.
+
+## How do you handle one?
+
+```ts
+try {
+  await rpc.admin.savedViews.create(input)
+} catch (error) {
+  if (error instanceof RpcError && error.code === "CONFLICT") return tooMany()
+  throw error
+}
+```
+
+Decide by `code`. A message can be reworded at any time.
+
+## What about failures nobody expected?
+
+Everything else becomes `INTERNAL` with status 500. The caller learns nothing more, and the details go to the [log](/develop/core-logging) with the request's number. Do not catch an error only to hide it. In a [job](/develop/core-events#what-happens-when-a-job-fails) let it through, so that it is tried again.

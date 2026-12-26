@@ -1,0 +1,212 @@
+---
+title: "Admin API: Payment methods"
+description: "Admin API'nin paymentMethods altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Payment methods"
+---
+
+## paymentMethods.handlers
+
+List the payment handlers a method can use and the arguments each one takes.
+
+`POST /rpc/admin/paymentMethods/handlers` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  code: string
+  label: string
+  description: string
+  fields: {
+    name: string
+    label: string
+    kind: "string" | "optionalString" | "int" | "optionalInt" | "select"
+    options?: {
+      value: string
+      label: string
+    }[]
+    min?: number
+    max?: number
+    maxLength?: number
+    pattern?: string
+    patternHint?: string
+    compact?: boolean
+    defaultValue?: string
+    money?: boolean
+    hint?: string
+  }[]
+  credentials?: {
+    name: string
+    label: string
+    hint?: string
+  }[]
+  webhookEvents?: string[]
+}[]
+```
+
+## paymentMethods.list
+
+List payment methods of the current channel and methods with no channel.
+
+`POST /rpc/admin/paymentMethods/list` Yetki: `settings:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  enabled?: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    code: string
+    name: string
+    position: number
+    handlerCode: string
+    handlerArgs: Record<string, unknown>
+    checkerCode: string | null
+    checkerArgs: Record<string, unknown> | null
+    enabled: boolean
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## paymentMethods.get
+
+Read one payment method with its channels and handler arguments.
+
+`POST /rpc/admin/paymentMethods/get` Yetki: `settings:read`
+
+**Girdi**
+
+```ts
+{
+  code: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  code: string
+  name: string
+  position: number
+  handlerCode: string
+  handlerArgs: Record<string, unknown>
+  checkerCode: string | null
+  checkerArgs: Record<string, unknown> | null
+  enabled: boolean
+  createdAt: number
+  updatedAt: number
+  channelIds: string[]
+}
+```
+
+## paymentMethods.create
+
+Create a payment method; the agent creates it disabled.
+
+`POST /rpc/admin/paymentMethods/create` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 200 characters
+  position?: number // 0 or more
+  handlerCode: string // up to 100 characters
+  handlerArgs?: Record<string, unknown>
+  checkerCode?: string | null
+  checkerArgs?: Record<string, unknown> | null
+  enabled?: boolean
+  code: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  code: string
+}
+```
+
+## paymentMethods.update
+
+Update a payment method's handler, arguments or position.
+
+`POST /rpc/admin/paymentMethods/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  code: string // up to 64 characters
+  patch: {
+    name?: string // up to 200 characters
+    position?: number // 0 or more
+    handlerCode?: string // up to 100 characters
+    handlerArgs?: Record<string, unknown>
+    checkerCode?: string | null
+    checkerArgs?: Record<string, unknown> | null
+    enabled?: boolean
+  }
+}
+```
+
+**Yanıt**: Şununla aynı: [`paymentMethods.create`](#paymentmethodscreate)
+
+## paymentMethods.delete
+
+Delete an unused payment method; methods in use must be disabled instead.
+
+`POST /rpc/admin/paymentMethods/delete` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  code: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`paymentMethods.create`](#paymentmethodscreate)
+
+## paymentMethods.setChannels
+
+Replace a payment method's channel assignment; an empty list disables it everywhere.
+
+`POST /rpc/admin/paymentMethods/setChannels` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  code: string // up to 64 characters
+  channelIds: string[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  code: string
+  channelIds: string[]
+}
+```

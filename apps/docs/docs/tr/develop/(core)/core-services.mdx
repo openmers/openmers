@@ -1,0 +1,69 @@
+---
+title: "Mağazanın mantığı nerede durur?"
+description: "packages/core içindeki özellikler, platformun sundukları, birlikte yazılan değişiklikler ve özellikler arası kurallar."
+sidebar:
+  label: "Servis katmanı"
+---
+
+Bütün mantık `packages/core/src/features` içinde, her konu kendi klasöründedir. Bu kod Hono'yu, Node.js'i ve Cloudflare'i tanımaz. Aynı kodun ikisinde de çalışması bu sayededir.
+
+## Bir özellik nasıl görünür?
+
+```text
+features/wishlist/
+├── index.ts       başkalarının içe aktarabildikleri
+├── items.ts       ekle, listele, çıkar
+├── merge.ts       iki müşteri birleşince ne olacağı
+├── settings.ts    ayarları
+└── wishlist.test.ts
+```
+
+İşlev önce bağlamı ya da platformun gereken parçalarını, sonra sade girdiyi alır. Sade veri döndürür veya bir [alan hatası](/develop/core-errors) fırlatır.
+
+```ts
+export async function removeFromWishlist(p: Pick<Platform, "db" | "atomic">, input: Item) {
+```
+
+`Pick`, işlevin neye dokunduğunu ilk bakışta gösterir. Test de yalnız o parçaları sağlar.
+
+## Platform neler sunar?
+
+| Parça | Ne yapar? | Node.js | Cloudflare |
+| --- | --- | --- | --- |
+| `db` | Yazar, güncel olması gereken veriyi okur | SQLite | D1 |
+| `readDb` | Mağaza okumaları | İkinci SQLite bağlantısı | D1 okuma oturumu |
+| `atomic` | Birden çok yazmayı tek işlem yapar | Transaction | D1 batch |
+| `batch` | Birden çok okumayı tek seferde yapar | Sırayla | D1 batch |
+| `storage` | Dosyalar | Disk veya S3 | R2 |
+| `cache` | Kısa ömürlü kopyalar | Bellek | KV |
+| `purge` | Önbellekteki sayfaları etikete göre siler | Gerekmez | Cloudflare önbelleği |
+| `enqueue` | İşler için işçiyi uyandırır | Gerekmez | Queues |
+| `rateLimit` | İstekleri sayar | Bellek | Rate limiting |
+| `images` | Görselleri küçültür | sharp | Images |
+
+`images`, `codeRunner`, `copies` ve `outside` bulunmayabilir. Kullanmadan önce kontrol edin.
+
+## Birden çok şey nasıl birlikte yazılır?
+
+D1'de açık transaction olmadığı için burada da yoktur. Bütün komutları hazırlayıp `atomic` işlevine verin. Ya hepsi yazılır ya hiçbiri.
+
+```ts
+const result = await ctx.platform.atomic([
+  db.update(orders).set({ state: "cancelled" }).where(stillOpen).toSQL(),
+  auditStatement(db, entry, ctx.now, wasChanged),
+  enqueueStatement(db, { kind: "event", event: "order.cancelled", payload }, ctx.now, wasChanged),
+])
+if (!affected(result, 0)) throw new OrderError("CONFLICT", "the order has changed")
+```
+
+Koşul, önceki bir okumada değil `UPDATE` içinde durmalı. İki kişi aynı düğmeye aynı anda basabilir, önceden okunan veri o sırada eskimiş olabilir. `affected`, sizin komutunuzun kazanıp kazanmadığını söyler. `auditStatement` ve `enqueueStatement` işlevlerinin son değeri de bir koşuldur. Yarışı kaybeden işlem böylece ne kayıt ne iş bırakır.
+
+## Bir özellik diğerini kullanabilir mi?
+
+Yalnız `index.ts` üzerinden ve `features/dependencies.ts` bu ikiliye izin veriyorsa. `pnpm check:deps` diğer bağları ve döngüleri bulur. İki özellik aynı şeye ihtiyaç duyuyorsa onu üçüncü bir özelliğe veya `lib/` klasörüne taşıyın.
+
+## Çekirdekte neler yasak?
+
+- Node.js modülleri ve `process.env`. Yapılandırma değer olarak gelir.
+- `now` alan bir mantıkta `Date.now()`.
+- `platform.outside` ve [modüller](/develop/modules) dışında ağ çağrısı.

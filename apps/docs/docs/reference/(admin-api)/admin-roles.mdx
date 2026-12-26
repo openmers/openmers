@@ -1,0 +1,167 @@
+---
+title: "Admin API: Roles"
+description: "Calls of the Admin API under roles, with permission, input and answer."
+sidebar:
+  label: "Roles"
+---
+
+## roles.list
+
+List admin roles with their permissions.
+
+`POST /rpc/admin/roles/list` Permission: `roles:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  code: string
+  name: string
+  description: string | null
+  isSystem: boolean
+  permissions: string[]
+  assignmentCount: number
+  createdAt: number
+  updatedAt: number
+}[]
+```
+
+## roles.get
+
+Read one admin role with its permissions.
+
+`POST /rpc/admin/roles/get` Permission: `roles:read`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  code: string
+  name: string
+  description: string | null
+  isSystem: boolean
+  permissions: string[]
+  assignmentCount: number
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## roles.permissions
+
+List every permission code a role can contain.
+
+`POST /rpc/admin/roles/permissions` Permission: `roles:read`
+
+No input.
+
+**Answer**
+
+```ts
+string[]
+```
+
+## roles.create
+
+`POST /rpc/admin/roles/create` Permission: `roles:write`
+
+**Input**
+
+```ts
+{
+  code: string
+  name: string // up to 100 characters
+  description?: string | null
+  permissions?: string[] // up to 200
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## roles.update
+
+`POST /rpc/admin/roles/update` Permission: `roles:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  patch: {
+    name?: string // up to 100 characters
+    description?: string | null
+  }
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## roles.delete
+
+`POST /rpc/admin/roles/delete` Permission: `roles:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## roles.setPermissions
+
+`POST /rpc/admin/roles/setPermissions` Permission: `roles:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  permissions: string[] // up to 200
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+  permissions: string[]
+}
+```

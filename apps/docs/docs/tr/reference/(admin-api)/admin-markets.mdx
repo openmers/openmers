@@ -1,0 +1,168 @@
+---
+title: "Admin API: Markets"
+description: "Admin API'nin markets altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Markets"
+---
+
+## markets.list
+
+List markets (currency and language bundles) of the channel.
+
+`POST /rpc/admin/markets/list` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  name: string
+  currency: string
+  lang: string
+  enabled: boolean
+  position: number
+  pricedVariantCount: number
+}[]
+```
+
+## markets.create
+
+Create a market with currency and language.
+
+`POST /rpc/admin/markets/create` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 100 characters
+  currency: string
+  lang: string // up to 10 characters
+  enabled?: boolean
+  position?: number // 0 to 9999
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  item: {
+    id: string
+    name: string
+    currency: string
+    lang: string
+    enabled: boolean
+    position: number
+    pricedVariantCount: number
+  }
+}
+```
+
+## markets.update
+
+Update a market's name, currency, language or enabled state.
+
+`POST /rpc/admin/markets/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  patch: {
+    name?: string // up to 100 characters
+    currency?: string
+    lang?: string // up to 10 characters
+    enabled?: boolean
+    position?: number // 0 to 9999
+  }
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  item: {
+    id: string
+    name: string
+    currency: string
+    lang: string
+    enabled: boolean
+    position: number
+    pricedVariantCount: number
+  }
+}
+```
+
+## markets.delete
+
+Delete a market.
+
+`POST /rpc/admin/markets/delete` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string
+}
+```
+
+## markets.missingTranslations
+
+Report products, collections and pages missing translations for a market's language.
+
+`POST /rpc/admin/markets/missingTranslations` Yetki: `settings:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  marketId: string
+  lang: string
+  products: {
+    count: number
+    items: {
+      publicId: string
+      name: string
+    }[]
+  }
+  collections: {
+    count: number
+    items: {
+      publicId: string
+      name: string
+    }[]
+  }
+  pages: {
+    count: number
+    items: {
+      publicId: string
+      name: string
+    }[]
+  }
+}
+```

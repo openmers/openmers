@@ -1,0 +1,100 @@
+---
+title: "Admin API: Blog comments"
+description: "Calls of the Admin API under blogComments, with permission, input and answer."
+sidebar:
+  label: "Blog comments"
+---
+
+## blogComments.settings.get
+
+Read whether visitors may comment on blog posts and whether staff are mailed.
+
+`POST /rpc/admin/blogComments/settings/get` Permission: `settings:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  enabled: boolean
+  commentNotify: boolean
+}
+```
+
+## blogComments.settings.update
+
+Turn blog comments on or off (`enabled`) and the staff e-mail about a new comment (`commentNotify`); send both.
+
+`POST /rpc/admin/blogComments/settings/update` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  enabled: boolean
+  commentNotify: boolean
+}
+```
+
+**Answer**: Same as [`blogComments.settings.get`](#blogcommentssettingsget)
+
+## blogComments.list
+
+List blog comments of the channel, newest first; filter by status, post or text search.
+
+`POST /rpc/admin/blogComments/list` Permission: `pages:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  status?: "pending" | "approved" | "spam" | "rejected"
+  postId?: string // up to 64 characters
+  q?: string // up to 100 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    postId: string
+    authorName: string
+    authorEmail: string | null
+    body: string
+    status: "pending" | "approved" | "spam" | "rejected"
+    createdAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## blogComments.moderate
+
+Set a blog comment's status: approved publishes it, others hide it.
+
+`POST /rpc/admin/blogComments/moderate` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  status: "pending" | "approved" | "spam" | "rejected"
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+  status: "pending" | "approved" | "spam" | "rejected"
+  changed: boolean
+}
+```

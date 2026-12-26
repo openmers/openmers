@@ -1,0 +1,241 @@
+---
+title: "Shop API: Checkout"
+description: "Calls of the Shop API under checkout, with input and answer."
+sidebar:
+  label: "Checkout"
+---
+
+## checkout.reserve
+
+Orders the cart and says how to pay. Needs the header `Idempotency-Key`.
+
+`POST /rpc/shop/checkout/reserve`
+
+**Input**
+
+```ts
+{
+  paymentMethod: string // up to 64 characters
+  email?: string // e-mail, up to 254 characters
+  firstName?: string // up to 100 characters
+  lastName?: string // up to 100 characters
+  consents?: string[] // up to 20
+  note?: string // up to 5000 characters
+  company?: string // up to 64 characters
+  version?: number // 0 or more
+  total?: number // 0 or more
+  phoneCode?: string // up to 20 characters
+  appFields?: Record<string, string>
+  useStoreCredit?: boolean
+}
+```
+
+**Answer**
+
+```ts
+{
+  reservation: string
+  expiresAt: number
+  next: {
+    kind: "redirect"
+    url: string
+  } | {
+    kind: "pending"
+    instructions: Record<string, unknown>
+    emailed: boolean
+  } | {
+    kind: "placed"
+  }
+  order: {
+    id: string
+    number: string
+  } | null
+  guestToken: string | null
+}
+```
+
+## checkout.fields
+
+Questions apps add to the order form.
+
+`POST /rpc/shop/checkout/fields`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    label: string
+    type: "text" | "checkbox" | "choice" | "hidden"
+    required: boolean
+    options: {
+      value: string
+      label: string
+    }[]
+  }[]
+}
+```
+
+## checkout.cart
+
+The cart at the prices of one of the customer's companies.
+
+`POST /rpc/shop/checkout/cart`
+
+**Input**
+
+```ts
+{
+  company: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  cart: {
+    id: string
+    version: number
+    currency: string
+    email: string | null
+    couponCodes: string[]
+    prepared: boolean
+    tipPercent: number | null
+    shippingAddress: Record<string, unknown> | null
+    billingAddress: Record<string, unknown> | null
+    shippingMethod: string | null
+    lines: {
+      variant: string
+      lineKey: string
+      name: string
+      sku: string
+      slug: string | null
+      thumb: {
+        url: string
+        width: number | null
+        height: number | null
+        srcset: string | null
+        alt?: string
+      } | null
+      quantity: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+      available: boolean
+      reason?: "NO_PRICE" | "NOT_SELLABLE" | null
+      unitPrice: number | null
+      unitPriceBefore?: number | null
+      amount: number | null
+      discount: number | null
+      tax: number | null
+      gross: number | null
+    }[]
+    shippingOptions: {
+      id: string
+      name: string
+      description: string | null
+      amount: number
+      delivery?: {
+        from: string
+        to: string
+      } | null
+    }[]
+    pickup?: {
+      method: string
+      name: string
+      address: string
+      note: string | null
+      amount: number
+      chosen: boolean
+    }[]
+    needsShipping: boolean
+    deliveryCountries: string[] | null
+    paymentMethods: {
+      code: string
+      name: string
+      fee: number
+    }[]
+    totals: {
+      subtotal: number
+      discount: number
+      shipping: number
+      tax: number
+      taxAdded: number
+      tip: number
+      net: number
+      gross: number
+    }
+  } | null
+}
+```
+
+## checkout.return
+
+What became of the payment, for the page the provider returns to.
+
+`POST /rpc/shop/checkout/return`
+
+**Input**
+
+```ts
+{
+  reservation: string // up to 64 characters
+  reference?: string // up to 200 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  status: "placed" | "pending" | "failed"
+  order: {
+    id: string
+    number: string
+  } | null
+  guestToken: string | null
+  lang: string | null
+}
+```
+
+## checkout.handoff.issue
+
+A code that carries the session into a web view.
+
+`POST /rpc/shop/checkout/handoff/issue`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  code: string
+  expiresAt: number
+}
+```
+
+## checkout.handoff.redeem
+
+Takes that session over. Works once.
+
+`POST /rpc/shop/checkout/handoff/redeem`
+
+**Input**
+
+```ts
+{
+  code: string // up to 2048 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```

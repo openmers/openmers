@@ -1,0 +1,95 @@
+---
+title: "Shop API: Apps"
+description: "Calls of the Shop API under apps, with input and answer."
+sidebar:
+  label: "Apps"
+---
+
+## apps.code
+
+The code of an app's part, for its frame.
+
+`POST /rpc/shop/apps/code`
+
+**Input**
+
+```ts
+{
+  app: string // up to 40 characters
+  view: string // up to 80 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  entry: string
+  modules: Record<string, string>
+  version: number
+}
+```
+
+## apps.items
+
+Variants with their current name, price and stock.
+
+`POST /rpc/shop/apps/items`
+
+**Input**
+
+```ts
+{
+  variants: string[] // up to 50
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    variant: string
+    slug: string
+    name: string
+    options: string
+    price: number | null
+    was: number | null
+    currency: string
+    stockBucket: "out" | "low" | "in_stock"
+    image: {
+      url: string
+      width: number | null
+      height: number | null
+      srcset: string | null
+      alt?: string
+    } | null
+  }[]
+}
+```
+
+## apps.run
+
+Runs a function an app opened to visitors.
+
+`POST /rpc/shop/apps/run`
+
+**Input**
+
+```ts
+{
+  app: string // up to 40 characters
+  run: string // up to 40 characters
+  input?: unknown
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: boolean
+  output: unknown
+  message: string | null
+}
+```

@@ -1,0 +1,282 @@
+---
+title: "Admin API: Documents"
+description: "Admin API'nin documents altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Documents"
+---
+
+## documents.pickList
+
+Render one pick list for selected orders as HTML: what is still to be sent, by shelf, the same goods summed.
+
+`POST /rpc/admin/documents/pickList` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  orderIds: string[] // up to 50
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  html: string
+}
+```
+
+## documents.own
+
+Render a printed document the shop added, for one order, as HTML.
+
+`POST /rpc/admin/documents/own` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  html: string
+  filename: string
+}
+```
+
+## documents.templates.list
+
+List the printed documents of the shop: pick list, packing slip, order summary, delivery note and its own.
+
+`POST /rpc/admin/documents/templates/list` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    kind: "pick_list" | "packing_slip" | "order_summary" | "delivery_note" | "custom"
+    name: string | null
+    customized: boolean
+    updatedAt: number | null
+  }[]
+}
+```
+
+## documents.templates.get
+
+Read a printed document's HTML and the variables it can use, or the pick list's columns.
+
+`POST /rpc/admin/documents/templates/get` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  kind: "pick_list" | "packing_slip" | "order_summary" | "delivery_note" | "custom"
+  name: string | null
+  customized: boolean
+  updatedAt: number | null
+  html: string | null
+  fields: ("shelf" | "image" | "name" | "sku" | "quantity" | "orders" | "tags")[] | null
+  variables: string[]
+}
+```
+
+## documents.templates.create
+
+Add a printed document of the shop's own; it can be printed from every order. Read a built-in one first and start from its HTML.
+
+`POST /rpc/admin/documents/templates/create` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 100 characters
+  html: string // up to 100000 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`documents.templates.get`](#documentstemplatesget)
+
+## documents.templates.update
+
+Change a printed document: html (and name for the shop's own), or fields for the pick list. Keep the &#123;&#123; label.* &#125;&#125; variables, they follow the order's language.
+
+`POST /rpc/admin/documents/templates/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  name?: string // up to 100 characters
+  html?: string // up to 100000 characters
+  fields?: ("shelf" | "image" | "name" | "sku" | "quantity" | "orders" | "tags")[] // up to 20
+}
+```
+
+**Yanıt**: Şununla aynı: [`documents.templates.get`](#documentstemplatesget)
+
+## documents.templates.delete
+
+Delete a printed document the shop added, or take a built-in one back to its first form.
+
+`POST /rpc/admin/documents/templates/delete` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## documents.templates.preview
+
+Print html or pick list fields with a sample order, without saving them.
+
+`POST /rpc/admin/documents/templates/preview` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  html: string // up to 100000 characters
+} | {
+  fields: ("shelf" | "image" | "name" | "sku" | "quantity" | "orders" | "tags")[] // up to 20
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  html: string
+}
+```
+
+## documents.get
+
+Render a printable order document (summary, packing slip or delivery note) as HTML.
+
+`POST /rpc/admin/documents/get` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  kind: "order_summary" | "packing_slip" | "delivery_note"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  html: string
+  filename: string
+  version: number
+}
+```
+
+## documents.batch
+
+Render selected orders' packing slips as one printable HTML document.
+
+`POST /rpc/admin/documents/batch` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  orderIds: string[] // up to 50
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  html: string
+}
+```
+
+## documents.returnLabel
+
+Render a printable return label (items, quantities, reason, status) as HTML.
+
+`POST /rpc/admin/documents/returnLabel` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  returnId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  html: string
+  filename: string
+}
+```
+
+## documents.agreement
+
+The sales agreement the buyer accepted with this order, as HTML; never re-rendered.
+
+`POST /rpc/admin/documents/agreement` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  html: string
+  filename: string
+}
+```

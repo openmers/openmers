@@ -1,0 +1,48 @@
+---
+title: "How does code handle several shops, languages and currencies?"
+description: "What a channel decides, translated data, amounts in minor units, and dates in the shop's time zone."
+sidebar:
+  label: "Channels, languages and money"
+---
+
+One installation can hold several shops, each with its own domains, languages and currencies. In code such a shop is a **channel**. Treat it as always present, also when there is only one.
+
+## How do you respect the channel?
+
+`ctx.channel` is the channel of the request. Shop code shows only what is linked to it:
+
+- Read products through the catalog functions. They filter by channel, language and price list.
+- Filter orders, carts and customers with `channelId`.
+- An admin may hold a role in one channel only. The guard has checked the permission for this one.
+
+A product belongs to a channel through a link table, not through a column. The same product can be in several.
+
+## How is data translated?
+
+Texts of a record are in a table of their own, with one row for each language: `product_translations` next to `products`. A write takes a list:
+
+```ts
+translations: [
+  { lang: "en", name: "Green tea", slug: "green-tea" },
+  { lang: "tr", name: "Yeşil çay", slug: "yesil-cay" },
+]
+```
+
+A read takes `ctx.lang` and falls back to the channel's default language. Each language has its own slug. When a slug changes, the old one leads to the new one.
+
+Texts of the interface are something else. They are in message files, see [Translations](/develop/translations).
+
+## How do you calculate with money?
+
+Amounts are whole numbers in the smallest unit: `1290` is 12.90 EUR, but 1290 JPY is 1290 yen. Never divide by 100. Ask the currency.
+
+```ts
+formatPrice(1290, "EUR", "de") // "12,90 €"
+toMajorUnits(1290, "EUR") // "12.90"
+```
+
+Always store the currency beside the amount, and never add amounts of two currencies. Tax and discounts come from the functions of `pricing`, `promotions` and `tax`. They round once for each line, so that the lines add up to the total.
+
+## Which day is it?
+
+Times are stored in UTC. "Today" depends on `channel.timezone`. Use `channelDay` to get the date of a moment in the shop, and `Intl.DateTimeFormat` with the time zone to show a date. Summer time makes some days 23 or 25 hours long, so do not add 24 hours to get tomorrow.

@@ -1,0 +1,62 @@
+---
+title: "Tablo nasıl eklenir veya değiştirilir?"
+description: "Drizzle ile tablolar, iki veritabanı için kurallar, migration ve çalışan mağazaya ulaşması."
+sidebar:
+  label: "Veritabanı ve migration"
+---
+
+Tablolar `packages/db/src/schema` içinde Drizzle ile tanımlanır. Veritabanı kendi sunucunuzda SQLite, Cloudflare'de D1'dir. D1 de SQLite'tır, bu yüzden tek bir migration dizisi ikisine de yeter.
+
+## Bir tablo hangi kurallara uyar?
+
+- `id` içeride kullanılan sayıdır. Dışarıya `ord_4K2M9QX7TB` gibi bir `publicId` çıkar. API `id` değerini hiç göstermez.
+- Public id öneki `public-id-prefixes.ts` dosyasındadır ve hiç değişmez. Yeni kimliği `newPublicId("viw_")` üretir.
+- Tutarlar, para biriminin en küçük biriminde tam sayıdır. Para birimi yanındaki sütunda durur.
+- Zamanlar 1970'ten beri geçen milisaniyedir, UTC'dir.
+- Filtrelediğiniz ve sıraladığınız sütunlara indeks gerekir.
+- İki kişinin aynı anda düzenleyebildiği satırda `version` bulunur. Güncelleme onu kontrol eder ve bir artırır.
+
+## Migration nasıl oluşturulur?
+
+<Steps>
+<Step title="Şemayı değiştirin">
+
+`packages/db/src/schema` içinde dosya ekleyin veya düzenleyin. Yeni tabloyu `index.ts` içinden dışa aktarın.
+
+</Step>
+<Step title="SQL dosyasını üretin">
+
+```bash
+pnpm --filter @openmers/db db:generate gift-notes
+```
+
+Komut, `packages/db/migrations` klasörüne sıradaki numaralı dosyayı yazar. Dosyayı okuyun. Yeni sütunu doldurmak gibi Drizzle'ın çıkaramadığı SQL için `db:generate` yerine `db:custom` kullanın ve dosyayı kendiniz yazın.
+
+</Step>
+<Step title="Kontrol edin">
+
+```bash
+pnpm check:migrations
+pnpm test
+```
+
+Testler boş bir veritabanıyla başlar ve bütün migration'ları SQLite ve D1 üzerinde çalıştırır.
+
+</Step>
+</Steps>
+
+Başkalarında bulunan bir migration'ı düzenlemeyin, adını değiştirmeyin ve silmeyin. Düzeltmek için yenisini ekleyin.
+
+## Migration mağazaya nasıl ulaşır?
+
+Kendi sunucunuzda API açılırken eksikleri uygular. `pnpm deploy:cloudflare` ise yeni kodu yüklemeden önce uygular. Kısa bir süre eski kod yeni tablolarla çalışır. Bu yüzden sütunu isteğe bağlı veya varsayılan değerli ekleyin. Silmeyi, o sütunu hiçbir kodun okumadığı sonraki bir sürüme bırakın.
+
+## D1'in hangi sınırları var?
+
+- Bir sorgu en fazla 100 değer alır. Uzun listeyi `inChunks` ile bölün veya `jsonInsertStatements` gibi tek bir JSON değeri olarak gönderin.
+- Her sorgu ağ üzerinden gider. Birbirinden bağımsız okumaları `platform.batch` ile birleştirin, döngü içinde sorgu yapmayın.
+- Açık transaction yoktur. [`atomic`](/develop/core-services) kullanın.
+
+## Veritabanına nasıl bakılır?
+
+Bilgisayarınızda tek bir dosyadır. `pnpm start` için `data/shop.sqlite`, diğer durumda `OPENMERS_DB` içindeki yoldur. Herhangi bir SQLite aracıyla açabilirsiniz. Gerçek bir mağazada deneme yapmadan önce `pnpm backup` ile kopyasını alın.

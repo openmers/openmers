@@ -1,0 +1,381 @@
+---
+title: "Admin API: Companies"
+description: "Admin API'nin companies altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Companies"
+---
+
+## companies.list
+
+List companies with contact, orders and sales, newest or most orders first; search by name or tax id and filter by status.
+
+`POST /rpc/admin/companies/list` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  q?: string // up to 100 characters
+  status?: "pending" | "approved" | "suspended"
+  sort?: "created" | "orders"
+  ascending?: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    name: string
+    taxId: string | null
+    taxIdType: string | null
+    status: "pending" | "approved" | "suspended"
+    paymentTermsDays: number | null
+    priceListId: string | null
+    version: number
+    createdAt: number
+    updatedAt: number
+    contact: {
+      email: string
+      name: string | null
+    } | null
+    orderCount: number
+    sales: {
+      currency: string
+      amount: number
+    }[]
+  }[]
+  nextCursor: string | null
+}
+```
+
+## companies.get
+
+Read one company with its members, credit limit and what it owes.
+
+`POST /rpc/admin/companies/get` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  company: {
+    id: string
+    name: string
+    taxId: string | null
+    taxIdType: string | null
+    status: "pending" | "approved" | "suspended"
+    paymentTermsDays: number | null
+    priceListId: string | null
+    version: number
+    createdAt: number
+    updatedAt: number
+    creditLimit: {
+      amount: number // 0 to 1000000000000
+      currency: string
+    } | null
+    owed: {
+      amount: number
+      currency: string
+    }[]
+    members: {
+      id: string
+      customerId: string
+      email: string
+      firstName: string | null
+      lastName: string | null
+      role: "admin" | "buyer" | "approver" | "viewer"
+      createdAt: number
+      updatedAt: number
+    }[]
+    addresses: {
+      id: string
+      type: "shipping" | "billing"
+      label: string | null
+      contactName: string | null
+      addressLine1: string
+      addressLine2: string | null
+      city: string
+      region: string | null
+      district: string | null
+      postalCode: string | null
+      country: string
+      phone: string | null
+      createdAt: number
+      updatedAt: number
+    }[]
+  }
+}
+```
+
+## companies.forCustomer
+
+List one customer's company memberships with status and role.
+
+`POST /rpc/admin/companies/forCustomer` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  customerId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string // up to 64 characters
+    name: string
+    status: "pending" | "approved" | "suspended"
+    role: "admin" | "buyer" | "approver" | "viewer"
+  }[]
+}
+```
+
+## companies.create
+
+Create a company; the default status is pending.
+
+`POST /rpc/admin/companies/create` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 200 characters
+  taxId?: string // up to 32 characters
+  taxIdType?: string // up to 16 characters
+  paymentTermsDays?: number // 0 to 3650
+  priceListId?: string | null
+  status?: "pending" | "approved" | "suspended"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string
+  version: number
+}
+```
+
+## companies.update
+
+Update a company's name, tax fields, payment terms, credit limit, price list or status with a version check.
+
+`POST /rpc/admin/companies/update` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  patch: {
+    name?: string // up to 200 characters
+    taxId?: string | null
+    taxIdType?: string | null
+    paymentTermsDays?: number | null
+    creditLimit?: {
+      amount: number // 0 to 1000000000000
+      currency: string
+    } | null
+    priceListId?: string | null
+    status?: "pending" | "approved" | "suspended"
+  }
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string
+  version: number
+}
+```
+
+## companies.addMember
+
+Add an existing customer to a company with a role.
+
+`POST /rpc/admin/companies/addMember` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  customerId: string // up to 64 characters
+  role: "admin" | "buyer" | "approver" | "viewer"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string
+}
+```
+
+## companies.updateMember
+
+Change a company member's role.
+
+`POST /rpc/admin/companies/updateMember` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  memberId: string // up to 64 characters
+  role: "admin" | "buyer" | "approver" | "viewer"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## companies.removeMember
+
+Remove a customer's membership from a company.
+
+`POST /rpc/admin/companies/removeMember` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  memberId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## companies.addAddress
+
+Add a shipping or billing address to a company's address book (at most 50).
+
+`POST /rpc/admin/companies/addAddress` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  type: "shipping" | "billing"
+  label?: string | null
+  contactName?: string | null
+  addressLine1: string // up to 200 characters
+  addressLine2?: string | null
+  city: string // up to 100 characters
+  region?: string | null
+  district?: string | null
+  postalCode?: string | null
+  country: string
+  phone?: string | null
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string
+}
+```
+
+## companies.updateAddress
+
+Replace one address in a company's address book.
+
+`POST /rpc/admin/companies/updateAddress` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  type: "shipping" | "billing"
+  label?: string | null
+  contactName?: string | null
+  addressLine1: string // up to 200 characters
+  addressLine2?: string | null
+  city: string // up to 100 characters
+  region?: string | null
+  district?: string | null
+  postalCode?: string | null
+  country: string
+  phone?: string | null
+  id: string // up to 64 characters
+  addressId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string
+}
+```
+
+## companies.removeAddress
+
+Delete one address from a company's address book.
+
+`POST /rpc/admin/companies/removeAddress` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  addressId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```

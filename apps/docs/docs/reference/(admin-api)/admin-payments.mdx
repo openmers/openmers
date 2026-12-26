@@ -1,0 +1,180 @@
+---
+title: "Admin API: Payments"
+description: "Calls of the Admin API under payments, with permission, input and answer."
+sidebar:
+  label: "Payments"
+---
+
+## payments.capture
+
+Capture an authorized payment.
+
+`POST /rpc/admin/payments/capture` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  amount?: number // 1 or more
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  state: string
+}
+```
+
+## payments.refund
+
+Refund a payment, fully or in part.
+
+`POST /rpc/admin/payments/refund` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  amount: number // 1 or more
+  idempotencyKey: string // up to 128 characters
+  reason?: string // up to 500 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  refund: string
+  state: string
+}
+```
+
+## payments.markPaid
+
+Record the unpaid rest of an order as received by hand, e.g. cash collected on delivery. Only when orders_get returns payableByHand.
+
+`POST /rpc/admin/payments/markPaid` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  order: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  payment: string
+  amount: number
+}
+```
+
+## payments.refundCredit
+
+Return store credit an order spent to the customer's balance, fully or in part. Refunding a payment does not return the credit part.
+
+`POST /rpc/admin/payments/refundCredit` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  order: string // up to 64 characters
+  amount: number // 1 or more
+  idempotencyKey: string // up to 128 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  returned: number
+}
+```
+
+## payments.confirmTransfer
+
+Confirm a bank transfer and settle its reserved order.
+
+`POST /rpc/admin/payments/confirmTransfer` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  reservation: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  order: string
+  number: string
+  created: boolean
+}
+```
+
+## payments.pendingTransfers
+
+List bank-transfer reservations waiting for confirmation.
+
+`POST /rpc/admin/payments/pendingTransfers` Permission: `orders:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    orderId: string | null
+    number: string | null
+    email: string | null
+    amount: number
+    currency: string
+    created: number
+    expires: number
+  }[]
+}
+```
+
+## payments.methodMismatches
+
+List refused payment events whose method differs from a checkout without an order.
+
+`POST /rpc/admin/payments/methodMismatches` Permission: `orders:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    reservation: string
+    event: "capture" | "release" | "pending"
+    method: string
+    reservationMethod: string
+    reference: string | null
+    amount: number | null
+    currency: string | null
+    reason: "method" | "amount" | "store_credit"
+    expectedAmount: number | null
+    expectedCurrency: string | null
+    at: number
+  }[]
+}
+```

@@ -1,0 +1,65 @@
+---
+title: "Shop API: Downloads"
+description: "Shop API'nin downloads altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Downloads"
+---
+
+## downloads.list
+
+Siparişle gelen dosyalar ve hediye kartları.
+
+`POST /rpc/shop/downloads/list`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+} | {
+  token: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    label: string
+    remaining: number
+    expiresAt: number
+  }[]
+  giftCards: {
+    code: string | null
+    last4: string
+    amount: number
+    currency: string
+    status: "active" | "redeemed" | "void"
+  }[]
+}
+```
+
+## downloads.claim
+
+Bir dosyanın kısa süreli bağlantısı.
+
+`POST /rpc/shop/downloads/claim`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  token?: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  url: string
+}
+```

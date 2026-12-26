@@ -1,0 +1,214 @@
+---
+title: "Admin API: Media"
+description: "Calls of the Admin API under media, with permission, input and answer."
+sidebar:
+  label: "Media"
+---
+
+## media.update
+
+Change a media file's name, alternative text or folder; null clears a text.
+
+`POST /rpc/admin/media/update` Permission: `media:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  fileName?: string // up to 200 characters
+  alt?: string | null
+  folder?: string | null
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## media.replace
+
+Put a newly uploaded, unused file in the place of another of the same kind; everything that shows the old one shows the new one.
+
+`POST /rpc/admin/media/replace` Permission: `media:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  withId: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`media.update`](#mediaupdate)
+
+## media.usage
+
+List the records that show or use a media file.
+
+`POST /rpc/admin/media/usage` Permission: `media:read`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    kind: "product" | "variant" | "collection" | "page" | "post" | "entry" | "digital" | "logo" | "email" | "app"
+    id: string
+    label: string
+  }[]
+}
+```
+
+## media.folders
+
+List the folder names used in the media library.
+
+`POST /rpc/admin/media/folders` Permission: `media:read`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  items: string[]
+}
+```
+
+## media.create
+
+Create a signed upload ticket for a media file.
+
+`POST /rpc/admin/media/create` Permission: `media:write`
+
+**Input**
+
+```ts
+{
+  mime: string // up to 100 characters
+  bytes: number // 1 to 104857600
+  bucket?: "public" | "private"
+  fileName?: string // up to 512 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+  uploadUrl: string
+  headers: Record<string, string>
+  expiresAt: number
+}
+```
+
+## media.confirm
+
+Confirm an uploaded media file and read its details.
+
+`POST /rpc/admin/media/confirm` Permission: `media:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+  status: "ready" | "rejected"
+  width: number | null
+  height: number | null
+  reason: "too_large" | "type" | "dimensions" | null
+}
+```
+
+## media.list
+
+List media library items, newest first.
+
+`POST /rpc/admin/media/list` Permission: `media:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  mime?: string // up to 100 characters
+  q?: string // up to 100 characters
+  folder?: string // up to 60 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    bucket: "public" | "private"
+    mime: string | null
+    bytes: number | null
+    fileName: string | null
+    alt?: string | null
+    folder?: string | null
+    videoUrl?: string | null
+    image: {
+      url: string
+      width: number | null
+      height: number | null
+      srcset: string | null
+      alt?: string
+    } | null
+    createdAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## media.delete
+
+Delete a media item that nothing uses.
+
+`POST /rpc/admin/media/delete` Permission: `media:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```

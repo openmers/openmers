@@ -28,6 +28,8 @@ const channel = await shop.catalog.channelInfo()
 
 Sipariş vermek (`checkout/reserve`) `Idempotency-Key` başlığı ister. Tekrarlanan istek böylece ikinci bir sipariş oluşturmaz.
 
+[Kendi vitrininiz](/develop/own-storefront) sayfası bunu adım adım anlatır. Bütün çağrılar [Shop API başvurusunda](/reference/shop-cart).
+
 ## Admin API nasıl çağrılır?
 
 **Ayarlar → API anahtarları** altında bir anahtar oluşturun ve Bearer token olarak gönderin. Her çağrı `/rpc/admin/<yol>` adresine `POST` isteğidir:
@@ -39,7 +41,7 @@ curl -X POST "https://magazaniz.com/rpc/admin/orders/list" \
   -d '{}'
 ```
 
-Anahtarda çağrının yetkisi olmalıdır, bu örnekte `orders:read` gerekir. Şemalar `packages/contract/src/admin` klasöründedir. API 0.x sürümleri arasında değişebilir.
+Anahtarda çağrının yetkisi olmalıdır, bu örnekte `orders:read` gerekir. Bütün çağrılar [Admin API başvurusunda](/reference/admin-orders). API 0.x sürümleri arasında değişebilir.
 
 ## Kanal, dil ve para birimi hangi başlıklarla seçilir?
 
@@ -57,7 +59,7 @@ Bu başlıklar yoksa kanalı alan adı, geri kalanını kanal belirler.
 { "code": "NOT_FOUND", "message": "..." }
 ```
 
-Mesajlar değişebildiği için `code` alanına bakın. Sık görülen kodlar `INVALID_INPUT`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `CART_CHANGED` ve `INSUFFICIENT_STOCK` kodlarıdır.
+Mesajlar değişebildiği için `code` alanına bakın. Sık görülen kodlar `INVALID_INPUT`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `CART_CHANGED` ve `INSUFFICIENT_STOCK` kodlarıdır. Hepsi [Hata kodları](/reference/errors) sayfasında.
 
 ## Tutarlar ve zamanlar nasıl yazılır?
 

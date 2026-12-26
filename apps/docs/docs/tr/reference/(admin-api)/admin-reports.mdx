@@ -1,0 +1,504 @@
+---
+title: "Admin API: Reports"
+description: "Admin API'nin reports altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Reports"
+---
+
+## reports.overview
+
+Read daily sales totals and the previous equal-length period, per currency.
+
+`POST /rpc/admin/reports/overview` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  from: string
+  to: string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  from: string
+  to: string
+  currencies: {
+    currency: string
+    current: {
+      orderCount: number
+      gross: number
+      discount: number
+      net: number
+      tax: number
+      shipping: number
+      refundedAmount: number
+      refundCount: number
+    }
+    previous: {
+      orderCount: number
+      gross: number
+      discount: number
+      net: number
+      tax: number
+      shipping: number
+      refundedAmount: number
+      refundCount: number
+    }
+    days: {
+      day: string
+      orderCount: number
+      gross: number
+      refundedAmount: number
+    }[]
+  }[]
+}
+```
+
+## reports.topProducts
+
+List top-selling variants by net amount, per currency.
+
+`POST /rpc/admin/reports/topProducts` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  from: string
+  to: string
+  limit?: number // 1 to 50
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  from: string
+  to: string
+  currencies: {
+    currency: string
+    items: {
+      variantPublicId: string | null
+      productName: string
+      variantName: string
+      sku: string | null
+      quantity: number
+      netAmount: number
+      refundedQuantity: number
+    }[]
+  }[]
+}
+```
+
+## reports.lowStock
+
+List tracked variants at or below the low-stock threshold (the channel setting unless threshold is given), lowest first.
+
+`POST /rpc/admin/reports/lowStock` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  threshold?: number // 0 to 10000
+  limit?: number // 1 to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  threshold: number // 0 to 10000
+  items: {
+    variantPublicId: string
+    productName: string
+    variantName: string
+    sku: string | null
+    available: number
+  }[]
+}
+```
+
+## reports.topCustomers
+
+List top customers by paid order total in the range, per currency.
+
+`POST /rpc/admin/reports/topCustomers` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  from: string
+  to: string
+  limit?: number // 1 to 50
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  from: string
+  to: string
+  currencies: {
+    currency: string
+    items: {
+      customerPublicId: string
+      displayName: string
+      orderCount: number
+      total: number
+    }[]
+  }[]
+}
+```
+
+## reports.paymentMethods
+
+Summarize paid revenue and order count by payment method in the range, per currency.
+
+`POST /rpc/admin/reports/paymentMethods` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  from: string
+  to: string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  from: string
+  to: string
+  currencies: {
+    currency: string
+    items: {
+      methodCode: string
+      methodName: string
+      orderCount: number
+      total: number
+    }[]
+  }[]
+}
+```
+
+## reports.newReturning
+
+New vs returning customers, orders and revenue.
+
+`POST /rpc/admin/reports/newReturning` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  from: string
+  to: string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  from: string
+  to: string
+  currencies: {
+    currency: string
+    newCustomers: number
+    newOrders: number
+    newTotal: number
+    returningCustomers: number
+    returningOrders: number
+    returningTotal: number
+  }[]
+}
+```
+
+## reports.taxSummary
+
+Summarize sales and refund taxable base and tax by tax rate for the range, per currency.
+
+`POST /rpc/admin/reports/taxSummary` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  from: string
+  to: string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  from: string
+  to: string
+  currencies: {
+    currency: string
+    rates: {
+      rateBp: number
+      salesBase: number
+      salesTax: number
+      refundBase: number
+      refundTax: number
+    }[]
+  }[]
+}
+```
+
+## reports.visits
+
+Read visitors per day, how many reached a product, cart, checkout and order, where they came from and which campaign link (utm_campaign) they followed.
+
+`POST /rpc/admin/reports/visits` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  from: string
+  to: string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  from: string
+  to: string
+  current: {
+    visitors: number
+    pageViews: number
+    product: number
+    cart: number
+    checkout: number
+    ordered: number
+  }
+  previous: {
+    visitors: number
+    pageViews: number
+    product: number
+    cart: number
+    checkout: number
+    ordered: number
+  }
+  days: {
+    day: string
+    visitors: number
+    ordered: number
+  }[]
+  sources: {
+    source: string
+    visitors: number
+    ordered: number
+  }[]
+  campaigns: {
+    campaign: string
+    visitors: number
+    ordered: number
+  }[]
+  devices: {
+    device: string
+    visitors: number
+    ordered: number
+  }[]
+}
+```
+
+## reports.live
+
+See who is in the shop right now, by step and page.
+
+`POST /rpc/admin/reports/live` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  visitors: number
+  cart: number
+  checkout: number
+  ordered: number
+  pages: {
+    path: string
+    visitors: number
+  }[]
+  countries: {
+    country: string
+    visitors: number
+  }[]
+}
+```
+
+## reports.profit
+
+Read sales, cost of goods and profit for the range, per currency, with the products that earned most.
+
+`POST /rpc/admin/reports/profit` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  from: string
+  to: string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  from: string
+  to: string
+  currencies: {
+    currency: string
+    sales: number
+    costedSales: number
+    cost: number
+    profit: number
+    unknownQuantity: number
+    items: {
+      name: string
+      sku: string
+      quantity: number
+      sales: number
+      cost: number | null
+      profit: number | null
+    }[]
+  }[]
+}
+```
+
+## reports.breakdown
+
+Read sales, orders, sold and returned pieces of the range by product, collection, vendor, product type, destination country or discount, per currency. Sales are goods without tax and shipping, after returns.
+
+`POST /rpc/admin/reports/breakdown` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  from: string
+  to: string
+  by: "product" | "collection" | "vendor" | "product_type" | "country" | "discount"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  from: string
+  to: string
+  by: "product" | "collection" | "vendor" | "product_type" | "country" | "discount"
+  currencies: {
+    currency: string
+    items: {
+      name: string
+      orders: number
+      quantity: number
+      returned: number
+      sales: number
+      discount: number | null
+    }[]
+  }[]
+}
+```
+
+## reports.searches
+
+Read what visitors typed in the shop's search: the most searched terms, and the ones that found nothing.
+
+`POST /rpc/admin/reports/searches` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  from: string
+  to: string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  from: string
+  to: string
+  top: {
+    term: string
+    searches: number
+    misses: number
+  }[]
+  missed: {
+    term: string
+    searches: number
+    misses: number
+  }[]
+}
+```
+
+## reports.rebuild
+
+Rebuild every report summary row for this channel.
+
+`POST /rpc/admin/reports/rebuild` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+true
+```
+
+## reports.export
+
+Queue a CSV export (orders, order lines, customers, stock, products, low stock, top customers or promotions) for this channel; the download link arrives by e-mail.
+
+`POST /rpc/admin/reports/export` Yetki: `reports:read`
+
+**Girdi**
+
+```ts
+{
+  kind: "orders" | "order_lines" | "customers" | "stock" | "products" | "low_stock" | "top_customers" | "promotions"
+  from?: string
+  to?: string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  queued: true
+}
+```

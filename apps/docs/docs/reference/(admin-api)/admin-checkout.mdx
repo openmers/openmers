@@ -1,0 +1,100 @@
+---
+title: "Admin API: Checkout"
+description: "Calls of the Admin API under checkout, with permission, input and answer."
+sidebar:
+  label: "Checkout"
+---
+
+## checkout.options.get
+
+Read this channel's tipping, order number and quantity limit settings.
+
+`POST /rpc/admin/checkout/options/get` Permission: `settings:read`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  tipping: boolean
+  tipPercents: number[] // up to 4
+  maxQuantity: number | null
+  orderPrefix: string
+  orderSuffix: string
+  orderYearly: boolean
+}
+```
+
+## checkout.options.update
+
+Set tips at checkout, the prefix, suffix and yearly restart of order numbers, and the most pieces of one item a cart may hold.
+
+`POST /rpc/admin/checkout/options/update` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  tipping?: boolean
+  tipPercents?: number[] // up to 4
+  maxQuantity?: number | null
+  orderPrefix?: string
+  orderSuffix?: string
+  orderYearly?: boolean
+}
+```
+
+**Answer**: Same as [`checkout.options.get`](#checkoutoptionsget)
+
+## checkout.fields.get
+
+Read which checkout address fields are required, optional or hidden in this channel.
+
+`POST /rpc/admin/checkout/fields/get` Permission: `settings:read`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  company: "required" | "optional" | "hidden"
+  addressLine2: "required" | "optional" | "hidden"
+  phone: "required" | "optional" | "hidden"
+  district: "required" | "optional" | "hidden"
+  state: "required" | "optional" | "hidden"
+  postalCode: "required" | "optional" | "hidden"
+  taxId: "required" | "optional" | "hidden"
+}
+```
+
+## checkout.fields.update
+
+Set checkout address fields (company, addressLine2, phone, district, state, postalCode) to required, optional or hidden for this channel.
+
+`POST /rpc/admin/checkout/fields/update` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  company?: "required" | "optional" | "hidden"
+  addressLine2?: "required" | "optional" | "hidden"
+  phone?: "required" | "optional" | "hidden"
+  district?: "required" | "optional" | "hidden"
+  state?: "required" | "optional" | "hidden"
+  postalCode?: "required" | "optional" | "hidden"
+  taxId?: "required" | "optional" | "hidden"
+}
+```
+
+**Answer**: Same as [`checkout.fields.get`](#checkoutfieldsget)

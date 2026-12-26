@@ -1,0 +1,74 @@
+---
+title: "Shop API: Wishlist"
+description: "Calls of the Shop API under wishlist, with input and answer."
+sidebar:
+  label: "Wishlist"
+---
+
+## wishlist.list
+
+The customer's wishlist.
+
+`POST /rpc/shop/wishlist/list`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    productId: string
+    variantId: string | null
+    createdAt: number
+    name: string
+    slug: string | null
+  }[]
+}
+```
+
+## wishlist.add
+
+Adds a product to it.
+
+`POST /rpc/shop/wishlist/add`
+
+**Input**
+
+```ts
+{
+  productId: string // up to 64 characters
+  variantId?: string | null
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## wishlist.remove
+
+Takes a product off it.
+
+`POST /rpc/shop/wishlist/remove`
+
+**Input**
+
+```ts
+{
+  productId: string // up to 64 characters
+  variantId?: string | null
+}
+```
+
+**Answer**
+
+```ts
+{
+  removed: boolean
+}
+```

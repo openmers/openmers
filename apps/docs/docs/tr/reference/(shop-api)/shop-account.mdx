@@ -1,0 +1,669 @@
+---
+title: "Shop API: Account"
+description: "Shop API'nin account altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Account"
+---
+
+## account.auth.signUp
+
+Hesap oluşturur ve onay e-postası gönderir. Kimin hesabı olduğu anlaşılmasın diye hep `ok` döner.
+
+`POST /rpc/shop/account/auth/signUp`
+
+**Girdi**
+
+```ts
+{
+  email: string // e-mail, up to 254 characters
+  password: string // up to 128 characters
+  name?: string // up to 100 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## account.auth.verifyEmail
+
+E-postadaki kodla adresi onaylar.
+
+`POST /rpc/shop/account/auth/verifyEmail`
+
+**Girdi**
+
+```ts
+{
+  token: string // up to 2048 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.auth.signUp`](#accountauthsignup)
+
+## account.auth.resendVerification
+
+Onay e-postasını yeniden gönderir.
+
+`POST /rpc/shop/account/auth/resendVerification`
+
+**Girdi**
+
+```ts
+{
+  email: string // e-mail, up to 254 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.auth.signUp`](#accountauthsignup)
+
+## account.auth.signIn
+
+Oturum açar ve `om_s` çerezini yazar.
+
+`POST /rpc/shop/account/auth/signIn`
+
+**Girdi**
+
+```ts
+{
+  email: string // e-mail, up to 254 characters
+  password: string // up to 128 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.auth.signUp`](#accountauthsignup)
+
+## account.auth.signOut
+
+Oturumu kapatır.
+
+`POST /rpc/shop/account/auth/signOut`
+
+Girdi yok.
+
+**Yanıt**: Şununla aynı: [`account.auth.signUp`](#accountauthsignup)
+
+## account.auth.requestPasswordReset
+
+Yeni parola bağlantısı gönderir. Hep `ok` döner.
+
+`POST /rpc/shop/account/auth/requestPasswordReset`
+
+**Girdi**
+
+```ts
+{
+  email: string // e-mail, up to 254 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.auth.signUp`](#accountauthsignup)
+
+## account.auth.confirmPasswordReset
+
+E-postadaki kodla yeni parolayı kaydeder.
+
+`POST /rpc/shop/account/auth/confirmPasswordReset`
+
+**Girdi**
+
+```ts
+{
+  token: string // up to 2048 characters
+  password: string // up to 128 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.auth.signUp`](#accountauthsignup)
+
+## account.auth.changePassword
+
+Parolayı değiştirir ve diğer oturumları kapatır.
+
+`POST /rpc/shop/account/auth/changePassword`
+
+**Girdi**
+
+```ts
+{
+  currentPassword: string // up to 128 characters
+  newPassword: string // up to 128 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.auth.signUp`](#accountauthsignup)
+
+## account.me
+
+Oturumdaki müşteri.
+
+`POST /rpc/shop/account/me`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  customer: {
+    id: string
+    email: string
+    firstName: string | null
+    lastName: string | null
+    version: number
+  }
+  deletionRequestedAt: number | null
+}
+```
+
+## account.updateProfile
+
+Müşterinin adını değiştirir.
+
+`POST /rpc/shop/account/updateProfile`
+
+**Girdi**
+
+```ts
+{
+  version: number // 0 or more
+  firstName?: string | null
+  lastName?: string | null
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  version: number
+}
+```
+
+## account.requestDeletion
+
+Hesabın silinmesini ister.
+
+`POST /rpc/shop/account/requestDeletion`
+
+Girdi yok.
+
+**Yanıt**: Şununla aynı: [`account.auth.signUp`](#accountauthsignup)
+
+## account.cancelDeletion
+
+Silme isteğini geri alır.
+
+`POST /rpc/shop/account/cancelDeletion`
+
+Girdi yok.
+
+**Yanıt**: Şununla aynı: [`account.auth.signUp`](#accountauthsignup)
+
+## account.exportData
+
+Mağazanın müşteri hakkında sakladığı her şey.
+
+`POST /rpc/shop/account/exportData`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  exportedAt: number
+  truncated: string[]
+  profile: {
+    id: string
+    email: string
+    emailVerifiedAt: number | null
+    firstName: string | null
+    lastName: string | null
+    companyName: string | null
+    phone: string | null
+    locale: string | null
+    source: string
+    state: string
+    customFields: Record<string, unknown> | null
+    deletionRequestedAt: number | null
+    createdAt: number
+    updatedAt: number
+  }
+  addresses: Record<string, unknown>[]
+  paymentMethods: {
+    id: string
+    handler: string
+    brand: string | null
+    last4: string | null
+    expMonth: number | null
+    expYear: number | null
+    isDefault: boolean
+    createdAt: number
+  }[]
+  orders: {
+    id: string
+    number: string
+    placedAt: number
+    state: string
+    paymentStatus: string
+    fulfillmentStatus: string
+    currency: string
+    subtotalNet: number
+    taxTotal: number
+    discountTotal: number
+    shippingTotal: number
+    totalGross: number
+    shippingAddress: Record<string, unknown> | null
+    billingAddress: Record<string, unknown> | null
+    customFields: Record<string, unknown> | null
+    lang: string
+    lines: {
+      id: string
+      name: string
+      sku: string
+      quantity: number
+      unitPriceGross: number
+      personalization: Record<string, unknown> | null
+    }[]
+  }[]
+  returns: {
+    id: string
+    orderNumber: string
+    state: string
+    kind: string
+    reason: string | null
+    lines: {
+      lineId: string | null
+      quantity: number
+    }[]
+    createdAt: number
+  }[]
+  consents: {
+    channel: string
+    purpose: string
+    status: string
+    source: string
+    textVersion: string | null
+    createdAt: number
+  }[]
+  favourites: {
+    productId: string
+    variantId: string | null
+    createdAt: number
+  }[]
+  reviews: {
+    id: string
+    productId: string
+    rating: number
+    title: string | null
+    body: string
+    displayName: string
+    status: string
+    verifiedPurchase: boolean
+    locale: string
+    createdAt: number
+    editedAt: number | null
+  }[]
+  backInStock: {
+    variantId: string
+    email: string
+    locale: string
+    createdAt: number
+    notifiedAt: number | null
+  }[]
+}
+```
+
+## account.addresses.list
+
+Kayıtlı adresler.
+
+`POST /rpc/shop/account/addresses/list`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  version: number
+  items: {
+    id: string
+    label: string | null
+    firstName: string | null
+    lastName: string | null
+    company: string | null
+    addressLine1: string
+    addressLine2: string | null
+    city: string
+    region: string | null
+    district: string | null
+    postalCode: string | null
+    country: string
+    phone: string | null
+    taxId: string | null
+    taxIdType: string | null
+    isDefaultShipping: boolean
+    isDefaultBilling: boolean
+  }[]
+}
+```
+
+## account.addresses.create
+
+Adres kaydeder.
+
+`POST /rpc/shop/account/addresses/create`
+
+**Girdi**
+
+```ts
+{
+  version: number // 0 or more
+  address: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  }
+  defaultShipping?: boolean
+  defaultBilling?: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  version: number
+}
+```
+
+## account.addresses.update
+
+Kayıtlı adresi değiştirir.
+
+`POST /rpc/shop/account/addresses/update`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  address: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  }
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.updateProfile`](#accountupdateprofile)
+
+## account.addresses.delete
+
+Kayıtlı adresi siler.
+
+`POST /rpc/shop/account/addresses/delete`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.updateProfile`](#accountupdateprofile)
+
+## account.addresses.setDefault
+
+Adresi varsayılan teslimat veya fatura adresi yapar.
+
+`POST /rpc/shop/account/addresses/setDefault`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  kind: "shipping" | "billing"
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.updateProfile`](#accountupdateprofile)
+
+## account.company.get
+
+Müşterinin şirketleri ve rolleri.
+
+`POST /rpc/shop/account/company/get`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  company: {
+    id: string
+    name: string
+    status: "pending" | "approved" | "suspended"
+    role: "admin" | "buyer" | "approver" | "viewer"
+    paymentTermsDays: number | null
+    priceListName: string | null
+  } | null
+  companies: {
+    id: string
+    name: string
+    status: "pending" | "approved" | "suspended"
+    role: "admin" | "buyer" | "approver" | "viewer"
+    paymentTermsDays: number | null
+    priceListName: string | null
+  }[]
+}
+```
+
+## account.company.apply
+
+Şirket hesabı için başvurur.
+
+`POST /rpc/shop/account/company/apply`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 200 characters
+  taxId: string // up to 32 characters
+  taxIdType: string // up to 16 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  company: {
+    id: string
+    name: string
+    status: "pending" | "approved" | "suspended"
+    role: "admin" | "buyer" | "approver" | "viewer"
+  }
+}
+```
+
+## account.credit.get
+
+Müşterinin harcayabileceği mağaza bakiyesi.
+
+`POST /rpc/shop/account/credit/get`
+
+**Girdi**
+
+```ts
+{
+  currency?: string // up to 3 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  balance: number
+  currency: string
+}
+```
+
+## account.credit.history
+
+Mağaza bakiyesinin hareketleri.
+
+`POST /rpc/shop/account/credit/history`
+
+**Girdi**
+
+```ts
+{
+  currency?: string // up to 3 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  entries: {
+    amount: number
+    currency: string
+    reason: string
+    createdAt: number
+  }[]
+}
+```
+
+## account.giftCards.redeem
+
+Hediye kartı kodunu mağaza bakiyesine çevirir.
+
+`POST /rpc/shop/account/giftCards/redeem`
+
+**Girdi**
+
+```ts
+{
+  code: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  balance: number
+  currency: string
+}
+```
+
+## account.consent.get
+
+Müşterinin pazarlama e-postasına izin verip vermediği.
+
+`POST /rpc/shop/account/consent/get`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  marketingEmail: boolean
+}
+```
+
+## account.consent.set
+
+Bu tercihi değiştirir.
+
+`POST /rpc/shop/account/consent/set`
+
+**Girdi**
+
+```ts
+{
+  marketingEmail: boolean
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.consent.get`](#accountconsentget)
+
+## account.consent.unsubscribe
+
+Oturum açmadan, e-postadaki kodla abonelikten çıkarır.
+
+`POST /rpc/shop/account/consent/unsubscribe`
+
+**Girdi**
+
+```ts
+{
+  token: string // up to 1024 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.auth.signUp`](#accountauthsignup)
+
+## account.consent.confirm
+
+E-postadaki kodla aboneliği onaylar.
+
+`POST /rpc/shop/account/consent/confirm`
+
+**Girdi**
+
+```ts
+{
+  token: string // up to 1024 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: boolean
+}
+```

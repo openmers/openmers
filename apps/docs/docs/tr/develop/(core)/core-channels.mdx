@@ -1,0 +1,48 @@
+---
+title: "Kod birden çok mağaza, dil ve para birimiyle nasıl çalışır?"
+description: "Kanalın belirledikleri, çevrilen veriler, en küçük birimde tutarlar ve mağazanın saat dilimine göre tarihler."
+sidebar:
+  label: "Kanallar, diller ve para"
+---
+
+Tek kurulumda birden çok mağaza bulunabilir. Her birinin kendi alan adları, dilleri ve para birimleri vardır. Kodda böyle bir mağazaya **kanal** denir. Tek mağaza olsa bile kanal hep varmış gibi yazın.
+
+## Kanala nasıl uyulur?
+
+`ctx.channel` isteğin kanalıdır. Mağaza kodu yalnız ona bağlı olanları gösterir:
+
+- Ürünleri katalog işlevleriyle okuyun. Kanala, dile ve fiyat listesine göre süzerler.
+- Sipariş, sepet ve müşterileri `channelId` ile süzün.
+- Bir yöneticinin rolü tek kanalda geçerli olabilir. `guard` yetkiyi bu kanal için kontrol etmiştir.
+
+Ürün kanala bir sütunla değil bağ tablosuyla bağlanır. Aynı ürün birden çok kanalda bulunabilir.
+
+## Veriler nasıl çevrilir?
+
+Kaydın metinleri ayrı tablodadır ve her dil bir satırdır. `products` yanında `product_translations` durur. Yazarken liste verilir:
+
+```ts
+translations: [
+  { lang: "en", name: "Green tea", slug: "green-tea" },
+  { lang: "tr", name: "Yeşil çay", slug: "yesil-cay" },
+]
+```
+
+Okuma `ctx.lang` dilini alır, yoksa kanalın varsayılan diline döner. Her dilin kendi slug'ı vardır. Slug değişirse eskisi yenisine yönlendirir.
+
+Arayüz metinleri bundan ayrıdır. Onlar ileti dosyalarındadır, [Çeviriler](/develop/translations) sayfasına bakın.
+
+## Parayla nasıl hesap yapılır?
+
+Tutarlar en küçük birimde tam sayıdır. `1290`, 12,90 EUR demektir ama 1290 JPY, 1290 yendir. Hiçbir zaman 100'e bölmeyin, para birimine sorun.
+
+```ts
+formatPrice(1290, "EUR", "de") // "12,90 €"
+toMajorUnits(1290, "EUR") // "12.90"
+```
+
+Tutarın yanına hep para birimini yazın ve iki para biriminin tutarlarını toplamayın. Vergi ve indirim `pricing`, `promotions` ve `tax` işlevlerinden gelir. Yuvarlama her satırda bir kez yapılır, bu yüzden satırların toplamı genel toplamı tutar.
+
+## Bugün hangi gün?
+
+Zamanlar UTC olarak saklanır. "Bugün" `channel.timezone` değerine bağlıdır. Bir anın mağazadaki tarihi için `channelDay`, tarihi göstermek için saat dilimi verilmiş `Intl.DateTimeFormat` kullanın. Yaz saati yüzünden bazı günler 23 veya 25 saattir. Yarını bulmak için 24 saat eklemeyin.

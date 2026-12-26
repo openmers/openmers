@@ -1,0 +1,46 @@
+---
+title: "Shop API: Back in stock"
+description: "Calls of the Shop API under backInStock, with input and answer."
+sidebar:
+  label: "Back in stock"
+---
+
+## backInStock.status
+
+Whether a sold out variant takes requests.
+
+`POST /rpc/shop/backInStock/status`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  email: string | null
+}
+```
+
+## backInStock.subscribe
+
+Asks for a mail when it is back.
+
+`POST /rpc/shop/backInStock/subscribe`
+
+**Input**
+
+```ts
+{
+  variantId: string // up to 64 characters
+  email: string // e-mail, up to 254 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  confirm: boolean
+}
+```

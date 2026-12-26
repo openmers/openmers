@@ -1,0 +1,132 @@
+---
+title: "Admin API: Menus"
+description: "Admin API'nin menus altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Menus"
+---
+
+## menus.list
+
+List navigation menus of the current channel.
+
+`POST /rpc/admin/menus/list` Yetki: `pages:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    publicId: string
+    handle: string
+    title: string
+    version: number
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## menus.get
+
+Read a navigation menu and its item tree.
+
+`POST /rpc/admin/menus/get` Yetki: `pages:read`
+
+**Girdi**
+
+```ts
+{
+  handle: string // up to 40 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  handle: string
+  title: string
+  version: number
+  items: object[]
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## menus.set
+
+Create or replace a navigation menu tree.
+
+`POST /rpc/admin/menus/set` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  handle: string // up to 40 characters
+  title: string // up to 200 characters
+  version?: number // 0 or more
+  items: object[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  handle: string
+  version: number
+}
+```
+
+## menus.duplicate
+
+Copy a navigation menu and its items under a new handle in the same channel.
+
+`POST /rpc/admin/menus/duplicate` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  handle: string // up to 40 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`menus.set`](#menusset)
+
+## menus.delete
+
+Delete a navigation menu and its items.
+
+`POST /rpc/admin/menus/delete` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  handle: string // up to 40 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```

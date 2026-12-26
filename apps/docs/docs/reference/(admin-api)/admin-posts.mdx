@@ -1,0 +1,246 @@
+---
+title: "Admin API: Posts"
+description: "Calls of the Admin API under posts, with permission, input and answer."
+sidebar:
+  label: "Posts"
+---
+
+## posts.list
+
+List blog posts of the current channel.
+
+`POST /rpc/admin/posts/list` Permission: `pages:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  status?: "draft" | "published"
+  tag?: string // up to 64 characters
+  q?: string // up to 100 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    publicId: string
+    version: number
+    status: "draft" | "published"
+    title: string
+    slug: string
+    publishedAt: number | null
+    channelIds: string[]
+    tagIds: string[]
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## posts.get
+
+Read one blog post with its translations.
+
+`POST /rpc/admin/posts/get` Permission: `pages:read`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  version: number
+  status: "draft" | "published"
+  publishedAt: number | null
+  authorName: string | null
+  robots: string | null
+  coverMediaId: string | null
+  commentsEnabled: boolean
+  cover: {
+    url: string
+    alt?: string
+  } | null
+  translations: {
+    lang: string
+    title: string
+    slug: string
+    excerpt: string | null
+    bodyMd: string
+    seoTitle: string | null
+    seoDescription: string | null
+  }[]
+  channelIds: string[]
+  tagIds: string[]
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## posts.create
+
+Create a blog post with translated titles.
+
+`POST /rpc/admin/posts/create` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  publicId?: string // up to 64 characters
+  status?: "draft" | "published"
+  publishedAt?: number | null
+  authorName?: string | null
+  robots?: string | null
+  coverMediaId?: string | null
+  commentsEnabled?: boolean
+  translations: {
+    lang: string // up to 10 characters
+    title: string // up to 300 characters
+    slug?: string // up to 200 characters
+    excerpt?: string | null
+    bodyMd?: string | null
+    seoTitle?: string | null
+    seoDescription?: string | null
+  }[] // up to 50
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+  version: number
+}
+```
+
+## posts.update
+
+Update a blog post's fields or translations. Changes to a published post are live at once. translations replaces the whole set: send every language with all its fields.
+
+`POST /rpc/admin/posts/update` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+  translations?: {
+    lang: string // up to 10 characters
+    title: string // up to 300 characters
+    slug?: string // up to 200 characters
+    excerpt?: string | null
+    bodyMd?: string | null
+    seoTitle?: string | null
+    seoDescription?: string | null
+  }[] // up to 50
+  patch: {
+    status?: "draft" | "published"
+    publishedAt?: number | null
+    authorName?: string | null
+    robots?: string | null
+    coverMediaId?: string | null
+    commentsEnabled?: boolean
+  }
+}
+```
+
+**Answer**: Same as [`posts.create`](#postscreate)
+
+## posts.duplicate
+
+Copy a blog post with its tags as a new unpublished draft with no channels.
+
+`POST /rpc/admin/posts/duplicate` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`posts.create`](#postscreate)
+
+## posts.delete
+
+Delete a blog post from the storefront.
+
+`POST /rpc/admin/posts/delete` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Answer**: Same as [`posts.create`](#postscreate)
+
+## posts.setChannels
+
+Replace a post's channel assignment; an empty list hides it everywhere.
+
+`POST /rpc/admin/posts/setChannels` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  channelIds: string[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+  channelIds: string[]
+}
+```
+
+## posts.setTags
+
+Replace a post's tags; an empty list clears them.
+
+`POST /rpc/admin/posts/setTags` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  tagIds: string[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+  tagIds: string[]
+}
+```

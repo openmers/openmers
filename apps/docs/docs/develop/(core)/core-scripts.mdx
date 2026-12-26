@@ -1,0 +1,73 @@
+---
+title: "How do you import data or run a script?"
+description: "Import products over the API, and write a script that works on the database directly."
+sidebar:
+  label: "Scripts and imports"
+---
+
+There are two ways. Over the API you use every check of the shop, and it works from anywhere. A script beside the database is faster to write for a one-time question.
+
+For products alone you need neither. **Products → Import** takes a [CSV file](/store/products).
+
+## How do you import over the API?
+
+Create a key under **Settings → API keys** with the permissions the calls need, here `products:write`.
+
+```ts title="import.ts"
+const ORIGIN = process.env.SHOP_ORIGIN ?? "http://localhost:3000"
+
+async function call(path: string, input: object) {
+  const res = await fetch(`${ORIGIN}/rpc/admin/${path}`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${process.env.SHOP_KEY}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify(input),
+  })
+  const body = await res.json()
+  if (!res.ok) throw new Error(`${path}: ${body.code} ${body.message}`)
+  return body
+}
+
+for (const { sku, name } of rows) {
+  const { publicId } = await call("products/create", {
+    translations: [{ lang: "en", name, slug: sku.toLowerCase() }],
+    variants: [{ sku, taxCategoryCode: "standard" }],
+  })
+  console.log(sku, publicId)
+}
+```
+
+New products are drafts. Add prices with [`prices`](/reference/admin-prices), stock with [`stock`](/reference/admin-stock) and pictures with [`media`](/reference/admin-media), then set the status to active.
+
+- Work through the rows one after another. On `RATE_LIMITED`, wait and try again.
+- Keep the old system's number in `metadata`, so that a second run finds what is there.
+- Try it on a [copy of your shop](/hosting/backup) first.
+
+## How do you write a script beside the database?
+
+Put it into `apps/api/src/cli`. There it can import the core.
+
+```ts title="apps/api/src/cli/drafts.ts"
+import { products } from "@openmers/db"
+import { eq } from "drizzle-orm"
+import { createNodePlatform } from "../platform/node"
+import { openNodeSqlite } from "../platform/node/sqlite"
+
+const platform = createNodePlatform({ sqlite: openNodeSqlite(process.argv[2] ?? "") })
+const drafts = await platform.readDb
+  .select({ id: products.publicId })
+  .from(products)
+  .where(eq(products.status, "draft"))
+console.log(drafts)
+platform.close()
+```
+
+```bash
+pnpm --filter @openmers/api-app exec tsx src/cli/drafts.ts "$PWD/data/shop.sqlite"
+```
+
+Change data only through functions of the core. They keep the search index, the audit log and the cache right, a plain `UPDATE` does not. Run `pnpm backup` before.
+
+On Cloudflare there is no file. Use the API, or `wrangler d1 execute` to look something up.

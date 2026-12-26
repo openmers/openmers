@@ -1,0 +1,149 @@
+---
+title: "Admin API: Redirects"
+description: "Admin API'nin redirects altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Redirects"
+---
+
+## redirects.list
+
+List the current channel's URL redirects.
+
+`POST /rpc/admin/redirects/list` Yetki: `settings:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  q?: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    fromPath: string
+    toPath: string
+    status: 301 | 302
+    source: "manual" | "import" | "auto"
+    hits: number
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## redirects.create
+
+Create a 301/302 redirect for the current channel.
+
+`POST /rpc/admin/redirects/create` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  fromPath: string // up to 500 characters
+  toPath: string // up to 500 characters
+  status?: 301 | 302
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  fromPath: string
+  toPath: string
+  status: 301 | 302
+}
+```
+
+## redirects.update
+
+Update a redirect's target path and/or status code; chains are collapsed.
+
+`POST /rpc/admin/redirects/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  fromPath: string // up to 500 characters
+  toPath: string // up to 500 characters
+  status?: 301 | 302
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  fromPath: string
+  toPath: string
+  status: 301 | 302
+}
+```
+
+## redirects.delete
+
+Delete a redirect by its source path.
+
+`POST /rpc/admin/redirects/delete` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  fromPath: string // up to 500 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  fromPath: string
+}
+```
+
+## redirects.import
+
+Import up to 250 redirects; per-row results.
+
+`POST /rpc/admin/redirects/import` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  items: {
+    fromPath: string // up to 500 characters
+    toPath: string // up to 500 characters
+    status?: 301 | 302
+  }[] // up to 250
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    index: number // 0 or more
+    fromPath: string
+    status: "created" | "skipped"
+    reason?: string // up to 500 characters
+  }[]
+  created: number // 0 or more
+  skipped: number // 0 or more
+}
+```

@@ -1,0 +1,105 @@
+---
+title: "Shop API: Returns"
+description: "Calls of the Shop API under returns, with input and answer."
+sidebar:
+  label: "Returns"
+---
+
+## returns.request
+
+Asks to return items of an order.
+
+`POST /rpc/shop/returns/request`
+
+**Input**
+
+```ts
+{
+  lines: {
+    orderLineId: string // up to 64 characters
+    quantity: number // 1 or more
+  }[] // up to 100
+  kind: "withdrawal" | "other"
+  reason?: string // up to 500 characters
+  wantsInstead?: string // up to 200 characters
+  token: string // up to 200 characters
+  orderId?: string // up to 64 characters
+} | {
+  lines: {
+    orderLineId: string // up to 64 characters
+    quantity: number // 1 or more
+  }[] // up to 100
+  kind: "withdrawal" | "other"
+  reason?: string // up to 500 characters
+  wantsInstead?: string // up to 200 characters
+  orderId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+}
+```
+
+## returns.list
+
+Returns of an order.
+
+`POST /rpc/shop/returns/list`
+
+**Input**
+
+```ts
+{
+  token: string // up to 200 characters
+  orderId?: string // up to 64 characters
+} | {
+  orderId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    orderId: string
+    state: "requested" | "approved" | "received" | "rejected"
+    kind: "withdrawal" | "other"
+    createdAt: number
+    noticeAt: number | null
+    rejectionReason: string | null
+    returnCode: string | null
+    shipmentCarrier: string | null
+  }[]
+}
+```
+
+## returns.settings
+
+The shop's rules for returns.
+
+`POST /rpc/shop/returns/settings`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  maxDays: number
+  description: string
+  customerCanRequest: boolean
+  returnAddress: string
+  fees?: {
+    restockingPercent: number
+    shippingFee: number
+    currency: string
+  } | null
+  finalSale?: boolean
+}
+```

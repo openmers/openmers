@@ -1,0 +1,48 @@
+---
+title: "Admin API: Onboarding"
+description: "Calls of the Admin API under onboarding, with permission, input and answer."
+sidebar:
+  label: "Onboarding"
+---
+
+## onboarding.checklist
+
+Read the store setup checklist for the active channel.
+
+`POST /rpc/admin/onboarding/checklist` Permission: `settings:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  steps: {
+    key: "payment_method" | "shipping_method" | "product" | "tax" | "price_list" | "domain" | "email"
+    done: boolean
+  }[]
+  pending: string[]
+}
+```
+
+## onboarding.goals
+
+Read ways to grow the shop (more buyers, more countries, returning customers) and which of their tasks are done.
+
+`POST /rpc/admin/onboarding/goals` Permission: `settings:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  goals: {
+    key: "conversion" | "abroad" | "returning"
+    tasks: {
+      key: "promotion" | "cart_reminder" | "welcome_mail" | "language" | "market" | "currency" | "group" | "campaign" | "win_back_mail"
+      done: boolean
+    }[]
+  }[]
+}
+```

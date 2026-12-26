@@ -1,0 +1,579 @@
+---
+title: "Admin API: Store apps"
+description: "Admin API'nin storeApps altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Store apps"
+---
+
+## storeApps.list
+
+List the shop's own small apps and open drafts.
+
+`POST /rpc/admin/storeApps/list` Yetki: `apps:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  available: boolean
+  items: {
+    key: string
+    name: string
+    icon: {
+      glyph: "bell" | "blocks" | "book" | "calendar" | "camera" | "chart" | "checklist" | "clipboard" | "clock" | "file" | "gift" | "globe" | "heart" | "image" | "key" | "mail" | "message" | "package" | "percent" | "phone" | "pin" | "qr" | "shield" | "sparkles" | "star" | "store" | "tag" | "ticket" | "truck" | "users" | "wrench"
+      color: "orange" | "red" | "pink" | "purple" | "blue" | "teal" | "green" | "yellow" | "gray"
+    }
+    description: string
+    enabled: boolean
+    currentVersion: number | null
+    permissions: string[]
+    hasPage: boolean
+    health: {
+      state: "ok" | "failing" | "stopped"
+      error: string | null
+      unused: boolean
+    }
+    source: {
+      app: string
+      version: string
+      publisher: string
+      digest: string
+    } | null
+    liveDraft: string | null
+    drafts: {
+      id: string
+      updatedAt: number
+      source: {
+        app: string
+        version: string
+        publisher: string
+        digest: string
+      } | null
+    }[]
+  }[]
+}
+```
+
+## storeApps.catalog
+
+List the apps of the app store: checked apps by others, ready to add.
+
+`POST /rpc/admin/storeApps/catalog` Yetki: `apps:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    key: string
+    name: string // up to 60 characters
+    icon: {
+      glyph: "bell" | "blocks" | "book" | "calendar" | "camera" | "chart" | "checklist" | "clipboard" | "clock" | "file" | "gift" | "globe" | "heart" | "image" | "key" | "mail" | "message" | "package" | "percent" | "phone" | "pin" | "qr" | "shield" | "sparkles" | "star" | "store" | "tag" | "ticket" | "truck" | "users" | "wrench"
+      color: "orange" | "red" | "pink" | "purple" | "blue" | "teal" | "green" | "yellow" | "gray"
+    }
+    publisher: string // up to 39 characters
+    source: string // up to 300 characters
+    license: string // up to 40 characters
+    version: string
+    about: Record<string, string>
+    permissions: string[] // up to 40
+    services: string[] // up to 10
+    withdrawn: string | null
+    digest: string
+  }[]
+}
+```
+
+## storeApps.guide.get
+
+Read this first when the admin wants something the shop does not do yet: what is built in, and how to write a small app.
+
+`POST /rpc/admin/storeApps/guide/get` Yetki: `apps:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  text: string
+}
+```
+
+## storeApps.versions
+
+List the versions of one of the shop's own apps.
+
+`POST /rpc/admin/storeApps/versions` Yetki: `apps:read`
+
+**Girdi**
+
+```ts
+{
+  key: string // up to 40 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    number: number
+    createdAt: number
+  }[]
+}
+```
+
+## storeApps.check
+
+Check a live app of the shop now: its code against this version of the shop, and its own health function.
+
+`POST /rpc/admin/storeApps/check` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  key: string // up to 40 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  problems: string[]
+}
+```
+
+## storeApps.setEnabled
+
+Pause one of the shop's own apps, or let it run again; its data stays.
+
+`POST /rpc/admin/storeApps/setEnabled` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  key: string // up to 40 characters
+  enabled: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## storeApps.drafts.create
+
+Open a draft of a new app (new key, empty or from a ready example), of the live version, or with the files of an older version.
+
+`POST /rpc/admin/storeApps/drafts/create` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  key: string // up to 40 characters
+  name?: string // up to 60 characters
+  version?: number // 1 or more
+  example?: "appointments" | "cart-share" | "loyalty-points" | "team-tasks"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+}
+```
+
+## storeApps.drafts.fromStore
+
+Open a draft of an app from the app store, by its key there (storeApps_catalog lists them).
+
+`POST /rpc/admin/storeApps/drafts/fromStore` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  app: string // up to 40 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+}
+```
+
+## storeApps.drafts.update
+
+Bring a live app from the app store to its newest version. It is live at once (version) unless it asks for new rights or cannot work here: then it waits as a draft (id) for a person. Both null: up to date.
+
+`POST /rpc/admin/storeApps/drafts/update` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  key: string // up to 40 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string | null
+  version: number | null
+}
+```
+
+## storeApps.drafts.review
+
+Read a draft: files, changes against the live version, permissions, problems.
+
+`POST /rpc/admin/storeApps/drafts/review` Yetki: `apps:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  app: {
+    key: string
+    name: string
+    icon: {
+      glyph: "bell" | "blocks" | "book" | "calendar" | "camera" | "chart" | "checklist" | "clipboard" | "clock" | "file" | "gift" | "globe" | "heart" | "image" | "key" | "mail" | "message" | "package" | "percent" | "phone" | "pin" | "qr" | "shield" | "sparkles" | "star" | "store" | "tag" | "ticket" | "truck" | "users" | "wrench"
+      color: "orange" | "red" | "pink" | "purple" | "blue" | "teal" | "green" | "yellow" | "gray"
+    }
+  }
+  status: "open" | "applied" | "discarded"
+  revision: number
+  liveVersion: number | null
+  outdated: boolean
+  source: {
+    app: string
+    version: string
+    publisher: string
+    digest: string
+  } | null
+  problems: string[]
+  files: {
+    name: string
+    bytes: number
+  }[]
+  changes: {
+    name: string
+    before: string | null
+    after: string | null
+  }[]
+  permissions: {
+    added: string[]
+    removed: string[]
+    kept: string[]
+  }
+  functions: string[]
+  events: {
+    on: string
+    run: string
+  }[]
+  schedules: {
+    cron: string
+    run: string
+  }[]
+  hasPage: boolean
+  buyers: {
+    orderInfo: boolean
+    mail: boolean
+    credit: {
+      dailyMax: number
+      currency: string
+    } | null
+  }
+  services: {
+    host: string
+    key: string | null
+    ready: boolean
+  }[]
+  storefront: {
+    pages: {
+      path: string
+      title: string
+    }[]
+    places: ("home" | "collection" | "product" | "cart" | "order" | "footer")[]
+    product: boolean
+    functions: string[]
+  } | null
+  checkout: {
+    fields: {
+      label: string
+      required: boolean
+    }[]
+    rule: string | null
+    passOnFailure: boolean
+  } | null
+}
+```
+
+## storeApps.drafts.files.get
+
+Read one file of an app draft, whole.
+
+`POST /rpc/admin/storeApps/drafts/files/get` Yetki: `apps:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  name: string // up to 100 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  name: string
+  text: string
+}
+```
+
+## storeApps.drafts.files.write
+
+Write whole files of an app draft (text null deletes one); answers the problems left.
+
+`POST /rpc/admin/storeApps/drafts/files/write` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  files: {
+    name: string // up to 100 characters
+    text: string | null
+  }[] // up to 50
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  revision: number
+  problems: string[]
+}
+```
+
+## storeApps.drafts.try
+
+Run one function of a draft and read its output and logs. The shop can only be read; records stay in the draft.
+
+`POST /rpc/admin/storeApps/drafts/try` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  run: string // up to 40 characters
+  input?: unknown
+  customer?: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: boolean
+  output: unknown
+  error: string | null
+  message: string | null
+  logs: string[]
+}
+```
+
+## storeApps.drafts.rehearse
+
+Try a draft on a throw-away copy of the shop, where it may change orders, stock and prices: steps run in order, each a function of the app (run) or a call to the shop (call, e.g. orders.cancel); events reach the draft. Answers each result, what would change and which events and messages would follow.
+
+`POST /rpc/admin/storeApps/drafts/rehearse` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  steps: {
+    run: string // up to 40 characters
+    input?: unknown
+    customer?: string // up to 64 characters
+  } | {
+    call: string // up to 80 characters
+    input?: unknown
+  }[] // up to 10
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  steps: {
+    ok: boolean
+    output: unknown
+    error: string | null
+    message: string | null
+    logs: string[]
+    step: string
+  }[]
+  changes: {
+    action: string
+    entity: string | null
+    after: string | null
+  }[]
+  started: {
+    what: string
+    times: number
+  }[]
+}
+```
+
+## storeApps.drafts.look
+
+See the draft's page as text with its errors, shown in the admin's open chat; press clicks buttons by their text first; view: product or page:&#60;path&#62; for what visitors see.
+
+`POST /rpc/admin/storeApps/drafts/look` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  press?: string[] // up to 5
+  view?: string // up to 80 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  shown: boolean
+  text: string
+  errors: string[]
+}
+```
+
+## storeApps.drafts.seen
+
+`POST /rpc/admin/storeApps/drafts/seen` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  revision: number // 0 or more
+  text: string // up to 20000 characters
+  errors: string[] // up to 10
+}
+```
+
+**Yanıt**: Şununla aynı: [`storeApps.setEnabled`](#storeappssetenabled)
+
+## storeApps.drafts.rebase
+
+Move an outdated draft onto the live version; answers files both sides changed.
+
+`POST /rpc/admin/storeApps/drafts/rebase` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  conflicts: string[]
+}
+```
+
+## storeApps.drafts.apply
+
+`POST /rpc/admin/storeApps/drafts/apply` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  revision: number // 0 or more
+  passOnFailure?: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  version: number
+}
+```
+
+## storeApps.drafts.discard
+
+`POST /rpc/admin/storeApps/drafts/discard` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`storeApps.setEnabled`](#storeappssetenabled)

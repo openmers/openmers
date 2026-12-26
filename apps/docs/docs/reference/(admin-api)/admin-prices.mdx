@@ -1,0 +1,196 @@
+---
+title: "Admin API: Prices"
+description: "Calls of the Admin API under prices, with permission, input and answer."
+sidebar:
+  label: "Prices"
+---
+
+## prices.get
+
+Read variant price rows across price lists.
+
+`POST /rpc/admin/prices/get` Permission: `prices:read`
+
+**Input**
+
+```ts
+{
+  variantPublicIds: string[] // up to 100
+  priceListPublicIds?: string[] // up to 50
+}
+```
+
+**Answer**
+
+```ts
+{
+  priceList: string
+  type: "base" | "sale" | "contract"
+  priority: number
+  startsAt: number | null
+  endsAt: number | null
+  status: "active" | "expired"
+  variant: string
+  minQty: number
+  amount: number
+  compareAtAmount: number | null
+  currency: string
+  derived?: boolean
+}[]
+```
+
+## prices.list
+
+List all variants with their price in one price list: typed in (fixed), from the list's rule, or none.
+
+`POST /rpc/admin/prices/list` Permission: `prices:read`
+
+**Input**
+
+```ts
+{
+  priceListPublicId: string // up to 64 characters
+  q?: string // up to 100 characters
+  show?: "fixed" | "rule" | "none"
+  cursor?: string // up to 64 characters
+  limit?: number // 1 to 200
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    variantPublicId: string
+    productPublicId: string
+    productName: string
+    variantName: string
+    sku: string
+    thumbnailUrl: string | null
+    origin: "fixed" | "rule" | "none"
+    amount: number | null
+    compareAtAmount: number | null
+    mainAmount: number | null
+  }[]
+  nextCursor: string | null
+}
+```
+
+## prices.noPrice
+
+List variants with no price in the default price list.
+
+`POST /rpc/admin/prices/noPrice` Permission: `prices:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 64 characters
+  limit?: number // 1 to 200
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    variantPublicId: string
+    sku: string
+    productPublicId: string
+  }[]
+  nextCursor: string | null
+}
+```
+
+## prices.set
+
+Set up to 500 variant prices in one list; per-entry results.
+
+`POST /rpc/admin/prices/set` Permission: `prices:write`
+
+**Input**
+
+```ts
+{
+  priceListPublicId: string // up to 64 characters
+  items: {
+    variantPublicId: string // up to 64 characters
+    minQty?: number // 1 or more
+    amount: number // 0 or more
+    compareAtAmount?: number | null
+  }[] // up to 500
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  index: number // 0 or more
+  value: {
+    variantPublicId: string
+    minQty: number
+  }
+} | {
+  ok: false
+  index: number // 0 or more
+  code: "INVALID_INPUT" | "TERMS_REQUIRED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "TOO_MANY" | "CHANNEL_UNKNOWN" | "INSUFFICIENT_STOCK" | "IDEMPOTENCY_MISMATCH" | "CART_CHANGED" | "COUPON_EXHAUSTED" | "INVALID_TRANSITION" | "REFUND_EXCEEDS" | "COMPANY_ORDER_NOT_ALLOWED" | "DOMAIN_LOCKED" | "SETUP_REQUIRED" | "SETUP_DONE" | "INTERNAL"
+  message?: string // up to 500 characters
+}[]
+```
+
+## prices.clear
+
+Remove variants' prices from a list; where the list follows another one, its rule prices them again.
+
+`POST /rpc/admin/prices/clear` Permission: `prices:write`
+
+**Input**
+
+```ts
+{
+  priceListPublicId: string // up to 64 characters
+  variantPublicIds: string[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  cleared: number
+}
+```
+
+## prices.importCsv
+
+Set prices of one list from CSV (sku, price, compare_at); up to 200 rows a call.
+
+`POST /rpc/admin/prices/importCsv` Permission: `prices:write`
+
+**Input**
+
+```ts
+{
+  priceListPublicId: string // up to 64 characters
+  csv: string // up to 200000 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  total: number
+  applied: number
+  unchanged: number
+  errors: {
+    line: number
+    message: string
+  }[]
+}
+```

@@ -30,9 +30,12 @@ Openmers is one TypeScript monorepo. The API uses Hono, the admin is a React app
 | Change how the shop looks | The [theme](/develop/themes) |
 | Connect a payment, mail or SMS provider | A [module](/develop/modules) |
 | Tell another system about orders | [Webhooks](/develop/webhooks) |
-| Build your own storefront or script | The [API](/develop/api) |
-| Change the shop's logic | `packages/core`, see [Contributing](/develop/contributing) |
+| Add a page to the storefront | A [page of the theme](/develop/theme-pages) |
+| Build your own storefront | The [Shop API](/develop/own-storefront) |
+| Import data or write a script | The [Admin API](/develop/core-scripts) |
+| Add a page to the admin | [Pages of the admin](/develop/admin-pages) |
+| Change the shop's logic | [A feature from start to end](/develop/core-feature) |
 
 ## How does a request travel?
 
-The storefront passes `/api`, `/rpc` and `/admin` on to the API, so the whole shop has one address. The API finds the channel from the domain, checks the session and permission, and calls a function in `packages/core`. That function writes its changes together with the jobs they cause, such as an e-mail, in one step. A background worker then runs the jobs and tries failed ones again.
+The storefront passes `/api`, `/rpc` and `/admin` on to the API, so the whole shop has one address. The API finds the channel from the domain, checks the session and permission, and calls a function in `packages/core`. That function writes its changes together with the jobs they cause, such as an e-mail, in one step. A background worker then runs the jobs and tries failed ones again. See [API layer](/develop/core-api), [Service layer](/develop/core-services) and [Events and jobs](/develop/core-events).

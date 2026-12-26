@@ -1,13 +1,14 @@
 // `pnpm docs:reference`: writes the parts of the docs that the code already knows (agent tools,
 // permissions, catalog API). `pnpm check:docs` (--check) fails when they are out of date, when a page has no
 // Turkish version, when a picture of `pnpm docs:media` is missing or unused, or when a setting of `.env.example` is not described.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { dirname, join } from "node:path"
 import { appReference } from "../apps/api/src/admin/storeApps/guide"
 import { restOpenApi, rpcAdminRoutes } from "../apps/api/src/rpc"
 import { contract } from "../packages/contract/src"
 import { type AnyProcedure, isProcedure } from "../packages/contract/src/shared/procedure"
 import { allPermissions } from "../packages/core/src"
+import { apiPages } from "./docs-api"
 import { SKILL } from "./docs-skill"
 
 const site = join(import.meta.dirname, "../apps/docs")
@@ -18,7 +19,10 @@ function put(path: string, text: string) {
   const file = join(site, path)
   if (existsSync(file) && readFileSync(file, "utf8") === text) return
   if (check) problems.push(`${path} is out of date: run pnpm docs:reference`)
-  else writeFileSync(file, text)
+  else {
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, text)
+  }
 }
 
 type Tool = { name: string; area: string; risk: string; access: string; summary: string }
@@ -101,6 +105,8 @@ put(
     `Roller, API anahtarları ve küçük uygulamalar bu kodlardan oluşur. Kod, kaydın türünü ve onunla ne yapılabileceğini söyler. Rolleri **Ayarlar → Roller** altında oluşturursunuz. Ayrıntılar [Ekip ve güvenlik](/settings/access) sayfasında.\n\n${permissionTable("| Kayıt | Kodlar |")}\n\n## Hangi yetkilere dikkat etmeli?\n\n- \`customers:read_pii\` e-posta ve telefonları açık gösterir.\n- \`secrets:write\` sağlayıcı anahtarı girmeye izin verir.\n- \`roles:write\` ve \`admins:write\` başkalarına yetki vermeyi sağlar.\n- \`agent:publish\` asistanın hazırladıklarını yayınlamaya izin verir.\n\nBir API anahtarı ekip, rol, anahtar, asistan ve uygulama kurma yetkilerini taşısa bile kullanamaz.`,
   ),
 )
+
+apiPages(put, page, problems)
 
 put("public/skills.md", `${SKILL}\n\n${appReference(rpcAdminRoutes)}\n`)
 

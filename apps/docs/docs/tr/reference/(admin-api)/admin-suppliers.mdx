@@ -1,0 +1,114 @@
+---
+title: "Admin API: Suppliers"
+description: "Admin API'nin suppliers altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Suppliers"
+---
+
+## suppliers.list
+
+List the shop's suppliers.
+
+`POST /rpc/admin/suppliers/list` Yetki: `stock:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  q?: string // up to 100 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    name: string
+    contactName: string | null
+    email: string | null
+    phone: string | null
+    address: string | null
+    note: string | null
+    version: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## suppliers.create
+
+Add a supplier.
+
+`POST /rpc/admin/suppliers/create` Yetki: `stock:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 200 characters
+  contactName?: string | null
+  email?: string | "" | null
+  phone?: string | null
+  address?: string | null
+  note?: string | null
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string
+}
+```
+
+## suppliers.update
+
+Replace a supplier's details.
+
+`POST /rpc/admin/suppliers/update` Yetki: `stock:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 200 characters
+  contactName?: string | null
+  email?: string | "" | null
+  phone?: string | null
+  address?: string | null
+  note?: string | null
+  id: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## suppliers.delete
+
+Delete a supplier; past purchase orders keep its name.
+
+`POST /rpc/admin/suppliers/delete` Yetki: `stock:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`suppliers.update`](#suppliersupdate)

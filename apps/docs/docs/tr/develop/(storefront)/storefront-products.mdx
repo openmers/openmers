@@ -1,0 +1,88 @@
+---
+title: "Ürünler nasıl gösterilir?"
+description: "Filtreli ve sıralı listeler, arama, ürün sayfası, varyant seçimi ve menüler."
+sidebar:
+  label: "Ürünler ve listeler"
+---
+
+Katalog okumaları oturum istemez ve önbelleğe alınır. Örnekler [Kendi vitrininiz](/develop/own-storefront) sayfasındaki `shopFor` işlevini kullanır.
+
+## Ürünler nasıl listelenir?
+
+```ts
+const { items, nextCursor } = await shop.read("list", {
+  collection: "col_...",
+  sort: "price",
+  limit: "24",
+})
+```
+
+| Alan | Anlamı |
+| --- | --- |
+| `sort` | `default`, `name`, `newest`, `price`, `price_desc` veya `sales` |
+| `priceMin`, `priceMax` | Varyantların en düşük ve en yüksek fiyatı, en küçük birimde |
+| `priceWas` | İndirimden önceki fiyat veya `null` |
+| `stockBucket` | `in_stock`, `low` veya `out`. Tam sayı verilmez |
+| `thumb` | `url`, `width`, `height` ve `srcset` içeren görsel |
+
+Sonraki sayfa için `nextCursor` değerini `cursor` olarak gönderin. Son sayfada `null` olur. Sayfa numarası yoktur, çünkü biri sayfaları gezerken yeni ürün eklenebilir.
+
+## Nasıl filtrelenir?
+
+`facets` hangi değerlerin bulunduğunu ve her birinde kaç ürün olduğunu söyler.
+
+```ts
+const { items: values } = await shop.read("facets", { collection: "col_..." })
+// [{ facet: "color", value: "blue", count: 12 }]
+```
+
+Seçilenleri `facets=color:blue` biçiminde, her biri için yineleyerek gönderin. Ürün hepsiyle eşleşmelidir. `search` aynı alanları ve `q` içinde aranan metni alır.
+
+## Ürün sayfası nasıl yapılır?
+
+```ts
+const { product } = await shop.read("product", { slug: "house-blend-250-g" })
+```
+
+Bilinmeyen slug `NOT_FOUND` döner. O zaman `resolve-slug` çağırın. Ürünün adı değiştiyse yeni slug'ı bilir, siz de 301 ile yönlendirirsiniz.
+
+```json
+{
+  "product": "prod_NJ8ZH6D2ZC",
+  "name": "House blend",
+  "price": { "min": 1290, "max": 1690, "was": null, "currency": "EUR" },
+  "options": [],
+  "variants": [
+    {
+      "id": "var_24MVSGCH03",
+      "sku": "HOUSE-BLEND-250-G",
+      "options": {},
+      "prices": [{ "minQty": 1, "amount": 1290 }],
+      "stock": "in_stock",
+      "images": []
+    }
+  ],
+  "images": [],
+  "seo": { "title": null, "description": null },
+  "hreflang": [{ "lang": "en", "slug": "house-blend-250-g" }]
+}
+```
+
+Ürünün tek varyantı olsa bile sepete **varyant** eklenir. Ziyaretçinin seçimiyle `options` değeri aynı olanı bulun. `prices` içinde birden çok kayıt varsa çok alana fiyat düşer. `minQty` sınırına ulaşılan son kaydı kullanın.
+
+## Menü nasıl gösterilir?
+
+```ts
+const { items } = await shop.read("menu", { handle: "main" })
+```
+
+Bağlantılar isteğin dilinde hazırdır ve yalnız görünür olanlara gider. Varsayılan temanın ikinci menüsü `footer` adını taşır.
+
+## Fiyat nasıl yazılır?
+
+```ts
+const format = new Intl.NumberFormat("de", { style: "currency", currency: "EUR" })
+format.format(1290 / 10 ** format.resolvedOptions().maximumFractionDigits)
+```
+
+Bu yol kuruşu olmayan para birimlerinde de doğrudur.

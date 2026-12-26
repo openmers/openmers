@@ -1,0 +1,1144 @@
+---
+title: "Admin API: Products"
+description: "Admin API'nin products altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Products"
+---
+
+## products.list
+
+List products, most recently updated first; filter by name/SKU, vendor, product type or tag.
+
+`POST /rpc/admin/products/list` Yetki: `products:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  status?: "draft" | "active" | "archived"
+  q?: string // up to 100 characters
+  vendor?: string // up to 200 characters
+  productType?: string // up to 200 characters
+  tag?: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    publicId: string
+    version: number
+    status: "draft" | "active" | "archived"
+    publishAt?: number | null
+    createdAt: number
+    updatedAt: number
+    name: string
+    slug: string
+    hasUnpricedVariant?: boolean
+    thumbnailUrl?: string | null
+    price?: {
+      min: number
+      max: number
+      currency: string
+    } | null
+    variantCount?: number
+    available?: number | null
+  }[]
+  nextCursor: string | null
+}
+```
+
+## products.labels
+
+List the vendors, product types and tags that products already use.
+
+`POST /rpc/admin/products/labels` Yetki: `products:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  vendors: string[]
+  types: string[]
+  tags: string[]
+}
+```
+
+## products.get
+
+Read one product with translations and variants.
+
+`POST /rpc/admin/products/get` Yetki: `products:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  version: number
+  status: "draft" | "active" | "archived"
+  publishAt: number | null
+  robots: string | null
+  vendor: string | null
+  productType: string | null
+  googleCategory: string | null
+  tags: string[]
+  personalization: Record<string, unknown> | null
+  withdrawalExemptKind: string | null
+  customFields: Record<string, unknown> | null
+  metadata: Record<string, unknown> | null
+  privateMetadata: Record<string, unknown> | null
+  createdAt: number
+  updatedAt: number
+  translations: {
+    lang: string
+    name: string
+    slug: string
+    description: string | null
+    seoTitle: string | null
+    seoDescription: string | null
+  }[]
+  options: {
+    code: string
+    position: number
+    name: string
+    values: {
+      code: string
+      position: number
+      name: string
+    }[]
+  }[]
+  variants: {
+    publicId: string
+    sku: string
+    barcode: string | null
+    taxCategoryCode: string
+    weight: number | null
+    length: number | null
+    width: number | null
+    height: number | null
+    trackInventory: boolean
+    allowBackorder: boolean
+    backorderFloor: number | null
+    minOrderQty: number | null
+    orderMultiple: number | null
+    fulfillmentType: "physical" | "digital"
+    giftCard: boolean
+    leadTimeDays: number | null
+    cost: number | null
+    costCurrency: string | null
+    originCountry: string | null
+    hsCode: string | null
+    unitMeasure: {
+      quantity: number
+      unit: string
+      perQuantity: number
+      perUnit: string
+    } | null
+    customFields: Record<string, unknown> | null
+    version: number
+    optionValues: {
+      option: string
+      value: string
+    }[]
+    facetValues: {
+      facetCode: string
+      code: string
+    }[]
+    channels: string[]
+    components: {
+      variantId: string
+      sku: string
+      name: string
+      quantity: number
+    }[]
+  }[]
+  facetValues: {
+    facetCode: string
+    code: string
+  }[]
+  channels: string[]
+}
+```
+
+## products.create
+
+Create a draft product with translations, variants and facet values.
+
+`POST /rpc/admin/products/create` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId?: string // up to 64 characters
+  translations: {
+    lang: string // up to 10 characters
+    name: string // up to 300 characters
+    slug?: string // up to 200 characters
+    description?: string | null
+    seoTitle?: string | null
+    seoDescription?: string | null
+  }[] // up to 50
+  options?: {
+    code: string // up to 100 characters
+    name: string // up to 300 characters
+    position?: number // 0 or more
+    values: {
+      code: string // up to 100 characters
+      name: string // up to 300 characters
+      position?: number // 0 or more
+    }[] // up to 100
+  }[] // up to 20
+  variants: {
+    sku?: string // up to 200 characters
+    taxCategoryCode: string // up to 100 characters
+    barcode?: string | null
+    weight?: number | null
+    length?: number | null
+    width?: number | null
+    height?: number | null
+    trackInventory?: boolean
+    allowBackorder?: boolean
+    backorderFloor?: number | null
+    minOrderQty?: number | null
+    orderMultiple?: number | null
+    fulfillmentType?: "physical" | "digital"
+    giftCard?: boolean
+    leadTimeDays?: number | null
+    cost?: number | null
+    originCountry?: string | null
+    hsCode?: string | null
+    unitMeasure?: {
+      quantity: number
+      unit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+      perQuantity: number
+      perUnit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+    } | null
+    customFields?: Record<string, unknown> | null
+    optionValues?: {
+      option: string // up to 100 characters
+      value: string // up to 100 characters
+    }[] // up to 20
+    facetValues?: {
+      facetCode: string // up to 100 characters
+      code: string // up to 100 characters
+    }[] // up to 100
+  }[] // up to 500
+  facetValues?: {
+    facetCode: string // up to 100 characters
+    code: string // up to 100 characters
+  }[] // up to 100
+  status?: "draft" | "active" | "archived"
+  publishAt?: number | null
+  robots?: string | null
+  vendor?: string | null
+  productType?: string | null
+  googleCategory?: string | null
+  tags?: string[] | null
+  personalization?: Record<string, unknown> | null
+  withdrawalExemptKind?: string | null
+  customFields?: Record<string, unknown> | null
+  metadata?: Record<string, unknown> | null
+  privateMetadata?: Record<string, unknown> | null
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  version: number
+}
+```
+
+## products.createMany
+
+Create up to 100 draft products in one call; per-entry results.
+
+`POST /rpc/admin/products/createMany` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  items: {
+    publicId?: string // up to 64 characters
+    translations: {
+      lang: string // up to 10 characters
+      name: string // up to 300 characters
+      slug?: string // up to 200 characters
+      description?: string | null
+      seoTitle?: string | null
+      seoDescription?: string | null
+    }[] // up to 50
+    options?: {
+      code: string // up to 100 characters
+      name: string // up to 300 characters
+      position?: number // 0 or more
+      values: {
+        code: string // up to 100 characters
+        name: string // up to 300 characters
+        position?: number // 0 or more
+      }[] // up to 100
+    }[] // up to 20
+    variants: {
+      sku?: string // up to 200 characters
+      taxCategoryCode: string // up to 100 characters
+      barcode?: string | null
+      weight?: number | null
+      length?: number | null
+      width?: number | null
+      height?: number | null
+      trackInventory?: boolean
+      allowBackorder?: boolean
+      backorderFloor?: number | null
+      minOrderQty?: number | null
+      orderMultiple?: number | null
+      fulfillmentType?: "physical" | "digital"
+      giftCard?: boolean
+      leadTimeDays?: number | null
+      cost?: number | null
+      originCountry?: string | null
+      hsCode?: string | null
+      unitMeasure?: {
+        quantity: number
+        unit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+        perQuantity: number
+        perUnit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+      } | null
+      customFields?: Record<string, unknown> | null
+      optionValues?: {
+        option: string // up to 100 characters
+        value: string // up to 100 characters
+      }[] // up to 20
+      facetValues?: {
+        facetCode: string // up to 100 characters
+        code: string // up to 100 characters
+      }[] // up to 100
+    }[] // up to 500
+    facetValues?: {
+      facetCode: string // up to 100 characters
+      code: string // up to 100 characters
+    }[] // up to 100
+    status?: "draft" | "active" | "archived"
+    publishAt?: number | null
+    robots?: string | null
+    vendor?: string | null
+    productType?: string | null
+    googleCategory?: string | null
+    tags?: string[] | null
+    personalization?: Record<string, unknown> | null
+    withdrawalExemptKind?: string | null
+    customFields?: Record<string, unknown> | null
+    metadata?: Record<string, unknown> | null
+    privateMetadata?: Record<string, unknown> | null
+  }[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  index: number // 0 or more
+  value: {
+    ok: true
+    publicId: string
+    version: number
+  }
+} | {
+  ok: false
+  index: number // 0 or more
+  code: "INVALID_INPUT" | "TERMS_REQUIRED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "TOO_MANY" | "CHANNEL_UNKNOWN" | "INSUFFICIENT_STOCK" | "IDEMPOTENCY_MISMATCH" | "CART_CHANGED" | "COUPON_EXHAUSTED" | "INVALID_TRANSITION" | "REFUND_EXCEEDS" | "COMPANY_ORDER_NOT_ALLOWED" | "DOMAIN_LOCKED" | "SETUP_REQUIRED" | "SETUP_DONE" | "INTERNAL"
+  message?: string // up to 500 characters
+}[]
+```
+
+## products.upsertMany
+
+Upsert up to 100 products by primary variant SKU; per-entry created/updated/unchanged results.
+
+`POST /rpc/admin/products/upsertMany` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  items: {
+    publicId?: string // up to 64 characters
+    translations: {
+      lang: string // up to 10 characters
+      name: string // up to 300 characters
+      slug?: string // up to 200 characters
+      description?: string | null
+      seoTitle?: string | null
+      seoDescription?: string | null
+    }[] // up to 50
+    options?: {
+      code: string // up to 100 characters
+      name: string // up to 300 characters
+      position?: number // 0 or more
+      values: {
+        code: string // up to 100 characters
+        name: string // up to 300 characters
+        position?: number // 0 or more
+      }[] // up to 100
+    }[] // up to 20
+    variants: {
+      sku?: string // up to 200 characters
+      taxCategoryCode: string // up to 100 characters
+      barcode?: string | null
+      weight?: number | null
+      length?: number | null
+      width?: number | null
+      height?: number | null
+      trackInventory?: boolean
+      allowBackorder?: boolean
+      backorderFloor?: number | null
+      minOrderQty?: number | null
+      orderMultiple?: number | null
+      fulfillmentType?: "physical" | "digital"
+      giftCard?: boolean
+      leadTimeDays?: number | null
+      cost?: number | null
+      originCountry?: string | null
+      hsCode?: string | null
+      unitMeasure?: {
+        quantity: number
+        unit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+        perQuantity: number
+        perUnit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+      } | null
+      customFields?: Record<string, unknown> | null
+      optionValues?: {
+        option: string // up to 100 characters
+        value: string // up to 100 characters
+      }[] // up to 20
+      facetValues?: {
+        facetCode: string // up to 100 characters
+        code: string // up to 100 characters
+      }[] // up to 100
+    }[] // up to 500
+    facetValues?: {
+      facetCode: string // up to 100 characters
+      code: string // up to 100 characters
+    }[] // up to 100
+    status?: "draft" | "active" | "archived"
+    publishAt?: number | null
+    robots?: string | null
+    vendor?: string | null
+    productType?: string | null
+    googleCategory?: string | null
+    tags?: string[] | null
+    personalization?: Record<string, unknown> | null
+    withdrawalExemptKind?: string | null
+    customFields?: Record<string, unknown> | null
+    metadata?: Record<string, unknown> | null
+    privateMetadata?: Record<string, unknown> | null
+  }[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  index: number // 0 or more
+  value: {
+    status: "created" | "updated" | "unchanged"
+    publicId: string
+    version: number
+  }
+} | {
+  ok: false
+  index: number // 0 or more
+  code: "INVALID_INPUT" | "TERMS_REQUIRED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "TOO_MANY" | "CHANNEL_UNKNOWN" | "INSUFFICIENT_STOCK" | "IDEMPOTENCY_MISMATCH" | "CART_CHANGED" | "COUPON_EXHAUSTED" | "INVALID_TRANSITION" | "REFUND_EXCEEDS" | "COMPANY_ORDER_NOT_ALLOWED" | "DOMAIN_LOCKED" | "SETUP_REQUIRED" | "SETUP_DONE" | "INTERNAL"
+  message?: string // up to 500 characters
+}[]
+```
+
+## products.importCsv
+
+Preview or import up to 50 products from CSV text (sku, name, taxCategoryCode, price, stock, status, ...); per-line results.
+
+`POST /rpc/admin/products/importCsv` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  csv: string // up to 1000000 characters
+  dryRun?: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  dryRun: boolean
+  total: number // 0 or more
+  counts: {
+    created: number // 0 or more
+    updated: number // 0 or more
+    unchanged: number // 0 or more
+    failed: number // 0 or more
+  }
+  rows: {
+    line: number
+    ok: true
+    status: "created" | "updated" | "unchanged"
+    publicId: string | null
+    version: number | null
+    sku?: string
+    warning?: string // up to 500 characters
+  } | {
+    line: number
+    ok: false
+    code: "INVALID_INPUT" | "TERMS_REQUIRED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "TOO_MANY" | "CHANNEL_UNKNOWN" | "INSUFFICIENT_STOCK" | "IDEMPOTENCY_MISMATCH" | "CART_CHANGED" | "COUPON_EXHAUSTED" | "INVALID_TRANSITION" | "REFUND_EXCEEDS" | "COMPANY_ORDER_NOT_ALLOWED" | "DOMAIN_LOCKED" | "SETUP_REQUIRED" | "SETUP_DONE" | "INTERNAL"
+    message?: string // up to 500 characters
+  }[]
+  unknownTaxCategories?: {
+    line: number
+    code: string // up to 100 characters
+  }[]
+}
+```
+
+## products.update
+
+Update a product's fields or translations. Changes to an active product are live at once. translations replaces the whole set: send every language with all its fields.
+
+`POST /rpc/admin/products/update` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+  translations?: {
+    lang: string // up to 10 characters
+    name: string // up to 300 characters
+    slug?: string // up to 200 characters
+    description?: string | null
+    seoTitle?: string | null
+    seoDescription?: string | null
+  }[] // up to 50
+  facetValues?: {
+    facetCode: string // up to 100 characters
+    code: string // up to 100 characters
+  }[] // up to 100
+  patch: {
+    status?: "draft" | "active" | "archived"
+    publishAt?: number | null
+    robots?: string | null
+    vendor?: string | null
+    productType?: string | null
+    googleCategory?: string | null
+    tags?: string[] | null
+    personalization?: Record<string, unknown> | null
+    withdrawalExemptKind?: string | null
+    customFields?: Record<string, unknown> | null
+    metadata?: Record<string, unknown> | null
+    privateMetadata?: Record<string, unknown> | null
+  }
+}
+```
+
+**Yanıt**: Şununla aynı: [`products.create`](#productscreate)
+
+## products.setOptions
+
+Set a product's options and their values (send the whole list, keep existing codes). Existing variants take the first value of a new option; createMissing adds a variant for every combination that has none, at the first variant's price and without stock.
+
+`POST /rpc/admin/products/setOptions` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+  options: {
+    code: string // up to 100 characters
+    name: string // up to 300 characters
+    position?: number // 0 or more
+    values: {
+      code: string // up to 100 characters
+      name: string // up to 300 characters
+      position?: number // 0 or more
+    }[] // up to 100
+  }[] // up to 20
+  createMissing?: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  version: number
+  created: number
+}
+```
+
+## products.duplicate
+
+Copy a product as a new draft with unique slugs and SKUs; stock is not copied.
+
+`POST /rpc/admin/products/duplicate` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`products.create`](#productscreate)
+
+## products.delete
+
+Delete a product and its variants.
+
+`POST /rpc/admin/products/delete` Yetki: `products:delete`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`products.create`](#productscreate)
+
+## products.deleteMany
+
+Delete up to 100 products and their variants; per-entry results.
+
+`POST /rpc/admin/products/deleteMany` Yetki: `products:delete`
+
+**Girdi**
+
+```ts
+{
+  items: {
+    publicId: string // up to 64 characters
+    version: number // 0 or more
+  }[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  index: number // 0 or more
+  value: {
+    ok: true
+    publicId: string
+    version: number
+  }
+} | {
+  ok: false
+  index: number // 0 or more
+  code: "INVALID_INPUT" | "TERMS_REQUIRED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "TOO_MANY" | "CHANNEL_UNKNOWN" | "INSUFFICIENT_STOCK" | "IDEMPOTENCY_MISMATCH" | "CART_CHANGED" | "COUPON_EXHAUSTED" | "INVALID_TRANSITION" | "REFUND_EXCEEDS" | "COMPANY_ORDER_NOT_ALLOWED" | "DOMAIN_LOCKED" | "SETUP_REQUIRED" | "SETUP_DONE" | "INTERNAL"
+  message?: string // up to 500 characters
+}[]
+```
+
+## products.updateMany
+
+Make the same change on up to 100 products: status, brand, product type, tags to add or remove; per-entry results. Changes to active products are live at once.
+
+`POST /rpc/admin/products/updateMany` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  items: {
+    publicId: string // up to 64 characters
+    version: number // 0 or more
+  }[] // up to 100
+  patch: {
+    status?: "draft" | "active" | "archived"
+    vendor?: string | null
+    productType?: string | null
+    addTags?: string[] // up to 20
+    removeTags?: string[] // up to 20
+  }
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  index: number // 0 or more
+  value: {
+    ok: true
+    publicId: string
+    version: number
+  }
+} | {
+  ok: false
+  index: number // 0 or more
+  code: "INVALID_INPUT" | "TERMS_REQUIRED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "TOO_MANY" | "CHANNEL_UNKNOWN" | "INSUFFICIENT_STOCK" | "IDEMPOTENCY_MISMATCH" | "CART_CHANGED" | "COUPON_EXHAUSTED" | "INVALID_TRANSITION" | "REFUND_EXCEEDS" | "COMPANY_ORDER_NOT_ALLOWED" | "DOMAIN_LOCKED" | "SETUP_REQUIRED" | "SETUP_DONE" | "INTERNAL"
+  message?: string // up to 500 characters
+}[]
+```
+
+## products.variants.create
+
+Add a variant with facet values to a product.
+
+`POST /rpc/admin/products/variants/create` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  productPublicId: string // up to 64 characters
+  variant: {
+    sku?: string // up to 200 characters
+    taxCategoryCode: string // up to 100 characters
+    barcode?: string | null
+    weight?: number | null
+    length?: number | null
+    width?: number | null
+    height?: number | null
+    trackInventory?: boolean
+    allowBackorder?: boolean
+    backorderFloor?: number | null
+    minOrderQty?: number | null
+    orderMultiple?: number | null
+    fulfillmentType?: "physical" | "digital"
+    giftCard?: boolean
+    leadTimeDays?: number | null
+    cost?: number | null
+    originCountry?: string | null
+    hsCode?: string | null
+    unitMeasure?: {
+      quantity: number
+      unit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+      perQuantity: number
+      perUnit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+    } | null
+    customFields?: Record<string, unknown> | null
+    optionValues?: {
+      option: string // up to 100 characters
+      value: string // up to 100 characters
+    }[] // up to 20
+    facetValues?: {
+      facetCode: string // up to 100 characters
+      code: string // up to 100 characters
+    }[] // up to 100
+  }
+}
+```
+
+**Yanıt**: Şununla aynı: [`products.create`](#productscreate)
+
+## products.variants.update
+
+Update a product variant, its option values or facet values.
+
+`POST /rpc/admin/products/variants/update` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  productPublicId: string // up to 64 characters
+  version: number // 0 or more
+  patch: {
+    sku?: string // up to 200 characters
+    taxCategoryCode?: string // up to 100 characters
+    barcode?: string | null
+    weight?: number | null
+    length?: number | null
+    width?: number | null
+    height?: number | null
+    trackInventory?: boolean
+    allowBackorder?: boolean
+    backorderFloor?: number | null
+    minOrderQty?: number | null
+    orderMultiple?: number | null
+    fulfillmentType?: "physical" | "digital"
+    giftCard?: boolean
+    leadTimeDays?: number | null
+    cost?: number | null
+    originCountry?: string | null
+    hsCode?: string | null
+    unitMeasure?: {
+      quantity: number
+      unit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+      perQuantity: number
+      perUnit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+    } | null
+    customFields?: Record<string, unknown> | null
+    optionValues?: {
+      option: string // up to 100 characters
+      value: string // up to 100 characters
+    }[] // up to 20
+    facetValues?: {
+      facetCode: string // up to 100 characters
+      code: string // up to 100 characters
+    }[] // up to 100
+  }
+}
+```
+
+**Yanıt**: Şununla aynı: [`products.create`](#productscreate)
+
+## products.variants.updateMany
+
+Update up to 100 variants in one call, e.g. the same weight or cost for all sizes; per-entry results.
+
+`POST /rpc/admin/products/variants/updateMany` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  items: {
+    publicId: string // up to 64 characters
+    productPublicId: string // up to 64 characters
+    version: number // 0 or more
+    patch: {
+      sku?: string // up to 200 characters
+      taxCategoryCode?: string // up to 100 characters
+      barcode?: string | null
+      weight?: number | null
+      length?: number | null
+      width?: number | null
+      height?: number | null
+      trackInventory?: boolean
+      allowBackorder?: boolean
+      backorderFloor?: number | null
+      minOrderQty?: number | null
+      orderMultiple?: number | null
+      fulfillmentType?: "physical" | "digital"
+      giftCard?: boolean
+      leadTimeDays?: number | null
+      cost?: number | null
+      originCountry?: string | null
+      hsCode?: string | null
+      unitMeasure?: {
+        quantity: number
+        unit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+        perQuantity: number
+        perUnit: "ml" | "cl" | "l" | "g" | "kg" | "cm" | "m" | "m2" | "item"
+      } | null
+      customFields?: Record<string, unknown> | null
+      optionValues?: {
+        option: string // up to 100 characters
+        value: string // up to 100 characters
+      }[] // up to 20
+      facetValues?: {
+        facetCode: string // up to 100 characters
+        code: string // up to 100 characters
+      }[] // up to 100
+    }
+  }[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  index: number // 0 or more
+  value: {
+    ok: true
+    publicId: string
+    version: number
+  }
+} | {
+  ok: false
+  index: number // 0 or more
+  code: "INVALID_INPUT" | "TERMS_REQUIRED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "TOO_MANY" | "CHANNEL_UNKNOWN" | "INSUFFICIENT_STOCK" | "IDEMPOTENCY_MISMATCH" | "CART_CHANGED" | "COUPON_EXHAUSTED" | "INVALID_TRANSITION" | "REFUND_EXCEEDS" | "COMPANY_ORDER_NOT_ALLOWED" | "DOMAIN_LOCKED" | "SETUP_REQUIRED" | "SETUP_DONE" | "INTERNAL"
+  message?: string // up to 500 characters
+}[]
+```
+
+## products.variants.remove
+
+Remove one variant from a product.
+
+`POST /rpc/admin/products/variants/remove` Yetki: `products:delete`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  productPublicId: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## products.variants.changeUnitFactor
+
+Change a variant's unit factor when it has no open reservation or order.
+
+`POST /rpc/admin/products/variants/changeUnitFactor` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  variantId: string // up to 64 characters
+  unitFactor: number // 1 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## products.variants.setComponents
+
+Make a variant a set (bundle) of other products' variants, or change what is in it. The set has its own price; stock is taken from its components and it sells as many as the scarcest one allows. The variant must have no stock of its own. An empty list makes it an ordinary variant again. A set cannot contain a set.
+
+`POST /rpc/admin/products/variants/setComponents` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  variantId: string // up to 64 characters
+  components: {
+    variantId: string // up to 64 characters
+    quantity: number // 1 to 999
+  }[] // up to 20
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  version: number
+}
+```
+
+## products.digital.list
+
+List the downloadable files of a digital variant.
+
+`POST /rpc/admin/products/digital/list` Yetki: `products:read`
+
+**Girdi**
+
+```ts
+{
+  variantId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    mediaId: string
+    label: string | null
+    version: number
+    mime: string | null
+    bytes: number | null
+    createdAt: number
+  }[]
+}
+```
+
+## products.digital.attach
+
+Attach an uploaded, confirmed private media file to a digital variant as its next version.
+
+`POST /rpc/admin/products/digital/attach` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  variantId: string // up to 64 characters
+  mediaId: string // up to 64 characters
+  label: string // up to 120 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  version: number
+}
+```
+
+## products.digital.remove
+
+Detach a file from a digital variant; new buyers no longer receive it.
+
+`POST /rpc/admin/products/digital/remove` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  variantId: string // up to 64 characters
+  mediaId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## products.related.get
+
+List a product's related (cross-sell) products.
+
+`POST /rpc/admin/products/related/get` Yetki: `products:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  relatedProductIds: string[]
+}
+```
+
+## products.related.set
+
+Replace a product's related (cross-sell) products, up to 12 in display order.
+
+`POST /rpc/admin/products/related/set` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  relatedProductIds: string[] // up to 12
+}
+```
+
+**Yanıt**: Şununla aynı: [`products.related.get`](#productsrelatedget)
+
+## products.media.get
+
+List a product's images in display order, or those shown for one option value (a color).
+
+`POST /rpc/admin/products/media/get` Yetki: `products:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  optionValue?: {
+    option: string // up to 100 characters
+    value: string // up to 100 characters
+  }
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  images: {
+    id: string
+    fileName: string | null
+    video?: boolean
+    image: {
+      url: string
+      width: number | null
+      height: number | null
+      srcset: string | null
+      alt?: string
+    }
+  }[]
+}
+```
+
+## products.media.set
+
+Replace a product's images and videos with media library ids, in display order; the first is the main image. With optionValue they replace the images shown when that value (a color) is chosen.
+
+`POST /rpc/admin/products/media/set` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  optionValue?: {
+    option: string // up to 100 characters
+    value: string // up to 100 characters
+  }
+  mediaIds: string[] // up to 50
+}
+```
+
+**Yanıt**: Şununla aynı: [`products.media.get`](#productsmediaget)

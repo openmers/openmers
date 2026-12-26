@@ -1,0 +1,71 @@
+---
+title: "Çekirdek ve panel nasıl test edilir?"
+description: "İki veritabanında testler, bütün API üzerinden çağrılar, yarış durumları, ekranlar ve siparişin tam yolu."
+sidebar:
+  label: "Test"
+---
+
+Testler kodun yanında `*.test.ts` dosyalarında durur ve deponun kökünden Vitest ile çalışır.
+
+```bash
+pnpm exec vitest run packages/core/src/features/wishlist
+pnpm test
+```
+
+İlk komut tek klasörü, ikincisi hepsini çalıştırır. [Uygulama testi](/develop/app-testing) ayrı sayfada.
+
+## Mantık nasıl test edilir?
+
+`describeOnTargets` aynı testi SQLite'ta ve yerel Workers ortamındaki D1'de çalıştırır. Her test, bütün migration'ları uygulanmış boş bir veritabanı alır.
+
+```ts
+import { describeOnTargets } from "@openmers/test-utils"
+import { sqlitePlatform } from "../__testing__/sqlitePlatform"
+
+describeOnTargets("wishlist", (getDb) => {
+  it("is off until someone switches it on", async () => {
+    const platform = sqlitePlatform(getDb())
+    expect(await getWishlistSettings(platform.db)).toEqual({ enabled: false })
+  })
+})
+```
+
+Zamanı dışarıdan verin. Gerçek saate bağlı test bir gün hata verir.
+
+## Çağrı nasıl test edilir?
+
+`harness` bütün API'yi oturumları, yetkileri ve sınırlarıyla bellekte başlatır.
+
+```ts
+const h = await harness()
+const cookie = await setupAndLogin(h)
+const res = await h.call("savedViews/create", view, cookie)
+expect(res.status).toBe(200)
+```
+
+`scopedAdmin(["orders:read"])` size mağaza sahibini ve yalnız bu yetkileri olan ikinci bir kişiyi verir. Çağrının reddedildiğini o kişiyle test edin.
+
+## İki kişi aynı anda nasıl test edilir?
+
+`describeRaceOnTargets` tek veritabanına birden çok bağlantı açar. İki komutu `Promise.all` ile başlatın ve yalnız birinin kazandığını kontrol edin. Stok, para ve benzersiz numaralarla ilgili her şeyde bunu yapın. Örnekler `integration-tests/race` içinde.
+
+## Ekran nasıl test edilir?
+
+```tsx
+mockApi({ "admin.giftCards.list": () => ({ items: [], nextCursor: null }) })
+renderApp("/gift-cards")
+expect(await screen.findByText("No gift cards yet.")).toBeVisible()
+```
+
+`renderApp` gerçek paneli bir adreste gösterir, `mockApi` çağrılarını yanıtlar. Öğeleri bir insan gibi rolüne ve metnine göre bulun.
+
+## Başka neler var?
+
+| Klasör | Neyi test eder? |
+| --- | --- |
+| `integration-tests/money` | Sepetten ödemeye ve iadeye kadar, Node.js'te ve Workers ortamında |
+| `integration-tests/contract` | Sözleşmenin yalnız büyüdüğünü |
+| `integration-tests/load` | Yük altında hızı |
+| `integration-tests/agent` | Modelle birlikte asistanı |
+
+Düzelttiğiniz hata için, düzeltme olmadan başarısız olan bir test ekleyin.

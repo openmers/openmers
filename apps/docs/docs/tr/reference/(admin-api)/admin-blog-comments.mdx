@@ -1,0 +1,100 @@
+---
+title: "Admin API: Blog comments"
+description: "Admin API'nin blogComments altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Blog comments"
+---
+
+## blogComments.settings.get
+
+Read whether visitors may comment on blog posts and whether staff are mailed.
+
+`POST /rpc/admin/blogComments/settings/get` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  enabled: boolean
+  commentNotify: boolean
+}
+```
+
+## blogComments.settings.update
+
+Turn blog comments on or off (`enabled`) and the staff e-mail about a new comment (`commentNotify`); send both.
+
+`POST /rpc/admin/blogComments/settings/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  enabled: boolean
+  commentNotify: boolean
+}
+```
+
+**Yanıt**: Şununla aynı: [`blogComments.settings.get`](#blogcommentssettingsget)
+
+## blogComments.list
+
+List blog comments of the channel, newest first; filter by status, post or text search.
+
+`POST /rpc/admin/blogComments/list` Yetki: `pages:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  status?: "pending" | "approved" | "spam" | "rejected"
+  postId?: string // up to 64 characters
+  q?: string // up to 100 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    postId: string
+    authorName: string
+    authorEmail: string | null
+    body: string
+    status: "pending" | "approved" | "spam" | "rejected"
+    createdAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## blogComments.moderate
+
+Set a blog comment's status: approved publishes it, others hide it.
+
+`POST /rpc/admin/blogComments/moderate` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  status: "pending" | "approved" | "spam" | "rejected"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  status: "pending" | "approved" | "spam" | "rejected"
+  changed: boolean
+}
+```

@@ -1,0 +1,78 @@
+---
+title: "How does work run in the background?"
+description: "The outbox table, events and jobs, handlers, repeated tries and how to add your own event."
+sidebar:
+  label: "Events and jobs"
+---
+
+A command writes its change and the work that follows from it in one step. The work is a row in the table `outbox`. A worker picks the rows up, and tries again what fails. So a mail is never lost because the server stopped, and never sent for an order that was not saved.
+
+```text
+place order ──► atomic: order + "order.placed"
+                              │
+                   worker ◄───┘ within about a second
+                     ├── sends the mail
+                     ├── counts it in the reports
+                     ├── tells webhooks
+                     └── runs apps and agents that listen
+```
+
+## How do you add an event?
+
+<Steps>
+<Step title="Name it">
+
+```ts
+export const GIFT_NOTE_ADDED = defineEvent<"gift_note.added", { order: string }>("gift_note.added")
+```
+
+Names are lower case with dots. The payload holds public ids, never names, addresses or whole records.
+
+</Step>
+<Step title="Write it with the change">
+
+```ts
+await ctx.platform.atomic([
+  saveNote,
+  enqueueStatement(
+    ctx.platform.db,
+    { kind: "event", event: GIFT_NOTE_ADDED.name, payload: { order } },
+    ctx.now,
+  ),
+])
+```
+
+</Step>
+<Step title="Handle it">
+
+```ts
+export const giftNoteHandlers = defineHandlers({
+  "gift_note.added": async (job, { platform, now }) => {
+    const order = String(job.payload.order)
+    // read what is current, then act
+  },
+})
+```
+
+Add the handlers to `composeJobHandlers` in `apps/api/src/server.ts` and in `apps/api/src/worker/jobHandlers.ts`. The first is for Node.js, the second for Cloudflare.
+
+</Step>
+</Steps>
+
+An event nobody handles fails. If it only informs others, list it with the unconsumed ones in `packages/core/src/jobs/unconsumed.ts`.
+
+## What must a handler take care of?
+
+**It can run twice.** The worker may stop after the work and before the note that it is done. Make the second run harmless: a fixed key for a mail, an insert that ignores what exists.
+
+**Several handlers can share an event.** All of them run, also when one throws. Then the whole job is tried again.
+
+## What happens when a job fails?
+
+It waits one minute, then two, four and so on, one hour at most. After ten tries it is given up. Staff see such jobs under **Settings → Outbox** and can start them again. Finished rows are deleted after a week.
+
+## How do you run something later?
+
+Pass `availableAt` to `enqueueStatement`. With `dedupeKey`, a second identical job is not added while the first one waits. For work that repeats, use a [schedule](/develop/core-schedules).
+
+Who builds an app instead needs none of this: [app events](/develop/app-events) are a line in `app.json`. Other systems get [webhooks](/develop/webhooks).

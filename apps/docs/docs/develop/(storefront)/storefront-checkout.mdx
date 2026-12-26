@@ -1,0 +1,71 @@
+---
+title: "How do you place an order?"
+description: "Reserve the order, send the visitor to the payment, handle the return and changed carts."
+sidebar:
+  label: "Checkout and payment"
+---
+
+One call turns the cart into an order. What follows depends on the way of payment.
+
+## What has to be in the cart?
+
+At least one available item, an address with an e-mail, and a shipping method if something is sent. `cart.paymentMethods` then lists how the visitor can pay, with any fee.
+
+## How do you place the order?
+
+```ts
+const answer = await shop.call(
+  "checkout/reserve",
+  {
+    email: "ada@example.com",
+    firstName: "Ada",
+    lastName: "Lovelace",
+    paymentMethod: "card",
+    total: cart.totals.gross,
+    consents: ["terms"],
+  },
+  { "idempotency-key": key },
+)
+```
+
+- **`idempotency-key`**: make one with `crypto.randomUUID()` when you show the form, and keep it in the form. If the visitor presses twice or the connection breaks, the second call answers with the same order.
+- **`total`**: what the visitor saw. If a price changed meanwhile, the answer is `CART_CHANGED`, and nobody pays an amount they did not agree to.
+- **`consents`**: `terms` is needed when the shop has published terms. `catalog/legal-pages` gives you the link.
+
+## What comes next?
+
+| `next.kind` | Do |
+| --- | --- |
+| `redirect` | Send the visitor to `next.url`. The payment happens on the page of the provider |
+| `pending` | Show `next.instructions`, for example the bank account |
+| `placed` | Done. Show the thank-you page |
+
+Card data never reaches your server or the shop's.
+
+`expiresAt` says how long the items are held. After that, an unpaid order is dropped and the stock is free again.
+
+## What happens after the payment?
+
+The provider returns the visitor to `<your address>/checkout/return?reservation=rsv_...`. Ask there what became of it:
+
+```ts
+const { status, order } = await shop.call("checkout/return", { reservation })
+```
+
+`placed` is paid, `failed` is not. `pending` means the provider has not answered yet. Show that, and ask again after some seconds. Never believe the address in the browser. The shop asks the provider itself, and the provider also reports to the shop directly. So the order is placed even when the visitor closes the page.
+
+## How does a guest find the order again?
+
+`reserve` answers with a `guestToken` when nobody is signed in. Lead to a page with this token and read the order there:
+
+```ts
+const { order } = await shop.call("orders/guest", { token })
+```
+
+Treat the token like a password. The same link is in the confirmation mail.
+
+## Which fields can the form have?
+
+`checkoutFields` in `channel-info` says for each field whether it is `required`, `optional` or `hidden`. [Apps](/develop/app-checkout) can add questions. `checkout/fields` lists them, and the answers go into `appFields`. If one is refused, `data.refused` has the field and the text to show.
+
+All calls are under [Shop API: Checkout](/reference/shop-checkout).

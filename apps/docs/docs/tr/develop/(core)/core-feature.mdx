@@ -1,0 +1,110 @@
+---
+title: "Çekirdeğe nasıl özellik eklenir?"
+description: "Küçük bir özelliği bütün katmanlarda izleyin: tablo, mantık, sözleşme, rota, asistan, ekran ve test."
+sidebar:
+  label: "Baştan sona bir özellik"
+---
+
+Openmers'taki her özellik aynı yoldan geçer. Bu sayfa gerçek bir örneği, panel listelerindeki kayıtlı görünümleri izler. Her dosyayı açıp yapısını örnek alabilirsiniz.
+
+Önce çekirdeği değiştirmeniz gerekip gerekmediğini sorun. Tek bir mağazaya sayfa, kontrol veya zamanlı iş eklemek için [uygulama](/develop/apps) daha uygundur. Uygulama, güncellemelerde kod birleştirmeden çalışmaya devam eder.
+
+## Bir özelliğin hangi dosyaları var?
+
+| Adım | Dosya | İçeriği |
+| --- | --- | --- |
+| 1 | `packages/db/src/schema/saved-views.ts` | Tablo |
+| 2 | `packages/db/migrations/` | Tabloyu oluşturan SQL |
+| 3 | `packages/core/src/features/savedViews/` | Mantık |
+| 4 | `packages/contract/src/admin/savedViews.ts` | Her çağrının girdisi, yanıtı ve yetkisi |
+| 5 | `apps/api/src/admin/saved-views/index.ts` | Rotalar |
+| 6 | `apps/admin/src/features/` | Ekran |
+
+<Steps>
+<Step title="Tabloyu tanımlayın">
+
+```ts title="packages/db/src/schema/saved-views.ts"
+export const savedViews = sqliteTable(
+  "saved_views",
+  {
+    id: integer("id").primaryKey(),
+    publicId: publicId(),
+    adminId: integer("admin_id")
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: "cascade" }),
+    screen: text("screen").notNull(),
+    name: text("name").notNull(),
+    filters: text("filters", { mode: "json" }).$type<Record<string, string>>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("saved_views_public_id_uq").on(t.publicId),
+    index("saved_views_admin_idx").on(t.adminId, t.screen),
+  ],
+)
+```
+
+Tabloyu `schema/index.ts` içinden dışa aktarın, public id önekini `public-id-prefixes.ts` dosyasına ekleyin ve [migration oluşturun](/develop/core-database).
+
+</Step>
+<Step title="Mantığı yazın">
+
+```ts title="packages/core/src/features/savedViews/index.ts"
+export async function deleteSavedView(p: P, input: { adminId: number; id: string }) {
+  const result = await p.atomic([
+    p.db
+      .delete(savedViews)
+      .where(and(eq(savedViews.publicId, input.id), eq(savedViews.adminId, input.adminId)))
+      .toSQL(),
+  ])
+  if (!affected(result, 0)) throw new SavedViewError("NOT_FOUND", "view not found")
+}
+```
+
+İşlev isteği görmez, yalnız platformu ve sade değerleri alır. Nedeni [Servis katmanı](/develop/core-services) sayfasında.
+
+</Step>
+<Step title="Çağrıları bildirin">
+
+```ts title="packages/contract/src/admin/savedViews.ts"
+export const adminSavedViews = {
+  delete: adminProcedure("session")
+    .input(z.object({ id: z.string().min(1).max(64) }))
+    .output(z.object({ ok: z.literal(true) })),
+}
+```
+
+`adminProcedure` içindeki sözcük yetkidir. Burada oturum açmış olmak yeterli. Çoğu çağrı `orders:write` gibi bir yetki ister.
+
+</Step>
+<Step title="Rotayı bağlayın">
+
+```ts title="apps/api/src/admin/saved-views/index.ts"
+const remove = fromContract(contract.admin.savedViews.delete)
+
+export const savedViewsRoutes = new Hono<RpcEnv>().post(
+  "/delete",
+  remove.guard,
+  remove.input,
+  async (c) => {
+    const { id } = c.req.valid("json")
+    await deleteSavedView(c.var.rpc.platform, { adminId: ownerOf(c.var.rpc), id })
+    return c.json({ ok: true as const }, 200)
+  },
+)
+```
+
+Rotayı `apps/api/src/rpc/index.ts` içinde `.route("/admin/savedViews", savedViewsRoutes)` ile ekleyin.
+
+</Step>
+<Step title="Asistan için karar verin">
+
+Ekibin yapabildiğini asistan da yapabilir. Çağrıya `agentTool` ekleyin ya da neden yalnız insanların yapabileceğini `agentExempt.ts` içine yazın. İkisi de yoksa bir test hata verir. Ayrıntılar [API katmanı](/develop/core-api) sayfasında.
+
+</Step>
+<Step title="Ekranı ve testi ekleyin">
+
+[Panele sayfa ekleyin](/develop/admin-pages) ve çağrıyı iki veritabanında [test edin](/develop/core-testing). Sonunda `pnpm verify` çalıştırın.
+
+</Step>
+</Steps>

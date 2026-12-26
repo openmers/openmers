@@ -1,0 +1,167 @@
+---
+title: "Admin API: Roles"
+description: "Admin API'nin roles altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Roles"
+---
+
+## roles.list
+
+List admin roles with their permissions.
+
+`POST /rpc/admin/roles/list` Yetki: `roles:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  code: string
+  name: string
+  description: string | null
+  isSystem: boolean
+  permissions: string[]
+  assignmentCount: number
+  createdAt: number
+  updatedAt: number
+}[]
+```
+
+## roles.get
+
+Read one admin role with its permissions.
+
+`POST /rpc/admin/roles/get` Yetki: `roles:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  code: string
+  name: string
+  description: string | null
+  isSystem: boolean
+  permissions: string[]
+  assignmentCount: number
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## roles.permissions
+
+List every permission code a role can contain.
+
+`POST /rpc/admin/roles/permissions` Yetki: `roles:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+string[]
+```
+
+## roles.create
+
+`POST /rpc/admin/roles/create` Yetki: `roles:write`
+
+**Girdi**
+
+```ts
+{
+  code: string
+  name: string // up to 100 characters
+  description?: string | null
+  permissions?: string[] // up to 200
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## roles.update
+
+`POST /rpc/admin/roles/update` Yetki: `roles:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  patch: {
+    name?: string // up to 100 characters
+    description?: string | null
+  }
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## roles.delete
+
+`POST /rpc/admin/roles/delete` Yetki: `roles:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## roles.setPermissions
+
+`POST /rpc/admin/roles/setPermissions` Yetki: `roles:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  permissions: string[] // up to 200
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  permissions: string[]
+}
+```

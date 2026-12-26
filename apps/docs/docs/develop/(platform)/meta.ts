@@ -1,9 +1,9 @@
 import { defineMeta } from "blume"
 
 export default defineMeta({
-  title: "Theme, API and source",
+  title: "API and modules",
   icon: "code",
   order: 6,
   collapsed: false,
-  pages: ["themes", "api", "webhooks", "modules", "translations", "contributing"],
+  pages: ["api", "webhooks", "modules", "translations", "contributing"],
 })

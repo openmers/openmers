@@ -1,0 +1,44 @@
+---
+title: "Admin API: Audit"
+description: "Admin API'nin audit altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Audit"
+---
+
+## audit.list
+
+List audit log rows for the active channel.
+
+`POST /rpc/admin/audit/list` Yetki: `audit:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  action?: string // up to 120 characters
+  entityType?: string // up to 120 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    createdAt: number
+    actor: {
+      type: "admin" | "app" | "apiKey" | "agent" | "system"
+      id: number | null
+      name: string | null
+    }
+    action: string
+    entityType: string | null
+    entityPublicId: string | null
+    channelId: number | null
+  }[]
+  nextCursor: string | null
+}
+```

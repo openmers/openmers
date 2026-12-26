@@ -1,0 +1,172 @@
+---
+title: "Admin API: Field definitions"
+description: "Admin API'nin fieldDefinitions altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Field definitions"
+---
+
+## fieldDefinitions.create
+
+Add a custom field to a kind of record, such as Material on products. Its type and key cannot change later.
+
+`POST /rpc/admin/fieldDefinitions/create` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  entity: "product" | "variant" | "collection" | "customer" | "order" | "company" | "page" | "post" | string
+  name: string // up to 100 characters
+  key?: string
+  type: "text" | "multiline" | "richText" | "integer" | "decimal" | "boolean" | "date" | "dateTime" | "url" | "color" | "weight" | "dimension" | "volume" | "rating" | "reference"
+  description?: string | null
+  list?: boolean
+  translated?: boolean
+  rules?: {
+    min?: number
+    max?: number
+    choices?: string[] // up to 200
+    to?: string // up to 64 characters
+  }
+  public?: boolean
+  labels?: Record<string, string>
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  item: {
+    id: string
+    entity: "product" | "variant" | "collection" | "customer" | "order" | "company" | "page" | "post" | string
+    key: string
+    name: string
+    description: string | null
+    type: "text" | "multiline" | "richText" | "integer" | "decimal" | "boolean" | "date" | "dateTime" | "url" | "color" | "weight" | "dimension" | "volume" | "rating" | "reference"
+    list: boolean
+    translated: boolean
+    rules: {
+      min?: number
+      max?: number
+      choices?: string[] // up to 200
+      to?: string // up to 64 characters
+    }
+    public: boolean
+    labels: Record<string, string>
+  }
+}
+```
+
+## fieldDefinitions.update
+
+Change a custom field's name, description, rules, shop names or visibility.
+
+`POST /rpc/admin/fieldDefinitions/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  patch: {
+    name?: string // up to 100 characters
+    description?: string | null
+    rules?: {
+      min?: number
+      max?: number
+      choices?: string[] // up to 200
+      to?: string // up to 64 characters
+    }
+    public?: boolean
+    labels?: Record<string, string>
+  }
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  item: {
+    id: string
+    entity: "product" | "variant" | "collection" | "customer" | "order" | "company" | "page" | "post" | string
+    key: string
+    name: string
+    description: string | null
+    type: "text" | "multiline" | "richText" | "integer" | "decimal" | "boolean" | "date" | "dateTime" | "url" | "color" | "weight" | "dimension" | "volume" | "rating" | "reference"
+    list: boolean
+    translated: boolean
+    rules: {
+      min?: number
+      max?: number
+      choices?: string[] // up to 200
+      to?: string // up to 64 characters
+    }
+    public: boolean
+    labels: Record<string, string>
+  }
+}
+```
+
+## fieldDefinitions.delete
+
+Remove a custom field; values already written stay stored but are not shown.
+
+`POST /rpc/admin/fieldDefinitions/delete` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## fieldDefinitions.order
+
+Set the order custom fields of one kind of record are shown in.
+
+`POST /rpc/admin/fieldDefinitions/order` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  entity: "product" | "variant" | "collection" | "customer" | "order" | "company" | "page" | "post" | string
+  ids: string[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    entity: "product" | "variant" | "collection" | "customer" | "order" | "company" | "page" | "post" | string
+    key: string
+    name: string
+    description: string | null
+    type: "text" | "multiline" | "richText" | "integer" | "decimal" | "boolean" | "date" | "dateTime" | "url" | "color" | "weight" | "dimension" | "volume" | "rating" | "reference"
+    list: boolean
+    translated: boolean
+    rules: {
+      min?: number
+      max?: number
+      choices?: string[] // up to 200
+      to?: string // up to 64 characters
+    }
+    public: boolean
+    labels: Record<string, string>
+  }[]
+}
+```

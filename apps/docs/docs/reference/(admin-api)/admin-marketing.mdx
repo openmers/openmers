@@ -1,0 +1,184 @@
+---
+title: "Admin API: Marketing"
+description: "Calls of the Admin API under marketing, with permission, input and answer."
+sidebar:
+  label: "Marketing"
+---
+
+## marketing.report
+
+List marketing campaigns with their short links, visitors, orders and sales in the range, plus campaign names nobody tracks yet and sales by where buyers came from.
+
+`POST /rpc/admin/marketing/report` Permission: `promotions:read`
+
+**Input**
+
+```ts
+{
+  from: string
+  to: string
+}
+```
+
+**Answer**
+
+```ts
+{
+  from: string
+  to: string
+  campaigns: {
+    publicId: string
+    name: string
+    code: string
+    also: string[]
+    links: {
+      code: string
+      path: string
+      source: string
+    }[]
+    createdAt: number
+    figures: {
+      visitors: number
+      cart: number
+      checkout: number
+      orders: number
+      sales: {
+        currency: string
+        amount: number
+      }[]
+    }
+    sources: {
+      source: string
+      visitors: number
+      cart: number
+      checkout: number
+      orders: number
+      sales: {
+        currency: string
+        amount: number
+      }[]
+    }[]
+  }[]
+  unassigned: {
+    code: string
+    visitors: number
+    cart: number
+    checkout: number
+    orders: number
+    sales: {
+      currency: string
+      amount: number
+    }[]
+  }[]
+  sources: {
+    source: string | null
+    visitors: number
+    cart: number
+    checkout: number
+    orders: number
+    sales: {
+      currency: string
+      amount: number
+    }[]
+  }[]
+}
+```
+
+## marketing.get
+
+Read one marketing campaign and its short links.
+
+`POST /rpc/admin/marketing/get` Permission: `promotions:read`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  name: string
+  code: string
+  also: string[]
+  links: {
+    code: string
+    path: string
+    source: string
+  }[]
+  createdAt: number
+}
+```
+
+## marketing.create
+
+Create a marketing campaign with short links to share; visitors and orders that come through them are counted.
+
+`POST /rpc/admin/marketing/create` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  name: string // up to 200 characters
+  also: string[] // up to 20
+  links: {
+    code?: string // up to 20 characters
+    path: string // up to 500 characters
+    source: string // up to 100 characters
+  }[] // up to 50
+  code?: string // up to 100 characters
+}
+```
+
+**Answer**: Same as [`marketing.get`](#marketingget)
+
+## marketing.update
+
+Change a marketing campaign's name, short links or the other names it counts.
+
+`POST /rpc/admin/marketing/update` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  name?: string // up to 200 characters
+  also?: string[] // up to 20
+  links?: {
+    code?: string // up to 20 characters
+    path: string // up to 500 characters
+    source: string // up to 100 characters
+  }[] // up to 50
+}
+```
+
+**Answer**: Same as [`marketing.get`](#marketingget)
+
+## marketing.delete
+
+Delete a marketing campaign; its short links lead to the home page then.
+
+`POST /rpc/admin/marketing/delete` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```

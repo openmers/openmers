@@ -28,6 +28,8 @@ const channel = await shop.catalog.channelInfo()
 
 Placing an order (`checkout/reserve`) needs an `Idempotency-Key` header, so that a repeated request cannot order twice.
 
+[Your own storefront](/develop/own-storefront) goes through this step by step. Every call is in the [Shop API reference](/reference/shop-cart).
+
 ## How do you call the Admin API?
 
 Create a key under **Settings → API keys** and send it as a Bearer token. Every call is a `POST` to `/rpc/admin/<path>`:
@@ -39,7 +41,7 @@ curl -X POST "https://your-shop.com/rpc/admin/orders/list" \
   -d '{}'
 ```
 
-The key needs the permission of the call, here `orders:read`. The schemas are in `packages/contract/src/admin`. The API can still change between 0.x versions.
+The key needs the permission of the call, here `orders:read`. Every call is in the [Admin API reference](/reference/admin-orders). The API can still change between 0.x versions.
 
 ## Which headers choose the channel, language and currency?
 
@@ -57,7 +59,7 @@ Without them, the domain decides the channel and the channel decides the rest.
 { "code": "NOT_FOUND", "message": "..." }
 ```
 
-Check `code`, because messages can change. Common codes are `INVALID_INPUT`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `CART_CHANGED` and `INSUFFICIENT_STOCK`.
+Check `code`, because messages can change. Common codes are `INVALID_INPUT`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `CART_CHANGED` and `INSUFFICIENT_STOCK`. All of them are under [Error codes](/reference/errors).
 
 ## How are amounts and times written?
 

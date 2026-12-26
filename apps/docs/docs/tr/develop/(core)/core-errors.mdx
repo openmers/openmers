@@ -1,0 +1,59 @@
+---
+title: "Hatalar nasıl bildirilir ve ele alınır?"
+description: "Kodu ve durumu olan alan hataları, çağıranın gördükleri ve beklenmeyen arızalar."
+sidebar:
+  label: "Hatalar"
+---
+
+Beklenen her hatanın bir kodu vardır. API onu JSON'a ve doğru HTTP durumuna çevirir.
+
+```json
+{ "code": "INSUFFICIENT_STOCK", "message": "only 2 left", "data": { "variant": "var_..." } }
+```
+
+Bütün kodlar [hata kodları](/reference/errors) sayfasında.
+
+## Hata nasıl tanımlanır?
+
+Her özelliğin bir hata sınıfı ve bir kod tablosu vardır:
+
+```ts
+const STATUS = { CONFLICT: 409, NOT_FOUND: 404 } as const
+registerDomainStatus(STATUS)
+
+export class SavedViewError extends DomainError<keyof typeof STATUS> {
+  constructor(
+    readonly code: keyof typeof STATUS,
+    message: string,
+  ) {
+    super(message, STATUS[code])
+  }
+}
+```
+
+Hatayı çekirdekte fırlatın. Rotada `try` gerekmez.
+
+```ts
+if (!affected(result, 0)) throw new SavedViewError("NOT_FOUND", "view not found")
+```
+
+- Uygun bir kod varsa onu kullanın.
+- İletiyi okuyacak kişi için yazın. İçinde iç kimlik, SQL veya kişisel veri bulunmasın.
+- Alan adı gibi programın işine yarayanları `data` içine koyun.
+
+## Hata nasıl ele alınır?
+
+```ts
+try {
+  await rpc.admin.savedViews.create(input)
+} catch (error) {
+  if (error instanceof RpcError && error.code === "CONFLICT") return tooMany()
+  throw error
+}
+```
+
+Kararı `code` alanına göre verin. İletinin metni her an değişebilir.
+
+## Beklenmeyen arızalar ne olur?
+
+Diğer her şey 500 durumuyla `INTERNAL` olur. Çağıran bundan fazlasını öğrenmez, ayrıntılar isteğin numarasıyla [günlüğe](/develop/core-logging) yazılır. Hatayı yalnız gizlemek için yakalamayın. Bir [işte](/develop/core-events) hatayı bırakın ki iş yeniden denensin.

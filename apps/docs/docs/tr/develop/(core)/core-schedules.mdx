@@ -1,0 +1,52 @@
+---
+title: "Her gün bir iş nasıl çalıştırılır?"
+description: "Beş dakikada bir çalışan tarama, görevin yalnız bir kez çalışması ve yenisini eklemek."
+sidebar:
+  label: "Zamanlı görevler"
+---
+
+Beş dakikada bir tarama çalışır. Node.js'te bir zamanlayıcı, Cloudflare'de cron tetikleyicisi başlatır. Tarama bütün tekrarlanan görevleri tek tek çağırır. Hata veren veya takılan görev diğerlerini durdurmaz.
+
+## Şimdiden neler yapıyor?
+
+Fiyat listelerini sonlandırır, planlananları yayınlar, sepet ve ödeme hatırlatmaları gönderir, stoğa giren ürünleri haber verir, süresi dolan sepet ve oturumları siler, kurları günceller, stokları ve raporları denetler, denetim kaydını mühürler. Adları `packages/core/src/jobs/maintenanceTasks.ts` içindedir.
+
+## Görev nasıl eklenir?
+
+<Steps>
+<Step title="İşlevi yazın">
+
+Platformu ve zamanı alır, değiştirdiği satır sayısını döndürür.
+
+```ts
+export async function purgeGiftNotes(platform: Platform, now: number): Promise<number> {
+```
+
+</Step>
+<Step title="Ad verin">
+
+```ts title="maintenanceTasks.ts"
+purgeGiftNotes: "gift_notes.purge",
+```
+
+</Step>
+<Step title="Çağırın">
+
+```ts title="runMaintenanceOnce.ts"
+purgeGiftNotes: await daily(MAINTENANCE_TASKS.purgeGiftNotes, () =>
+  purgeGiftNotes(platform, input.now),
+),
+```
+
+Beş dakikada bir için `run`, UTC'ye göre günde bir için `daily` kullanın.
+
+</Step>
+</Steps>
+
+## Neden iki kez çalışmaz?
+
+Görev başlamadan önce adı ve dönemi `scheduled_runs` tablosuna yazılır. Bunu yalnız bir taraf başarabilir. İki sunucu veya geç kalan bir tetikleyici sonucu değiştirmez. Bir görevin iki dakikası vardır. Uzun listeleri bölerek işleyin, kalanı sonraki tura bırakın.
+
+## Mağazanın kendi saatine nasıl uyulur?
+
+Kanalın saat dilimini okuyun ve `packages/core/src/lib/cron.ts` içindeki `matchesCron` ile `wallClock` işlevlerini kullanın. [Uygulamaların](/develop/app-events) ve [ajanların](/agent/agents) zamanlı işleri bunu kendisi yapar.

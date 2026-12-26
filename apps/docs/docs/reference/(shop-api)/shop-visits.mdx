@@ -1,0 +1,60 @@
+---
+title: "Shop API: Visits"
+description: "Calls of the Shop API under visits, with input and answer."
+sidebar:
+  label: "Visits"
+---
+
+## visits.record
+
+Counts a page view, without cookies.
+
+`POST /rpc/shop/visits/record`
+
+**Input**
+
+```ts
+{
+  path: string // up to 300 characters
+  step: "page" | "product" | "cart" | "checkout" | "order"
+  source: string // up to 100 characters
+  campaign?: string // up to 100 characters
+  agent: string // up to 500 characters
+  country: string | null
+  order?: string // up to 64 characters
+  search?: {
+    term: string // up to 200 characters
+    found: boolean
+  }
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## visits.link
+
+Follows a short marketing link.
+
+`POST /rpc/shop/visits/link`
+
+**Input**
+
+```ts
+{
+  code: string // up to 20 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  to: string | null
+}
+```

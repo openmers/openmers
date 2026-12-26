@@ -1,0 +1,56 @@
+---
+title: "How do customers sign in and see their orders?"
+description: "Sign-up with a confirmed address, sessions, orders, addresses, returns and companies."
+sidebar:
+  label: "Customer accounts"
+---
+
+A session is a cookie, `om_s`. The API sets it, and your server passes it on. You store neither passwords nor tokens.
+
+## How does someone sign up?
+
+```ts
+await shop.call("account/auth/signUp", { email, password, name })
+```
+
+The answer is always `ok`, also when the address has an account already. Otherwise anyone could find out who shops here. Say "Look into your inbox". The link in the mail leads to your page with a token, which you hand in:
+
+```ts
+await shop.call("account/auth/verifyEmail", { token })
+await shop.call("account/auth/signIn", { email, password })
+```
+
+A wrong password, an unknown address and one that is not confirmed yet all answer `UNAUTHENTICATED`. A cart filled before is kept.
+
+Without an e-mail service nobody can confirm an address. `sendsEmail` in `channel-info` tells you, so that you can hide the form.
+
+## How do you protect a page?
+
+```ts
+const me = await shop.call("account/me").catch((error) => {
+  if (error instanceof ShopError && error.code === "UNAUTHENTICATED") return null
+  throw error
+})
+if (!me) return redirect("/account/sign-in")
+```
+
+Send `cache-control: private, no-store` with every page of an account.
+
+## What can an account do?
+
+| Task | Calls |
+| --- | --- |
+| Orders, documents, cancelling | [`orders`](/reference/shop-orders) |
+| Order again | [`reorder`](/reference/shop-reorder) |
+| Downloads and bought gift cards | [`downloads`](/reference/shop-downloads) |
+| Returns | [`returns`](/reference/shop-returns) |
+| Addresses, name, password | [`account`](/reference/shop-account) |
+| Store credit and gift cards | `account/credit`, `account/giftCards` |
+| Newsletter, data export, deletion | `account/consent`, `account/exportData`, `account/requestDeletion` |
+| Wishlist and reviews | [`wishlist`](/reference/shop-wishlist), [`reviews`](/reference/shop-reviews) |
+
+Wishlist, reviews and notices about stock can be switched off. Then their calls answer `APP_DISABLED`, and you leave the part out.
+
+## What is different for companies?
+
+`account/company/get` lists the companies a person buys for, with a role in each. Prices then follow the company's price list by themselves. Someone with several companies has to choose one: `checkout/cart` shows the cart at its prices, and `reserve` takes it as `company`. See [Companies](/store/companies).

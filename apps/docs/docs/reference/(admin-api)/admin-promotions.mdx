@@ -1,0 +1,324 @@
+---
+title: "Admin API: Promotions"
+description: "Calls of the Admin API under promotions, with permission, input and answer."
+sidebar:
+  label: "Promotions"
+---
+
+## promotions.list
+
+List promotions of the current channel and promotions with no channel; filter by text in the name or coupon code.
+
+`POST /rpc/admin/promotions/list` Permission: `promotions:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  enabled?: boolean
+  q?: string // up to 100 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    publicId: string
+    name: string
+    version: number
+    startsAt: number | null
+    endsAt: number | null
+    enabled: boolean
+    priority: number
+    couponCode: string | null
+    uniqueCodes: boolean
+    usageLimit: number | null
+    perCustomerLimit: number | null
+    used: number
+    stackable: boolean
+    combinesWith: ("product" | "order" | "shipping")[] | null
+    applyToContract: boolean
+    createdAt: number
+    updatedAt: number
+    actionCodes: string[]
+    conditionCodes: string[]
+  }[]
+  nextCursor: string | null
+}
+```
+
+## promotions.get
+
+Read one promotion with its rules and channels.
+
+`POST /rpc/admin/promotions/get` Permission: `promotions:read`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  name: string
+  version: number
+  startsAt: number | null
+  endsAt: number | null
+  enabled: boolean
+  priority: number
+  couponCode: string | null
+  uniqueCodes: boolean
+  usageLimit: number | null
+  perCustomerLimit: number | null
+  used: number
+  stackable: boolean
+  combinesWith: ("product" | "order" | "shipping")[] | null
+  applyToContract: boolean
+  createdAt: number
+  updatedAt: number
+  conditions: {
+    code: string
+    args: Record<string, unknown>
+  }[]
+  actions: {
+    code: string
+    args: Record<string, unknown>
+  }[]
+  channelIds: string[]
+}
+```
+
+## promotions.create
+
+Create a promotion; the agent creates it disabled.
+
+`POST /rpc/admin/promotions/create` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  name: string // up to 200 characters
+  startsAt?: number | null
+  endsAt?: number | null
+  enabled?: boolean
+  priority?: number
+  couponCode?: string | null
+  usageLimit?: number | null
+  perCustomerLimit?: number | null
+  conditions?: {
+    code: string // up to 100 characters
+    args?: Record<string, unknown>
+  }[] // up to 50
+  actions?: {
+    code: string // up to 100 characters
+    args?: Record<string, unknown>
+  }[] // up to 50
+  stackable?: boolean
+  combinesWith?: ("product" | "order" | "shipping")[] | null
+  applyToContract?: boolean
+  publicId?: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+  version: number
+}
+```
+
+## promotions.update
+
+Update a promotion's rules, dates or limits.
+
+`POST /rpc/admin/promotions/update` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+  patch: {
+    name?: string // up to 200 characters
+    startsAt?: number | null
+    endsAt?: number | null
+    enabled?: boolean
+    priority?: number
+    couponCode?: string | null
+    usageLimit?: number | null
+    perCustomerLimit?: number | null
+    conditions?: {
+      code: string // up to 100 characters
+      args?: Record<string, unknown>
+    }[] // up to 50
+    actions?: {
+      code: string // up to 100 characters
+      args?: Record<string, unknown>
+    }[] // up to 50
+    stackable?: boolean
+    combinesWith?: ("product" | "order" | "shipping")[] | null
+    applyToContract?: boolean
+  }
+}
+```
+
+**Answer**: Same as [`promotions.create`](#promotionscreate)
+
+## promotions.duplicate
+
+Copy a promotion as a new disabled one with a unique coupon code; usage is reset.
+
+`POST /rpc/admin/promotions/duplicate` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`promotions.create`](#promotionscreate)
+
+## promotions.delete
+
+Delete an unused promotion; used promotions must be disabled instead.
+
+`POST /rpc/admin/promotions/delete` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## promotions.setChannels
+
+Replace a promotion's channel assignment; an empty list disables it everywhere.
+
+`POST /rpc/admin/promotions/setChannels` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  channelIds: string[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+  channelIds: string[]
+}
+```
+
+## promotions.codes
+
+List a promotion's one-time codes, how many there are and how many were used.
+
+`POST /rpc/admin/promotions/codes` Permission: `promotions:read`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  cursor?: string // up to 20 characters
+  limit?: number // 1 to 500
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    code: string
+    usedAt: number | null
+    orderNumber: string | null
+  }[]
+  total: number
+  used: number
+  nextCursor: string | null
+}
+```
+
+## promotions.createCodes
+
+Make random one-time codes for a promotion, e.g. for a mailing; from then on it only applies with a code.
+
+`POST /rpc/admin/promotions/createCodes` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  count: number // 1 to 1000
+  prefix?: string
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  codes: string[]
+}
+```
+
+## promotions.deleteCodes
+
+Delete one-time codes that no order used: the given codes, or every unused one when none is given.
+
+`POST /rpc/admin/promotions/deleteCodes` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  codes?: string[] // up to 500
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  deleted: number
+}
+```

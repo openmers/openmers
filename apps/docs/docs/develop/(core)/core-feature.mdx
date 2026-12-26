@@ -1,0 +1,110 @@
+---
+title: "How do you add a feature to the core?"
+description: "Follow one small feature through every layer: table, logic, contract, route, assistant, screen and test."
+sidebar:
+  label: "A feature from start to end"
+---
+
+Every feature of Openmers takes the same path. This page follows a real one, the saved views of the admin's lists, so you can open each file and copy its shape.
+
+Ask first whether you need the core at all. A page, a check or a schedule for one shop is better as an [app](/develop/apps), because it survives updates without merging.
+
+## Which files does a feature have?
+
+| Step | File | What it holds |
+| --- | --- | --- |
+| 1 | `packages/db/src/schema/saved-views.ts` | The table |
+| 2 | `packages/db/migrations/` | The SQL that creates it |
+| 3 | `packages/core/src/features/savedViews/` | The logic |
+| 4 | `packages/contract/src/admin/savedViews.ts` | Input, answer and permission of each call |
+| 5 | `apps/api/src/admin/saved-views/index.ts` | The routes |
+| 6 | `apps/admin/src/features/` | The screen |
+
+<Steps>
+<Step title="Describe the table">
+
+```ts title="packages/db/src/schema/saved-views.ts"
+export const savedViews = sqliteTable(
+  "saved_views",
+  {
+    id: integer("id").primaryKey(),
+    publicId: publicId(),
+    adminId: integer("admin_id")
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: "cascade" }),
+    screen: text("screen").notNull(),
+    name: text("name").notNull(),
+    filters: text("filters", { mode: "json" }).$type<Record<string, string>>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("saved_views_public_id_uq").on(t.publicId),
+    index("saved_views_admin_idx").on(t.adminId, t.screen),
+  ],
+)
+```
+
+Export it from `schema/index.ts`, add the prefix of its public id to `public-id-prefixes.ts`, and [make the migration](/develop/core-database#how-do-you-make-a-migration).
+
+</Step>
+<Step title="Write the logic">
+
+```ts title="packages/core/src/features/savedViews/index.ts"
+export async function deleteSavedView(p: P, input: { adminId: number; id: string }) {
+  const result = await p.atomic([
+    p.db
+      .delete(savedViews)
+      .where(and(eq(savedViews.publicId, input.id), eq(savedViews.adminId, input.adminId)))
+      .toSQL(),
+  ])
+  if (!affected(result, 0)) throw new SavedViewError("NOT_FOUND", "view not found")
+}
+```
+
+It gets the platform and plain values, never a request. [The service layer](/develop/core-services) explains why.
+
+</Step>
+<Step title="Declare the calls">
+
+```ts title="packages/contract/src/admin/savedViews.ts"
+export const adminSavedViews = {
+  delete: adminProcedure("session")
+    .input(z.object({ id: z.string().min(1).max(64) }))
+    .output(z.object({ ok: z.literal(true) })),
+}
+```
+
+The word in `adminProcedure` is the permission. Here a signed-in person is enough. Most calls name one, such as `orders:write`.
+
+</Step>
+<Step title="Connect the route">
+
+```ts title="apps/api/src/admin/saved-views/index.ts"
+const remove = fromContract(contract.admin.savedViews.delete)
+
+export const savedViewsRoutes = new Hono<RpcEnv>().post(
+  "/delete",
+  remove.guard,
+  remove.input,
+  async (c) => {
+    const { id } = c.req.valid("json")
+    await deleteSavedView(c.var.rpc.platform, { adminId: ownerOf(c.var.rpc), id })
+    return c.json({ ok: true as const }, 200)
+  },
+)
+```
+
+Mount it in `apps/api/src/rpc/index.ts` with `.route("/admin/savedViews", savedViewsRoutes)`.
+
+</Step>
+<Step title="Decide about the assistant">
+
+What staff can do, the assistant can do. Give the call an `agentTool`, or give a reason in `agentExempt.ts` why only a person may. A test fails when you do neither. See [The API layer](/develop/core-api#how-does-a-call-become-a-tool-of-the-assistant).
+
+</Step>
+<Step title="Add the screen and the test">
+
+[Add a page to the admin](/develop/admin-pages) and [test the call](/develop/core-testing) on both databases. Then run `pnpm verify`.
+
+</Step>
+</Steps>

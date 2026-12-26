@@ -1,0 +1,127 @@
+---
+title: "Admin API: Store"
+description: "Admin API'nin store altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Store"
+---
+
+## store.texts.list
+
+List the short shop texts that have no language of their own (menu labels, shipping and payment method names and notes, pickup places, market names, questions a product asks its buyer, the closed shop message) with their translations.
+
+`POST /rpc/admin/store/texts/list` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    kind: "menu" | "shipping" | "pickup" | "payment" | "market" | "product" | "closed"
+    text: string
+    translations: Record<string, string>
+  }[]
+}
+```
+
+## store.texts.save
+
+Translate short shop texts into one of the shop's languages. `text` is the original as listed; an empty translation removes it. Renaming the original later needs a new translation.
+
+`POST /rpc/admin/store/texts/save` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  lang: string // up to 35 characters
+  items: {
+    text: string // up to 500 characters
+    translation: string // up to 500 characters
+  }[] // up to 500
+}
+```
+
+**Yanıt**: Şununla aynı: [`store.texts.list`](#storetextslist)
+
+## store.lock.get
+
+Read whether the storefront is closed to visitors.
+
+`POST /rpc/admin/store/lock/get` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  closed: boolean
+  message: string
+  hasPassword: boolean
+}
+```
+
+## store.lock.update
+
+Close the storefront to visitors or open it. A closed shop shows the message; whoever types the password still gets in, and without one nobody does. An empty password removes it.
+
+`POST /rpc/admin/store/lock/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  closed?: boolean
+  message?: string // up to 500 characters
+  password?: "" | string
+}
+```
+
+**Yanıt**: Şununla aynı: [`store.lock.get`](#storelockget)
+
+## store.settings.get
+
+Read the store description, address, contact e-mail, company name, phone, tax and register numbers and logo.
+
+`POST /rpc/admin/store/settings/get` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  description: Record<string, string>
+  address: string // up to 1000 characters
+  contactEmail: "" | string
+  legalName: string // up to 200 characters
+  phone: string // up to 200 characters
+  taxId: string // up to 200 characters
+  logoMediaId: string | null
+  logoUrl: string | null
+}
+```
+
+## store.settings.update
+
+Set the store description per language (search engines show it; the whole set is replaced), the store address, the contact e-mail that customer replies go to, the company name, the phone, the tax and register numbers (empty clears them; the policies print them) and/or the logo (a public image id from the media library, null clears it).
+
+`POST /rpc/admin/store/settings/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  description?: Record<string, string>
+  address?: string // up to 1000 characters
+  contactEmail?: "" | string
+  legalName?: string // up to 200 characters
+  phone?: string // up to 200 characters
+  taxId?: string // up to 200 characters
+  logoMediaId?: string | null
+}
+```
+
+**Yanıt**: Şununla aynı: [`store.settings.get`](#storesettingsget)

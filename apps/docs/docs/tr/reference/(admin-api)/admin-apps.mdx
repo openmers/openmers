@@ -1,0 +1,179 @@
+---
+title: "Admin API: Apps"
+description: "Admin API'nin apps altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Apps"
+---
+
+## apps.list
+
+List installed apps with their permissions and status.
+
+`POST /rpc/admin/apps/list` Yetki: `apps:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    appKey: string
+    kind: "manifest" | "private"
+    name: string
+    manifestUrl: string | null
+    appVersion: string | null
+    permissions: string[]
+    channelIds: number[] | null
+    tokenPrefix: string
+    status: "installing" | "active" | "uninstalled"
+    trusted: boolean
+    agentToolsEnabled: boolean
+    disabledAgentTools: string[]
+    webhookUrls: string[]
+    webhooksSuspended: boolean
+    version: number
+    createdAt: number
+  }[]
+}
+```
+
+## apps.installPrivate
+
+Install a private app with a permission set; the API token is returned once.
+
+`POST /rpc/admin/apps/installPrivate` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 100 characters
+  permissions: string[] // up to 200
+  webhooks?: {
+    topic: string // up to 100 characters
+    url: string // up to 2000 characters
+  }[] // up to 20
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  app: {
+    id: string
+    appKey: string
+    kind: "manifest" | "private"
+    name: string
+    manifestUrl: string | null
+    appVersion: string | null
+    permissions: string[]
+    channelIds: number[] | null
+    tokenPrefix: string
+    status: "installing" | "active" | "uninstalled"
+    trusted: boolean
+    agentToolsEnabled: boolean
+    disabledAgentTools: string[]
+    webhookUrls: string[]
+    webhooksSuspended: boolean
+    version: number
+    createdAt: number
+  }
+  token: string
+  webhookSecret: string | null
+}
+```
+
+## apps.uninstall
+
+Uninstall an app: its token stops working immediately.
+
+`POST /rpc/admin/apps/uninstall` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## apps.sessionToken
+
+Issue a short-lived session token for an installed app's embedded admin UI.
+
+`POST /rpc/admin/apps/sessionToken` Yetki: `apps:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  token: string
+  expiresAt: number
+}
+```
+
+## apps.resumeWebhooks
+
+Resume an app's suspended webhook deliveries and reset its failure counter.
+
+`POST /rpc/admin/apps/resumeWebhooks` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## apps.rotateWebhookSecret
+
+`POST /rpc/admin/apps/rotateWebhookSecret` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  secret: string
+  previousValidUntil: number
+}
+```

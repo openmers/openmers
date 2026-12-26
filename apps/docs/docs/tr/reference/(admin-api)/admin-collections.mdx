@@ -1,0 +1,367 @@
+---
+title: "Admin API: Collections"
+description: "Admin API'nin collections altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Collections"
+---
+
+## collections.list
+
+List or search collections of the current channel.
+
+`POST /rpc/admin/collections/list` Yetki: `products:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  parentId?: string | null
+  q?: string // up to 100 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    publicId: string
+    version: number
+    parentId: string | null
+    position: number
+    name: string
+    slug: string
+    productCount: number
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## collections.get
+
+Read one collection with its translations and members.
+
+`POST /rpc/admin/collections/get` Yetki: `products:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  version: number
+  parentId: string | null
+  position: number
+  inheritFilters: boolean
+  inheritedFilters: {
+    publicId: string
+    name: string
+    filters: {
+      code: string
+      args: Record<string, unknown>
+    }[]
+  }[]
+  rule: {
+    match: "all" | "any"
+    values: {
+      facetCode: string
+      code: string
+    }[]
+    conditions: {
+      field: "name" | "vendor" | "type" | "tag" | "sku" | "price"
+      op: "is" | "is_not" | "contains" | "not_contains" | "starts_with" | "less_than" | "more_than"
+      value: string // up to 200 characters
+    }[]
+  } | null
+  robots: string | null
+  imageMediaId: string | null
+  imageUrl: string | null
+  defaultSort: "default" | "name" | "newest" | "price" | "price_desc" | "sales"
+  translations: {
+    lang: string
+    name: string
+    slug: string
+    description: string | null
+    seoTitle: string | null
+    seoDescription: string | null
+  }[]
+  channelIds: string[]
+  productPublicIds: string[]
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## collections.create
+
+Create a manual or facet-rule collection.
+
+`POST /rpc/admin/collections/create` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId?: string // up to 64 characters
+  parentId?: string | null
+  position?: number // 0 or more
+  translations: {
+    lang: string // up to 10 characters
+    name: string // up to 300 characters
+    slug?: string // up to 200 characters
+    description?: string | null
+    seoTitle?: string | null
+    seoDescription?: string | null
+  }[] // up to 50
+  robots?: string | null
+  inheritFilters?: boolean
+  imageMediaId?: string | null
+  defaultSort?: "default" | "name" | "newest" | "price" | "price_desc" | "sales"
+  filters?: unknown[] // up to 0
+  rule?: {
+    match: "all" | "any"
+    values: {
+      facetCode: string // up to 100 characters
+      code: string // up to 100 characters
+    }[] // up to 40
+    conditions?: {
+      field: "name" | "vendor" | "type" | "tag" | "sku" | "price"
+      op: "is" | "is_not" | "contains" | "not_contains" | "starts_with" | "less_than" | "more_than"
+      value: string // up to 200 characters
+    }[] // up to 20
+  } | null
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  version: number
+}
+```
+
+## collections.update
+
+Update a collection's fields, translations or rule.
+
+`POST /rpc/admin/collections/update` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+  translations?: {
+    lang: string // up to 10 characters
+    name: string // up to 300 characters
+    slug?: string // up to 200 characters
+    description?: string | null
+    seoTitle?: string | null
+    seoDescription?: string | null
+  }[] // up to 50
+  patch: {
+    robots?: string | null
+    inheritFilters?: boolean
+    imageMediaId?: string | null
+    defaultSort?: "default" | "name" | "newest" | "price" | "price_desc" | "sales"
+  }
+  filters?: unknown[] // up to 0
+  rule?: {
+    match: "all" | "any"
+    values: {
+      facetCode: string // up to 100 characters
+      code: string // up to 100 characters
+    }[] // up to 40
+    conditions?: {
+      field: "name" | "vendor" | "type" | "tag" | "sku" | "price"
+      op: "is" | "is_not" | "contains" | "not_contains" | "starts_with" | "less_than" | "more_than"
+      value: string // up to 200 characters
+    }[] // up to 20
+  } | null
+}
+```
+
+**Yanıt**: Şununla aynı: [`collections.create`](#collectionscreate)
+
+## collections.duplicate
+
+Copy a collection with its products as a new hidden one (no channels).
+
+`POST /rpc/admin/collections/duplicate` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`collections.create`](#collectionscreate)
+
+## collections.delete
+
+Delete a collection; move or delete its children first.
+
+`POST /rpc/admin/collections/delete` Yetki: `products:delete`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`collections.create`](#collectionscreate)
+
+## collections.move
+
+Move a collection under another parent.
+
+`POST /rpc/admin/collections/move` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  parentId: string | null
+  position: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## collections.setChannels
+
+Replace a collection's channel assignment; an empty list hides it everywhere.
+
+`POST /rpc/admin/collections/setChannels` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  channelIds: string[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  channelIds: string[]
+}
+```
+
+## collections.setProducts
+
+Replace the products in a manual collection.
+
+`POST /rpc/admin/collections/setProducts` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  productPublicIds: string[] // up to 500
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  productPublicIds: string[]
+}
+```
+
+## collections.addProducts
+
+Add products to a manual collection.
+
+`POST /rpc/admin/collections/addProducts` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  productPublicIds: string[] // up to 500
+}
+```
+
+**Yanıt**: Şununla aynı: [`collections.setProducts`](#collectionssetproducts)
+
+## collections.removeProducts
+
+Remove products from a manual collection.
+
+`POST /rpc/admin/collections/removeProducts` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  productPublicIds: string[] // up to 500
+}
+```
+
+**Yanıt**: Şununla aynı: [`collections.setProducts`](#collectionssetproducts)
+
+## collections.reorderProducts
+
+Move a product to a position (0 = first) in a manual collection's order.
+
+`POST /rpc/admin/collections/reorderProducts` Yetki: `products:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  productPublicId: string // up to 64 characters
+  position: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  productPublicIds: string[]
+}
+```

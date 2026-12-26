@@ -1,0 +1,1305 @@
+---
+title: "Admin API: Customers"
+description: "Admin API'nin customers altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Customers"
+---
+
+## customers.list
+
+List customers with their orders and spending, newest first or sorted; search by name, email or phone.
+
+`POST /rpc/admin/customers/list` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  q?: string // up to 100 characters
+  state?: "active" | "disabled" | "anonymized"
+  tag?: string // up to 40 characters
+  sort?: "created" | "orders" | "spent" | "lastOrder"
+  ascending?: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    email: string
+    firstName: string | null
+    lastName: string | null
+    phone: string | null
+    state: string
+    createdAt: number
+    orderCount: number
+    paidTotal: number
+    currency: string
+    lastOrderAt: number | null
+  }[]
+  nextCursor: string | null
+}
+```
+
+## customers.get
+
+Read one customer profile with groups and recent orders.
+
+`POST /rpc/admin/customers/get` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  customer: {
+    id: string
+    email: string
+    firstName: string | null
+    lastName: string | null
+    phone: string | null
+    state: string
+    createdAt: number
+    groups: string[]
+    tags: string[]
+    addressCount: number // 0 or more
+    defaultAddressCount: number // 0 or more
+    orderCount: number // 0 or more
+    paidTotal: number // 0 or more
+    currency: string
+    lastOrders: {
+      id: string
+      number: string
+      placedAt: number
+      state: string
+      totalGross: number
+    }[]
+    deletionRequestedAt: number | null
+    legalHold: boolean
+    emailBouncedAt: number | null
+  }
+  manageable: boolean
+}
+```
+
+## customers.create
+
+Create a customer in the current channel by e-mail and optional name and phone; no account, invite or marketing consent.
+
+`POST /rpc/admin/customers/create` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  email: string // e-mail, up to 254 characters
+  firstName?: string // up to 100 characters
+  lastName?: string // up to 100 characters
+  phone?: string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string
+}
+```
+
+## customers.contact
+
+Read one customer's name, phone, e-mail, address book and marketing e-mail consent, with the version that customers_update and the address tools need.
+
+`POST /rpc/admin/customers/contact` Yetki: `customers:read_pii`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  version: number
+  email: string
+  firstName: string | null
+  lastName: string | null
+  phone: string | null
+  hasAccount: boolean
+  marketing: {
+    granted: boolean
+    source: string
+    createdAt: number
+  } | null
+  addresses: {
+    id: string
+    label: string | null
+    firstName: string | null
+    lastName: string | null
+    company: string | null
+    addressLine1: string
+    addressLine2: string | null
+    city: string
+    region: string | null
+    district: string | null
+    postalCode: string | null
+    country: string
+    phone: string | null
+    taxId: string | null
+    taxIdType: string | null
+    isDefaultShipping: boolean
+    isDefaultBilling: boolean
+  }[]
+}
+```
+
+## customers.update
+
+Correct a customer's name, phone or e-mail; a field left out stays, an empty one is cleared. The e-mail of a customer with an account cannot change. Get the version from customers_contact.
+
+`POST /rpc/admin/customers/update` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  email?: string // e-mail, up to 254 characters
+  firstName?: string // up to 100 characters
+  lastName?: string // up to 100 characters
+  phone?: string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  version: number
+}
+```
+
+## customers.saveAddress
+
+Add an address to a customer, or replace one when addressId is given (send the whole address), and make it the default for shipping or billing. Placed orders keep their own address. Get the version from customers_contact.
+
+`POST /rpc/admin/customers/saveAddress` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  addressId?: string // up to 64 characters
+  address: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  }
+  defaultShipping?: boolean
+  defaultBilling?: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  version: number
+  addressId: string
+}
+```
+
+## customers.deleteAddress
+
+Delete an address from a customer's address book; placed orders keep their own address. Get the version from customers_contact.
+
+`POST /rpc/admin/customers/deleteAddress` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  addressId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`customers.update`](#customersupdate)
+
+## customers.setMarketing
+
+Record that a customer agreed to marketing e-mail, or took it back, outside the shop. Only when they really said so; reason (where and how) is kept as proof.
+
+`POST /rpc/admin/customers/setMarketing` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  granted: boolean
+  reason: string // up to 300 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.importCsv
+
+Preview or import up to 50 customers from CSV text (email, first name, last name, phone, tags, accepts marketing, address columns). A known customer keeps what it has; only empty fields are filled.
+
+`POST /rpc/admin/customers/importCsv` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  csv: string // up to 1000000 characters
+  dryRun?: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  dryRun: boolean
+  total: number // 0 or more
+  counts: {
+    created: number // 0 or more
+    updated: number // 0 or more
+    unchanged: number // 0 or more
+    failed: number // 0 or more
+  }
+  rows: {
+    line: number
+    ok: true
+    status: "created" | "updated" | "unchanged"
+    publicId: string | null
+  } | {
+    line: number
+    ok: false
+    code: string
+    message?: string // up to 500 characters
+  }[]
+}
+```
+
+## customers.mergePreview
+
+Preview a customer merge: moved row counts, dedupe conflicts and blockers; writes nothing.
+
+`POST /rpc/admin/customers/mergePreview` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  keepId: string // up to 64 characters
+  mergeId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  keep: {
+    id: string
+    email: string
+    firstName: string | null
+    lastName: string | null
+    state: string
+    emailVerified: boolean
+  }
+  merge: {
+    id: string
+    email: string
+    firstName: string | null
+    lastName: string | null
+    state: string
+    emailVerified: boolean
+  }
+  counts: {
+    orders: number // 0 or more
+    carts: number // 0 or more
+    addresses: number // 0 or more
+    groupMemberships: number // 0 or more
+    tags: number // 0 or more
+    notes: number // 0 or more
+    consents: number // 0 or more
+    channelLinks: number // 0 or more
+  }
+  conflicts: {
+    duplicateTags: string[]
+    duplicateGroupMemberships: number // 0 or more
+    addressesAfterMerge: number // 0 or more
+    addressLimitExceeded: boolean
+    emailVerifiedDiffers: boolean
+    hiddenChannelOrders: number // 0 or more
+  }
+  canMerge: boolean
+  blockers: string[]
+}
+```
+
+## customers.merge
+
+Irreversibly merge one customer into another: orders, carts, addresses, notes, consents, tags and groups move to the kept customer; the merged one can no longer sign in.
+
+`POST /rpc/admin/customers/merge` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  keepId: string // up to 64 characters
+  mergeId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  counts: {
+    orders: number // 0 or more
+    carts: number // 0 or more
+    addresses: number // 0 or more
+    groupMemberships: number // 0 or more
+    tags: number // 0 or more
+    notes: number // 0 or more
+    consents: number // 0 or more
+    channelLinks: number // 0 or more
+  }
+}
+```
+
+## customers.anonymize
+
+Erase a customer's personal data and linked account; orders are retained.
+
+`POST /rpc/admin/customers/anonymize` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.clearBounce
+
+Clear a customer's e-mail bounce mark so delivery may try the address again; consent is unchanged.
+
+`POST /rpc/admin/customers/clearBounce` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.disable
+
+Disable a customer account, revoke its sessions and block sign-in.
+
+`POST /rpc/admin/customers/disable` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.enable
+
+Re-enable a disabled customer account so it can sign in again.
+
+`POST /rpc/admin/customers/enable` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.setLegalHold
+
+Set or clear a customer's legal hold; while on, erasure is refused.
+
+`POST /rpc/admin/customers/setLegalHold` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  on: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.exportData
+
+Export one customer's personal data (profile, addresses, orders with lines, returns, consents) as JSON; each export is audited.
+
+`POST /rpc/admin/customers/exportData` Yetki: `customers:read_pii`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  exportedAt: number
+  truncated: string[]
+  profile: {
+    id: string
+    email: string
+    emailVerifiedAt: number | null
+    firstName: string | null
+    lastName: string | null
+    companyName: string | null
+    phone: string | null
+    locale: string | null
+    source: string
+    state: string
+    customFields: Record<string, unknown> | null
+    deletionRequestedAt: number | null
+    createdAt: number
+    updatedAt: number
+  }
+  addresses: Record<string, unknown>[]
+  paymentMethods: {
+    id: string
+    handler: string
+    brand: string | null
+    last4: string | null
+    expMonth: number | null
+    expYear: number | null
+    isDefault: boolean
+    createdAt: number
+  }[]
+  orders: {
+    id: string
+    number: string
+    placedAt: number
+    state: string
+    paymentStatus: string
+    fulfillmentStatus: string
+    currency: string
+    subtotalNet: number
+    taxTotal: number
+    discountTotal: number
+    shippingTotal: number
+    totalGross: number
+    shippingAddress: Record<string, unknown> | null
+    billingAddress: Record<string, unknown> | null
+    customFields: Record<string, unknown> | null
+    lang: string
+    lines: {
+      id: string
+      name: string
+      sku: string
+      quantity: number
+      unitPriceGross: number
+      personalization: Record<string, unknown> | null
+    }[]
+  }[]
+  returns: {
+    id: string
+    orderNumber: string
+    state: string
+    kind: string
+    reason: string | null
+    lines: {
+      lineId: string | null
+      quantity: number
+    }[]
+    createdAt: number
+  }[]
+  consents: {
+    channel: string
+    purpose: string
+    status: string
+    source: string
+    textVersion: string | null
+    createdAt: number
+  }[]
+  favourites: {
+    productId: string
+    variantId: string | null
+    createdAt: number
+  }[]
+  reviews: {
+    id: string
+    productId: string
+    rating: number
+    title: string | null
+    body: string
+    displayName: string
+    status: string
+    verifiedPurchase: boolean
+    locale: string
+    createdAt: number
+    editedAt: number | null
+  }[]
+  backInStock: {
+    variantId: string
+    email: string
+    locale: string
+    createdAt: number
+    notifiedAt: number | null
+  }[]
+}
+```
+
+## customers.notes.list
+
+List a customer's internal notes, pinned first.
+
+`POST /rpc/admin/customers/notes/list` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  customerId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: number
+    body: string
+    pinned: boolean
+    authorId: number
+    authorName: string
+    createdAt: number
+    editedAt: number | null
+    editable: boolean
+  }[]
+}
+```
+
+## customers.notes.add
+
+Add an internal note to a customer.
+
+`POST /rpc/admin/customers/notes/add` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  customerId: string // up to 64 characters
+  body: string // up to 5000 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  note: {
+    id: number
+    body: string
+    pinned: boolean
+    authorId: number
+    authorName: string
+    createdAt: number
+    editedAt: number | null
+    editable: boolean
+  }
+}
+```
+
+## customers.notes.update
+
+Edit an internal note (author only, within 15 minutes).
+
+`POST /rpc/admin/customers/notes/update` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  customerId: string // up to 64 characters
+  id: number
+  body: string // up to 5000 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  note: {
+    id: number
+    body: string
+    pinned: boolean
+    authorId: number
+    authorName: string
+    createdAt: number
+    editedAt: number | null
+    editable: boolean
+  }
+}
+```
+
+## customers.notes.delete
+
+Delete an internal customer note.
+
+`POST /rpc/admin/customers/notes/delete` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  customerId: string // up to 64 characters
+  id: number
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## customers.notes.pin
+
+Toggle whether an internal customer note is pinned.
+
+`POST /rpc/admin/customers/notes/pin` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  customerId: string // up to 64 characters
+  id: number
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  note: {
+    id: number
+    body: string
+    pinned: boolean
+    authorId: number
+    authorName: string
+    createdAt: number
+    editedAt: number | null
+    editable: boolean
+  }
+}
+```
+
+## customers.tags.add
+
+Add a tag to a customer (trimmed, lowercase, idempotent).
+
+`POST /rpc/admin/customers/tags/add` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  customerId: string // up to 64 characters
+  tag: string // up to 40 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  added: boolean
+}
+```
+
+## customers.tags.remove
+
+Remove a tag from a customer (idempotent).
+
+`POST /rpc/admin/customers/tags/remove` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  customerId: string // up to 64 characters
+  tag: string // up to 40 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  removed: boolean
+}
+```
+
+## customers.tags.list
+
+List the channel's customer tags with customer counts, most used first.
+
+`POST /rpc/admin/customers/tags/list` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    tag: string
+    customerCount: number // 0 or more
+  }[]
+}
+```
+
+## customers.tags.rename
+
+Rename a customer tag in the channel; merges into an existing tag.
+
+`POST /rpc/admin/customers/tags/rename` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  from: string // up to 40 characters
+  to: string // up to 40 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  changed: number // 0 or more
+  skipped: number // 0 or more
+}
+```
+
+## customers.tags.bulk
+
+Add or remove one tag on up to 100 customers (idempotent); returns changed/unchanged/missing/skipped counts.
+
+`POST /rpc/admin/customers/tags/bulk` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  tag: string // up to 40 characters
+  action: "add" | "remove"
+  customerIds: string[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  changed: number // 0 or more
+  unchanged: number // 0 or more
+  missing: number // 0 or more
+  skipped: number // 0 or more
+}
+```
+
+## customers.groups.previewRule
+
+Preview a smart customer group rule: how many channel customers match and a newest-first sample of up to 10.
+
+`POST /rpc/admin/customers/groups/previewRule` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  rule: Record<string, unknown>
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  count: number // 0 or more
+  sample: {
+    id: string
+    email: string
+    firstName: string | null
+    lastName: string | null
+    phone: string | null
+    state: string
+    createdAt: number
+  }[]
+}
+```
+
+## customers.groups.list
+
+List manual customer groups with the member count visible through the request channel and record policy.
+
+`POST /rpc/admin/customers/groups/list` Yetki: `customers:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string // up to 64 characters
+    name: string
+    description: string | null
+    affectsCommerce: boolean
+    taxExempt: boolean
+    memberCount: number // 0 or more
+    createdAt: number
+    updatedAt: number
+  }[]
+  total: number // 0 or more
+}
+```
+
+## customers.groups.create
+
+Create a manual customer group; `affectsCommerce` lets prices, promotions and tax look at it, `taxExempt` frees its members from tax.
+
+`POST /rpc/admin/customers/groups/create` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 100 characters
+  description?: string | null
+  affectsCommerce: boolean
+  taxExempt?: boolean
+  membersOf?: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string // up to 64 characters
+}
+```
+
+## customers.groups.rename
+
+Rename a manual group, update its description or make its members tax exempt; refused for a channel-bound or record-scoped admin because it is store-wide.
+
+`POST /rpc/admin/customers/groups/rename` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  name?: string // up to 100 characters
+  description?: string | null
+  taxExempt?: boolean
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.groups.delete
+
+Delete a manual group; refused while a promotion, price list or tax rate references it.
+
+`POST /rpc/admin/customers/groups/delete` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.groups.smartList
+
+List smart customer groups with the rule and the preview count visible through the request channel and record policy.
+
+`POST /rpc/admin/customers/groups/smartList` Yetki: `customers:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string // up to 64 characters
+    name: string
+    description: string | null
+    affectsCommerce: boolean
+    rule: Record<string, unknown>
+    ruleVersion: number // 0 or more
+    memberCount: number // 0 or more
+    createdAt: number
+    updatedAt: number
+  }[]
+  total: number // 0 or more
+}
+```
+
+## customers.groups.smartCreate
+
+Create a smart group from a rule; refused for a channel-bound or record-scoped admin because it is store-wide.
+
+`POST /rpc/admin/customers/groups/smartCreate` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 100 characters
+  description?: string | null
+  rule: Record<string, unknown>
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string // up to 64 characters
+}
+```
+
+## customers.groups.smartUpdate
+
+Rename a smart group or replace its rule (ruleVersion increments); refused for a channel-bound or record-scoped admin.
+
+`POST /rpc/admin/customers/groups/smartUpdate` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  name?: string // up to 100 characters
+  description?: string | null
+  rule?: Record<string, unknown>
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.groups.smartDelete
+
+Delete a smart group; refused while a promotion, price list, tax rate or access policy references it.
+
+`POST /rpc/admin/customers/groups/smartDelete` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.groups.members.list
+
+List a manual group's members, newest first, visible through the request channel and record policy.
+
+`POST /rpc/admin/customers/groups/members/list` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    email: string
+    firstName: string | null
+    lastName: string | null
+    phone: string | null
+    state: string
+    createdAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## customers.groups.members.add
+
+Add a customer to a manual group; a customer outside the admin's scope is refused.
+
+`POST /rpc/admin/customers/groups/members/add` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  customerId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.groups.members.remove
+
+Remove a customer from a manual group; a customer outside the admin's scope is refused.
+
+`POST /rpc/admin/customers/groups/members/remove` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  customerId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.credit.get
+
+Read a customer's store credit balance and ledger.
+
+`POST /rpc/admin/customers/credit/get` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  customerId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  balance: number
+  currency: string
+  entries: {
+    id: string
+    amount: number
+    currency: string
+    reason: string
+    createdAt: number
+  }[]
+}
+```
+
+## customers.credit.adjust
+
+Adjust a customer's store credit by a signed amount in minor units; reasons are required and the balance cannot go negative.
+
+`POST /rpc/admin/customers/credit/adjust` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  customerId: string // up to 64 characters
+  amount: number
+  reason: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  balance: number
+  entry: {
+    id: string
+    amount: number
+    currency: string
+    reason: string
+    createdAt: number
+  }
+}
+```

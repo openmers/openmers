@@ -1,0 +1,210 @@
+---
+title: "Admin API: Fulfillments"
+description: "Calls of the Admin API under fulfillments, with permission, input and answer."
+sidebar:
+  label: "Fulfillments"
+---
+
+## fulfillments.list
+
+List an order's shipments.
+
+`POST /rpc/admin/fulfillments/list` Permission: `orders:read`
+
+**Input**
+
+```ts
+{
+  orderId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    state: string
+    kind: string
+    carrier: string | null
+    trackingNumber: string | null
+    trackingUrlTemplate: string | null
+    deliveredAt: number | null
+    createdAt: number
+    lines: {
+      orderLineId: string
+      quantity: number
+    }[]
+  }[]
+}
+```
+
+## fulfillments.create
+
+Create a shipment for order lines.
+
+`POST /rpc/admin/fulfillments/create` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  lines: {
+    orderLineId: string // up to 64 characters
+    quantity: number // 1 or more
+  }[] // up to 100
+  carrier?: string // up to 120 characters
+  trackingNumber?: string // up to 120 characters
+  trackingUrl?: "" | string
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+## fulfillments.markShipped
+
+Mark a shipment as shipped.
+
+`POST /rpc/admin/fulfillments/markShipped` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  carrier?: string // up to 120 characters
+  trackingNumber?: string // up to 120 characters
+  trackingUrl?: "" | string
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## fulfillments.updateTracking
+
+Correct the carrier or tracking number of a shipment that has not arrived. What is left out stays, an empty text clears it. Sends no mail.
+
+`POST /rpc/admin/fulfillments/updateTracking` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  carrier?: string // up to 120 characters
+  trackingNumber?: string // up to 120 characters
+  trackingUrl?: "" | string
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## fulfillments.markDelivered
+
+Mark a shipment as delivered.
+
+`POST /rpc/admin/fulfillments/markDelivered` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## fulfillments.cancel
+
+Cancel a pending shipment and restore stock.
+
+`POST /rpc/admin/fulfillments/cancel` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## fulfillments.shipOrder
+
+Send everything left of one order: creates the shipment when needed and marks it shipped, which mails the customer. Call once per order.
+
+`POST /rpc/admin/fulfillments/shipOrder` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  carrier?: string // up to 120 characters
+  trackingNumber?: string // up to 120 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  shipped: number // 0 or more
+}
+```
+
+## fulfillments.deliverOrder
+
+Mark every shipment of one order that is on its way as delivered.
+
+`POST /rpc/admin/fulfillments/deliverOrder` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  orderId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  delivered: number // 0 or more
+}
+```

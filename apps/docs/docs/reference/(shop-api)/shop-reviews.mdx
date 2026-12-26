@@ -1,0 +1,103 @@
+---
+title: "Shop API: Reviews"
+description: "Calls of the Shop API under reviews, with input and answer."
+sidebar:
+  label: "Reviews"
+---
+
+## reviews.summaries
+
+Number and average of reviews for several products.
+
+`POST /rpc/shop/reviews/summaries`
+
+**Input**
+
+```ts
+{
+  productIds: string[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    productId: string
+    count: number
+    average: number | null
+  }[]
+}
+```
+
+## reviews.list
+
+Published reviews of a product.
+
+`POST /rpc/shop/reviews/list`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  productId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    rating: number
+    title: string | null
+    body: string
+    displayName: string
+    verifiedPurchase: boolean
+    locale: string
+    createdAt: number
+    reply: {
+      body: string
+      repliedAt: number
+    } | null
+  }[]
+  nextCursor: string | null
+  summary: {
+    count: number
+    average: number | null
+    histogram: [number, number, number, number, number] // up to 5
+  }
+}
+```
+
+## reviews.create
+
+Sends a review.
+
+`POST /rpc/shop/reviews/create`
+
+**Input**
+
+```ts
+{
+  productId: string // up to 64 characters
+  rating: number // 1 to 5
+  title?: string | null
+  body: string // up to 5000 characters
+  displayName?: string | null
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+  status: "pending"
+  verifiedPurchase: boolean
+}
+```

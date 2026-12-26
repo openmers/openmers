@@ -1,0 +1,105 @@
+---
+title: "Admin API: Content types"
+description: "Calls of the Admin API under contentTypes, with permission, input and answer."
+sidebar:
+  label: "Content types"
+---
+
+## contentTypes.list
+
+List the shop's own content types, such as size charts. Their fields: fieldDefinitions_list with entity = the type's id.
+
+`POST /rpc/admin/contentTypes/list` Permission: `pages:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    handle: string
+    name: string
+    entries: number
+  }[]
+}
+```
+
+## contentTypes.create
+
+Create a content type; then add its fields with fieldDefinitions_create.
+
+`POST /rpc/admin/contentTypes/create` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  name: string // up to 200 characters
+  handle?: string // up to 80 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  item: {
+    id: string
+    handle: string
+    name: string
+    entries: number
+  }
+}
+```
+
+## contentTypes.update
+
+Rename a content type.
+
+`POST /rpc/admin/contentTypes/update` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  id: string
+  name: string // up to 200 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  item: {
+    id: string
+    handle: string
+    name: string
+    entries: number
+  }
+}
+```
+
+## contentTypes.delete
+
+Delete a content type that has no entries and that no custom field points at.
+
+`POST /rpc/admin/contentTypes/delete` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  id: string
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```

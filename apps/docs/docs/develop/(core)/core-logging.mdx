@@ -1,0 +1,37 @@
+---
+title: "How do you find out what a running shop does?"
+description: "Log lines, request numbers, alerts, health checks and what Openmers sends home."
+sidebar:
+  label: "Logging and monitoring"
+---
+
+The API writes one JSON line for each request and one for each failure.
+
+```json
+{ "level": "info", "message": "request", "requestId": "...", "method": "POST", "url": "/rpc/shop/cart/addLine", "status": 200, "durationMs": 14 }
+```
+
+On your own server they go to the output of the process, so to `docker logs` or `journalctl`. On Cloudflare read them with `wrangler tail` or in the dashboard.
+
+## How do you find one failed request?
+
+Every answer has the header `x-request-id`. Search the log for that number. Jobs a request caused carry it too.
+
+## How do you log something?
+
+```ts
+logError("gift note: could not be printed", error, { order: order.publicId })
+```
+
+E-mails, phone numbers and long keys are masked in every line. Still, log public ids only. Expected errors need no line, because the caller has already heard of them. Do not leave `console.log` behind.
+
+## How do you know that a shop is healthy?
+
+- `GET /healthz` on the API answers when it and its database work. Point your monitoring at it.
+- **Settings → System** shows waiting jobs, failed ones and the last run of each recurring task.
+- The owners get an e-mail when jobs pile up or checks fail.
+- A service that expects a regular sign can notice when the background work stops. See [Environment variables](/reference/environment).
+
+## Does Openmers send data home?
+
+No. There is no telemetry. A shop calls only the services you connect, the exchange rates if you use them, and the list of the app store.

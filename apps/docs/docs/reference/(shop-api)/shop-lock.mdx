@@ -1,0 +1,50 @@
+---
+title: "Shop API: Lock"
+description: "Calls of the Shop API under lock, with input and answer."
+sidebar:
+  label: "Lock"
+---
+
+## lock.open
+
+Opens a closed shop with its password.
+
+`POST /rpc/shop/lock/open`
+
+**Input**
+
+```ts
+{
+  password: string // up to 100 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  pass: string | null
+}
+```
+
+## lock.check
+
+Whether a visitor may enter a closed shop.
+
+`POST /rpc/shop/lock/check`
+
+**Input**
+
+```ts
+{
+  pass: string // up to 200 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: boolean
+}
+```

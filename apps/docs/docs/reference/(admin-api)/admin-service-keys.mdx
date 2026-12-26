@@ -1,0 +1,96 @@
+---
+title: "Admin API: Service keys"
+description: "Calls of the Admin API under serviceKeys, with permission, input and answer."
+sidebar:
+  label: "Service keys"
+---
+
+## serviceKeys.list
+
+List the saved keys of outside services: names and hosts, never values.
+
+`POST /rpc/admin/serviceKeys/list` Permission: `apps:write`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    name: string
+    hosts: string[]
+    ending: string
+    updatedAt: number
+  }[]
+}
+```
+
+## serviceKeys.request
+
+Ask the admin for a key of an outside service with a safe form in the chat; you get its name, never its value. hosts: where it may be sent, e.g. api.example.com or *.example.com.
+
+`POST /rpc/admin/serviceKeys/request` Permission: `apps:write`
+
+**Input**
+
+```ts
+{
+  name: string
+  hosts: string[] // up to 10
+  reason: string // up to 300 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  name: string
+  hosts: string[]
+  ending: string
+  updatedAt: number
+}
+```
+
+## serviceKeys.save
+
+`POST /rpc/admin/serviceKeys/save` Permission: `apps:write`
+
+**Input**
+
+```ts
+{
+  name: string
+  hosts: string[] // up to 10
+  value: string // up to 5000 characters
+}
+```
+
+**Answer**: Same as [`serviceKeys.request`](#servicekeysrequest)
+
+## serviceKeys.remove
+
+Delete a saved key of an outside service; what uses it stops working.
+
+`POST /rpc/admin/serviceKeys/remove` Permission: `apps:write`
+
+**Input**
+
+```ts
+{
+  name: string
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```

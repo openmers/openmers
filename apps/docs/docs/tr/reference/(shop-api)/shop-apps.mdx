@@ -1,0 +1,95 @@
+---
+title: "Shop API: Apps"
+description: "Shop API'nin apps altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Apps"
+---
+
+## apps.code
+
+Uygulama bölümünün, çerçevesinde çalışan kodu.
+
+`POST /rpc/shop/apps/code`
+
+**Girdi**
+
+```ts
+{
+  app: string // up to 40 characters
+  view: string // up to 80 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  entry: string
+  modules: Record<string, string>
+  version: number
+}
+```
+
+## apps.items
+
+Varyantların güncel adı, fiyatı ve stok durumu.
+
+`POST /rpc/shop/apps/items`
+
+**Girdi**
+
+```ts
+{
+  variants: string[] // up to 50
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    variant: string
+    slug: string
+    name: string
+    options: string
+    price: number | null
+    was: number | null
+    currency: string
+    stockBucket: "out" | "low" | "in_stock"
+    image: {
+      url: string
+      width: number | null
+      height: number | null
+      srcset: string | null
+      alt?: string
+    } | null
+  }[]
+}
+```
+
+## apps.run
+
+Uygulamanın ziyaretçiye açtığı bir işlevi çalıştırır.
+
+`POST /rpc/shop/apps/run`
+
+**Girdi**
+
+```ts
+{
+  app: string // up to 40 characters
+  run: string // up to 40 characters
+  input?: unknown
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: boolean
+  output: unknown
+  message: string | null
+}
+```

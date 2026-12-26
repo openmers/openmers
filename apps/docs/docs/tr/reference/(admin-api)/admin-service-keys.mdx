@@ -1,0 +1,96 @@
+---
+title: "Admin API: Service keys"
+description: "Admin API'nin serviceKeys altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Service keys"
+---
+
+## serviceKeys.list
+
+List the saved keys of outside services: names and hosts, never values.
+
+`POST /rpc/admin/serviceKeys/list` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    name: string
+    hosts: string[]
+    ending: string
+    updatedAt: number
+  }[]
+}
+```
+
+## serviceKeys.request
+
+Ask the admin for a key of an outside service with a safe form in the chat; you get its name, never its value. hosts: where it may be sent, e.g. api.example.com or *.example.com.
+
+`POST /rpc/admin/serviceKeys/request` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  name: string
+  hosts: string[] // up to 10
+  reason: string // up to 300 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  name: string
+  hosts: string[]
+  ending: string
+  updatedAt: number
+}
+```
+
+## serviceKeys.save
+
+`POST /rpc/admin/serviceKeys/save` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  name: string
+  hosts: string[] // up to 10
+  value: string // up to 5000 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`serviceKeys.request`](#servicekeysrequest)
+
+## serviceKeys.remove
+
+Delete a saved key of an outside service; what uses it stops working.
+
+`POST /rpc/admin/serviceKeys/remove` Yetki: `apps:write`
+
+**Girdi**
+
+```ts
+{
+  name: string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```

@@ -1,0 +1,60 @@
+---
+title: "Shop API: Visits"
+description: "Shop API'nin visits altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Visits"
+---
+
+## visits.record
+
+Sayfa görüntülemesini çerezsiz sayar.
+
+`POST /rpc/shop/visits/record`
+
+**Girdi**
+
+```ts
+{
+  path: string // up to 300 characters
+  step: "page" | "product" | "cart" | "checkout" | "order"
+  source: string // up to 100 characters
+  campaign?: string // up to 100 characters
+  agent: string // up to 500 characters
+  country: string | null
+  order?: string // up to 64 characters
+  search?: {
+    term: string // up to 200 characters
+    found: boolean
+  }
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## visits.link
+
+Kısa pazarlama bağlantısını izler.
+
+`POST /rpc/shop/visits/link`
+
+**Girdi**
+
+```ts
+{
+  code: string // up to 20 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  to: string | null
+}
+```

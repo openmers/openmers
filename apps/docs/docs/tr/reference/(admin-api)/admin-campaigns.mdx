@@ -1,0 +1,301 @@
+---
+title: "Admin API: Campaigns"
+description: "Admin API'nin campaigns altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Campaigns"
+---
+
+## campaigns.list
+
+List the shop's marketing e-mail campaigns with how many were sent.
+
+`POST /rpc/admin/campaigns/list` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  q?: string // up to 100 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    publicId: string
+    name: string
+    subject: string
+    body: string
+    status: "draft" | "scheduled" | "queued" | "sent" | "stopped"
+    group: {
+      id: string
+      name: string | null
+    } | null
+    scheduledAt: number | null
+    recipientCount: number
+    pendingCount: number
+    sentCount: number
+    skippedCount: number
+    failedCount: number
+    createdAt: number
+    updatedAt: number
+  }[]
+}
+```
+
+## campaigns.get
+
+Read one e-mail campaign and its delivery counts.
+
+`POST /rpc/admin/campaigns/get` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  name: string
+  subject: string
+  body: string
+  status: "draft" | "scheduled" | "queued" | "sent" | "stopped"
+  group: {
+    id: string
+    name: string | null
+  } | null
+  scheduledAt: number | null
+  recipientCount: number
+  pendingCount: number
+  sentCount: number
+  skippedCount: number
+  failedCount: number
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## campaigns.create
+
+Write a marketing e-mail campaign as a draft; nothing is sent. `body` is simple HTML without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.
+
+`POST /rpc/admin/campaigns/create` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 200 characters
+  subject: string // up to 200 characters
+  body: string // up to 100000 characters
+  group?: string | null
+}
+```
+
+**Yanıt**: Şununla aynı: [`campaigns.get`](#campaignsget)
+
+## campaigns.update
+
+Change a draft e-mail campaign.
+
+`POST /rpc/admin/campaigns/update` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  name?: string // up to 200 characters
+  subject?: string // up to 200 characters
+  body?: string // up to 100000 characters
+  group?: string | null
+}
+```
+
+**Yanıt**: Şununla aynı: [`campaigns.get`](#campaignsget)
+
+## campaigns.delete
+
+Delete a draft e-mail campaign.
+
+`POST /rpc/admin/campaigns/delete` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## campaigns.duplicate
+
+Copy an e-mail campaign as a new draft.
+
+`POST /rpc/admin/campaigns/duplicate` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`campaigns.get`](#campaignsget)
+
+## campaigns.preview
+
+How many customers would get the campaign now, and the first few of them.
+
+`POST /rpc/admin/campaigns/preview` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  count: number
+  sample: string[]
+}
+```
+
+## campaigns.audience
+
+How many customers a marketing e-mail to a customer group (null: everybody who agreed) would reach now, and the first few of them.
+
+`POST /rpc/admin/campaigns/audience` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  group: string | null
+}
+```
+
+**Yanıt**: Şununla aynı: [`campaigns.preview`](#campaignspreview)
+
+## campaigns.render
+
+`POST /rpc/admin/campaigns/render` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  body: string // up to 100000 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  html: string
+}
+```
+
+## campaigns.testSend
+
+Send the campaign to the signed-in admin only, to see how it looks.
+
+`POST /rpc/admin/campaigns/testSend` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  status: "sent" | "failed"
+  error?: string
+}
+```
+
+## campaigns.queue
+
+Send the campaign to its customers who agreed to marketing e-mail, now or at the time `at` (epoch ms). Mails already sent cannot be taken back.
+
+`POST /rpc/admin/campaigns/queue` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  at?: number
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  campaign: {
+    publicId: string
+    name: string
+    subject: string
+    body: string
+    status: "draft" | "scheduled" | "queued" | "sent" | "stopped"
+    group: {
+      id: string
+      name: string | null
+    } | null
+    scheduledAt: number | null
+    recipientCount: number
+    pendingCount: number
+    sentCount: number
+    skippedCount: number
+    failedCount: number
+    createdAt: number
+    updatedAt: number
+  }
+  queued: number
+}
+```
+
+## campaigns.stop
+
+Stop a campaign on its way; whoever has not been mailed yet gets nothing. A scheduled one becomes a draft again.
+
+`POST /rpc/admin/campaigns/stop` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`campaigns.get`](#campaignsget)

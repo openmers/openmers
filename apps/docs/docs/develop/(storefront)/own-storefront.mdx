@@ -1,0 +1,81 @@
+---
+title: "How do you build your own storefront?"
+description: "Connect any framework to the Shop API: a small client, cookies, languages and what you take care of."
+sidebar:
+  label: "Your own storefront"
+---
+
+The storefront that comes with Openmers is one client of the Shop API. You can write another with any framework. Look at [changing the theme](/develop/themes) first. It is much less work, and updates keep reaching you.
+
+## How do you connect it?
+
+Call the API from your **server**, not from the visitor's browser. The API sends no CORS headers. Your server passes the visitor's cookies on in both directions, because the cart and the session are in them.
+
+```ts title="shop.ts"
+const ORIGIN = process.env.SHOP_ORIGIN ?? "http://localhost:3000"
+
+export class ShopError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+    readonly data?: unknown,
+  ) {
+    super(message)
+  }
+}
+
+/** The shop as one visitor sees it. `cookies` are the visitor's own. */
+export function shopFor(cookies: Map<string, string>, lang = "en") {
+  async function send(path: string, init: RequestInit = {}) {
+    const res = await fetch(`${ORIGIN}${path}`, {
+      ...init,
+      headers: {
+        "content-type": "application/json",
+        "x-openmers-lang": lang,
+        cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join("; "),
+        ...init.headers,
+      },
+    })
+    for (const cookie of res.headers.getSetCookie()) {
+      const [pair = ""] = cookie.split(";")
+      const at = pair.indexOf("=")
+      cookies.set(pair.slice(0, at), pair.slice(at + 1))
+    }
+    const body = await res.json()
+    if (!res.ok) throw new ShopError(body.code, body.message, body.data)
+    return body
+  }
+  return {
+    read: (name: string, query: Record<string, string> = {}) =>
+      send(`/api/catalog/${name}?${new URLSearchParams(query)}`),
+    call: (path: string, input: object = {}, headers?: Record<string, string>) =>
+      send(`/rpc/shop/${path}`, { method: "POST", body: JSON.stringify(input), headers }),
+  }
+}
+```
+
+The next pages use these two functions. Send the `Set-Cookie` headers you receive on to the browser unchanged. They carry `HttpOnly` and the time a cookie ends.
+
+If your code is inside the repository, use `createShopClient` from `@openmers/contract/client`. It knows the types of every call.
+
+## What do you read first?
+
+```ts
+const info = await shopFor(new Map()).read("channel-info")
+```
+
+It has the languages, currencies and markets, the name, logo and texts of the shop, which fields the order form asks, and whether the shop is closed. Keep it for some seconds.
+
+## How do you choose language and currency?
+
+Send `x-openmers-lang` and `x-openmers-currency` with every call. `x-openmers-host` carries the visitor's domain when your server calls another address. The API then finds the right [channel](/settings/channels).
+
+## What else does your server take care of?
+
+- Pass on the visitor's address in `x-forwarded-for`, and add your server to `OPENMERS_TRUSTED_PROXIES`. Otherwise all visitors share one limit.
+- Refuse forms sent from other sites. The API cannot see them behind your server.
+- Set `OPENMERS_STOREFRONT_URL` to your address. Payment providers and e-mails lead there.
+- Build the pages mails and payments point to: order, confirmation of an address, new password, and the return from the payment.
+- Titles, descriptions, `hreflang` and the sitemap. The API has the [data for them](/reference/shop-catalog).
+
+Parts that [apps](/develop/storefront-apps) add to the shop appear only in the storefront that comes with Openmers.

@@ -1,0 +1,268 @@
+---
+title: "Shop API: Orders"
+description: "Calls of the Shop API under orders, with input and answer."
+sidebar:
+  label: "Orders"
+---
+
+## orders.list
+
+The customer's orders.
+
+`POST /rpc/shop/orders/list`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    number: string
+    state: string
+    paymentStatus: string
+    fulfillmentStatus: string
+    currency: string
+    totalGross: number
+    hasPersonalization: boolean
+    stockException: boolean
+    placedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## orders.get
+
+One order of the customer.
+
+`POST /rpc/shop/orders/get`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  order: {
+    id: string
+    number: string
+    state: string
+    paymentStatus: string
+    fulfillmentStatus: string
+    currency: string
+    totalGross: number
+    hasPersonalization: boolean
+    stockException: boolean
+    placedAt: number
+    subtotalNet: number
+    taxTotal: number
+    discountTotal: number
+    shippingTotal: number
+    paymentFee: number
+    tip: number
+    paymentTermsDays: number | null
+    paymentDueAt?: number | null
+    shippingAddress: Record<string, unknown> | null
+    paymentMethod: string | null
+    info: {
+      label: string
+      value: string
+    }[]
+    lines: {
+      id: string
+      name: string
+      sku: string | null
+      quantity: number
+      returnableQuantity: number
+      contents: {
+        sku: string
+        name: string
+        quantity: number
+      }[]
+      unitPriceNet: number
+      unitPriceGross: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+    }[]
+    payments: {
+      id: string
+      amount: number
+      currency: string
+      state: string
+      refunded: number
+    }[]
+    pickup?: string | null
+    fulfillments: {
+      state: string
+      carrier: string | null
+      trackingNumber: string | null
+      trackingUrl: string | null
+      deliveredAt: number | null
+    }[]
+  }
+}
+```
+
+## orders.guest
+
+An order by the token in its link, without signing in.
+
+`POST /rpc/shop/orders/guest`
+
+**Input**
+
+```ts
+{
+  token: string // up to 200 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  order: {
+    id: string
+    number: string
+    state: string
+    paymentStatus: string
+    fulfillmentStatus: string
+    currency: string
+    totalGross: number
+    hasPersonalization: boolean
+    stockException: boolean
+    placedAt: number
+    subtotalNet: number
+    taxTotal: number
+    discountTotal: number
+    shippingTotal: number
+    paymentFee: number
+    tip: number
+    paymentTermsDays: number | null
+    paymentDueAt?: number | null
+    shippingAddress: Record<string, unknown> | null
+    paymentMethod: string | null
+    info: {
+      label: string
+      value: string
+    }[]
+    lines: {
+      id: string
+      name: string
+      sku: string | null
+      quantity: number
+      returnableQuantity: number
+      contents: {
+        sku: string
+        name: string
+        quantity: number
+      }[]
+      unitPriceNet: number
+      unitPriceGross: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+    }[]
+    payments: {
+      id: string
+      amount: number
+      currency: string
+      state: string
+      refunded: number
+    }[]
+    pickup?: string | null
+    fulfillments: {
+      state: string
+      carrier: string | null
+      trackingNumber: string | null
+      trackingUrl: string | null
+      deliveredAt: number | null
+    }[]
+  }
+}
+```
+
+## orders.sendLink
+
+Mails a guest the link to an order.
+
+`POST /rpc/shop/orders/sendLink`
+
+**Input**
+
+```ts
+{
+  number: string // up to 64 characters
+  email: string // e-mail, up to 254 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## orders.cancel
+
+Cancels an order while the shop still allows it.
+
+`POST /rpc/shop/orders/cancel`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## orders.document
+
+A document of an order, ready to print.
+
+`POST /rpc/shop/orders/document`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+} | {
+  token: string // up to 200 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  html: string
+  filename: string
+  version: number
+}
+```

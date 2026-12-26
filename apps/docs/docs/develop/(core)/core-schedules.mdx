@@ -1,0 +1,52 @@
+---
+title: "How do you run something every day?"
+description: "The sweep that runs every five minutes, how a task runs only once, and how to add one."
+sidebar:
+  label: "Scheduled tasks"
+---
+
+One sweep runs every five minutes, by a timer on Node.js and by a cron trigger on Cloudflare. It calls all recurring tasks, each on its own. One that fails or hangs does not hold up the rest.
+
+## What does it do already?
+
+It ends price lists, publishes what was planned, sends reminders for carts and payments, tells customers about items back in stock, deletes expired carts and sessions, updates exchange rates, checks stock and reports, and seals the audit log. The names are in `packages/core/src/jobs/maintenanceTasks.ts`.
+
+## How do you add a task?
+
+<Steps>
+<Step title="Write the function">
+
+It takes the platform and the time, and returns how many rows it changed.
+
+```ts
+export async function purgeGiftNotes(platform: Platform, now: number): Promise<number> {
+```
+
+</Step>
+<Step title="Give it a name">
+
+```ts title="maintenanceTasks.ts"
+purgeGiftNotes: "gift_notes.purge",
+```
+
+</Step>
+<Step title="Call it">
+
+```ts title="runMaintenanceOnce.ts"
+purgeGiftNotes: await daily(MAINTENANCE_TASKS.purgeGiftNotes, () =>
+  purgeGiftNotes(platform, input.now),
+),
+```
+
+Use `run` for every five minutes and `daily` for once a day in UTC.
+
+</Step>
+</Steps>
+
+## Why does it not run twice?
+
+Before a task starts, its name and period are written to `scheduled_runs`. Only one writer can do that. Two servers or a late trigger change nothing. A task gets two minutes, so work through long lists in portions and leave the rest for the next round.
+
+## How do you follow the shop's own time zone?
+
+Read the time zone of the channel and compare the wall clock with `matchesCron` and `wallClock` from `packages/core/src/lib/cron.ts`. The schedules of [apps](/develop/app-events) and [agents](/agent/agents) do this for you.

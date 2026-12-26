@@ -1,0 +1,1005 @@
+---
+title: "Admin API: Orders"
+description: "Admin API'nin orders altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Orders"
+---
+
+## orders.setShippingAddress
+
+Replace the shipping address of an open order that is not fully shipped. Send the whole address; the country cannot change and amounts are not recalculated.
+
+`POST /rpc/admin/orders/setShippingAddress` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  address: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  }
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## orders.list
+
+List orders, newest first; filter by customer id, by state and placed-at range (from/to epoch ms), by updatedSince (orders changed since an epoch ms), by toShip (open orders with lines still to be shipped and not on hold), by onHold, by overdue (paid later and past the due date), or search by order number or customer e-mail.
+
+`POST /rpc/admin/orders/list` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  state?: "placed" | "completed" | "cancelled"
+  personalized?: boolean
+  customer?: string // up to 64 characters
+  toShip?: boolean
+  onHold?: boolean
+  overdue?: boolean
+  q?: string // up to 100 characters
+  from?: number // 0 or more
+  to?: number // 0 or more
+  updatedSince?: number // 0 or more
+  tag?: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    number: string
+    state: string
+    paymentStatus: string
+    fulfillmentStatus: string
+    currency: string
+    totalGross: number
+    hasPersonalization: boolean
+    stockException: boolean
+    placedAt: number
+    tags: string[]
+    buyer?: string | null
+    onHold?: boolean
+    paymentDueAt?: number | null
+  }[]
+  nextCursor: string | null
+}
+```
+
+## orders.get
+
+Read one order with its customer, addresses, lines, payments and payment method mismatch warnings.
+
+`POST /rpc/admin/orders/get` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  order: {
+    id: string
+    number: string
+    state: string
+    paymentStatus: string
+    fulfillmentStatus: string
+    currency: string
+    totalGross: number
+    hasPersonalization: boolean
+    stockException: boolean
+    placedAt: number
+    subtotalNet: number
+    taxTotal: number
+    discountTotal: number
+    shippingTotal: number
+    paymentFee: number
+    tip: number
+    paymentTermsDays: number | null
+    paymentDueAt?: number | null
+    shippingAddress: Record<string, unknown> | null
+    paymentMethod: string | null
+    info: {
+      label: string
+      value: string
+    }[]
+    lines: {
+      id: string
+      name: string
+      sku: string | null
+      quantity: number
+      returnableQuantity: number
+      contents: {
+        sku: string
+        name: string
+        quantity: number
+      }[]
+      unitPriceNet: number
+      unitPriceGross: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+      shippableQuantity: number
+      warehouses?: {
+        name: string
+        sku: string
+        units: number
+      }[]
+    }[]
+    payments: {
+      id: string
+      amount: number
+      currency: string
+      state: string
+      refunded: number
+    }[]
+    pickup?: string | null
+    fulfillments: {
+      state: string
+      carrier: string | null
+      trackingNumber: string | null
+      trackingUrl: string | null
+      deliveredAt: number | null
+    }[]
+    tags: string[]
+    hold: {
+      reason: string
+      at: number
+    } | null
+    company: {
+      id: string
+      name: string
+    } | null
+    buyer: {
+      customerId: string
+      name: string | null
+      email: string | null
+      shippingAddress: Record<string, unknown> | null
+      billingAddress: Record<string, unknown> | null
+      shippingMethod: string | null
+      checkoutFields: {
+        app: string
+        key: string
+        label: string
+        value: string
+      }[]
+    } | null
+    discounts: {
+      name: string | null
+      couponCode: string | null
+      amount: number
+    }[]
+    canComplete: boolean
+    completeBlockedReason: string | null
+    payableByHand: number | null
+    storeCredit: {
+      used: number
+      returned: number
+    } | null
+    failedRefunds: {
+      id: string
+      amount: number
+      state: "failed" | "unknown"
+      createdAt: number
+    }[]
+  }
+  paymentWarnings: {
+    reservation: string
+    event: "capture" | "release" | "pending"
+    method: string
+    reservationMethod: string
+    reference: string | null
+    amount: number | null
+    currency: string | null
+    reason: "method" | "amount" | "store_credit"
+    expectedAmount: number | null
+    expectedCurrency: string | null
+    at: number
+  }[]
+}
+```
+
+## orders.searchVariants
+
+Search variants sold in the channel by SKU or product name, including ones without stock.
+
+`POST /rpc/admin/orders/searchVariants` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  q: string // up to 100 characters
+  limit?: number // 1 to 50
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    publicId: string
+    sku: string
+    productName: string
+    variantName: string
+    price: number | null
+    currency: string
+  }[]
+}
+```
+
+## orders.create
+
+Create a manual order for an existing customer with variant lines, a shipping address and method and a manual payment method (bank transfer or cash on delivery). Prices come from the server; nothing is charged. A bank transfer waits for confirmation as a pending transfer; cash on delivery places the order awaiting payment.
+
+`POST /rpc/admin/orders/create` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  idempotencyKey: string // up to 128 characters
+  customer: string // up to 64 characters
+  lines: {
+    variant: string // up to 64 characters
+    quantity: number // 1 to 9999
+  }[] // up to 100
+  shippingAddress: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  }
+  billingAddress?: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  }
+  shippingMethod?: string // up to 64 characters
+  paymentMethod: string // up to 64 characters
+  company?: string // up to 64 characters
+  note?: string // up to 5000 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  reservation: string
+  expiresAt: number
+  order: {
+    id: string
+    number: string
+  } | null
+  instructions: Record<string, unknown> | null
+  totals: {
+    currency: string
+    gross: number
+  }
+}
+```
+
+## orders.createOptions
+
+List the manual payment methods and shipping methods a manual order can use in the current channel.
+
+`POST /rpc/admin/orders/createOptions` Yetki: `orders:write`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  currency: string
+  paymentMethods: {
+    code: string
+    name: string
+    settlesOnConfirm: boolean
+    fee: number
+  }[]
+  shippingMethods: {
+    id: string
+    name: string
+  }[]
+}
+```
+
+## orders.transition
+
+Mark an order as completed.
+
+`POST /rpc/admin/orders/transition` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  to: "completed"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## orders.cancel
+
+Cancel an order, release stock, refund and give uncaptured card amounts back.
+
+`POST /rpc/admin/orders/cancel` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  reason?: string // up to 500 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  refunds: {
+    id: string
+    state: string
+  }[]
+  failedRefunds: {
+    paymentId: string
+    error: string
+  }[]
+  failedReleases: {
+    paymentId: string
+    error: string
+  }[]
+}
+```
+
+## orders.hold
+
+Put the shipping of an open order on hold with a reason; no shipment can be made until it is released. The customer is not told.
+
+`POST /rpc/admin/orders/hold` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  reason: string // up to 500 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## orders.release
+
+Release an order from hold so it can be shipped.
+
+`POST /rpc/admin/orders/release` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`orders.hold`](#ordershold)
+
+## orders.customerLink
+
+`POST /rpc/admin/orders/customerLink` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  url: string
+}
+```
+
+## orders.history
+
+Read what happened to an order and who did it, newest first: state, items, shipments, payments, refunds, returns, tags, notes and the mails and SMS the customer got.
+
+`POST /rpc/admin/orders/history` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    at: number
+    kind: string
+    by: {
+      type: "admin" | "customer" | "app" | "apiKey" | "agent"
+      name: string | null
+    } | null
+    amount: number | null
+    text: string | null
+    message?: {
+      id: string
+      type: string
+      channel: "email" | "sms"
+      recipient: string
+      canResend: boolean
+    }
+  }[]
+}
+```
+
+## orders.resendMessage
+
+Send a mail from the order's history to the customer again, with the order's present content; take messageId from the history entry's message.id where canResend is true.
+
+`POST /rpc/admin/orders/resendMessage` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  messageId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`orders.hold`](#ordershold)
+
+## orders.steps
+
+List an order's outbox steps (invoice, label, notification) without payloads.
+
+`POST /rpc/admin/orders/steps` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    kind: string
+    topic: string
+    status: "pending" | "sending" | "sent" | "failed" | "dead"
+    attempts: number
+    lastError: string | null
+    nextAttemptAt: number
+    createdAt: number
+    updatedAt: number
+  }[]
+}
+```
+
+## orders.amendPreview
+
+Preview an order amendment: line diffs, totals, stock and blockers.
+
+`POST /rpc/admin/orders/amendPreview` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  edits: {
+    kind: "quantity"
+    lineId: string // up to 64 characters
+    quantity: number // 1 to 1000000
+  } | {
+    kind: "remove"
+    lineId: string // up to 64 characters
+  } | {
+    kind: "add"
+    variantId: string // up to 64 characters
+    quantity: number // 1 to 1000000
+  }[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  currency: string
+  state: string
+  version: number
+  lines: {
+    lineId: string | null
+    variantId: string
+    name: string
+    sku: string | null
+    change: "unchanged" | "increased" | "decreased" | "removed" | "added"
+    before: {
+      quantity: number
+      unitPriceNet: number
+      unitPriceGross: number
+    } | null
+    after: {
+      quantity: number
+      unitPriceNet: number
+      unitPriceGross: number
+    } | null
+    beforeAmount: {
+      net: number
+      tax: number
+      gross: number
+    } | null
+    afterAmount: {
+      net: number
+      tax: number
+      gross: number
+    } | null
+  }[]
+  totals: {
+    before: {
+      net: number
+      tax: number
+      gross: number
+    }
+    after: {
+      net: number
+      tax: number
+      gross: number
+    }
+  }
+  stockDelta: {
+    variantId: string
+    units: number
+  }[]
+  blockers: {
+    code: "ORDER_NOT_PLACED" | "LINE_NOT_FOUND" | "UNKNOWN_VARIANT" | "INVALID_QUANTITY" | "LINE_SHIPPED" | "BELOW_SHIPPED" | "ORDER_HAS_DISCOUNTS" | "TOTAL_BELOW_HELD" | "EMPTY_ORDER" | "ADD_MULTI_UNIT" | "INSUFFICIENT_STOCK" | "LINE_HAS_DOWNLOADS" | "MULTIPLE_TAX_ROWS" | "LINE_FULFILLED" | "LINE_MULTI_UNIT" | "STOCK_NOT_RESERVED" | "RESERVATION_INSUFFICIENT"
+    lineId?: string
+    variantId?: string
+    state?: string
+    quantity?: number
+    shippedQuantity?: number
+  }[]
+}
+```
+
+## orders.amend
+
+Apply an order amendment: update lines, reserved stock and totals, guarded by version.
+
+`POST /rpc/admin/orders/amend` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  edits: {
+    kind: "quantity"
+    lineId: string // up to 64 characters
+    quantity: number // 1 to 1000000
+  } | {
+    kind: "remove"
+    lineId: string // up to 64 characters
+  } | {
+    kind: "add"
+    variantId: string // up to 64 characters
+    quantity: number // 1 to 1000000
+  }[] // up to 100
+  expectedVersion: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  applied: boolean
+  version: number
+  preview: {
+    currency: string
+    state: string
+    version: number
+    lines: {
+      lineId: string | null
+      variantId: string
+      name: string
+      sku: string | null
+      change: "unchanged" | "increased" | "decreased" | "removed" | "added"
+      before: {
+        quantity: number
+        unitPriceNet: number
+        unitPriceGross: number
+      } | null
+      after: {
+        quantity: number
+        unitPriceNet: number
+        unitPriceGross: number
+      } | null
+      beforeAmount: {
+        net: number
+        tax: number
+        gross: number
+      } | null
+      afterAmount: {
+        net: number
+        tax: number
+        gross: number
+      } | null
+    }[]
+    totals: {
+      before: {
+        net: number
+        tax: number
+        gross: number
+      }
+      after: {
+        net: number
+        tax: number
+        gross: number
+      }
+    }
+    stockDelta: {
+      variantId: string
+      units: number
+    }[]
+    blockers: {
+      code: "ORDER_NOT_PLACED" | "LINE_NOT_FOUND" | "UNKNOWN_VARIANT" | "INVALID_QUANTITY" | "LINE_SHIPPED" | "BELOW_SHIPPED" | "ORDER_HAS_DISCOUNTS" | "TOTAL_BELOW_HELD" | "EMPTY_ORDER" | "ADD_MULTI_UNIT" | "INSUFFICIENT_STOCK" | "LINE_HAS_DOWNLOADS" | "MULTIPLE_TAX_ROWS" | "LINE_FULFILLED" | "LINE_MULTI_UNIT" | "STOCK_NOT_RESERVED" | "RESERVATION_INSUFFICIENT"
+      lineId?: string
+      variantId?: string
+      state?: string
+      quantity?: number
+      shippedQuantity?: number
+    }[]
+  }
+}
+```
+
+## orders.notes.list
+
+List an order's internal notes, pinned first.
+
+`POST /rpc/admin/orders/notes/list` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: number
+    body: string
+    visibility: "internal" | "customer"
+    pinned: boolean
+    authorId: number
+    authorName: string
+    createdAt: number
+    editedAt: number | null
+    editable: boolean
+  }[]
+}
+```
+
+## orders.notes.add
+
+Add an internal note to an order.
+
+`POST /rpc/admin/orders/notes/add` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  body: string // up to 5000 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  note: {
+    id: number
+    body: string
+    visibility: "internal" | "customer"
+    pinned: boolean
+    authorId: number
+    authorName: string
+    createdAt: number
+    editedAt: number | null
+    editable: boolean
+  }
+}
+```
+
+## orders.notes.edit
+
+Edit an internal note (author only, within 15 minutes).
+
+`POST /rpc/admin/orders/notes/edit` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  id: number
+  body: string // up to 5000 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  note: {
+    id: number
+    body: string
+    visibility: "internal" | "customer"
+    pinned: boolean
+    authorId: number
+    authorName: string
+    createdAt: number
+    editedAt: number | null
+    editable: boolean
+  }
+}
+```
+
+## orders.notes.delete
+
+Soft-delete an internal note.
+
+`POST /rpc/admin/orders/notes/delete` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  id: number
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## orders.notes.pin
+
+Toggle whether an internal note is pinned.
+
+`POST /rpc/admin/orders/notes/pin` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  id: number
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  note: {
+    id: number
+    body: string
+    visibility: "internal" | "customer"
+    pinned: boolean
+    authorId: number
+    authorName: string
+    createdAt: number
+    editedAt: number | null
+    editable: boolean
+  }
+}
+```
+
+## orders.entitlements.list
+
+List an order's digital download entitlements.
+
+`POST /rpc/admin/orders/entitlements/list` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    publicId: string
+    label: string
+    downloads: number
+    downloadLimit: number
+    remaining: number
+    expiresAt: number
+    revokedAt: number | null
+  }[]
+}
+```
+
+## orders.tags.add
+
+Add a tag to an order (trimmed, lowercase, idempotent).
+
+`POST /rpc/admin/orders/tags/add` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  tag: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  added: boolean
+}
+```
+
+## orders.tags.remove
+
+Remove a tag from an order (idempotent).
+
+`POST /rpc/admin/orders/tags/remove` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  tag: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  removed: boolean
+}
+```
+
+## orders.tags.bulk
+
+Add or remove one tag on up to 100 orders (idempotent); returns changed/unchanged/missing/skipped counts.
+
+`POST /rpc/admin/orders/tags/bulk` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  tag: string // up to 64 characters
+  action: "add" | "remove"
+  orderIds: string[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  changed: number // 0 or more
+  unchanged: number // 0 or more
+  missing: number // 0 or more
+  skipped: number // 0 or more
+}
+```

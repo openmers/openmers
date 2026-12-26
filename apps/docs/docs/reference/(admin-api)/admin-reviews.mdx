@@ -1,0 +1,161 @@
+---
+title: "Admin API: Reviews"
+description: "Calls of the Admin API under reviews, with permission, input and answer."
+sidebar:
+  label: "Reviews"
+---
+
+## reviews.settings.get
+
+Read whether product reviews are enabled.
+
+`POST /rpc/admin/reviews/settings/get` Permission: `settings:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  enabled: boolean
+}
+```
+
+## reviews.settings.update
+
+Turn product reviews on or off for the whole store.
+
+`POST /rpc/admin/reviews/settings/update` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  enabled: boolean
+}
+```
+
+**Answer**: Same as [`reviews.settings.get`](#reviewssettingsget)
+
+## reviews.list
+
+List product reviews of the channel, newest first; filter by status, rating, or text in the product name, title or body.
+
+`POST /rpc/admin/reviews/list` Permission: `reviews:moderate`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  status?: "pending" | "approved" | "flagged" | "rejected"
+  q?: string // up to 100 characters
+  rating?: number // 1 to 5
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    productId: string
+    rating: number
+    title: string | null
+    body: string
+    displayName: string
+    status: "pending" | "approved" | "flagged" | "rejected"
+    verifiedPurchase: boolean
+    locale: string
+    source: "storefront" | "import" | "invite"
+    createdAt: number
+    updatedAt: number
+    reply: {
+      body: string
+      repliedAt: number
+    } | null
+  }[]
+  nextCursor: string | null
+}
+```
+
+## reviews.moderate
+
+Set a review's status: approved makes it public, rejected or flagged hides it.
+
+`POST /rpc/admin/reviews/moderate` Permission: `reviews:moderate`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  status: "pending" | "approved" | "flagged" | "rejected"
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+  status: "pending" | "approved" | "flagged" | "rejected"
+  changed: boolean
+}
+```
+
+## reviews.moderateMany
+
+Set one status on up to 100 reviews at once; already-matching and unknown reviews are skipped.
+
+`POST /rpc/admin/reviews/moderateMany` Permission: `reviews:moderate`
+
+**Input**
+
+```ts
+{
+  ids: string[] // up to 100
+  status: "pending" | "approved" | "flagged" | "rejected"
+}
+```
+
+**Answer**
+
+```ts
+{
+  changed: number
+  unchanged: number
+  missing: number
+  skipped: number
+}
+```
+
+## reviews.reply
+
+Set, edit or clear (empty body) the store's public reply to a review; shown once the review is approved.
+
+`POST /rpc/admin/reviews/reply` Permission: `reviews:moderate`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  body: string // up to 5000 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+  reply: {
+    body: string
+    repliedAt: number
+  } | null
+  changed: boolean
+}
+```

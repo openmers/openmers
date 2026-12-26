@@ -1,0 +1,249 @@
+---
+title: "Admin API: Stock orders"
+description: "Calls of the Admin API under stockOrders, with permission, input and answer."
+sidebar:
+  label: "Stock orders"
+---
+
+## stockOrders.list
+
+List stock transfers between warehouses or purchase orders to suppliers.
+
+`POST /rpc/admin/stockOrders/list` Permission: `stock:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  kind: "transfer" | "purchase"
+  status?: "draft" | "open" | "closed" | "cancelled"
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    number: string
+    status: "draft" | "open" | "closed" | "cancelled"
+    from: string | null
+    location: string
+    reference: string | null
+    expectedAt: number | null
+    createdAt: number
+    units: number
+    done: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## stockOrders.get
+
+Read one stock transfer or purchase order.
+
+`POST /rpc/admin/stockOrders/get` Permission: `stock:read`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+  number: string
+  kind: "transfer" | "purchase"
+  status: "draft" | "open" | "closed" | "cancelled"
+  source: {
+    id: string
+    name: string
+  } | null
+  supplier: {
+    id: string
+    name: string
+  } | null
+  location: {
+    id: string
+    name: string
+  }
+  currency: string | null
+  reference: string | null
+  note: string | null
+  carrier: string | null
+  trackingNumber: string | null
+  expectedAt: number | null
+  sentAt: number | null
+  finishedAt: number | null
+  createdAt: number
+  version: number
+  items: {
+    variantId: string
+    sku: string
+    productName: string
+    quantity: number
+    received: number
+    rejected: number
+    unitCost: number | null
+  }[]
+}
+```
+
+## stockOrders.create
+
+Create a draft: a transfer (sourceLocationPublicId to locationPublicId) or a purchase order (supplierId, unit costs in minor units). No stock moves yet.
+
+`POST /rpc/admin/stockOrders/create` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  kind: "transfer" | "purchase"
+  sourceLocationPublicId?: string // up to 64 characters
+  supplierId?: string | null
+  currency?: string
+  locationPublicId: string // up to 64 characters
+  reference?: string | null
+  note?: string | null
+  carrier?: string | null
+  trackingNumber?: string | null
+  expectedAt?: number | null
+  items: {
+    variantPublicId: string // up to 64 characters
+    quantity: number // 1 to 1000000000
+    unitCost?: number | null
+  }[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  id: string
+}
+```
+
+## stockOrders.update
+
+Change a transfer or purchase order's note, reference, tracking or expected date; its lines only while it is a draft.
+
+`POST /rpc/admin/stockOrders/update` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  reference?: string | null
+  note?: string | null
+  carrier?: string | null
+  trackingNumber?: string | null
+  expectedAt?: number | null
+  items?: {
+    variantPublicId: string // up to 64 characters
+    quantity: number // 1 to 1000000000
+    unitCost?: number | null
+  }[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## stockOrders.send
+
+Send a draft transfer (its units leave the source location) or mark a purchase order as ordered.
+
+`POST /rpc/admin/stockOrders/send` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Answer**: Same as [`stockOrders.update`](#stockordersupdate)
+
+## stockOrders.receive
+
+Take arrived units of a transfer or purchase order into stock; rejected units are not stocked. Partial deliveries are fine.
+
+`POST /rpc/admin/stockOrders/receive` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  items: {
+    variantPublicId: string // up to 64 characters
+    received: number // 0 to 1000000000
+    rejected?: number // 0 to 1000000000
+  }[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  status: "draft" | "open" | "closed" | "cancelled"
+}
+```
+
+## stockOrders.close
+
+Finish an open transfer or purchase order although units are missing.
+
+`POST /rpc/admin/stockOrders/close` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Answer**: Same as [`stockOrders.update`](#stockordersupdate)
+
+## stockOrders.cancel
+
+Cancel a transfer or purchase order; units of a transfer that did not arrive go back to the source.
+
+`POST /rpc/admin/stockOrders/cancel` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Answer**: Same as [`stockOrders.update`](#stockordersupdate)

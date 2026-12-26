@@ -1,0 +1,37 @@
+---
+title: "Admin API: System"
+description: "Admin API'nin system altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "System"
+---
+
+## system.status
+
+Read the app version, migration state and outbox queue counts.
+
+`POST /rpc/admin/system/status` Yetki: `audit:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  version: string
+  migrations: {
+    applied: number
+    latest: string | null
+    check: {
+      status: "ok" | "pending" | "unknown"
+      pending: number
+    }
+  }
+  outbox: {
+    pending: number
+    failed: number
+    dead: number
+  }
+  backup: "configured" | "missing" | "disabled"
+  time: number
+}
+```

@@ -1,0 +1,395 @@
+---
+title: "Admin API: Pages"
+description: "Admin API'nin pages altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Pages"
+---
+
+## pages.list
+
+List or search content pages of the current channel.
+
+`POST /rpc/admin/pages/list` Yetki: `pages:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  q?: string // up to 100 characters
+  status?: "draft" | "published"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    publicId: string
+    version: number
+    status: "draft" | "published"
+    publishedAt: number | null
+    title: string
+    slug: string
+    channelIds: string[]
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## pages.get
+
+Read one page with its translations.
+
+`POST /rpc/admin/pages/get` Yetki: `pages:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  version: number
+  status: "draft" | "published"
+  publishedAt: number | null
+  robots: string | null
+  translations: {
+    lang: string
+    title: string
+    slug: string
+    bodyMd: string
+    seoTitle: string | null
+    seoDescription: string | null
+  }[]
+  channelIds: string[]
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## pages.legalTemplates
+
+Read starting texts for every written policy, in every language Openmers has texts in. `&#123;&#123;variables&#125;&#125;` in them are filled from the shop settings whenever a customer reads the page; `previewHtml` shows how it reads now, with [brackets] for what is missing. They need a legal review.
+
+`POST /rpc/admin/pages/legalTemplates` Yetki: `pages:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  key: string
+  role: "terms" | "privacy" | "returns" | "shipping" | "distance-sales" | "pre-information" | "contact" | "legal-notice"
+  lang: "en" | "tr" | "ar"
+  title: string
+  bodyMd: string
+  previewHtml: string
+}[]
+```
+
+## pages.legalRoles.get
+
+Read which page fills each legal role (terms, privacy, returns, shipping, distance sales, pre-contract information, contact, legal notice).
+
+`POST /rpc/admin/pages/legalRoles/get` Yetki: `pages:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  terms: string | null
+  privacy: string | null
+  returns: string | null
+  shipping: string | null
+  "distance-sales": string | null
+  "pre-information": string | null
+  contact: string | null
+  "legal-notice": string | null
+}
+```
+
+## pages.legalRoles.set
+
+Assign published channel pages to legal roles (terms, privacy, returns, shipping, distance sales, pre-contract information, contact, legal notice).
+
+`POST /rpc/admin/pages/legalRoles/set` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  terms: string | null
+  privacy: string | null
+  returns: string | null
+  shipping: string | null
+  "distance-sales": string | null
+  "pre-information"?: string | null
+  contact?: string | null
+  "legal-notice"?: string | null
+}
+```
+
+**Yanıt**: Şununla aynı: [`pages.legalRoles.get`](#pageslegalrolesget)
+
+## pages.policies.list
+
+List the shop's written policies: which have a text customers can read, which follow our text by themselves (`automated`) and which the law of the shop's country asks for.
+
+`POST /rpc/admin/pages/policies/list` Yetki: `pages:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    role: "terms" | "privacy" | "returns" | "shipping" | "distance-sales" | "pre-information" | "contact" | "legal-notice"
+    required: boolean
+    automated: boolean
+    page: {
+      publicId: string
+      version: number
+      title: string
+      live: boolean
+    } | null
+  }[]
+}
+```
+
+## pages.policies.automate
+
+Publish our text for a policy and keep it in step with the shop settings and later versions of our text. It replaces what is written there now, also its Turkish and English translations. Not for `legal-notice`. Company name, phone, address, e-mail and tax numbers come from store_settings_update. Tell the user to have it reviewed.
+
+`POST /rpc/admin/pages/policies/automate` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  role: "terms" | "privacy" | "returns" | "shipping" | "distance-sales" | "pre-information" | "contact" | "legal-notice"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  version: number
+}
+```
+
+## pages.policies.variables
+
+List the &#123;&#123;variables&#125;&#125; a policy text may hold, what each stands for and its value now. Those of the group `order` are filled in the copy sent with the order e-mail and only fit the distance sales agreement and the pre-contract information.
+
+`POST /rpc/admin/pages/policies/variables` Yetki: `pages:read`
+
+**Girdi**
+
+```ts
+{
+  lang: string // up to 10 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    name: string
+    label: string
+    group: "shop" | "order"
+    source: "store" | "channel" | "returns" | "shipping" | null
+    value: string | null
+  }[]
+}
+```
+
+## pages.policies.save
+
+Write one language of a policy by hand and publish it at once in the footer and at the checkout; it ends the automation of that policy. Prefer pages_policies_automate unless the user wants own wording. Start from pages_legalTemplates and keep its &#123;&#123;variables&#125;&#125; (pages_policies_variables lists them); fill every [bracket] with facts the user gave, never invented ones, and tell the user to have it reviewed.
+
+`POST /rpc/admin/pages/policies/save` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  role: "terms" | "privacy" | "returns" | "shipping" | "distance-sales" | "pre-information" | "contact" | "legal-notice"
+  lang: string // up to 10 characters
+  title: string // up to 300 characters
+  bodyMd: string // up to 200000 characters
+  version?: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  version: number
+}
+```
+
+## pages.policies.remove
+
+Take a policy off the footer and the checkout; its page stays among the pages.
+
+`POST /rpc/admin/pages/policies/remove` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  role: "terms" | "privacy" | "returns" | "shipping" | "distance-sales" | "pre-information" | "contact" | "legal-notice"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## pages.create
+
+Create a page with translated titles and slugs; a future publish date schedules it.
+
+`POST /rpc/admin/pages/create` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  publicId?: string // up to 64 characters
+  status?: "draft" | "published"
+  publishedAt?: number | null
+  robots?: string | null
+  translations: {
+    lang: string // up to 10 characters
+    title: string // up to 300 characters
+    slug?: string // up to 200 characters
+    bodyMd?: string | null
+    seoTitle?: string | null
+    seoDescription?: string | null
+  }[] // up to 50
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  version: number
+}
+```
+
+## pages.update
+
+Update a page's fields or translations; a future publish date schedules it. Changes to a published page are live at once. translations replaces the whole set: send every language with its full body, an omitted body is saved empty.
+
+`POST /rpc/admin/pages/update` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+  translations?: {
+    lang: string // up to 10 characters
+    title: string // up to 300 characters
+    slug?: string // up to 200 characters
+    bodyMd?: string | null
+    seoTitle?: string | null
+    seoDescription?: string | null
+  }[] // up to 50
+  patch: {
+    status?: "draft" | "published"
+    publishedAt?: number | null
+    robots?: string | null
+  }
+}
+```
+
+**Yanıt**: Şununla aynı: [`pages.create`](#pagescreate)
+
+## pages.duplicate
+
+Copy a page as a new draft with no channels.
+
+`POST /rpc/admin/pages/duplicate` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`pages.create`](#pagescreate)
+
+## pages.delete
+
+Delete a page from the storefront.
+
+`POST /rpc/admin/pages/delete` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`pages.create`](#pagescreate)
+
+## pages.setChannels
+
+Replace a page's channel assignment; an empty list hides it everywhere.
+
+`POST /rpc/admin/pages/setChannels` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  channelIds: string[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  channelIds: string[]
+}
+```

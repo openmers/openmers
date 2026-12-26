@@ -1,0 +1,50 @@
+---
+title: "Shop API: Lock"
+description: "Shop API'nin lock altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Lock"
+---
+
+## lock.open
+
+Kapalı mağazayı parolayla açar.
+
+`POST /rpc/shop/lock/open`
+
+**Girdi**
+
+```ts
+{
+  password: string // up to 100 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  pass: string | null
+}
+```
+
+## lock.check
+
+Ziyaretçinin kapalı mağazaya girip giremeyeceği.
+
+`POST /rpc/shop/lock/check`
+
+**Girdi**
+
+```ts
+{
+  pass: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: boolean
+}
+```

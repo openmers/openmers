@@ -1,0 +1,59 @@
+---
+title: "Where does a setting belong?"
+description: "The difference between environment, store.config.ts and settings in the admin, and how to add one."
+sidebar:
+  label: "Configuration and settings"
+---
+
+There are three places. Which one is right depends on who changes it.
+
+| Place | For | Changed by |
+| --- | --- | --- |
+| `.env` | Addresses, secrets of the server | Whoever runs the server, needs a restart |
+| `store.config.ts` | Modules, picture sizes, fields made in code | Developers, needs a build |
+| Settings in the database | Everything a merchant decides | Staff in the admin, at once |
+
+If it needs no code, it belongs into the database.
+
+## How do you add a setting?
+
+Register it with a schema, a default and the levels it can be set on:
+
+```ts
+export const GIFT_NOTES_KEY = "orders.gift_notes"
+
+registerSetting(GIFT_NOTES_KEY, {
+  schema: z.object({ enabled: z.boolean(), maxLength: z.number().int().min(1).max(500) }),
+  default: { enabled: false, maxLength: 200 },
+  scopes: ["channel", "global"],
+})
+```
+
+`resolveSetting` looks at the channel first, then at the whole installation, then at the default:
+
+```ts
+const rows = await getSettings(platform.db, [
+  { scope: "channel", scopeId: channel.id },
+  { scope: "global", scopeId: 0 },
+])
+const notes = resolveSetting(GIFT_NOTES_KEY, rows, channel.id)
+```
+
+`setSetting` checks the value against the schema, writes it and adds an entry to the audit log. A new setting also needs a call for the admin and a tool for the assistant.
+
+## How do you add an environment variable?
+
+Add it to the schema in `apps/api/src/platform/env.ts` and to `.env.example`, and describe it under [Environment variables](/reference/environment). `pnpm check:docs` fails when the description is missing. The core never reads `process.env`. Pass the value in.
+
+## What does store.config.ts hold?
+
+```ts title="store.config.ts"
+export default defineStore({
+  payments: [stripe, iyzico],
+  email: [resend, smtp],
+  sms: [netgsm],
+  images: { widths: [320, 640, 1000, 1600] },
+})
+```
+
+Each [module](/develop/modules) listed can be chosen in the admin. For extra data on records, [custom fields](/store/custom-fields) need no code.

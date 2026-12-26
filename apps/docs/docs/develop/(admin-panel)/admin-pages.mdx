@@ -1,0 +1,94 @@
+---
+title: "How do you add a page to the admin?"
+description: "Route, menu entry, permission, data and the components of @openmers/ui."
+sidebar:
+  label: "Pages of the admin"
+---
+
+The admin is a React app with TanStack Router and TanStack Query. For a page in one shop, write an [app](/develop/app-pages). Change the admin itself only for something every shop should have.
+
+## Which files does a page have?
+
+```text
+apps/admin/src/
+├── routes/_app/gift-cards.tsx              the address
+├── features/giftCards/
+│   ├── GiftCardsPage.tsx                   the page
+│   ├── CreateGiftCardDialog.tsx            one part each
+│   └── GiftCardsPage.test.tsx
+├── lib/nav.ts                              the menu
+└── lib/apiRpcGiftCards.ts                  its calls
+```
+
+<Steps>
+<Step title="Make the calls known">
+
+```ts title="lib/apiRpcGiftCards.ts"
+const giftCards = client.admin.giftCards
+
+export const giftCardsRpc = {
+  giftCards: {
+    key: () => [["admin", "giftCards"]],
+    list: procedure(["admin", "giftCards", "list"], giftCards.list),
+    create: procedure(["admin", "giftCards", "create"], giftCards.create),
+  },
+}
+```
+
+Input and answer get their types from the [API](/develop/core-api). Nothing is written twice.
+
+</Step>
+<Step title="Write the page">
+
+```tsx title="features/giftCards/GiftCardsPage.tsx"
+export function GiftCardsPage() {
+  const { can } = usePermissions()
+  const query = useQuery(rpc.admin.giftCards.list.queryOptions({ input: {} }))
+
+  if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
+  if (!query.data) return <Skeleton className="h-24 w-full" />
+  return (
+    <div className="flex flex-col gap-4">
+      <Heading level="h1">{m.gift_cards()}</Heading>
+      {can("customers:write") ? <CreateGiftCardDialog /> : null}
+      <GiftCardTable items={query.data.items} />
+    </div>
+  )
+}
+```
+
+Show the error, the loading and the empty state, not only the list.
+
+</Step>
+<Step title="Give it an address">
+
+```tsx title="routes/_app/gift-cards.tsx"
+export const Route = createFileRoute("/_app/gift-cards")({ component: GiftCardsPage })
+```
+
+</Step>
+<Step title="Add it to the menu">
+
+```ts title="lib/nav.ts"
+{ to: "/gift-cards", label: m.gift_cards(), permission: "customers:read" },
+```
+
+Without the permission the entry is hidden and the page stays closed. The API checks again in any case. Also add what the page loads to `lib/screenReads.ts`, so that it starts loading when someone points at the entry.
+
+</Step>
+</Steps>
+
+## Which components do you use?
+
+Only those of `@openmers/ui`, laid out with Tailwind classes. No CSS of your own, no other library and no fixed colors. `pnpm check:admin-ui` checks this. If something is missing, add it to `packages/ui` first. The page about [app pages](/develop/app-pages) shows the most common ones.
+
+## Where do the texts go?
+
+Into `apps/admin/messages/en.json`, `tr.json` and `ar.json`. Then `pnpm messages` makes `m.gift_cards()` out of them. `pnpm check:messages` finds what is missing.
+
+## What belongs to a finished page?
+
+- A [form](/develop/admin-forms) keeps what was typed when data loads again.
+- The [assistant](/develop/core-api#how-does-a-call-become-a-tool-of-the-assistant) can do the same.
+- There is a [test](/develop/core-testing#how-do-you-test-a-screen).
+- The docs have a picture of it, made by `pnpm docs:media`.

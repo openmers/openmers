@@ -1,0 +1,74 @@
+---
+title: "Shop API: Wishlist"
+description: "Shop API'nin wishlist altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Wishlist"
+---
+
+## wishlist.list
+
+Müşterinin favorileri.
+
+`POST /rpc/shop/wishlist/list`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    productId: string
+    variantId: string | null
+    createdAt: number
+    name: string
+    slug: string | null
+  }[]
+}
+```
+
+## wishlist.add
+
+Favorilere ürün ekler.
+
+`POST /rpc/shop/wishlist/add`
+
+**Girdi**
+
+```ts
+{
+  productId: string // up to 64 characters
+  variantId?: string | null
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## wishlist.remove
+
+Favorilerden ürün çıkarır.
+
+`POST /rpc/shop/wishlist/remove`
+
+**Girdi**
+
+```ts
+{
+  productId: string // up to 64 characters
+  variantId?: string | null
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  removed: boolean
+}
+```

@@ -1,0 +1,181 @@
+---
+title: "Admin API: Price lists"
+description: "Calls of the Admin API under priceLists, with permission, input and answer."
+sidebar:
+  label: "Price lists"
+---
+
+## priceLists.list
+
+List the channel's price lists.
+
+`POST /rpc/admin/priceLists/list` Permission: `prices:read`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  name: string
+  currency: string
+  type: "base" | "sale" | "contract"
+  priority: number
+  startsAt: number | null
+  endsAt: number | null
+  includesTax: boolean
+  status: "active" | "expired"
+  createdAt: number
+  updatedAt: number
+  customerGroups: {
+    id: string
+    name: string
+  }[]
+  isDefault?: boolean
+  follow?: {
+    sourcePublicId: string // up to 64 characters
+    rate: number
+    percent: number // -99 to 1000
+    ending: number | null
+    compareAt?: boolean
+    autoRate?: boolean
+  } | null
+}[]
+```
+
+## priceLists.rates
+
+The central bank's newest exchange rates, as lira for one unit of each currency.
+
+`POST /rpc/admin/priceLists/rates` Permission: `prices:read`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  day: string
+  lira: Record<string, number>
+} | null
+```
+
+## priceLists.create
+
+Create a price list; `customerGroupIds` gives a contract list to commerce groups.
+
+`POST /rpc/admin/priceLists/create` Permission: `prices:write`
+
+**Input**
+
+```ts
+{
+  name: string // up to 200 characters
+  currency: string
+  type: "base" | "sale" | "contract"
+  priority?: number
+  startsAt?: number | null
+  endsAt?: number | null
+  includesTax: boolean
+  customerGroupIds?: string[] // up to 50
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## priceLists.update
+
+Update a price list's name, priority, dates or customer groups.
+
+`POST /rpc/admin/priceLists/update` Permission: `prices:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  patch: {
+    name?: string // up to 200 characters
+    priority?: number
+    startsAt?: number | null
+    endsAt?: number | null
+    includesTax?: boolean
+    customerGroupIds?: string[] // up to 50
+  }
+}
+```
+
+**Answer**: Same as [`priceLists.create`](#pricelistscreate)
+
+## priceLists.duplicate
+
+Copy a sale or contract price list with all its prices as a new list.
+
+`POST /rpc/admin/priceLists/duplicate` Permission: `prices:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`priceLists.create`](#pricelistscreate)
+
+## priceLists.follow
+
+Make a price list take its prices from another list with a rate, a percentage and a price ending, now and after every change; null stops it.
+
+`POST /rpc/admin/priceLists/follow` Permission: `prices:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  follow: {
+    sourcePublicId: string // up to 64 characters
+    rate: number
+    percent: number // -99 to 1000
+    ending: number | null
+    compareAt?: boolean
+    autoRate?: boolean
+  } | null
+  overwrite?: boolean
+}
+```
+
+**Answer**: Same as [`priceLists.create`](#pricelistscreate)
+
+## priceLists.delete
+
+Delete a price list that is not the base list.
+
+`POST /rpc/admin/priceLists/delete` Permission: `prices:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`priceLists.create`](#pricelistscreate)

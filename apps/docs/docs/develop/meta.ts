@@ -4,5 +4,15 @@ export default defineMeta({
   title: "Development",
   icon: "code",
   order: 6,
-  pages: ["index", "setup", "build-apps", "app-guides", "release-apps", "platform"],
+  pages: [
+    "index",
+    "setup",
+    "build-apps",
+    "app-guides",
+    "release-apps",
+    "storefront",
+    "admin-panel",
+    "platform",
+    "core",
+  ],
 })

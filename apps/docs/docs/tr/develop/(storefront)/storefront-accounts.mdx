@@ -1,0 +1,56 @@
+---
+title: "Müşteriler nasıl oturum açar ve siparişlerini görür?"
+description: "Adresi onaylanan kayıt, oturumlar, siparişler, adresler, iadeler ve şirketler."
+sidebar:
+  label: "Müşteri hesapları"
+---
+
+Oturum `om_s` çerezidir. Onu API yazar, sunucunuz iletir. Siz ne parola ne de oturum kodu saklarsınız.
+
+## Nasıl kayıt olunur?
+
+```ts
+await shop.call("account/auth/signUp", { email, password, name })
+```
+
+Adresin hesabı olsa bile yanıt hep `ok` olur. Yoksa isteyen herkes burada kimin alışveriş yaptığını öğrenebilirdi. "Gelen kutunuza bakın" yazın. E-postadaki bağlantı bir kodla sizin sayfanıza gelir, kodu siz iletirsiniz:
+
+```ts
+await shop.call("account/auth/verifyEmail", { token })
+await shop.call("account/auth/signIn", { email, password })
+```
+
+Yanlış parola, bilinmeyen adres ve henüz onaylanmamış adres aynı `UNAUTHENTICATED` yanıtını alır. Önceden doldurulan sepet korunur.
+
+E-posta servisi yoksa kimse adresini onaylayamaz. Bunu `channel-info` içindeki `sendsEmail` söyler, siz de formu gizleyebilirsiniz.
+
+## Sayfa nasıl korunur?
+
+```ts
+const me = await shop.call("account/me").catch((error) => {
+  if (error instanceof ShopError && error.code === "UNAUTHENTICATED") return null
+  throw error
+})
+if (!me) return redirect("/account/sign-in")
+```
+
+Hesapla ilgili her sayfayı `cache-control: private, no-store` ile gönderin.
+
+## Hesapla neler yapılabilir?
+
+| İş | Çağrılar |
+| --- | --- |
+| Siparişler, belgeler, iptal | [`orders`](/reference/shop-orders) |
+| Yeniden sipariş | [`reorder`](/reference/shop-reorder) |
+| İndirmeler ve alınan hediye kartları | [`downloads`](/reference/shop-downloads) |
+| İadeler | [`returns`](/reference/shop-returns) |
+| Adresler, ad, parola | [`account`](/reference/shop-account) |
+| Mağaza bakiyesi ve hediye kartları | `account/credit`, `account/giftCards` |
+| Bülten, veri dökümü, hesap silme | `account/consent`, `account/exportData`, `account/requestDeletion` |
+| Favoriler ve yorumlar | [`wishlist`](/reference/shop-wishlist), [`reviews`](/reference/shop-reviews) |
+
+Favoriler, yorumlar ve stok bildirimleri kapatılabilir. O zaman çağrıları `APP_DISABLED` döner, siz de o bölümü göstermezsiniz.
+
+## Şirketlerde ne farklı?
+
+`account/company/get`, kişinin adına alışveriş yaptığı şirketleri ve rollerini listeler. Fiyatlar şirketin fiyat listesine kendiliğinden uyar. Birden çok şirketi olan kişi birini seçmelidir. `checkout/cart` sepeti o şirketin fiyatlarıyla gösterir, `reserve` şirketi `company` alanında alır. [Şirketler](/store/companies) sayfasına bakın.

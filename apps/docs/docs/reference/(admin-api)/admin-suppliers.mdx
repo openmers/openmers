@@ -1,0 +1,114 @@
+---
+title: "Admin API: Suppliers"
+description: "Calls of the Admin API under suppliers, with permission, input and answer."
+sidebar:
+  label: "Suppliers"
+---
+
+## suppliers.list
+
+List the shop's suppliers.
+
+`POST /rpc/admin/suppliers/list` Permission: `stock:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  q?: string // up to 100 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    name: string
+    contactName: string | null
+    email: string | null
+    phone: string | null
+    address: string | null
+    note: string | null
+    version: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## suppliers.create
+
+Add a supplier.
+
+`POST /rpc/admin/suppliers/create` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  name: string // up to 200 characters
+  contactName?: string | null
+  email?: string | "" | null
+  phone?: string | null
+  address?: string | null
+  note?: string | null
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  id: string
+}
+```
+
+## suppliers.update
+
+Replace a supplier's details.
+
+`POST /rpc/admin/suppliers/update` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  name: string // up to 200 characters
+  contactName?: string | null
+  email?: string | "" | null
+  phone?: string | null
+  address?: string | null
+  note?: string | null
+  id: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## suppliers.delete
+
+Delete a supplier; past purchase orders keep its name.
+
+`POST /rpc/admin/suppliers/delete` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Answer**: Same as [`suppliers.update`](#suppliersupdate)

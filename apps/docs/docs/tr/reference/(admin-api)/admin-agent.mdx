@@ -1,0 +1,355 @@
+---
+title: "Admin API: Agent"
+description: "Admin API'nin agent altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Agent"
+---
+
+## agent.sessions.list
+
+`POST /rpc/admin/agent/sessions/list` Yetki: `agent:use`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    title: string
+    status: "idle" | "running" | "awaiting_approval" | "error"
+    model: string | null
+    createdAt: number
+    updatedAt: number
+  }[]
+}
+```
+
+## agent.sessions.create
+
+`POST /rpc/admin/agent/sessions/create` Yetki: `agent:use`
+
+**Girdi**
+
+```ts
+{
+  title?: string // up to 200 characters
+  model?: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+}
+```
+
+## agent.sessions.get
+
+`POST /rpc/admin/agent/sessions/get` Yetki: `agent:use`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  session: {
+    id: string
+    title: string
+    status: "idle" | "running" | "awaiting_approval" | "error"
+    model: string | null
+    createdAt: number
+    updatedAt: number
+  }
+  messages: {
+    seq: number
+    role: "user" | "assistant"
+    text: string | null
+    reasoning: string | null
+    undoable: boolean
+  }[]
+  toolCalls: {
+    messageSeq: number
+    callId: string
+    name: string
+    input: string
+    status: string
+    resultSummary: string | null
+    risk?: "read" | "write" | "destructive" | "money" | "external"
+    parsedInput?: Record<string, unknown> | null
+    subject?: string | null
+    currency?: string | null
+    prices?: {
+      name: string
+      minQty: number
+      before: number | null
+      amount: number
+      compareAtAmount: number | null
+    }[]
+  }[]
+}
+```
+
+## agent.send
+
+`POST /rpc/admin/agent/send` Yetki: `agent:use`
+
+**Girdi**
+
+```ts
+{
+  sessionId: string // up to 64 characters
+  text: string // up to 8000 characters
+  model?: string // up to 200 characters
+  page?: {
+    path: string // up to 200 characters
+    title?: string // up to 120 characters
+  }
+  element?: {
+    selector: string // up to 200 characters
+    text: string // up to 80 characters
+    path: string // up to 200 characters
+  }
+  attachment?: {
+    name: string // up to 120 characters
+    csv: string // up to 200000 characters
+  }
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## agent.events
+
+`POST /rpc/admin/agent/events` Yetki: `agent:use`
+
+**Girdi**
+
+```ts
+{
+  sessionId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  type: "text"
+  delta: string
+} | {
+  type: "reasoning"
+  delta: string
+} | {
+  type: "step"
+} | {
+  type: "done"
+  status: "idle" | "error" | "awaiting_approval"
+} | {
+  type: "run_report"
+  runId: string
+  agentName: string
+  status: "done" | "failed"
+  summary: string | null
+}
+```
+
+## agent.undo
+
+`POST /rpc/admin/agent/undo` Yetki: `agent:use`
+
+**Girdi**
+
+```ts
+{
+  sessionId: string // up to 64 characters
+  messageSeq: number // 1 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  undone: number
+  skipped: {
+    publicId: string
+    reason: string
+  }[]
+}
+```
+
+## agent.approve
+
+`POST /rpc/admin/agent/approve` Yetki: `agent:use`
+
+**Girdi**
+
+```ts
+{
+  sessionId: string // up to 64 characters
+  callId: string // up to 200 characters
+  decision: "approve" | "reject"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## agent.usage.get
+
+Read today's agent token usage and daily limit for this channel.
+
+`POST /rpc/admin/agent/usage/get` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  used: number
+  limit: number
+}
+```
+
+## agent.usage.setLimit
+
+Set the channel's daily agent token limit (0 = unlimited).
+
+`POST /rpc/admin/agent/usage/setLimit` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  limit: number // 0 to 1000000000000
+}
+```
+
+**Yanıt**: Şununla aynı: [`agent.usage.get`](#agentusageget)
+
+## agent.drafts.list
+
+List drafts the agent created that are still draft or disabled in this channel.
+
+`POST /rpc/admin/agent/drafts/list` Yetki: `agent:use`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    kind: "product" | "promotion" | "paymentMethod"
+    publicId: string
+    name: string
+    sessionId: string
+    createdAt: number
+  }[]
+}
+```
+
+## agent.drafts.publish
+
+`POST /rpc/admin/agent/drafts/publish` Yetki: `agent:publish`
+
+**Girdi**
+
+```ts
+{
+  items: {
+    kind: "product" | "promotion" | "paymentMethod"
+    publicId: string // up to 64 characters
+  }[] // up to 50
+} | {
+  kind: "product" | "promotion" | "paymentMethod"
+  publicId: string // up to 64 characters
+}[]
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    kind: "product" | "promotion" | "paymentMethod"
+    publicId: string
+    ok: boolean
+    error?: string
+  }[]
+}
+```
+
+## agent.drafts.recoverable
+
+List undone agent-created drafts still soft-deleted within the 7-day recovery window.
+
+`POST /rpc/admin/agent/drafts/recoverable` Yetki: `agent:use`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    kind: "product" | "page" | "post" | "collection" | "variant"
+    publicId: string
+    name: string
+    sessionId: string
+    createdAt: number
+    undoneAt: number
+    productPublicId?: string
+  }[]
+  skippedKinds: string[]
+}
+```
+
+## agent.drafts.recover
+
+Restore one undone agent-created draft by kind and public id.
+
+`POST /rpc/admin/agent/drafts/recover` Yetki: `agent:use`
+
+**Girdi**
+
+```ts
+{
+  kind: "product" | "page" | "post" | "collection" | "variant" | "promotion" | "paymentMethod"
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  kind: string
+  publicId: string
+  ok: boolean
+  error?: string
+}
+```

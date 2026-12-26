@@ -1,0 +1,31 @@
+---
+title: "Shop API: Reorder"
+description: "Shop API'nin reorder altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Reorder"
+---
+
+## reorder.apply
+
+Eski siparişin ürünlerini sepete koyar.
+
+`POST /rpc/shop/reorder/apply`
+
+**Girdi**
+
+```ts
+{
+  token: string // up to 200 characters
+} | {
+  orderId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  added: number // 0 or more
+  skipped: string[]
+}
+```

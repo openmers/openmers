@@ -1,0 +1,135 @@
+---
+title: "Admin API: Post tags"
+description: "Admin API'nin postTags altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Post tags"
+---
+
+## postTags.list
+
+List blog tags.
+
+`POST /rpc/admin/postTags/list` Yetki: `pages:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    publicId: string
+    version: number
+    name: string
+    slug: string
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## postTags.get
+
+Read one blog tag with its translations.
+
+`POST /rpc/admin/postTags/get` Yetki: `pages:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  version: number
+  translations: {
+    lang: string
+    name: string
+    slug: string
+  }[]
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## postTags.create
+
+Create a blog tag with translated names.
+
+`POST /rpc/admin/postTags/create` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  publicId?: string // up to 64 characters
+  translations: {
+    lang: string // up to 10 characters
+    name: string // up to 200 characters
+    slug?: string // up to 200 characters
+  }[] // up to 50
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  version: number
+}
+```
+
+## postTags.update
+
+Update a blog tag's translations.
+
+`POST /rpc/admin/postTags/update` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+  translations: {
+    lang: string // up to 10 characters
+    name: string // up to 200 characters
+    slug?: string // up to 200 characters
+  }[] // up to 50
+}
+```
+
+**Yanıt**: Şununla aynı: [`postTags.create`](#posttagscreate)
+
+## postTags.delete
+
+Delete a blog tag.
+
+`POST /rpc/admin/postTags/delete` Yetki: `pages:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`postTags.create`](#posttagscreate)

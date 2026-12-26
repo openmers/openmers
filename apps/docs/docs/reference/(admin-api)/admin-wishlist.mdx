@@ -1,0 +1,38 @@
+---
+title: "Admin API: Wishlist"
+description: "Calls of the Admin API under wishlist, with permission, input and answer."
+sidebar:
+  label: "Wishlist"
+---
+
+## wishlist.settings.get
+
+Read whether customer favourites are enabled.
+
+`POST /rpc/admin/wishlist/settings/get` Permission: `settings:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  enabled: boolean
+}
+```
+
+## wishlist.settings.update
+
+Turn customer favourites (wishlist) on or off for the whole store.
+
+`POST /rpc/admin/wishlist/settings/update` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  enabled: boolean
+}
+```
+
+**Answer**: Same as [`wishlist.settings.get`](#wishlistsettingsget)

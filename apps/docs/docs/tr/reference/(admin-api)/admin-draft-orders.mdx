@@ -1,0 +1,359 @@
+---
+title: "Admin API: Draft orders"
+description: "Admin API'nin draftOrders altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Draft orders"
+---
+
+## draftOrders.list
+
+List draft orders of the current channel.
+
+`POST /rpc/admin/draftOrders/list` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    number: string
+    status: "open" | "sent" | "paying" | "ordered"
+    version: number
+    currency: string
+    note: string | null
+    customer: {
+      id: string
+      name: string
+    } | null
+    email: string | null
+    order: {
+      id: string
+      number: string
+    } | null
+    exchangeOf?: {
+      id: string
+      number: string
+    } | null
+    units: number
+    sentAt: number | null
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## draftOrders.get
+
+Read a draft order with its lines, totals, payment link and what still stops it from being ordered.
+
+`POST /rpc/admin/draftOrders/get` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  number: string
+  status: "open" | "sent" | "paying" | "ordered"
+  version: number
+  currency: string
+  note: string | null
+  customer: {
+    id: string
+    name: string
+  } | null
+  email: string | null
+  order: {
+    id: string
+    number: string
+  } | null
+  exchangeOf?: {
+    id: string
+    number: string
+  } | null
+  units: number
+  sentAt: number | null
+  createdAt: number
+  updatedAt: number
+  lines: {
+    variant: string | null
+    name: string
+    sku: string | null
+    physical: boolean
+    quantity: number
+    unitPrice: number | null
+    amount: number | null
+  }[]
+  discount: {
+    kind: "percent" | "amount"
+    value: number // 0 or more
+    name: string | null
+  } | null
+  shippingMethod: string | null
+  shippingAmount: number | null
+  shippingAddress: Record<string, unknown> | null
+  billingAddress: Record<string, unknown> | null
+  totals: {
+    subtotal: number
+    discount: number
+    shipping: number
+    tax: number
+    gross: number
+  }
+  link: string | null
+  missing: "price" | "address" | "shipping" | "contact" | null
+}
+```
+
+## draftOrders.create
+
+Prepare a draft order: catalog variants or free items, agreed prices, a discount and a delivery fee. Nothing is ordered or sent.
+
+`POST /rpc/admin/draftOrders/create` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  customer?: string | null
+  email?: string | null
+  lines: {
+    variant?: string // up to 64 characters
+    name?: string // up to 200 characters
+    physical?: boolean
+    quantity: number // 1 to 9999
+    unitPrice?: number // 0 to 1000000000000
+  }[] // up to 100
+  discount?: {
+    kind: "percent" | "amount"
+    value: number // 0 or more
+    name: string | null
+  } | null
+  shippingMethod?: string | null
+  shippingAmount?: number | null
+  shippingAddress?: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  } | null
+  billingAddress?: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  } | null
+  note?: string | null
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string
+}
+```
+
+## draftOrders.fromOrder
+
+Start a draft order with the items, customer, addresses and delivery of an existing order, at today's prices. Personalization is not taken over.
+
+`POST /rpc/admin/draftOrders/fromOrder` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  order: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string
+}
+```
+
+## draftOrders.update
+
+Replace everything a draft order holds.
+
+`POST /rpc/admin/draftOrders/update` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  customer?: string | null
+  email?: string | null
+  lines: {
+    variant?: string // up to 64 characters
+    name?: string // up to 200 characters
+    physical?: boolean
+    quantity: number // 1 to 9999
+    unitPrice?: number // 0 to 1000000000000
+  }[] // up to 100
+  discount?: {
+    kind: "percent" | "amount"
+    value: number // 0 or more
+    name: string | null
+  } | null
+  shippingMethod?: string | null
+  shippingAmount?: number | null
+  shippingAddress?: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  } | null
+  billingAddress?: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  } | null
+  note?: string | null
+  id: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## draftOrders.delete
+
+Delete a draft order that was not ordered.
+
+`POST /rpc/admin/draftOrders/delete` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`draftOrders.update`](#draftordersupdate)
+
+## draftOrders.send
+
+E-mail the customer the payment link of a draft order.
+
+`POST /rpc/admin/draftOrders/send` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  message?: string // up to 2000 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`draftOrders.update`](#draftordersupdate)
+
+## draftOrders.complete
+
+Turn a draft into an order with a manual payment method (bank transfer or cash on delivery); nothing is charged.
+
+`POST /rpc/admin/draftOrders/complete` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  paymentMethod: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  reservation: string
+  expiresAt: number
+  order: {
+    id: string
+    number: string
+  } | null
+  instructions: Record<string, unknown> | null
+  totals: {
+    currency: string
+    gross: number
+  }
+}
+```

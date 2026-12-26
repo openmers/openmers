@@ -1,0 +1,76 @@
+---
+title: "API katmanı nasıl çalışır?"
+description: "Bir çağrının sözleşmesi, rotası ve bağlamı, yetkiler, yinelenen istekler ve asistanın araçları."
+sidebar:
+  label: "API katmanı"
+---
+
+API'nin iki tarafı var. Shop API ziyaretçiler, Admin API ekip ve betikler içindir. İkisi de Hono rotalarından oluşur. Rota isteği kontrol eder ve `packages/core` içindeki tek bir işlevi çağırır.
+
+| Adres | Kimin için? |
+| --- | --- |
+| `GET /api/catalog/...` | Herkes, önbelleğe alınabilir |
+| `POST /rpc/shop/...` | Ziyaretçiler, çerezle |
+| `POST /rpc/admin/...` | Ekip çerezle, betikler API anahtarıyla |
+| `/api/mcp` | Yapay zekâ ajanları, API anahtarıyla |
+
+Bütün çağrılar [Shop API](/reference/shop-cart) ve [Admin API](/reference/admin-orders) başvurusunda.
+
+## Sözleşme nedir?
+
+`packages/contract` her çağrıyı bir kez tanımlar: yetki, girdi ve yanıt. Rota, panel, vitrin, asistan ve başvuru sayfaları aynı tanımı okur.
+
+```ts
+list: adminProcedure("orders:read")
+  .meta(agentTool({ risk: "read", summary: "List orders, newest first." }))
+  .input(z.object({ limit: z.number().int().min(1).max(100).optional() }))
+  .output(z.object({ items: z.array(orderSummary), nextCursor: z.string().nullable() })),
+```
+
+Sözleşme yalnız büyür. Alan ve çağrı ekleyin. Var olanı silmeyin ve anlamını değiştirmeyin, çünkü başkalarının uygulamaları ve betikleri ona dayanır.
+
+## Rota ne yapar?
+
+```ts
+const list = fromContract(contract.admin.orders.list)
+
+export const ordersRoutes = new Hono<RpcEnv>().post("/list", list.guard, list.input, async (c) => {
+  const { ctx } = c.var.rpc
+  return c.json(await listOrders(ctx, c.req.valid("json")), 200)
+})
+```
+
+`guard` oturumu veya anahtarı ve yetkiyi kontrol eder. `input` gövdeyi kontrol eder, hatalıysa yanlış alanlarla birlikte `BAD_REQUEST` döner. İşlevin kendisi kısa kalır. `guard` kullanmayan bir Admin rotası testte yakalanır.
+
+Shop rotası yanıtını ayrıca `shopOutput(...)` ile süzer. Sözleşmede olmayan bir alan ziyaretçiye hiç ulaşmaz.
+
+## Bağlamda neler var?
+
+İstek `c.var.rpc` içinde, mantığın ihtiyaç duydukları `c.var.rpc.ctx` içindedir:
+
+| Alan | Anlamı |
+| --- | --- |
+| `platform` | Veritabanı, depolama, önbellek ve diğer [servisler](/develop/core-services) |
+| `channel` | Alan adından bulunan mağaza |
+| `lang`, `currency` | Bu isteğin dili ve para birimi |
+| `customer`, `company` | Shop tarafında oturum açan kişi |
+| `actor` | İşlemi yapan ve yetkileri |
+| `priceListIds` | Geçerli fiyat listeleri, sırasıyla |
+| `now`, `requestId` | İsteğin zamanı ve numarası |
+
+`Date.now()` yerine `ctx.now` kullanın. Böylece testler saati ayarlayabilir.
+
+## Yinelenen istek nasıl iki kez işlenmez?
+
+İşi `withIdempotency` içine alın. Çağıran, 8 ile 200 karakter arasında bir `Idempotency-Key` gönderir. Aynı anahtar ve aynı gövde ilk yanıtı yeniden alır. Gövde farklıysa `IDEMPOTENCY_MISMATCH`, ilk istek hâlâ sürüyorsa `CONFLICT` döner. Sipariş vermek böyle çalışır.
+
+## Çağrı nasıl asistanın aracı olur?
+
+Çağrıya risk türünü ve model için tek cümleyi içeren `agentTool` ekleyin.
+
+| Risk | Ne olur? |
+| --- | --- |
+| `read`, `write` | Hemen çalışır |
+| `destructive`, `money`, `external` | Bir kişinin onayını bekler |
+
+Çağrı böylece [MCP](/agent/mcp) ile bağlanan ajanlarda ve `app.json` içinde yetkisi varsa [uygulamalarda](/develop/app-functions) da çalışır. Parola, anahtar ve kişi yetkilerini araç yapmayın. Nedenini `packages/contract/src/admin/agentExempt.ts` içine yazın.

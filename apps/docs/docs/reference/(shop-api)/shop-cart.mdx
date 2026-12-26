@@ -1,0 +1,517 @@
+---
+title: "Shop API: Cart"
+description: "Calls of the Shop API under cart, with input and answer."
+sidebar:
+  label: "Cart"
+---
+
+## cart.get
+
+The visitor's cart, or `null`. Reading creates nothing.
+
+`POST /rpc/shop/cart/get`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  cart: {
+    id: string
+    version: number
+    currency: string
+    email: string | null
+    couponCodes: string[]
+    prepared: boolean
+    tipPercent: number | null
+    shippingAddress: Record<string, unknown> | null
+    billingAddress: Record<string, unknown> | null
+    shippingMethod: string | null
+    lines: {
+      variant: string
+      lineKey: string
+      name: string
+      sku: string
+      slug: string | null
+      thumb: {
+        url: string
+        width: number | null
+        height: number | null
+        srcset: string | null
+        alt?: string
+      } | null
+      quantity: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+      available: boolean
+      reason?: "NO_PRICE" | "NOT_SELLABLE" | null
+      unitPrice: number | null
+      unitPriceBefore?: number | null
+      amount: number | null
+      discount: number | null
+      tax: number | null
+      gross: number | null
+    }[]
+    shippingOptions: {
+      id: string
+      name: string
+      description: string | null
+      amount: number
+      delivery?: {
+        from: string
+        to: string
+      } | null
+    }[]
+    pickup?: {
+      method: string
+      name: string
+      address: string
+      note: string | null
+      amount: number
+      chosen: boolean
+    }[]
+    needsShipping: boolean
+    deliveryCountries: string[] | null
+    paymentMethods: {
+      code: string
+      name: string
+      fee: number
+    }[]
+    totals: {
+      subtotal: number
+      discount: number
+      shipping: number
+      tax: number
+      taxAdded: number
+      tip: number
+      net: number
+      gross: number
+    }
+  } | null
+}
+```
+
+## cart.followMarket
+
+Moves the cart to the currency of the request.
+
+`POST /rpc/shop/cart/followMarket`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## cart.addLine
+
+Adds a variant, and creates the cart if there is none.
+
+`POST /rpc/shop/cart/addLine`
+
+**Input**
+
+```ts
+{
+  variant: string // up to 64 characters
+  quantity: number // 1 to 9999
+  personalization?: Record<string, string | boolean | null>
+  version?: number // 0 or more
+  view?: boolean
+}
+```
+
+**Answer**: Same as [`cart.get`](#cartget)
+
+## cart.addMany
+
+Adds lines of `sku,quantity`, for quick orders.
+
+`POST /rpc/shop/cart/addMany`
+
+**Input**
+
+```ts
+{
+  csv: string // up to 100000 characters
+  version?: number // 0 or more
+}
+```
+
+**Answer**
+
+```ts
+{
+  cart: {
+    id: string
+    version: number
+    currency: string
+    email: string | null
+    couponCodes: string[]
+    prepared: boolean
+    tipPercent: number | null
+    shippingAddress: Record<string, unknown> | null
+    billingAddress: Record<string, unknown> | null
+    shippingMethod: string | null
+    lines: {
+      variant: string
+      lineKey: string
+      name: string
+      sku: string
+      slug: string | null
+      thumb: {
+        url: string
+        width: number | null
+        height: number | null
+        srcset: string | null
+        alt?: string
+      } | null
+      quantity: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+      available: boolean
+      reason?: "NO_PRICE" | "NOT_SELLABLE" | null
+      unitPrice: number | null
+      unitPriceBefore?: number | null
+      amount: number | null
+      discount: number | null
+      tax: number | null
+      gross: number | null
+    }[]
+    shippingOptions: {
+      id: string
+      name: string
+      description: string | null
+      amount: number
+      delivery?: {
+        from: string
+        to: string
+      } | null
+    }[]
+    pickup?: {
+      method: string
+      name: string
+      address: string
+      note: string | null
+      amount: number
+      chosen: boolean
+    }[]
+    needsShipping: boolean
+    deliveryCountries: string[] | null
+    paymentMethods: {
+      code: string
+      name: string
+      fee: number
+    }[]
+    totals: {
+      subtotal: number
+      discount: number
+      shipping: number
+      tax: number
+      taxAdded: number
+      tip: number
+      net: number
+      gross: number
+    }
+  } | null
+  results: {
+    sku: string
+    quantity: number
+    status: "added" | "not_found" | "multiple_error" | "rejected"
+    code?: string
+  }[]
+  errors: {
+    line: number
+    message: string
+  }[]
+}
+```
+
+## cart.addLines
+
+Adds several variants at once.
+
+`POST /rpc/shop/cart/addLines`
+
+**Input**
+
+```ts
+{
+  lines: {
+    variant: string // up to 64 characters
+    quantity: number // 1 to 9999
+  }[] // up to 50
+  version?: number // 0 or more
+}
+```
+
+**Answer**
+
+```ts
+{
+  cart: {
+    id: string
+    version: number
+    currency: string
+    email: string | null
+    couponCodes: string[]
+    prepared: boolean
+    tipPercent: number | null
+    shippingAddress: Record<string, unknown> | null
+    billingAddress: Record<string, unknown> | null
+    shippingMethod: string | null
+    lines: {
+      variant: string
+      lineKey: string
+      name: string
+      sku: string
+      slug: string | null
+      thumb: {
+        url: string
+        width: number | null
+        height: number | null
+        srcset: string | null
+        alt?: string
+      } | null
+      quantity: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+      available: boolean
+      reason?: "NO_PRICE" | "NOT_SELLABLE" | null
+      unitPrice: number | null
+      unitPriceBefore?: number | null
+      amount: number | null
+      discount: number | null
+      tax: number | null
+      gross: number | null
+    }[]
+    shippingOptions: {
+      id: string
+      name: string
+      description: string | null
+      amount: number
+      delivery?: {
+        from: string
+        to: string
+      } | null
+    }[]
+    pickup?: {
+      method: string
+      name: string
+      address: string
+      note: string | null
+      amount: number
+      chosen: boolean
+    }[]
+    needsShipping: boolean
+    deliveryCountries: string[] | null
+    paymentMethods: {
+      code: string
+      name: string
+      fee: number
+    }[]
+    totals: {
+      subtotal: number
+      discount: number
+      shipping: number
+      tax: number
+      taxAdded: number
+      tip: number
+      net: number
+      gross: number
+    }
+  } | null
+  results: {
+    variant: string
+    quantity: number
+    status: "added" | "not_found" | "multiple_error" | "rejected"
+    code?: string
+  }[]
+}
+```
+
+## cart.updateLine
+
+Sets the quantity of a line.
+
+`POST /rpc/shop/cart/updateLine`
+
+**Input**
+
+```ts
+{
+  variant: string // up to 64 characters
+  lineKey: string // up to 128 characters
+  quantity: number // 1 to 9999
+  version?: number // 0 or more
+  view?: boolean
+}
+```
+
+**Answer**: Same as [`cart.get`](#cartget)
+
+## cart.removeLine
+
+Takes a line out.
+
+`POST /rpc/shop/cart/removeLine`
+
+**Input**
+
+```ts
+{
+  variant: string // up to 64 characters
+  lineKey: string // up to 128 characters
+  version?: number // 0 or more
+  view?: boolean
+}
+```
+
+**Answer**: Same as [`cart.get`](#cartget)
+
+## cart.applyCoupon
+
+Adds a coupon code.
+
+`POST /rpc/shop/cart/applyCoupon`
+
+**Input**
+
+```ts
+{
+  code: string // up to 64 characters
+  version?: number // 0 or more
+}
+```
+
+**Answer**: Same as [`cart.get`](#cartget)
+
+## cart.removeCoupon
+
+Takes a coupon code off.
+
+`POST /rpc/shop/cart/removeCoupon`
+
+**Input**
+
+```ts
+{
+  code: string // up to 64 characters
+  version?: number // 0 or more
+}
+```
+
+**Answer**: Same as [`cart.get`](#cartget)
+
+## cart.setShippingMethod
+
+Chooses one of the cart's `shippingOptions`.
+
+`POST /rpc/shop/cart/setShippingMethod`
+
+**Input**
+
+```ts
+{
+  method: string | null
+  version?: number // 0 or more
+}
+```
+
+**Answer**: Same as [`cart.get`](#cartget)
+
+## cart.setTip
+
+Sets a tip where the shop takes one.
+
+`POST /rpc/shop/cart/setTip`
+
+**Input**
+
+```ts
+{
+  tip: {
+    percent: number // 1 to 100
+  } | {
+    amount: number // 1 to 100000000
+  } | null
+  version?: number // 0 or more
+}
+```
+
+**Answer**: Same as [`cart.get`](#cartget)
+
+## cart.setPickup
+
+Chooses pickup, which needs a name instead of an address.
+
+`POST /rpc/shop/cart/setPickup`
+
+**Input**
+
+```ts
+{
+  method: string // up to 64 characters
+  email: string // e-mail, up to 254 characters
+  firstName: string // up to 100 characters
+  lastName: string // up to 100 characters
+  phone?: string // up to 32 characters
+  version?: number // 0 or more
+}
+```
+
+**Answer**: Same as [`cart.get`](#cartget)
+
+## cart.setAddress
+
+Sets the delivery and billing address. Shipping options and tax follow from it.
+
+`POST /rpc/shop/cart/setAddress`
+
+**Input**
+
+```ts
+{
+  shipping: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  }
+  billing?: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  }
+  email?: string // e-mail, up to 254 characters
+  version?: number // 0 or more
+}
+```
+
+**Answer**: Same as [`cart.get`](#cartget)

@@ -1,0 +1,54 @@
+---
+title: "Openmers neleri önbelleğe alır, önbellek nasıl boşaltılır?"
+description: "Önbellekteki katalog yanıtları, etiketler, değişiklikten sonra silme ve bellekteki küçük kopyalar."
+sidebar:
+  label: "Önbellek"
+---
+
+Openmers üç tür kopya tutar. Hiçbiri asıl veri değildir. Kopya yoksa veritabanına sorulur.
+
+| Kopya | İçeriği | Ne zaman biter? |
+| --- | --- | --- |
+| Cloudflare'deki yanıtlar | Oturumsuz `GET /api/catalog/...` | Etiketi silinince veya süresi dolunca |
+| Sık kullanılan yapılandırma | Kanallar, promosyonlar, kargo, vergi | Sürümü değişince, 30 saniyede bir bakılır |
+| `platform.cache` | Oturumlar ve benzerleri | Kendi süresi dolunca |
+
+Sepetler, hesaplar ve `/rpc` altındaki hiçbir şey önbelleğe alınmaz.
+
+## Yanıt eskidiğini nereden bilir?
+
+Yanıt, gösterdiği şeylerin etiketlerini taşır. Bir şey değişince etiketi silinir.
+
+| Etiket | Ne zaman silinir? |
+| --- | --- |
+| `product:<id>` | Ürün, fiyatı veya stok düzeyi değişince |
+| `catalog` | Bir listedeki ürünler değişebilecekse |
+| `pl:<id>` | Fiyat listesi değişince |
+| `menu:<id>`, `pages`, `blog` | İçerik değişince |
+| `shell` | Tema, diller veya uygulamalar değişince |
+
+```ts
+await ctx.platform.purge([productTag(product.publicId), CATALOG_LISTINGS])
+```
+
+Silmeyi yazmadan sonra yapın. Önce yaparsanız aradaki ziyaretçi eski yanıtı yeniden önbelleğe koyar. Etiket adlarını `packages/core/src/features/cache/tags.ts` içinden alın.
+
+## Önbellekteki yanıtı kimler paylaşır?
+
+Kanalı, dili, para birimi ve fiyat listeleri aynı olanlar. Bunu `ctx.segment` söyler. Bunlara bağlı bir şey saklıyorsanız `segment` değerini anahtara katın. Yoksa bir şirketin fiyatları başkasına görünür.
+
+## Yapılandırma bellekte nasıl tutulur?
+
+`createHotCache` önce ucuz bir sürüm numarası sorar, yalnız değiştiyse yükler:
+
+```ts
+const rules = createHotCache({
+  cache: platform.cache,
+  key: "gift-rules",
+  version: () => readVersion(platform),
+  load: () => loadRules(platform),
+  now: () => Date.now(),
+})
+```
+
+Para veya stokla ilgili karar verdiren veriyi önbelleğe almayın. Onlar `platform.db` üzerinden okunur.

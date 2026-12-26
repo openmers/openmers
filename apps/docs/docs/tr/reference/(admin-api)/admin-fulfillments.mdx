@@ -1,0 +1,210 @@
+---
+title: "Admin API: Fulfillments"
+description: "Admin API'nin fulfillments altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Fulfillments"
+---
+
+## fulfillments.list
+
+List an order's shipments.
+
+`POST /rpc/admin/fulfillments/list` Yetki: `orders:read`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    state: string
+    kind: string
+    carrier: string | null
+    trackingNumber: string | null
+    trackingUrlTemplate: string | null
+    deliveredAt: number | null
+    createdAt: number
+    lines: {
+      orderLineId: string
+      quantity: number
+    }[]
+  }[]
+}
+```
+
+## fulfillments.create
+
+Create a shipment for order lines.
+
+`POST /rpc/admin/fulfillments/create` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  lines: {
+    orderLineId: string // up to 64 characters
+    quantity: number // 1 or more
+  }[] // up to 100
+  carrier?: string // up to 120 characters
+  trackingNumber?: string // up to 120 characters
+  trackingUrl?: "" | string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+## fulfillments.markShipped
+
+Mark a shipment as shipped.
+
+`POST /rpc/admin/fulfillments/markShipped` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  carrier?: string // up to 120 characters
+  trackingNumber?: string // up to 120 characters
+  trackingUrl?: "" | string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## fulfillments.updateTracking
+
+Correct the carrier or tracking number of a shipment that has not arrived. What is left out stays, an empty text clears it. Sends no mail.
+
+`POST /rpc/admin/fulfillments/updateTracking` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  carrier?: string // up to 120 characters
+  trackingNumber?: string // up to 120 characters
+  trackingUrl?: "" | string
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## fulfillments.markDelivered
+
+Mark a shipment as delivered.
+
+`POST /rpc/admin/fulfillments/markDelivered` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## fulfillments.cancel
+
+Cancel a pending shipment and restore stock.
+
+`POST /rpc/admin/fulfillments/cancel` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## fulfillments.shipOrder
+
+Send everything left of one order: creates the shipment when needed and marks it shipped, which mails the customer. Call once per order.
+
+`POST /rpc/admin/fulfillments/shipOrder` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  carrier?: string // up to 120 characters
+  trackingNumber?: string // up to 120 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  shipped: number // 0 or more
+}
+```
+
+## fulfillments.deliverOrder
+
+Mark every shipment of one order that is on its way as delivered.
+
+`POST /rpc/admin/fulfillments/deliverOrder` Yetki: `orders:write`
+
+**Girdi**
+
+```ts
+{
+  orderId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  delivered: number // 0 or more
+}
+```

@@ -1,0 +1,148 @@
+---
+title: "Admin API: Gift cards"
+description: "Calls of the Admin API under giftCards, with permission, input and answer."
+sidebar:
+  label: "Gift cards"
+---
+
+## giftCards.create
+
+Create a fixed-amount gift card and return its plain code once; sendTo also e-mails it with an optional message.
+
+`POST /rpc/admin/giftCards/create` Permission: `customers:write`
+
+**Input**
+
+```ts
+{
+  amount: number
+  currency?: string // up to 3 characters
+  note?: string // up to 200 characters
+  expiresAt?: number | null
+  sendTo?: {
+    email: string // e-mail, up to 254 characters
+    message?: string // up to 1000 characters
+  }
+}
+```
+
+**Answer**
+
+```ts
+{
+  code: string
+  giftCard: {
+    publicId: string
+    amount: number
+    currency: string
+    note: string | null
+    codeLast4: string
+    status: "active" | "redeemed" | "void"
+    expiresAt: number | null
+    redeemedAt: number | null
+    redeemedByCustomerId: string | null
+    createdAt: number
+  }
+}
+```
+
+## giftCards.list
+
+List gift cards in the current channel with status and last four code digits; optionally filter by text in code_last4 or note.
+
+`POST /rpc/admin/giftCards/list` Permission: `customers:read`
+
+**Input**
+
+```ts
+{
+  q?: string // up to 100 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    publicId: string
+    amount: number
+    currency: string
+    note: string | null
+    codeLast4: string
+    status: "active" | "redeemed" | "void"
+    expiresAt: number | null
+    redeemedAt: number | null
+    redeemedByCustomerId: string | null
+    createdAt: number
+  }[]
+}
+```
+
+## giftCards.update
+
+Change the note or the expiry of an unused gift card; null clears it.
+
+`POST /rpc/admin/giftCards/update` Permission: `customers:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  note?: string | null
+  expiresAt?: number | null
+}
+```
+
+**Answer**
+
+```ts
+{
+  giftCard: {
+    publicId: string
+    amount: number
+    currency: string
+    note: string | null
+    codeLast4: string
+    status: "active" | "redeemed" | "void"
+    expiresAt: number | null
+    redeemedAt: number | null
+    redeemedByCustomerId: string | null
+    createdAt: number
+  }
+}
+```
+
+## giftCards.void
+
+Void an active gift card so it can no longer be redeemed.
+
+`POST /rpc/admin/giftCards/void` Permission: `customers:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  giftCard: {
+    publicId: string
+    amount: number
+    currency: string
+    note: string | null
+    codeLast4: string
+    status: "active" | "redeemed" | "void"
+    expiresAt: number | null
+    redeemedAt: number | null
+    redeemedByCustomerId: string | null
+    createdAt: number
+  }
+}
+```

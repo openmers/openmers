@@ -1,0 +1,135 @@
+---
+title: "Admin API: Post tags"
+description: "Calls of the Admin API under postTags, with permission, input and answer."
+sidebar:
+  label: "Post tags"
+---
+
+## postTags.list
+
+List blog tags.
+
+`POST /rpc/admin/postTags/list` Permission: `pages:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    publicId: string
+    version: number
+    name: string
+    slug: string
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## postTags.get
+
+Read one blog tag with its translations.
+
+`POST /rpc/admin/postTags/get` Permission: `pages:read`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  version: number
+  translations: {
+    lang: string
+    name: string
+    slug: string
+  }[]
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## postTags.create
+
+Create a blog tag with translated names.
+
+`POST /rpc/admin/postTags/create` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  publicId?: string // up to 64 characters
+  translations: {
+    lang: string // up to 10 characters
+    name: string // up to 200 characters
+    slug?: string // up to 200 characters
+  }[] // up to 50
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+  version: number
+}
+```
+
+## postTags.update
+
+Update a blog tag's translations.
+
+`POST /rpc/admin/postTags/update` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+  translations: {
+    lang: string // up to 10 characters
+    name: string // up to 200 characters
+    slug?: string // up to 200 characters
+  }[] // up to 50
+}
+```
+
+**Answer**: Same as [`postTags.create`](#posttagscreate)
+
+## postTags.delete
+
+Delete a blog tag.
+
+`POST /rpc/admin/postTags/delete` Permission: `pages:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  version: number // 0 or more
+}
+```
+
+**Answer**: Same as [`postTags.create`](#posttagscreate)

@@ -1,0 +1,194 @@
+---
+title: "Admin API: Launches"
+description: "Admin API'nin launches altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Launches"
+---
+
+## launches.list
+
+List launches: promotions, price lists and theme settings that start and end together.
+
+`POST /rpc/admin/launches/list` Yetki: `promotions:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    publicId: string
+    name: string
+    status: "draft" | "scheduled" | "active" | "ended"
+    startsAt: number | null
+    endsAt: number | null
+    promotions: {
+      publicId: string
+      name: string | null
+    }[]
+    priceLists: {
+      publicId: string
+      name: string | null
+    }[]
+    theme: Record<string, unknown>
+    createdAt: number
+    updatedAt: number
+  }[]
+}
+```
+
+## launches.get
+
+Read one launch.
+
+`POST /rpc/admin/launches/get` Yetki: `promotions:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  name: string
+  status: "draft" | "scheduled" | "active" | "ended"
+  startsAt: number | null
+  endsAt: number | null
+  promotions: {
+    publicId: string
+    name: string | null
+  }[]
+  priceLists: {
+    publicId: string
+    name: string | null
+  }[]
+  theme: Record<string, unknown>
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## launches.create
+
+Prepare a launch as a draft; nothing goes live before it is scheduled.
+
+`POST /rpc/admin/launches/create` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 200 characters
+  startsAt: number | null
+  endsAt: number | null
+  promotions: string[] // up to 50
+  priceLists: string[] // up to 50
+  theme: Record<string, unknown>
+}
+```
+
+**Yanıt**: Şununla aynı: [`launches.get`](#launchesget)
+
+## launches.update
+
+Change a launch. A scheduled one stays scheduled with the change; without a start it goes live at once. A live one only takes name and endsAt.
+
+`POST /rpc/admin/launches/update` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  name?: string // up to 200 characters
+  startsAt?: number | null
+  endsAt?: number | null
+  promotions?: string[] // up to 50
+  priceLists?: string[] // up to 50
+  theme?: Record<string, unknown>
+}
+```
+
+**Yanıt**: Şununla aynı: [`launches.get`](#launchesget)
+
+## launches.schedule
+
+Schedule a draft launch: its promotions and price lists get its dates and go live at its start (at once without one).
+
+`POST /rpc/admin/launches/schedule` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`launches.get`](#launchesget)
+
+## launches.unschedule
+
+Turn a launch that has not started back into a draft; its promotions and price lists stay off.
+
+`POST /rpc/admin/launches/unschedule` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`launches.get`](#launchesget)
+
+## launches.end
+
+End an active launch now and take its changes back, or keep them for good.
+
+`POST /rpc/admin/launches/end` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  keep: boolean
+}
+```
+
+**Yanıt**: Şununla aynı: [`launches.get`](#launchesget)
+
+## launches.delete
+
+Delete a draft or past launch.
+
+`POST /rpc/admin/launches/delete` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```

@@ -1,0 +1,31 @@
+---
+title: "Shop API: Reorder"
+description: "Calls of the Shop API under reorder, with input and answer."
+sidebar:
+  label: "Reorder"
+---
+
+## reorder.apply
+
+Puts the items of an old order into the cart.
+
+`POST /rpc/shop/reorder/apply`
+
+**Input**
+
+```ts
+{
+  token: string // up to 200 characters
+} | {
+  orderId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  added: number // 0 or more
+  skipped: string[]
+}
+```

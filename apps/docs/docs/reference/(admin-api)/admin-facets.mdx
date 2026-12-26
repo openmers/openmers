@@ -1,0 +1,267 @@
+---
+title: "Admin API: Facets"
+description: "Calls of the Admin API under facets, with permission, input and answer."
+sidebar:
+  label: "Facets"
+---
+
+## facets.list
+
+List facets of the current channel and facets with no channel.
+
+`POST /rpc/admin/facets/list` Permission: `products:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  private?: boolean
+  q?: string // up to 100 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    code: string
+    private: boolean
+    createdAt: number
+    updatedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## facets.get
+
+Read one facet with its translations and values.
+
+`POST /rpc/admin/facets/get` Permission: `products:read`
+
+**Input**
+
+```ts
+{
+  code: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  code: string
+  private: boolean
+  createdAt: number
+  updatedAt: number
+  translations: {
+    lang: string
+    name: string
+  }[]
+  channelIds: string[]
+  values: {
+    code: string
+    translations: {
+      lang: string
+      name: string
+    }[]
+    channelIds: string[]
+    createdAt: number
+    updatedAt: number
+  }[]
+}
+```
+
+## facets.create
+
+Create a facet with its translations.
+
+`POST /rpc/admin/facets/create` Permission: `products:write`
+
+**Input**
+
+```ts
+{
+  code: string // up to 64 characters
+  private?: boolean
+  translations: {
+    lang: string // up to 16 characters
+    name: string // up to 200 characters
+  }[] // up to 50
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  code: string
+}
+```
+
+## facets.update
+
+Update a facet's code, private flag or translations.
+
+`POST /rpc/admin/facets/update` Permission: `products:write`
+
+**Input**
+
+```ts
+{
+  code: string // up to 64 characters
+  patch: {
+    code?: string // up to 64 characters
+    private?: boolean
+    translations?: {
+      lang: string // up to 16 characters
+      name: string // up to 200 characters
+    }[] // up to 50
+  }
+}
+```
+
+**Answer**: Same as [`facets.create`](#facetscreate)
+
+## facets.delete
+
+Delete an unused facet; remove it from products and variants first.
+
+`POST /rpc/admin/facets/delete` Permission: `products:write`
+
+**Input**
+
+```ts
+{
+  code: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`facets.create`](#facetscreate)
+
+## facets.setChannels
+
+Replace a facet's channel assignment; an empty list hides it everywhere.
+
+`POST /rpc/admin/facets/setChannels` Permission: `products:write`
+
+**Input**
+
+```ts
+{
+  code: string // up to 64 characters
+  channelIds: string[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  code: string
+  channelIds: string[]
+}
+```
+
+## facets.values.create
+
+Create a facet value with its translations.
+
+`POST /rpc/admin/facets/values/create` Permission: `products:write`
+
+**Input**
+
+```ts
+{
+  facetCode: string // up to 64 characters
+  code: string // up to 64 characters
+  translations: {
+    lang: string // up to 16 characters
+    name: string // up to 200 characters
+  }[] // up to 50
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  facetCode: string
+  code: string
+}
+```
+
+## facets.values.update
+
+Update a facet value's code or translations.
+
+`POST /rpc/admin/facets/values/update` Permission: `products:write`
+
+**Input**
+
+```ts
+{
+  facetCode: string // up to 64 characters
+  code: string // up to 64 characters
+  patch: {
+    code?: string // up to 64 characters
+    translations?: {
+      lang: string // up to 16 characters
+      name: string // up to 200 characters
+    }[] // up to 50
+  }
+}
+```
+
+**Answer**: Same as [`facets.values.create`](#facetsvaluescreate)
+
+## facets.values.delete
+
+Delete an unused facet value; remove it from products and variants first.
+
+`POST /rpc/admin/facets/values/delete` Permission: `products:write`
+
+**Input**
+
+```ts
+{
+  facetCode: string // up to 64 characters
+  code: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`facets.values.create`](#facetsvaluescreate)
+
+## facets.values.setChannels
+
+Replace a facet value's channel assignment; an empty list hides it everywhere.
+
+`POST /rpc/admin/facets/values/setChannels` Permission: `products:write`
+
+**Input**
+
+```ts
+{
+  facetCode: string // up to 64 characters
+  code: string // up to 64 characters
+  channelIds: string[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  facetCode: string
+  code: string
+  channelIds: string[]
+}
+```

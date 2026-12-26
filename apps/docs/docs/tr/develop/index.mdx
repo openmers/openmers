@@ -30,9 +30,12 @@ Openmers tek bir TypeScript monorepo'sudur. API Hono ile, yönetim paneli React 
 | Mağazanın görünümünü değiştirmek | [Tema](/develop/themes) |
 | Ödeme, e-posta veya SMS sağlayıcısı bağlamak | [Modül](/develop/modules) |
 | Siparişleri başka bir sisteme bildirmek | [Webhook'lar](/develop/webhooks) |
-| Kendi vitrininizi veya betiğinizi yazmak | [API](/develop/api) |
-| Mağazanın mantığını değiştirmek | `packages/core`, önce [Katkı](/develop/contributing) sayfasını okuyun |
+| Vitrine sayfa eklemek | [Temanın sayfaları](/develop/theme-pages) |
+| Kendi vitrininizi yazmak | [Shop API](/develop/own-storefront) |
+| Veri aktarmak veya betik yazmak | [Admin API](/develop/core-scripts) |
+| Panele sayfa eklemek | [Panelin sayfaları](/develop/admin-pages) |
+| Mağazanın mantığını değiştirmek | [Baştan sona bir özellik](/develop/core-feature) |
 
 ## Bir istek nasıl işlenir?
 
-Vitrin `/api`, `/rpc` ve `/admin` isteklerini API'ye aktarır, bu yüzden bütün mağaza tek adreste durur. API alan adından kanalı bulur, oturumu ve yetkiyi kontrol eder, sonra `packages/core` içindeki bir işlevi çağırır. İşlev, değişikliği ve onun doğurduğu işleri (örneğin bir e-postayı) tek adımda yazar. Arka plandaki işçi bu işleri yapar ve başarısız olanları yeniden dener.
+Vitrin `/api`, `/rpc` ve `/admin` isteklerini API'ye aktarır, bu yüzden bütün mağaza tek adreste durur. API alan adından kanalı bulur, oturumu ve yetkiyi kontrol eder, sonra `packages/core` içindeki bir işlevi çağırır. İşlev, değişikliği ve onun doğurduğu işleri (örneğin bir e-postayı) tek adımda yazar. Arka plandaki işçi bu işleri yapar ve başarısız olanları yeniden dener. Ayrıntılar [API katmanı](/develop/core-api), [Servis katmanı](/develop/core-services) ve [Olaylar ve işler](/develop/core-events) sayfalarında.

@@ -1,0 +1,61 @@
+---
+title: "Panelde veri nasıl yüklenir ve kaydedilir?"
+description: "Sorgular, kaydetme, veri yenilenince yazılanı koruyan formlar, uzun listeler ve ekranların paylaştığı durum."
+sidebar:
+  label: "Panelde form ve veri"
+---
+
+Buradaki kuralların çoğunu tek bir gerçek açıklar: panel verisini sürekli yeniden okur. Her kayıttan sonra ve biri pencereye döndüğünde bunu yapar. Yüklenen veri her an yeni bir nesne olabilir, biri yazarken de.
+
+Kuralların tamamı `apps/admin/REACT.md` dosyasında.
+
+## Nasıl kaydedilir?
+
+```tsx
+const save = useMutation({
+  mutationFn: (input: GiftCardInput) => rpc.admin.giftCards.create(input),
+  onSuccess: () => toast.success(m.saved()),
+  onError: (error) => setProblem(toApiError(error).message),
+})
+```
+
+Kayıt başarılı olunca ekran verisini kendiliğinden yeniden okur. Kayıttan sonra yapılacakları `onSuccess` içinde yapın, kaydı izleyen bir effect yazmayın.
+
+## Form yazılanı nasıl korur?
+
+Yalnız değişikliği saklayın, değişiklik yoksa kayıtlı değere dönün:
+
+```tsx
+function NoteForm({ saved }: { saved: string }) {
+  const [edited, setEdited] = useState<string>()
+  const note = edited ?? saved
+  return <Textarea value={note} onChange={(event) => setEdited(event.target.value)} />
+}
+```
+
+Yüklenen veriyi effect ile state'e kopyalamayın. Yazılan metnin üzerine yazar. Başka bir kayıtla baştan başlamak için forma `key` verin:
+
+```tsx
+<ProductEdit key={product.id} product={product} />
+```
+
+## Aynı kaydı iki kişi düzenlerse ne olur?
+
+Yüklediğiniz `version` değerini gönderin. Başkası daha hızlıysa API `CONFLICT` döner. Bunu yazın ve kişinin girdiklerini koruyun.
+
+## Uzun liste nasıl gösterilir?
+
+Bir sayfa isteyin, devamını `infiniteOptions` ve `useInfiniteQuery` ile yükleyin. Sayfaları state içinde biriktirmeyin, yoksa silinen satırlar ekranda kalır. Arama alanları `useDebouncedValue` ile kısa süre bekler.
+
+## Durum nerede tutulur?
+
+| Ne? | Nerede? |
+| --- | --- |
+| API'den gelen veri | TanStack Query |
+| Tek form veya sayfanın ihtiyacı | `useState` |
+| Filtreler ve açık sekme | Adreste, arama parametresi olarak |
+| Seçili kanal gibi uzak ekranların paylaştığı | `$ad` biçiminde adlandırılan Nano Stores atomu |
+
+## Effect ne zaman gerekir?
+
+Yalnız React dışındaki bir şeyi izlerken, örneğin zamanlayıcı, tuş veya çerçeve. Gereksiz olanları `pnpm lint` bulur ve yerine ne yazılacağını söyler.

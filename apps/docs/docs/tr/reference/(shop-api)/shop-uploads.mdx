@@ -1,0 +1,58 @@
+---
+title: "Shop API: Uploads"
+description: "Shop API'nin uploads altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Uploads"
+---
+
+## uploads.create
+
+Kişiselleştirilen ürün için görsel yükleme izni.
+
+`POST /rpc/shop/uploads/create`
+
+**Girdi**
+
+```ts
+{
+  mime: string // up to 100 characters
+  bytes: number // 1 to 10485760
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  uploadUrl: string
+  headers: Record<string, string>
+  expiresAt: number
+}
+```
+
+## uploads.confirm
+
+Yüklenen görseli kontrol eder.
+
+`POST /rpc/shop/uploads/confirm`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  status: "ready" | "rejected"
+  width: number | null
+  height: number | null
+  reason: "too_large" | "type" | "dimensions" | null
+}
+```

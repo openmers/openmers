@@ -1,0 +1,38 @@
+---
+title: "Admin API: Wishlist"
+description: "Admin API'nin wishlist altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Wishlist"
+---
+
+## wishlist.settings.get
+
+Read whether customer favourites are enabled.
+
+`POST /rpc/admin/wishlist/settings/get` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  enabled: boolean
+}
+```
+
+## wishlist.settings.update
+
+Turn customer favourites (wishlist) on or off for the whole store.
+
+`POST /rpc/admin/wishlist/settings/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  enabled: boolean
+}
+```
+
+**Yanıt**: Şununla aynı: [`wishlist.settings.get`](#wishlistsettingsget)

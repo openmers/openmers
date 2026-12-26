@@ -1,0 +1,62 @@
+---
+title: "How do you add a table or change one?"
+description: "Tables with Drizzle, rules for both databases, migrations and how they reach a running shop."
+sidebar:
+  label: "Database and migrations"
+---
+
+Tables are described with Drizzle in `packages/db/src/schema`. The database is SQLite on your own server and D1, which is SQLite as well, on Cloudflare. There is one set of migrations for both.
+
+## Which rules does a table follow?
+
+- `id` is a number for the inside. `publicId` such as `ord_4K2M9QX7TB` is what leaves the shop. An API never shows `id`.
+- The prefix of a public id stands in `public-id-prefixes.ts` and never changes. Make one with `newPublicId("viw_")`.
+- Amounts are whole numbers in the smallest unit of the currency, in a column next to it.
+- Times are milliseconds since 1970 in UTC.
+- What you filter or sort by needs an index.
+- Rows two people may edit at once have a `version`. An update checks it and adds one.
+
+## How do you make a migration?
+
+<Steps>
+<Step title="Change the schema">
+
+Edit or add a file in `packages/db/src/schema` and export new tables from its `index.ts`.
+
+</Step>
+<Step title="Generate the SQL">
+
+```bash
+pnpm --filter @openmers/db db:generate gift-notes
+```
+
+This writes the next numbered file to `packages/db/migrations`. Read it. For SQL that Drizzle cannot derive, such as filling a new column, use `db:custom` in place of `db:generate` and write the file yourself.
+
+</Step>
+<Step title="Check it">
+
+```bash
+pnpm check:migrations
+pnpm test
+```
+
+Tests start from an empty database and run every migration, on SQLite and on D1.
+
+</Step>
+</Steps>
+
+Never edit, rename or delete a migration that others already have. Add another one that corrects it.
+
+## How does a migration reach a shop?
+
+On your own server the API applies missing ones when it starts. `pnpm deploy:cloudflare` applies them before it uploads the new code. For a short time the old code then runs with the new tables. So add columns as optional or with a default, and drop a column only in a later version, once no code reads it.
+
+## Which limits does D1 have?
+
+- A query takes at most 100 values. Split long lists with `inChunks` or send them as one JSON value, as `jsonInsertStatements` does.
+- Every query is a trip over the network. Put independent reads into `platform.batch`, and never query in a loop.
+- There are no open transactions. Use [`atomic`](/develop/core-services#how-do-you-write-several-things-as-one).
+
+## How do you look into the database?
+
+It is one file on your computer: `data/shop.sqlite` with `pnpm start`, or the path in `OPENMERS_DB`. Open it with any SQLite tool. Copy a real one with `pnpm backup` before you try something in it.

@@ -1,0 +1,517 @@
+---
+title: "Shop API: Cart"
+description: "Shop API'nin cart altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Cart"
+---
+
+## cart.get
+
+Ziyaretçinin sepeti veya `null`. Okumak sepet oluşturmaz.
+
+`POST /rpc/shop/cart/get`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  cart: {
+    id: string
+    version: number
+    currency: string
+    email: string | null
+    couponCodes: string[]
+    prepared: boolean
+    tipPercent: number | null
+    shippingAddress: Record<string, unknown> | null
+    billingAddress: Record<string, unknown> | null
+    shippingMethod: string | null
+    lines: {
+      variant: string
+      lineKey: string
+      name: string
+      sku: string
+      slug: string | null
+      thumb: {
+        url: string
+        width: number | null
+        height: number | null
+        srcset: string | null
+        alt?: string
+      } | null
+      quantity: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+      available: boolean
+      reason?: "NO_PRICE" | "NOT_SELLABLE" | null
+      unitPrice: number | null
+      unitPriceBefore?: number | null
+      amount: number | null
+      discount: number | null
+      tax: number | null
+      gross: number | null
+    }[]
+    shippingOptions: {
+      id: string
+      name: string
+      description: string | null
+      amount: number
+      delivery?: {
+        from: string
+        to: string
+      } | null
+    }[]
+    pickup?: {
+      method: string
+      name: string
+      address: string
+      note: string | null
+      amount: number
+      chosen: boolean
+    }[]
+    needsShipping: boolean
+    deliveryCountries: string[] | null
+    paymentMethods: {
+      code: string
+      name: string
+      fee: number
+    }[]
+    totals: {
+      subtotal: number
+      discount: number
+      shipping: number
+      tax: number
+      taxAdded: number
+      tip: number
+      net: number
+      gross: number
+    }
+  } | null
+}
+```
+
+## cart.followMarket
+
+Sepeti isteğin para birimine geçirir.
+
+`POST /rpc/shop/cart/followMarket`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## cart.addLine
+
+Varyant ekler, sepet yoksa oluşturur.
+
+`POST /rpc/shop/cart/addLine`
+
+**Girdi**
+
+```ts
+{
+  variant: string // up to 64 characters
+  quantity: number // 1 to 9999
+  personalization?: Record<string, string | boolean | null>
+  version?: number // 0 or more
+  view?: boolean
+}
+```
+
+**Yanıt**: Şununla aynı: [`cart.get`](#cartget)
+
+## cart.addMany
+
+Hızlı sipariş için `sku,adet` satırlarını ekler.
+
+`POST /rpc/shop/cart/addMany`
+
+**Girdi**
+
+```ts
+{
+  csv: string // up to 100000 characters
+  version?: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  cart: {
+    id: string
+    version: number
+    currency: string
+    email: string | null
+    couponCodes: string[]
+    prepared: boolean
+    tipPercent: number | null
+    shippingAddress: Record<string, unknown> | null
+    billingAddress: Record<string, unknown> | null
+    shippingMethod: string | null
+    lines: {
+      variant: string
+      lineKey: string
+      name: string
+      sku: string
+      slug: string | null
+      thumb: {
+        url: string
+        width: number | null
+        height: number | null
+        srcset: string | null
+        alt?: string
+      } | null
+      quantity: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+      available: boolean
+      reason?: "NO_PRICE" | "NOT_SELLABLE" | null
+      unitPrice: number | null
+      unitPriceBefore?: number | null
+      amount: number | null
+      discount: number | null
+      tax: number | null
+      gross: number | null
+    }[]
+    shippingOptions: {
+      id: string
+      name: string
+      description: string | null
+      amount: number
+      delivery?: {
+        from: string
+        to: string
+      } | null
+    }[]
+    pickup?: {
+      method: string
+      name: string
+      address: string
+      note: string | null
+      amount: number
+      chosen: boolean
+    }[]
+    needsShipping: boolean
+    deliveryCountries: string[] | null
+    paymentMethods: {
+      code: string
+      name: string
+      fee: number
+    }[]
+    totals: {
+      subtotal: number
+      discount: number
+      shipping: number
+      tax: number
+      taxAdded: number
+      tip: number
+      net: number
+      gross: number
+    }
+  } | null
+  results: {
+    sku: string
+    quantity: number
+    status: "added" | "not_found" | "multiple_error" | "rejected"
+    code?: string
+  }[]
+  errors: {
+    line: number
+    message: string
+  }[]
+}
+```
+
+## cart.addLines
+
+Birden çok varyantı birlikte ekler.
+
+`POST /rpc/shop/cart/addLines`
+
+**Girdi**
+
+```ts
+{
+  lines: {
+    variant: string // up to 64 characters
+    quantity: number // 1 to 9999
+  }[] // up to 50
+  version?: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  cart: {
+    id: string
+    version: number
+    currency: string
+    email: string | null
+    couponCodes: string[]
+    prepared: boolean
+    tipPercent: number | null
+    shippingAddress: Record<string, unknown> | null
+    billingAddress: Record<string, unknown> | null
+    shippingMethod: string | null
+    lines: {
+      variant: string
+      lineKey: string
+      name: string
+      sku: string
+      slug: string | null
+      thumb: {
+        url: string
+        width: number | null
+        height: number | null
+        srcset: string | null
+        alt?: string
+      } | null
+      quantity: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+      available: boolean
+      reason?: "NO_PRICE" | "NOT_SELLABLE" | null
+      unitPrice: number | null
+      unitPriceBefore?: number | null
+      amount: number | null
+      discount: number | null
+      tax: number | null
+      gross: number | null
+    }[]
+    shippingOptions: {
+      id: string
+      name: string
+      description: string | null
+      amount: number
+      delivery?: {
+        from: string
+        to: string
+      } | null
+    }[]
+    pickup?: {
+      method: string
+      name: string
+      address: string
+      note: string | null
+      amount: number
+      chosen: boolean
+    }[]
+    needsShipping: boolean
+    deliveryCountries: string[] | null
+    paymentMethods: {
+      code: string
+      name: string
+      fee: number
+    }[]
+    totals: {
+      subtotal: number
+      discount: number
+      shipping: number
+      tax: number
+      taxAdded: number
+      tip: number
+      net: number
+      gross: number
+    }
+  } | null
+  results: {
+    variant: string
+    quantity: number
+    status: "added" | "not_found" | "multiple_error" | "rejected"
+    code?: string
+  }[]
+}
+```
+
+## cart.updateLine
+
+Satırın adedini değiştirir.
+
+`POST /rpc/shop/cart/updateLine`
+
+**Girdi**
+
+```ts
+{
+  variant: string // up to 64 characters
+  lineKey: string // up to 128 characters
+  quantity: number // 1 to 9999
+  version?: number // 0 or more
+  view?: boolean
+}
+```
+
+**Yanıt**: Şununla aynı: [`cart.get`](#cartget)
+
+## cart.removeLine
+
+Satırı çıkarır.
+
+`POST /rpc/shop/cart/removeLine`
+
+**Girdi**
+
+```ts
+{
+  variant: string // up to 64 characters
+  lineKey: string // up to 128 characters
+  version?: number // 0 or more
+  view?: boolean
+}
+```
+
+**Yanıt**: Şununla aynı: [`cart.get`](#cartget)
+
+## cart.applyCoupon
+
+Kupon kodu ekler.
+
+`POST /rpc/shop/cart/applyCoupon`
+
+**Girdi**
+
+```ts
+{
+  code: string // up to 64 characters
+  version?: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`cart.get`](#cartget)
+
+## cart.removeCoupon
+
+Kupon kodunu kaldırır.
+
+`POST /rpc/shop/cart/removeCoupon`
+
+**Girdi**
+
+```ts
+{
+  code: string // up to 64 characters
+  version?: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`cart.get`](#cartget)
+
+## cart.setShippingMethod
+
+Sepetteki `shippingOptions` listesinden birini seçer.
+
+`POST /rpc/shop/cart/setShippingMethod`
+
+**Girdi**
+
+```ts
+{
+  method: string | null
+  version?: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`cart.get`](#cartget)
+
+## cart.setTip
+
+Mağaza kabul ediyorsa bahşiş ekler.
+
+`POST /rpc/shop/cart/setTip`
+
+**Girdi**
+
+```ts
+{
+  tip: {
+    percent: number // 1 to 100
+  } | {
+    amount: number // 1 to 100000000
+  } | null
+  version?: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`cart.get`](#cartget)
+
+## cart.setPickup
+
+Mağazadan teslimi seçer, adres yerine ad ister.
+
+`POST /rpc/shop/cart/setPickup`
+
+**Girdi**
+
+```ts
+{
+  method: string // up to 64 characters
+  email: string // e-mail, up to 254 characters
+  firstName: string // up to 100 characters
+  lastName: string // up to 100 characters
+  phone?: string // up to 32 characters
+  version?: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`cart.get`](#cartget)
+
+## cart.setAddress
+
+Teslimat ve fatura adresini yazar. Kargo seçenekleri ve vergi buna göre hesaplanır.
+
+`POST /rpc/shop/cart/setAddress`
+
+**Girdi**
+
+```ts
+{
+  shipping: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  }
+  billing?: {
+    label?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    company?: string | null
+    addressLine1: string // up to 200 characters
+    addressLine2?: string | null
+    city: string // up to 100 characters
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    country: string // up to 2 characters
+    phone?: string | null
+    taxId?: string | null
+    taxIdType?: string | null
+  }
+  email?: string // e-mail, up to 254 characters
+  version?: number // 0 or more
+}
+```
+
+**Yanıt**: Şununla aynı: [`cart.get`](#cartget)

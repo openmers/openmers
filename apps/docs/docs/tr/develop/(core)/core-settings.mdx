@@ -1,0 +1,59 @@
+---
+title: "Bir ayar nereye yazılmalı?"
+description: "Ortam değişkeni, store.config.ts ve paneldeki ayarlar arasındaki fark ve yeni ayar eklemek."
+sidebar:
+  label: "Yapılandırma ve ayarlar"
+---
+
+Üç yer var. Doğrusu, ayarı kimin değiştirdiğine bağlıdır.
+
+| Yer | Ne için? | Kim değiştirir? |
+| --- | --- | --- |
+| `.env` | Adresler, sunucunun gizli bilgileri | Sunucuyu çalıştıran, yeniden başlatma gerekir |
+| `store.config.ts` | Modüller, görsel boyutları, kodla eklenen alanlar | Geliştirici, derleme gerekir |
+| Veritabanındaki ayarlar | Satıcının karar verdiği her şey | Ekip panelden, hemen geçerli |
+
+Kod gerektirmeyen ayar veritabanına aittir.
+
+## Ayar nasıl eklenir?
+
+Ayarı şeması, varsayılanı ve yazılabildiği düzeylerle kaydedin:
+
+```ts
+export const GIFT_NOTES_KEY = "orders.gift_notes"
+
+registerSetting(GIFT_NOTES_KEY, {
+  schema: z.object({ enabled: z.boolean(), maxLength: z.number().int().min(1).max(500) }),
+  default: { enabled: false, maxLength: 200 },
+  scopes: ["channel", "global"],
+})
+```
+
+`resolveSetting` önce kanala, sonra bütün kuruluma, sonra varsayılana bakar:
+
+```ts
+const rows = await getSettings(platform.db, [
+  { scope: "channel", scopeId: channel.id },
+  { scope: "global", scopeId: 0 },
+])
+const notes = resolveSetting(GIFT_NOTES_KEY, rows, channel.id)
+```
+
+`setSetting` değeri şemayla kontrol eder, yazar ve denetim kaydına ekler. Yeni ayar için panelin kullanacağı bir çağrı ve asistanın aracı da gerekir.
+
+## Ortam değişkeni nasıl eklenir?
+
+Değişkeni `apps/api/src/platform/env.ts` içindeki şemaya ve `.env.example` dosyasına ekleyin, [Ortam değişkenleri](/reference/environment) sayfasında açıklayın. Açıklama yoksa `pnpm check:docs` hata verir. Çekirdek `process.env` okumaz, değeri ona siz verirsiniz.
+
+## store.config.ts içinde ne var?
+
+```ts title="store.config.ts"
+export default defineStore({
+  payments: [stripe, iyzico],
+  email: [resend, smtp],
+  sms: [netgsm],
+  images: { widths: [320, 640, 1000, 1600] },
+})
+```
+
+Listedeki her [modül](/develop/modules) panelde seçilebilir. Kayıtlara ek bilgi için [özel alanlar](/store/custom-fields) kod istemez.

@@ -1,0 +1,69 @@
+---
+title: "How does the cart work?"
+description: "Add items, handle changes from two tabs, coupons, addresses and shipping options."
+sidebar:
+  label: "The cart"
+---
+
+The cart lives on the server. The visitor has a signed cookie, `om_c`, which leads to it. Each call answers with the whole cart, freshly calculated. So you never add up prices yourself.
+
+## How do you add an item?
+
+```ts
+const { cart } = await shop.call("cart/addLine", { variant: "var_24MVSGCH03", quantity: 2 })
+```
+
+The first item creates the cart. `cart/get` answers `cart: null` before that.
+
+A line is found by `variant` and `lineKey` together, because the same mug with two engravings is two lines.
+
+```ts
+await shop.call("cart/updateLine", { variant, lineKey, quantity: 3, version: cart.version })
+await shop.call("cart/removeLine", { variant, lineKey, version: cart.version })
+```
+
+## What is the version for?
+
+Someone may have the shop open in two tabs. Send the `version` you showed. If the cart has changed since, the call answers `CART_CHANGED`. Read the cart again, show it, and let the visitor decide.
+
+## What can go wrong?
+
+| Code | Say |
+| --- | --- |
+| `INSUFFICIENT_STOCK` | There are fewer left than asked for |
+| `NOT_FOUND` | The item is not sold any more |
+| `COUPON_EXHAUSTED` | The coupon has been used up |
+| `INVALID_INPUT` | `data.field` names the field |
+
+A line can also become unavailable later. It then has `available: false`. The cart cannot be ordered until it is taken out.
+
+## How do you show the total?
+
+`subtotal - discount + shipping + taxAdded + tip = gross`. These rows always add up. `tax` is all the tax in `gross`. Show `taxAdded` as a row of its own only when it is not zero.
+
+## How do you get to the shipping options?
+
+They depend on the address:
+
+```ts
+let { cart } = await shop.call("cart/setAddress", {
+  email: "ada@example.com",
+  shipping: {
+    firstName: "Ada",
+    lastName: "Lovelace",
+    addressLine1: "Lindenstrasse 12",
+    city: "Berlin",
+    postalCode: "10969",
+    country: "DE",
+  },
+})
+const [option] = cart.shippingOptions
+;({ cart } = await shop.call("cart/setShippingMethod", {
+  method: option.id,
+  version: cart.version,
+}))
+```
+
+Skip this when `needsShipping` is `false`, for example for downloads. If `pickup` lists places, `cart/setPickup` chooses one, and a name is enough.
+
+All calls are under [Shop API: Cart](/reference/shop-cart). Next comes the [checkout](/develop/storefront-checkout).

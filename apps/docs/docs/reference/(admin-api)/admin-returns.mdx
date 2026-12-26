@@ -1,0 +1,298 @@
+---
+title: "Admin API: Returns"
+description: "Calls of the Admin API under returns, with permission, input and answer."
+sidebar:
+  label: "Returns"
+---
+
+## returns.settings.get
+
+Read the current channel's return settings.
+
+`POST /rpc/admin/returns/settings/get` Permission: `settings:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  maxDays: number // 1 to 365
+  description: string // up to 4000 characters
+  customerCanRequest: boolean
+  autoApprove: boolean
+  autoCompleteDelivered: boolean
+  rules: {
+    restockingPercent: number // 0 to 100
+    shippingFee: number // 0 to 100000000
+    finalSaleTag: string // up to 100 characters
+  }
+}
+```
+
+## returns.settings.update
+
+Update the current channel's return window, text, request policy, fees, final-sale label and delivered-order auto-completion.
+
+`POST /rpc/admin/returns/settings/update` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  maxDays?: number // 1 to 365
+  description?: string // up to 4000 characters
+  customerCanRequest?: boolean
+  autoApprove?: boolean
+  autoCompleteDelivered?: boolean
+  rules?: {
+    restockingPercent: number // 0 to 100
+    shippingFee: number // 0 to 100000000
+    finalSaleTag: string // up to 100 characters
+  }
+}
+```
+
+**Answer**: Same as [`returns.settings.get`](#returnssettingsget)
+
+## returns.list
+
+List returns, newest first; filter by order and state.
+
+`POST /rpc/admin/returns/list` Permission: `orders:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  orderId?: string // up to 64 characters
+  state?: "requested" | "approved" | "received" | "rejected"
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    orderId: string
+    state: "requested" | "approved" | "received" | "rejected"
+    kind: "withdrawal" | "other"
+    createdAt: number
+    noticeAt: number | null
+    rejectionReason: string | null
+    returnCode: string | null
+    shipmentCarrier: string | null
+    orderNumber: string
+  }[]
+  nextCursor: string | null
+}
+```
+
+## returns.get
+
+Read one return with its lines. When manualRefund is set, pay it back outside the system and record it with the payments refund tool using idempotencyKey return:&#60;returnId&#62;:&#60;paymentId&#62;.
+
+`POST /rpc/admin/returns/get` Permission: `orders:read`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  return: {
+    id: string
+    orderId: string
+    state: "requested" | "approved" | "received" | "rejected"
+    kind: "withdrawal" | "other"
+    createdAt: number
+    noticeAt: number | null
+    rejectionReason: string | null
+    returnCode: string | null
+    shipmentCarrier: string | null
+    reason: string | null
+    wantsInstead?: string | null
+    noticeChannel: string | null
+    shipmentStatus: "awaiting" | "shipped" | "delivered" | null
+    trackingNumber: string | null
+    lines: {
+      orderLineId: string
+      quantity: number
+      restockable: boolean
+    }[]
+    restockingPercent?: number
+    returnShippingFee?: number
+    exchange?: {
+      draft: string
+      number: string
+      order: string | null
+    } | null
+  }
+  manualRefund: {
+    paymentId: string
+    amount: number
+  } | null
+}
+```
+
+## returns.create
+
+Open a return for a customer without the shop window.
+
+`POST /rpc/admin/returns/create` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  orderId: string // up to 64 characters
+  lines: {
+    orderLineId: string // up to 64 characters
+    quantity: number // 1 or more
+    restockable?: boolean
+  }[] // up to 100
+  kind: "withdrawal" | "other"
+  reason?: string // up to 500 characters
+  noticeChannel?: "form" | "email" | "written"
+  autoApprove?: boolean
+  waiveFees?: boolean
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+}
+```
+
+## returns.approve
+
+Approve a requested return.
+
+`POST /rpc/admin/returns/approve` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## returns.reject
+
+Reject a requested or approved return; the optional reason is e-mailed to the customer.
+
+`POST /rpc/admin/returns/reject` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  reason?: string // up to 1000 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## returns.receive
+
+Receive an approved return, restock its lines and queue the customer's refund.
+
+`POST /rpc/admin/returns/receive` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  restock?: {
+    orderLineId: string // up to 64 characters
+    restockable: boolean
+  }[] // up to 100
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## returns.exchange
+
+Send a replacement instead of a refund: starts a free draft order with the goods of a return that was not received yet. Change its items or prices with the draft order tools; deleting the draft brings the refund back.
+
+`POST /rpc/admin/returns/exchange` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  draft: string
+}
+```
+
+## returns.setShipment
+
+Record the return shipment's code, carrier and status.
+
+`POST /rpc/admin/returns/setShipment` Permission: `orders:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  returnCode?: string // up to 120 characters
+  carrier?: string // up to 120 characters
+  trackingNumber?: string // up to 120 characters
+  status: "awaiting" | "shipped" | "delivered"
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```

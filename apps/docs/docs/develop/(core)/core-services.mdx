@@ -1,0 +1,69 @@
+---
+title: "Where does the shop's logic live?"
+description: "Features in packages/core, what the platform offers, writes that succeed or fail as one, and rules between features."
+sidebar:
+  label: "The service layer"
+---
+
+All logic is in `packages/core/src/features`, one folder for each subject. It knows neither Hono nor Node.js nor Cloudflare. That is why the same code runs on both.
+
+## How does a feature look?
+
+```text
+features/wishlist/
+├── index.ts       what others may import
+├── items.ts       add, list, remove
+├── merge.ts       what happens when two customers become one
+├── settings.ts    its settings
+└── wishlist.test.ts
+```
+
+A function takes the context or the parts of the platform it needs, then plain input. It returns plain data or throws a [domain error](/develop/core-errors).
+
+```ts
+export async function removeFromWishlist(p: Pick<Platform, "db" | "atomic">, input: Item) {
+```
+
+`Pick` shows at a glance what a function touches, and a test has to provide no more.
+
+## What does the platform offer?
+
+| Part | What it does | Node.js | Cloudflare |
+| --- | --- | --- | --- |
+| `db` | Writes, and reads that must be current | SQLite | D1 |
+| `readDb` | Reads of the shop | Second SQLite connection | D1 read session |
+| `atomic` | Several writes as one | Transaction | D1 batch |
+| `batch` | Several reads in one trip | In order | D1 batch |
+| `storage` | Files | Disk or S3 | R2 |
+| `cache` | Short-lived copies | Memory | KV |
+| `purge` | Empties cached pages by tag | Nothing to do | Cloudflare cache |
+| `enqueue` | Wakes the worker for jobs | Nothing to do | Queues |
+| `rateLimit` | Counts requests | Memory | Rate limiting |
+| `images` | Resizes pictures | sharp | Images |
+
+`images`, `codeRunner`, `copies` and `outside` can be missing. Check before you use them.
+
+## How do you write several things as one?
+
+There are no open transactions, because D1 has none. Build all statements, then hand them to `atomic`. Either all happen or none.
+
+```ts
+const result = await ctx.platform.atomic([
+  db.update(orders).set({ state: "cancelled" }).where(stillOpen).toSQL(),
+  auditStatement(db, entry, ctx.now, wasChanged),
+  enqueueStatement(db, { kind: "event", event: "order.cancelled", payload }, ctx.now, wasChanged),
+])
+if (!affected(result, 0)) throw new OrderError("CONFLICT", "the order has changed")
+```
+
+The condition belongs into the `UPDATE`, not into a read before it. Two people can press the same button at once, and a read done earlier no longer tells the truth. `affected` says whether your statement won. The last argument of `auditStatement` and `enqueueStatement` is a condition too, so a lost race leaves no log entry and no job.
+
+## May one feature use another?
+
+Only through its `index.ts`, and only when `features/dependencies.ts` lists the pair. `pnpm check:deps` finds everything else, circles included. When two features need the same thing, move it into a third or into `lib/`.
+
+## What is not allowed in the core?
+
+- Node.js modules and `process.env`. Configuration arrives as an argument.
+- `Date.now()` in logic that gets a `now`.
+- Network calls outside of `platform.outside` and [modules](/develop/modules).

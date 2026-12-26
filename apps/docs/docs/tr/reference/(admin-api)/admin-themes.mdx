@@ -1,0 +1,147 @@
+---
+title: "Admin API: Themes"
+description: "Admin API'nin themes altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Themes"
+---
+
+## themes.state
+
+Read a channel's published theme build, rollback target and theme settings.
+
+`POST /rpc/admin/themes/state` Yetki: `themes:read`
+
+**Girdi**
+
+```ts
+{
+  channelId?: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  theme: {
+    id: string
+    name: string
+    source: "builtin" | "github"
+    status: "active" | "archived"
+  } | null
+  publishedBuild: {
+    id: string
+    commitSha: string
+    state: "queued" | "building" | "ready" | "failed"
+    shellVersion: string
+    createdAt: number
+  } | null
+  previousBuild: {
+    id: string
+    commitSha: string
+    state: "queued" | "building" | "ready" | "failed"
+    shellVersion: string
+    createdAt: number
+  } | null
+  settings: {
+    draft: Record<string, unknown> | null
+    published: Record<string, unknown>
+    version: number
+  }
+}
+```
+
+## themes.saveDraftSettings
+
+Save draft theme settings for a channel (published settings are unchanged).
+
+`POST /rpc/admin/themes/saveDraftSettings` Yetki: `themes:write`
+
+**Girdi**
+
+```ts
+{
+  channelId?: string // up to 64 characters
+  themeId: string // up to 64 characters
+  settings: Record<string, unknown>
+  expectedVersion: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  version: number
+}
+```
+
+## themes.publishSettings
+
+Publish the saved draft theme settings, replacing the live settings.
+
+`POST /rpc/admin/themes/publishSettings` Yetki: `themes:write`
+
+**Girdi**
+
+```ts
+{
+  channelId?: string // up to 64 characters
+  themeId: string // up to 64 characters
+  expectedVersion: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  version: number
+}
+```
+
+## themes.publishBuild
+
+Publish a ready theme build to a channel; the current build becomes the rollback target.
+
+`POST /rpc/admin/themes/publishBuild` Yetki: `themes:write`
+
+**Girdi**
+
+```ts
+{
+  channelId?: string // up to 64 characters
+  buildId: string // up to 64 characters
+  expectedVersion: number // 0 or more
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  version: number
+}
+```
+
+## themes.rollback
+
+Roll a channel back to its previous theme build.
+
+`POST /rpc/admin/themes/rollback` Yetki: `themes:write`
+
+**Girdi**
+
+```ts
+{
+  channelId?: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```

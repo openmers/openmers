@@ -1,0 +1,103 @@
+---
+title: "Shop API: Reviews"
+description: "Shop API'nin reviews altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Reviews"
+---
+
+## reviews.summaries
+
+Birden çok ürünün yorum sayısı ve ortalaması.
+
+`POST /rpc/shop/reviews/summaries`
+
+**Girdi**
+
+```ts
+{
+  productIds: string[] // up to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    productId: string
+    count: number
+    average: number | null
+  }[]
+}
+```
+
+## reviews.list
+
+Bir ürünün yayındaki yorumları.
+
+`POST /rpc/shop/reviews/list`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  productId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    rating: number
+    title: string | null
+    body: string
+    displayName: string
+    verifiedPurchase: boolean
+    locale: string
+    createdAt: number
+    reply: {
+      body: string
+      repliedAt: number
+    } | null
+  }[]
+  nextCursor: string | null
+  summary: {
+    count: number
+    average: number | null
+    histogram: [number, number, number, number, number] // up to 5
+  }
+}
+```
+
+## reviews.create
+
+Yorum gönderir.
+
+`POST /rpc/shop/reviews/create`
+
+**Girdi**
+
+```ts
+{
+  productId: string // up to 64 characters
+  rating: number // 1 to 5
+  title?: string | null
+  body: string // up to 5000 characters
+  displayName?: string | null
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  status: "pending"
+  verifiedPurchase: boolean
+}
+```

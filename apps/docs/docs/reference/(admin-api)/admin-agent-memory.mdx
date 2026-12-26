@@ -1,0 +1,95 @@
+---
+title: "Admin API: Agent memory"
+description: "Calls of the Admin API under agentMemory, with permission, input and answer."
+sidebar:
+  label: "Agent memory"
+---
+
+## agentMemory.list
+
+List the channel's store memory entries (facts, rules, notes) the agent always sees.
+
+`POST /rpc/admin/agentMemory/list` Permission: `agent:use`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    publicId: string
+    kind: "fact" | "rule" | "note"
+    content: string
+    createdAt: number
+    updatedAt: number
+  }[]
+}
+```
+
+## agentMemory.create
+
+Add a store memory entry to the current channel. A rule binds the agent in every chat; facts and notes are background.
+
+`POST /rpc/admin/agentMemory/create` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  kind: "fact" | "rule" | "note"
+  content: string // up to 500 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  kind: "fact" | "rule" | "note"
+  content: string
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## agentMemory.update
+
+Change the kind or text of one store memory entry.
+
+`POST /rpc/admin/agentMemory/update` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  kind?: "fact" | "rule" | "note"
+  content?: string // up to 500 characters
+}
+```
+
+**Answer**: Same as [`agentMemory.create`](#agentmemorycreate)
+
+## agentMemory.delete
+
+Delete one store memory entry from the current channel.
+
+`POST /rpc/admin/agentMemory/delete` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```

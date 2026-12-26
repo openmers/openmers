@@ -1,0 +1,268 @@
+---
+title: "Shop API: Orders"
+description: "Shop API'nin orders altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Orders"
+---
+
+## orders.list
+
+Müşterinin siparişleri.
+
+`POST /rpc/shop/orders/list`
+
+**Girdi**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    number: string
+    state: string
+    paymentStatus: string
+    fulfillmentStatus: string
+    currency: string
+    totalGross: number
+    hasPersonalization: boolean
+    stockException: boolean
+    placedAt: number
+  }[]
+  nextCursor: string | null
+}
+```
+
+## orders.get
+
+Müşterinin bir siparişi.
+
+`POST /rpc/shop/orders/get`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  order: {
+    id: string
+    number: string
+    state: string
+    paymentStatus: string
+    fulfillmentStatus: string
+    currency: string
+    totalGross: number
+    hasPersonalization: boolean
+    stockException: boolean
+    placedAt: number
+    subtotalNet: number
+    taxTotal: number
+    discountTotal: number
+    shippingTotal: number
+    paymentFee: number
+    tip: number
+    paymentTermsDays: number | null
+    paymentDueAt?: number | null
+    shippingAddress: Record<string, unknown> | null
+    paymentMethod: string | null
+    info: {
+      label: string
+      value: string
+    }[]
+    lines: {
+      id: string
+      name: string
+      sku: string | null
+      quantity: number
+      returnableQuantity: number
+      contents: {
+        sku: string
+        name: string
+        quantity: number
+      }[]
+      unitPriceNet: number
+      unitPriceGross: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+    }[]
+    payments: {
+      id: string
+      amount: number
+      currency: string
+      state: string
+      refunded: number
+    }[]
+    pickup?: string | null
+    fulfillments: {
+      state: string
+      carrier: string | null
+      trackingNumber: string | null
+      trackingUrl: string | null
+      deliveredAt: number | null
+    }[]
+  }
+}
+```
+
+## orders.guest
+
+Bağlantıdaki kodla, oturum açmadan sipariş.
+
+`POST /rpc/shop/orders/guest`
+
+**Girdi**
+
+```ts
+{
+  token: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  order: {
+    id: string
+    number: string
+    state: string
+    paymentStatus: string
+    fulfillmentStatus: string
+    currency: string
+    totalGross: number
+    hasPersonalization: boolean
+    stockException: boolean
+    placedAt: number
+    subtotalNet: number
+    taxTotal: number
+    discountTotal: number
+    shippingTotal: number
+    paymentFee: number
+    tip: number
+    paymentTermsDays: number | null
+    paymentDueAt?: number | null
+    shippingAddress: Record<string, unknown> | null
+    paymentMethod: string | null
+    info: {
+      label: string
+      value: string
+    }[]
+    lines: {
+      id: string
+      name: string
+      sku: string | null
+      quantity: number
+      returnableQuantity: number
+      contents: {
+        sku: string
+        name: string
+        quantity: number
+      }[]
+      unitPriceNet: number
+      unitPriceGross: number
+      personalization: Record<string, unknown> | null
+      images: Record<string, string>
+    }[]
+    payments: {
+      id: string
+      amount: number
+      currency: string
+      state: string
+      refunded: number
+    }[]
+    pickup?: string | null
+    fulfillments: {
+      state: string
+      carrier: string | null
+      trackingNumber: string | null
+      trackingUrl: string | null
+      deliveredAt: number | null
+    }[]
+  }
+}
+```
+
+## orders.sendLink
+
+Misafire siparişin bağlantısını gönderir.
+
+`POST /rpc/shop/orders/sendLink`
+
+**Girdi**
+
+```ts
+{
+  number: string // up to 64 characters
+  email: string // e-mail, up to 254 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## orders.cancel
+
+Mağaza hâlâ izin veriyorsa siparişi iptal eder.
+
+`POST /rpc/shop/orders/cancel`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## orders.document
+
+Siparişin yazdırmaya hazır belgesi.
+
+`POST /rpc/shop/orders/document`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+} | {
+  token: string // up to 200 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  html: string
+  filename: string
+  version: number
+}
+```

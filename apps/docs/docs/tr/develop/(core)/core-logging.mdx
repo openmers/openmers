@@ -1,0 +1,37 @@
+---
+title: "Çalışan bir mağazada ne olduğu nasıl anlaşılır?"
+description: "Günlük satırları, istek numaraları, uyarılar, sağlık kontrolü ve Openmers'ın dışarıya gönderdikleri."
+sidebar:
+  label: "Günlük ve izleme"
+---
+
+API her istek ve her arıza için bir JSON satırı yazar.
+
+```json
+{ "level": "info", "message": "request", "requestId": "...", "method": "POST", "url": "/rpc/shop/cart/addLine", "status": 200, "durationMs": 14 }
+```
+
+Kendi sunucunuzda satırlar sürecin çıktısına, yani `docker logs` veya `journalctl` içine gider. Cloudflare'de `wrangler tail` ile veya panelden okunur.
+
+## Başarısız bir istek nasıl bulunur?
+
+Her yanıtta `x-request-id` başlığı vardır. Günlükte o numarayı arayın. İsteğin doğurduğu işler de aynı numarayı taşır.
+
+## Günlüğe nasıl yazılır?
+
+```ts
+logError("gift note: could not be printed", error, { order: order.publicId })
+```
+
+E-posta, telefon ve uzun anahtarlar her satırda maskelenir. Siz yine de yalnız public id yazın. Beklenen hatalar için satır gerekmez, çağıran onu zaten öğrenmiştir. Geride `console.log` bırakmayın.
+
+## Mağazanın sağlıklı olduğu nasıl anlaşılır?
+
+- API'deki `GET /healthz` adresi, API ve veritabanı çalışıyorsa yanıt verir. İzleme aracınızı buna yönlendirin.
+- **Ayarlar → Sistem** bekleyen ve başarısız işleri, her görevin son çalışmasını gösterir.
+- İşler birikince veya kontroller başarısız olunca mağaza sahiplerine e-posta gider.
+- Düzenli işaret bekleyen bir servis, arka plan işlerinin durduğunu fark edebilir. [Ortam değişkenleri](/reference/environment) sayfasına bakın.
+
+## Openmers dışarıya veri gönderir mi?
+
+Hayır, telemetri yoktur. Mağaza yalnız sizin bağladığınız servisleri, kullanıyorsanız döviz kurlarını ve uygulama mağazasının listesini çağırır.

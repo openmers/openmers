@@ -1,0 +1,49 @@
+---
+title: "Dosyalar nasıl yüklenir ve saklanır?"
+description: "Açık ve özel depolama, yüklemenin üç adımı, görsel boyutları ve imzalı bağlantılar."
+sidebar:
+  label: "Dosyalar ve görseller"
+---
+
+Dosyalar diskte, S3 uyumlu bir depoda veya R2'de durur. Kod `platform.storage` kullanır ve farkı görmez. Dosyayı kimin okuyabileceğini anahtarı söyler: `public/...` açık adreslidir, `private/...` imzalı bağlantı ister.
+
+## Yükleme nasıl çalışır?
+
+Dosya API'den geçmez. Tarayıcı izin ister, dosyayı izindeki adrese gönderir ve sonucu kontrol ettirir.
+
+```ts
+const ticket = await rpc.admin.media.create({
+  mime: file.type,
+  bytes: file.size,
+  fileName: file.name,
+})
+await fetch(ticket.uploadUrl, { method: "PUT", headers: ticket.headers, body: file })
+const { status, reason } = await rpc.admin.media.confirm({ id: ticket.id })
+```
+
+`confirm` ilk baytları okuyup bildirilen türle karşılaştırır. Böylece adı değiştirilmiş bir program görsel sayılmaz. Ardından görseli ölçer ve küçük boyutlarını üretir. Onaylanmayan yüklemeler sonra silinir.
+
+Panelde üç adımı `lib/uploadMedia.ts` yapar. [Uygulamalarda](/develop/app-pages) karşılığı `shop.upload(file)` çağrısıdır. Ziyaretçiler kişiselleştirilen ürünlerin görselini [`uploads`](/reference/shop-uploads) ile yükler.
+
+## Görselin hangi boyutları olur?
+
+320, 640 ve 1000 piksel genişliğinde WebP kopyaları üretilir. Kopya özgün görselden büyük olmaz. Genişlikleri `store.config.ts` içindeki `images.widths` ile değiştirin. Katalog yanıtlarında hepsi `srcset` içinde hazırdır:
+
+```astro
+<img src={image.url} srcset={image.srcset} sizes="(min-width: 768px) 33vw, 100vw" alt="" />
+```
+
+Yeni genişlikler yalnız sonradan yüklenen görsellere uygulanır.
+
+## Dosyayı kendiniz nasıl saklarsınız?
+
+```ts
+await ctx.platform.storage.put(`private/exports/${id}.csv`, csv, { contentType: "text/csv" })
+const link = await ctx.platform.storage.signedUrl(`private/exports/${id}.csv`, {
+  method: "GET",
+  expiresIn: 300,
+  now: ctx.now,
+})
+```
+
+Kişisel veri içeren her şey `private/` altına yazılır. Bağlantıyı imzalamadan önce kimin istediğini kontrol edin, çünkü bağlantıyı alan herkes süresi dolana kadar açabilir.

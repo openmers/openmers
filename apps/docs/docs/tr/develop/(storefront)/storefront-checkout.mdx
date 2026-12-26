@@ -1,0 +1,71 @@
+---
+title: "Sipariş nasıl verilir?"
+description: "Siparişi ayırmak, ziyaretçiyi ödemeye göndermek, dönüşü ve değişen sepeti ele almak."
+sidebar:
+  label: "Sipariş ve ödeme"
+---
+
+Tek bir çağrı sepeti siparişe çevirir. Sonrası ödeme yöntemine bağlıdır.
+
+## Sepette neler olmalı?
+
+En az bir satılabilir ürün, e-postayla birlikte adres ve gönderilecek bir şey varsa kargo yöntemi. `cart.paymentMethods` o zaman ödeme yollarını ve varsa ek ücreti listeler.
+
+## Sipariş nasıl verilir?
+
+```ts
+const answer = await shop.call(
+  "checkout/reserve",
+  {
+    email: "ada@example.com",
+    firstName: "Ada",
+    lastName: "Lovelace",
+    paymentMethod: "card",
+    total: cart.totals.gross,
+    consents: ["terms"],
+  },
+  { "idempotency-key": key },
+)
+```
+
+- **`idempotency-key`**: formu gösterirken `crypto.randomUUID()` ile üretin ve formda saklayın. Ziyaretçi iki kez basarsa veya bağlantı koparsa ikinci çağrı aynı siparişi döndürür.
+- **`total`**: ziyaretçinin gördüğü tutar. Fiyat bu arada değiştiyse `CART_CHANGED` döner ve kimse onaylamadığı bir tutarı ödemez.
+- **`consents`**: mağazanın yayında satış koşulları varsa `terms` gerekir. Bağlantısını `catalog/legal-pages` verir.
+
+## Sonra ne olur?
+
+| `next.kind` | Yapılacak |
+| --- | --- |
+| `redirect` | Ziyaretçiyi `next.url` adresine gönderin. Ödeme sağlayıcının sayfasında yapılır |
+| `pending` | `next.instructions` içeriğini gösterin, örneğin banka hesabı |
+| `placed` | Bitti. Teşekkür sayfasını gösterin |
+
+Kart bilgileri ne sizin sunucunuza ne mağazanınkine gelir.
+
+`expiresAt`, ürünlerin ne zamana kadar ayrıldığını söyler. Sonrasında ödenmeyen sipariş düşer ve stok yeniden açılır.
+
+## Ödemeden sonra ne olur?
+
+Sağlayıcı ziyaretçiyi `<adresiniz>/checkout/return?reservation=rsv_...` adresine döndürür. Sonucu orada sorun:
+
+```ts
+const { status, order } = await shop.call("checkout/return", { reservation })
+```
+
+`placed` ödendi, `failed` ödenmedi demektir. `pending` ise sağlayıcının henüz yanıt vermediğini söyler. Bunu gösterin ve birkaç saniye sonra yeniden sorun. Tarayıcıdaki adrese güvenmeyin. Mağaza sağlayıcıya kendisi sorar, sağlayıcı da mağazaya doğrudan bildirir. Bu yüzden ziyaretçi sayfayı kapatsa bile sipariş oluşur.
+
+## Misafir siparişini nasıl bulur?
+
+Oturum yoksa `reserve` yanıtında `guestToken` bulunur. Bu kodu taşıyan bir sayfaya yönlendirin ve siparişi orada okuyun:
+
+```ts
+const { order } = await shop.call("orders/guest", { token })
+```
+
+Koda parola gibi davranın. Aynı bağlantı onay e-postasında da vardır.
+
+## Formda hangi alanlar olabilir?
+
+`channel-info` içindeki `checkoutFields`, her alanın `required`, `optional` veya `hidden` olduğunu söyler. [Uygulamalar](/develop/app-checkout) soru ekleyebilir. Soruları `checkout/fields` listeler, yanıtlar `appFields` içinde gider. Biri reddedilirse alan ve gösterilecek metin `data.refused` içindedir.
+
+Bütün çağrılar [Shop API: Checkout](/reference/shop-checkout) sayfasında.

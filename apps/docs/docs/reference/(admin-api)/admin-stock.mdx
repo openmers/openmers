@@ -1,0 +1,429 @@
+---
+title: "Admin API: Stock"
+description: "Calls of the Admin API under stock, with permission, input and answer."
+sidebar:
+  label: "Stock"
+---
+
+## stock.settings.get
+
+Read the current channel's stock settings.
+
+`POST /rpc/admin/stock/settings/get` Permission: `settings:read`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  lowStockThreshold: number // 0 to 10000
+}
+```
+
+## stock.settings.update
+
+Update the current channel's low-stock threshold.
+
+`POST /rpc/admin/stock/settings/update` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  lowStockThreshold?: number // 0 to 10000
+}
+```
+
+**Answer**: Same as [`stock.settings.get`](#stocksettingsget)
+
+## stock.locations.list
+
+List stock locations (warehouses).
+
+`POST /rpc/admin/stock/locations/list` Permission: `stock:read`
+
+**Input**
+
+```ts
+Record<string, unknown>
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  name: string
+  addressLine1: string | null
+  addressLine2: string | null
+  city: string | null
+  region: string | null
+  district: string | null
+  postalCode: string | null
+  countryCode: string | null
+  active: boolean
+  pickupEnabled: boolean
+  fulfillmentEmail: string | null
+  channelPriority: number | null
+}[]
+```
+
+## stock.locations.create
+
+Create a stock location and optionally link it.
+
+`POST /rpc/admin/stock/locations/create` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  name: string // up to 200 characters
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  district?: string | null
+  postalCode?: string | null
+  countryCode?: string | null
+  active?: boolean
+  pickupEnabled?: boolean
+  fulfillmentEmail?: string | null
+  channelPriority?: number // 0 or more
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  publicId: string
+}
+```
+
+## stock.locations.update
+
+Change a stock location: name, address, whether it is active or offers pickup, its priority in this channel (lower is used first) and the e-mail of the partner who packs there (gets every paid order that leaves from it).
+
+`POST /rpc/admin/stock/locations/update` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  patch: {
+    name?: string // up to 200 characters
+    addressLine1?: string | null
+    addressLine2?: string | null
+    city?: string | null
+    region?: string | null
+    district?: string | null
+    postalCode?: string | null
+    countryCode?: string | null
+    active?: boolean
+    pickupEnabled?: boolean
+    fulfillmentEmail?: string | null
+    channelPriority?: number // 0 or more
+  }
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## stock.locations.delete
+
+Delete a stock location (warehouse) that has no stock left.
+
+`POST /rpc/admin/stock/locations/delete` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## stock.levels.list
+
+List channel stock per variant (search by SKU, barcode or product name; one warehouse with locationPublicId; lowOnly = at or below the low-stock threshold).
+
+`POST /rpc/admin/stock/levels/list` Permission: `stock:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  q?: string // up to 100 characters
+  lowOnly?: boolean
+  locationPublicId?: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    variantId: string
+    sku: string
+    productName: string
+    onHand: number
+    reserved: number
+    unavailable: number
+    available: number
+    bin: string | null
+  }[]
+  nextCursor: string | null
+}
+```
+
+## stock.levels.get
+
+Read a variant's stock at each location.
+
+`POST /rpc/admin/stock/levels/get` Permission: `stock:read`
+
+**Input**
+
+```ts
+{
+  variantPublicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  location: string
+  onHand: number
+  reserved: number
+  safety: number
+  damaged: number
+  quality: number
+  bin: string | null
+  incoming: number
+  available: number
+  version: number
+}[]
+```
+
+## stock.levels.adjust
+
+Adjust a variant's stock at one location by a signed delta.
+
+`POST /rpc/admin/stock/levels/adjust` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  variantPublicId: string // up to 64 characters
+  locationPublicId: string // up to 64 characters
+  delta: number
+  reason?: "correction" | "count" | "received" | "returned" | "damaged" | "lost" | "giveaway" | "other"
+  note?: string // up to 300 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## stock.levels.transfer
+
+Move units of a variant from one stock location to another.
+
+`POST /rpc/admin/stock/levels/transfer` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  variantPublicId: string // up to 64 characters
+  fromLocationPublicId: string // up to 64 characters
+  toLocationPublicId: string // up to 64 characters
+  quantity: number
+  reason?: "correction" | "count" | "received" | "returned" | "damaged" | "lost" | "giveaway" | "other"
+  note?: string // up to 300 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## stock.levels.importCsv
+
+Set absolute on-hand stock from CSV text with columns sku,location,on_hand (up to 100 rows); per-line errors.
+
+`POST /rpc/admin/stock/levels/importCsv` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  csv: string // up to 1000000 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  total: number // 0 or more
+  applied: number // 0 or more
+  errors: {
+    line: number
+    message: string
+  }[]
+}
+```
+
+## stock.levels.set
+
+Set a variant's stock at one location: on hand, units held back from sale (damaged, quality control, safety buffer) and its shelf or bin name. Omitted fields stay as they are.
+
+`POST /rpc/admin/stock/levels/set` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  variantPublicId: string // up to 64 characters
+  locationPublicId: string // up to 64 characters
+  onHand?: number // 0 to 1000000000
+  safety?: number // 0 to 1000000000
+  damaged?: number // 0 to 1000000000
+  quality?: number // 0 to 1000000000
+  bin?: string | null
+  version?: number // 0 or more
+  reason?: "correction" | "count" | "received" | "returned" | "damaged" | "lost" | "giveaway" | "other"
+  note?: string // up to 300 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## stock.levels.count
+
+Record a stock count at one location: the counted on-hand quantity of up to 100 variants, with the quantity expected before counting; per-entry results.
+
+`POST /rpc/admin/stock/levels/count` Permission: `stock:write`
+
+**Input**
+
+```ts
+{
+  items: {
+    variantPublicId: string // up to 64 characters
+    counted: number // 0 to 1000000000
+    expected?: number // 0 to 1000000000
+  }[] // up to 100
+  locationPublicId: string // up to 64 characters
+  note?: string // up to 300 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  index: number // 0 or more
+  value: {
+    ok: true
+  }
+} | {
+  ok: false
+  index: number // 0 or more
+  code: "INVALID_INPUT" | "TERMS_REQUIRED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "TOO_MANY" | "CHANNEL_UNKNOWN" | "INSUFFICIENT_STOCK" | "IDEMPOTENCY_MISMATCH" | "CART_CHANGED" | "COUPON_EXHAUSTED" | "INVALID_TRANSITION" | "REFUND_EXCEEDS" | "COMPANY_ORDER_NOT_ALLOWED" | "DOMAIN_LOCKED" | "SETUP_REQUIRED" | "SETUP_DONE" | "INTERNAL"
+  message?: string // up to 500 characters
+}[]
+```
+
+## stock.levels.history
+
+Read a variant's stock history: what changed, when, why, by whom and for which order.
+
+`POST /rpc/admin/stock/levels/history` Permission: `stock:read`
+
+**Input**
+
+```ts
+{
+  cursor?: string // up to 512 characters
+  limit?: number // 1 to 100
+  variantPublicId: string // up to 64 characters
+  locationPublicId?: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    at: number
+    kind: "adjustment" | "reservation" | "release" | "sale" | "return" | "transfer" | "erp_sync"
+    location: string
+    onHand: number
+    reserved: number
+    unavailable: number
+    reason: string | null
+    note: string | null
+    actorType: string | null
+    actorName: string | null
+    order: {
+      publicId: string
+      number: string
+    } | null
+    stockOrder: {
+      publicId: string
+      number: string
+      kind: "transfer" | "purchase"
+    } | null
+  }[]
+  nextCursor: string | null
+}
+```

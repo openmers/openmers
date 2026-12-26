@@ -1,0 +1,46 @@
+---
+title: "Shop API: Back in stock"
+description: "Shop API'nin backInStock altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Back in stock"
+---
+
+## backInStock.status
+
+Tükenen varyant için haber isteği alınıp alınmadığı.
+
+`POST /rpc/shop/backInStock/status`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  email: string | null
+}
+```
+
+## backInStock.subscribe
+
+Stoğa girince e-posta ister.
+
+`POST /rpc/shop/backInStock/subscribe`
+
+**Girdi**
+
+```ts
+{
+  variantId: string // up to 64 characters
+  email: string // e-mail, up to 254 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  confirm: boolean
+}
+```

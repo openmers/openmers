@@ -1,0 +1,227 @@
+---
+title: "Admin API: Agents"
+description: "Calls of the Admin API under agents, with permission, input and answer."
+sidebar:
+  label: "Agents"
+---
+
+## agents.templates
+
+List the built-in agent templates with their categories, triggers and default tools.
+
+`POST /rpc/admin/agents/templates` Permission: `agent:use`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    key: string
+    name: string
+    category: "Storefront" | "Content" | "Email" | "Growth" | "Operations" | "Reports" | "Research" | "Support"
+    description: string
+    triggerKind: "schedule" | "event" | "manual"
+    cron: string | null
+    event: string | null
+    instructions: string
+    allowedTools: string[]
+  }[]
+}
+```
+
+## agents.list
+
+List your own agents in the current channel (a superadmin gets every agent).
+
+`POST /rpc/admin/agents/list` Permission: `agent:use`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    publicId: string
+    name: string
+    category: "Storefront" | "Content" | "Email" | "Growth" | "Operations" | "Reports" | "Research" | "Support"
+    source: "template" | "custom"
+    templateKey: string | null
+    triggerKind: "schedule" | "event" | "manual"
+    cron: string | null
+    event: string | null
+    instructions: string
+    allowedTools: string[]
+    enabled: boolean
+    createdAt: number
+    updatedAt: number
+  }[]
+}
+```
+
+## agents.get
+
+Read one agent's configuration by public id.
+
+`POST /rpc/admin/agents/get` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  name: string
+  category: "Storefront" | "Content" | "Email" | "Growth" | "Operations" | "Reports" | "Research" | "Support"
+  source: "template" | "custom"
+  templateKey: string | null
+  triggerKind: "schedule" | "event" | "manual"
+  cron: string | null
+  event: string | null
+  instructions: string
+  allowedTools: string[]
+  enabled: boolean
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## agents.create
+
+Create a custom agent or an agent from a template key in the current channel.
+
+`POST /rpc/admin/agents/create` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  templateKey?: string | null
+  name?: string // up to 120 characters
+  category?: "Storefront" | "Content" | "Email" | "Growth" | "Operations" | "Reports" | "Research" | "Support"
+  triggerKind?: "schedule" | "event" | "manual"
+  cron?: string | null
+  event?: string | null
+  instructions?: string // up to 4000 characters
+  allowedTools?: string[] // up to 100
+  enabled?: boolean
+}
+```
+
+**Answer**: Same as [`agents.get`](#agentsget)
+
+## agents.update
+
+Change an agent's name, instructions, trigger fields, allowed tools or enabled state.
+
+`POST /rpc/admin/agents/update` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  name?: string // up to 120 characters
+  category?: "Storefront" | "Content" | "Email" | "Growth" | "Operations" | "Reports" | "Research" | "Support"
+  triggerKind?: "schedule" | "event" | "manual"
+  cron?: string | null
+  event?: string | null
+  instructions?: string // up to 4000 characters
+  allowedTools?: string[] // up to 100
+  enabled?: boolean
+}
+```
+
+**Answer**: Same as [`agents.get`](#agentsget)
+
+## agents.delete
+
+Delete one of your agents from the current channel (a superadmin can delete any).
+
+`POST /rpc/admin/agents/delete` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
+
+## agents.run
+
+Start one manual run of an agent in the current channel.
+
+`POST /rpc/admin/agents/run` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  trigger: "manual" | "schedule" | "event"
+  periodKey: string | null
+  status: "running" | "done" | "failed" | "awaiting_approval"
+  sessionId: string | null
+  summary: string | null
+  startedAt: number
+  finishedAt: number | null
+}
+```
+
+## agents.runs.list
+
+List the latest runs of an agent in the current channel.
+
+`POST /rpc/admin/agents/runs/list` Permission: `agent:use`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  limit?: number // 1 to 20
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    publicId: string
+    trigger: "manual" | "schedule" | "event"
+    periodKey: string | null
+    status: "running" | "done" | "failed" | "awaiting_approval"
+    sessionId: string | null
+    summary: string | null
+    startedAt: number
+    finishedAt: number | null
+  }[]
+}
+```

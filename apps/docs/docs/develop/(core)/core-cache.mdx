@@ -1,0 +1,54 @@
+---
+title: "What does Openmers cache, and how do you empty it?"
+description: "Cached catalog answers, tags, purging after a change, and small copies in memory."
+sidebar:
+  label: "Caching"
+---
+
+Openmers keeps three kinds of copies. None of them is the truth. If a copy is missing, the database is asked.
+
+| Copy | Holds | Ends |
+| --- | --- | --- |
+| Cached answers on Cloudflare | `GET /api/catalog/...` without a session | When its tag is purged, or by age |
+| Hot configuration | Channels, promotions, shipping, tax | When its version changes, checked every 30 seconds |
+| `platform.cache` | Sessions and similar | After its own time |
+
+Carts, accounts and everything under `/rpc` are never cached.
+
+## How does an answer know when it is old?
+
+It carries tags of what it shows. Changing something purges its tag.
+
+| Tag | Purged when |
+| --- | --- |
+| `product:<id>` | The product, its price or stock level changes |
+| `catalog` | A list could contain other products than before |
+| `pl:<id>` | A price list changes |
+| `menu:<id>`, `pages`, `blog` | Content changes |
+| `shell` | The theme, languages or apps change |
+
+```ts
+await ctx.platform.purge([productTag(product.publicId), CATALOG_LISTINGS])
+```
+
+Purge after the write, never before. Otherwise a visitor in between stores the old answer again. Take the names from `packages/core/src/features/cache/tags.ts`.
+
+## Who shares a cached answer?
+
+Everyone with the same channel, language, currency and price lists. This is `ctx.segment`. Put it into the key when you store something that depends on them, or a company's prices end up with others.
+
+## How do you keep configuration in memory?
+
+`createHotCache` asks a cheap version number first and loads only after a change:
+
+```ts
+const rules = createHotCache({
+  cache: platform.cache,
+  key: "gift-rules",
+  version: () => readVersion(platform),
+  load: () => loadRules(platform),
+  now: () => Date.now(),
+})
+```
+
+Do not cache what decides about money or stock. Those reads go to `platform.db`.

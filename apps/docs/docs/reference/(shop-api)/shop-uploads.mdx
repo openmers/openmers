@@ -1,0 +1,58 @@
+---
+title: "Shop API: Uploads"
+description: "Calls of the Shop API under uploads, with input and answer."
+sidebar:
+  label: "Uploads"
+---
+
+## uploads.create
+
+A ticket to upload an image for a personalized item.
+
+`POST /rpc/shop/uploads/create`
+
+**Input**
+
+```ts
+{
+  mime: string // up to 100 characters
+  bytes: number // 1 to 10485760
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+  uploadUrl: string
+  headers: Record<string, string>
+  expiresAt: number
+}
+```
+
+## uploads.confirm
+
+Checks the uploaded image.
+
+`POST /rpc/shop/uploads/confirm`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+  status: "ready" | "rejected"
+  width: number | null
+  height: number | null
+  reason: "too_large" | "type" | "dimensions" | null
+}
+```

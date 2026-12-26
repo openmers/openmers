@@ -1,0 +1,71 @@
+---
+title: "How do you test the core and the admin?"
+description: "Tests on both databases, calls through the whole API, races, screens and the full order path."
+sidebar:
+  label: "Testing"
+---
+
+Tests stand next to the code as `*.test.ts` and run with Vitest from the root of the repository.
+
+```bash
+pnpm exec vitest run packages/core/src/features/wishlist
+pnpm test
+```
+
+The first command runs one folder, the second everything. [Testing an app](/develop/app-testing) has its own page.
+
+## How do you test logic?
+
+`describeOnTargets` runs the same test on SQLite and on D1 in the local Workers runtime. Every test gets an empty database with all migrations.
+
+```ts
+import { describeOnTargets } from "@openmers/test-utils"
+import { sqlitePlatform } from "../__testing__/sqlitePlatform"
+
+describeOnTargets("wishlist", (getDb) => {
+  it("is off until someone switches it on", async () => {
+    const platform = sqlitePlatform(getDb())
+    expect(await getWishlistSettings(platform.db)).toEqual({ enabled: false })
+  })
+})
+```
+
+Pass the time in. A test that depends on the real clock fails one day.
+
+## How do you test a call?
+
+`harness` starts the whole API in memory, with sessions, permissions and rate limits.
+
+```ts
+const h = await harness()
+const cookie = await setupAndLogin(h)
+const res = await h.call("savedViews/create", view, cookie)
+expect(res.status).toBe(200)
+```
+
+`scopedAdmin(["orders:read"])` gives you the owner and a second person with only those permissions. Test with that person that the call is refused.
+
+## How do you test two people at once?
+
+`describeRaceOnTargets` opens several connections to one database. Start both commands with `Promise.all` and check that exactly one won. Do this for everything about stock, money and numbers that must be unique. Examples are in `integration-tests/race`.
+
+## How do you test a screen?
+
+```tsx
+mockApi({ "admin.giftCards.list": () => ({ items: [], nextCursor: null }) })
+renderApp("/gift-cards")
+expect(await screen.findByText("No gift cards yet.")).toBeVisible()
+```
+
+`renderApp` shows the real admin at an address, and `mockApi` answers its calls. Find elements by role and text, as a person does.
+
+## What else is there?
+
+| Folder | Tests |
+| --- | --- |
+| `integration-tests/money` | From the cart to payment and refund, on Node.js and in the Workers runtime |
+| `integration-tests/contract` | That the contract only grew |
+| `integration-tests/load` | Speed under load |
+| `integration-tests/agent` | The assistant with a model |
+
+A bug that you fix gets a test that fails without the fix.

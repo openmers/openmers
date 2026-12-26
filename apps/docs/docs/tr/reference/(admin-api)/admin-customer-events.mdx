@@ -1,0 +1,86 @@
+---
+title: "Admin API: Customer events"
+description: "Admin API'nin customerEvents altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Customer events"
+---
+
+## customerEvents.get
+
+Read the channel's pixels and whether it asks consent.
+
+`POST /rpc/admin/customerEvents/get` Yetki: `settings:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  askConsent: boolean
+  pixels: {
+    id: string
+    name: string // up to 60 characters
+    purpose: "analytics" | "marketing"
+    enabled: boolean
+    kind: "google"
+    tag: string
+  } | {
+    id: string
+    name: string // up to 60 characters
+    purpose: "analytics" | "marketing"
+    enabled: boolean
+    kind: "meta"
+    tag: string
+  } | {
+    id: string
+    name: string // up to 60 characters
+    purpose: "analytics" | "marketing"
+    enabled: boolean
+    kind: "custom"
+    code: string // up to 20000 characters
+  }[] // up to 10
+}
+```
+
+## customerEvents.update
+
+Replace the channel's pixels. kind google takes a G- or AW- tag, meta the pixel number, custom JavaScript that calls analytics.subscribe(event, callback) with page_viewed, product_viewed, collection_viewed, search_submitted, product_added_to_cart, cart_viewed, checkout_started, checkout_completed or all_events.
+
+`POST /rpc/admin/customerEvents/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  askConsent: boolean
+  pixels: {
+    id: string
+    name: string // up to 60 characters
+    purpose: "analytics" | "marketing"
+    enabled: boolean
+    kind: "google"
+    tag: string
+  } | {
+    id: string
+    name: string // up to 60 characters
+    purpose: "analytics" | "marketing"
+    enabled: boolean
+    kind: "meta"
+    tag: string
+  } | {
+    id: string
+    name: string // up to 60 characters
+    purpose: "analytics" | "marketing"
+    enabled: boolean
+    kind: "custom"
+    code: string // up to 20000 characters
+  }[] // up to 10
+}
+```
+
+**Yanıt**: Şununla aynı: [`customerEvents.get`](#customereventsget)

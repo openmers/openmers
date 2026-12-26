@@ -1,0 +1,49 @@
+---
+title: "How are files uploaded and stored?"
+description: "Public and private storage, the three steps of an upload, picture sizes and signed links."
+sidebar:
+  label: "Files and pictures"
+---
+
+Files are on the disk, in an S3-compatible storage or in R2. Code uses `platform.storage` and does not notice the difference. The key says who may read a file: `public/...` has an open address, `private/...` needs a signed link.
+
+## How does an upload work?
+
+The file does not pass through the API. The browser asks for a ticket, sends the file to the address in it, and has the result checked.
+
+```ts
+const ticket = await rpc.admin.media.create({
+  mime: file.type,
+  bytes: file.size,
+  fileName: file.name,
+})
+await fetch(ticket.uploadUrl, { method: "PUT", headers: ticket.headers, body: file })
+const { status, reason } = await rpc.admin.media.confirm({ id: ticket.id })
+```
+
+`confirm` reads the first bytes and compares them with the type that was promised, so a renamed program is not taken for a picture. It measures the picture and makes the smaller sizes. What was never confirmed is deleted later.
+
+In the admin, `lib/uploadMedia.ts` does all three steps. In [apps](/develop/app-pages) it is `shop.upload(file)`. Visitors upload pictures for personalized goods with [`uploads`](/reference/shop-uploads).
+
+## Which sizes does a picture have?
+
+WebP versions 320, 640 and 1000 pixels wide, never larger than the original. Change the widths with `images.widths` in `store.config.ts`. Answers of the catalog have them ready in `srcset`:
+
+```astro
+<img src={image.url} srcset={image.srcset} sizes="(min-width: 768px) 33vw, 100vw" alt="" />
+```
+
+Only pictures uploaded afterwards get new widths.
+
+## How do you store a file yourself?
+
+```ts
+await ctx.platform.storage.put(`private/exports/${id}.csv`, csv, { contentType: "text/csv" })
+const link = await ctx.platform.storage.signedUrl(`private/exports/${id}.csv`, {
+  method: "GET",
+  expiresIn: 300,
+  now: ctx.now,
+})
+```
+
+Everything with personal data goes under `private/`. Check who asks before you sign a link, because whoever has it can open it until it ends.

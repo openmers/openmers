@@ -1,0 +1,100 @@
+---
+title: "Admin API: Checkout"
+description: "Admin API'nin checkout altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Checkout"
+---
+
+## checkout.options.get
+
+Read this channel's tipping, order number and quantity limit settings.
+
+`POST /rpc/admin/checkout/options/get` Yetki: `settings:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  tipping: boolean
+  tipPercents: number[] // up to 4
+  maxQuantity: number | null
+  orderPrefix: string
+  orderSuffix: string
+  orderYearly: boolean
+}
+```
+
+## checkout.options.update
+
+Set tips at checkout, the prefix, suffix and yearly restart of order numbers, and the most pieces of one item a cart may hold.
+
+`POST /rpc/admin/checkout/options/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  tipping?: boolean
+  tipPercents?: number[] // up to 4
+  maxQuantity?: number | null
+  orderPrefix?: string
+  orderSuffix?: string
+  orderYearly?: boolean
+}
+```
+
+**Yanıt**: Şununla aynı: [`checkout.options.get`](#checkoutoptionsget)
+
+## checkout.fields.get
+
+Read which checkout address fields are required, optional or hidden in this channel.
+
+`POST /rpc/admin/checkout/fields/get` Yetki: `settings:read`
+
+**Girdi**
+
+```ts
+Record<string, unknown>
+```
+
+**Yanıt**
+
+```ts
+{
+  company: "required" | "optional" | "hidden"
+  addressLine2: "required" | "optional" | "hidden"
+  phone: "required" | "optional" | "hidden"
+  district: "required" | "optional" | "hidden"
+  state: "required" | "optional" | "hidden"
+  postalCode: "required" | "optional" | "hidden"
+  taxId: "required" | "optional" | "hidden"
+}
+```
+
+## checkout.fields.update
+
+Set checkout address fields (company, addressLine2, phone, district, state, postalCode) to required, optional or hidden for this channel.
+
+`POST /rpc/admin/checkout/fields/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  company?: "required" | "optional" | "hidden"
+  addressLine2?: "required" | "optional" | "hidden"
+  phone?: "required" | "optional" | "hidden"
+  district?: "required" | "optional" | "hidden"
+  state?: "required" | "optional" | "hidden"
+  postalCode?: "required" | "optional" | "hidden"
+  taxId?: "required" | "optional" | "hidden"
+}
+```
+
+**Yanıt**: Şununla aynı: [`checkout.fields.get`](#checkoutfieldsget)

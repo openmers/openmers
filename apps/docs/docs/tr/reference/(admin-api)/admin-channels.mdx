@@ -1,0 +1,157 @@
+---
+title: "Admin API: Channels"
+description: "Admin API'nin channels altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Channels"
+---
+
+## channels.list
+
+List sales channels with currency and language.
+
+`POST /rpc/admin/channels/list` Yetki: `channels:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  code: string
+  statementName: string | null
+  defaultCurrency: string
+  currencies: string[]
+  defaultLang: string
+  isDefault: boolean
+}[]
+```
+
+## channels.get
+
+Read one channel's settings and domains.
+
+`POST /rpc/admin/channels/get` Yetki: `channels:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  code: string
+  statementName: string | null
+  defaultCurrency: string
+  currencies: string[]
+  defaultLang: string
+  isDefault: boolean
+  syncPrices: boolean
+  langs: string[]
+  unpublishedLangs: string[]
+  timezone: string
+  version: number
+  domains: {
+    domain: string
+    isPrimary: boolean
+    secondaryMode: "redirect" | "serve" | null
+    defaultLang: string | null
+  }[]
+}
+```
+
+## channels.update
+
+Update a channel's store name, default currency, timezone and languages: add, publish, hide or remove one.
+
+`POST /rpc/admin/channels/update` Yetki: `channels:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  statementName?: string | null
+  syncPrices?: boolean
+  defaultCurrency: string
+  currencies: string[] // up to 50
+  defaultLang: string // up to 10 characters
+  langs: string[] // up to 50
+  unpublishedLangs?: string[] // up to 50
+  timezone: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  id: string
+  version: number
+}
+```
+
+## channels.domains.add
+
+Add a domain to a channel.
+
+`POST /rpc/admin/channels/domains/add` Yetki: `channels:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  domain: string // up to 253 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## channels.domains.remove
+
+Remove a domain from a channel.
+
+`POST /rpc/admin/channels/domains/remove` Yetki: `channels:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  domain: string // up to 253 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`channels.domains.add`](#channelsdomainsadd)
+
+## channels.domains.setPrimary
+
+Make one of a channel's domains its primary address.
+
+`POST /rpc/admin/channels/domains/setPrimary` Yetki: `channels:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  domain: string // up to 253 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`channels.domains.add`](#channelsdomainsadd)

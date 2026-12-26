@@ -1,0 +1,81 @@
+---
+title: "Admin API: Api keys"
+description: "Admin API'nin apiKeys altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Api keys"
+---
+
+## apiKeys.list
+
+List machine API keys without their secrets.
+
+`POST /rpc/admin/apiKeys/list` Yetki: `apiKeys:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  name: string
+  keyPrefix: string
+  permissions: string[]
+  channelIds: string[] | null
+  lastUsedAt: number | null
+  expiresAt: number | null
+  revokedAt: number | null
+  createdAt: number
+}[]
+```
+
+## apiKeys.create
+
+Issue a machine API key; the secret is shown once in the result.
+
+`POST /rpc/admin/apiKeys/create` Yetki: `apiKeys:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 100 characters
+  permissions: string[] // up to 200
+  channelIds?: string[] // up to 50
+  prefix?: "live" | "test"
+  expiresAt?: number
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  publicId: string
+  key: string
+  keyPrefix: string
+}
+```
+
+## apiKeys.revoke
+
+Revoke a machine API key for good.
+
+`POST /rpc/admin/apiKeys/revoke` Yetki: `apiKeys:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```

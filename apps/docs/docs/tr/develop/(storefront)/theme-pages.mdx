@@ -1,0 +1,90 @@
+---
+title: "Vitrine nasıl sayfa eklenir?"
+description: "Bir adresin sayfaya dönüşmesi, verinin yüklendiği yer ve kendi sayfanızı eklemek."
+sidebar:
+  label: "Temanın sayfaları"
+---
+
+Vitrin, sayfaları sunucuda hazırlayan bir Astro uygulamasıdır. Görünümünü [Temalar](/develop/themes) sayfası anlatır. Bu sayfa verinin nereden geldiğini ve nasıl sayfa ekleneceğini gösterir.
+
+## Adres nasıl sayfaya dönüşür?
+
+| Bölüm | Ne yapar? |
+| --- | --- |
+| `src/middleware.ts` | Mağazayı, pazarı ve dili bulur, formları korur |
+| `src/pages/` | Her sabit adres için bir dosya. Ürün, koleksiyon ve içerik için `[...path].astro` |
+| `src/lib/` | Veriyi yükler ve formları işler, düz TypeScript'tir |
+| `src/themes/default/templates/` | Sayfayı gelen değerlerle çizer |
+
+Şablon hiçbir şey yüklemez. Böylece satın almayı bozmadan yeniden tasarlanabilir, mantık da tarayıcı olmadan test edilebilir.
+
+## Sayfa nasıl eklenir?
+
+Bu örnek, bir koleksiyonun ürünlerini gösteren `/care` sayfasını ekler.
+
+<Steps>
+<Step title="Veriyi yükleyin">
+
+```ts title="src/lib/carePage.ts"
+import { createShopApi } from "./api"
+import { type VisitorContext, visitorFrom } from "./visitor"
+
+export async function loadCarePage(context: VisitorContext, lang: string) {
+  const api = createShopApi(lang, visitorFrom(context))
+  const collection = await api.catalog.collection({ slug: "care" })
+  const { items } = await api.catalog.list({ collection: collection.publicId, limit: 12 })
+  return { title: collection.name, items }
+}
+```
+
+</Step>
+<Step title="Çizin">
+
+```astro title="src/themes/default/templates/care.astro"
+---
+import Layout from "../Layout.astro"
+import Button from "../components/ui/Button.astro"
+
+const { lang, defaultLang, title, items } = Astro.props
+---
+
+<Layout title={title} lang={lang} defaultLang={defaultLang} canonicalPath="/care" description="">
+  <h1 class="mb-6 text-3xl font-semibold">{title}</h1>
+  <ul class="grid gap-4 sm:grid-cols-3">
+    {items.map((item) => <li><Button href={`/products/${item.slug}`} variant="link">{item.name}</Button></li>)}
+  </ul>
+</Layout>
+```
+
+</Step>
+<Step title="Adres verin">
+
+```astro title="src/pages/[lang]/care.astro"
+---
+import { loadCarePage } from "../../lib/carePage"
+import CareView from "../../themes/default/templates/care.astro"
+
+const { lang, defaultLang } = Astro.locals
+const page = await loadCarePage(Astro, lang)
+---
+
+<CareView {...page} lang={lang} defaultLang={defaultLang} />
+```
+
+</Step>
+</Steps>
+
+Klasörün adı `[lang]` ama ziyaretçi bunu görmez. `/care` adresini ana dil için, `/tr/care` adresini Türkçe için middleware oraya götürür.
+
+Yalnız metin içeren sayfa kod istemez. Onu paneldeki **Sayfalar** bölümünde oluşturun.
+
+## Form nasıl işlenir?
+
+Formu aynı adrese gönderin. `src/lib/cartActions.ts` içindeki sepet böyle çalışır: `FormData` okunur, çağrı yapılır, yanıt yönlendirme olur. Böylece form JavaScript olmadan çalışır ve sayfa yenilenince ikinci kez gönderilmez. Betiği yalnız daha akıcı olsun diye ekleyin.
+
+## Nelere dikkat etmeli?
+
+- Metinler `m.…()` ile gelir, şablona yazılmaz. [Çeviriler](/develop/translations) sayfasına bakın.
+- Tek kişiye ait her sayfa `cache-control: private, no-store` taşır.
+- Bağlantılar `src/lib/routes.ts` içindeki `buildPath` ile kurulur. `/products` Türkçede böyle `/urunler` olur.
+- Sayfa telefonda ve klavyeyle çalışır.
