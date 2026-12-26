@@ -42,3 +42,5 @@ const tr: typeof en = {
 
 /** What visitors of the shop read. */
 export const wordsOf = (lang: string) => (lang.startsWith("tr") ? tr : en)
+
+export type Words = ReturnType<typeof wordsOf>

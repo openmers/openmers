@@ -19,7 +19,7 @@ import { Send } from "@openmers/ui/icons"
 import { type FormEvent, useState } from "react"
 import { colorsOf, type Look } from "../lib/look"
 import { wordsOf } from "../storefront/words"
-import type { adminWordsOf } from "./words"
+import type { AdminWords } from "./words"
 
 const VARIANTS = { filled: "primary", outline: "secondary", plain: "transparent" } as const
 
@@ -33,7 +33,7 @@ export function Settings({
   saved: Look
   /** Where the choice of a color starts. */
   suggested: string
-  words: ReturnType<typeof adminWordsOf>
+  words: AdminWords
   lang: string
 }) {
   const [look, setLook] = useState(saved)

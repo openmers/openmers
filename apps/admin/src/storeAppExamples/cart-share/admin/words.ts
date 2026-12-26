@@ -56,3 +56,5 @@ const tr: typeof en = {
 
 /** What the staff reads. */
 export const adminWordsOf = (lang: string) => (lang.startsWith("tr") ? tr : en)
+
+export type AdminWords = ReturnType<typeof adminWordsOf>
