@@ -1,0 +1,41 @@
+---
+title: "Direction"
+description: "Tells the parts inside whether the language runs from right to left."
+sidebar:
+  label: "Direction"
+---
+
+![Direction](/components/shop-ui-direction.webp)
+
+## Example
+
+```tsx
+import { DirectionProvider, Label, Switch } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <DirectionProvider dir="rtl">
+      <div dir="rtl" className="flex items-center gap-2">
+        <Switch id="news" defaultChecked />
+        <Label htmlFor="news">أخبار المتجر</Label>
+      </div>
+    </DirectionProvider>
+  )
+}
+```
+
+## Parts and props
+
+### DirectionProvider
+
+```ts
+function DirectionProvider(props: ComponentProps<typeof Direction.DirectionProvider> & {
+  direction?: ComponentProps<typeof Direction.DirectionProvider>["dir"];
+}): JSX.Element;
+```
+
+### useDirection
+
+```ts
+const useDirection: typeof Direction.useDirection;
+```

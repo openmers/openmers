@@ -1,0 +1,530 @@
+---
+title: "Çekirdek: Koleksiyonlar"
+description: "Elle veya kuralla oluşan ürün grupları."
+sidebar:
+  label: "Koleksiyonlar"
+---
+
+```ts
+import { createCollection } from "@openmers/core"
+```
+
+## İşlevler
+
+### addCollectionProducts
+
+Adds products without touching existing members; each product's variants are linked.
+
+```ts
+function addCollectionProducts(ctx: CollectionAdminCtx, input: SetCollectionProductsInput): Promise<{
+  publicId: string;
+  productPublicIds: string[];
+}>;
+```
+
+### collectionPageSize
+
+```ts
+function collectionPageSize(limit: number | undefined): number;
+```
+
+### createCollection
+
+Collection + translations + channel links + audit in one `atomic()`. A new record joins the caller's channel and the default channel; no product read model depends on it yet.
+
+```ts
+function createCollection(ctx: CollectionAdminCtx, input: CreateCollectionInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### deleteCollection
+
+Soft delete (sets `deleted_at`), versioned like a product. A collection with live children is refused (`CONFLICT`); every member product is reindexed so its read model drops this collection.
+
+```ts
+function deleteCollection(ctx: CollectionAdminCtx, input: {
+  publicId: string;
+  version: number;
+}): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### duplicateCollection
+
+Hidden copy of a collection in one `atomic()`: same parent (appended last), filters, robots and manual membership; each name gets " (copy)" and a free slug. No channel links, so it is visible nowhere until assigned.
+
+```ts
+function duplicateCollection(ctx: CollectionAdminCtx, input: {
+  publicId: string;
+}): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### effectiveProductCounts
+
+Per-collection product counts after inheritance: an inheriting collection counts only variants that its ancestors also contain. Reads the page's collections plus their ancestors, not the whole table.
+
+```ts
+function effectiveProductCounts(db: Db, ids: readonly number[]): Promise<Map<number, number>>;
+```
+
+### effectiveVariantIds
+
+Effective variant set of a collection: its own manual membership intersected with every ancestor it inherits from. Manual membership is the only filter source until rule filters exist, so an inheriting collection is the documented "intersection → subset" of its ancestors.
+
+```ts
+function effectiveVariantIds(collection: FilterNode, members: ReadonlyMap<number, ReadonlySet<number>>, byId: ReadonlyMap<number, FilterNode>): Set<number>;
+```
+
+### filterInheritedMemberships
+
+Drops `(variant, collection)` pairs whose collection inherits a filter from an ancestor that does not contain the same variant. The input is the full membership of a variant chunk, so ancestors appear.
+
+```ts
+function filterInheritedMemberships(rows: readonly {
+  variantId: number;
+  collectionId: number;
+}[], byId: ReadonlyMap<number, FilterNode>): {
+  variantId: number;
+  collectionId: number;
+}[];
+```
+
+### getCollection
+
+Normalized admin read: collection, translations, channels, parent and effective member products.
+
+```ts
+function getCollection(ctx: Pick<CollectionAdminCtx, "platform" | "lang">, publicId: string): Promise<CollectionDetail | null>;
+```
+
+### inheritedAncestorIds
+
+Internal ids of the ancestors whose filters (and membership) the collection also applies.
+
+```ts
+function inheritedAncestorIds(collection: FilterNode, byId: ReadonlyMap<number, FilterNode>): number[];
+```
+
+### inheritedBranchReindexStatements
+
+Reindex statements for the products of every descendant that inherits from the changed collection. Only the branch below `collectionId` is walked, one level at a time; a child propagates the change further only when it itself inherits. Callers merge the result into their own atomic write.
+
+```ts
+function inheritedBranchReindexStatements(db: Db, collectionId: number, now: number, requestId?: string, guard?: SQL): Promise<AtomicStatement[]>;
+```
+
+### listCollections
+
+Keyset page over `(position, public_id)` ascending; a parent filter keeps the tree readable.
+
+```ts
+function listCollections(ctx: Pick<CollectionAdminCtx, "platform" | "channel" | "lang">, input?: ListCollectionsInput): Promise<{
+  items: CollectionListItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### loadFilterNodes
+
+Loads the given collections and every ancestor filter resolution needs. The walk follows `parent_id` upward in rounds, so it reads what the tree actually has rather than assuming the depth cap.
+
+```ts
+function loadFilterNodes(db: Db, ids: readonly number[]): Promise<Map<number, FilterNode>>;
+```
+
+### moveCollection
+
+Re-parents and positions one collection; cycles and the depth cap are refused, also at write time.
+
+```ts
+function moveCollection(ctx: CollectionAdminCtx, input: MoveCollectionInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### removeCollectionProducts
+
+Removes the products' variants; a product that is not a member simply has nothing to delete.
+
+```ts
+function removeCollectionProducts(ctx: CollectionAdminCtx, input: SetCollectionProductsInput): Promise<{
+  publicId: string;
+  productPublicIds: string[];
+}>;
+```
+
+### reorderCollectionProducts
+
+Moves one member product to `position` and renumbers the order 0..n-1. Only products whose position changes are written and reindexed (the storefront reads the copy in `catalog_index_collections`).
+
+```ts
+function reorderCollectionProducts(ctx: CollectionAdminCtx, input: ReorderCollectionProductsInput): Promise<{
+  publicId: string;
+  productPublicIds: string[];
+}>;
+```
+
+### resolveFilters
+
+Effective filter set: the collection's own filters followed by those of every ancestor it inherits from. Filters are ANDed by consumers, so order only keeps own filters first.
+
+```ts
+function resolveFilters(collection: FilterNode, byId: ReadonlyMap<number, FilterNode>): CollectionFilterOp[];
+```
+
+### setCollectionChannels
+
+Replaces the collection's channel set in one `atomic()`. An empty list is allowed and means the collection is visible on no channel. Every member product is reindexed.
+
+```ts
+function setCollectionChannels(ctx: CollectionAdminCtx, input: SetCollectionChannelsInput): Promise<{
+  publicId: string;
+  channelIds: string[];
+}>;
+```
+
+### setCollectionProducts
+
+Replaces the whole membership: the underlying `collection_variants` rows of every variant.
+
+```ts
+function setCollectionProducts(ctx: CollectionAdminCtx, input: SetCollectionProductsInput): Promise<{
+  publicId: string;
+  productPublicIds: string[];
+}>;
+```
+
+### syncRuleMemberships
+
+Rewrites the product's rows in every rule-based collection from its current facet values (product values apply to each variant). Runs at the start of the product's reindex, so any product, variant or facet link change that reindexes the product also refreshes its rule membership. Idempotent.
+
+```ts
+function syncRuleMemberships(platform: Platform, productPublicId: string): Promise<void>;
+```
+
+### updateCollection
+
+Versioned update, mirroring products: translation/audit/outbox writes carry the old-version guard and the version-bumping `UPDATE` is last. Affected member products are reindexed because a collection's name, slug and visibility reach their read model.
+
+```ts
+function updateCollection(ctx: CollectionAdminCtx, input: UpdateCollectionInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+## Hatalar ve sınıflar
+
+### CollectionError
+
+```ts
+class CollectionError extends DomainError<CollectionErrorCode> {
+  readonly code: CollectionErrorCode;
+  constructor(code: CollectionErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### COLLECTION_PAGE_DEFAULT
+
+```ts
+const COLLECTION_PAGE_DEFAULT = 100;
+```
+
+### COLLECTION_PAGE_MAX
+
+```ts
+const COLLECTION_PAGE_MAX = 250;
+```
+
+### COLLECTION_RULES_EVENT
+
+```ts
+const COLLECTION_RULES_EVENT = "collection.rules";
+```
+
+### MAX_FILTER_DEPTH
+
+Collections nest at most three levels (root = 1), so a chain never includes a fourth node.
+
+```ts
+const MAX_FILTER_DEPTH = 3;
+```
+
+### MAX_RULE_VALUES
+
+Keeps the value lookup (facet code + value code per value) under D1's bound-parameter limit.
+
+```ts
+const MAX_RULE_VALUES = 40;
+```
+
+### RECOMPUTE_PAGE_MAX
+
+Collections visited per page while walking one branch (never the whole table).
+
+```ts
+const RECOMPUTE_PAGE_MAX = 100;
+```
+
+### collectionRulesHandler
+
+One chunk after a rule change: enqueues `reindex(product)` for the next candidates (each reindex syncs the product's rule membership) and chains the next chunk. Stops when the rule was removed.
+
+```ts
+const collectionRulesHandler: JobHandler;
+```
+
+## Türler
+
+### CollectionAdminCtx
+
+The part of `Ctx` collection writes need; the audit actor is derived from it.
+
+```ts
+type CollectionAdminCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now" | "requestId" | "lang">;
+```
+
+### CollectionDetail
+
+```ts
+type CollectionDetail = {
+  publicId: string;
+  version: number;
+  parentId: string | null;
+  position: number;
+  inheritFilters: boolean;
+  inheritedFilters: CollectionInheritedFilters[];
+  /** `null` for a manual collection. */
+  rule: Required<CollectionRule> | null;
+  robots: string | null;
+  imageMediaId: string | null;
+  imageUrl: string | null;
+  defaultSort: CatalogSort;
+  translations: CollectionTranslation[];
+  channelIds: string[];
+  productPublicIds: string[];
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### CollectionErrorCode
+
+Expected collection admin errors are typed, not values.
+
+```ts
+type CollectionErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT";
+```
+
+### CollectionFilterOp
+
+One stored collection filter operation; `args` is opaque to the resolver.
+
+```ts
+type CollectionFilterOp = {
+  code: string;
+  args: Record<string, unknown>;
+};
+```
+
+### CollectionInheritedFilters
+
+One filter-bearing ancestor in the inheritance chain, nearest first.
+
+```ts
+type CollectionInheritedFilters = {
+  publicId: string;
+  name: string;
+  filters: CollectionFilterOp[];
+};
+```
+
+### CollectionListItem
+
+```ts
+type CollectionListItem = {
+  publicId: string;
+  version: number;
+  parentId: string | null;
+  position: number;
+  name: string;
+  slug: string;
+  productCount: number;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### CollectionPatch
+
+```ts
+type CollectionPatch = {
+  robots?: string | null;
+  inheritFilters?: boolean;
+  /** Library image `public_id`; `null` removes it. */
+  imageMediaId?: string | null;
+  defaultSort?: CatalogSort;
+};
+```
+
+### CollectionRule
+
+```ts
+type CollectionRule = {
+  match: CollectionRuleMatch;
+  values: CollectionRuleValue[];
+  conditions?: RuleCondition[];
+};
+```
+
+### CollectionRuleMatch
+
+```ts
+type CollectionRuleMatch = "all" | "any";
+```
+
+### CollectionRuleValue
+
+```ts
+type CollectionRuleValue = {
+  facetCode: string;
+  code: string;
+};
+```
+
+### CollectionTranslation
+
+```ts
+type CollectionTranslation = {
+  lang: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+};
+```
+
+### CollectionTranslationInput
+
+One language row; a missing slug is generated and a given one is normalized.
+
+```ts
+type CollectionTranslationInput = {
+  lang: string;
+  name: string;
+  slug?: string;
+  description?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+};
+```
+
+### CreateCollectionInput
+
+```ts
+type CreateCollectionInput = {
+  publicId?: string;
+  parentId?: string | null;
+  position?: number;
+  translations: readonly CollectionTranslationInput[];
+  robots?: string | null;
+  inheritFilters?: boolean;
+  /** Library image `public_id`; `null` removes it. */
+  imageMediaId?: string | null;
+  defaultSort?: CatalogSort;
+  /** Raw filter operations are not accepted; a non-empty list is rejected (use `rule`). */
+  filters?: readonly unknown[];
+  /** Facet value rule; the collection's members then follow it. Missing or `null` = manual. */
+  rule?: CollectionRule | null;
+};
+```
+
+### FilterNode
+
+The fields filter resolution needs; a subset of a `collections` row.
+
+```ts
+type FilterNode = {
+  id: number;
+  parentId: number | null;
+  inheritFilters: boolean;
+  filters: readonly CollectionFilterOp[] | null;
+};
+```
+
+### ListCollectionsInput
+
+```ts
+type ListCollectionsInput = {
+  cursor?: string;
+  limit?: number;
+  /** Root only (`null`), children of one parent, or everything (omitted). */
+  parentId?: string | null;
+  /** Name or slug contains this text (any language); searches every level, ignoring `parentId`. */
+  q?: string;
+};
+```
+
+### MoveCollectionInput
+
+```ts
+type MoveCollectionInput = {
+  publicId: string;
+  parentId: string | null;
+  position: number;
+};
+```
+
+### ReorderCollectionProductsInput
+
+```ts
+type ReorderCollectionProductsInput = {
+  publicId: string;
+  productPublicId: string;
+  /** 0-based target index in the collection order; past the end means last. */
+  position: number;
+};
+```
+
+### SetCollectionChannelsInput
+
+```ts
+type SetCollectionChannelsInput = {
+  publicId: string;
+  /** Channel `public_id`s; an empty list means the collection is visible nowhere. */
+  channelIds: readonly string[];
+};
+```
+
+### SetCollectionProductsInput
+
+```ts
+type SetCollectionProductsInput = {
+  publicId: string;
+  productPublicIds: readonly string[];
+};
+```
+
+### UpdateCollectionInput
+
+```ts
+type UpdateCollectionInput = {
+  publicId: string;
+  version: number;
+  translations?: readonly CollectionTranslationInput[];
+  patch: CollectionPatch;
+  filters?: readonly unknown[];
+  /** `undefined` keeps the mode, `null` turns a rule collection manual (members are kept). */
+  rule?: CollectionRule | null;
+};
+```

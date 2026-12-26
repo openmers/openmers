@@ -1,0 +1,32 @@
+---
+title: "Tables: Custom fields"
+description: "field_definitions"
+sidebar:
+  label: "Custom fields"
+---
+
+## field_definitions
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `entity` | text |  | `product`, `variant`, ...: the kind of record the field belongs to |
+| `key` | text |  |  |
+| `name` | text |  |  |
+| `description` | text | may be empty |  |
+| `type` | text |  |  |
+| `list` | integer | has a default |  |
+| `translated` | integer | has a default | the value is kept per language |
+| `rules` | json |  |  |
+| `public` | integer | has a default | shown in the shop, under `labels[lang]` when there is one |
+| `labels` | json |  |  |
+| `position` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `field_definitions_public_id_uq`: `public_id` (unique)
+- `field_definitions_entity_key_uq`: `entity`, `key` (unique)
+- `field_definitions_entity_position_idx`: `entity`, `position`

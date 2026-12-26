@@ -1,0 +1,998 @@
+---
+title: "Çekirdek: Katalog dizini"
+description: "Listelerin ve aramanın arkasındaki okuma modeli."
+sidebar:
+  label: "Katalog dizini"
+---
+
+```ts
+import { buildIndexRows } from "@openmers/core"
+```
+
+## İşlevler
+
+### buildIndex
+
+Every read-model row of the product across its channels and languages.
+
+```ts
+function buildIndex(source: ProductSource, thresholdsByChannel?: ReadonlyMap<number, number>): BuiltIndex;
+```
+
+### buildIndexRows
+
+`catalog_index` rows and the match rows for one channel. The `group_first` row carries the product aggregate: price range over all channel variants, the union of public facets and collections, and the only FTS row (all SKUs). Match rows point at the `group_first` variant, so lists, counts and search are one card per product. Match rows are language independent and written once per channel.
+
+```ts
+function buildIndexRows(source: ProductSource, channel: SourceChannel, thresholds?: BucketThresholds): {
+  rows: IndexRow[];
+  facets: MatchRow[];
+  collections: MatchRow[];
+};
+```
+
+### buildProductView
+
+`product_view.data` for one (channel, language): everything the product page needs in one row. Prices are the default price list tiers; segment prices are overlaid at request time. No internal id. `null` when the product is not shown there (no channel variant or no translation at all).
+
+```ts
+function buildProductView(source: ProductSource, channel: SourceChannel, lang: string, thresholds?: BucketThresholds): ViewRow | null;
+```
+
+### encodePostCursor
+
+Opaque cursor over `(published_at, id)` descending.
+
+```ts
+function encodePostCursor(publishedAt: number, id: number): string;
+```
+
+### facetCounts
+
+```ts
+function facetCounts(ctx: CatalogIndexCtx, input?: FacetCountsInput): Promise<FacetCount[]>;
+```
+
+### facetCountsQuery
+
+Products per public facet value under the current filters: `GROUP BY facet_value_id` over the channel's PK range of `catalog_index_facets`; the card must exist in the language. A search term (`match`) keeps only the products that the FTS query returns. Cacheable per segment.
+
+```ts
+function facetCountsQuery(input: {
+  channelId: number;
+  lang: string;
+  filters: readonly MatchFilter[];
+  match?: string;
+}): AtomicStatement;
+```
+
+### foldText
+
+Lowercase, strip combining marks, apply the language's letter folds.
+
+```ts
+function foldText(text: string, lang: string): string;
+```
+
+### fullReindexChunk
+
+15.8: one chunk of the full reindex in `products.id` order (deleted products included, so their rows are removed). Returns the cursor to continue from, `null` when done. Each product is rewritten on its own, so an interrupted chunk is safely repeated from the same cursor.
+
+```ts
+function fullReindexChunk(platform: Platform, input?: FullReindexInput): Promise<{
+  processed: number;
+  nextCursor: number | null;
+}>;
+```
+
+### getProductView
+
+The ready presentation model, or `null` (unknown slug, other channel, unpublished). One round trip.
+
+```ts
+function getProductView(ctx: CatalogIndexCtx, slug: string): Promise<Record<string, unknown> | null>;
+```
+
+### getProductViewQuery
+
+Product page: one `product_view` row by its PK `(channel_id, lang, slug)`.
+
+```ts
+function getProductViewQuery(input: {
+  channelId: number;
+  lang: string;
+  slug: string;
+}): AtomicStatement;
+```
+
+### getShopCollection
+
+Storefront collection page model. Only a collection linked to the current channel is visible; the requested language falls back to the channel default language when a translation is missing.
+
+```ts
+function getShopCollection(ctx: CatalogIndexCtx, slug: string): Promise<ShopCollection | null>;
+```
+
+### getShopMenu
+
+Storefront navigation read: the current channel's menu with resolved `href`s. A target that is broken, unpublished, deleted or outside the channel is dropped together with its children. An unknown or malformed handle reads as an empty menu, never an error.
+
+```ts
+function getShopMenu(ctx: CatalogIndexCtx, handle: string, lang?: string, now?: number): Promise<ShopMenu | null>;
+```
+
+### getShopPage
+
+Storefront page model. Only a published page, dated at or before now and linked to the current channel, is visible; the requested language falls back to the channel default.
+
+```ts
+function getShopPage(ctx: CatalogIndexCtx, slug: string, now?: number): Promise<ShopPage | null>;
+```
+
+### getShopPost
+
+Storefront post model. Only a published post, dated at or before now and linked to the current channel, is visible; the requested language falls back to the channel default.
+
+```ts
+function getShopPost(ctx: CatalogIndexCtx, slug: string, now?: number): Promise<ShopPost | null>;
+```
+
+### getShopPostTag
+
+Tag heading for a tag that has at least one published, dated post in the current channel; the requested language falls back to the channel default. Unknown tag 404.
+
+```ts
+function getShopPostTag(ctx: CatalogIndexCtx, slug: string, now?: number): Promise<ShopPostTagDetail | null>;
+```
+
+### listCollection
+
+Collection page: a range scan on `catalog_index_collections` + PK access (default sort).
+
+```ts
+function listCollection(ctx: CatalogIndexCtx, input: {
+  collection: string;
+  cursor?: string;
+  limit?: number;
+}): Promise<CatalogPage>;
+```
+
+### listFiltered
+
+Filtered storefront list: one card per product, keyset cursor.
+
+```ts
+function listFiltered(ctx: CatalogIndexCtx, input?: ListFilteredInput): Promise<CatalogPage>;
+```
+
+### listFilteredQuery
+
+Default sort starts from the most selective filter's match table (PK range by variant id) and checks the rest with `EXISTS`; without filters it walks the `catalog_index` PK. A named sort walks its `(channel_id, lang, group_first, key, variant_id)` index and checks every filter with `EXISTS`.
+
+```ts
+function listFilteredQuery(input: ListQueryInput): AtomicStatement;
+```
+
+### listRelatedProducts
+
+Storefront related products ("You may also like"): active, channel-visible cards only.
+
+```ts
+function listRelatedProducts(ctx: CatalogIndexCtx, productPublicId: string): Promise<CatalogPage>;
+```
+
+### listShopPosts
+
+Newest-first published posts in the current channel, optionally filtered by tag slug.
+
+```ts
+function listShopPosts(ctx: CatalogIndexCtx, input?: {
+  tag?: string;
+  cursor?: string;
+  limit?: number;
+}, now?: number): Promise<ShopPostList>;
+```
+
+### productFeed
+
+Products for shopping sites, a page of products at a time and one item per variant. It reads the product pages' own model, so number, price and stock are what the linked page shows. Products kept from search engines stay out, as in the sitemap.
+
+```ts
+function productFeed(ctx: CatalogIndexCtx, input: {
+  cursor?: string;
+  limit?: number;
+}): Promise<{
+  items: FeedItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### refreshSalesRanks
+
+Only changed rows are written; unsold products keep NULL.
+
+```ts
+function refreshSalesRanks(platform: Platform, now?: number): Promise<void>;
+```
+
+### reindexProduct
+
+15.7: rewrites every `(channel, language)` row of the product in one `atomic()` (idempotent; a deleted or unassigned product ends with no rows). Purges the product's cache tag and the catalog listings tag afterwards.
+
+```ts
+function reindexProduct(platform: Platform, productPublicId: string, now?: number): Promise<void>;
+```
+
+### relatedProductsQuery
+
+Related product cards of one product in the current channel/language, in the stored order.
+
+```ts
+function relatedProductsQuery(input: {
+  channelId: number;
+  lang: string;
+  productPublicId: string;
+}): AtomicStatement;
+```
+
+### resolveCollectionSlug
+
+`{ slug }` for a previously used collection slug, or `null` (unknown, deleted, other channel).
+
+```ts
+function resolveCollectionSlug(ctx: CatalogIndexCtx, slug: string): Promise<{
+  slug: string;
+} | null>;
+```
+
+### resolveCollectionSlugQuery
+
+Old collection slug -&#62; current slug of the same collection in this channel + language. The channel link and the soft-delete check are the visibility gate.
+
+```ts
+function resolveCollectionSlugQuery(input: {
+  channelId: number;
+  lang: string;
+  slug: string;
+}): AtomicStatement;
+```
+
+### resolvePageSlug
+
+`{ slug }` for an old page slug, or `null` (unknown, draft, scheduled, deleted, other channel).
+
+```ts
+function resolvePageSlug(ctx: CatalogIndexCtx, slug: string, now?: number): Promise<{
+  slug: string;
+} | null>;
+```
+
+### resolvePageSlugQuery
+
+Old page slug -&#62; current slug of the same published, dated page in this channel + language. The channel link, published status, publish date and soft-delete check are the visibility gate.
+
+```ts
+function resolvePageSlugQuery(input: {
+  channelId: number;
+  lang: string;
+  slug: string;
+  now: number;
+}): AtomicStatement;
+```
+
+### resolvePostSlug
+
+`{ slug }` for a previously used post slug, or `null`.
+
+```ts
+function resolvePostSlug(ctx: CatalogIndexCtx, slug: string, now?: number): Promise<{
+  slug: string;
+} | null>;
+```
+
+### resolvePostSlugQuery
+
+Old post slug -&#62; current slug of a published, dated post in this channel + language.
+
+```ts
+function resolvePostSlugQuery(input: {
+  channelId: number;
+  lang: string;
+  slug: string;
+  now: number;
+}): AtomicStatement;
+```
+
+### resolvePostTagSlug
+
+`{ slug }` for a previously used tag slug, or `null`.
+
+```ts
+function resolvePostTagSlug(ctx: CatalogIndexCtx, slug: string): Promise<{
+  slug: string;
+} | null>;
+```
+
+### resolvePostTagSlugQuery
+
+Old tag slug -&#62; current slug; tags are global so no channel gate is needed.
+
+```ts
+function resolvePostTagSlugQuery(input: {
+  lang: string;
+  slug: string;
+}): AtomicStatement;
+```
+
+### resolveSlug
+
+`{ slug, product }` for a previously used slug, or `null` (unknown, unpublished, other channel).
+
+```ts
+function resolveSlug(ctx: CatalogIndexCtx, slug: string): Promise<{
+  slug: string;
+  product: string;
+} | null>;
+```
+
+### resolveSlugQuery
+
+Old slug -&#62; current slug of the same product in this channel + language. The join to `product_view` is the visibility gate: a draft, unpublished or other-channel product has no row and resolves to null.
+
+```ts
+function resolveSlugQuery(input: {
+  channelId: number;
+  lang: string;
+  slug: string;
+}): AtomicStatement;
+```
+
+### resolveVariantImages
+
+The first non-empty level wins.
+
+```ts
+function resolveVariantImages(assets: readonly SourceAsset[], variant: Pick<SourceVariant, "id" | "optionValueIds">): ImageRef[];
+```
+
+### search
+
+Search over the read model: FTS5 folded prefix terms, optional filters, relevance or a named sort.
+
+```ts
+function search(ctx: CatalogIndexCtx, input: SearchInput): Promise<CatalogPage>;
+```
+
+### searchQuery
+
+Relevance order: `bm25` best first; the cursor carries the offset because the rank is not a key.
+
+```ts
+function searchQuery(input: {
+  channelId: number;
+  lang: string;
+  match: string;
+  filters?: readonly MatchFilter[];
+  offset: number;
+  limit: number;
+}): AtomicStatement;
+```
+
+### shopItems
+
+The given variants as the shop shows them, in the order asked; one that left the shop is left out.
+
+```ts
+function shopItems(ctx: CatalogIndexCtx, variantPublicIds: readonly string[]): Promise<FeedItem[]>;
+```
+
+### sitemap
+
+One sitemap page per type, ordered by integer id; visibility follows the storefront reads.
+
+```ts
+function sitemap(ctx: CatalogIndexCtx, input: {
+  type: SitemapType;
+  lang: string;
+  cursor?: string;
+  limit?: number;
+}, now?: number): Promise<SitemapPage>;
+```
+
+### startFullReindex
+
+Admin start: enqueue the first chunk.
+
+```ts
+function startFullReindex(platform: Platform, now: number): Promise<void>;
+```
+
+### toMatchQuery
+
+Free text → FTS5 MATCH expression: every folded token as a quoted prefix term, all required (AND). Quoting keeps user input out of the FTS5 query syntax. `null` when nothing searchable remains.
+
+```ts
+function toMatchQuery(query: string, lang: string): string | null;
+```
+
+### variantCards
+
+Cards of the given variants as the shop shows them; one that left the shop has none.
+
+```ts
+function variantCards(p: Pick<Platform, "batch">, input: {
+  channelId: number;
+  lang: string;
+  variantPublicIds: readonly string[];
+}): Promise<Map<string, VariantCard>>;
+```
+
+### withReferences
+
+The product page's own fields and those of its variants, with their references resolved.
+
+```ts
+function withReferences(ctx: CatalogIndexCtx, product: Record<string, unknown>, now?: number): Promise<Record<string, unknown>>;
+```
+
+## Hatalar ve sınıflar
+
+### CatalogIndexError
+
+```ts
+class CatalogIndexError extends DomainError<"INVALID_INPUT"> {
+  readonly code: "INVALID_INPUT";
+  constructor(code: "INVALID_INPUT", message: string);
+}
+```
+
+## Değerler
+
+### BESTSELLER_WINDOW_DAYS
+
+```ts
+const BESTSELLER_WINDOW_DAYS = 30;
+```
+
+### CATALOG_PAGE_MAX
+
+```ts
+const CATALOG_PAGE_MAX = 100;
+```
+
+### FULL_REINDEX_CHUNK
+
+One product takes about 11 queries, and Cloudflare D1 allows 1000 per invocation.
+
+```ts
+const FULL_REINDEX_CHUNK = 40;
+```
+
+### LANGUAGE_FOLDS
+
+Per-language letter folds applied after lowercasing; keyed by the base language subtag.
+
+```ts
+const LANGUAGE_FOLDS: Readonly<Record<string, Readonly<Record<string, string>>>>;
+```
+
+### MAX_FILTERS
+
+```ts
+const MAX_FILTERS = 10;
+```
+
+### POST_LIST_DEFAULT
+
+```ts
+const POST_LIST_DEFAULT = 20;
+```
+
+### POST_LIST_MAX
+
+```ts
+const POST_LIST_MAX = 100;
+```
+
+### PRODUCT_VIEW_MAX_BYTES
+
+```ts
+const PRODUCT_VIEW_MAX_BYTES: number;
+```
+
+### RELATED_PRODUCTS_MAX
+
+```ts
+const RELATED_PRODUCTS_MAX = 12;
+```
+
+### SITEMAP_DEFAULT
+
+```ts
+const SITEMAP_DEFAULT = 1000;
+```
+
+### SITEMAP_MAX
+
+```ts
+const SITEMAP_MAX = 1000;
+```
+
+### catalogIndexHandlers
+
+Outbox handlers of the read model: `reindex(product)`, collection rule chunks and full reindex chunks.
+
+```ts
+const catalogIndexHandlers: Readonly<Record<string, JobHandler>>;
+```
+
+## Türler
+
+### BuiltIndex
+
+```ts
+type BuiltIndex = {
+  rows: IndexRow[];
+  facets: MatchRow[];
+  collections: MatchRow[];
+  views: ViewRow[];
+};
+```
+
+### CatalogCard
+
+One card per product; no internal id leaves the read model.
+
+```ts
+type CatalogCard = {
+  product: string;
+  slug: string;
+  name: string;
+  sku: string;
+  thumb: ImageView | null;
+  priceMin: number | null;
+  priceMax: number | null;
+  /** Price before the discount of the lowest price; `null` when it is not reduced. */
+  priceWas: number | null;
+  currency: string;
+  stockBucket: StockBucket;
+  leadTimeDays: number | null;
+};
+```
+
+### CatalogIndexCtx
+
+Storefront reads only need the platform, the resolved channel and the language.
+
+```ts
+type CatalogIndexCtx = Pick<Ctx, "platform" | "channel" | "lang">;
+```
+
+### CatalogPage
+
+```ts
+type CatalogPage = {
+  items: CatalogCard[];
+  nextCursor: string | null;
+};
+```
+
+### FacetCount
+
+```ts
+type FacetCount = {
+  facet: string;
+  value: string;
+  count: number;
+};
+```
+
+### FacetCountsInput
+
+Filters plus an optional search term whose product hits the counts are narrowed to.
+
+```ts
+type FacetCountsInput = FilterInput & {
+  q?: string;
+};
+```
+
+### FeedItem
+
+One sellable variant as its product page shows it.
+
+```ts
+type FeedItem = {
+  product: string;
+  variant: string;
+  slug: string;
+  name: string;
+  /** Chosen option values, e.g. `Red / M`; empty when the product has one variant. */
+  options: string;
+  sku: string;
+  brand: string | null;
+  /** HTML of the product page. */
+  description: string | null;
+  productType: string | null;
+  googleCategory: string | null;
+  barcode: string | null;
+  /** Single-unit price of the default list; `null` for price on request. */
+  price: number | null;
+  /** Price before the discount; `null` when it is not reduced. */
+  was: number | null;
+  currency: string;
+  stockBucket: StockBucket;
+  image: ImageView | null;
+};
+```
+
+### FilterInput
+
+```ts
+type FilterInput = {
+  /** Collection `public_id`. */
+  collection?: string;
+  /** `facetCode:valueCode`, all required (AND). */
+  facets?: readonly string[];
+};
+```
+
+### ImageRef
+
+```ts
+type ImageRef = {
+  key: string;
+  width: number | null;
+  height: number | null;
+  sizes: number[];
+  alt?: string;
+};
+```
+
+### IndexRow
+
+```ts
+type IndexRow = {
+  channelId: number;
+  lang: string;
+  variantId: number;
+  productId: number;
+  productPublicId: string;
+  slug: string;
+  name: string;
+  sku: string;
+  thumb: ImageRef | null;
+  collectionIds: number[];
+  facetValueIds: number[];
+  priceMin: number | null;
+  priceMax: number | null;
+  priceWas: number | null;
+  currency: string;
+  stockBucket: StockBucket;
+  leadTimeDays: number | null;
+  sortName: string;
+  createdAt: number;
+  salesRank: number | null;
+  groupFirst: boolean;
+  /** Only the `group_first` row carries an FTS row (product-level search). */
+  fts: FtsText | null;
+};
+```
+
+### ListFilteredInput
+
+```ts
+type ListFilteredInput = FilterInput & {
+  sort?: CatalogSort;
+  cursor?: string;
+  limit?: number;
+};
+```
+
+### MatchFilter
+
+A resolved filter: match table row id and how many products it matches in the channel.
+
+```ts
+type MatchFilter = {
+  kind: "facet" | "collection";
+  id: number;
+  count: number;
+};
+```
+
+### ProductSource
+
+```ts
+type ProductSource = {
+  id: number;
+  publicId: string;
+  createdAt: number;
+  vendor?: string | null;
+  personalization: Record<string, unknown> | null;
+  customFields?: Record<string, unknown> | null;
+  /** The shop's own fields of products and variants, in its order. */
+  fieldDefinitions?: readonly FieldDefinition[];
+  translations: SourceTranslation[];
+  /** Not deleted variants only. */
+  variants: SourceVariant[];
+  productFacetValueIds: number[];
+  facetValues: SourceFacetValue[];
+  options: SourceOption[];
+  assets: SourceAsset[];
+  /** Storage keys of the product's videos, in order. */
+  videos?: string[];
+  /** Channels the product is assigned to (`product_channels`). */
+  channels: SourceChannel[];
+  prices: SourcePrice[];
+  /** Sellable (`on_hand − reserved − safety`) by channel id then variant id, bundle bases included. */
+  available: Readonly<Record<number, Readonly<Record<number, number>>>>;
+  /** Collection id → channels it is visible in (`collection_channels`). */
+  collectionChannels: Readonly<Record<number, number[]>>;
+  /** Collection id → public id; the storefront reads the first one for related products. */
+  collectionPublicIds: Readonly<Record<number, string>>;
+  /** Channel id → the product's sales rank (1 = best seller); missing when never sold. */
+  salesRanks?: Readonly<Record<number, number>>;
+};
+```
+
+### SearchInput
+
+```ts
+type SearchInput = FilterInput & {
+  q: string;
+  /** `default` keeps relevance order; named sorts use a keyset cursor like the list. */
+  sort?: CatalogSort;
+  cursor?: string;
+  limit?: number;
+};
+```
+
+### SearchProvider
+
+```ts
+type SearchProvider = {
+  /** Provider id, e.g. the built-in app code. */
+  id: string;
+  /** Rewrite one product's documents (all channels and languages); a missing product removes them. */
+  indexProduct(productPublicId: string): Promise<void>;
+  removeProduct(productPublicId: string): Promise<void>;
+  search(input: {
+    channel: string;
+    lang: string;
+    q: string;
+    cursor?: string;
+    limit?: number;
+  }): Promise<{
+    items: CatalogCard[];
+    nextCursor: string | null;
+  }>;
+};
+```
+
+### ShopCollection
+
+```ts
+type ShopCollection = {
+  publicId: string;
+  name: string;
+  description: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  robots: string | null;
+  slug: string;
+  parent: ShopCollectionLink | null;
+  children: ShopCollectionLink[];
+  image: ShopCover | null;
+  /** Order of the page until the visitor picks one. */
+  defaultSort: CatalogSort;
+  alternates: ShopCollectionAlternate[];
+  /** Public custom fields that are filled in. */
+  fields: ShownField[];
+};
+```
+
+### ShopCollectionAlternate
+
+```ts
+type ShopCollectionAlternate = {
+  lang: string;
+  slug: string;
+};
+```
+
+### ShopCollectionLink
+
+```ts
+type ShopCollectionLink = {
+  name: string;
+  slug: string;
+};
+```
+
+### ShopMenu
+
+```ts
+type ShopMenu = {
+  publicId: string;
+  handle: string;
+  items: ShopMenuItem[];
+};
+```
+
+### ShopMenuItem
+
+```ts
+type ShopMenuItem = {
+  label: string;
+  href: string;
+  children: ShopMenuItem[];
+};
+```
+
+### ShopPage
+
+```ts
+type ShopPage = {
+  publicId: string;
+  title: string;
+  bodyMd: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  robots: string | null;
+  slug: string;
+  alternates: ShopPageAlternate[];
+  /** Public custom fields that are filled in. */
+  fields: ShownField[];
+};
+```
+
+### ShopPageAlternate
+
+```ts
+type ShopPageAlternate = {
+  lang: string;
+  slug: string;
+};
+```
+
+### ShopPost
+
+```ts
+type ShopPost = {
+  publicId: string;
+  title: string;
+  excerpt: string | null;
+  bodyMd: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  robots: string | null;
+  slug: string;
+  authorName: string | null;
+  commentsEnabled: boolean;
+  publishedAt: number;
+  updatedAt: number;
+  tags: ShopPostTag[];
+  alternates: ShopPostAlternate[];
+  cover: ShopCover | null;
+  /** Public custom fields that are filled in. */
+  fields: ShownField[];
+};
+```
+
+### ShopPostAlternate
+
+```ts
+type ShopPostAlternate = {
+  lang: string;
+  slug: string;
+};
+```
+
+### ShopPostList
+
+```ts
+type ShopPostList = {
+  items: ShopPostListItem[];
+  nextCursor: string | null;
+};
+```
+
+### ShopPostListItem
+
+```ts
+type ShopPostListItem = {
+  title: string;
+  excerpt: string | null;
+  slug: string;
+  publishedAt: number;
+  tags: ShopPostTag[];
+  cover: ShopCover | null;
+};
+```
+
+### ShopPostTag
+
+```ts
+type ShopPostTag = {
+  name: string;
+  slug: string;
+};
+```
+
+### ShopPostTagAlternate
+
+```ts
+type ShopPostTagAlternate = {
+  lang: string;
+  slug: string;
+};
+```
+
+### ShopPostTagDetail
+
+```ts
+type ShopPostTagDetail = {
+  publicId: string;
+  name: string;
+  slug: string;
+  alternates: ShopPostTagAlternate[];
+};
+```
+
+### ShownReference
+
+A record a custom field points at, ready to link to or to show in place.
+
+```ts
+type ShownReference = {
+  kind: "product" | "collection" | "page" | "post";
+  name: string;
+  slug: string;
+} | {
+  kind: "file";
+  name: string;
+  url: string;
+  mime: string;
+} | {
+  kind: "entry";
+  name: string;
+  fields: ShownField[];
+};
+```
+
+### SitemapItem
+
+```ts
+type SitemapItem = {
+  slug: string;
+  lastmod: number;
+  alternates: SitemapAlternate[];
+};
+```
+
+### SitemapPage
+
+```ts
+type SitemapPage = {
+  items: SitemapItem[];
+  nextCursor: string | null;
+};
+```
+
+### SitemapType
+
+```ts
+type SitemapType = "products" | "collections" | "pages" | "posts";
+```
+
+### VariantCard
+
+What a cart line links to and shows: the product page's slug and the variant's first image.
+
+```ts
+type VariantCard = {
+  slug: string;
+  image: StoredImage | null;
+};
+```

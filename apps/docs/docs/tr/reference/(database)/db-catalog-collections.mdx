@@ -1,0 +1,74 @@
+---
+title: "Tablolar: Koleksiyonlar"
+description: "collection_channels, collection_translations, collection_variants, collections"
+sidebar:
+  label: "Koleksiyonlar"
+---
+
+## collection_channels
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `collection_id` | integer | anahtar, → `collections.id` |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `collection_channels_channel_idx`: `channel_id`, `collection_id`
+
+## collection_translations
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `collection_id` | integer | anahtar, → `collections.id` |  |
+| `lang` | text | anahtar |  |
+| `name` | text |  |  |
+| `slug` | text |  |  |
+| `description` | text | boş olabilir |  |
+| `seo_title` | text | boş olabilir |  |
+| `seo_description` | text | boş olabilir |  |
+| `social` | json | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `collection_translations_slug_uq`: `lang`, `slug` (tek)
+
+## collection_variants
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `collection_id` | integer | anahtar, → `collections.id` |  |
+| `variant_id` | integer | anahtar, → `product_variants.id` |  |
+| `position` | integer | varsayılanı var | manual order of the product inside the collection; every variant of a product shares it |
+
+**Dizinler**
+
+- `collection_variants_variant_idx`: `variant_id`
+
+## collections
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `parent_id` | integer | boş olabilir, → `collections.id` |  |
+| `position` | integer |  |  |
+| `filters` | json | boş olabilir | CollectionFilter operations [&#123;code, args&#125;]; manual membership is also an operation |
+| `inherit_filters` | integer | varsayılanı var |  |
+| `indexable_filters` | json | boş olabilir |  |
+| `robots` | text | boş olabilir |  |
+| `image_media_id` | integer | boş olabilir, → `media.id` |  |
+| `default_sort` | text | varsayılanı var | order of the storefront page until the visitor picks another (`default` = by hand) · `default`, `name`, `newest`, `price`, `price_desc`, `sales` |
+| `version` | integer | varsayılanı var |  |
+| `deleted_at` | integer | boş olabilir |  |
+| `custom_fields` | json | boş olabilir | values of the shop's own fields, by key (`field_definitions`) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `collections_public_id_uq`: `public_id` (tek)
+- `collections_parent_idx`: `parent_id`, `position`

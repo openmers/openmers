@@ -1,0 +1,384 @@
+---
+title: "Core: Agents"
+description: "Agents of the shop and their runs."
+sidebar:
+  label: "Agents"
+---
+
+```ts
+import { createAgent } from "@openmers/core"
+```
+
+## Functions
+
+### createAgent
+
+```ts
+function createAgent(ctx: AgentCtx, input: CreateAgentInput): Promise<Agent>;
+```
+
+### deleteAgent
+
+```ts
+function deleteAgent(ctx: Pick<AgentCtx, "platform" | "channel" | "actor" | "now" | "requestId">, publicId: string): Promise<{
+  publicId: string;
+}>;
+```
+
+### findAgentRow
+
+`undefined` for an unknown agent and for one the caller may not see.
+
+```ts
+function findAgentRow(ctx: ReadCtx, publicId: string): Promise<AgentRow | undefined>;
+```
+
+### findAgentRowById
+
+```ts
+function findAgentRowById(p: Pick<Platform, "db">, agentId: number): Promise<AgentRow | null>;
+```
+
+### findAgentRowBySessionId
+
+The agent whose run owns this session, or null for a plain chat session.
+
+```ts
+function findAgentRowBySessionId(p: Pick<Platform, "db">, sessionId: number): Promise<AgentRow | null>;
+```
+
+### findAgentRun
+
+```ts
+function findAgentRun(p: Pick<Platform, "db">, publicId: string): Promise<AgentRun | null>;
+```
+
+### findAgentTemplate
+
+```ts
+function findAgentTemplate(key: string): AgentTemplate | undefined;
+```
+
+### getAgent
+
+```ts
+function getAgent(ctx: ReadCtx, publicId: string): Promise<Agent>;
+```
+
+### isKnownAgentTool
+
+```ts
+function isKnownAgentTool(name: string): boolean;
+```
+
+### listAgentRuns
+
+Latest runs of one agent, newest first.
+
+```ts
+function listAgentRuns(p: Pick<Platform, "db">, agentId: number, limit?: number): Promise<AgentRun[]>;
+```
+
+### listAgents
+
+The caller's agents in the channel, oldest first.
+
+```ts
+function listAgents(ctx: ReadCtx): Promise<Agent[]>;
+```
+
+### listDueCronAgents
+
+Enabled cron agents whose expression matches the current UTC minute.
+
+```ts
+function listDueCronAgents(p: Pick<Platform, "db">, now: number): Promise<AgentRow[]>;
+```
+
+### releaseStuckAgents
+
+Closes what a stopped process left open (a deploy, a crash): the chat would show "Working" and take no message, and the run would stay `running`. The turn is not resumed, because a call that was running may have been carried out. Returns the sessions and runs closed.
+
+```ts
+function releaseStuckAgents(p: Pick<Platform, "atomic">, now: number): Promise<number>;
+```
+
+### startAgentRun
+
+Starts one run when the agent exists and is enabled; returns null for a disabled agent or when the `(agent_id, period_key)` unique guard already claimed this period.
+
+```ts
+function startAgentRun(p: P, agentId: number, trigger: AgentRunTrigger, periodKey?: string | null, now?: number): Promise<AgentRun | null>;
+```
+
+### startCronAgentRuns
+
+Starts at most MAX&#95;CRON&#95;STARTS&#95;PER&#95;TICK cron runs, lowest agent id first. Each agent is keyed on its latest due UTC minute within the catch-up window, so leftovers from a capped tick start on the next one; an agent whose latest due minute is already claimed is up to date and skipped.
+
+```ts
+function startCronAgentRuns(p: P, now: number): Promise<{
+  agent: AgentRow;
+  run: AgentRun;
+}[]>;
+```
+
+### startEventAgentRuns
+
+Starts one run per enabled event agent subscribed to `event`; the outbox id prevents duplicates.
+
+```ts
+function startEventAgentRuns(p: P, input: {
+  event: string;
+  jobPublicId: string;
+  now: number;
+  channelId?: number;
+}): Promise<{
+  agent: AgentRow;
+  run: AgentRun;
+}[]>;
+```
+
+### toAgent
+
+```ts
+function toAgent(row: AgentRow): Agent;
+```
+
+### updateAgent
+
+```ts
+function updateAgent(ctx: AgentCtx, input: UpdateAgentInput): Promise<Agent>;
+```
+
+### updateAgentRun
+
+```ts
+function updateAgentRun(p: Pick<Platform, "db">, publicId: string, patch: {
+  status?: AgentRunStatus;
+  sessionId?: number | null;
+  summary?: string | null;
+  finishedAt?: number | null;
+}): Promise<AgentRun | null>;
+```
+
+## Errors and classes
+
+### AgentError
+
+```ts
+class AgentError extends DomainError<AgentErrorCode> {
+  readonly code: AgentErrorCode;
+  constructor(code: AgentErrorCode, message: string);
+}
+```
+
+## Values
+
+### AGENTS_MAX_PER_CHANNEL
+
+```ts
+const AGENTS_MAX_PER_CHANNEL = 30;
+```
+
+### AGENT_ALLOWED_TOOLS_MAX
+
+```ts
+const AGENT_ALLOWED_TOOLS_MAX = 100;
+```
+
+### AGENT_CATEGORIES
+
+```ts
+const AGENT_CATEGORIES: readonly ["Storefront", "Content", "Email", "Growth", "Operations", "Reports", "Research", "Support"];
+```
+
+### AGENT_EVENT_MAX
+
+```ts
+const AGENT_EVENT_MAX = 100;
+```
+
+### AGENT_EVENT_TOPICS
+
+```ts
+const AGENT_EVENT_TOPICS: readonly ["order.placed", "stock.low", "cart.reminder"];
+```
+
+### AGENT_INSTRUCTIONS_MAX
+
+```ts
+const AGENT_INSTRUCTIONS_MAX = 4000;
+```
+
+### AGENT_NAME_MAX
+
+```ts
+const AGENT_NAME_MAX = 120;
+```
+
+### AGENT_SOURCES
+
+```ts
+const AGENT_SOURCES: readonly ["template", "custom"];
+```
+
+### AGENT_TEMPLATES
+
+Built-in agent catalog (code-side; adding a template creates an `agents` row with its key).
+
+```ts
+const AGENT_TEMPLATES: readonly AgentTemplate[];
+```
+
+### AGENT_TOOL_NAMES
+
+```ts
+const AGENT_TOOL_NAMES: readonly string[];
+```
+
+### AGENT_TRIGGER_KINDS
+
+```ts
+const AGENT_TRIGGER_KINDS: readonly ["schedule", "event", "manual"];
+```
+
+## Types
+
+### Agent
+
+```ts
+type Agent = {
+  publicId: string;
+  name: string;
+  category: AgentCategory;
+  source: AgentSource;
+  templateKey: string | null;
+  triggerKind: AgentTriggerKind;
+  cron: string | null;
+  event: string | null;
+  instructions: string;
+  allowedTools: string[];
+  enabled: boolean;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### AgentCategory
+
+```ts
+type AgentCategory = (typeof AGENT_CATEGORIES)[number];
+```
+
+### AgentCtx
+
+```ts
+type AgentCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now"> & Partial<Pick<Ctx, "requestId">>;
+```
+
+### AgentErrorCode
+
+```ts
+type AgentErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "LIMIT_REACHED" | "FORBIDDEN";
+```
+
+### AgentEventTopic
+
+```ts
+type AgentEventTopic = (typeof AGENT_EVENT_TOPICS)[number];
+```
+
+### AgentRow
+
+```ts
+type AgentRow = typeof agents.$inferSelect;
+```
+
+### AgentRun
+
+```ts
+type AgentRun = {
+  publicId: string;
+  agentId: number;
+  trigger: AgentRunTrigger;
+  periodKey: string | null;
+  status: AgentRunStatus;
+  sessionId: number | null;
+  sessionPublicId: string | null;
+  summary: string | null;
+  startedAt: number;
+  finishedAt: number | null;
+};
+```
+
+### AgentRunStatus
+
+```ts
+type AgentRunStatus = "running" | "done" | "failed" | "awaiting_approval";
+```
+
+### AgentRunTrigger
+
+```ts
+type AgentRunTrigger = "manual" | "schedule" | "event";
+```
+
+### AgentSource
+
+```ts
+type AgentSource = (typeof AGENT_SOURCES)[number];
+```
+
+### AgentTemplate
+
+```ts
+type AgentTemplate = {
+  key: string;
+  name: string;
+  category: AgentCategory;
+  description: string;
+  triggerKind: AgentTriggerKind;
+  cron: string | null;
+  event: string | null;
+  instructions: string;
+  allowedTools: string[];
+};
+```
+
+### AgentTriggerKind
+
+```ts
+type AgentTriggerKind = (typeof AGENT_TRIGGER_KINDS)[number];
+```
+
+### CreateAgentInput
+
+```ts
+type CreateAgentInput = {
+  templateKey?: string | null;
+  name?: string;
+  category?: AgentCategory;
+  triggerKind?: AgentTriggerKind;
+  cron?: string | null;
+  event?: string | null;
+  instructions?: string;
+  allowedTools?: string[];
+  enabled?: boolean;
+};
+```
+
+### UpdateAgentInput
+
+```ts
+type UpdateAgentInput = {
+  publicId: string;
+  name?: string;
+  category?: AgentCategory;
+  triggerKind?: AgentTriggerKind;
+  cron?: string | null;
+  event?: string | null;
+  instructions?: string;
+  allowedTools?: string[];
+  enabled?: boolean;
+};
+```

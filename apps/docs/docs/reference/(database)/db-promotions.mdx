@@ -1,0 +1,70 @@
+---
+title: "Tables: Discounts"
+description: "promotion_codes, promotion_usage, promotions"
+sidebar:
+  label: "Discounts"
+---
+
+## promotion_codes
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `promotion_id` | integer | → `promotions.id` |  |
+| `code` | text |  | upper-case, as carts compare it |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `promotion_codes_code_uq`: `code` (unique)
+- `promotion_codes_promotion_idx`: `promotion_id`, `id`
+
+## promotion_usage
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `promotion_id` | integer | → `promotions.id` |  |
+| `customer_id` | integer | may be empty, → `customers.id` | if unknown, no per-customer limit is applied |
+| `email` | text | may be empty | normalized buyer e-mail; the per-customer limit also counts by it, so guest uses are not free |
+| `reservation_id` | integer | → `checkout_reservations.id` |  |
+| `code_id` | integer | may be empty, → `promotion_codes.id` |  |
+| `order_id` | integer | may be empty, → `orders.id` | filled at settlement |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `promotion_usage_customer_idx`: `promotion_id`, `customer_id`
+- `promotion_usage_email_idx`: `promotion_id`, `email`
+- `promotion_usage_code_uq`: `code_id` (unique)
+- `promotion_usage_reservation_uq`: `promotion_id`, `reservation_id` (unique)
+
+## promotions
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `starts_at` | integer | may be empty |  |
+| `ends_at` | integer | may be empty |  |
+| `enabled` | integer |  |  |
+| `priority` | integer |  |  |
+| `coupon_code` | text | may be empty |  |
+| `usage_limit` | integer | may be empty | NULL = unlimited |
+| `per_customer_limit` | integer | may be empty |  |
+| `used` | integer | has a default | `used = used + 1 WHERE usage_limit IS NULL OR used < usage_limit`; does not touch version |
+| `conditions` | json |  |  |
+| `actions` | json |  |  |
+| `stackable` | integer |  |  |
+| `combines_with` | json | may be empty | kinds of discounts it goes together with ("product", "order", "shipping"); NULL = `stackable` |
+| `unique_codes` | integer | has a default | needs one of its `promotion_codes` (or `coupon_code`); stays set, so it never turns automatic |
+| `apply_to_contract` | integer | has a default |  |
+| `version` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `promotions_public_id_uq`: `public_id` (unique)
+- `promotions_coupon_code_uq`: `coupon_code` (unique)

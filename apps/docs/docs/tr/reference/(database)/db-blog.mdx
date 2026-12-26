@@ -1,0 +1,121 @@
+---
+title: "Tablolar: Blog"
+description: "blog_comments, post_channels, post_tag_links, post_tag_translations, post_tags, post_translations, posts"
+sidebar:
+  label: "Blog"
+---
+
+## blog_comments
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `post_id` | integer | → `posts.id` |  |
+| `author_name` | text |  |  |
+| `author_email` | text | boş olabilir |  |
+| `body` | text |  |  |
+| `status` | text | varsayılanı var | `pending`, `approved`, `spam`, `rejected` |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `blog_comments_public_id_uq`: `public_id` (tek)
+- `blog_comments_post_idx`: `post_id`, `status`, `created_at`
+- `blog_comments_queue_idx`: `status`, `created_at`
+
+## post_channels
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `post_id` | integer | anahtar, → `posts.id` |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `post_channels_channel_idx`: `channel_id`, `post_id`
+
+## post_tag_links
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `post_id` | integer | anahtar, → `posts.id` |  |
+| `tag_id` | integer | anahtar, → `post_tags.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `post_tag_links_tag_idx`: `tag_id`, `post_id`
+
+## post_tag_translations
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `tag_id` | integer | anahtar, → `post_tags.id` |  |
+| `lang` | text | anahtar |  |
+| `name` | text |  |  |
+| `slug` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `post_tag_translations_slug_uq`: `lang`, `slug` (tek)
+
+## post_tags
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `version` | integer | varsayılanı var |  |
+| `deleted_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `post_tags_public_id_uq`: `public_id` (tek)
+
+## post_translations
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `post_id` | integer | anahtar, → `posts.id` |  |
+| `lang` | text | anahtar |  |
+| `title` | text |  |  |
+| `slug` | text |  |  |
+| `excerpt` | text | boş olabilir |  |
+| `body_md` | text | varsayılanı var |  |
+| `seo_title` | text | boş olabilir |  |
+| `seo_description` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `post_translations_slug_uq`: `lang`, `slug` (tek)
+
+## posts
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `status` | text | varsayılanı var |  |
+| `published_at` | integer | boş olabilir |  |
+| `author_name` | text | boş olabilir |  |
+| `cover_media_id` | integer | boş olabilir, → `media.id` |  |
+| `robots` | text | boş olabilir |  |
+| `comments_enabled` | integer | varsayılanı var |  |
+| `version` | integer | varsayılanı var |  |
+| `deleted_at` | integer | boş olabilir |  |
+| `custom_fields` | json | boş olabilir | values of the shop's own fields, by key (`field_definitions`) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `posts_public_id_uq`: `public_id` (tek)
+- `posts_published_idx`: `status`, `published_at`

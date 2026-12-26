@@ -1,0 +1,80 @@
+---
+title: "Tablolar: Fiyatlar"
+description: "currency_rates, price_list_targets, price_lists, prices"
+sidebar:
+  label: "Fiyatlar"
+---
+
+## currency_rates
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `day` | text | anahtar | YYYY-MM-DD, UTC calendar day |
+| `base` | text | anahtar |  |
+| `quote` | text | anahtar |  |
+| `rate_e9` | integer |  |  |
+| `source` | text |  | `manual` or a RateProvider code |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `currency_rates_pair_idx`: `base`, `quote`, `day`
+
+## price_list_targets
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `price_list_id` | integer | → `price_lists.id` |  |
+| `customer_group_id` | integer | boş olabilir |  |
+| `company_id` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `price_list_targets_uq`: `price_list_id`, `ifade`, `ifade` (tek)
+- `price_list_targets_group_idx`: `customer_group_id`
+- `price_list_targets_company_idx`: `company_id`
+
+## price_lists
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `currency` | text |  | immutable after creation; prices.currency matches this |
+| `type` | text |  | `base`, `sale`, `contract` |
+| `priority` | integer |  |  |
+| `starts_at` | integer | boş olabilir |  |
+| `ends_at` | integer | boş olabilir |  |
+| `includes_tax` | integer |  |  |
+| `status` | text | varsayılanı var | `active`, `expired` |
+| `fx_source_price_list_id` | integer | boş olabilir, → `price_lists.id` | if set, target of the rate conversion job |
+| `fx_rounding` | json | boş olabilir | e.g. &#123; "mode": "ceil", "step": 100, "ending": 99 &#125; |
+| `follow_rule` | json | boş olabilir | the list follows its source list: `{ rate, percent, ending, compareAt }`; empty = every price is typed in |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `price_lists_public_id_uq`: `public_id` (tek)
+- `price_lists_channel_type_idx`: `channel_id`, `type`
+- `price_lists_base_uq`: `channel_id`, `currency` (tek)
+- `price_lists_fx_source_idx`: `fx_source_price_list_id`
+
+## prices
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `price_list_id` | integer | anahtar, → `price_lists.id` |  |
+| `variant_id` | integer | anahtar, → `product_variants.id` |  |
+| `min_qty` | integer | anahtar, varsayılanı var |  |
+| `amount` | integer |  | minor unit |
+| `compare_at_amount` | integer | boş olabilir |  |
+| `currency` | text |  |  |
+| `derived` | integer | varsayılanı var | written by the list's rule; a price typed in by hand is left alone |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |

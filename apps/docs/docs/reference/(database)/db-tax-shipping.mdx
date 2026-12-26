@@ -1,0 +1,86 @@
+---
+title: "Tables: Tax and shipping"
+description: "shipping_methods, tax_categories, tax_rates, zone_members, zones"
+sidebar:
+  label: "Tax and shipping"
+---
+
+## shipping_methods
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `description` | text | may be empty | shown to the shopper under the name: delivery time, pickup instructions |
+| `zone_id` | integer | may be empty, → `zones.id` |  |
+| `checker_code` | text | may be empty |  |
+| `checker_args` | json | may be empty |  |
+| `calculator_code` | text |  | live-price app timeout and fallback fee (amount + currency) inside args |
+| `calculator_args` | json |  |  |
+| `tax_category_id` | integer | → `tax_categories.id` |  |
+| `pickup_location_id` | integer | may be empty, → `stock_locations.id` | in-store pickup method |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `shipping_methods_public_id_uq`: `public_id` (unique)
+
+## tax_categories
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `code` | text |  | API external key; standard, reduced, food, book, shipping ... (not a closed list) |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `tax_categories_code_uq`: `code` (unique)
+
+## tax_rates
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `zone_id` | integer | → `zones.id` |  |
+| `tax_category_id` | integer | → `tax_categories.id` |  |
+| `customer_group_id` | integer | may be empty | NULL = everyone |
+| `rate_bp` | integer |  | basis points (20% = 2000) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `tax_rates_public_id_uq`: `public_id` (unique)
+- `tax_rates_uq`: `zone_id`, `tax_category_id`, `expression` (unique)
+
+## zone_members
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `zone_id` | integer | → `zones.id` |  |
+| `country` | text |  | ISO 3166-1 alpha-2 |
+| `region` | text | may be empty | ISO 3166-2 subdivision; NULL = whole country |
+
+**Indexes**
+
+- `zone_members_uq`: `zone_id`, `country`, `expression` (unique)
+
+## zones
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `zones_public_id_uq`: `public_id` (unique)

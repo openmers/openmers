@@ -1,0 +1,70 @@
+---
+title: "Ödeme nasıl alınır?"
+description: "Stripe, iyzico, havale, kapıda ödeme veya faturayla ödemeyi kurun, yayına çıkmadan önce deneyin."
+sidebar:
+  label: "Ödemeler"
+---
+
+**Ayarlar → Ödemeler** altında bir yöntem oluşturun, bilgilerini girin ve etkinleştirin. Yeni yöntemler kapalı başlar.
+
+| Yöntem | Panelden para iadesi | Not |
+| --- | --- | --- |
+| Stripe | Var | Kart ve cüzdanlar, Stripe'ın sayfasında |
+| iyzico | Var | Kart, iyzico'nun Türkçe veya İngilizce sayfasında |
+| Havale | Elle kaydedilir | Stok belirlediğiniz saat kadar ayrılır |
+| Kapıda ödeme | Elle kaydedilir | Hizmet bedeli eklenebilir, telefon SMS ile doğrulanabilir |
+| Faturayla sonra öde | Elle kaydedilir | Yalnız onaylı [şirketler](/store/companies) için |
+
+Alıcı sağlayıcının sayfasında ödediği için kart bilgisi mağazanızdan geçmez.
+
+## Havale ile ödeme nasıl eklenir?
+
+![Hareketli görüntü: Havale ile ödeme nasıl eklenir](../../../media/tr/payment.webp)
+
+1. **Ayarlar → Ödemeler** sayfasını açın ve **Yeni ödeme yöntemi** düğmesine basın.
+2. Alıcının göreceği adı yazın. Tür olarak havale seçili gelir.
+
+   ![Alıcının göreceği adı yazın](../../../media/tr/payment-1.webp)
+
+3. Hesap sahibini ve IBAN'ı girin, yöntemi açın ve **Oluştur** düğmesine basın.
+
+## Stripe nasıl bağlanır?
+
+<Steps>
+<Step title="Yöntemi oluşturun">
+
+Stripe'ı ve deneme kipini seçin. Kartın sipariş verilince mi yoksa sonradan sipariş sayfasından mı çekileceğini belirleyin.
+
+</Step>
+<Step title="Gizli anahtarı girin">
+
+Anahtarı Stripe hesabınızdan kopyalayın. Deneme anahtarları `sk_test_` ile başlar.
+
+</Step>
+<Step title="Webhook ekleyin">
+
+Yöntemin sayfası webhook adresini ve gereken olayları gösterir. Webhook'u Stripe'ta oluşturun, sonra `whsec_` ile başlayan imza anahtarını panele girin.
+
+</Step>
+<Step title="Deneme siparişi ödeyin">
+
+Stripe'ın deneme kartlarından birini kullanın, siparişin geldiğini görün ve parayı iade edin.
+
+</Step>
+</Steps>
+
+## iyzico nasıl bağlanır?
+
+iyzico'yu seçin, iyzico hesabınızdaki API anahtarını ve gizli anahtarı girin, önce deneme (sandbox) kipiyle başlayın. Dönüş adresi kendiliğinden ayarlandığı için webhook eklemeniz gerekmez.
+
+## Anahtarlar nerede saklanır?
+
+Veritabanında, `OPENMERS_KEK` ile şifrelenmiş olarak saklanır. Kaydedilen anahtar bir daha gösterilmez, yalnız yenisiyle değiştirilir.
+
+## Alıcı ödeyip mağazaya dönmezse ne olur?
+
+Sağlayıcı ödemeyi mağazanıza bildirir. Mağaza sonucu sağlayıcıya sorup doğrular ve siparişi oluşturur. Webhook bu yüzden önemlidir.
+
+## Başka bir sağlayıcı nasıl eklenir?
+
+Bir [ödeme modülü](/develop/modules) yazılır.

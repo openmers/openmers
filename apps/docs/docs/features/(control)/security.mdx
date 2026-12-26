@@ -1,0 +1,39 @@
+---
+title: "How is a shop protected?"
+description: "Sign-in, keys, limits and apps: what guards the shop, and what you have to do yourself."
+sidebar:
+  label: "Security"
+---
+
+Most of the protection is always on. A few things are up to you.
+
+## What is always on?
+
+| Area | What guards it |
+| --- | --- |
+| Passwords | Stored only as a hash. Too many tries in a minute are refused |
+| Sessions | The database holds only a hash of the cookie. Staff are signed out after 8 hours |
+| Rights | Every call to the admin names its permission. Without it, the answer is no |
+| Provider keys | Encrypted in the database, never shown again after saving |
+| Cards | Typed in at the payment provider. The shop never sees the number |
+| Payments | A payment counts only after the provider's signature is checked |
+| Forms | Requests from other sites are refused |
+| Pages | A content security policy keeps foreign scripts out |
+| Apps | Run in a closed box, with only the rights you accepted |
+| Changes | Written to the [audit log](/features/audit-log) |
+
+## What should you do?
+
+1. Turn on [two-step sign-in](/settings/access#how-do-you-turn-on-two-step-sign-in) for everybody with access.
+2. Give each person their own account and only the [role](/settings/access#how-do-roles-work) they need.
+3. Give API keys an end date and delete those you no longer use.
+4. Keep `OPENMERS_KEK` in a safe place outside the server. Without it, stored provider keys cannot be read.
+5. [Update](/hosting/update) when a new version comes out, and test your [backup](/hosting/backup).
+
+## What has not been done?
+
+No outside company has tested the security of Openmers yet. It is at version 0.1, see [Status and limits](/start/status).
+
+## Where are the details?
+
+For developers: [How sign-in works](/develop/auth-overview), [Permissions in code](/develop/auth-permissions) and [Security in the core](/develop/core-security).

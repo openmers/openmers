@@ -42,3 +42,7 @@ icons, and the colors of `packages/tokens`. It needs `ffmpeg` and Chromium
 
 `apps/docs/theme.css` gives the site the look of the admin. Colors, corners and shadows come from
 `packages/tokens`: `pnpm --filter @openmers/tokens build:theme` writes them.
+
+## Pictures of components
+
+`pnpm docs:components [name…]` takes one picture of each example in `packages/ui/playground/docs` and `packages/shop-ui/playground/docs` and puts it into `apps/docs/public/components`. Run it when a component or its example changes. A new component needs an example there and a line in `scripts/docs-ui-texts.ts`; `pnpm check:docs` names what is missing. `pnpm docs:reference` then writes the page.

@@ -1,0 +1,23 @@
+---
+title: "Tables: Phone codes"
+description: "phone_codes"
+sidebar:
+  label: "Phone codes"
+---
+
+## phone_codes
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `cart_id` | integer | key, → `carts.id` |  |
+| `phone` | text |  |  |
+| `code_hash` | text |  |  |
+| `sent_at` | integer |  |  |
+| `sends` | integer |  |  |
+| `attempts` | integer |  |  |
+| `verified_at` | integer | may be empty |  |
+
+**Indexes**
+
+- `phone_codes_sent_at_idx`: `sent_at`
+- `phone_codes_phone_idx`: `phone`

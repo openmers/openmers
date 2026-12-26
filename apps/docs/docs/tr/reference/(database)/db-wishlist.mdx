@@ -1,0 +1,22 @@
+---
+title: "Tablolar: Favoriler"
+description: "bia_wishlist_items"
+sidebar:
+  label: "Favoriler"
+---
+
+## bia_wishlist_items
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `product_id` | integer | → `products.id` |  |
+| `variant_id` | integer | boş olabilir, → `product_variants.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `bia_wishlist_items_uq`: `channel_id`, `customer_id`, `product_id`, `ifade` (tek)
+- `bia_wishlist_items_customer_idx`: `customer_id`, `channel_id`, `created_at`

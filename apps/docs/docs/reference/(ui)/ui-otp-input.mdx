@@ -1,0 +1,41 @@
+---
+title: "Otp input"
+description: "A field for a code of six digits."
+sidebar:
+  label: "Otp input"
+---
+
+![Otp input](/components/ui-otp-input.webp)
+
+## Example
+
+```tsx
+import { OtpInput } from "@openmers/ui"
+
+export default function Example() {
+  return <OtpInput defaultValue="4821" />
+}
+```
+
+## Parts and props
+
+### OtpInput
+
+A single transparent numeric input over painted cells, so paste and one-time-code autofill work natively.
+
+```ts
+function OtpInput(props: Omit<ComponentProps<"div">, "onChange" | "defaultValue"> & {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  onComplete?: (value: string) => void;
+  length?: number;
+  groupSize?: number;
+  separator?: ReactNode;
+  disabled?: boolean;
+  readOnly?: boolean;
+  autoFocus?: boolean;
+  inputClassName?: string;
+  "aria-invalid"?: boolean | "true" | "false";
+}): JSX.Element;
+```

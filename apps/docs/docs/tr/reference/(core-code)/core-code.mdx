@@ -1,0 +1,83 @@
+---
+title: "@openmers/core neleri dışa açar?"
+description: "Çekirdeğin bütün işlevleri, türleri ve hataları, konularına göre."
+sidebar:
+  label: "Genel bakış"
+---
+
+API, zamanlanmış işler ve mağaza betikleri bu işlevleri çağırır. [Çekirdeği genişletirken](/develop/core-feature), [betik](/develop/core-scripts) veya [modül](/develop/modules) yazarken kullanırsınız. Mağaza içindeki uygulama bunların yerine [uygulama API'sini](/develop/app-data) kullanır.
+
+Sayfalar koddan üretilir, bu yüzden her zaman kodla aynıdır. İşlevlerin açıklamaları kodun içinden geldiği için İngilizcedir.
+
+| Bölüm | İçeriği | Dışa açılan |
+| --- | --- | --- |
+| [Mağaza yapılandırması](/reference/core-config) | `store.config.ts` içinde neler var ve nasıl denetlenir. | 19 |
+| [İstek bağlamı](/reference/core-ctx) | Her işlevin aldığı veritabanı, saat, kanal ve çağıran bilgisi. | 22 |
+| [Hatalar](/reference/core-errors) | Hata sınıfları ve kodları. | 3 |
+| [Olaylar](/reference/core-events) | Mağazanın olayları ve her birinin taşıdığı veri. | 5 |
+| [Güvenlik başlıkları](/reference/core-http) | API'nin her yanıtına eklediği başlıklar. | 6 |
+| [İşler](/reference/core-jobs) | Sonra veya zamanlanmış çalışan işler. | 19 |
+| [Yardımcılar](/reference/core-lib) | Birkaç özelliğin ortak kullandığı küçük işlevler. | 18 |
+| [Platform](/reference/core-platform) | Node.js ve Cloudflare'in çekirdeğe sağladıkları. | 46 |
+| [Asistan](/reference/core-agent) | Asistanın oturumları, onayları ve araç çağrıları. | 47 |
+| [Asistan belleği](/reference/core-agent-memory) | Asistanın konuşmalar arasında sakladıkları. | 12 |
+| [Ajanlar](/reference/core-agents) | Mağazanın ajanları ve çalışmaları. | 45 |
+| [Bağlı uygulamalar](/reference/core-apps) | Dış uygulamalar, anahtarları ve webhook'ları. | 59 |
+| [İşlem geçmişi](/reference/core-audit) | Kim, neyi, ne zaman değiştirdi. | 13 |
+| [Giriş ve yetkiler](/reference/core-auth) | Ekip, roller, API anahtarları ve erişim kuralları. | 127 |
+| [Stok bildirimi](/reference/core-back-in-stock) | Ürün gelince haber verme istekleri. | 22 |
+| [Blog](/reference/core-blog) | Yazılar, etiketler ve yorumlar. | 56 |
+| [Önbellek](/reference/core-cache) | Önbellekli okumalar, etiketler ve temizleme. | 32 |
+| [Sepet](/reference/core-cart) | Sepetin satırları, fiyatları ve kuralları. | 76 |
+| [Ürünler](/reference/core-catalog) | Ürünler, varyantlar ve seçenekler. | 68 |
+| [Katalog dizini](/reference/core-catalog-index) | Listelerin ve aramanın arkasındaki okuma modeli. | 90 |
+| [Kanallar](/reference/core-channels) | Satış kanalları, alan adları ve ayarları. | 30 |
+| [Ödeme adımı](/reference/core-checkout) | Rezervasyonlar ve sepetten siparişe giden yol. | 34 |
+| [Koleksiyonlar](/reference/core-collections) | Elle veya kuralla oluşan ürün grupları. | 49 |
+| [Şirketler](/reference/core-companies) | Şirket müşterileri, üyeleri ve koşulları. | 44 |
+| [Uyumluluk](/reference/core-compat) | Uygulamanın kurulu sürüme uyduğunu denetler. | 4 |
+| [İçerik türleri](/reference/core-content) | Kendi içerik türleriniz ve kayıtları. | 17 |
+| [Müşteriler](/reference/core-customers) | Hesaplar, adresler, gruplar, izinler ve silme. | 187 |
+| [Dijital ürünler](/reference/core-digital) | Ürünün dosyaları ve indirme bağlantıları. | 17 |
+| [Belgeler](/reference/core-documents) | Faturalar, fişler ve şablonları. | 32 |
+| [Taslak siparişler](/reference/core-draft-orders) | Ekibin müşteri için hazırladığı siparişler. | 15 |
+| [E-posta otomasyonları](/reference/core-email-automations) | Müşterinin bir davranışını izleyen postalar. | 10 |
+| [E-posta kampanyaları](/reference/core-email-campaigns) | Bültenler ve sonuçları. | 32 |
+| [Bülten onayı](/reference/core-email-confirm) | Aboneliği onaylayan bağlantı. | 7 |
+| [Sınırlar](/reference/core-entitlements) | Barındıranın mağazaya koyabileceği sınırlar. | 5 |
+| [Genişletme noktaları](/reference/core-extend) | Modülün çekirdeğe bağlandığı yerler. | 32 |
+| [Filtre özellikleri](/reference/core-facets) | Ürünleri süzmeye yarayan özellikler. | 30 |
+| [Özel alanlar](/reference/core-field-definitions) | Ürün, sipariş ve müşterilerde kendi alanlarınız. | 30 |
+| [Gönderiler ve iadeler](/reference/core-fulfillment) | Paketleme, gönderme ve geri alma. | 69 |
+| [Hediye kartları](/reference/core-gift-cards) | Kodlar, bakiyeler ve kullanımları. | 28 |
+| [Yineleme koruması](/reference/core-idempotency) | Yinelenen isteğin bir kez işlenmesini sağlar. | 15 |
+| [Kimlikler](/reference/core-ids) | Dışarıya verilen kimlikler ve önekleri. | 20 |
+| [Planlı yayınlar](/reference/core-launches) | Belirlenen anda birlikte yayına giren değişiklikler. | 14 |
+| [Pazarlama](/reference/core-marketing) | Kampanya bağlantıları ve getirdikleri. | 12 |
+| [Pazarlar](/reference/core-markets) | Kendi para birimi ve fiyatı olan ülkeler. | 14 |
+| [Medya](/reference/core-media) | Yüklemeler, görseller ve gizli dosyalar. | 63 |
+| [Menüler](/reference/core-menus) | Vitrinin menüleri. | 19 |
+| [Bildirimler](/reference/core-notify) | E-posta ve SMS'ler, şablonları ve gönderimi. | 182 |
+| [Kayıtlar ve sağlık](/reference/core-observability) | Günlükler, hata bildirimleri ve sağlık denetimi. | 21 |
+| [İlk adımlar](/reference/core-onboarding) | Yeni mağazanın yapılacaklar listesi. | 8 |
+| [Siparişler](/reference/core-orders) | Siparişleri okuma, değiştirme ve iptal etme. | 122 |
+| [Giden kutusu](/reference/core-outbox) | Teslim edilmeyi bekleyen olaylar. | 36 |
+| [Sayfalar](/reference/core-pages) | Sayfalar, bölümleri ve sürümleri. | 48 |
+| [Ödemeler](/reference/core-payments) | Ödeme yöntemleri, tahsilat ve iadeler. | 102 |
+| [Fiyatlar](/reference/core-pricing) | Fiyatlar, fiyat listeleri ve kurlar. | 68 |
+| [İndirimler](/reference/core-promotions) | İndirimin koşulları, eylemleri ve kodları. | 56 |
+| [Raporlar](/reference/core-reports) | Satış rakamları ve dışa aktarma. | 92 |
+| [Değerlendirmeler](/reference/core-reviews) | Ürün değerlendirmeleri ve yanıtlar. | 34 |
+| [Kayıtlı görünümler](/reference/core-saved-views) | Kişinin liste için sakladığı filtreler. | 5 |
+| [Gizli anahtarlar](/reference/core-secrets) | Sağlayıcıların şifreli anahtarları. | 13 |
+| [Arama motorları](/reference/core-seo) | Yönlendirmeler, site haritaları ve sayfa verisi. | 28 |
+| [Servis anahtarları](/reference/core-service-keys) | Uygulamaların kullandığı servis anahtarları. | 15 |
+| [Ayarlar](/reference/core-settings) | Mağazanın ve kanalın ayarları. | 29 |
+| [Kargo](/reference/core-shipping) | Bölgeler, yöntemler ve ücret hesabı. | 44 |
+| [Stok](/reference/core-stock) | Miktarlar, konumlar, ayırmalar ve aktarımlar. | 108 |
+| [Küçük uygulamalar](/reference/core-store-apps) | Mağaza içinde çalışan uygulamalar, kodları ve hakları. | 70 |
+| [Mağaza kredisi](/reference/core-store-credit) | Müşterilerin bakiyeleri. | 19 |
+| [Sistem](/reference/core-system) | Veritabanının ve yedeklerin durumu. | 8 |
+| [Vergi](/reference/core-tax) | Bölgeler, oranlar ve verginin fiyattan ayrılması. | 54 |
+| [Temalar](/reference/core-themes) | Vitrinin görünüşü ve metinleri. | 25 |
+| [Favoriler](/reference/core-wishlist) | Müşterinin sonraya sakladığı ürünler. | 17 |

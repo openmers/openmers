@@ -1,0 +1,30 @@
+---
+title: "How do search engines and AI find your shop?"
+description: "What the shop prepares for search engines by itself, and what you can add."
+sidebar:
+  label: "Search engines"
+---
+
+The shop prepares most of what search engines need by itself. You add good titles and descriptions.
+
+## What is done for you?
+
+| What | Where | What for |
+| --- | --- | --- |
+| Sitemap | `/sitemap.xml` | Lists every page in every language |
+| Language links | On every page and in the sitemap | Shows Google the right language |
+| Product data | On product pages | Price, stock and rating in the results |
+| Path, shop and article data | On all pages and blog posts | Shows the path and the author |
+| Product feed | `/feed.xml` | For Google Merchant Center |
+| Summary for AI | `/llms.txt` | Tells assistants what the shop sells |
+| Robots file | `/robots.txt` | Names the sitemap and closes private pages |
+
+Pages are complete HTML from the server, so they can be read without running scripts.
+
+## What can you set?
+
+Every product, collection, page and post has its own title, description and address for search engines. Left empty, they follow the content. A product can also be kept out of search engines.
+
+## What happens when an address changes?
+
+The old address of a product or collection leads to the new one by itself. For other pages, such as those of an earlier shop, add [redirects](/store/content#how-do-you-keep-old-links-working). A whole list can be imported.

@@ -1,0 +1,33 @@
+---
+title: "Container"
+description: "Sayfanın bir bölümünü tutan kart."
+sidebar:
+  label: "Container"
+---
+
+![Container](/components/ui-container.webp)
+
+## Örnek
+
+```tsx
+import { Container, Heading, Text } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Container>
+      <Heading level="h2">Shipping address</Heading>
+      <Text>12 Mill Road, Cambridge</Text>
+    </Container>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Container
+
+A card without fixed parts: the caller lays out what is inside.
+
+```ts
+function Container(props: ComponentProps<"div">): JSX.Element;
+```

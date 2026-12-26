@@ -1,0 +1,31 @@
+---
+title: "Skeleton"
+description: "Yüklenirken görünen gri biçim."
+sidebar:
+  label: "Skeleton"
+---
+
+![Skeleton](/components/ui-skeleton.webp)
+
+## Örnek
+
+```tsx
+import { Skeleton } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-2">
+      <Skeleton className="h-5 w-48" />
+      <Skeleton className="h-5 w-32" />
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Skeleton
+
+```ts
+function Skeleton(props: ComponentProps<"div">): JSX.Element;
+```

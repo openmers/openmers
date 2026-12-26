@@ -1,0 +1,31 @@
+---
+title: "Spinner"
+description: "Bir şey yükleniyor veya gönderiliyor."
+sidebar:
+  label: "Spinner"
+---
+
+![Spinner](/components/shop-ui-spinner.webp)
+
+## Örnek
+
+```tsx
+import { Button, Spinner } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <Button disabled>
+      <Spinner />
+      Sending
+    </Button>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Spinner
+
+```ts
+function Spinner(props: ComponentProps<"svg">): JSX.Element;
+```

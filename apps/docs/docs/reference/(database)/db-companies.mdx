@@ -1,0 +1,75 @@
+---
+title: "Tables: Companies"
+description: "companies, company_addresses, company_members"
+sidebar:
+  label: "Companies"
+---
+
+## companies
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `tax_id` | text | may be empty |  |
+| `tax_id_type` | text | may be empty | Country-specific scheme (`TR` VKN/TCKN); the value drives format validation, never a lookup. |
+| `status` | text | has a default | `pending`, `approved`, `suspended` |
+| `payment_terms_days` | integer | may be empty |  |
+| `credit_limit` | integer | may be empty | most the company may owe on orders paid later, in `credit_currency`; empty = no limit |
+| `credit_currency` | text | may be empty |  |
+| `price_list_id` | integer | may be empty, → `price_lists.id` | Company price list; takes precedence over customer-group price lists in cart pricing. |
+| `version` | integer | has a default |  |
+| `custom_fields` | json | may be empty | values of the shop's own fields, by key (`field_definitions`) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `companies_public_id_uq`: `public_id` (unique)
+- `companies_created_idx`: `created_at`
+- `companies_price_list_idx`: `price_list_id`
+
+## company_addresses
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `company_id` | integer | → `companies.id` |  |
+| `type` | text |  | `shipping`, `billing` |
+| `label` | text | may be empty |  |
+| `contact_name` | text | may be empty |  |
+| `address_line1` | text |  |  |
+| `address_line2` | text | may be empty |  |
+| `city` | text |  |  |
+| `region` | text | may be empty |  |
+| `district` | text | may be empty |  |
+| `postal_code` | text | may be empty |  |
+| `country` | text |  | ISO 3166-1 alpha-2 |
+| `phone` | text | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `company_addresses_public_id_uq`: `public_id` (unique)
+- `company_addresses_company_idx`: `company_id`
+
+## company_members
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `company_id` | integer | → `companies.id` |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `role` | text |  | `admin`, `buyer`, `approver`, `viewer` |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `company_members_public_id_uq`: `public_id` (unique)
+- `company_members_company_customer_uq`: `company_id`, `customer_id` (unique)
+- `company_members_customer_idx`: `customer_id`

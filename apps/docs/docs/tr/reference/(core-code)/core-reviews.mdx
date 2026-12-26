@@ -1,0 +1,438 @@
+---
+title: "Çekirdek: Değerlendirmeler"
+description: "Ürün değerlendirmeleri ve yanıtlar."
+sidebar:
+  label: "Değerlendirmeler"
+---
+
+```ts
+import { moderateReviews } from "@openmers/core"
+```
+
+## İşlevler
+
+### assertReviewsEnabled
+
+A disabled app reads as missing, like any other unknown endpoint.
+
+```ts
+function assertReviewsEnabled(db: Db): Promise<void>;
+```
+
+### createReview
+
+A signed-in customer reviews a live product once. It starts `pending` and is public only after approval; it is a verified purchase when one of the customer's delivered, still-paid orders holds the product.
+
+```ts
+function createReview(platform: Pick<Platform, "db" | "atomic">, author: ReviewAuthor, input: CreateReviewInput, now: number): Promise<{
+  id: string;
+  status: "pending";
+  verifiedPurchase: boolean;
+}>;
+```
+
+### exportCustomerReviews
+
+The customer's own reviews for the personal data export, newest first; `limit` rows at most.
+
+```ts
+function exportCustomerReviews(db: Db, customerId: number, limit: number): Omit<SQLiteSelectBase<"bia_reviews_reviews", "async" | "sync", unknown, {
+  id: SQLiteColumn<{
+    name: "public_id";
+    tableName: "bia_reviews_reviews";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  productId: SQLiteColumn<{
+    name: "public_id";
+    tableName: "products";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  rating: SQLiteColumn<{
+    name: "rating";
+    tableName: "bia_reviews_reviews";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  title: SQLiteColumn<{
+    name: "title";
+    tableName: "bia_reviews_reviews";
+    dataType: "string";
+// …
+```
+
+### getProductRatingSummaries
+
+Rating aggregates for many listing cards in one grouped read over approved reviews. Returns only products with at least one approved review, and nothing while the app is disabled, so a listing never needs a per-product round trip (`getProductRatingSummary` is the single case).
+
+```ts
+function getProductRatingSummaries(platform: Pick<Platform, "db">, input: {
+  channelId: number;
+  productIds: readonly string[];
+}): Promise<ProductRatingSummary[]>;
+```
+
+### getProductRatingSummary
+
+```ts
+function getProductRatingSummary(platform: Pick<Platform, "db">, input: {
+  channelId: number;
+  productId: string;
+}): Promise<RatingSummary>;
+```
+
+### getReviewsSettings
+
+```ts
+function getReviewsSettings(db: Db): Promise<ReviewsSettings>;
+```
+
+### listProductReviews
+
+Approved reviews of a live product, newest first; `cursor` is the last review id of the previous page.
+
+```ts
+function listProductReviews(platform: Pick<Platform, "db">, input: {
+  channelId: number;
+  productId: string;
+  cursor?: string | null;
+  limit?: number;
+}): Promise<{
+  items: PublicReview[];
+  nextCursor: string | null;
+}>;
+```
+
+### listReviews
+
+Moderation queue: reviews of products linked to the channel, newest first, optionally one status, one rating, or a `q` text match on any product name translation, review title or body. `cursor` is the last review id of the previous page. The author's customer id is not returned.
+
+```ts
+function listReviews(platform: Pick<Platform, "db">, input: {
+  channelId: number;
+  status?: ReviewStatus;
+  q?: string;
+  rating?: number;
+  cursor?: string | null;
+  limit?: number;
+  /** Admin `products` record policy; reviews of products outside it are left out. */
+  scoped?: SQL;
+}): Promise<{
+  items: AdminReview[];
+  nextCursor: string | null;
+}>;
+```
+
+### moderateReview
+
+Admin moderation: any state can move to any other, so a rejected review can be restored and an approved one pulled back. Setting the current status again is a no-op without an audit row.
+
+```ts
+function moderateReview(platform: Pick<Platform, "db" | "atomic">, input: ModerateReviewInput): Promise<{
+  id: string;
+  status: ReviewStatus;
+  changed: boolean;
+}>;
+```
+
+### moderateReviews
+
+Sets one status on up to 100 reviews in one atomic batch, one guarded moderation per review.
+
+```ts
+function moderateReviews(platform: Pick<Platform, "db" | "atomic">, input: ModerateReviewsInput): Promise<ModerateReviewsResult>;
+```
+
+### replyToReview
+
+Sets, edits or clears the single store reply of a review. Allowed in any status; the shop list only returns approved reviews, so a reply becomes public with its review. Writing the same text again is a no-op without an audit row.
+
+```ts
+function replyToReview(platform: Pick<Platform, "db" | "atomic">, input: ReplyToReviewInput): Promise<{
+  id: string;
+  reply: ReviewReply | null;
+  changed: boolean;
+}>;
+```
+
+### reviewAnonymizeStatement
+
+Erasure: published text stays, the link to the customer is cut and the chosen name is replaced.
+
+```ts
+function reviewAnonymizeStatement(db: Db, customerId: number, ok: SQL): AtomicStatement;
+```
+
+### reviewMergeStatements
+
+Customer merge: the source's reviews move to the keeper unless the keeper already reviewed that product (one review per customer and product); those duplicates are deleted, the keeper's own review wins.
+
+```ts
+function reviewMergeStatements(db: Db, ids: {
+  keepId: number;
+  mergeId: number;
+}, ok: SQL): AtomicStatement[];
+```
+
+### setReviewsEnabled
+
+Turns the app on or off store-wide; the write is audited by `setSetting`.
+
+```ts
+function setReviewsEnabled(platform: Pick<Platform, "db" | "atomic">, enabled: boolean, now: number, actor: AuditActor): Promise<ReviewsSettings>;
+```
+
+## Hatalar ve sınıflar
+
+### ReviewError
+
+```ts
+class ReviewError extends DomainError<ReviewErrorCode> {
+  readonly code: ReviewErrorCode;
+  constructor(code: ReviewErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### ANONYMOUS_REVIEWER
+
+Public name left on a review after its author is erased.
+
+```ts
+const ANONYMOUS_REVIEWER = "Anonymous";
+```
+
+### BULK_MODERATE_MAX_REVIEWS
+
+```ts
+const BULK_MODERATE_MAX_REVIEWS = 100;
+```
+
+### REVIEWS_APP_ID
+
+Built-in app id; its tables use the `bia_reviews_` prefix.
+
+```ts
+const REVIEWS_APP_ID = "reviews";
+```
+
+### REVIEWS_ENABLED_KEY
+
+```ts
+const REVIEWS_ENABLED_KEY = "reviews.enabled";
+```
+
+### REVIEW_LIMITS
+
+Field limits; title and name caps are our own defaults, and the store reply shares the review body cap.
+
+```ts
+const REVIEW_LIMITS: {
+  body: number;
+  reply: number;
+  title: number;
+  displayName: number;
+  locale: number;
+  page: number;
+};
+```
+
+## Türler
+
+### AdminReview
+
+```ts
+type AdminReview = {
+  id: string;
+  productId: string;
+  rating: number;
+  title: string | null;
+  body: string;
+  displayName: string;
+  status: ReviewStatus;
+  verifiedPurchase: boolean;
+  locale: string;
+  source: (typeof reviewSources)[number];
+  createdAt: number;
+  updatedAt: number;
+  reply: ReviewReply | null;
+};
+```
+
+### CreateReviewInput
+
+```ts
+type CreateReviewInput = {
+  productId: string;
+  rating: number;
+  title?: string | null;
+  body: string;
+  displayName?: string | null;
+  locale: string;
+};
+```
+
+### ModerateReviewInput
+
+```ts
+type ModerateReviewInput = {
+  reviewId: string;
+  status: ReviewStatus;
+  actor: AuditActor;
+  now: number;
+  requestId?: string;
+};
+```
+
+### ModerateReviewsInput
+
+```ts
+type ModerateReviewsInput = {
+  reviewIds: string[];
+  status: ReviewStatus;
+  actor: AuditActor;
+  now: number;
+  requestId?: string;
+};
+```
+
+### ModerateReviewsResult
+
+`changed`: status really set (one audit row each, like a single moderation); `unchanged`: already in the requested status; `missing`: unknown review; `skipped`: changed concurrently (`CONFLICT`).
+
+```ts
+type ModerateReviewsResult = {
+  changed: number;
+  unchanged: number;
+  missing: number;
+  skipped: number;
+};
+```
+
+### ProductRatingSummary
+
+```ts
+type ProductRatingSummary = {
+  productId: string;
+  count: number;
+  average: number | null;
+};
+```
+
+### PublicReview
+
+```ts
+type PublicReview = {
+  id: string;
+  rating: number;
+  title: string | null;
+  body: string;
+  displayName: string;
+  verifiedPurchase: boolean;
+  locale: string;
+  createdAt: number;
+  /** The store's reply; only approved reviews are listed, so only their replies are public. */
+  reply: ReviewReply | null;
+};
+```
+
+### RatingSummary
+
+```ts
+type RatingSummary = {
+  count: number;
+  average: number | null;
+  /** Approved review counts for ratings 1..5. */
+  histogram: [number, number, number, number, number];
+};
+```
+
+### ReplyToReviewInput
+
+```ts
+type ReplyToReviewInput = {
+  reviewId: string;
+  /** Plain text; an empty reply (after HTML is stripped) removes the existing one. */
+  body: string;
+  actor: AuditActor;
+  now: number;
+  requestId?: string;
+};
+```
+
+### ReviewAuthor
+
+```ts
+type ReviewAuthor = {
+  customerId: number;
+  channelId: number;
+};
+```
+
+### ReviewErrorCode
+
+```ts
+type ReviewErrorCode = "APP_DISABLED" | "NOT_FOUND" | "INVALID_INPUT" | "ALREADY_REVIEWED" | "CONFLICT";
+```
+
+### ReviewReply
+
+```ts
+type ReviewReply = {
+  body: string;
+  repliedAt: number;
+};
+```
+
+### ReviewStatus
+
+```ts
+type ReviewStatus = (typeof reviewStatuses)[number];
+```
+
+### ReviewsSettings
+
+```ts
+type ReviewsSettings = {
+  enabled: boolean;
+};
+```

@@ -1,0 +1,34 @@
+---
+title: "Tablolar: Hediye kartları"
+description: "gift_cards"
+sidebar:
+  label: "Hediye kartları"
+---
+
+## gift_cards
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `code_hash` | text |  |  |
+| `code_last4` | text |  |  |
+| `amount` | integer |  | minor units, positive |
+| `currency` | text |  |  |
+| `note` | text | boş olabilir |  |
+| `status` | text |  | `active`, `redeemed`, `void` |
+| `redeemed_by_customer_id` | integer | boş olabilir, → `customers.id` |  |
+| `redeemed_at` | integer | boş olabilir |  |
+| `expires_at` | integer | boş olabilir |  |
+| `created_by` | integer | → `admin_users.id` | the shop's first admin for a card a buyer bought (migrations never loosen a column) |
+| `order_line_id` | integer | boş olabilir, → `order_lines.id` | the order line a bought card belongs to, and which piece of it (from 0) |
+| `position` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `gift_cards_public_id_uq`: `public_id` (tek)
+- `gift_cards_code_hash_uq`: `code_hash` (tek)
+- `gift_cards_order_line_uq`: `order_line_id`, `position` (tek)
+- `gift_cards_channel_idx`: `channel_id`, `created_at`

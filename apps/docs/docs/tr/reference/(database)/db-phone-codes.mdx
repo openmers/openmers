@@ -1,0 +1,23 @@
+---
+title: "Tablolar: Telefon kodları"
+description: "phone_codes"
+sidebar:
+  label: "Telefon kodları"
+---
+
+## phone_codes
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `cart_id` | integer | anahtar, → `carts.id` |  |
+| `phone` | text |  |  |
+| `code_hash` | text |  |  |
+| `sent_at` | integer |  |  |
+| `sends` | integer |  |  |
+| `attempts` | integer |  |  |
+| `verified_at` | integer | boş olabilir |  |
+
+**Dizinler**
+
+- `phone_codes_sent_at_idx`: `sent_at`
+- `phone_codes_phone_idx`: `phone`

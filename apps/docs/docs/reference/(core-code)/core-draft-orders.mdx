@@ -1,0 +1,218 @@
+---
+title: "Core: Draft orders"
+description: "Orders that staff prepare for a customer."
+sidebar:
+  label: "Draft orders"
+---
+
+```ts
+import { createExchangeDraft } from "@openmers/core"
+```
+
+## Functions
+
+### agreeDraftPrices
+
+Fixes the shop's prices on lines saved without one, so the customer pays what the shop saw.
+
+```ts
+function agreeDraftPrices(ctx: Pick<DraftOrderCtx, "platform">, cartPublicId: string, prices: readonly {
+  lineId: number;
+  unitPrice: number;
+}[]): Promise<void>;
+```
+
+### createDraftOrder
+
+Starts a draft order; it has a cart of its own that no shopper's visit picks up.
+
+```ts
+function createDraftOrder(ctx: DraftOrderCtx, input: DraftOrderInput): Promise<{
+  id: string;
+}>;
+```
+
+### createExchangeDraft
+
+Starts the draft that replaces the goods of a return that is still under way. From then on the return is received without a refund; deleting the draft before that brings the refund back.
+
+```ts
+function createExchangeDraft(ctx: DraftOrderCtx, returnPublicId: string, input: DraftOrderInput): Promise<{
+  id: string;
+}>;
+```
+
+### deleteDraftOrder
+
+Deletes a draft that did not become an order; its payment link stops working.
+
+```ts
+function deleteDraftOrder(ctx: DraftOrderCtx, ref: Ref): Promise<void>;
+```
+
+### getDraftOrder
+
+```ts
+function getDraftOrder(p: P, input: {
+  channelId: number;
+  id: string;
+}): Promise<{
+  id: string;
+  number: string;
+  status: DraftOrderStatus;
+  cart: string;
+  version: number;
+  currency: string;
+  note: string | null;
+  customer: {
+    id: string;
+    name: string;
+  } | null;
+  email: string | null;
+  order: {
+    id: string;
+    number: string;
+  } | null;
+  /** The order whose return this draft replaces. */
+  exchangeOf: {
+    id: string;
+    number: string;
+  } | null;
+  units: number;
+  sentAt: number | null;
+  createdAt: number;
+  updatedAt: number;
+}>;
+```
+
+### listDraftOrders
+
+Drafts of the channel, newest first.
+
+```ts
+function listDraftOrders(p: P, input: {
+  channelId: number;
+  cursor?: string;
+  limit?: number;
+}): Promise<{
+  items: {
+    id: string;
+    number: string;
+    status: DraftOrderStatus;
+    cart: string;
+    version: number;
+    currency: string;
+    note: string | null;
+    customer: {
+      id: string;
+      name: string;
+    } | null;
+    email: string | null;
+    order: {
+      id: string;
+      number: string;
+    } | null;
+    /** The order whose return this draft replaces. */
+    exchangeOf: {
+      id: string;
+      number: string;
+    } | null;
+    units: number;
+    sentAt: number | null;
+    createdAt: number;
+    updatedAt: number;
+  }[];
+  nextCursor: string | null;
+}>;
+```
+
+### sendDraftOrder
+
+E-mails the payment link of a draft and remembers when.
+
+```ts
+function sendDraftOrder(ctx: DraftOrderCtx, input: {
+  id: string;
+  to: string;
+  lang: string;
+  data: DraftOrderMailData;
+}): Promise<void>;
+```
+
+### updateDraftOrder
+
+```ts
+function updateDraftOrder(ctx: DraftOrderCtx, input: DraftOrderInput & Ref): Promise<void>;
+```
+
+## Errors and classes
+
+### DraftOrderError
+
+```ts
+class DraftOrderError extends DomainError<DraftOrderErrorCode> {
+  readonly code: DraftOrderErrorCode;
+  constructor(code: DraftOrderErrorCode, message: string);
+}
+```
+
+## Values
+
+### DRAFT_ORDER_MAX_LINES
+
+```ts
+const DRAFT_ORDER_MAX_LINES = 100;
+```
+
+## Types
+
+### DraftLineInput
+
+```ts
+type DraftLineInput = {
+  /** A variant of the catalog, or `null` for an item that is not in it. */
+  variantId: number | null;
+  /** Name of an item that is not in the catalog. */
+  name?: string;
+  /** Such an item has to be delivered. */
+  physical?: boolean;
+  quantity: number;
+  /** Agreed price of one, in minor units; `null` takes the shop's price (`agreeDraftPrices`). */
+  unitPrice: number | null;
+};
+```
+
+### DraftOrderCtx
+
+```ts
+type DraftOrderCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now" | "requestId" | "lang">;
+```
+
+### DraftOrderInput
+
+```ts
+type DraftOrderInput = {
+  customerId: number | null;
+  email: string | null;
+  currency: string;
+  lines: DraftLineInput[];
+  discount: CartDraft["discount"];
+  shippingMethodId: number | null;
+  shippingAmount: number | null;
+  shippingAddress: CartAddress | null;
+  billingAddress: CartAddress | null;
+  note: string | null;
+};
+```
+
+### DraftOrderStatus
+
+```ts
+type DraftOrderStatus = "open" | "sent" | "paying" | "ordered";
+```
+
+### DraftOrderSummary
+
+```ts
+type DraftOrderSummary = ReturnType<typeof toDraft>;
+```

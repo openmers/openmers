@@ -1,0 +1,55 @@
+---
+title: "Tables: Pages"
+description: "page_channels, page_translations, pages"
+sidebar:
+  label: "Pages"
+---
+
+## page_channels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `page_id` | integer | key, → `pages.id` |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `page_channels_channel_idx`: `channel_id`, `page_id`
+
+## page_translations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `page_id` | integer | key, → `pages.id` |  |
+| `lang` | text | key |  |
+| `title` | text |  |  |
+| `slug` | text |  |  |
+| `body_md` | text | has a default |  |
+| `seo_title` | text | may be empty |  |
+| `seo_description` | text | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `page_translations_slug_uq`: `lang`, `slug` (unique)
+
+## pages
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `status` | text | has a default |  |
+| `published_at` | integer | may be empty |  |
+| `robots` | text | may be empty |  |
+| `version` | integer | has a default |  |
+| `deleted_at` | integer | may be empty |  |
+| `custom_fields` | json | may be empty | values of the shop's own fields, by key (`field_definitions`) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `pages_public_id_uq`: `public_id` (unique)

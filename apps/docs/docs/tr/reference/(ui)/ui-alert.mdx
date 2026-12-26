@@ -1,0 +1,36 @@
+---
+title: "Alert"
+description: "Sayfa veya bir bölümü hakkında ileti."
+sidebar:
+  label: "Alert"
+---
+
+![Alert](/components/ui-alert.webp)
+
+## Örnek
+
+```tsx
+import { Alert } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-3">
+      <Alert variant="success">The prices are saved.</Alert>
+      <Alert variant="error" dismissible>
+        The file has no column named SKU.
+      </Alert>
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Alert
+
+```ts
+function Alert(props: ComponentProps<"div"> & {
+  variant?: "error" | "success" | "warning" | "info";
+  dismissible?: boolean;
+}): JSX.Element | null;
+```

@@ -1,0 +1,78 @@
+---
+title: "Tables: Assistant"
+description: "agent_memories, agent_messages, agent_sessions, agent_tool_calls"
+sidebar:
+  label: "Assistant"
+---
+
+## agent_memories
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `kind` | text |  | `fact`, `rule`, `note` |
+| `content` | text |  |  |
+| `created_by` | integer | → `admin_users.id` |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `agent_memories_public_id_uq`: `public_id` (unique)
+- `agent_memories_channel_idx`: `channel_id`
+
+## agent_messages
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `session_id` | integer | key, → `agent_sessions.id` |  |
+| `seq` | integer | key |  |
+| `role` | text |  | `user`, `assistant`, `tool` |
+| `content` | json |  |  |
+| `usage` | json | may be empty |  |
+| `created_at` | integer |  |  |
+
+## agent_sessions
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `title` | text |  |  |
+| `status` | text |  | `idle`, `running`, `awaiting_approval`, `error` |
+| `model` | text | may be empty |  |
+| `lock_token` | text | may be empty | Set while a loop runs; the conditional lock compares it (one loop per session). |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `agent_sessions_public_id_uq`: `public_id` (unique)
+- `agent_sessions_admin_idx`: `admin_user_id`, `updated_at`
+
+## agent_tool_calls
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `session_id` | integer | → `agent_sessions.id` |  |
+| `message_seq` | integer |  |  |
+| `call_id` | text |  | Provider tool call id; unique per session so a resumed loop never runs the same call twice. |
+| `name` | text |  |  |
+| `input` | text |  |  |
+| `risk` | text |  | `read`, `write`, `destructive`, `money`, `external` |
+| `status` | text |  | `pending_approval`, `approved`, `rejected`, `running`, `done`, `failed` |
+| `result_summary` | text | may be empty |  |
+| `undo` | json | may be empty | What the checkpoint undo needs to reverse this call (kind + ids + before-image); null = not undoable. |
+| `undone_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `agent_tool_calls_call_uq`: `session_id`, `call_id` (unique)
+- `agent_tool_calls_message_idx`: `session_id`, `message_seq`

@@ -1,0 +1,36 @@
+---
+title: "Progress ring"
+description: "Simge kadar yerde ilerleme."
+sidebar:
+  label: "Progress ring"
+---
+
+![Progress ring](/components/ui-progress-ring.webp)
+
+## Örnek
+
+```tsx
+import { ProgressRing, Text } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex items-center gap-2">
+      <ProgressRing value={3} max={5} />
+      <Text>3 of 5 packed</Text>
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### ProgressRing
+
+Progress in the space of an icon. Takes the colour of the text around it.
+
+```ts
+function ProgressRing(props: Omit<ComponentProps<"svg">, "max"> & {
+  value: number;
+  max?: number;
+}): JSX.Element;
+```

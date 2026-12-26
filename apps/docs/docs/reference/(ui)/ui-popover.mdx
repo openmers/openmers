@@ -1,0 +1,70 @@
+---
+title: "Popover"
+description: "A small window beside a button."
+sidebar:
+  label: "Popover"
+---
+
+![Popover](/components/ui-popover.webp)
+
+## Example
+
+```tsx
+import { Button, Checkbox, Label, Popover, PopoverContent, PopoverTrigger } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Popover defaultOpen>
+      <PopoverTrigger asChild>
+        <Button variant="secondary">Filter</Button>
+      </PopoverTrigger>
+      <PopoverContent>
+        <div className="flex items-center gap-2">
+          <Checkbox id="open" defaultChecked />
+          <Label htmlFor="open">Open orders only</Label>
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+```
+
+## Parts and props
+
+### Popover
+
+```ts
+function Popover(props: ComponentProps<typeof PopoverPrimitive.Root>): JSX.Element;
+```
+
+### PopoverAnchor
+
+```ts
+function PopoverAnchor(props: ComponentProps<typeof PopoverPrimitive.Anchor>): JSX.Element;
+```
+
+### PopoverClose
+
+```ts
+const PopoverClose: ForwardRefExoticComponent<PopoverPrimitive.PopoverCloseProps & RefAttributes<HTMLButtonElement>>;
+```
+
+### PopoverContent
+
+A plain floating box: no padding or gaps between its parts beyond a thin edge.
+
+```ts
+function PopoverContent(props: ComponentProps<typeof BaseContent>): JSX.Element;
+```
+
+### PopoverSeparator
+
+```ts
+function PopoverSeparator(props: ComponentProps<typeof Separator>): JSX.Element;
+```
+
+### PopoverTrigger
+
+```ts
+function PopoverTrigger(props: ComponentProps<typeof PopoverPrimitive.Trigger>): JSX.Element;
+```

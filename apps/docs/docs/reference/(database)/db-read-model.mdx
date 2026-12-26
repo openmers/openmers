@@ -1,0 +1,106 @@
+---
+title: "Tables: Catalog index"
+description: "catalog_index, catalog_index_collections, catalog_index_facets, customer_spend, customer_stats, product_view"
+sidebar:
+  label: "Catalog index"
+---
+
+## catalog_index
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key |  |
+| `lang` | text | key |  |
+| `variant_id` | integer | key |  |
+| `product_id` | integer |  |  |
+| `product_public_id` | text |  |  |
+| `slug` | text |  |  |
+| `name` | text |  |  |
+| `sku` | text |  |  |
+| `thumb` | json | may be empty | the variant's own small image |
+| `collection_ids` | json | may be empty | display only; filtering goes through the match tables |
+| `facet_value_ids` | json | may be empty |  |
+| `price_min` | integer | may be empty | group&#95;first row: range over all channel variants; other rows: the variant's own tier range |
+| `price_max` | integer | may be empty |  |
+| `price_was` | integer | may be empty | price before a discount of what `price_min` is about; null when it is not reduced |
+| `currency` | text |  |  |
+| `stock_bucket` | text |  | `out`, `low`, `in_stock` |
+| `lead_time_days` | integer | may be empty |  |
+| `sort_name` | text |  |  |
+| `created_at` | integer |  | product creation time ("newest" sort), not the row write time |
+| `sales_rank` | integer | may be empty |  |
+| `group_first` | integer |  |  |
+
+**Indexes**
+
+- `catalog_index_name_idx`: `channel_id`, `lang`, `group_first`, `sort_name`, `variant_id`
+- `catalog_index_created_idx`: `channel_id`, `lang`, `group_first`, `created_at`, `variant_id`
+- `catalog_index_price_idx`: `channel_id`, `lang`, `group_first`, `price_min`, `variant_id`
+- `catalog_index_sales_idx`: `channel_id`, `lang`, `group_first`, `sales_rank`, `variant_id`
+- `catalog_index_product_idx`: `product_id`
+
+## catalog_index_collections
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key |  |
+| `collection_id` | integer | key |  |
+| `variant_id` | integer | key |  |
+| `position` | integer | has a default | copy of the product's `collection_variants.position`: the collection page's default order |
+
+**Indexes**
+
+- `catalog_index_collections_position_idx`: `channel_id`, `collection_id`, `position`, `variant_id`
+
+## catalog_index_facets
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key |  |
+| `facet_value_id` | integer | key |  |
+| `variant_id` | integer | key |  |
+
+## customer_spend
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `customer_id` | integer | key, → `customers.id` |  |
+| `currency` | text | key |  |
+| `total_paid` | integer |  |  |
+| `total_refunded` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `customer_spend_net_idx`: `currency`, `expression`
+
+## customer_stats
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `customer_id` | integer | key, → `customers.id` |  |
+| `orders_count` | integer |  |  |
+| `paid_orders_count` | integer |  |  |
+| `first_order_at` | integer | may be empty |  |
+| `last_order_at` | integer | may be empty |  |
+| `last_seen_at` | integer | may be empty |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `customer_stats_last_order_idx`: `last_order_at`
+- `customer_stats_orders_count_idx`: `orders_count`
+
+## product_view
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key |  |
+| `lang` | text | key |  |
+| `slug` | text | key |  |
+| `product_id` | integer |  |  |
+| `data` | json |  |  |
+
+**Indexes**
+
+- `product_view_product_idx`: `product_id`

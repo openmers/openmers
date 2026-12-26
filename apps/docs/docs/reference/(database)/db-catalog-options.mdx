@@ -1,0 +1,90 @@
+---
+title: "Tables: Options and variants"
+description: "option_value_translations, option_values, product_assets, product_option_translations, product_options, variant_option_values"
+sidebar:
+  label: "Options and variants"
+---
+
+## option_value_translations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `option_value_id` | integer | key, → `option_values.id` |  |
+| `lang` | text | key |  |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## option_values
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `option_id` | integer | → `product_options.id` |  |
+| `code` | text |  |  |
+| `position` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `option_values_code_uq`: `option_id`, `code` (unique)
+- `option_values_position_idx`: `option_id`, `position`
+- `option_values_id_option_uq`: `id`, `option_id` (unique)
+
+## product_assets
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `product_id` | integer | → `products.id` |  |
+| `variant_id` | integer | may be empty, → `product_variants.id` |  |
+| `option_value_id` | integer | may be empty, → `option_values.id` |  |
+| `asset_id` | integer | → `media.id` |  |
+| `position` | integer |  |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `product_assets_product_idx`: `product_id`, `position`
+- `product_assets_asset_idx`: `asset_id`
+
+## product_option_translations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `option_id` | integer | key, → `product_options.id` |  |
+| `lang` | text | key |  |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## product_options
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `product_id` | integer | → `products.id` |  |
+| `code` | text |  |  |
+| `position` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `product_options_code_uq`: `product_id`, `code` (unique)
+- `product_options_position_idx`: `product_id`, `position`
+
+## variant_option_values
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `variant_id` | integer | key, → `product_variants.id` |  |
+| `option_id` | integer | → `option_values.option_id` |  |
+| `option_value_id` | integer | key, → `option_values.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `variant_option_values_option_uq`: `variant_id`, `option_id` (unique)
+- `variant_option_values_value_idx`: `option_value_id`, `variant_id`

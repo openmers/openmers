@@ -1,0 +1,83 @@
+---
+title: "Card"
+description: "Birlikte duran şeyler için kutu."
+sidebar:
+  label: "Card"
+---
+
+![Card](/components/shop-ui-card.webp)
+
+## Örnek
+
+```tsx
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <Card className="w-72">
+      <CardHeader>
+        <CardTitle>Your points</CardTitle>
+        <CardDescription>1 point for each euro</CardDescription>
+      </CardHeader>
+      <CardContent>120 points</CardContent>
+      <CardFooter>
+        <Button size="sm">Use them</Button>
+      </CardFooter>
+    </Card>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Card
+
+```ts
+function Card(props: ComponentProps<"div"> & {
+  size?: "default" | "sm";
+}): JSX.Element;
+```
+
+### CardHeader
+
+```ts
+function CardHeader(props: ComponentProps<"div">): JSX.Element;
+```
+
+### CardFooter
+
+```ts
+function CardFooter(props: ComponentProps<"div">): JSX.Element;
+```
+
+### CardTitle
+
+```ts
+function CardTitle(props: ComponentProps<"div">): JSX.Element;
+```
+
+### CardAction
+
+```ts
+function CardAction(props: ComponentProps<"div">): JSX.Element;
+```
+
+### CardDescription
+
+```ts
+function CardDescription(props: ComponentProps<"div">): JSX.Element;
+```
+
+### CardContent
+
+```ts
+function CardContent(props: ComponentProps<"div">): JSX.Element;
+```

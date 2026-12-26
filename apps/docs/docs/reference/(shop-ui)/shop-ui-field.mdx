@@ -1,0 +1,94 @@
+---
+title: "Field"
+description: "A field with its name, help and error."
+sidebar:
+  label: "Field"
+---
+
+![Field](/components/shop-ui-field.webp)
+
+## Example
+
+```tsx
+import { Field, FieldDescription, FieldLabel, Input } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <Field>
+      <FieldLabel htmlFor="engraving">Engraving</FieldLabel>
+      <Input id="engraving" defaultValue="For Ada" />
+      <FieldDescription>Up to 20 letters.</FieldDescription>
+    </Field>
+  )
+}
+```
+
+## Parts and props
+
+### Field
+
+```ts
+function Field(props: ComponentProps<"div"> & VariantProps<typeof fieldVariants>): JSX.Element;
+```
+
+### FieldLabel
+
+```ts
+function FieldLabel(props: ComponentProps<typeof Label>): JSX.Element;
+```
+
+### FieldDescription
+
+```ts
+function FieldDescription(props: ComponentProps<"p">): JSX.Element;
+```
+
+### FieldError
+
+```ts
+function FieldError(props: ComponentProps<"div"> & {
+  errors?: Array<{
+    message?: string;
+  } | undefined>;
+}): JSX.Element | null;
+```
+
+### FieldGroup
+
+```ts
+function FieldGroup(props: ComponentProps<"div">): JSX.Element;
+```
+
+### FieldLegend
+
+```ts
+function FieldLegend(props: ComponentProps<"legend"> & {
+  variant?: "legend" | "label";
+}): JSX.Element;
+```
+
+### FieldSeparator
+
+```ts
+function FieldSeparator(props: ComponentProps<"div"> & {
+  children?: ReactNode;
+}): JSX.Element;
+```
+
+### FieldSet
+
+```ts
+function FieldSet(props: ComponentProps<"fieldset">): JSX.Element;
+```
+
+### FieldContent
+
+```ts
+function FieldContent(props: ComponentProps<"div">): JSX.Element;
+```
+
+### FieldTitle
+
+```ts
+function FieldTitle(props: ComponentProps<"div">): JSX.Element;
+```

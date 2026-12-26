@@ -1,0 +1,329 @@
+---
+title: "Çekirdek: E-posta kampanyaları"
+description: "Bültenler ve sonuçları."
+sidebar:
+  label: "E-posta kampanyaları"
+---
+
+```ts
+import { alreadyMailed } from "@openmers/core"
+```
+
+## İşlevler
+
+### alreadyMailed
+
+The job ran before and its mail went out.
+
+```ts
+function alreadyMailed(p: Pick<CampaignSendPlatform, "db">, jobPublicId: string): Promise<boolean>;
+```
+
+### campaignRecipient
+
+The customer, when a campaign may still be sent to them.
+
+```ts
+function campaignRecipient(p: P, audience: Audience, customerPublicId: string): Promise<{
+  id: number;
+  publicId: string;
+  email: string;
+  locale: string | null;
+} | undefined>;
+```
+
+### createCampaign
+
+```ts
+function createCampaign(p: P, input: CreateCampaignInput): Promise<EmailCampaignView>;
+```
+
+### deleteCampaign
+
+```ts
+function deleteCampaign(p: Pick<EmailCampaignPlatform, "atomic" | "db">, ref: CampaignRef, audit?: CampaignAuditInfo & {
+  now?: number;
+}): Promise<void>;
+```
+
+### duplicateCampaign
+
+Copies a campaign as a new draft with the same subject and body; recipients reset to 0.
+
+```ts
+function duplicateCampaign(p: P, ref: CampaignRef, now: number): Promise<EmailCampaignView>;
+```
+
+### getCampaign
+
+```ts
+function getCampaign(p: P, ref: CampaignRef): Promise<EmailCampaignView>;
+```
+
+### listCampaigns
+
+The newest campaigns of the shop.
+
+```ts
+function listCampaigns(p: P, input: {
+  channelId: number;
+  q?: string;
+}): Promise<EmailCampaignView[]>;
+```
+
+### mailOnce
+
+One marketing mail for one outbox job: sent, logged and counted; a failure is logged and retried.
+
+```ts
+function mailOnce(p: CampaignSendPlatform, mail: {
+  job: Pick<OutboxJob, "publicId">;
+  now: number;
+  /** Kind of mail in the notification log. */
+  type: string;
+  salesChannelId: number;
+  customer: {
+    email: string;
+    locale: string | null;
+  };
+  subject: string;
+  html: string;
+  /** Name in the links to the shop. */
+  campaign: string;
+  onSent: AtomicStatement;
+}, delivery: DeliveryOptions): Promise<void>;
+```
+
+### previewAudience
+
+Who a mail to this group (or to everybody) would reach now, by the same rule as the send.
+
+```ts
+function previewAudience(p: P, input: {
+  channelId: number;
+  group: string | null;
+  now: number;
+}): Promise<CampaignRecipientPreview>;
+```
+
+### previewCampaignRecipients
+
+Recipients by the same rule as the send: total count and the first few addresses, unmasked.
+
+```ts
+function previewCampaignRecipients(p: P, ref: CampaignRef, now: number): Promise<CampaignRecipientPreview>;
+```
+
+### queueCampaign
+
+Starts the send: the campaign is locked and a background job hands the recipients out in pages.
+
+```ts
+function queueCampaign(p: CampaignSendPlatform, ref: CampaignRef, now: number, delivery: DeliveryOptions, audit?: CampaignAuditInfo, 
+```
+
+### reachable
+
+Single source of truth for campaign recipients: active, non-bounced, unmerged customers of the shop with granted marketing email consent. Preview, queueing and the send itself all use it.
+
+```ts
+function reachable(p: P, channelId: number, extra?: SQL): SQL | undefined;
+```
+
+### sendCampaignTest
+
+The campaign as a recipient would see it, to one address of the admin's own.
+
+```ts
+function sendCampaignTest(p: CampaignSendPlatform, ref: CampaignRef, recipient: string, delivery: DeliveryOptions): Promise<{
+  status: "sent" | "failed";
+  error?: string;
+}>;
+```
+
+### stopCampaign
+
+Ends a running send for good; the waiting jobs find the campaign stopped and mail nobody. One that only waits for its time becomes a draft again.
+
+```ts
+function stopCampaign(p: EmailCampaignPlatform, ref: CampaignRef, now: number, audit?: CampaignAuditInfo): Promise<EmailCampaignView>;
+```
+
+### updateCampaign
+
+```ts
+function updateCampaign(p: P, ref: CampaignRef, input: UpdateCampaignInput): Promise<EmailCampaignView>;
+```
+
+### validateCampaignFields
+
+```ts
+function validateCampaignFields(input: {
+  name?: string;
+  subject?: string;
+  body?: string;
+}): {
+  name?: string;
+  subject?: string;
+  body?: string;
+};
+```
+
+## Hatalar ve sınıflar
+
+### EmailCampaignError
+
+```ts
+class EmailCampaignError extends DomainError<EmailCampaignErrorCode> {
+  readonly code: EmailCampaignErrorCode;
+  constructor(code: EmailCampaignErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### CAMPAIGN_LIMITS
+
+```ts
+const CAMPAIGN_LIMITS: {
+  readonly name: 200;
+  readonly subject: 200;
+  readonly body: 100000;
+};
+```
+
+### CAMPAIGN_PAGE
+
+Mails handed out per minute: slow enough for the limits of the usual mail services.
+
+```ts
+const CAMPAIGN_PAGE = 100;
+```
+
+### EMAIL_CAMPAIGN_SEND_EVENT
+
+```ts
+const EMAIL_CAMPAIGN_SEND_EVENT = "email_campaign.send";
+```
+
+### createCampaignHandlers
+
+```ts
+const createCampaignHandlers: (delivery: DeliveryOptions) => JobHandlers;
+```
+
+### renderCampaignBody
+
+A body as it would arrive, in the shop's e-mail layout.
+
+```ts
+const renderCampaignBody: (p: Pick<Platform, "db" | "storage">, channelId: number, body: string, urls: DeliveryOptions["urls"]) => Promise<string>;
+```
+
+## Türler
+
+### CampaignAuditInfo
+
+Who performed a campaign command; omitted by internal callers, which audit as the system.
+
+```ts
+type CampaignAuditInfo = {
+  actor?: CtxActor;
+  requestId?: string;
+};
+```
+
+### CampaignRecipientPreview
+
+```ts
+type CampaignRecipientPreview = {
+  count: number;
+  sample: string[];
+};
+```
+
+### CampaignRef
+
+A campaign is only found in its own sales channel.
+
+```ts
+type CampaignRef = {
+  channelId: number;
+  publicId: string;
+};
+```
+
+### CampaignSendPlatform
+
+```ts
+type CampaignSendPlatform = Pick<Platform, "atomic" | "db" | "storage" | "secrets" | "outside">;
+```
+
+### CreateCampaignInput
+
+`group`: public id of the only customer group that gets it; null for everybody who agreed.
+
+```ts
+type CreateCampaignInput = Fields & {
+  channelId: number;
+  group?: string | null;
+  now: number;
+};
+```
+
+### EmailCampaignErrorCode
+
+```ts
+type EmailCampaignErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "INVALID_STATE";
+```
+
+### EmailCampaignStatus
+
+```ts
+type EmailCampaignStatus = "draft" | "scheduled" | "queued" | "sent" | "stopped";
+```
+
+### EmailCampaignView
+
+```ts
+type EmailCampaignView = {
+  publicId: string;
+  name: string;
+  subject: string;
+  body: string;
+  status: EmailCampaignStatus;
+  /** Only this group gets it; `name` is null once the group was deleted. */
+  group: {
+    id: string;
+    name: string | null;
+  } | null;
+  /** When it was told to go out, if later than right away. */
+  scheduledAt: number | null;
+  recipientCount: number;
+  pendingCount: number;
+  sentCount: number;
+  failedCount: number;
+  /** No longer reachable when their turn came: unsubscribed, bounced, erased. */
+  skippedCount: number;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### QueueCampaignResult
+
+```ts
+type QueueCampaignResult = {
+  campaign: EmailCampaignView;
+  queued: number;
+};
+```
+
+### UpdateCampaignInput
+
+```ts
+type UpdateCampaignInput = Partial<Fields> & {
+  group?: string | null;
+  now: number;
+};
+```

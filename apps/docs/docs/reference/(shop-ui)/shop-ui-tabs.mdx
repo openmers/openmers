@@ -1,0 +1,61 @@
+---
+title: "Tabs"
+description: "Parts behind tabs."
+sidebar:
+  label: "Tabs"
+---
+
+![Tabs](/components/shop-ui-tabs.webp)
+
+## Example
+
+```tsx
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <Tabs defaultValue="reviews">
+      <TabsList>
+        <TabsTrigger value="reviews">Reviews</TabsTrigger>
+        <TabsTrigger value="questions">Questions</TabsTrigger>
+      </TabsList>
+      <TabsContent value="reviews">4.8 out of 5</TabsContent>
+      <TabsContent value="questions">No questions yet</TabsContent>
+    </Tabs>
+  )
+}
+```
+
+## Parts and props
+
+### Tabs
+
+```ts
+function Tabs(props: ComponentProps<typeof TabsPrimitive.Root>): JSX.Element;
+```
+
+### TabsList
+
+```ts
+function TabsList(props: ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>): JSX.Element;
+```
+
+### TabsTrigger
+
+```ts
+function TabsTrigger(props: ComponentProps<typeof TabsPrimitive.Trigger>): JSX.Element;
+```
+
+### TabsContent
+
+```ts
+function TabsContent(props: ComponentProps<typeof TabsPrimitive.Content>): JSX.Element;
+```
+
+### tabsListVariants
+
+```ts
+const tabsListVariants: (props?: ({
+  variant?: "default" | "line" | null | undefined;
+}) | undefined) => string;
+```

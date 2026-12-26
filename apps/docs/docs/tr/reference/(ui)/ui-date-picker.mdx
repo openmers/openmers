@@ -1,0 +1,45 @@
+---
+title: "Date picker"
+description: "Takvimli tarih alanı."
+sidebar:
+  label: "Date picker"
+---
+
+![Date picker](/components/ui-date-picker.webp)
+
+## Örnek
+
+```tsx
+import { DatePicker, parseDate } from "@openmers/ui"
+
+export default function Example() {
+  return <DatePicker defaultValue={parseDate("2027-03-12")} />
+}
+```
+
+## Parçalar ve özellikler
+
+### DatePicker
+
+```ts
+function DatePicker(props: {
+  value?: DateValue;
+  defaultValue?: DateValue;
+  onValueChange?: (value: DateValue | undefined) => void;
+  placeholder?: DateValue;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  minValue?: DateValue;
+  maxValue?: DateValue;
+  isDateUnavailable?: (date: DateValue) => boolean;
+  /** The kit's `shouldCloseOnSelect`. */
+  shouldCloseOnSelect?: boolean;
+  granularity?: Granularity;
+  locale?: string;
+  size?: "base" | "small";
+  disabled?: boolean;
+  className?: string;
+  "aria-label"?: string;
+}): JSX.Element;
+```

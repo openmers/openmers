@@ -1,0 +1,142 @@
+---
+title: "Tables: Products"
+description: "product_channels, product_translations, product_variants, products, variant_channels, variant_components"
+sidebar:
+  label: "Products"
+---
+
+## product_channels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `product_id` | integer | key, → `products.id` |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `product_channels_channel_idx`: `channel_id`, `product_id`
+
+## product_translations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `product_id` | integer | → `products.id` |  |
+| `lang` | text |  |  |
+| `channel_id` | integer | may be empty, → `channels.id` | empty = all channels; set = override for that channel |
+| `name` | text |  |  |
+| `slug` | text |  |  |
+| `description` | text | may be empty |  |
+| `seo_title` | text | may be empty |  |
+| `seo_description` | text | may be empty |  |
+| `social` | json | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `product_translations_uq`: `product_id`, `lang`, `expression` (unique)
+- `product_translations_slug_uq`: `lang`, `slug` (unique)
+
+## product_variants
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `product_id` | integer | → `products.id` |  |
+| `sku` | text |  |  |
+| `barcode` | text | may be empty |  |
+| `weight` | integer | may be empty | gram / millimetre (integer minor-unit pattern) |
+| `length` | integer | may be empty |  |
+| `width` | integer | may be empty |  |
+| `height` | integer | may be empty |  |
+| `tax_category_id` | integer | → `tax_categories.id` |  |
+| `track_inventory` | integer | has a default |  |
+| `allow_backorder` | integer | has a default |  |
+| `backorder_floor` | integer | may be empty | ≤ 0; empty means no limit |
+| `min_order_qty` | integer | may be empty |  |
+| `order_multiple` | integer | may be empty |  |
+| `fulfillment_type` | text | has a default | `physical`, `digital` |
+| `gift_card` | integer | has a default | the buyer gets one gift card code per piece, worth what they paid for it |
+| `lead_time_days` | integer | may be empty |  |
+| `cost` | integer | may be empty | what one piece costs the shop, minor units of `cost_currency` |
+| `cost_currency` | text | may be empty |  |
+| `origin_country` | text | may be empty | customs: ISO 3166-1 alpha-2 and Harmonized System code |
+| `hs_code` | text | may be empty |  |
+| `unit_measure` | json | may be empty | what one piece contains, for the price per litre, kilogram… |
+| `personalization` | json | may be empty | null = inherit from product, &#123;enabled:false&#125; = disabled |
+| `base_variant_id` | integer | may be empty, → `product_variants.id` |  |
+| `unit_factor` | integer | has a default |  |
+| `withdrawal_exempt_kind` | text | may be empty |  |
+| `custom_fields` | json | may be empty |  |
+| `metadata` | json | may be empty |  |
+| `private_metadata` | json | may be empty |  |
+| `version` | integer | has a default |  |
+| `deleted_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `product_variants_public_id_uq`: `public_id` (unique)
+- `product_variants_sku_uq`: `sku` (unique)
+- `product_variants_product_idx`: `product_id`
+- `product_variants_base_idx`: `base_variant_id`
+
+## products
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `status` | text | has a default | CHECK lives in migration 0019 only: a drizzle check() here would make drizzle-kit recreate the table · `draft`, `active`, `archived` |
+| `personalization` | json | may be empty | closed schema, at most 10 fields (validated in code) |
+| `publish_at` | integer | may be empty | a draft goes live by itself at this time; ignored for other statuses |
+| `withdrawal_exempt_kind` | text | may be empty | empty = no exception; value comes from the selected legal&#95;policy list |
+| `robots` | text | may be empty |  |
+| `vendor` | text | may be empty |  |
+| `product_type` | text | may be empty |  |
+| `google_category` | text | may be empty | number or path of Google's product taxonomy, for shopping sites |
+| `tags` | json | may be empty | free labels for finding and grouping products; shoppers do not see them |
+| `content_hash` | text | may be empty | SHA-256 hex of the imported canonical content |
+| `custom_fields` | json | may be empty |  |
+| `metadata` | json | may be empty |  |
+| `private_metadata` | json | may be empty |  |
+| `version` | integer | has a default |  |
+| `deleted_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `products_public_id_uq`: `public_id` (unique)
+- `products_deleted_updated_idx`: `deleted_at`, `updated_at`
+- `products_publish_at_idx`: `publish_at`
+
+## variant_channels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `variant_id` | integer | key, → `product_variants.id` |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `variant_channels_channel_idx`: `channel_id`, `variant_id`
+
+## variant_components
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `variant_id` | integer | key, → `product_variants.id` |  |
+| `component_id` | integer | key, → `product_variants.id` |  |
+| `quantity` | integer |  | pieces of the component in one set |
+| `position` | integer |  |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `variant_components_component_idx`: `component_id`

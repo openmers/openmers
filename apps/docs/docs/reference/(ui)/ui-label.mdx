@@ -1,0 +1,33 @@
+---
+title: "Label"
+description: "The name of a field."
+sidebar:
+  label: "Label"
+---
+
+![Label](/components/ui-label.webp)
+
+## Example
+
+```tsx
+import { Input, Label } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="sku">SKU</Label>
+      <Input id="sku" defaultValue="MUG-BLUE" />
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### Label
+
+```ts
+function Label(props: ComponentProps<typeof BaseLabel> & {
+  size?: keyof typeof sizes;
+}): JSX.Element;
+```

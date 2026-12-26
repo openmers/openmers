@@ -1,0 +1,39 @@
+---
+title: "Toggle"
+description: "Basılı kalan düğme."
+sidebar:
+  label: "Toggle"
+---
+
+![Toggle](/components/shop-ui-toggle.webp)
+
+## Örnek
+
+```tsx
+import { Toggle } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <Toggle defaultPressed variant="outline">
+      Only in stock
+    </Toggle>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Toggle
+
+```ts
+function Toggle(props: ComponentProps<typeof TogglePrimitive.Root> & VariantProps<typeof toggleVariants>): JSX.Element;
+```
+
+### toggleVariants
+
+```ts
+const toggleVariants: (props?: ({
+  variant?: "default" | "outline" | null | undefined;
+  size?: "default" | "lg" | "sm" | null | undefined;
+}) | undefined) => string;
+```

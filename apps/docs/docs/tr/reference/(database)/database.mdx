@@ -1,0 +1,80 @@
+---
+title: "Veritabanında hangi tablolar var?"
+description: "182 tablonun tamamı, sütunları, kuralları ve dizinleriyle."
+sidebar:
+  label: "Genel bakış"
+---
+
+Tablolar SQLite'ta ve D1'de aynıdır. Rapor ve betikler için okuyabilirsiniz, yazarken [çekirdeğin işlevlerini](/reference/core-code) kullanın. Fiyatı, stoğu ve denetim kaydını onlar doğru tutar. Şemanın nasıl değiştiği [Veritabanı](/develop/core-database) sayfasında.
+
+- `id` veritabanının içindeki numaradır. Dışarıya `public_id` verilir.
+- Zamanlar 1970'ten bu yana geçen milisaniyedir ve UTC'dir.
+- Para en küçük birimde tam sayıdır, yani 19,90 `1990` olarak durur.
+- Vergi oranları yüzdenin yüzde biridir, yani %20 `2000` olarak durur.
+
+Sütun notları kodun içinden geldiği için İngilizcedir.
+
+| Bölüm | Tablolar |
+| --- | --- |
+| [Ekip girişi](/reference/db-admin-auth) | `admin_accounts`, `admin_passkeys`, `admin_sessions`, `admin_two_factors`, `admin_users`, `admin_verifications` |
+| [Ekip davetleri](/reference/db-admin-invites) | `admin_invites` |
+| [Asistan](/reference/db-agent) | `agent_memories`, `agent_messages`, `agent_sessions`, `agent_tool_calls` |
+| [Ajanlar](/reference/db-agents) | `agent_runs`, `agents` |
+| [Bağlı uygulamalar](/reference/db-apps) | `app_installations` |
+| [Giriş devri](/reference/db-auth-handoff) | `auth_handoffs` |
+| [Stok bildirimi](/reference/db-back-in-stock) | `bia_back_in_stock_subscriptions` |
+| [Blog](/reference/db-blog) | `blog_comments`, `post_channels`, `post_tag_links`, `post_tag_translations`, `post_tags`, `post_translations`, `posts` |
+| [Sepet ve ödeme adımı](/reference/db-cart) | `cart_lines`, `carts`, `checkout_reservations` |
+| [Koleksiyonlar](/reference/db-catalog-collections) | `collection_channels`, `collection_translations`, `collection_variants`, `collections` |
+| [Filtre özellikleri](/reference/db-catalog-facets) | `facet_channels`, `facet_translations`, `facet_value_channels`, `facet_value_translations`, `facet_values`, `facets`, `product_facet_values`, `variant_facet_values` |
+| [Seçenekler ve varyantlar](/reference/db-catalog-options) | `option_value_translations`, `option_values`, `product_assets`, `product_option_translations`, `product_options`, `variant_option_values` |
+| [Ürünler](/reference/db-catalog-products) | `product_channels`, `product_translations`, `product_variants`, `products`, `variant_channels`, `variant_components` |
+| [Kanallar](/reference/db-channels) | `channel_domains`, `channels` |
+| [Kayıtlar arası bağlar](/reference/db-commerce-links) | `order_number_counters`, `payment_method_channels`, `promotion_channels`, `shipping_method_channels` |
+| [Şirketler](/reference/db-companies) | `companies`, `company_addresses`, `company_members` |
+| [İçerik türleri](/reference/db-content) | `content_entries`, `content_types` |
+| [Müşteri girişi](/reference/db-customer-auth) | `accounts`, `auth_verifications`, `passkeys`, `sessions`, `two_factors`, `users` |
+| [Müşteri grupları](/reference/db-customer-groups) | `consents`, `customer_consent_state`, `customer_group_members`, `customer_groups`, `customer_notes`, `customer_tags` |
+| [Müşteriler](/reference/db-customers) | `addresses`, `customer_channels`, `customer_payment_methods`, `customers` |
+| [Belge şablonları](/reference/db-document-templates) | `document_templates` |
+| [Belgeler](/reference/db-documents) | `documents` |
+| [Taslak siparişler](/reference/db-draft-orders) | `draft_orders` |
+| [E-posta otomasyonları](/reference/db-email-automations) | `email_automation_sends`, `email_automations` |
+| [E-posta kampanyaları](/reference/db-email-campaigns) | `email_campaigns` |
+| [Olaylar ve işler](/reference/db-events) | `external_refs`, `outbox`, `scheduled_runs` |
+| [Özel alanlar](/reference/db-field-definitions) | `field_definitions` |
+| [Gönderiler ve iadeler](/reference/db-fulfillment) | `digital_entitlements`, `fulfillment_lines`, `fulfillments`, `returns` |
+| [Hediye kartları](/reference/db-gift-cards) | `gift_cards` |
+| [Planlı yayınlar](/reference/db-launches) | `launches` |
+| [Pazarlama](/reference/db-marketing) | `marketing_campaigns`, `order_sources` |
+| [Pazarlar](/reference/db-markets) | `markets` |
+| [Medya](/reference/db-media) | `digital_assets`, `media`, `media_channels` |
+| [Menüler](/reference/db-navigation) | `menu_items`, `menus` |
+| [Bildirimler](/reference/db-notifications) | `notification_log`, `notification_settings`, `notification_templates` |
+| [Sipariş satırları](/reference/db-order-lines) | `order_adjustments`, `order_lines`, `order_shipping_lines`, `order_tax_lines` |
+| [Sipariş sözleşmeleri](/reference/db-order-agreements) | `order_agreements` |
+| [Siparişler](/reference/db-orders) | `order_events`, `order_guest_access`, `order_notes`, `order_tags`, `orders` |
+| [Sayfalar](/reference/db-pages) | `page_channels`, `page_translations`, `pages` |
+| [Parola sıfırlama](/reference/db-password-reset) | `password_reset_tokens` |
+| [Ödemeler](/reference/db-payments) | `payment_methods`, `payments`, `pending_payments`, `refunds` |
+| [Telefon kodları](/reference/db-phone-codes) | `phone_codes` |
+| [Fiyatlar](/reference/db-pricing) | `currency_rates`, `price_list_targets`, `price_lists`, `prices` |
+| [İlgili ürünler](/reference/db-product-related) | `product_related` |
+| [İndirimler](/reference/db-promotions) | `promotion_codes`, `promotion_usage`, `promotions` |
+| [Katalog dizini](/reference/db-read-model) | `catalog_index`, `catalog_index_collections`, `catalog_index_facets`, `customer_spend`, `customer_stats`, `product_view` |
+| [Yönlendirmeler](/reference/db-redirects) | `redirects` |
+| [Değerlendirmeler](/reference/db-reviews) | `bia_reviews_reviews` |
+| [Roller](/reference/db-roles) | `access_policies`, `admin_role_assignments`, `role_permissions`, `roles` |
+| [Kayıtlı görünümler](/reference/db-saved-views) | `saved_views` |
+| [Güvenlik](/reference/db-security) | `api_keys`, `audit_anchors`, `audit_log`, `channel_publishable_keys`, `idempotency_keys`, `secrets` |
+| [Servis anahtarları](/reference/db-service-keys) | `service_keys` |
+| [Ayarlar](/reference/db-settings) | `settings` |
+| [Eski adresler](/reference/db-slug-history) | `slug_history` |
+| [İstatistikler](/reference/db-stats) | `search_terms`, `stats_applied_events`, `stats_daily_products`, `stats_daily_sales`, `visit_salts`, `visits` |
+| [Satın alma ve aktarımlar](/reference/db-stock-orders) | `stock_order_items`, `stock_orders`, `suppliers` |
+| [Stok](/reference/db-stock) | `channel_stock_locations`, `stock_levels`, `stock_locations`, `stock_movements` |
+| [Mağaza kredisi](/reference/db-store-credit) | `store_credit_entries` |
+| [Küçük uygulamalar](/reference/db-store-apps) | `store_app_drafts`, `store_app_files`, `store_app_records`, `store_app_versions`, `store_apps` |
+| [Vergi ve kargo](/reference/db-tax-shipping) | `shipping_methods`, `tax_categories`, `tax_rates`, `zone_members`, `zones` |
+| [Temalar](/reference/db-themes) | `channel_themes`, `theme_builds`, `theme_settings`, `themes` |
+| [Favoriler](/reference/db-wishlist) | `bia_wishlist_items` |

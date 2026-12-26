@@ -1,0 +1,81 @@
+---
+title: "Tablolar: Sepet ve ödeme adımı"
+description: "cart_lines, carts, checkout_reservations"
+sidebar:
+  label: "Sepet ve ödeme adımı"
+---
+
+## cart_lines
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `cart_id` | integer | → `carts.id` |  |
+| `variant_id` | integer | → `product_variants.id` |  |
+| `quantity` | integer |  |  |
+| `custom_fields` | json | boş olabilir | not part of line&#95;key |
+| `personalization` | json | boş olabilir |  |
+| `line_key` | text |  | first 16 bytes of the canonical personalization JSON's SHA-256 (32 lowercase hex); '' if none |
+| `custom_price` | integer | boş olabilir | draft orders only: agreed unit price and, on an item not in the catalog, its name |
+| `custom_name` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `cart_lines_uq`: `cart_id`, `variant_id`, `line_key` (tek)
+
+## carts
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `customer_id` | integer | boş olabilir, → `customers.id` |  |
+| `company_id` | integer | boş olabilir |  |
+| `name` | text | boş olabilir | B2B named cart |
+| `status` | text | varsayılanı var | `active`, `awaiting_approval`, `closed` |
+| `currency` | text |  |  |
+| `shipping_address` | json | boş olabilir | generic address keys (address&#95;line1/2, city, region, district?, postal&#95;code, country&#95;code; on invoices tax&#95;id, tax&#95;id&#95;type); guest address is not a table row |
+| `billing_address` | json | boş olabilir |  |
+| `shipping_method_id` | integer | boş olabilir, → `shipping_methods.id` |  |
+| `coupon_codes` | json | boş olabilir |  |
+| `email` | text | boş olabilir | required for digital and guest checkout (checkout validation) |
+| `version` | integer | varsayılanı var |  |
+| `expires_at` | integer |  |  |
+| `draft` | json | boş olabilir | an order the shop prepared: agreed prices, its own discount and delivery fee; the shopper can pay it but not change it |
+| `tip` | json | boş olabilir | what the shopper adds for the staff: &#123; percent &#125; or &#123; amount, currency &#125; |
+| `reminded_at` | integer | boş olabilir | set once when the abandoned-cart reminder was enqueued; never reset (one reminder per cart) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `carts_public_id_uq`: `public_id` (tek)
+- `carts_customer_status_idx`: `customer_id`, `status`
+- `carts_company_status_idx`: `company_id`, `status`
+- `carts_expires_idx`: `expires_at`
+
+## checkout_reservations
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `cart_id` | integer |  | no FK: the cart is hard-deleted, the reservation stays |
+| `channel_id` | integer | → `channels.id` |  |
+| `snapshot` | json |  | lines, prices, discount, tax, shipping, addresses, stock allocation, attribution data |
+| `payment_method_id` | integer | → `payment_methods.id` |  |
+| `status` | text |  | `active`, `payment_pending`, `settled`, `released`, `expired`, `failed` |
+| `expires_at` | integer |  |  |
+| `source` | text | varsayılanı var | `web`, `agent`, `admin`, `api` |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `checkout_reservations_public_id_uq`: `public_id` (tek)
+- `checkout_reservations_open_idx`: `status`, `expires_at`
+- `checkout_reservations_cart_idx`: `cart_id`
+- `checkout_reservations_purge_idx`: `status`, `updated_at`

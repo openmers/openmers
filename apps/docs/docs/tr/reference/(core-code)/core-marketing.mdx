@@ -1,0 +1,152 @@
+---
+title: "Çekirdek: Pazarlama"
+description: "Kampanya bağlantıları ve getirdikleri."
+sidebar:
+  label: "Pazarlama"
+---
+
+```ts
+import { createMarketingCampaign } from "@openmers/core"
+```
+
+## İşlevler
+
+### createMarketingCampaign
+
+`code` is the `utm_campaign` of its links; without one it is made from the name.
+
+```ts
+function createMarketingCampaign(ctx: MarketingCtx, { code, ...fields }: MarketingFields & {
+  code?: string;
+}): Promise<MarketingCampaign>;
+```
+
+### deleteMarketingCampaign
+
+Its short links lead to the home page from now on; what was counted stays under its code.
+
+```ts
+function deleteMarketingCampaign(ctx: MarketingCtx, publicId: string): Promise<void>;
+```
+
+### getMarketingCampaign
+
+```ts
+function getMarketingCampaign(ctx: Pick<MarketingCtx, "platform" | "channel">, publicId: string): Promise<MarketingCampaign>;
+```
+
+### reportMarketing
+
+Visitors and sales of the range by campaign and by source. An order belongs to the last way its buyer came in that day; no cookie is set, so an earlier day is not known.
+
+```ts
+function reportMarketing(p: Pick<Platform, "db" | "batch">, channelId: number, input: {
+  from: string;
+  to: string;
+}): Promise<MarketingReport>;
+```
+
+### resolveMarketingLink
+
+Address in the shop a short link leads to, marked with its campaign; `null` for an unknown one.
+
+```ts
+function resolveMarketingLink(db: Db, channelId: number, code: string): Promise<string | null>;
+```
+
+### updateMarketingCampaign
+
+```ts
+function updateMarketingCampaign(ctx: MarketingCtx, { publicId, ...patch }: {
+  publicId: string;
+} & Partial<MarketingFields>): Promise<MarketingCampaign>;
+```
+
+## Hatalar ve sınıflar
+
+### MarketingError
+
+```ts
+class MarketingError extends DomainError<keyof typeof STATUS> {
+  readonly code: keyof typeof STATUS;
+  constructor(code: keyof typeof STATUS, message: string);
+}
+```
+
+## Türler
+
+### Figures
+
+What one way in brought. Sales are order totals per currency, never added up across them.
+
+```ts
+type Figures = {
+  visitors: number;
+  /** Visitors with a full cart, and who reached the checkout. */
+  cart: number;
+  checkout: number;
+  orders: number;
+  sales: {
+    currency: string;
+    amount: number;
+  }[];
+};
+```
+
+### MarketingCampaign
+
+```ts
+type MarketingCampaign = {
+  publicId: string;
+  name: string;
+  code: string;
+  also: string[];
+  links: MarketingLink[];
+  createdAt: number;
+};
+```
+
+### MarketingCtx
+
+```ts
+type MarketingCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now" | "requestId" | "lang">;
+```
+
+### MarketingFields
+
+```ts
+type MarketingFields = {
+  name: string;
+  /** Other `utm_campaign` names counted for it. */
+  also: string[];
+  /** One without a known `code` is new and gets one. */
+  links: {
+    code?: string;
+    path: string;
+    source: string;
+  }[];
+};
+```
+
+### MarketingReport
+
+```ts
+type MarketingReport = {
+  from: string;
+  to: string;
+  campaigns: (MarketingCampaign & {
+    figures: Figures;
+    sources: (Figures & {
+      source: string;
+    })[];
+  })[];
+  /** `utm_campaign` names no campaign counts. */
+  unassigned: (Figures & {
+    code: string;
+  })[];
+  /** Every visit and order by where it came from; empty = direct, `null` = nobody saw them come. */
+  sources: (Figures & {
+    source: string | null;
+  })[];
+};
+```

@@ -1,0 +1,55 @@
+---
+title: "Accordion"
+description: "Tek tek açılan sorular veya ayrıntılar."
+sidebar:
+  label: "Accordion"
+---
+
+![Accordion](/components/shop-ui-accordion.webp)
+
+## Örnek
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <Accordion type="single" collapsible defaultValue="care">
+      <AccordionItem value="care">
+        <AccordionTrigger>How do I wash it?</AccordionTrigger>
+        <AccordionContent>In the dishwasher, up to 60 °C.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="size">
+        <AccordionTrigger>How much fits in?</AccordionTrigger>
+        <AccordionContent>300 ml.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Accordion
+
+```ts
+function Accordion(props: ComponentProps<typeof AccordionPrimitive.Root>): JSX.Element;
+```
+
+### AccordionItem
+
+```ts
+function AccordionItem(props: ComponentProps<typeof AccordionPrimitive.Item>): JSX.Element;
+```
+
+### AccordionTrigger
+
+```ts
+function AccordionTrigger(props: ComponentProps<typeof AccordionPrimitive.Trigger>): JSX.Element;
+```
+
+### AccordionContent
+
+```ts
+function AccordionContent(props: ComponentProps<typeof AccordionPrimitive.Content>): JSX.Element;
+```

@@ -1,0 +1,127 @@
+---
+title: "Tablolar: Ekip girişi"
+description: "admin_accounts, admin_passkeys, admin_sessions, admin_two_factors, admin_users, admin_verifications"
+sidebar:
+  label: "Ekip girişi"
+---
+
+## admin_accounts
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `provider_id` | text |  |  |
+| `account_id` | text |  |  |
+| `password` | text | boş olabilir |  |
+| `access_token` | text | boş olabilir | OAuth fields are empty on the admin side; the Better Auth schema requires them |
+| `refresh_token` | text | boş olabilir |  |
+| `id_token` | text | boş olabilir |  |
+| `access_token_expires_at` | integer | boş olabilir |  |
+| `refresh_token_expires_at` | integer | boş olabilir |  |
+| `scope` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `admin_accounts_provider_account_uq`: `provider_id`, `account_id` (tek)
+- `admin_accounts_admin_user_idx`: `admin_user_id`
+
+## admin_passkeys
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `name` | text | boş olabilir |  |
+| `public_key` | text |  |  |
+| `credential_id` | text |  |  |
+| `counter` | integer |  |  |
+| `device_type` | text |  |  |
+| `backed_up` | integer |  |  |
+| `transports` | text | boş olabilir |  |
+| `aaguid` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `admin_passkeys_credential_uq`: `credential_id` (tek)
+- `admin_passkeys_admin_user_idx`: `admin_user_id`
+
+## admin_sessions
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `token` | text |  | Better Auth 1.7.23 has no hash option for session.token; the adapter wrapper writes only the SHA-256 digest |
+| `expires_at` | integer |  |  |
+| `ip_address` | text | boş olabilir |  |
+| `user_agent` | text | boş olabilir |  |
+| `session_version` | integer |  |  |
+| `permissions` | json |  |  |
+| `policy_sql` | text | boş olabilir |  |
+| `reauth_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `admin_sessions_token_uq`: `token` (tek)
+- `admin_sessions_admin_user_idx`: `admin_user_id`
+- `admin_sessions_expires_idx`: `expires_at`
+
+## admin_two_factors
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `secret` | text |  |  |
+| `backup_codes` | text |  |  |
+| `verified` | integer | varsayılanı var |  |
+| `failed_verification_count` | integer | varsayılanı var |  |
+| `locked_until` | integer | boş olabilir |  |
+
+**Dizinler**
+
+- `admin_two_factors_admin_user_uq`: `admin_user_id` (tek)
+
+## admin_users
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `email` | text |  |  |
+| `email_verified` | integer | varsayılanı var |  |
+| `image` | text | boş olabilir |  |
+| `two_factor_enabled` | integer | varsayılanı var |  |
+| `session_version` | integer | varsayılanı var |  |
+| `lang` | text | boş olabilir |  |
+| `status` | text |  | `invited`, `active`, `suspended` |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `admin_users_public_id_uq`: `public_id` (tek)
+- `admin_users_email_uq`: `email` (tek)
+
+## admin_verifications
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `identifier` | text |  | verification.storeIdentifier "hashed" stores a digest; no option for value |
+| `value` | text |  |  |
+| `expires_at` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `admin_verifications_identifier_idx`: `identifier`
+- `admin_verifications_expires_idx`: `expires_at`

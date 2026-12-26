@@ -1,0 +1,164 @@
+---
+title: "Çekirdek: Yardımcılar"
+description: "Birkaç özelliğin ortak kullandığı küçük işlevler."
+sidebar:
+  label: "Yardımcılar"
+---
+
+```ts
+import { isValidCron } from "@openmers/core"
+```
+
+## İşlevler
+
+### applyBps
+
+Applies a basis-point rate to a minor-unit amount, rounding once through `roundLine`.
+
+```ts
+function applyBps(amount: number, bp: number): number;
+```
+
+### escapeHtml
+
+Escapes `&`, `<`, `>`, `"` and `'`; every dynamic value printed as HTML goes through this.
+
+```ts
+function escapeHtml(value: string): string;
+```
+
+### formatPrice
+
+Edge-only display of a minor-unit amount. Fraction digits come from the currency: JPY 0, USD 2, KWD 3.
+
+```ts
+function formatPrice(minor: number, currency: string, locale?: string): string;
+```
+
+### isValidCron
+
+Whether all five fields of a cron expression can match something.
+
+```ts
+function isValidCron(expression: string): boolean;
+```
+
+### matchesCron
+
+Whether a 5-field cron expression matches the given instant (UTC). Invalid expressions never match.
+
+```ts
+function matchesCron(expression: string, when: number | Date): boolean;
+```
+
+### parseAmount
+
+Amount as a person writes it in a spreadsheet → integer minor units, null when it is not clear. Takes both decimal signs ("1234.50", "1.234,50"). A lone sign before three digits ("1.234") could be a thousand or a fraction, so it is refused instead of guessed.
+
+```ts
+function parseAmount(value: string, currency: string): number | null;
+```
+
+### roundLine
+
+The single line-rounding helper. Rounds half &#42;&#42;away from zero&#42;&#42;: 2.5 → 3, -2.5 → -3.
+
+```ts
+function roundLine(value: number): number;
+```
+
+### safeBody
+
+Page/post body: HTML is sanitised; a legacy Markdown body stays as is (its renderer escapes HTML).
+
+```ts
+function safeBody(value: string): string;
+```
+
+### safeDescription
+
+Rich text on its way to a client: sanitised again, so a row written past the services is safe too.
+
+```ts
+function safeDescription(value: string | null): string | null;
+```
+
+### sanitizeHtml
+
+Sanitizes rich-text HTML with a fixed allow-list; plain text without tags is returned as-is.
+
+```ts
+function sanitizeHtml(source: string): string;
+```
+
+### sumSameCurrency
+
+Sums `{ amount, currency }` items in minor units; every item must share the currency. An empty list is `0`.
+
+```ts
+function sumSameCurrency(items: readonly Money[]): number;
+```
+
+### toMajorUnits
+
+Plain decimal for data files: no symbol or grouping, `2500` USD becomes `"25.00"`.
+
+```ts
+function toMajorUnits(minor: number, currency: string): string;
+```
+
+### utcMinuteKey
+
+UTC minute key used as the cron run period key (`2026-01-02T03:04`).
+
+```ts
+function utcMinuteKey(when: number): string;
+```
+
+### wallClock
+
+The instant whose UTC fields read like the wall clock of `timeZone`; an unknown zone reads as UTC.
+
+```ts
+function wallClock(when: number, timeZone: string): number;
+```
+
+## Hatalar ve sınıflar
+
+### MoneyError
+
+Expected money errors; mixed currencies are a domain error, never a silent conversion.
+
+```ts
+class MoneyError extends DomainError<MoneyErrorCode> {
+  readonly code: MoneyErrorCode;
+  constructor(code: MoneyErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### BPS_ONE
+
+Basis points of one whole (20% = 2000).
+
+```ts
+const BPS_ONE = 10000;
+```
+
+## Türler
+
+### Money
+
+```ts
+type Money = {
+  amount: number;
+  currency: string;
+};
+```
+
+### MoneyErrorCode
+
+```ts
+type MoneyErrorCode = "CURRENCY_MISMATCH";
+```

@@ -1,0 +1,132 @@
+---
+title: "Çekirdek: Pazarlar"
+description: "Kendi para birimi ve fiyatı olan ülkeler."
+sidebar:
+  label: "Pazarlar"
+---
+
+```ts
+import { createMarket } from "@openmers/core"
+```
+
+## İşlevler
+
+### createMarket
+
+```ts
+function createMarket(ctx: MarketsCtx, input: MarketInput): Promise<MarketView>;
+```
+
+### deleteMarket
+
+```ts
+function deleteMarket(ctx: MarketsCtx, id: string): Promise<void>;
+```
+
+### listMarkets
+
+```ts
+function listMarkets(ctx: MarketsCtx): Promise<MarketView[]>;
+```
+
+### missingTranslations
+
+```ts
+function missingTranslations(ctx: MarketsCtx, marketPublicId: string): Promise<MissingTranslationsReport>;
+```
+
+### updateMarket
+
+```ts
+function updateMarket(ctx: MarketsCtx, id: string, patch: MarketPatch): Promise<MarketView>;
+```
+
+## Hatalar ve sınıflar
+
+### MarketError
+
+```ts
+class MarketError extends DomainError<MarketErrorCode> {
+  readonly code: MarketErrorCode;
+  constructor(code: MarketErrorCode, message: string);
+}
+```
+
+## Türler
+
+### MarketErrorCode
+
+```ts
+type MarketErrorCode = "MARKET_INVALID" | "MARKET_CONFLICT" | "MARKET_NOT_FOUND";
+```
+
+### MarketInput
+
+```ts
+type MarketInput = {
+  name: string;
+  currency: string;
+  lang: string;
+  enabled?: boolean;
+  position?: number;
+};
+```
+
+### MarketPatch
+
+```ts
+type MarketPatch = Partial<MarketInput>;
+```
+
+### MarketView
+
+```ts
+type MarketView = {
+  id: string;
+  name: string;
+  currency: string;
+  lang: string;
+  enabled: boolean;
+  position: number;
+  pricedVariantCount: number;
+};
+```
+
+### MarketsCtx
+
+```ts
+type MarketsCtx = Pick<Ctx, "platform" | "channel" | "now" | "requestId"> & {
+  /** Absent for internal callers; audited as the system then. */
+  actor?: CtxActor;
+};
+```
+
+### MissingTranslationGroup
+
+```ts
+type MissingTranslationGroup = {
+  count: number;
+  items: MissingTranslationItem[];
+};
+```
+
+### MissingTranslationItem
+
+```ts
+type MissingTranslationItem = {
+  publicId: string;
+  name: string;
+};
+```
+
+### MissingTranslationsReport
+
+```ts
+type MissingTranslationsReport = {
+  marketId: string;
+  lang: string;
+  products: MissingTranslationGroup;
+  collections: MissingTranslationGroup;
+  pages: MissingTranslationGroup;
+};
+```

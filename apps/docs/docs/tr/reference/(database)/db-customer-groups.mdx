@@ -1,0 +1,104 @@
+---
+title: "Tablolar: Müşteri grupları"
+description: "consents, customer_consent_state, customer_group_members, customer_groups, customer_notes, customer_tags"
+sidebar:
+  label: "Müşteri grupları"
+---
+
+## consents
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `channel` | text |  | `email`, `sms`, `call`, `push` |
+| `purpose` | text |  | `marketing`, `analytics` |
+| `status` | text |  | `granted`, `withdrawn` |
+| `source` | text |  | `checkout`, `account`, `admin`, `import`, `unsubscribe`, `bounce` |
+| `reason` | text | boş olabilir |  |
+| `text_version` | text | boş olabilir |  |
+| `ip_hash` | text | boş olabilir | raw IP is not stored |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `consents_customer_idx`: `customer_id`, `created_at`
+- `consents_created_idx`: `created_at`
+
+## customer_consent_state
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `customer_id` | integer | anahtar, → `customers.id` |  |
+| `channel` | text | anahtar | `email`, `sms`, `call`, `push` |
+| `purpose` | text | anahtar | `marketing`, `analytics` |
+| `status` | text |  | `granted`, `withdrawn` |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `customer_consent_state_filter_idx`: `channel`, `purpose`, `status`
+
+## customer_group_members
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `group_id` | integer | anahtar, → `customer_groups.id` |  |
+| `customer_id` | integer | anahtar, → `customers.id` |  |
+| `source` | text |  | `manual`, `rule` |
+| `added_at` | integer |  |  |
+
+**Dizinler**
+
+- `customer_group_members_customer_idx`: `customer_id`
+
+## customer_groups
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `description` | text | boş olabilir |  |
+| `kind` | text |  | `manual`, `smart` |
+| `rule` | json | boş olabilir | closed schema; at most 12 conditions, 2 levels |
+| `affects_commerce` | integer |  |  |
+| `tax_exempt` | integer | varsayılanı var | its members pay no tax; only for a group that affects commerce |
+| `rule_version` | integer | varsayılanı var |  |
+| `last_evaluated_at` | integer | boş olabilir |  |
+| `metadata` | json | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `customer_groups_public_id_uq`: `public_id` (tek)
+
+## customer_notes
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `author_id` | integer | → `admin_users.id` |  |
+| `body` | text |  |  |
+| `pinned` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `customer_notes_public_id_uq`: `public_id` (tek)
+- `customer_notes_customer_idx`: `customer_id`, `created_at`
+
+## customer_tags
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `customer_id` | integer | anahtar, → `customers.id` |  |
+| `tag` | text | anahtar | trimmed, lowercase |
+
+**Dizinler**
+
+- `customer_tags_tag_idx`: `tag`

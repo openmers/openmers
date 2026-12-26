@@ -1,0 +1,35 @@
+---
+title: "Divider"
+description: "İki bölüm arasında çizgi."
+sidebar:
+  label: "Divider"
+---
+
+![Divider](/components/ui-divider.webp)
+
+## Örnek
+
+```tsx
+import { Divider, Text } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-3">
+      <Text>Subtotal</Text>
+      <Divider />
+      <Text weight="plus">Total</Text>
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Divider
+
+```ts
+function Divider(props: Omit<ComponentProps<"div">, "children"> & {
+  orientation?: "horizontal" | "vertical";
+  variant?: "dashed" | "solid";
+}): JSX.Element;
+```

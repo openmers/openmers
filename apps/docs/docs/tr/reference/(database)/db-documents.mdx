@@ -1,0 +1,22 @@
+---
+title: "Tablolar: Belgeler"
+description: "documents"
+sidebar:
+  label: "Belgeler"
+---
+
+## documents
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `order_id` | integer | → `orders.id` |  |
+| `kind` | text |  | `order_summary`, `packing_slip`, `delivery_note` |
+| `version` | integer |  |  |
+| `content_hash` | text |  |  |
+| `r2_key` | text |  |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `documents_order_kind_version_uq`: `order_id`, `kind`, `version` (tek)

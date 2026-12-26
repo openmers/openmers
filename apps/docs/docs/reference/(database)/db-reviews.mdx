@@ -1,0 +1,39 @@
+---
+title: "Tables: Reviews"
+description: "bia_reviews_reviews"
+sidebar:
+  label: "Reviews"
+---
+
+## bia_reviews_reviews
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `product_id` | integer | → `products.id` |  |
+| `variant_id` | integer | may be empty, → `product_variants.id` |  |
+| `customer_id` | integer | may be empty, → `customers.id` | Null for imported reviews and after the author is anonymized. |
+| `order_line_id` | integer | may be empty, → `order_lines.id` | The delivered order line behind a verified purchase. |
+| `rating` | integer |  |  |
+| `title` | text | may be empty |  |
+| `body` | text |  |  |
+| `display_name` | text |  |  |
+| `status` | text | has a default | `pending`, `approved`, `flagged`, `rejected` |
+| `verified_purchase` | integer | has a default |  |
+| `locale` | text |  |  |
+| `source` | text | has a default | `storefront`, `import`, `invite` |
+| `helpful_count` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+| `edited_at` | integer | may be empty |  |
+| `reply_body` | text | may be empty | One editable store reply, kept on the review instead of a separate responses table. |
+| `replied_at` | integer | may be empty |  |
+| `reply_admin_id` | integer | may be empty, → `admin_users.id` | Null when an app, API key or the system replied. |
+
+**Indexes**
+
+- `bia_reviews_reviews_public_id_uq`: `public_id` (unique)
+- `bia_reviews_reviews_customer_product_uq`: `customer_id`, `product_id` (unique)
+- `bia_reviews_reviews_product_idx`: `product_id`, `status`, `created_at`
+- `bia_reviews_reviews_queue_idx`: `status`, `created_at`

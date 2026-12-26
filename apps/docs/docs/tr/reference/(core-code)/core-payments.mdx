@@ -1,0 +1,1193 @@
+---
+title: "Çekirdek: Ödemeler"
+description: "Ödeme yöntemleri, tahsilat ve iadeler."
+sidebar:
+  label: "Ödemeler"
+---
+
+```ts
+import { capturePayment } from "@openmers/core"
+```
+
+## İşlevler
+
+### allocateRefundTax
+
+Splits a refund over the order's tax lines: the tax part is `round(refund × taxTotal / orderGross)` (half up), then distributed over the tax lines with the shared remainder rule (`allocateOrderDiscount`), so the parts always add up.
+
+```ts
+function allocateRefundTax(refund: number, orderGross: number, taxLines: readonly TaxLineShare[]): RefundTaxAllocation;
+```
+
+### applyNormalized
+
+Acts on one verified `Normalized` outcome: settle / release / pending / refund sync. Shared by the webhook, the return page and reconciliation, so all three take the same write path.
+
+```ts
+function applyNormalized(ctx: RefundCtx, method: Pick<PaymentMethod, "id">, truth: Normalized): Promise<WebhookOutcome>;
+```
+
+### capturePayment
+
+Captures an authorized payment through the handler. The payment is claimed atomically first (`capture_claimed_at` lease on the authorized row of a non-cancelled order), `authorized → settled` (amount set to the captured amount) + cached order payment status + audit follow in one `atomic()`; a refused call or provider error releases the claim so the capture can be retried.
+
+```ts
+function capturePayment(ctx: AdminPaymentCtx, input: {
+  paymentPublicId: string;
+  amount?: number;
+  methodOf: MethodOf;
+}): Promise<{
+  state: "settled";
+}>;
+```
+
+### companyTerms
+
+Whether this company may order now and pay later. With a limit, what it already owes plus this order must fit; an order in another currency than the limit's cannot be compared, so it does not.
+
+```ts
+function companyTerms(p: Reader, companyId: number | null, now: number, order: TermsOrder): Promise<TermsEligibility>;
+```
+
+### confirmBankTransfer
+
+Admin marks a bank transfer as received: settles the pending reservation with a `settled` payment of the reserved total less applied store credit through the shared `settle()`. Idempotent: a second call (or a concurrent one) gets the same order and writes nothing; only the call that created the order is audited. An already expired reservation takes the late path (stock exception).
+
+```ts
+function confirmBankTransfer(ctx: AdminPaymentCtx, input: {
+  reservationPublicId: string;
+  methodOf: MethodOf;
+}): Promise<SettleResult>;
+```
+
+### createPaymentMethod
+
+Payment method + default channel link + audit + `payment_method.changed` in one `atomic()`. A new method is linked to the caller's channel; use `setPaymentMethodChannels` for other channels or an empty set. Handler and checker codes/arguments are validated against the built-in registries first.
+
+```ts
+function createPaymentMethod(ctx: PaymentMethodAdminCtx, input: CreatePaymentMethodInput): Promise<{
+  code: string;
+}>;
+```
+
+### createPaymentRegistry
+
+In-memory method registry (22.3). A method is offered only when enabled, linked to the channel and its handler is installed. Eligibility checkers are not built yet, so a method with a `checker_code` is not offered (same rule as shipping's unknown calculators).
+
+```ts
+function createPaymentRegistry(rows: readonly PaymentMethodRow[], handlers: Readonly<Record<string, PaymentHandler>>): PaymentRegistry;
+```
+
+### createRefund
+
+Admin refund through the provider, three steps: 1. `atomic()`: `pending` row under the cap (provider + external + open admin refunds + amount    &#60;= payment) and the unique `idempotency_key`. 2. Provider call with the same key. A throw (timeout) leaves the row `unknown`: never retried    blindly; reconciliation resolves it. 3. `atomic()`: success moves the provider total (guarded by "row still `pending`", which the    last statement flips to `settled`); refusal marks it `failed`.
+
+```ts
+function createRefund(ctx: RefundCtx, input: CreateRefundInput): Promise<RefundOutcome>;
+```
+
+### createReturnRefundHandler
+
+`return.refund_requested` consumer: refunds the gross paid for the returned quantities (`unit_price_gross` is the per-unit line gross after line and allocated order discounts) from the order's settled payments. A withdrawal that completes the order also refunds the order's `shipping_total` (gross), as distance-selling law refunds the delivery cost; only the completing return carries that flag, so shipping goes back once per order. Keyed `return:<ret>:<payment>`, so a redelivery finds the earlier refund (createRefund returns it) and only an unrefunded rest is started; a `failed` refund frees its share for another payment, never for a second attempt on the same one. Payments without a provider refund are left to the admin (manual refund). Card first: only the part no payment can still refund goes back as store credit (up to what was spent).
+
+```ts
+function createReturnRefundHandler(methods: (ctx: JobContext) => Promise<Pick<PaymentRegistry, "all">>): JobHandler;
+```
+
+### cumulativeDelta
+
+Provider refund events carry the cumulative absolute amount; the ledger row carries the delta (pure). Out-of-order or repeated events become `noop`. The database condition stays the real cap; this only tells the cases apart.
+
+```ts
+function cumulativeDelta(t: RefundTotals, reported: number): CumulativeResult;
+```
+
+### deletePaymentMethod
+
+Hard delete guarded by "no payment, pending payment or checkout reservation references it": a method that was ever selected is kept and disabled instead. Channel links are removed first, then the row.
+
+```ts
+function deletePaymentMethod(ctx: PaymentMethodAdminCtx, input: {
+  code: string;
+}): Promise<{
+  code: string;
+}>;
+```
+
+### derivePaymentState
+
+Order payment status from its payments. Only `settled` money can be refunded; a fully refunded order is `refunded` even if it was never fully paid. `paymentStatusSql` is the SQL twin and must stay in step with this function.
+
+```ts
+function derivePaymentState(total: number, payments: readonly PaymentFacts[]): OrderPaymentStatus;
+```
+
+### getPaymentMethod
+
+Normalized read for admin: the method row plus its channel `public_id`s. `handler_args` is returned as stored (it never holds a secret; provider credentials live in the secrets vault).
+
+```ts
+function getPaymentMethod(ctx: Pick<PaymentMethodAdminCtx, "platform">, code: string): Promise<PaymentMethodDetail | null>;
+```
+
+### handleWebhook
+
+Provider-neutral webhook flow: verify (the handler compares the signature in constant time) → re-read the truth with `fetchStatus` when available → settle / release / pending / refund sync. Nothing is written before verification. Idempotency lives in the writes: settlement token + `(method, provider_reference)` for payments, `(payment_id, provider_event_id)` + the cumulative condition for refunds. Errors with `retryable` should answer 5xx so the provider retries; the rest answer 4xx/200.
+
+```ts
+function handleWebhook(ctx: RefundCtx, input: {
+  method: PaymentMethod;
+  request: WebhookRequest;
+}): Promise<WebhookOutcome | WebhookIgnored | {
+  kind: "refundFailed";
+  applied: boolean;
+}>;
+```
+
+### listMethodMismatches
+
+Read-only view of the `payment:method_mismatch` audit rows of one channel, newest first. Nothing here changes money: the events were already refused, an admin refunds or reconciles them by hand.
+
+```ts
+function listMethodMismatches(p: Pick<Platform, "batch">, input: ListMethodMismatchesInput): Promise<MethodMismatch[]>;
+```
+
+### listPaymentMethods
+
+Keyset page over payment methods linked to the request channel plus unassigned methods (linked to no channel, so they are offered nowhere but stay editable here); methods linked only to other channels are hidden, `(updated_at, code)` descending.
+
+```ts
+function listPaymentMethods(ctx: Pick<PaymentMethodAdminCtx, "platform" | "channel">, input?: ListPaymentMethodsInput): Promise<{
+  items: PaymentMethodListItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### listPendingTransfers
+
+Open reservations of the channel's manual transfer methods, newest first. Admin reads only; the amount, currency and email come from the reservation snapshot the customer checked out with.
+
+```ts
+function listPendingTransfers(p: Pick<Platform, "batch">, input: ListPendingTransfersInput): Promise<PendingTransfer[]>;
+```
+
+### listUnknownRefunds
+
+Admin refunds whose provider call timed out (`refunds_unknown_idx`), oldest first.
+
+```ts
+function listUnknownRefunds(p: Pick<Platform, "batch">, limit?: number): Promise<UnknownRefund[]>;
+```
+
+### loadPaymentMethods
+
+Every method + its `payment_method_channels` links in one `batch` (small table, kept in memory).
+
+```ts
+function loadPaymentMethods(p: Pick<Platform, "batch">): Promise<PaymentMethodRow[]>;
+```
+
+### manualRefundDue
+
+What an admin still has to pay back by hand for a received return: the first settled payment whose method cannot refund through the provider, capped by its remaining amount. `null` when the return is not received, its goods are replaced, nothing is owed, or a refund-capable payment covers it.
+
+```ts
+function manualRefundDue(platform: Pick<Platform, "batch">, input: {
+  returnPublicId: string;
+  methodOf: MethodLookup;
+}): Promise<ManualRefundDue | null>;
+```
+
+### markManualRefund
+
+Manual refund record: the provider is not called. The external total is additive; the cap `refunded + external + open admin + amount <= payment` is the insert's database condition, so two racing admins cannot both pass it.
+
+```ts
+function markManualRefund(ctx: RefundCtx, input: ManualRefundInput): Promise<{
+  refundPublicId: string;
+}>;
+```
+
+### markOrderPaid
+
+Admin records the unpaid rest of an order as received (cash collected at delivery, a paid invoice): one `settled` payment of the order's own manual method. A provider's money is never recorded by hand, it comes with its event. The amount is re-checked in the insert, so of two clicks only one writes and the other reads as a conflict.
+
+```ts
+function markOrderPaid(ctx: AdminPaymentCtx, input: {
+  orderPublicId: string;
+  methodOf: MethodOf;
+}): Promise<{
+  paymentPublicId: string;
+  amount: number;
+}>;
+```
+
+### offeredIn
+
+Amounts are never converted, so a method with a fee is only offered in the currency of the fee.
+
+```ts
+function offeredIn<M extends Pick<PaymentMethod, "handler" | "args">>(methods: readonly M[], cart: {
+  currency: string;
+  defaultCurrency?: string;
+}): M[];
+```
+
+### orderMoney
+
+What the order page offers besides capture and refund: recording cash and returning credit.
+
+```ts
+function orderMoney(platform: Pick<Platform, "batch">, input: {
+  orderPublicId: string;
+  methodOf: MethodOf;
+}): Promise<OrderMoney>;
+```
+
+### paymentFee
+
+What paying this way adds to the order, in minor units of the channel's default currency.
+
+```ts
+function paymentFee(method: Pick<PaymentMethod, "handler" | "args">): number;
+```
+
+### paymentStatusSql
+
+Same rules over the `payments` rows of `orderId` (a number or a subquery).
+
+```ts
+function paymentStatusSql(orderId: number | SQL): SQL;
+```
+
+### refundOrderCredit
+
+Admin returns part of the store credit an order spent to the customer's balance. Payments are refunded on their own, so money and credit each go back to where they came from.
+
+```ts
+function refundOrderCredit(ctx: AdminPaymentCtx, input: {
+  orderPublicId: string;
+  amount: number;
+  idempotencyKey: string;
+}): Promise<{
+  returned: number;
+}>;
+```
+
+### refundPayment
+
+Admin refund: through the provider when the handler can refund (`createRefund`: the cap is a database condition), otherwise recorded as a manual refund. Audited with the final write.
+
+```ts
+function refundPayment(ctx: AdminPaymentCtx, input: {
+  paymentPublicId: string;
+  amount: number;
+  idempotencyKey: string;
+  reason?: string;
+  methodOf: MethodOf;
+}): Promise<RefundOutcome>;
+```
+
+### registerPaymentHandler
+
+Adds a handler that lives outside core (a provider module wired by the app), so admin writes validate it the same way as the built-ins. Registering the same code twice is a wiring error.
+
+```ts
+function registerPaymentHandler(def: PaymentHandlerDefinition): void;
+```
+
+### resolveUnknownRefund
+
+Resolves one `unknown` admin refund from the provider truth (`fetchStatus` → cumulative `refundSync`): total grew by at least the amount → the refund happened (same writes as the success path of `createRefund`); total unchanged → it did not (`failed`); anything else stays `unknown` for an admin. Never calls `refund` again. When in doubt (a webhook moved the total, another open admin refund could explain it) it stays `unresolved`.
+
+```ts
+function resolveUnknownRefund(ctx: RefundCtx, input: {
+  refund: UnknownRefund;
+  handler: PaymentHandler;
+  args: HandlerArgs;
+}): Promise<UnknownRefundResult>;
+```
+
+### setPaymentMethodChannels
+
+Replaces the method's channel set in one `atomic()`: the old links are deleted and the resolved set is inserted. An empty `channelIds` is allowed and means the method is offered nowhere.
+
+```ts
+function setPaymentMethodChannels(ctx: PaymentMethodAdminCtx, input: SetPaymentMethodChannelsInput): Promise<{
+  code: string;
+  channelIds: string[];
+}>;
+```
+
+### syncRefund
+
+Provider refund sync: one `atomic()` writes a delta row and moves `refunded_amount` to the reported absolute total. Every statement is bound to the pre-state `refunded_amount = :previous` (read once); the payment update goes last. A duplicate event id hits the `(payment_id, provider_event_id)` index and writes nothing. If a concurrent sync moved the total in between, one more read decides (stale event becomes a no-op).
+
+While an admin refund is `pending` (provider call in flight, `createRefund` step 3 not yet run) the event is refused as retryable: its cumulative total may already include that refund, and step 3 adds the amount on top, so applying now would count it twice. The redelivery after step 3 is a no-op (own refund) or applies only the rest (a refund made elsewhere).
+
+A growth of exactly the amount of an `unknown` admin refund (its call timed out) is that refund: it is settled instead of recorded a second time as a provider refund.
+
+```ts
+function syncRefund(ctx: RefundCtx, input: SyncRefundInput): Promise<{
+  applied: boolean;
+  refundPublicId?: string;
+}>;
+```
+
+### updatePaymentMethod
+
+Update: every code/argument pair is revalidated and the effective handler pair is checked before the write. There is no version column on `payment_methods`, so this is last-write-wins; a concurrently deleted row writes nothing and returns `NOT_FOUND`.
+
+```ts
+function updatePaymentMethod(ctx: PaymentMethodAdminCtx, input: UpdatePaymentMethodInput): Promise<{
+  code: string;
+}>;
+```
+
+### withoutTerms
+
+The methods this buyer sees: paying later is left out unless their company may.
+
+```ts
+function withoutTerms<M extends Pick<PaymentMethod, "handler">>(p: Reader, methods: readonly M[], companyId: number | null, now: number, order: TermsOrder): Promise<M[]>;
+```
+
+## Hatalar ve sınıflar
+
+### PaymentError
+
+Expected payment errors; `retryable` maps to a 5xx so the provider delivers again.
+
+```ts
+class PaymentError extends DomainError<PaymentErrorCode> {
+  readonly code: PaymentErrorCode;
+  readonly retryable: boolean;
+  constructor(code: PaymentErrorCode, message: string);
+}
+```
+
+### PaymentMethodAdminError
+
+```ts
+class PaymentMethodAdminError extends DomainError<PaymentMethodAdminErrorCode> {
+  readonly code: PaymentMethodAdminErrorCode;
+  constructor(code: PaymentMethodAdminErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### PAYMENT_CHECKERS
+
+Eligibility checkers are not built yet; the registry is deliberately empty, so `create`/`update` reject any non-null `checker_code`. This mirrors the registry read rule (a method with a checker is not offered until the checker is installed).
+
+```ts
+const PAYMENT_CHECKERS: ReadonlyMap<string, PaymentCheckerDefinition>;
+```
+
+### PAYMENT_HANDLERS
+
+Built-in payment handlers, `code` → definition. Admin writes validate a handler code here.
+
+```ts
+const PAYMENT_HANDLERS: ReadonlyMap<string, PaymentHandlerDefinition>;
+```
+
+### PAYMENT_METHOD_PAGE_DEFAULT
+
+```ts
+const PAYMENT_METHOD_PAGE_DEFAULT = 50;
+```
+
+### PAYMENT_METHOD_PAGE_MAX
+
+```ts
+const PAYMENT_METHOD_PAGE_MAX = 100;
+```
+
+### bankTransfer
+
+Manual bank transfer: no provider, no webhook. The order is settled by admin approval (or a bank integration); the local `expires_at` is authoritative for releasing stock.
+
+```ts
+const bankTransfer: PaymentHandler;
+```
+
+### bankTransferArgs
+
+Per-channel account details live in the method's args (one method record per channel).
+
+```ts
+const bankTransferArgs: z.ZodObject<{
+  accountName: z.ZodString;
+  iban: z.ZodString;
+  bankName: z.ZodOptional<z.ZodString>;
+  expiresInHours: z.ZodDefault<z.ZodNumber>;
+}, z.core.$strip>;
+```
+
+### cashOnDelivery
+
+Cash on delivery: the order is settled on order confirmation without a payment row (payment status `awaiting`); collection is marked at delivery.
+
+```ts
+const cashOnDelivery: PaymentHandler;
+```
+
+### cashOnDeliveryArgs
+
+```ts
+const cashOnDeliveryArgs: z.ZodObject<{
+  fee: z.ZodDefault<z.ZodNumber>;
+  phoneCode: z.ZodDefault<z.ZodEnum<{
+    off: "off";
+    sms: "sms";
+  }>>;
+}, z.core.$strip>;
+```
+
+### fakePayment
+
+Development-only hosted payment handler. It sends the shopper to a local page and accepts an unsigned JSON webhook, so it must never be registered in production.
+
+```ts
+const fakePayment: PaymentHandler;
+```
+
+### fakePaymentArgs
+
+Public origin the redirect is built from; the method row supplies it in development.
+
+```ts
+const fakePaymentArgs: z.ZodObject<{
+  baseUrl: z.ZodString;
+}, z.core.$strip>;
+```
+
+### modeField
+
+The mode switch every provider with a test environment shares.
+
+```ts
+const modeField: HandlerField;
+```
+
+### payByInvoice
+
+Pay later on the company's terms: the order is placed without money and is due the company's number of days later. An admin marks it paid when the money arrives.
+
+```ts
+const payByInvoice: PaymentHandler;
+```
+
+### payByInvoiceArgs
+
+```ts
+const payByInvoiceArgs: z.ZodObject<{}, z.core.$strip>;
+```
+
+## Türler
+
+### AdminPaymentCtx
+
+```ts
+type AdminPaymentCtx = RefundCtx & {
+  actor: CtxActor;
+  requestId: string;
+  channelId: number;
+};
+```
+
+### BillingCapabilities
+
+Subscription capabilities, typed only; no implementation in the core yet.
+
+```ts
+type BillingCapabilities = {
+  billing: "self";
+  createSetup: unknown;
+  chargeSaved: unknown;
+  fetchChargeByKey: unknown;
+} | {
+  billing: "provider";
+  syncPlan: unknown;
+  createSubscriptionCheckout: unknown;
+  manageSubscription: unknown;
+  portalUrl: unknown;
+};
+```
+
+### CheckoutStart
+
+```ts
+type CheckoutStart = ({
+  redirectUrl: string;
+} | {
+  pending: true;
+  instructions?: Readonly<Record<string, unknown>>;
+}) & {
+  session?: ProviderSession;
+};
+```
+
+### CheckoutTarget
+
+```ts
+type CheckoutTarget = {
+  publicId: string;
+  amount: number;
+  currency: string;
+  /** The buyer's e-mail address, so a hosted page can prefill it. */
+  email?: string;
+  /** What the buyer typed at checkout; providers use it for their own fraud checks. */
+  shippingAddress?: Address | null;
+  billingAddress?: Address | null;
+  /** Address the buyer's browser connected from; absent for an order an admin creates. */
+  clientIp?: string;
+  /** Address of the shop the buyer is on (no trailing slash); a hosted page sends them back there. */
+  shopUrl?: string;
+};
+```
+
+### CreatePaymentMethodInput
+
+```ts
+type CreatePaymentMethodInput = PaymentMethodPatch & {
+  /** Externally visible id (unique); there is no `public_id` on payment methods. */
+  code: string;
+  name: string;
+  handlerCode: string;
+};
+```
+
+### CreateRefundInput
+
+```ts
+type CreateRefundInput = {
+  paymentPublicId: string;
+  amount: number;
+  /** Client key; also passed to the provider. Same key = same refund. */
+  idempotencyKey: string;
+  reason?: string;
+  /** Return this refund belongs to (`returns.public_id`), stored as `refunds.return_id`. */
+  returnPublicId?: string;
+  /** Handler + args of the method the payment was made with (06 §7). */
+  handler: PaymentHandler;
+  args: HandlerArgs;
+  /** Written with the final state flip (not on a replay). */
+  audit?: RefundAudit;
+};
+```
+
+### CumulativeResult
+
+```ts
+type CumulativeResult = 
+```
+
+### HandlerArgs
+
+Payment handler port. The webhook route never knows the provider: it hands the raw request to `verifyWebhook` and acts on the `Normalized` result. Provider keys come from the secrets vault through `args`; rows never hold secrets.
+
+```ts
+type HandlerArgs = Readonly<Record<string, unknown>>;
+```
+
+### HandlerCredential
+
+Kept in the encrypted vault and merged into the arguments by name just before a call.
+
+```ts
+type HandlerCredential = {
+  name: string;
+  label: string;
+  hint?: string;
+};
+```
+
+### HandlerCtx
+
+```ts
+type HandlerCtx = {
+  now: number;
+};
+```
+
+### HandlerField
+
+One editable argument of a handler, plain data so the admin draws it without knowing the provider.
+
+```ts
+type HandlerField = {
+  name: string;
+  label: string;
+  kind: "string" | "optionalString" | "int" | "optionalInt" | "select";
+  options?: {
+    value: string;
+    label: string;
+  }[];
+  min?: number;
+  max?: number;
+  maxLength?: number;
+  /** Regular expression source the value must match, with the sentence shown when it does not. */
+  pattern?: string;
+  patternHint?: string;
+  /** Strip spaces and upper-case before validating. */
+  compact?: boolean;
+  defaultValue?: string;
+  /** An integer in minor units, edited as an amount in the channel's currency. */
+  money?: boolean;
+  hint?: string;
+};
+```
+
+### HandlerForm
+
+How the admin offers a handler; the argument schema still validates every write.
+
+```ts
+type HandlerForm = {
+  label: string;
+  description: string;
+  fields: HandlerField[];
+  credentials?: HandlerCredential[];
+  /** Set when the provider has to be told where to send its events; names them if it asks. */
+  webhookEvents?: string[];
+};
+```
+
+### HandlerResult
+
+```ts
+type HandlerResult = {
+  ok: true;
+  providerRefundId?: string;
+} | {
+  ok: false;
+  reason: string;
+};
+```
+
+### ListMethodMismatchesInput
+
+```ts
+type ListMethodMismatchesInput = {
+  channelId: number;
+  /** The order's own mismatches; absent lists those whose reservation has no order. */
+  orderPublicId?: string;
+  /** Subquery of the reservation ids the caller may see (a record policy); absent means all. */
+  reservationIds?: SQL;
+  limit?: number;
+};
+```
+
+### ListPaymentMethodsInput
+
+```ts
+type ListPaymentMethodsInput = {
+  cursor?: string;
+  limit?: number;
+  enabled?: boolean;
+};
+```
+
+### ListPendingTransfersInput
+
+```ts
+type ListPendingTransfersInput = {
+  channelId: number;
+  /** Manual methods that wait for money (`bankTransfer`); cash on delivery is excluded. */
+  methodIds: readonly number[];
+  /** Subquery of the reservation ids the caller may see (a record policy); absent means all. */
+  reservationIds?: SQL;
+  limit?: number;
+};
+```
+
+### ManualRefundDue
+
+```ts
+type ManualRefundDue = {
+  paymentPublicId: string;
+  amount: number;
+};
+```
+
+### ManualRefundInput
+
+```ts
+type ManualRefundInput = {
+  paymentPublicId: string;
+  amount: number;
+  reason?: string;
+  idempotencyKey?: string;
+  /** Written with the record (not on a replay). */
+  audit?: RefundAudit;
+};
+```
+
+### MethodMismatch
+
+A capture, release or pending event refused because its method differs from the checkout's.
+
+```ts
+type MethodMismatch = {
+  /** Reservation public id the event named. */
+  reservation: string;
+  event: "capture" | "release" | "pending";
+  /** Method code that reported the event (its id when the method row is gone). */
+  method: string;
+  /** Method code the reservation was checked out with. */
+  reservationMethod: string;
+  reference: string | null;
+  /** Reported amount and currency; only captures carry them. */
+  amount: number | null;
+  currency: string | null;
+  /** Why it was refused: another method, a wrong amount/currency, or store credit that ran out. */
+  reason: "method" | "amount" | "store_credit";
+  /** What the reservation expected; only amount refusals carry them. */
+  expectedAmount: number | null;
+  expectedCurrency: string | null;
+  at: number;
+};
+```
+
+### Normalized
+
+One of four outcomes; amounts are integer minor units.
+
+```ts
+type Normalized = (EventBase & {
+  kind: "paid";
+  reservationPublicId: string;
+  /** Provider payment reference (unique per method). */
+  reference: string;
+  amount: number;
+  currency: string;
+  /** `false`: authorization only (capture later). */
+  captured: boolean;
+}) | (EventBase & {
+  kind: "release";
+  reservationPublicId: string;
+  reference?: string;
+  /**
+   * A failed attempt the shopper may retry on the same hosted session (e.g. a declined card):
+   * the hold is kept as pending until the stored `ProviderSession.expiresAt` passes.
+   */
+  retryable?: boolean;
+}) | (EventBase & {
+  kind: "pending";
+  reservationPublicId: string;
+  reference?: string;
+}) | (EventBase & {
+  kind: "refundSync";
+  reference: string;
+  /** Cumulative absolute refunded amount reported by the provider (never a delta). */
+  refundedAmount: number;
+  currency: string;
+  providerRefundId?: string;
+});
+```
+
+### OrderMoney
+
+```ts
+type OrderMoney = {
+  /** Unpaid rest an admin may record as received by hand; `null` when that does not apply. */
+  payableByHand: number | null;
+  /** Store credit the order spent and how much of it went back; `null` when it spent none. */
+  storeCredit: {
+    used: number;
+    returned: number;
+  } | null;
+  /** Refunds that did not reach the customer (`failed`) or whose call got no answer (`unknown`). */
+  failedRefunds: {
+    id: string;
+    amount: number;
+    state: "failed" | "unknown";
+    createdAt: number;
+  }[];
+};
+```
+
+### OrderPaymentStatus
+
+```ts
+type OrderPaymentStatus = (typeof orderPaymentStatuses)[number];
+```
+
+### PaymentCheckerDefinition
+
+A built-in eligibility checker plus the Zod schema of its (secret-free) `checker_args`.
+
+```ts
+type PaymentCheckerDefinition = {
+  args: z.ZodType;
+};
+```
+
+### PaymentErrorCode
+
+```ts
+type PaymentErrorCode = "INVALID_INPUT"
+```
+
+### PaymentFacts
+
+```ts
+type PaymentFacts = {
+  state: PaymentState;
+  amount: number;
+  /** Provider refunded (absolute) + external refunded (additive). */
+  refunded: number;
+};
+```
+
+### PaymentHandler
+
+```ts
+interface PaymentHandler {
+  readonly code: string;
+  /** `manual`: bank transfer, cash on delivery; settled by an admin, not a webhook. */
+  readonly kind: "hosted" | "manual";
+  readonly merchantOfRecord?: boolean;
+  /** Manual method whose order is placed on confirmation without money (cash on delivery). */
+  readonly settleOnConfirm?: boolean;
+  /** Offered only to companies with payment terms (`companyTerms`). */
+  readonly needsTerms?: boolean;
+  /** Added to the order when the buyer pays this way; minor units, channel default currency. */
+  fee?(args: HandlerArgs): number;
+  readonly subscriptions?: BillingCapabilities;
+  createCheckout(ctx: HandlerCtx, target: CheckoutTarget, args: HandlerArgs): Promise<CheckoutStart>;
+  /** Verifies the signature (constant time) and normalizes; `null` = not authentic. */
+  verifyWebhook(ctx: HandlerCtx, request: WebhookRequest, args: HandlerArgs): Promise<Normalized | RefundRejected | WebhookIgnored | null>;
+  /**
+   * Pure: returns the provider reference when the request is the shopper's browser coming back
+   * from a hosted page, else `null`. The webhook route then re-reads the truth with `fetchStatus`.
+   */
+  browserReturn?(request: WebhookRequest): string | null;
+  /** Re-reads the truth from the provider (webhooks are untrusted nudges). */
+  fetchStatus?(ctx: HandlerCtx, reference: string, args: HandlerArgs): Promise<Normalized>;
+  /** `idempotencyKey` is deterministic per payment and amount: forward it where the provider supports one. */
+  capture?(ctx: HandlerCtx, payment: PaymentRef, amount: number, args: HandlerArgs, opts: {
+    idempotencyKey: string;
+  }): Promise<HandlerResult>;
+  /** Gives an authorized amount back to the card without capturing it; an already released one is ok. */
+  release?(ctx: HandlerCtx, payment: PaymentRef, args: HandlerArgs, opts: {
+    idempotencyKey: string;
+  }): Promise<HandlerResult>;
+  /** May throw on timeout: the refund then stays `unknown` and is never retried blindly. */
+  refund?(ctx: HandlerCtx, payment: PaymentRef, amount: number, args: HandlerArgs, opts: {
+    idempotencyKey: string;
+  }): Promise<HandlerResult>;
+}
+```
+
+### PaymentHandlerDefinition
+
+Everything a payment module gives the store: the handler, the Zod schema of its (secret-free) `handler_args` and how the admin shows it. A store lists modules under `payments` in `store.config.ts`.
+
+```ts
+type PaymentHandlerDefinition = {
+  handler: PaymentHandler;
+  args: z.ZodType;
+  form: HandlerForm;
+  /** Arguments only the host knows, built from the shop's public origin (no trailing slash). */
+  hostArgs?: (publicUrl: string) => HandlerArgs;
+};
+```
+
+### PaymentMethod
+
+```ts
+type PaymentMethod = {
+  id: number;
+  code: string;
+  name: string;
+  position: number;
+  handler: PaymentHandler;
+  args: HandlerArgs;
+  channelIds: readonly number[];
+};
+```
+
+### PaymentMethodAdminCtx
+
+The part of `Ctx` payment method writes need; the audit actor is derived from it.
+
+```ts
+type PaymentMethodAdminCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now" | "requestId">;
+```
+
+### PaymentMethodAdminErrorCode
+
+Expected payment method admin errors are typed, not values.
+
+```ts
+type PaymentMethodAdminErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT";
+```
+
+### PaymentMethodDetail
+
+```ts
+type PaymentMethodDetail = {
+  code: string;
+  name: string;
+  position: number;
+  handlerCode: string;
+  handlerArgs: Json;
+  checkerCode: string | null;
+  checkerArgs: Json | null;
+  enabled: boolean;
+  channelIds: string[];
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### PaymentMethodListItem
+
+```ts
+type PaymentMethodListItem = Omit<PaymentMethodDetail, "channelIds">;
+```
+
+### PaymentMethodPatch
+
+Fields shared by create and update. `handler_code` and `checker_code` are resolved against the built-in registries; their argument objects must not contain secrets (the vault holds those).
+
+```ts
+type PaymentMethodPatch = {
+  name?: string;
+  position?: number;
+  handlerCode?: string;
+  handlerArgs?: Json;
+  checkerCode?: string | null;
+  checkerArgs?: Json | null;
+  enabled?: boolean;
+};
+```
+
+### PaymentMethodRow
+
+```ts
+type PaymentMethodRow = {
+  id: number;
+  code: string;
+  name: string;
+  position: number;
+  handlerCode: string;
+  handlerArgs: Record<string, unknown>;
+  checkerCode: string | null;
+  enabled: boolean;
+  channelIds: number[];
+};
+```
+
+### PaymentRef
+
+```ts
+type PaymentRef = {
+  publicId: string;
+  reference: string | null;
+  amount: number;
+  currency: string;
+};
+```
+
+### PaymentRegistry
+
+```ts
+type PaymentRegistry = {
+  /** Offered methods of a channel, by `position`; no query (06 §6). */
+  forChannel(channelId: number): PaymentMethod[];
+  /** Webhook route lookup; `undefined` = not installed/enabled (route answers 404). */
+  byCode(code: string): PaymentMethod | undefined;
+  /** Every installed and enabled method (jobs: sweep, reconcile). */
+  all(): readonly PaymentMethod[];
+};
+```
+
+### PaymentState
+
+```ts
+type PaymentState = (typeof paymentStates)[number];
+```
+
+### PendingTransfer
+
+A manual-transfer reservation still waiting for its bank transfer.
+
+```ts
+type PendingTransfer = {
+  /** Reservation public id; also the reference the customer writes on the transfer. */
+  id: string;
+  /** Order settled from this reservation, when settlement already ran. */
+  orderId: string | null;
+  number: string | null;
+  email: string | null;
+  amount: number;
+  currency: string;
+  created: number;
+  expires: number;
+};
+```
+
+### ProviderSession
+
+The provider's own checkout session; reconciliation looks it up by `reference`.
+
+```ts
+type ProviderSession = {
+  reference: string;
+  /** Epoch ms after which the provider no longer accepts a payment on this session. */
+  expiresAt?: number;
+};
+```
+
+### RefundCtx
+
+```ts
+type RefundCtx = {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+};
+```
+
+### RefundOutcome
+
+```ts
+type RefundOutcome = {
+  refundPublicId: string;
+  state: string;
+};
+```
+
+### RefundRejected
+
+A refund the provider had accepted did not reach the customer. Only a webhook says so, and it is final, so it is applied as sent and not re-read.
+
+```ts
+type RefundRejected = {
+  kind: "refundFailed";
+  reference: string;
+  providerRefundId: string;
+  amount: number;
+  currency: string;
+};
+```
+
+### RefundTaxAllocation
+
+```ts
+type RefundTaxAllocation = {
+  /** Tax part of the refund. */
+  tax: number;
+  lines: (TaxLineShare & {
+    refundTax: number;
+  })[];
+};
+```
+
+### RefundTotals
+
+```ts
+type RefundTotals = {
+  amount: number;
+  /** `payments.refunded_amount`: provider total, absolute. */
+  providerRefunded: number;
+  /** `payments.external_refunded_amount`: manual records, additive. */
+  externalRefunded: number;
+};
+```
+
+### SetPaymentMethodChannelsInput
+
+```ts
+type SetPaymentMethodChannelsInput = {
+  code: string;
+  /** Channel `public_id`s; an empty list means the method is offered nowhere. */
+  channelIds: readonly string[];
+};
+```
+
+### SyncRefundInput
+
+```ts
+type SyncRefundInput = {
+  methodId: number;
+  reference: string;
+  /** Cumulative absolute provider refund total. */
+  refundedAmount: number;
+  currency: string;
+  providerEventId: string;
+  providerRefundId?: string;
+};
+```
+
+### TaxLineShare
+
+```ts
+type TaxLineShare = {
+  orderLineId: number | null;
+  rateBp: number;
+  amount: number;
+};
+```
+
+### TermsOrder
+
+```ts
+type TermsOrder = {
+  gross: number;
+  currency: string;
+};
+```
+
+### UnknownRefund
+
+```ts
+type UnknownRefund = {
+  publicId: string;
+  paymentPublicId: string;
+  methodId: number;
+  amount: number;
+};
+```
+
+### UnknownRefundResult
+
+```ts
+type UnknownRefundResult = "settled" | "failed" | "unresolved";
+```
+
+### UpdatePaymentMethodInput
+
+```ts
+type UpdatePaymentMethodInput = {
+  code: string;
+  patch: PaymentMethodPatch;
+};
+```
+
+### WebhookIgnored
+
+An authentic event that is not about a payment of this shop: answered 200, nothing is written.
+
+```ts
+type WebhookIgnored = {
+  kind: "ignored";
+};
+```
+
+### WebhookRequest
+
+What a webhook route passes on; `headers` matches the web `Headers` reader.
+
+```ts
+type WebhookRequest = {
+  body: string;
+  headers: {
+    get(name: string): string | null;
+  };
+};
+```

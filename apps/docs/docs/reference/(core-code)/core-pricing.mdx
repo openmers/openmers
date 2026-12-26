@@ -1,0 +1,944 @@
+---
+title: "Core: Prices"
+description: "Prices, price lists and exchange rates."
+sidebar:
+  label: "Prices"
+---
+
+```ts
+import { convertCurrency } from "@openmers/core"
+```
+
+## Functions
+
+### clearPrices
+
+Takes the prices of these variants out of the list, quantity tiers included. A list that follows another one gives them the price of its rule again. Variants `mayWrite` refuses are left alone.
+
+```ts
+function clearPrices(ctx: PricingCtx, input: {
+  priceListPublicId: string;
+  variantPublicIds: readonly string[];
+  mayWrite?: (variantPublicId: string) => Promise<boolean>;
+}): Promise<{
+  cleared: number;
+}>;
+```
+
+### convertAmount
+
+Converts a minor unit amount by the rate; the intermediate product is a `BigInt` (no floating point, no overflow). Rounding: &#42;&#42;half-up&#42;&#42; to integer minor units. In the docs, the list's `fx_rounding` rule (e.g. `ceil` + step + ending) is applied on top of this in the currency conversion task. `RangeError` if the result exceeds the safe integer range.
+
+```ts
+function convertAmount(amount: number, rateE9: number, minor?: MinorDigits): number;
+```
+
+### convertCurrency
+
+Derives the target list's prices from its source list: `getRate` for the day, `convertAmount` (BigInt, half-up) per row, written in chunks with the price write path's fill-only shape.
+
+There is no per-row "set manually" marker in `prices`, so the job never trusts a marker: it only fills missing `(variant, min_qty)` rows and never overwrites an existing target price (the insert is guarded by `NOT EXISTS`). A second run therefore writes nothing. A missing rate is a typed `NOT_FOUND` error, never a guess.
+
+```ts
+function convertCurrency(ctx: Pick<JobContext, "platform" | "now">, input: ConvertCurrencyInput): Promise<ConvertCurrencyResult>;
+```
+
+### createPriceList
+
+Price list + audit for `ctx.channel` in one `atomic()`. One `base` per channel × currency (the partial unique index is the last gate): a second `base` is `CONFLICT`.
+
+```ts
+function createPriceList(ctx: PricingCtx, input: CreatePriceListInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### dailyRates
+
+The newest rates of the central bank; `null` before the first ones came in.
+
+```ts
+function dailyRates(p: Pick<Platform, "db">): Promise<DailyRates | null>;
+```
+
+### decodeNoPriceCursor
+
+The cursor only carries the variant's internal id; the row's public id is what the client sees.
+
+```ts
+function decodeNoPriceCursor(value: string): number;
+```
+
+### deletePriceList
+
+Deletes a non-`base` list together with its prices and targets in one `atomic()` (all bound to the same condition). A `base` list cannot be deleted (`CONFLICT`): the channel's ability to sell depends on it.
+
+```ts
+function deletePriceList(ctx: PricingCtx, input: {
+  publicId: string;
+}): Promise<{
+  publicId: string;
+}>;
+```
+
+### duplicatePriceList
+
+Copy of a `sale`/`contract` list of `ctx.channel` in one `atomic()`: settings, targets and every price row are copied and the name gets " (copy)". Prices and targets are copied with `INSERT ... SELECT` inside the database, so list size does not load rows into memory. Lists have no inactive state; the copy prices exactly like the source, so storefront prices do not change until it is edited. A `base` list cannot be copied (one per channel × currency): `CONFLICT`.
+
+```ts
+function duplicatePriceList(ctx: PricingCtx, input: {
+  publicId: string;
+}): Promise<{
+  publicId: string;
+}>;
+```
+
+### expirePriceLists
+
+Deactivates lists whose `ends_at` has passed, one `atomic()` per list. With the channel's default list, a `reindex` job is queued for every priced variant in the same batch, using the same helper and dedupe key as the price write path (`setPrices`); the `pl:<public_id>` tag is purged after the write. Reindex statements run before the update, so their `active` guard is still true on the first run and false on a rerun: a second tick queues nothing and reports `expired: 0`.
+
+```ts
+function expirePriceLists(ctx: Pick<JobContext, "platform" | "now">, input?: ExpirePriceListsInput): Promise<ExpirePriceListsResult>;
+```
+
+### followPriceList
+
+Makes a list follow another one of the channel (every price at once), or stop.
+
+```ts
+function followPriceList(ctx: PricingCtx, input: FollowInput): Promise<void>;
+```
+
+### getPrices
+
+Admin and resolution read; no query is issued for an empty variant list.
+
+```ts
+function getPrices(ctx: Pick<PricingCtx, "platform" | "channel">, input: GetPricesInput): Promise<PriceRow[]>;
+```
+
+### getPricesQuery
+
+A single query: `price_list_id IN (...) AND variant_id IN (...)`; served by the `prices` PK `(price_list_id, variant_id, min_qty)` (`assertNoFullScan` test).
+
+```ts
+function getPricesQuery(db: Db, channelId: number, input: GetPricesInput): Omit<SQLiteSelectBase<"prices", "async" | "sync", unknown, {
+  priceList: SQLiteColumn<{
+    name: "public_id";
+    tableName: "price_lists";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  type: SQLiteColumn<{
+    name: "type";
+    tableName: "price_lists";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: "base" | "contract" | "sale";
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: ["base", "sale", "contract"];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  priority: SQLiteColumn<{
+    name: "priority";
+    tableName: "price_lists";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  startsAt: SQLiteColumn<{
+    name: "starts_at";
+    tableName: "price_lists";
+    dataType: "number";
+// …
+```
+
+### getRate
+
+Only that day's rate (`rate_e9`); `null` if missing. Rates are not guessed: falling back to the previous day's rate is an explicit decision of the caller (the rate task).
+
+```ts
+function getRate(p: Pick<Platform, "db">, input: {
+  day: string;
+  base: string;
+  quote: string;
+}): Promise<number | null>;
+```
+
+### importPrices
+
+Price CSV (`sku,price,compare_at`): writes the rows that differ from the list, by `setPrices`.
+
+```ts
+function importPrices(ctx: PricingCtx, input: {
+  priceListPublicId: string;
+  csv: string;
+} & Omit<Parameters<typeof setPrices>[1], "priceListPublicId" | "items">): Promise<PriceImportResult>;
+```
+
+### listNoPriceVariants
+
+Admin read: the channel's default list decides the price-list scope (none = every active variant).
+
+```ts
+function listNoPriceVariants(ctx: Pick<PricingCtx, "platform" | "channel">, input?: ListNoPriceVariantsInput): Promise<ListNoPriceVariantsResult>;
+```
+
+### listNoPriceVariantsQuery
+
+Active, non-deleted variants of `channelId` that have no `prices` row in `defaultPriceListId`. Walks `product_channels(channel_id, product_id)` → PK joins, and checks the `prices` PK prefix `(price_list_id, variant_id)` with `NOT EXISTS` (`assertNoFullScan` test). Keyset on variant id. With no default list every active variant is returned (there is nothing to check against).
+
+```ts
+function listNoPriceVariantsQuery(db: Db, channelId: number, defaultPriceListId: number | null, input?: ListNoPriceVariantsInput): Omit<SQLiteSelectBase<"product_channels", "async" | "sync", unknown, {
+  id: SQLiteColumn<{
+    name: "id";
+    tableName: "product_variants";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: true;
+    isPrimaryKey: true;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  variantPublicId: SQLiteColumn<{
+    name: "public_id";
+    tableName: "product_variants";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  sku: SQLiteColumn<{
+    name: "sku";
+    tableName: "product_variants";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  productPublicId: SQLiteColumn<{
+    name: "public_id";
+    tableName: "products";
+    dataType: "string";
+// …
+```
+
+### listPriceLists
+
+```ts
+function listPriceLists(ctx: Pick<PricingCtx, "platform" | "channel">): Promise<PriceListItem[]>;
+```
+
+### listPriceListsQuery
+
+The channel's lists; walks the `(channel_id, type)` index. The number of lists per channel is small.
+
+```ts
+function listPriceListsQuery(db: Db, channelId: number): Omit<SQLiteSelectBase<"price_lists", "async" | "sync", unknown, {
+  id: SQLiteColumn<{
+    name: "id";
+    tableName: "price_lists";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: true;
+    isPrimaryKey: true;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  publicId: SQLiteColumn<{
+    name: "public_id";
+    tableName: "price_lists";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  name: SQLiteColumn<{
+    name: "name";
+    tableName: "price_lists";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  currency: SQLiteColumn<{
+    name: "currency";
+    tableName: "price_lists";
+    dataType: "string";
+// …
+```
+
+### listPrices
+
+One page of a price list as a merchant sees it: every variant, priced or not.
+
+```ts
+function listPrices(ctx: Pick<PricingCtx, "platform" | "channel" | "lang">, input: ListPricesInput): Promise<{
+  items: ListedPrice[];
+  nextCursor: string | null;
+}>;
+```
+
+### maintainPriceLists
+
+The periodic price-list step: expires lists past `ends_at`, then queues reindexes for default lists whose `starts_at` passed since `since` (the previous finished run; a one-day look-back when `null`). Returns expired plus started lists.
+
+```ts
+function maintainPriceLists(ctx: Pick<JobContext, "platform" | "now">, since: number | null): Promise<number>;
+```
+
+### noPricePageSize
+
+```ts
+function noPricePageSize(limit: number | undefined): number;
+```
+
+### orderSessionPriceLists
+
+Price lists a session may use (`public_id`): the customer's own lists first (company list before group lists, see `selectPriceLists`) then the channel's non-contract lists. Contract lists never leak to guests or to other companies.
+
+```ts
+function orderSessionPriceLists(lists: readonly SessionPriceListRow[], channelId: number, customerListIds: readonly number[]): string[];
+```
+
+### previewPrices
+
+What `setPrices` would change, in words a merchant knows: product, price now and price after.
+
+```ts
+function previewPrices(ctx: Pick<PricingCtx, "platform" | "channel" | "lang">, input: {
+  priceListPublicId: string;
+  items: readonly PriceEntry[];
+  /** Admin `products` record policy; variants outside it keep their id as their name. */
+  scoped?: SQL;
+}): Promise<{
+  list: string;
+  currency: string;
+  prices: {
+    name: string;
+    minQty: number;
+    before: number | null;
+    amount: number;
+    compareAtAmount: number | null;
+  }[];
+}>;
+```
+
+### priceBefore
+
+What the selected price was reduced from; `null` when it is not a discount. A sale list without a "before" of its own is a discount from the usual price.
+
+```ts
+function priceBefore(price: SelectedPrice, input: ResolvePriceInput): number | null;
+```
+
+### reindexStartedPriceLists
+
+Queues a `reindex` for every priced variant of a channel default list whose `starts_at` passed in `(since, now]`: the index leaves a not-yet-live default list unpriced, so it must be rebuilt once the window opens. The caller passes the previous run's clock as `since`, so consecutive runs see disjoint windows and each start is queued once; the outbox `dedupe_key` merges variants of one product. Returns the number of lists handled.
+
+```ts
+function reindexStartedPriceLists(ctx: Pick<JobContext, "platform" | "now">, since: number): Promise<number>;
+```
+
+### resolvePrice
+
+Default `priceSelection` (pure). List order: type (`contract` → `sale` → `base`), then higher `priority`, then the session `priceLists` order (company list before group lists, company list wins ties against group lists with equal priority), then `public_id`. In the selected list, the highest `min_qty` tier matching the quantity. A list with no matching tier is skipped (falls through to the next list). No currency conversion: rows in another currency are not candidates; if no row fits, `NO_PRICE` (not 0).
+
+```ts
+function resolvePrice(input: ResolvePriceInput): ResolvePriceResult;
+```
+
+### selectPriceLists
+
+Customer-specific price list ids in tie-break order. The company list comes before the customer-group lists (company list wins ties against group lists with equal priority): when the company has a list it comes first and the group lists stay as fallback. Duplicate ids are kept once in their first position.
+
+```ts
+function selectPriceLists(input: {
+  companyPriceListId?: number | null;
+  groupPriceListIds?: readonly number[];
+}): number[];
+```
+
+### setPrices
+
+`prices.setMany`: list + variant + tier → amount upsert, in one `atomic()`. Idempotent (the same payload twice = the same rows). Per-entry result: an invalid entry is not written (`INVALID_INPUT`), a missing variant returns 0 rows (`NOT_FOUND`), the rest are written. If the list is the channel's default list, a `reindex` job for each variant's product is in the same batch; after the write the `pl:<public_id>` tag is purged. When the channel has opted in with `sync_prices` and the written list is its default, each item is also copied to the default list of every other channel with the same currency where the variant is assigned. `mayWrite` rejects a variant the caller may not manage (e.g. outside the admin's record policy): that entry is not written, reports `NOT_FOUND`, and is not synced to any other list.
+
+```ts
+function setPrices(ctx: PricingCtx, input: {
+  priceListPublicId: string;
+  items: readonly SetPriceItem[];
+  /** Limits sync targets (e.g. to channels where the admin holds `prices:write`); omitted = all. */
+  canSyncTo?: (channelId: number) => boolean;
+  /** Per-entry gate; a denied variant is reported as `NOT_FOUND` and never written or synced. */
+  mayWrite?: (variantPublicId: string) => Promise<boolean>;
+}): Promise<SetPriceResult[]>;
+```
+
+### setRate
+
+Writes or corrects the day's rate (upsert on PK `(day, base, quote)`).
+
+```ts
+function setRate(p: Pick<Platform, "db" | "atomic">, input: CurrencyRateInput, now: number): Promise<void>;
+```
+
+### updatePriceList
+
+Writes only the given fields; the audit row is in the same `atomic()` and bound to the same condition. If only one date is given, the validity window is checked against the stored other date in the SQL condition (no read-decide-write): if the window would break, no row is written, `INVALID_INPUT`.
+
+```ts
+function updatePriceList(ctx: PricingCtx, input: {
+  publicId: string;
+  patch: PriceListPatch;
+}): Promise<{
+  publicId: string;
+}>;
+```
+
+### updateRates
+
+Daily exchange rates: asks the bank when new ones are due, then brings the price lists along.
+
+```ts
+function updateRates(p: RatesPlatform, now: number, load: () => Promise<string>): Promise<number>;
+```
+
+## Errors and classes
+
+### PricingError
+
+```ts
+class PricingError extends DomainError<PricingErrorCode> {
+  readonly code: PricingErrorCode;
+  constructor(code: PricingErrorCode, message: string);
+}
+```
+
+## Values
+
+### BULLETIN_URL
+
+```ts
+const BULLETIN_URL = "https://www.tcmb.gov.tr/kurlar/today.xml";
+```
+
+### NO_PRICE_PAGE_DEFAULT
+
+```ts
+const NO_PRICE_PAGE_DEFAULT = 50;
+```
+
+### NO_PRICE_PAGE_MAX
+
+```ts
+const NO_PRICE_PAGE_MAX = 200;
+```
+
+### RATE_SCALE
+
+Scale of `currency_rates.rate_e9`: 1 `base` = `rate_e9 / 10^9` `quote`.
+
+```ts
+const RATE_SCALE = 1000000000n;
+```
+
+### SET_PRICES_MAX
+
+Maximum entries per request (same as `BULK_MAX_RECORDS` in the contract).
+
+```ts
+const SET_PRICES_MAX = 500;
+```
+
+### reducedFrom
+
+The price before the discount, when the price really is a lower one.
+
+```ts
+const reducedFrom: (price: {
+  amount: number;
+  compareAtAmount?: number | null;
+}) => number | null;
+```
+
+## Types
+
+### ConvertCurrencyInput
+
+```ts
+type ConvertCurrencyInput = {
+  /** Target list; its `fx_source_price_list_id` names the source list. */
+  priceListPublicId: string;
+  /** Rate day (`YYYY-MM-DD`, UTC); defaults to the `now` day. */
+  day?: string;
+  /** Chunk size (default 200). */
+  chunkSize?: number;
+  /** Minor unit digits of both currencies (default: each list currency's ISO digits, e.g. JPY 0). */
+  minor?: MinorDigits;
+};
+```
+
+### ConvertCurrencyResult
+
+```ts
+type ConvertCurrencyResult = {
+  /** Source rows visited. */
+  read: number;
+  /** Rows inserted into the target list. */
+  written: number;
+  /** Rows already present in the target list (or lost a concurrent insert). */
+  skipped: number;
+};
+```
+
+### CreatePriceListInput
+
+```ts
+type CreatePriceListInput = {
+  name: string;
+  /** Immutable after creation (`prices.currency` stays the same as this). */
+  currency: string;
+  type: PriceListType;
+  priority?: number;
+  startsAt?: number | null;
+  endsAt?: number | null;
+  includesTax: boolean;
+  /** Groups a `contract` list is for (public ids). */
+  customerGroupIds?: readonly string[];
+};
+```
+
+### CurrencyRateInput
+
+```ts
+type CurrencyRateInput = {
+  /** `YYYY-MM-DD`, UTC calendar day. */
+  day: string;
+  base: string;
+  quote: string;
+  /** 1 `base` = `rateE9 / 10^9` `quote`. */
+  rateE9: number;
+  /** `manual` or a `RateProvider` code. */
+  source: string;
+};
+```
+
+### DailyRates
+
+```ts
+type DailyRates = {
+  /** `YYYY-MM-DD` the rates are of. */
+  day: string;
+  /** Lira for one unit of each currency; the lira itself is 1. */
+  lira: Record<string, number>;
+};
+```
+
+### ExpirePriceListsInput
+
+```ts
+type ExpirePriceListsInput = {
+  /** Maximum lists this tick may expire (default 100). */
+  limit?: number;
+  /** Id of the last list handled by the previous tick (keyset cursor). */
+  cursor?: number;
+};
+```
+
+### ExpirePriceListsResult
+
+```ts
+type ExpirePriceListsResult = {
+  expired: number;
+  /** Continue from here next tick; `null` when this page was the last one. */
+  nextCursor: number | null;
+};
+```
+
+### FollowInput
+
+```ts
+type FollowInput = {
+  publicId: string;
+  /** `null`: the list stops following; its prices stay as they are and count as typed in. */
+  follow: (FollowRule & {
+    sourcePublicId: string;
+  }) | null;
+  /** Prices typed in by hand give way to the rule where the source has a price. */
+  overwrite?: boolean;
+};
+```
+
+### GetPricesInput
+
+```ts
+type GetPricesInput = {
+  variantPublicIds: readonly string[];
+  /** If not given, all of the channel's lists; if given, only these (the session set). */
+  priceListPublicIds?: readonly string[];
+  /** Admin `products` record policy; variants of products outside it return no rows. */
+  scoped?: SQL;
+};
+```
+
+### ListNoPriceVariantsInput
+
+```ts
+type ListNoPriceVariantsInput = {
+  cursor?: string;
+  limit?: number;
+  /** Admin `products` record policy; variants of products outside it are left out. */
+  scoped?: SQL;
+};
+```
+
+### ListNoPriceVariantsResult
+
+```ts
+type ListNoPriceVariantsResult = {
+  items: NoPriceVariantItem[];
+  nextCursor: string | null;
+};
+```
+
+### ListPricesInput
+
+```ts
+type ListPricesInput = {
+  priceListPublicId: string;
+  /** Part of a SKU or a product name. */
+  q?: string;
+  show?: PriceOrigin;
+  cursor?: string;
+  limit?: number;
+  /** Admin `products` record policy; variants of products outside it are left out. */
+  scoped?: SQL;
+};
+```
+
+### ListedPrice
+
+```ts
+type ListedPrice = {
+  variantPublicId: string;
+  productPublicId: string;
+  productName: string;
+  variantName: string;
+  sku: string;
+  thumbnailUrl: string | null;
+  origin: PriceOrigin;
+  amount: number | null;
+  compareAtAmount: number | null;
+  /** Price in the shop's own list, in its currency. */
+  mainAmount: number | null;
+};
+```
+
+### MinorDigits
+
+```ts
+type MinorDigits = {
+  /** Minor unit digits of the source currency (USD/EUR/TRY 2, JPY 0); default 2. */
+  from?: number;
+  /** Minor unit digits of the target; default 2. */
+  to?: number;
+};
+```
+
+### NoPriceVariantItem
+
+```ts
+type NoPriceVariantItem = {
+  variantPublicId: string;
+  sku: string;
+  productPublicId: string;
+};
+```
+
+### PriceCandidate
+
+Candidate price row: a `prices` row + its list's selection fields (`getPrices` output).
+
+```ts
+type PriceCandidate = {
+  priceList: string;
+  type: PriceListType;
+  priority: number;
+  startsAt: number | null;
+  endsAt: number | null;
+  status: "active" | "expired";
+  minQty: number;
+  amount: number;
+  compareAtAmount: number | null;
+  currency: string;
+};
+```
+
+### PriceImportResult
+
+```ts
+type PriceImportResult = {
+  total: number;
+  applied: number;
+  /** Rows whose price is already the one in the list; a price from the rule stays one. */
+  unchanged: number;
+  errors: {
+    line: number;
+    message: string;
+  }[];
+};
+```
+
+### PriceListItem
+
+```ts
+type PriceListItem = {
+  publicId: string;
+  name: string;
+  currency: string;
+  type: PriceListType;
+  priority: number;
+  startsAt: number | null;
+  endsAt: number | null;
+  includesTax: boolean;
+  status: "active" | "expired";
+  createdAt: number;
+  updatedAt: number;
+  /** Groups a `contract` list is for. */
+  customerGroups: PriceListGroup[];
+  /** The shop's own prices; every other list can follow another one. */
+  isDefault: boolean;
+  /** Set while the list takes its prices from another one. */
+  follow: (FollowRule & {
+    sourcePublicId: string;
+  }) | null;
+};
+```
+
+### PriceListPatch
+
+Changeable fields; `currency` and `type` are fixed (open a new list instead).
+
+```ts
+type PriceListPatch = {
+  name?: string;
+  priority?: number;
+  startsAt?: number | null;
+  endsAt?: number | null;
+  includesTax?: boolean;
+  /** Replaces the groups a `contract` list is for (public ids); `[]` leaves none. */
+  customerGroupIds?: readonly string[];
+};
+```
+
+### PriceListType
+
+```ts
+type PriceListType = "base" | "sale" | "contract";
+```
+
+### PriceOrigin
+
+`fixed`: typed in; `rule`: from the list this one follows; `none`: not in the list.
+
+```ts
+type PriceOrigin = "fixed" | "rule" | "none";
+```
+
+### PriceRow
+
+Price row + the list's selection fields; the resolver (`resolvePrice`) takes this directly.
+
+```ts
+type PriceRow = PriceCandidate & {
+  variant: string;
+  includesTax: boolean;
+  derived: boolean;
+};
+```
+
+### PricingCtx
+
+The `Ctx` part of pricing writes (same as the catalog; audit actor via `auditActorOf`).
+
+```ts
+type PricingCtx = CatalogCtx;
+```
+
+### PricingErrorCode
+
+Expected pricing errors are typed errors carrying a `code` (same pattern as the catalog).
+
+```ts
+type PricingErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT";
+```
+
+### ResolvePriceInput
+
+```ts
+type ResolvePriceInput = {
+  candidates: readonly PriceCandidate[];
+  /** The session's list set (equivalent of `ctx.priceListIds`, `public_id`); all candidates if missing. */
+  priceLists?: readonly string[];
+  quantity: number;
+  currency: string;
+  now: number;
+};
+```
+
+### ResolvePriceResult
+
+```ts
+type ResolvePriceResult = {
+  ok: true;
+  price: SelectedPrice;
+} | {
+  ok: false;
+  code: "NO_PRICE";
+};
+```
+
+### SelectedPrice
+
+```ts
+type SelectedPrice = {
+  priceList: string;
+  type: PriceListType;
+  minQty: number;
+  amount: number;
+  compareAtAmount: number | null;
+  currency: string;
+};
+```
+
+### SessionPriceListRow
+
+```ts
+type SessionPriceListRow = {
+  id: number;
+  publicId: string;
+  channelId: number;
+  type: string;
+};
+```
+
+### SetPriceItem
+
+```ts
+type SetPriceItem = {
+  variantPublicId: string;
+  /** Quantity tier; default 1. */
+  minQty?: number;
+  /** Integer in minor units; the currency is written from the list (not taken from the client). */
+  amount: number;
+  compareAtAmount?: number | null;
+};
+```
+
+### SetPriceResult
+
+```ts
+type SetPriceResult = {
+  ok: true;
+  index: number;
+  value: {
+    variantPublicId: string;
+    minQty: number;
+  };
+} | {
+  ok: false;
+  index: number;
+  code: "INVALID_INPUT" | "NOT_FOUND";
+  message: string;
+};
+```

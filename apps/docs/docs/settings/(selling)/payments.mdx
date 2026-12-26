@@ -1,0 +1,70 @@
+---
+title: "How do you accept payments?"
+description: "Set up Stripe, iyzico, bank transfer, cash on delivery or payment by invoice, and test them before you go live."
+sidebar:
+  label: "Payments"
+---
+
+Create a method under **Settings → Payments**, enter its details and enable it. New methods start disabled.
+
+| Method | Refunds from the admin | Notes |
+| --- | --- | --- |
+| Stripe | Yes | Cards and wallets on Stripe's page |
+| iyzico | Yes | Cards on iyzico's page, in Turkish or English |
+| Bank transfer | Recorded by hand | Stock is reserved for the hours you set |
+| Cash on delivery | Recorded by hand | Can add a fee and confirm the phone by SMS |
+| Pay later by invoice | Recorded by hand | Only for approved [companies](/store/companies) |
+
+Card data never passes through your shop, because buyers pay on the provider's page.
+
+## How do you add bank transfer?
+
+![Moving picture: How do you add bank transfer](../../media/en/payment.webp)
+
+1. Open **Settings → Payments** and choose **New payment method**.
+2. Write the name buyers see. Bank transfer is already chosen as the type.
+
+   ![Write the name buyers see](../../media/en/payment-1.webp)
+
+3. Enter the account holder and the IBAN, turn the method on and choose **Create**.
+
+## How do you connect Stripe?
+
+<Steps>
+<Step title="Create the method">
+
+Choose Stripe and test mode. Decide whether cards are charged when the order is placed, or later from the order page.
+
+</Step>
+<Step title="Enter the secret key">
+
+Copy it from your Stripe account. Test keys start with `sk_test_`.
+
+</Step>
+<Step title="Add the webhook">
+
+The method's page shows a webhook address and the events it needs. Create the webhook at Stripe, then enter its signing secret, which starts with `whsec_`.
+
+</Step>
+<Step title="Pay a test order">
+
+Use one of Stripe's test cards, check that the order appears, and refund it.
+
+</Step>
+</Steps>
+
+## How do you connect iyzico?
+
+Choose iyzico, enter the API key and the secret key from your iyzico account, and start in sandbox mode. There is no webhook to add, because the return address is set by itself.
+
+## Where are the keys kept?
+
+In the database, encrypted with `OPENMERS_KEK`. A saved key is never shown again. You can only replace it.
+
+## What if a buyer pays but does not return to the shop?
+
+The provider reports the payment to your shop, which asks the provider for the truth and then places the order. This is why the webhook matters.
+
+## How do you add another provider?
+
+Write a [payment module](/develop/modules).

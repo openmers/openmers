@@ -1,0 +1,26 @@
+---
+title: "Tablolar: Stok bildirimi"
+description: "bia_back_in_stock_subscriptions"
+sidebar:
+  label: "Stok bildirimi"
+---
+
+## bia_back_in_stock_subscriptions
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `variant_id` | integer | → `product_variants.id` |  |
+| `email` | text |  |  |
+| `customer_id` | integer | boş olabilir, → `customers.id` | Set only when a signed-in customer subscribes their own address. |
+| `locale` | text |  |  |
+| `created_at` | integer |  |  |
+| `confirmed_at` | integer | boş olabilir | empty until the owner of the address follows the link in the confirmation mail |
+| `notified_at` | integer | boş olabilir |  |
+
+**Dizinler**
+
+- `bia_back_in_stock_subscriptions_uq`: `channel_id`, `variant_id`, `email` (tek)
+- `bia_back_in_stock_subscriptions_email_idx`: `email`, `channel_id`
+- `bia_back_in_stock_subscriptions_customer_idx`: `customer_id`

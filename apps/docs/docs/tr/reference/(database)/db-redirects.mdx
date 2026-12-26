@@ -1,0 +1,25 @@
+---
+title: "Tablolar: Yönlendirmeler"
+description: "redirects"
+sidebar:
+  label: "Yönlendirmeler"
+---
+
+## redirects
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `from_path` | text |  |  |
+| `to_path` | text |  |  |
+| `status` | integer |  |  |
+| `hits` | integer | varsayılanı var |  |
+| `source` | text |  | `manual`, `import`, `auto` |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `redirects_channel_from_uq`: `channel_id`, `from_path` (tek)
+- `redirects_channel_to_idx`: `channel_id`, `to_path`

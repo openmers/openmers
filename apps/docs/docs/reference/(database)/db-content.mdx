@@ -1,0 +1,43 @@
+---
+title: "Tables: Content types"
+description: "content_entries, content_types"
+sidebar:
+  label: "Content types"
+---
+
+## content_entries
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `type_id` | integer | → `content_types.id` |  |
+| `handle` | text |  |  |
+| `name` | text |  |  |
+| `status` | text | has a default |  |
+| `custom_fields` | json | may be empty |  |
+| `version` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `content_entries_public_id_uq`: `public_id` (unique)
+- `content_entries_type_handle_uq`: `type_id`, `handle` (unique)
+- `content_entries_type_created_idx`: `type_id`, `created_at`
+
+## content_types
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `handle` | text |  |  |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `content_types_public_id_uq`: `public_id` (unique)
+- `content_types_handle_uq`: `handle` (unique)

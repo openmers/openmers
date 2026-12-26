@@ -1,0 +1,39 @@
+---
+title: "How do you add staff and protect the admin?"
+description: "Invite admins, give them roles per channel, turn on two-step sign-in, create API keys and read the audit log."
+sidebar:
+  label: "Staff and security"
+---
+
+Invite people under **Settings → Admins** and give each a role. They get an e-mail with a link and choose their own password.
+
+## How do you invite a colleague?
+
+![Moving picture: How do you invite a colleague](../../media/en/invite.webp)
+
+1. Open **Settings → Admins** and choose **Invite admin**.
+
+   ![Open Settings → Admins and choose Invite admin](../../media/en/invite-1.webp)
+
+2. Enter the e-mail and the name.
+3. Add an assignment and choose the role, then choose **Send invite**.
+
+   ![Add an assignment and choose the role, then choose Send invite](../../media/en/invite-2.webp)
+
+## How do roles work?
+
+A role is a set of permissions, such as reading orders or changing prices. Create your own under **Settings → Roles**, or start from a ready one: order staff, catalog staff, customer support or store manager. A role can be given for all channels or for one. The owner has the role SuperAdmin, which holds every permission.
+
+See [Permissions](/reference/permissions) for the list. Developers find the details under [How sign-in works](/develop/auth-overview).
+
+## How do you turn on two-step sign-in?
+
+Open the user menu, choose **Two-step sign-in**, scan the code with an authenticator app and save the recovery codes. If a colleague loses their phone, turn it off for them on their admin page.
+
+## What are API keys for?
+
+They let a script or an [AI agent](/agent/mcp) work with the shop. A key gets the permissions you select and never more than the admin who made it. It is shown once and can expire. Keys can never manage staff, roles or other keys.
+
+## Where can you see who did what?
+
+In **Settings → Audit log**. It lists every change with the person or key that made it.

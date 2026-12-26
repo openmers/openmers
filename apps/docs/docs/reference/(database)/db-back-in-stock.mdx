@@ -1,0 +1,26 @@
+---
+title: "Tables: Back in stock"
+description: "bia_back_in_stock_subscriptions"
+sidebar:
+  label: "Back in stock"
+---
+
+## bia_back_in_stock_subscriptions
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `variant_id` | integer | → `product_variants.id` |  |
+| `email` | text |  |  |
+| `customer_id` | integer | may be empty, → `customers.id` | Set only when a signed-in customer subscribes their own address. |
+| `locale` | text |  |  |
+| `created_at` | integer |  |  |
+| `confirmed_at` | integer | may be empty | empty until the owner of the address follows the link in the confirmation mail |
+| `notified_at` | integer | may be empty |  |
+
+**Indexes**
+
+- `bia_back_in_stock_subscriptions_uq`: `channel_id`, `variant_id`, `email` (unique)
+- `bia_back_in_stock_subscriptions_email_idx`: `email`, `channel_id`
+- `bia_back_in_stock_subscriptions_customer_idx`: `customer_id`

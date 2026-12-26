@@ -1,0 +1,30 @@
+---
+title: "Kbd"
+description: "Klavye tuşu."
+sidebar:
+  label: "Kbd"
+---
+
+![Kbd](/components/ui-kbd.webp)
+
+## Örnek
+
+```tsx
+import { Kbd, Text } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Text>
+      Press <Kbd>⌘</Kbd> <Kbd>K</Kbd> to search.
+    </Text>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Kbd
+
+```ts
+function Kbd(props: ComponentProps<"kbd">): JSX.Element;
+```

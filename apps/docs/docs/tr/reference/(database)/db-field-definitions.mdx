@@ -1,0 +1,32 @@
+---
+title: "Tablolar: Özel alanlar"
+description: "field_definitions"
+sidebar:
+  label: "Özel alanlar"
+---
+
+## field_definitions
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `entity` | text |  | `product`, `variant`, ...: the kind of record the field belongs to |
+| `key` | text |  |  |
+| `name` | text |  |  |
+| `description` | text | boş olabilir |  |
+| `type` | text |  |  |
+| `list` | integer | varsayılanı var |  |
+| `translated` | integer | varsayılanı var | the value is kept per language |
+| `rules` | json |  |  |
+| `public` | integer | varsayılanı var | shown in the shop, under `labels[lang]` when there is one |
+| `labels` | json |  |  |
+| `position` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `field_definitions_public_id_uq`: `public_id` (tek)
+- `field_definitions_entity_key_uq`: `entity`, `key` (tek)
+- `field_definitions_entity_position_idx`: `entity`, `position`

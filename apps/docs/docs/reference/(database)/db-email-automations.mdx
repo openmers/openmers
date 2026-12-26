@@ -1,0 +1,34 @@
+---
+title: "Tables: E-mail automations"
+description: "email_automation_sends, email_automations"
+sidebar:
+  label: "E-mail automations"
+---
+
+## email_automation_sends
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `automation_id` | integer | key, → `email_automations.id` |  |
+| `customer_id` | integer | key, → `customers.id` |  |
+| `anchor` | integer | key |  |
+| `created_at` | integer |  |  |
+
+## email_automations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `kind` | text |  | `welcome`, `first_order`, `second_order`, `win_back` |
+| `enabled_at` | integer | may be empty |  |
+| `delay_hours` | integer |  |  |
+| `subject` | text |  |  |
+| `body` | text |  |  |
+| `sent_count` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `email_automations_channel_kind_uq`: `channel_id`, `kind` (unique)

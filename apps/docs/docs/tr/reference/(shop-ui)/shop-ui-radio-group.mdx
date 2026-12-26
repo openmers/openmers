@@ -1,0 +1,43 @@
+---
+title: "Radio group"
+description: "Birkaç seçenekten biri."
+sidebar:
+  label: "Radio group"
+---
+
+![Radio group](/components/shop-ui-radio-group.webp)
+
+## Örnek
+
+```tsx
+import { Label, RadioGroup, RadioGroupItem } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <RadioGroup defaultValue="short" aria-label="Length">
+      <div className="flex items-center gap-2">
+        <RadioGroupItem id="short" value="short" />
+        <Label htmlFor="short">30 minutes</Label>
+      </div>
+      <div className="flex items-center gap-2">
+        <RadioGroupItem id="long" value="long" />
+        <Label htmlFor="long">60 minutes</Label>
+      </div>
+    </RadioGroup>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### RadioGroup
+
+```ts
+function RadioGroup(props: ComponentProps<typeof RadioGroupPrimitive.Root>): JSX.Element;
+```
+
+### RadioGroupItem
+
+```ts
+function RadioGroupItem(props: ComponentProps<typeof RadioGroupPrimitive.Item>): JSX.Element;
+```

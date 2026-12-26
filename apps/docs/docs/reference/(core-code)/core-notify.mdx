@@ -1,0 +1,2253 @@
+---
+title: "Core: Notifications"
+description: "Mails and texts, their templates and delivery."
+sidebar:
+  label: "Notifications"
+---
+
+```ts
+import { renderTemplate } from "@openmers/core"
+```
+
+## Functions
+
+### buildAlertAdminData
+
+```ts
+function buildAlertAdminData(source: AlertAdminSource): AlertAdminData;
+```
+
+### buildBlogCommentAdminData
+
+```ts
+function buildBlogCommentAdminData(source: BlogCommentAdminSource): BlogCommentAdminData;
+```
+
+### buildLowStockAdminData
+
+```ts
+function buildLowStockAdminData(source: LowStockAdminSource): LowStockAdminData;
+```
+
+### buildNewOrderAdminData
+
+```ts
+function buildNewOrderAdminData(source: NewOrderAdminSource, lang: NotificationLang): NewOrderAdminData;
+```
+
+### buildNotifyStatements
+
+One `notify` row per channel of the type, each guarded by the deterministic id.
+
+```ts
+function buildNotifyStatements(p: Pick<Platform, "db">, input: NotifyRowsInput): Promise<AtomicStatement[]>;
+```
+
+### buildOrderCancelledData
+
+```ts
+function buildOrderCancelledData(source: OrderCancelledSource): OrderCancelledData;
+```
+
+### buildOrderDeliveredData
+
+```ts
+function buildOrderDeliveredData(source: OrderDeliveredSource): OrderDeliveredData;
+```
+
+### buildOrderPlacedData
+
+Formats every amount in the snapshot with the order currency and the notification language.
+
+```ts
+function buildOrderPlacedData(source: OrderPlacedSource, lang: NotificationLang): OrderPlacedData;
+```
+
+### buildOrderShippedData
+
+```ts
+function buildOrderShippedData(source: OrderShippedSource): OrderShippedData;
+```
+
+### buildPasswordResetData
+
+Snapshot from the `customer.password_reset` outbox payload.
+
+```ts
+function buildPasswordResetData(payload: Record<string, unknown>): PasswordResetData;
+```
+
+### buildPaymentPendingData
+
+The confirmation's snapshot; the whole total is still due.
+
+```ts
+function buildPaymentPendingData(source: OrderPlacedSource, lang: NotificationLang): PaymentPendingData;
+```
+
+### buildRefundSettledData
+
+Formats the refunded amount with the refund currency and the notification language.
+
+```ts
+function buildRefundSettledData(source: RefundSettledSource, lang: NotificationLang): RefundSettledData;
+```
+
+### buildReturnApprovedData
+
+```ts
+function buildReturnApprovedData(source: ReturnApprovedSource): ReturnApprovedData;
+```
+
+### buildReviewPendingAdminData
+
+```ts
+function buildReviewPendingAdminData(source: ReviewPendingAdminSource): ReviewPendingAdminData;
+```
+
+### buildVerificationEmailData
+
+Snapshot from the `customer.verification_email` outbox payload.
+
+```ts
+function buildVerificationEmailData(payload: Record<string, unknown>): VerificationEmailData;
+```
+
+### changeAdminEmail
+
+Moves an admin's sign-in to another address in one batch: the address, the open reset links mailed to the old one, the audit row and a notice to the old address. The caller proves the password. Lives beside the notifications because they already depend on `auth`.
+
+```ts
+function changeAdminEmail(p: Pick<Platform, "db" | "atomic">, input: ChangeAdminEmailInput, now: number): Promise<ChangeAdminEmailResult>;
+```
+
+### createDeliveryHandler
+
+`notify.send` and `customer.password_reset` share this handler.
+
+```ts
+function createDeliveryHandler(options?: DeliveryOptions): JobHandler;
+```
+
+### createNotifyHandlers
+
+`order.placed`, `order.cancelled`, `fulfillment.shipped`, `fulfillment.delivered`, `return.requested`, `return.approved`, `return.rejected`, `refund.settled`, `refund.failed`, `cart.reminder` and `back_in_stock.available` fan out to delivery rows; `notify.send`, `customer.password_reset`, `customer.verification_email` and `admin.invite`/`admin.password_reset` all go through the same delivery handler. With no provider configured a notify row is logged `skipped_no_provider` and succeeds.
+
+```ts
+function createNotifyHandlers(options?: DeliveryOptions & SmsOptions): JobHandlers;
+```
+
+### currentSender
+
+Who sends the shop's mail: the service chosen in the admin, else what the server was set up with.
+
+```ts
+function currentSender(p: P, server?: {
+  email?: EmailProvider;
+  from?: string;
+}): Promise<{
+  email: EmailProvider;
+  from?: string;
+} | undefined>;
+```
+
+### defaultTemplates
+
+```ts
+function defaultTemplates(type: NotificationTypeDefinition, lang: NotificationLang): NotificationTemplateSet;
+```
+
+### exportObjectKeyOf
+
+The stored object key of a parsed `export_ready` payload; `null` when it is not one.
+
+```ts
+function exportObjectKeyOf(data: unknown): string | null;
+```
+
+### getStaffEmails
+
+Addresses that get the shop's own mails (new order, return request…) besides its owners.
+
+```ts
+function getStaffEmails(db: Db, channelId: number): Promise<string[]>;
+```
+
+### getTemplate
+
+Effective subject/html, the built-in default, customization flag and sample variable names.
+
+```ts
+function getTemplate(p: Pick<Platform, "db">, input: {
+  type: string;
+  lang: string;
+  channelId: number;
+}): Promise<TemplateView>;
+```
+
+### listNotifications
+
+Every type × language of the request channel, its default language first, with settings and stored-template flags. A language the shop left stays while it has a template of its own.
+
+```ts
+function listNotifications(p: Pick<Platform, "db">, channelId: number, emailConfigured: boolean): Promise<NotificationList>;
+```
+
+### loadMailService
+
+```ts
+function loadMailService(db: Db): Promise<MailServiceState>;
+```
+
+### logStatement
+
+One row per outbox id; a retried delivery overwrites the earlier failure.
+
+```ts
+function logStatement(p: Pick<Platform, "db">, input: LogInput): AtomicStatement;
+```
+
+### marketingMailBlocker
+
+Why the shop cannot send marketing mail at all, in words for the admin; `null` when it can.
+
+```ts
+function marketingMailBlocker(p: P, salesChannelId: number, options: DeliveryOptions): Promise<string | null>;
+```
+
+### maskRecipient
+
+```ts
+function maskRecipient(value: string): string;
+```
+
+### notificationPublicId
+
+Deterministic `public_id` from the source event and the recipient/channel. A retried or a second delivery of the same event computes the same id, and the unique `outbox.public_id` stops a second row even after the first one is already `sent` (`dedupe_key` alone only covers `pending` rows).
+
+```ts
+function notificationPublicId(parts: readonly string[]): Promise<string>;
+```
+
+### notificationType
+
+```ts
+function notificationType(code: string): NotificationTypeDefinition | undefined;
+```
+
+### previewMarketingMail
+
+The mail as a customer sees it, without the unsubscribe line that is personal to each.
+
+```ts
+function previewMarketingMail(p: Pick<Platform, "db" | "storage">, input: {
+  salesChannelId: number;
+  html: string;
+}, urls: DeliveryOptions["urls"]): Promise<string>;
+```
+
+### queueAppMessage
+
+Queues one e-mail to a buyer. `null` when there is nobody to write to; else what they will read.
+
+```ts
+function queueAppMessage(p: Pick<Platform, "db" | "atomic">, message: AppMessage, options: {
+  now: number;
+  dryRun?: boolean;
+  dailyMax?: number;
+}): Promise<{
+  subject: string;
+  body: string;
+} | null>;
+```
+
+### readMailEvents
+
+The permanent bounces and spam complaints in one webhook body; anything else is left out.
+
+```ts
+function readMailEvents(body: unknown): MailEvent[];
+```
+
+### renderPair
+
+Render a subject/html pair against the type's sample; a bad template is a `BAD_REQUEST`.
+
+```ts
+function renderPair(definition: NotificationTypeDefinition, lang: string, subject: string, html: string): Rendered;
+```
+
+### renderPreview
+
+Preview/test-send: an unsaved override replaces the effective part; nothing is persisted.
+
+```ts
+function renderPreview(p: Pick<Platform, "db" | "storage">, input: TemplateTarget & {
+  channelId: number;
+  subject?: string;
+  html?: string;
+}): Promise<Rendered>;
+```
+
+### renderTemplate
+
+```ts
+function renderTemplate(source: string, data: unknown, mode?: TemplateMode): string;
+```
+
+### requireType
+
+```ts
+function requireType(code: string): NotificationTypeDefinition;
+```
+
+### resendOrderMessage
+
+Writes a mail of the order's history again, with today's content, to the address the customer has now. The caller has checked that the admin may write to the order.
+
+```ts
+function resendOrderMessage(ctx: {
+  platform: Platform;
+  now: number;
+}, input: {
+  orderPublicId: string;
+  messageId: string;
+}): Promise<{
+  type: string;
+}>;
+```
+
+### resetTemplate
+
+Drops the stored override so the built-in default applies again.
+
+```ts
+function resetTemplate(ctx: Pick<NotificationAdminCtx, "platform" | "channelId" | "now" | "actor" | "requestId">, input: TemplateTarget): Promise<void>;
+```
+
+### safeError
+
+```ts
+function safeError(error: unknown, secrets: readonly string[]): string;
+```
+
+### saveTemplate
+
+Validates against the sample before writing; an unrenderable or over-long template is refused.
+
+```ts
+function saveTemplate(ctx: Pick<NotificationAdminCtx, "platform" | "channelId" | "now" | "actor" | "requestId">, input: SaveTemplateInput): Promise<void>;
+```
+
+### sendBankTransferDetails
+
+One mail per reservation, and an event that tells the merchant; does nothing for a payment method that is not a bank transfer.
+
+```ts
+function sendBankTransferDetails(ctx: {
+  platform: Pick<Platform, "db" | "atomic">;
+  now: number;
+}, input: BankTransferMailInput): Promise<void>;
+```
+
+### sendMarketingMail
+
+```ts
+function sendMarketingMail(p: P, mail: MarketingMail, options: DeliveryOptions): Promise<{
+  providerId: string | null;
+}>;
+```
+
+### sendOrderLink
+
+Mails the link of an order to its own buyer when number and e-mail belong together. It tells the caller nothing, so nobody can find out who ordered here; the address typed is never written to.
+
+```ts
+function sendOrderLink(ctx: {
+  platform: Pick<Platform, "db" | "batch" | "atomic">;
+  now: number;
+  channelId: number;
+}, input: {
+  number: string;
+  email: string;
+}): Promise<void>;
+```
+
+### sendTest
+
+Renders like preview and sends only to the signed-in admin; never throws on provider failure.
+
+```ts
+function sendTest(p: Pick<Platform, "db" | "storage">, input: TemplateTarget & {
+  channelId: number;
+  subject?: string;
+  html?: string;
+}, options: TestSendOptions): Promise<TestSendResult>;
+```
+
+### serviceEmailProvider
+
+Sends mail with the one request a mail service was set up with.
+
+```ts
+function serviceEmailProvider(p: P, config: MailServiceConfig): EmailProvider;
+```
+
+### setStaffEmails
+
+Replaces the list, each address once (audited).
+
+```ts
+function setStaffEmails(p: Pick<Platform, "db" | "atomic">, channelId: number, emails: readonly string[], now: number, actor: AuditActor): Promise<string[]>;
+```
+
+### setTypeEnabled
+
+Enables/disables a type for the request channel; `password_reset`, `verification_email`, `email_confirm`, `order_link`, `export_ready`, `admin_invite`, `admin_password_reset` and `admin_email_changed` are always on.
+
+```ts
+function setTypeEnabled(ctx: Pick<NotificationAdminCtx, "platform" | "channelId" | "now" | "actor" | "requestId">, input: {
+  type: string;
+  enabled: boolean;
+  channel?: "email" | "sms";
+}): Promise<void>;
+```
+
+### stopMailService
+
+Back to the sender of the server's own configuration, if it has one.
+
+```ts
+function stopMailService(ctx: Ctx): Promise<void>;
+```
+
+### tryMailService
+
+Sends a sample mail through a service, and keeps the service to choose from when it took the mail.
+
+```ts
+function tryMailService(ctx: Ctx, input: {
+  channelId: number;
+  recipient: string;
+  service: unknown;
+}): Promise<TestSendResult>;
+```
+
+### useMailService
+
+From now on the tried service sends the shop's mail. What the caller saw has to match it.
+
+```ts
+function useMailService(ctx: Ctx, seen: MailServiceSummary): Promise<void>;
+```
+
+### variableNames
+
+Stable, de-duplicated variable paths available from `sample`.
+
+```ts
+function variableNames(sample: unknown): string[];
+```
+
+## Errors and classes
+
+### NotificationAdminError
+
+```ts
+class NotificationAdminError extends DomainError<NotificationAdminErrorCode> {
+  readonly code: NotificationAdminErrorCode;
+  constructor(code: NotificationAdminErrorCode, message: string);
+}
+```
+
+### TemplateError
+
+```ts
+class TemplateError extends Error {
+  readonly code: TemplateErrorCode;
+  constructor(code: TemplateErrorCode, message: string);
+}
+```
+
+## Values
+
+### BACK_IN_STOCK_PRODUCT_PATH
+
+Storefront product path; a non-default-language channel redirects it to its localized path.
+
+```ts
+const BACK_IN_STOCK_PRODUCT_PATH = "/products/";
+```
+
+### CART_REMINDER_PATH
+
+Storefront cart page; it sends a signed-out visitor through sign-in, where carts merge.
+
+```ts
+const CART_REMINDER_PATH = "/cart";
+```
+
+### EXPORT_LINK_TTL_SECONDS
+
+A download link stays valid as long as the export object lives.
+
+```ts
+const EXPORT_LINK_TTL_SECONDS = 86400;
+```
+
+### NOTIFICATION_TYPES
+
+```ts
+const NOTIFICATION_TYPES: {
+  readonly order_placed: {
+    code: string;
+    channels: readonly ["email"];
+    dataSchema: ZodObject<{
+      number: ZodString;
+      customerName: ZodString;
+      currency: ZodString;
+      subtotal: ZodString;
+      shipping: ZodString;
+      paymentFee: ZodOptional<ZodString>;
+      tip: ZodOptional<ZodString>;
+      total: ZodString;
+      tax: ZodOptional<ZodString>;
+      discount: ZodOptional<ZodString>;
+      paymentTerms: ZodOptional<ZodString>;
+      lines: ZodArray<ZodObject<{
+        name: ZodString;
+        quantity: ZodNumber;
+        total: ZodString;
+        personalization: ZodDefault<ZodArray<ZodObject<{
+          label: ZodString;
+          value: ZodString;
+        }, $strip>>>;
+        contents: ZodDefault<ZodArray<ZodObject<{
+          name: ZodString;
+          quantity: ZodNumber;
+        }, $strip>>>;
+      }, $strip>>;
+      paymentMethod: ZodOptional<ZodString>;
+      address: ZodOptional<ZodArray<ZodObject<{
+        line: ZodString;
+      }, $strip>>>;
+      order: ZodOptional<ZodString>;
+      accountOrder: ZodOptional<ZodString>;
+      url: ZodOptional<ZodString>;
+      giftCards: ZodOptional<ZodBoolean>;
+    }, $strip>;
+    defaultTemplates: Record<"ar" | "en" | "tr", {
+      subject: LocalizedString;
+      html: string;
+      text: string;
+    }>;
+    sample: {
+      number: string;
+      customerName: string;
+      currency: string;
+      subtotal: string;
+      shipping: string;
+      paymentFee?: string | undefined;
+      tip?: string | undefined;
+      total: string;
+      tax?: string | undefined;
+      discount?: string | undefined;
+      paymentTerms?: string | undefined;
+      lines: {
+        name: string;
+        quantity: number;
+        total: string;
+        personalization: {
+// …
+```
+
+### NOTIFY_SEND_TOPIC
+
+Topic of the delivery rows these handlers write; the delivery handler is registered under it.
+
+```ts
+const NOTIFY_SEND_TOPIC = "notify.send";
+```
+
+### RESENDABLE_MAILS
+
+Mails of an order that can be written again from what the order says now.
+
+```ts
+const RESENDABLE_MAILS: readonly string[];
+```
+
+### alertAdminDataSchema
+
+```ts
+const alertAdminDataSchema: z.ZodObject<{
+  code: z.ZodString;
+  severity: z.ZodString;
+  value: z.ZodString;
+  threshold: z.ZodString;
+}, z.core.$strip>;
+```
+
+### alertAdminSample
+
+Data used by admin previews and test sends; satisfies `alertAdminDataSchema`.
+
+```ts
+const alertAdminSample: AlertAdminData;
+```
+
+### alertAdminType
+
+```ts
+const alertAdminType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    code: z.ZodString;
+    severity: z.ZodString;
+    value: z.ZodString;
+    threshold: z.ZodString;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    code: string;
+    severity: string;
+    value: string;
+    threshold: string;
+  };
+};
+```
+
+### blogCommentAdminDataSchema
+
+```ts
+const blogCommentAdminDataSchema: z.ZodObject<{
+  postTitle: z.ZodString;
+  authorName: z.ZodString;
+  excerpt: z.ZodString;
+  link: z.ZodString;
+}, z.core.$strip>;
+```
+
+### blogCommentAdminSample
+
+Data used by admin previews and test sends; satisfies `blogCommentAdminDataSchema`.
+
+```ts
+const blogCommentAdminSample: BlogCommentAdminData;
+```
+
+### blogCommentAdminType
+
+```ts
+const blogCommentAdminType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    postTitle: z.ZodString;
+    authorName: z.ZodString;
+    excerpt: z.ZodString;
+    link: z.ZodString;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    postTitle: string;
+    authorName: string;
+    excerpt: string;
+    link: string;
+  };
+};
+```
+
+### companyApprovedDataSchema
+
+```ts
+const companyApprovedDataSchema: z.ZodObject<{
+  companyName: z.ZodString;
+}, z.core.$strip>;
+```
+
+### companyApprovedSample
+
+```ts
+const companyApprovedSample: CompanyApprovedData;
+```
+
+### companyApprovedType
+
+```ts
+const companyApprovedType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    companyName: z.ZodString;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    companyName: string;
+  };
+};
+```
+
+### companyRejectedDataSchema
+
+```ts
+const companyRejectedDataSchema: z.ZodObject<{
+  companyName: z.ZodString;
+}, z.core.$strip>;
+```
+
+### companyRejectedSample
+
+```ts
+const companyRejectedSample: CompanyRejectedData;
+```
+
+### companyRejectedType
+
+```ts
+const companyRejectedType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    companyName: z.ZodString;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    companyName: string;
+  };
+};
+```
+
+### exportReadyDataSchema
+
+```ts
+const exportReadyDataSchema: z.ZodObject<{
+  filename: z.ZodString;
+  rows: z.ZodNumber;
+  truncated: z.ZodBoolean;
+  scope: z.ZodString;
+  objectKey: z.ZodString;
+  url: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+```
+
+### exportReadySample
+
+Data used by admin previews and test sends; satisfies `exportReadyDataSchema`.
+
+```ts
+const exportReadySample: ExportReadyData;
+```
+
+### exportReadyType
+
+```ts
+const exportReadyType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    filename: z.ZodString;
+    rows: z.ZodNumber;
+    truncated: z.ZodBoolean;
+    scope: z.ZodString;
+    objectKey: z.ZodString;
+    url: z.ZodOptional<z.ZodString>;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    filename: string;
+    rows: number;
+    truncated: boolean;
+    scope: string;
+    objectKey: string;
+    url?: string | undefined;
+  };
+};
+```
+
+### lowStockAdminDataSchema
+
+```ts
+const lowStockAdminDataSchema: z.ZodObject<{
+  productName: z.ZodString;
+  variantName: z.ZodString;
+  available: z.ZodString;
+  threshold: z.ZodString;
+  link: z.ZodString;
+}, z.core.$strip>;
+```
+
+### lowStockAdminSample
+
+Data used by admin previews and test sends; satisfies `lowStockAdminDataSchema`.
+
+```ts
+const lowStockAdminSample: LowStockAdminData;
+```
+
+### lowStockAdminType
+
+```ts
+const lowStockAdminType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    productName: z.ZodString;
+    variantName: z.ZodString;
+    available: z.ZodString;
+    threshold: z.ZodString;
+    link: z.ZodString;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    productName: string;
+    variantName: string;
+    available: string;
+    threshold: string;
+    link: string;
+  };
+};
+```
+
+### mailServiceKeys
+
+Names of the saved keys a service is reached with.
+
+```ts
+const mailServiceKeys: (config: MailServiceConfig) => string[];
+```
+
+### mailServiceSummary
+
+```ts
+const mailServiceSummary: (config: MailServiceConfig) => MailServiceSummary;
+```
+
+### newOrderAdminDataSchema
+
+```ts
+const newOrderAdminDataSchema: z.ZodObject<{
+  number: z.ZodString;
+  customerName: z.ZodString;
+  currency: z.ZodString;
+  total: z.ZodString;
+  paymentMethod: z.ZodOptional<z.ZodString>;
+  link: z.ZodDefault<z.ZodString>;
+}, z.core.$strip>;
+```
+
+### newOrderAdminSample
+
+Data used by admin previews and test sends; satisfies `newOrderAdminDataSchema`.
+
+```ts
+const newOrderAdminSample: NewOrderAdminData;
+```
+
+### newOrderAdminType
+
+```ts
+const newOrderAdminType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    number: z.ZodString;
+    customerName: z.ZodString;
+    currency: z.ZodString;
+    total: z.ZodString;
+    paymentMethod: z.ZodOptional<z.ZodString>;
+    link: z.ZodDefault<z.ZodString>;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    number: string;
+    customerName: string;
+    currency: string;
+    total: string;
+    paymentMethod?: string | undefined;
+    link: string;
+  };
+};
+```
+
+### orderCancelledDataSchema
+
+```ts
+const orderCancelledDataSchema: z.ZodObject<{
+  number: z.ZodString;
+  customerName: z.ZodString;
+  refunded: z.ZodBoolean;
+}, z.core.$strip>;
+```
+
+### orderCancelledHandler
+
+```ts
+const orderCancelledHandler: JobHandler;
+```
+
+### orderCancelledSample
+
+Data used by admin previews and test sends; satisfies `orderCancelledDataSchema`.
+
+```ts
+const orderCancelledSample: OrderCancelledData;
+```
+
+### orderCancelledType
+
+```ts
+const orderCancelledType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    number: z.ZodString;
+    customerName: z.ZodString;
+    refunded: z.ZodBoolean;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    number: string;
+    customerName: string;
+    refunded: boolean;
+  };
+};
+```
+
+### orderDeliveredDataSchema
+
+```ts
+const orderDeliveredDataSchema: z.ZodObject<{
+  number: z.ZodString;
+  customerName: z.ZodString;
+  lines: z.ZodArray<z.ZodObject<{
+    name: z.ZodString;
+    quantity: z.ZodNumber;
+    personalization: z.ZodDefault<z.ZodArray<z.ZodObject<{
+      label: z.ZodString;
+      value: z.ZodString;
+    }, z.core.$strip>>>;
+  }, z.core.$strip>>;
+  order: z.ZodOptional<z.ZodString>;
+  accountOrder: z.ZodOptional<z.ZodString>;
+  url: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+```
+
+### orderDeliveredHandler
+
+```ts
+const orderDeliveredHandler: JobHandler;
+```
+
+### orderDeliveredSample
+
+Data used by admin previews and test sends; satisfies `orderDeliveredDataSchema`.
+
+```ts
+const orderDeliveredSample: OrderDeliveredData;
+```
+
+### orderDeliveredType
+
+```ts
+const orderDeliveredType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    number: z.ZodString;
+    customerName: z.ZodString;
+    lines: z.ZodArray<z.ZodObject<{
+      name: z.ZodString;
+      quantity: z.ZodNumber;
+      personalization: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        label: z.ZodString;
+        value: z.ZodString;
+      }, z.core.$strip>>>;
+    }, z.core.$strip>>;
+    order: z.ZodOptional<z.ZodString>;
+    accountOrder: z.ZodOptional<z.ZodString>;
+    url: z.ZodOptional<z.ZodString>;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    number: string;
+    customerName: string;
+    lines: {
+      name: string;
+      quantity: number;
+      personalization: {
+        label: string;
+        value: string;
+      }[];
+    }[];
+    order?: string | undefined;
+    accountOrder?: string | undefined;
+    url?: string | undefined;
+  };
+};
+```
+
+### orderPlacedDataSchema
+
+```ts
+const orderPlacedDataSchema: z.ZodObject<{
+  number: z.ZodString;
+  customerName: z.ZodString;
+  currency: z.ZodString;
+  subtotal: z.ZodString;
+  shipping: z.ZodString;
+  paymentFee: z.ZodOptional<z.ZodString>;
+  tip: z.ZodOptional<z.ZodString>;
+  total: z.ZodString;
+  tax: z.ZodOptional<z.ZodString>;
+  discount: z.ZodOptional<z.ZodString>;
+  paymentTerms: z.ZodOptional<z.ZodString>;
+  lines: z.ZodArray<z.ZodObject<{
+    name: z.ZodString;
+    quantity: z.ZodNumber;
+    total: z.ZodString;
+    personalization: z.ZodDefault<z.ZodArray<z.ZodObject<{
+      label: z.ZodString;
+      value: z.ZodString;
+    }, z.core.$strip>>>;
+    contents: z.ZodDefault<z.ZodArray<z.ZodObject<{
+      name: z.ZodString;
+      quantity: z.ZodNumber;
+    }, z.core.$strip>>>;
+  }, z.core.$strip>>;
+  paymentMethod: z.ZodOptional<z.ZodString>;
+  address: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    line: z.ZodString;
+  }, z.core.$strip>>>;
+  order: z.ZodOptional<z.ZodString>;
+  accountOrder: z.ZodOptional<z.ZodString>;
+  url: z.ZodOptional<z.ZodString>;
+  giftCards: z.ZodOptional<z.ZodBoolean>;
+}, z.core.$strip>;
+```
+
+### orderPlacedHandler
+
+```ts
+const orderPlacedHandler: JobHandler;
+```
+
+### orderPlacedSample
+
+Data used by admin previews and test sends; satisfies `orderPlacedDataSchema`.
+
+```ts
+const orderPlacedSample: OrderPlacedData;
+```
+
+### orderPlacedType
+
+```ts
+const orderPlacedType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    number: z.ZodString;
+    customerName: z.ZodString;
+    currency: z.ZodString;
+    subtotal: z.ZodString;
+    shipping: z.ZodString;
+    paymentFee: z.ZodOptional<z.ZodString>;
+    tip: z.ZodOptional<z.ZodString>;
+    total: z.ZodString;
+    tax: z.ZodOptional<z.ZodString>;
+    discount: z.ZodOptional<z.ZodString>;
+    paymentTerms: z.ZodOptional<z.ZodString>;
+    lines: z.ZodArray<z.ZodObject<{
+      name: z.ZodString;
+      quantity: z.ZodNumber;
+      total: z.ZodString;
+      personalization: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        label: z.ZodString;
+        value: z.ZodString;
+      }, z.core.$strip>>>;
+      contents: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        name: z.ZodString;
+        quantity: z.ZodNumber;
+      }, z.core.$strip>>>;
+    }, z.core.$strip>>;
+    paymentMethod: z.ZodOptional<z.ZodString>;
+    address: z.ZodOptional<z.ZodArray<z.ZodObject<{
+      line: z.ZodString;
+    }, z.core.$strip>>>;
+    order: z.ZodOptional<z.ZodString>;
+    accountOrder: z.ZodOptional<z.ZodString>;
+    url: z.ZodOptional<z.ZodString>;
+    giftCards: z.ZodOptional<z.ZodBoolean>;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    number: string;
+    customerName: string;
+    currency: string;
+    subtotal: string;
+    shipping: string;
+    paymentFee?: string | undefined;
+    tip?: string | undefined;
+    total: string;
+    tax?: string | undefined;
+    discount?: string | undefined;
+    paymentTerms?: string | undefined;
+    lines: {
+      name: string;
+      quantity: number;
+      total: string;
+      personalization: {
+        label: string;
+// …
+```
+
+### orderShippedDataSchema
+
+```ts
+const orderShippedDataSchema: z.ZodObject<{
+  number: z.ZodString;
+  customerName: z.ZodString;
+  lines: z.ZodArray<z.ZodObject<{
+    name: z.ZodString;
+    quantity: z.ZodNumber;
+    personalization: z.ZodDefault<z.ZodArray<z.ZodObject<{
+      label: z.ZodString;
+      value: z.ZodString;
+    }, z.core.$strip>>>;
+  }, z.core.$strip>>;
+  carrier: z.ZodOptional<z.ZodString>;
+  trackingNumber: z.ZodOptional<z.ZodString>;
+  trackingUrl: z.ZodOptional<z.ZodString>;
+  order: z.ZodOptional<z.ZodString>;
+  accountOrder: z.ZodOptional<z.ZodString>;
+  url: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+```
+
+### orderShippedHandler
+
+```ts
+const orderShippedHandler: JobHandler;
+```
+
+### orderShippedSample
+
+Data used by admin previews and test sends; satisfies `orderShippedDataSchema`.
+
+```ts
+const orderShippedSample: OrderShippedData;
+```
+
+### orderShippedType
+
+```ts
+const orderShippedType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    number: z.ZodString;
+    customerName: z.ZodString;
+    lines: z.ZodArray<z.ZodObject<{
+      name: z.ZodString;
+      quantity: z.ZodNumber;
+      personalization: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        label: z.ZodString;
+        value: z.ZodString;
+      }, z.core.$strip>>>;
+    }, z.core.$strip>>;
+    carrier: z.ZodOptional<z.ZodString>;
+    trackingNumber: z.ZodOptional<z.ZodString>;
+    trackingUrl: z.ZodOptional<z.ZodString>;
+    order: z.ZodOptional<z.ZodString>;
+    accountOrder: z.ZodOptional<z.ZodString>;
+    url: z.ZodOptional<z.ZodString>;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    number: string;
+    customerName: string;
+    lines: {
+      name: string;
+      quantity: number;
+      personalization: {
+        label: string;
+        value: string;
+      }[];
+    }[];
+    carrier?: string | undefined;
+    trackingNumber?: string | undefined;
+    trackingUrl?: string | undefined;
+    order?: string | undefined;
+    accountOrder?: string | undefined;
+    url?: string | undefined;
+  };
+};
+```
+
+### passwordResetDataSchema
+
+```ts
+const passwordResetDataSchema: z.ZodObject<{
+  email: z.ZodString;
+  url: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+```
+
+### passwordResetSample
+
+Data used by admin previews and test sends; satisfies `passwordResetDataSchema`.
+
+```ts
+const passwordResetSample: PasswordResetData;
+```
+
+### passwordResetType
+
+```ts
+const passwordResetType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    email: z.ZodString;
+    url: z.ZodOptional<z.ZodString>;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    email: string;
+    url?: string | undefined;
+  };
+};
+```
+
+### paymentPendingDataSchema
+
+```ts
+const paymentPendingDataSchema: z.ZodObject<{
+  number: z.ZodString;
+  customerName: z.ZodString;
+  currency: z.ZodString;
+  subtotal: z.ZodOptional<z.ZodString>;
+  shipping: z.ZodOptional<z.ZodString>;
+  paymentFee: z.ZodOptional<z.ZodString>;
+  tip: z.ZodOptional<z.ZodString>;
+  total: z.ZodOptional<z.ZodString>;
+  tax: z.ZodOptional<z.ZodString>;
+  discount: z.ZodOptional<z.ZodString>;
+  paymentTerms: z.ZodOptional<z.ZodString>;
+  lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    name: z.ZodString;
+    quantity: z.ZodNumber;
+    total: z.ZodString;
+    personalization: z.ZodDefault<z.ZodArray<z.ZodObject<{
+      label: z.ZodString;
+      value: z.ZodString;
+    }, z.core.$strip>>>;
+    contents: z.ZodDefault<z.ZodArray<z.ZodObject<{
+      name: z.ZodString;
+      quantity: z.ZodNumber;
+    }, z.core.$strip>>>;
+  }, z.core.$strip>>>;
+  paymentMethod: z.ZodOptional<z.ZodString>;
+  address: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    line: z.ZodString;
+  }, z.core.$strip>>>;
+  order: z.ZodOptional<z.ZodString>;
+  accountOrder: z.ZodOptional<z.ZodString>;
+  url: z.ZodOptional<z.ZodString>;
+  giftCards: z.ZodOptional<z.ZodBoolean>;
+  amount: z.ZodString;
+  instructions: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+```
+
+### paymentPendingSample
+
+Data used by admin previews and test sends; satisfies `paymentPendingDataSchema`.
+
+```ts
+const paymentPendingSample: PaymentPendingData;
+```
+
+### paymentPendingType
+
+```ts
+const paymentPendingType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    number: z.ZodString;
+    customerName: z.ZodString;
+    currency: z.ZodString;
+    subtotal: z.ZodOptional<z.ZodString>;
+    shipping: z.ZodOptional<z.ZodString>;
+    paymentFee: z.ZodOptional<z.ZodString>;
+    tip: z.ZodOptional<z.ZodString>;
+    total: z.ZodOptional<z.ZodString>;
+    tax: z.ZodOptional<z.ZodString>;
+    discount: z.ZodOptional<z.ZodString>;
+    paymentTerms: z.ZodOptional<z.ZodString>;
+    lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
+      name: z.ZodString;
+      quantity: z.ZodNumber;
+      total: z.ZodString;
+      personalization: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        label: z.ZodString;
+        value: z.ZodString;
+      }, z.core.$strip>>>;
+      contents: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        name: z.ZodString;
+        quantity: z.ZodNumber;
+      }, z.core.$strip>>>;
+    }, z.core.$strip>>>;
+    paymentMethod: z.ZodOptional<z.ZodString>;
+    address: z.ZodOptional<z.ZodArray<z.ZodObject<{
+      line: z.ZodString;
+    }, z.core.$strip>>>;
+    order: z.ZodOptional<z.ZodString>;
+    accountOrder: z.ZodOptional<z.ZodString>;
+    url: z.ZodOptional<z.ZodString>;
+    giftCards: z.ZodOptional<z.ZodBoolean>;
+    amount: z.ZodString;
+    instructions: z.ZodOptional<z.ZodString>;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    number: string;
+    customerName: string;
+    currency: string;
+    subtotal?: string | undefined;
+    shipping?: string | undefined;
+    paymentFee?: string | undefined;
+    tip?: string | undefined;
+    total?: string | undefined;
+    tax?: string | undefined;
+    discount?: string | undefined;
+    paymentTerms?: string | undefined;
+    lines?: {
+      name: string;
+      quantity: number;
+      total: string;
+// …
+```
+
+### refundSettledDataSchema
+
+```ts
+const refundSettledDataSchema: z.ZodObject<{
+  number: z.ZodString;
+  customerName: z.ZodString;
+  currency: z.ZodString;
+  amount: z.ZodString;
+}, z.core.$strip>;
+```
+
+### refundSettledHandler
+
+```ts
+const refundSettledHandler: JobHandler;
+```
+
+### refundSettledSample
+
+Data used by admin previews and test sends; satisfies `refundSettledDataSchema`.
+
+```ts
+const refundSettledSample: RefundSettledData;
+```
+
+### refundSettledType
+
+```ts
+const refundSettledType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    number: z.ZodString;
+    customerName: z.ZodString;
+    currency: z.ZodString;
+    amount: z.ZodString;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    number: string;
+    customerName: string;
+    currency: string;
+    amount: string;
+  };
+};
+```
+
+### returnApprovedDataSchema
+
+```ts
+const returnApprovedDataSchema: z.ZodObject<{
+  number: z.ZodString;
+  customerName: z.ZodString;
+  lines: z.ZodArray<z.ZodObject<{
+    name: z.ZodString;
+    quantity: z.ZodNumber;
+    personalization: z.ZodDefault<z.ZodArray<z.ZodObject<{
+      label: z.ZodString;
+      value: z.ZodString;
+    }, z.core.$strip>>>;
+  }, z.core.$strip>>;
+  returnCode: z.ZodOptional<z.ZodString>;
+  carrier: z.ZodOptional<z.ZodString>;
+  returnTo: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    line: z.ZodString;
+  }, z.core.$strip>>>;
+  order: z.ZodOptional<z.ZodString>;
+  accountOrder: z.ZodOptional<z.ZodString>;
+  url: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+```
+
+### returnApprovedHandler
+
+```ts
+const returnApprovedHandler: JobHandler;
+```
+
+### returnApprovedSample
+
+Data used by admin previews and test sends; satisfies `returnApprovedDataSchema`.
+
+```ts
+const returnApprovedSample: ReturnApprovedData;
+```
+
+### returnApprovedType
+
+```ts
+const returnApprovedType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    number: z.ZodString;
+    customerName: z.ZodString;
+    lines: z.ZodArray<z.ZodObject<{
+      name: z.ZodString;
+      quantity: z.ZodNumber;
+      personalization: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        label: z.ZodString;
+        value: z.ZodString;
+      }, z.core.$strip>>>;
+    }, z.core.$strip>>;
+    returnCode: z.ZodOptional<z.ZodString>;
+    carrier: z.ZodOptional<z.ZodString>;
+    returnTo: z.ZodOptional<z.ZodArray<z.ZodObject<{
+      line: z.ZodString;
+    }, z.core.$strip>>>;
+    order: z.ZodOptional<z.ZodString>;
+    accountOrder: z.ZodOptional<z.ZodString>;
+    url: z.ZodOptional<z.ZodString>;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    number: string;
+    customerName: string;
+    lines: {
+      name: string;
+      quantity: number;
+      personalization: {
+        label: string;
+        value: string;
+      }[];
+    }[];
+    returnCode?: string | undefined;
+    carrier?: string | undefined;
+    returnTo?: {
+      line: string;
+    }[] | undefined;
+    order?: string | undefined;
+    accountOrder?: string | undefined;
+    url?: string | undefined;
+  };
+};
+```
+
+### returnRejectedHandler
+
+```ts
+const returnRejectedHandler: JobHandler;
+```
+
+### reviewPendingAdminDataSchema
+
+```ts
+const reviewPendingAdminDataSchema: z.ZodObject<{
+  productName: z.ZodString;
+  rating: z.ZodString;
+  author: z.ZodString;
+  excerpt: z.ZodString;
+  link: z.ZodString;
+}, z.core.$strip>;
+```
+
+### reviewPendingAdminSample
+
+Data used by admin previews and test sends; satisfies `reviewPendingAdminDataSchema`.
+
+```ts
+const reviewPendingAdminSample: ReviewPendingAdminData;
+```
+
+### reviewPendingAdminType
+
+```ts
+const reviewPendingAdminType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    productName: z.ZodString;
+    rating: z.ZodString;
+    author: z.ZodString;
+    excerpt: z.ZodString;
+    link: z.ZodString;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    productName: string;
+    rating: string;
+    author: string;
+    excerpt: string;
+    link: string;
+  };
+};
+```
+
+### toNotificationLang
+
+Language of our texts for a stored one.
+
+```ts
+const toNotificationLang: (value: unknown) => NotificationLang;
+```
+
+### verificationEmailDataSchema
+
+```ts
+const verificationEmailDataSchema: z.ZodObject<{
+  email: z.ZodString;
+  url: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+```
+
+### verificationEmailSample
+
+Data used by admin previews and test sends; satisfies `verificationEmailDataSchema`.
+
+```ts
+const verificationEmailSample: VerificationEmailData;
+```
+
+### verificationEmailType
+
+```ts
+const verificationEmailType: {
+  code: string;
+  channels: readonly ["email"];
+  dataSchema: z.ZodObject<{
+    email: z.ZodString;
+    url: z.ZodOptional<z.ZodString>;
+  }, z.core.$strip>;
+  defaultTemplates: Record<"ar" | "en" | "tr", {
+    subject: LocalizedString;
+    html: string;
+    text: string;
+  }>;
+  sample: {
+    email: string;
+    url?: string | undefined;
+  };
+};
+```
+
+## Types
+
+### AlertAdminData
+
+```ts
+type AlertAdminData = z.infer<typeof alertAdminDataSchema>;
+```
+
+### AlertAdminSource
+
+```ts
+type AlertAdminSource = {
+  code: string;
+  severity: string;
+  value: number;
+  threshold: number;
+};
+```
+
+### AppMessage
+
+```ts
+type AppMessage = {
+  /** The app, and its own key for this message: the same key is sent once. */
+  app: string;
+  key: string;
+  /** Who gets it: the buyer of an order, or a customer. Never an address, so an app cannot write to anyone else. */
+  to: {
+    order: string;
+  } | {
+    customer: string;
+  };
+  channelId: number;
+  text(lang: NotificationLang): {
+    subject: string;
+    body: string;
+  };
+};
+```
+
+### BlogCommentAdminData
+
+```ts
+type BlogCommentAdminData = z.infer<typeof blogCommentAdminDataSchema>;
+```
+
+### BlogCommentAdminSource
+
+```ts
+type BlogCommentAdminSource = {
+  postTitle: string;
+  authorName: string;
+  excerpt: string;
+  link: string;
+};
+```
+
+### ChangeAdminEmailResult
+
+```ts
+type ChangeAdminEmailResult = {
+  ok: true;
+} | {
+  ok: false;
+  code: "EMAIL_TAKEN";
+};
+```
+
+### CompanyApprovedData
+
+```ts
+type CompanyApprovedData = z.infer<typeof companyApprovedDataSchema>;
+```
+
+### CompanyRejectedData
+
+```ts
+type CompanyRejectedData = z.infer<typeof companyRejectedDataSchema>;
+```
+
+### DeliveryOptions
+
+```ts
+type DeliveryOptions = {
+  email?: EmailProvider;
+  from?: string;
+  /** Signs unsubscribe tokens; marketing types are not sent without it. */
+  unsubscribe?: UnsubscribeTokenSigner;
+  /** Signs the link of a confirmation mail; none goes out without it. */
+  confirm?: EmailConfirmSigner;
+  /** Configured addresses the links in a mail are built on. */
+  urls?: SiteUrls;
+};
+```
+
+### DraftOrderMailData
+
+```ts
+type DraftOrderMailData = z.infer<typeof draftOrderDataSchema>;
+```
+
+### EffectiveTemplate
+
+```ts
+type EffectiveTemplate = {
+  subject: string;
+  html: string;
+  defaultSubject: string;
+  defaultHtml: string;
+  customized: boolean;
+};
+```
+
+### EmailMessage
+
+```ts
+interface EmailMessage {
+  to: string;
+  from: string;
+  /** Where a reply goes; without it a reply goes to `from`. */
+  replyTo?: string;
+  subject: string;
+  html: string;
+  text: string;
+  idempotencyKey: string;
+  /** Extra mail headers (e.g. `List-Unsubscribe`); providers that cannot carry them may drop them. */
+  headers?: Readonly<Record<string, string>>;
+}
+```
+
+### EmailModule
+
+An e-mail module as listed under `email` in `store.config.ts`. The one whose environment variable is set does the sending, so the choice is made per deployment and not in code.
+
+```ts
+type EmailModule = {
+  /** Variable holding the provider key or address, e.g. `OPENMERS_RESEND_API_KEY`. */
+  env: string;
+  /** What a usable value looks like; shown when `create` refuses one. Never the value itself. */
+  expects: string;
+  create(value: string): EmailProvider;
+};
+```
+
+### EmailProvider
+
+```ts
+interface EmailProvider {
+  send(message: EmailMessage): Promise<EmailSendResult>;
+}
+```
+
+### EmailSendResult
+
+```ts
+interface EmailSendResult {
+  providerId: string;
+}
+```
+
+### ExportReadyData
+
+```ts
+type ExportReadyData = z.infer<typeof exportReadyDataSchema>;
+```
+
+### LowStockAdminData
+
+```ts
+type LowStockAdminData = z.infer<typeof lowStockAdminDataSchema>;
+```
+
+### LowStockAdminSource
+
+```ts
+type LowStockAdminSource = {
+  productName: string;
+  variantName: string;
+  available: number;
+  threshold: number;
+  link: string;
+};
+```
+
+### MailServiceConfig
+
+One POST request that sends one e-mail through an outside service.
+
+```ts
+type MailServiceConfig = z.infer<typeof configSchema>;
+```
+
+### MailServiceSummary
+
+```ts
+type MailServiceSummary = {
+  name: string;
+  from: string;
+  host: string;
+};
+```
+
+### MarketingMail
+
+```ts
+type MarketingMail = {
+  salesChannelId: number;
+  recipient: string;
+  /** Language of the unsubscribe line; the shop's default without one. */
+  lang: unknown;
+  subject: string;
+  html: string;
+  /** Named in the links to the shop, so its visits show up in the reports. */
+  campaign?: string;
+  idempotencyKey: string;
+};
+```
+
+### NewOrderAdminData
+
+```ts
+type NewOrderAdminData = z.infer<typeof newOrderAdminDataSchema>;
+```
+
+### NewOrderAdminSource
+
+```ts
+type NewOrderAdminSource = {
+  number: string;
+  customerName: string;
+  currency: string;
+  totalGross: number;
+  paymentMethod?: string | null;
+  link: string;
+};
+```
+
+### NotificationAdminCtx
+
+```ts
+type NotificationAdminCtx = {
+  platform: Pick<Platform, "db" | "atomic">;
+  channelId: number;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+};
+```
+
+### NotificationAdminErrorCode
+
+```ts
+type NotificationAdminErrorCode = "BAD_REQUEST" | "NOT_FOUND" | "CONFLICT";
+```
+
+### NotificationChannel
+
+Only `email` has a provider port today; SMS is declared in the schema but not delivered.
+
+```ts
+type NotificationChannel = "email";
+```
+
+### NotificationLang
+
+```ts
+type NotificationLang = Locale;
+```
+
+### NotificationList
+
+```ts
+type NotificationList = {
+  emailConfigured: boolean;
+  items: NotificationListRow[];
+  sms: SmsListRow[];
+};
+```
+
+### NotificationListRow
+
+```ts
+type NotificationListRow = {
+  type: NotificationTypeCode;
+  lang: string;
+  channel: "email";
+  enabled: boolean;
+  templateStored: boolean;
+};
+```
+
+### NotificationTemplateSet
+
+```ts
+type NotificationTemplateSet = {
+  subject: string;
+  html: string;
+  text: string;
+};
+```
+
+### NotificationTypeCode
+
+```ts
+type NotificationTypeCode = keyof typeof NOTIFICATION_TYPES;
+```
+
+### NotificationTypeDefinition
+
+```ts
+type NotificationTypeDefinition = {
+  code: string;
+  channels: readonly NotificationChannel[];
+  dataSchema: ZodTypeAny;
+  defaultTemplates: Record<NotificationLang, NotificationTemplateSet>;
+  /** Valid data for this type; admin previews/test sends and the default templates render with it. */
+  sample: unknown;
+  /** Marketing mail: sent only with a signed unsubscribe footer and `List-Unsubscribe` headers. */
+  marketing?: true;
+};
+```
+
+### NotifyRowsInput
+
+```ts
+type NotifyRowsInput = {
+  now: number;
+  sourcePublicId: string;
+  type: NotificationTypeCode;
+  salesChannelId: number | null;
+  /** The buyer's language; without one the mail goes out in the channel's default language. */
+  lang?: string;
+  recipient: string;
+  about?: MessageSubject;
+  data: unknown;
+};
+```
+
+### OrderCancelledData
+
+```ts
+type OrderCancelledData = z.infer<typeof orderCancelledDataSchema>;
+```
+
+### OrderCancelledSource
+
+```ts
+type OrderCancelledSource = {
+  number: string;
+  customerName: string;
+  paymentStatus: string;
+};
+```
+
+### OrderDeliveredData
+
+```ts
+type OrderDeliveredData = z.infer<typeof orderDeliveredDataSchema>;
+```
+
+### OrderDeliveredSource
+
+```ts
+type OrderDeliveredSource = {
+  number: string;
+  customerName: string;
+  lines: readonly {
+    name: string;
+    quantity: number;
+    personalization?: Record<string, unknown> | null;
+  }[];
+};
+```
+
+### OrderPlacedData
+
+```ts
+type OrderPlacedData = z.infer<typeof orderPlacedDataSchema>;
+```
+
+### OrderPlacedSource
+
+```ts
+type OrderPlacedSource = {
+  number: string;
+  currency: string;
+  shippingTotal: number;
+  /** The part of `shippingTotal` charged for the payment method. */
+  paymentFee?: number | null;
+  /** Extra for the staff; in `totalGross` only. */
+  tip?: number | null;
+  totalGross: number;
+  taxTotal?: number | null;
+  discountTotal?: number | null;
+  paymentTermsDays?: number | null;
+  customerName: string;
+  paymentMethod?: string | null;
+  shippingAddress?: Record<string, unknown> | null;
+  lines: readonly {
+    name: string;
+    quantity: number;
+    unitPriceGross: number;
+    personalization?: Record<string, unknown> | null;
+    /** What one piece of a set holds. */
+    setParts?: readonly {
+      name: string;
+      quantity: number;
+    }[] | null;
+  }[];
+};
+```
+
+### OrderShippedData
+
+```ts
+type OrderShippedData = z.infer<typeof orderShippedDataSchema>;
+```
+
+### OrderShippedSource
+
+```ts
+type OrderShippedSource = {
+  number: string;
+  customerName: string;
+  lines: readonly {
+    name: string;
+    quantity: number;
+    personalization?: Record<string, unknown> | null;
+  }[];
+  carrier?: string | null;
+  trackingNumber?: string | null;
+  trackingUrl?: string | null;
+};
+```
+
+### PasswordResetData
+
+```ts
+type PasswordResetData = z.infer<typeof passwordResetDataSchema>;
+```
+
+### PaymentPendingData
+
+```ts
+type PaymentPendingData = z.infer<typeof paymentPendingDataSchema>;
+```
+
+### RefundSettledData
+
+```ts
+type RefundSettledData = z.infer<typeof refundSettledDataSchema>;
+```
+
+### RefundSettledSource
+
+```ts
+type RefundSettledSource = {
+  number: string;
+  customerName: string;
+  currency: string;
+  amount: number;
+};
+```
+
+### ReturnApprovedData
+
+```ts
+type ReturnApprovedData = z.infer<typeof returnApprovedDataSchema>;
+```
+
+### ReturnApprovedSource
+
+```ts
+type ReturnApprovedSource = {
+  number: string;
+  customerName: string;
+  lines: readonly {
+    name: string;
+    quantity: number;
+    personalization?: Record<string, unknown> | null;
+  }[];
+  returnCode?: string | null;
+  carrier?: string | null;
+  storeAddress?: string;
+};
+```
+
+### ReviewPendingAdminData
+
+```ts
+type ReviewPendingAdminData = z.infer<typeof reviewPendingAdminDataSchema>;
+```
+
+### ReviewPendingAdminSource
+
+```ts
+type ReviewPendingAdminSource = {
+  productName: string;
+  rating: number;
+  author: string;
+  excerpt: string;
+  link: string;
+};
+```
+
+### SaveTemplateInput
+
+```ts
+type SaveTemplateInput = TemplateTarget & {
+  subject: string;
+  html: string;
+};
+```
+
+### SmsMessage
+
+```ts
+interface SmsMessage {
+  /** E.164, e.g. `+905551112233`. */
+  to: string;
+  from: string;
+  text: string;
+  idempotencyKey: string;
+}
+```
+
+### SmsModule
+
+An SMS module as listed under `sms` in `store.config.ts`; chosen like an `EmailModule`.
+
+```ts
+type SmsModule = {
+  /** Variable holding the provider key, e.g. `OPENMERS_NETGSM_API_KEY`. */
+  env: string;
+  /** What a usable value looks like; shown when `create` refuses one. Never the value itself. */
+  expects: string;
+  create(value: string): SmsProvider;
+};
+```
+
+### SmsProvider
+
+```ts
+interface SmsProvider {
+  send(message: SmsMessage): Promise<SmsSendResult>;
+}
+```
+
+### SmsSendResult
+
+`rejected`: the provider will never deliver to this number, so the message is not tried again.
+
+```ts
+type SmsSendResult = {
+  providerId: string;
+} | {
+  rejected: string;
+};
+```
+
+### TemplateErrorCode
+
+```ts
+type TemplateErrorCode = "malformed_tag" | "unclosed_block" | "unexpected_tag" | "unknown_block" | "invalid_path";
+```
+
+### TemplateMode
+
+```ts
+type TemplateMode = "html" | "text";
+```
+
+### TemplateTarget
+
+```ts
+type TemplateTarget = {
+  type: string;
+  /** Any language of the shop, also one we have no texts in. */
+  lang: string;
+};
+```
+
+### TemplateView
+
+```ts
+type TemplateView = {
+  subject: string;
+  html: string;
+  default: {
+    subject: string;
+    html: string;
+  };
+  customized: boolean;
+  variables: string[];
+};
+```
+
+### TestSendOptions
+
+```ts
+type TestSendOptions = {
+  email?: EmailProvider;
+  from?: string;
+  recipient: string;
+};
+```
+
+### TestSendResult
+
+```ts
+type TestSendResult = {
+  status: "sent" | "skipped_no_provider" | "failed";
+  error?: string;
+};
+```
+
+### VerificationEmailData
+
+```ts
+type VerificationEmailData = z.infer<typeof verificationEmailDataSchema>;
+```

@@ -1,0 +1,43 @@
+---
+title: "Button"
+description: "Starts an action."
+sidebar:
+  label: "Button"
+---
+
+![Button](/components/shop-ui-button.webp)
+
+## Example
+
+```tsx
+import { Button } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <div className="flex gap-2">
+      <Button>Add to cart</Button>
+      <Button variant="outline">Compare</Button>
+      <Button variant="ghost">Later</Button>
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### Button
+
+```ts
+function Button(props: ComponentProps<"button"> & VariantProps<typeof buttonVariants> & {
+  asChild?: boolean;
+}): JSX.Element;
+```
+
+### buttonVariants
+
+```ts
+const buttonVariants: (props?: ({
+  variant?: "default" | "destructive" | "ghost" | "link" | "outline" | "secondary" | null | undefined;
+  size?: "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs" | null | undefined;
+}) | undefined) => string;
+```

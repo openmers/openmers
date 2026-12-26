@@ -1,0 +1,104 @@
+---
+title: "Tables: Customer groups"
+description: "consents, customer_consent_state, customer_group_members, customer_groups, customer_notes, customer_tags"
+sidebar:
+  label: "Customer groups"
+---
+
+## consents
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `channel` | text |  | `email`, `sms`, `call`, `push` |
+| `purpose` | text |  | `marketing`, `analytics` |
+| `status` | text |  | `granted`, `withdrawn` |
+| `source` | text |  | `checkout`, `account`, `admin`, `import`, `unsubscribe`, `bounce` |
+| `reason` | text | may be empty |  |
+| `text_version` | text | may be empty |  |
+| `ip_hash` | text | may be empty | raw IP is not stored |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `consents_customer_idx`: `customer_id`, `created_at`
+- `consents_created_idx`: `created_at`
+
+## customer_consent_state
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `customer_id` | integer | key, → `customers.id` |  |
+| `channel` | text | key | `email`, `sms`, `call`, `push` |
+| `purpose` | text | key | `marketing`, `analytics` |
+| `status` | text |  | `granted`, `withdrawn` |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `customer_consent_state_filter_idx`: `channel`, `purpose`, `status`
+
+## customer_group_members
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `group_id` | integer | key, → `customer_groups.id` |  |
+| `customer_id` | integer | key, → `customers.id` |  |
+| `source` | text |  | `manual`, `rule` |
+| `added_at` | integer |  |  |
+
+**Indexes**
+
+- `customer_group_members_customer_idx`: `customer_id`
+
+## customer_groups
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `description` | text | may be empty |  |
+| `kind` | text |  | `manual`, `smart` |
+| `rule` | json | may be empty | closed schema; at most 12 conditions, 2 levels |
+| `affects_commerce` | integer |  |  |
+| `tax_exempt` | integer | has a default | its members pay no tax; only for a group that affects commerce |
+| `rule_version` | integer | has a default |  |
+| `last_evaluated_at` | integer | may be empty |  |
+| `metadata` | json | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `customer_groups_public_id_uq`: `public_id` (unique)
+
+## customer_notes
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `author_id` | integer | → `admin_users.id` |  |
+| `body` | text |  |  |
+| `pinned` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `customer_notes_public_id_uq`: `public_id` (unique)
+- `customer_notes_customer_idx`: `customer_id`, `created_at`
+
+## customer_tags
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `customer_id` | integer | key, → `customers.id` |  |
+| `tag` | text | key | trimmed, lowercase |
+
+**Indexes**
+
+- `customer_tags_tag_idx`: `tag`

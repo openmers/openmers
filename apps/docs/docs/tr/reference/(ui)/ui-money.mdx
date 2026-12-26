@@ -1,0 +1,34 @@
+---
+title: "Money"
+description: "Okuyanın diline göre yazılmış tutar."
+sidebar:
+  label: "Money"
+---
+
+![Money](/components/ui-money.webp)
+
+## Örnek
+
+```tsx
+import { Money, Text } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Text>
+      Total: <Money amount={129000} currency="EUR" />
+    </Text>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Money
+
+```ts
+function Money(props: Omit<ComponentProps<"span">, "children"> & {
+  /** Amount in the currency's minor unit (e.g. cents). */
+  amount: number;
+  currency: string;
+}): JSX.Element;
+```

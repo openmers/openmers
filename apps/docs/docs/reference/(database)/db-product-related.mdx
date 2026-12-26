@@ -1,0 +1,18 @@
+---
+title: "Tables: Related products"
+description: "product_related"
+sidebar:
+  label: "Related products"
+---
+
+## product_related
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `product_id` | integer | key, → `products.id` |  |
+| `related_product_id` | integer | key, → `products.id` |  |
+| `position` | integer | has a default |  |
+
+**Indexes**
+
+- `product_related_product_idx`: `product_id`, `position`

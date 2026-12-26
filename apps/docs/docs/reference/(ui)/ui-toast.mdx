@@ -1,0 +1,110 @@
+---
+title: "Toast"
+description: "A short message that goes away by itself."
+sidebar:
+  label: "Toast"
+---
+
+![Toast](/components/ui-toast.webp)
+
+## Example
+
+```tsx
+import { Toaster, toast } from "@openmers/ui"
+import { useEffect } from "react"
+
+export default function Example() {
+  useEffect(() => {
+    toast.success("Saved", { description: "The shop shows it in a moment.", duration: 60_000 })
+  }, [])
+  return <Toaster />
+}
+```
+
+## Parts and props
+
+### Toast
+
+```ts
+function Toast(props: {
+  id: string | number;
+  variant?: ToastVariant;
+  title: string;
+  description?: string;
+  action?: ToastActionProps;
+  icon?: ReactNode;
+  dismissable?: boolean;
+}): JSX.Element;
+```
+
+### Toaster
+
+```ts
+function Toaster(props: Omit<SonnerToasterProps, "richColors" | "closeButton" | "icons" | "theme" | "invert" | "toastOptions"> & {
+  duration?: number;
+}): JSX.Element;
+```
+
+### PromiseToastProps
+
+```ts
+type PromiseToastProps = {
+  loading: string | {
+  title: string;
+  description?: string;
+};
+  success: string | {
+  title: string;
+  description?: string;
+};
+  error: string | {
+  title: string;
+  description?: string;
+};
+  position?: ToasterProps["position"];
+  id?: string | number;
+};
+```
+
+### ToastOptions
+
+```ts
+type ToastOptions = {
+  id?: string | number;
+  position?: ToasterProps["position"];
+  duration?: number;
+  dismissable?: boolean;
+  description?: string;
+  action?: ToastActionProps;
+};
+```
+
+### toast
+
+```ts
+const toast: typeof info & {
+  info: typeof info;
+  success: typeof success;
+  warning: typeof warning;
+  error: typeof error;
+  loading: typeof loading;
+  promise: typeof promise;
+  dismiss: (id?: number | string) => string | number;
+};
+```
+
+### ToastActionProps
+
+```ts
+type ToastActionProps = {
+  label: string;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  variant?: "default" | "destructive";
+};
+```
+
+### ToastVariant
+
+```ts
+type ToastVariant = "info" | "success" | "warning" | "error" | "loading";
+```

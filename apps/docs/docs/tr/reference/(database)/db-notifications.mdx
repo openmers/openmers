@@ -1,0 +1,64 @@
+---
+title: "Tablolar: Bildirimler"
+description: "notification_log, notification_settings, notification_templates"
+sidebar:
+  label: "Bildirimler"
+---
+
+## notification_log
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `type` | text |  |  |
+| `channel` | text |  | `email`, `sms` |
+| `sales_channel_id` | integer |  | no FK: the row survives a deleted sales channel |
+| `recipient` | text |  | always masked; never the full address (features/notify/log/maskRecipient) |
+| `status` | text |  | `sent`, `failed`, `skipped_no_provider` |
+| `provider_id` | text | boş olabilir |  |
+| `outbox_public_id` | text |  |  |
+| `error` | text | boş olabilir |  |
+| `order_public_id` | text | boş olabilir | the order and shipment a customer was written to about; public ids, as the log outlives both |
+| `fulfillment_public_id` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `notification_log_order_idx`: `order_public_id`, `id`
+- `notification_log_outbox_uq`: `outbox_public_id` (tek)
+- `notification_log_channel_created_idx`: `sales_channel_id`, `created_at`
+
+## notification_settings
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `sales_channel_id` | integer | → `channels.id` |  |
+| `type` | text |  |  |
+| `channel` | text |  | `email`, `sms` |
+| `enabled` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `notification_settings_type_channel_uq`: `sales_channel_id`, `type`, `channel` (tek)
+
+## notification_templates
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `type` | text |  |  |
+| `channel` | text |  | `email`, `sms` |
+| `sales_channel_id` | integer | → `channels.id` |  |
+| `lang` | text |  |  |
+| `subject` | text | boş olabilir |  |
+| `body` | text | varsayılanı var |  |
+| `version` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `notification_templates_type_channel_uq`: `type`, `channel`, `sales_channel_id`, `lang` (tek)

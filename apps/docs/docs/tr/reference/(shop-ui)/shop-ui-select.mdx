@@ -1,0 +1,92 @@
+---
+title: "Select"
+description: "Listeden tek seçim."
+sidebar:
+  label: "Select"
+---
+
+![Select](/components/shop-ui-select.webp)
+
+## Örnek
+
+```tsx
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <Select defaultValue="blue">
+      <SelectTrigger aria-label="Color">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="blue">Blue</SelectItem>
+        <SelectItem value="red">Red</SelectItem>
+      </SelectContent>
+    </Select>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Select
+
+```ts
+function Select(props: ComponentProps<typeof SelectPrimitive.Root>): JSX.Element;
+```
+
+### SelectContent
+
+```ts
+function SelectContent(props: ComponentProps<typeof SelectPrimitive.Content>): JSX.Element;
+```
+
+### SelectGroup
+
+```ts
+function SelectGroup(props: ComponentProps<typeof SelectPrimitive.Group>): JSX.Element;
+```
+
+### SelectItem
+
+```ts
+function SelectItem(props: ComponentProps<typeof SelectPrimitive.Item>): JSX.Element;
+```
+
+### SelectLabel
+
+```ts
+function SelectLabel(props: ComponentProps<typeof SelectPrimitive.Label>): JSX.Element;
+```
+
+### SelectScrollDownButton
+
+```ts
+function SelectScrollDownButton(props: ComponentProps<typeof SelectPrimitive.ScrollDownButton>): JSX.Element;
+```
+
+### SelectScrollUpButton
+
+```ts
+function SelectScrollUpButton(props: ComponentProps<typeof SelectPrimitive.ScrollUpButton>): JSX.Element;
+```
+
+### SelectSeparator
+
+```ts
+function SelectSeparator(props: ComponentProps<typeof SelectPrimitive.Separator>): JSX.Element;
+```
+
+### SelectTrigger
+
+```ts
+function SelectTrigger(props: ComponentProps<typeof SelectPrimitive.Trigger> & {
+  size?: "sm" | "default";
+}): JSX.Element;
+```
+
+### SelectValue
+
+```ts
+function SelectValue(props: ComponentProps<typeof SelectPrimitive.Value>): JSX.Element;
+```

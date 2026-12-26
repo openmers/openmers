@@ -1,0 +1,21 @@
+---
+title: "Tablolar: Eski adresler"
+description: "slug_history"
+sidebar:
+  label: "Eski adresler"
+---
+
+## slug_history
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `entity_type` | text |  |  |
+| `entity_id` | integer |  |  |
+| `lang` | text |  |  |
+| `slug` | text |  |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `slug_history_uq`: `entity_type`, `lang`, `slug` (tek)
+- `slug_history_entity_idx`: `entity_type`, `entity_id`

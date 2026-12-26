@@ -1,0 +1,74 @@
+---
+title: "Tables: Purchase orders and transfers"
+description: "stock_order_items, stock_orders, suppliers"
+sidebar:
+  label: "Purchase orders and transfers"
+---
+
+## stock_order_items
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `stock_order_id` | integer | → `stock_orders.id` |  |
+| `variant_id` | integer | → `product_variants.id` |  |
+| `quantity` | integer |  |  |
+| `received` | integer | has a default |  |
+| `rejected` | integer | has a default | arrived but not taken into stock |
+| `unit_cost` | integer | may be empty |  |
+
+**Indexes**
+
+- `stock_order_items_variant_uq`: `stock_order_id`, `variant_id` (unique)
+- `stock_order_items_variant_idx`: `variant_id`
+
+## stock_orders
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `kind` | text |  | `transfer`, `purchase` |
+| `seq` | integer |  | counts up per kind; shown as TR-1, PO-1 |
+| `status` | text | has a default | open: a transfer has left its source, a purchase is placed with the supplier · `draft`, `open`, `closed`, `cancelled` |
+| `source_location_id` | integer | may be empty, → `stock_locations.id` |  |
+| `supplier_id` | integer | may be empty, → `suppliers.id` |  |
+| `location_id` | integer | → `stock_locations.id` |  |
+| `currency` | text | may be empty | of the unit costs |
+| `reference` | text | may be empty |  |
+| `note` | text | may be empty |  |
+| `carrier` | text | may be empty |  |
+| `tracking_number` | text | may be empty |  |
+| `expected_at` | integer | may be empty |  |
+| `sent_at` | integer | may be empty |  |
+| `finished_at` | integer | may be empty |  |
+| `version` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `stock_orders_public_id_uq`: `public_id` (unique)
+- `stock_orders_seq_uq`: `kind`, `seq` (unique)
+- `stock_orders_status_idx`: `kind`, `status`
+
+## suppliers
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `contact_name` | text | may be empty |  |
+| `email` | text | may be empty |  |
+| `phone` | text | may be empty |  |
+| `address` | text | may be empty |  |
+| `note` | text | may be empty |  |
+| `version` | integer | has a default |  |
+| `deleted_at` | integer | may be empty | the row stays for past purchase orders |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `suppliers_public_id_uq`: `public_id` (unique)

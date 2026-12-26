@@ -1,0 +1,59 @@
+---
+title: "Core: Limits"
+description: "Limits a host can set for a shop."
+sidebar:
+  label: "Limits"
+---
+
+```ts
+import { requireEnabled } from "@openmers/core"
+```
+
+## Functions
+
+### requireEnabled
+
+Throws `ENTITLEMENT_DISABLED` when the feature is off.
+
+```ts
+function requireEnabled(p: Pick<Platform, "entitlements">, key: BooleanEntitlement): Promise<void>;
+```
+
+### requireWithin
+
+Throws `ENTITLEMENT_EXCEEDED` when adding one more item (`current + 1`) would pass the limit; `null` means unlimited.
+
+```ts
+function requireWithin(p: Pick<Platform, "entitlements">, key: LimitEntitlement, current: number): Promise<void>;
+```
+
+## Errors and classes
+
+### EntitlementError
+
+A refused feature or quota; the message always names the entitlement key.
+
+```ts
+class EntitlementError extends DomainError<EntitlementErrorCode> {
+  readonly code: EntitlementErrorCode;
+  constructor(code: EntitlementErrorCode, message: string);
+}
+```
+
+## Values
+
+### selfHostEntitlements
+
+Self-host default: hub and organization features are off, and every limit is unlimited. A paid host replaces this port with its own implementation.
+
+```ts
+const selfHostEntitlements: Entitlements;
+```
+
+## Types
+
+### EntitlementErrorCode
+
+```ts
+type EntitlementErrorCode = "ENTITLEMENT_EXCEEDED" | "ENTITLEMENT_DISABLED";
+```

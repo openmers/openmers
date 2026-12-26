@@ -1,0 +1,42 @@
+---
+title: "Tables: Menus"
+description: "menu_items, menus"
+sidebar:
+  label: "Menus"
+---
+
+## menu_items
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `menu_id` | integer | → `menus.id` |  |
+| `parent_id` | integer | may be empty, → `menu_items.id` |  |
+| `position` | integer |  |  |
+| `label` | text |  |  |
+| `target_type` | text |  | `url`, `collection`, `product`, `page`, `post` |
+| `target` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `menu_items_menu_parent_position_idx`: `menu_id`, `parent_id`, `position`
+
+## menus
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `handle` | text |  |  |
+| `title` | text |  |  |
+| `version` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `menus_public_id_uq`: `public_id` (unique)
+- `menus_channel_handle_uq`: `channel_id`, `handle` (unique)

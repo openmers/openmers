@@ -1,0 +1,82 @@
+---
+title: "Core: Newsletter confirmation"
+description: "The link that confirms a subscription."
+sidebar:
+  label: "Newsletter confirmation"
+---
+
+```ts
+import { emailConfirmStatement } from "@openmers/core"
+```
+
+## Functions
+
+### createEmailConfirmSigner
+
+```ts
+function createEmailConfirmSigner(secret: string): EmailConfirmSigner;
+```
+
+### emailConfirmStatement
+
+Queues the mail, at most one per address, kind and channel in an hour: anyone can type someone else's address into the form.
+
+```ts
+function emailConfirmStatement(db: Db, request: EmailConfirmRequest, now: number, when?: SQL): Promise<AtomicStatement>;
+```
+
+## Values
+
+### EMAIL_CONFIRM_EVENT
+
+Asks the mail side for one confirmation mail.
+
+```ts
+const EMAIL_CONFIRM_EVENT = "email.confirm_requested";
+```
+
+### EMAIL_CONFIRM_TTL_MS
+
+How long the link in a confirmation mail works; unconfirmed requests are dropped after it too.
+
+```ts
+const EMAIL_CONFIRM_TTL_MS: number;
+```
+
+## Types
+
+### EmailConfirmRequest
+
+```ts
+type EmailConfirmRequest = Omit<EmailConfirmation, "issuedAt"> & {
+  lang: string;
+  /** Stock request: the variant the mail names. */
+  variantId?: number;
+};
+```
+
+### EmailConfirmSigner
+
+```ts
+type EmailConfirmSigner = {
+  sign(confirmation: EmailConfirmation): Promise<string>;
+  /** `null` for a forged or expired token. */
+  verify(token: string, now: number): Promise<EmailConfirmation | null>;
+};
+```
+
+### EmailConfirmation
+
+What the owner of an address agrees to by following the link.
+
+```ts
+type EmailConfirmation = {
+  kind: "stock" | "marketing";
+  /** Normalized address. */
+  email: string;
+  channelId: number;
+  issuedAt: number;
+  /** Legal text version the shopper saw, when known. */
+  textVersion: string | null;
+};
+```

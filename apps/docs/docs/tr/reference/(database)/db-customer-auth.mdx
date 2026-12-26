@@ -1,0 +1,129 @@
+---
+title: "Tablolar: Müşteri girişi"
+description: "accounts, auth_verifications, passkeys, sessions, two_factors, users"
+sidebar:
+  label: "Müşteri girişi"
+---
+
+## accounts
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `user_id` | integer | → `users.id` |  |
+| `provider_id` | text |  | credential · google · apple |
+| `account_id` | text |  |  |
+| `password` | text | boş olabilir |  |
+| `access_token` | text | boş olabilir |  |
+| `refresh_token` | text | boş olabilir |  |
+| `id_token` | text | boş olabilir |  |
+| `access_token_expires_at` | integer | boş olabilir |  |
+| `refresh_token_expires_at` | integer | boş olabilir |  |
+| `scope` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `accounts_provider_account_uq`: `provider_id`, `account_id` (tek)
+- `accounts_user_idx`: `user_id`
+
+## auth_verifications
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `identifier` | text |  | `<purpose>:<target>` |
+| `value` | text |  |  |
+| `expires_at` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `auth_verifications_identifier_idx`: `identifier`
+- `auth_verifications_expires_idx`: `expires_at`
+
+## passkeys
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `user_id` | integer | → `users.id` |  |
+| `name` | text | boş olabilir |  |
+| `public_key` | text |  |  |
+| `credential_id` | text |  |  |
+| `counter` | integer |  |  |
+| `device_type` | text |  |  |
+| `backed_up` | integer |  |  |
+| `transports` | text | boş olabilir |  |
+| `aaguid` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `passkeys_credential_uq`: `credential_id` (tek)
+- `passkeys_user_idx`: `user_id`
+
+## sessions
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `user_id` | integer | → `users.id` |  |
+| `token` | text |  | only the SHA-256 digest is written |
+| `expires_at` | integer |  |  |
+| `ip_address` | text | boş olabilir |  |
+| `user_agent` | text | boş olabilir |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `group_ids` | json |  |  |
+| `active_company_id` | integer | boş olabilir | companies in 0023: no FK |
+| `company_role` | text | boş olabilir | `admin`, `buyer`, `approver` |
+| `price_list_ids` | json |  | in priority order |
+| `session_version` | integer |  | copy of users.session&#95;version at sign-in; reject on mismatch |
+| `version` | integer | varsayılanı var | row's optimistic lock counter (active company switch) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `sessions_token_uq`: `token` (tek)
+- `sessions_user_idx`: `user_id`
+- `sessions_expires_idx`: `expires_at`
+
+## two_factors
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `user_id` | integer | → `users.id` |  |
+| `secret` | text |  |  |
+| `backup_codes` | text |  |  |
+| `verified` | integer | varsayılanı var |  |
+| `failed_verification_count` | integer | varsayılanı var |  |
+| `locked_until` | integer | boş olabilir |  |
+
+**Dizinler**
+
+- `two_factors_user_uq`: `user_id` (tek)
+
+## users
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `name` | text |  |  |
+| `email` | text |  |  |
+| `email_verified` | integer | varsayılanı var |  |
+| `image` | text | boş olabilir |  |
+| `phone_number` | text | boş olabilir | phoneNumber plugin |
+| `phone_number_verified` | integer | boş olabilir |  |
+| `two_factor_enabled` | integer | varsayılanı var |  |
+| `session_version` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `users_email_uq`: `email` (tek)
+- `users_phone_number_uq`: `phone_number` (tek)

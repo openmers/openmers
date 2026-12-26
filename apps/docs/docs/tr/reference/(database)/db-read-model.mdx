@@ -1,0 +1,106 @@
+---
+title: "Tablolar: Katalog dizini"
+description: "catalog_index, catalog_index_collections, catalog_index_facets, customer_spend, customer_stats, product_view"
+sidebar:
+  label: "Katalog dizini"
+---
+
+## catalog_index
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `channel_id` | integer | anahtar |  |
+| `lang` | text | anahtar |  |
+| `variant_id` | integer | anahtar |  |
+| `product_id` | integer |  |  |
+| `product_public_id` | text |  |  |
+| `slug` | text |  |  |
+| `name` | text |  |  |
+| `sku` | text |  |  |
+| `thumb` | json | boş olabilir | the variant's own small image |
+| `collection_ids` | json | boş olabilir | display only; filtering goes through the match tables |
+| `facet_value_ids` | json | boş olabilir |  |
+| `price_min` | integer | boş olabilir | group&#95;first row: range over all channel variants; other rows: the variant's own tier range |
+| `price_max` | integer | boş olabilir |  |
+| `price_was` | integer | boş olabilir | price before a discount of what `price_min` is about; null when it is not reduced |
+| `currency` | text |  |  |
+| `stock_bucket` | text |  | `out`, `low`, `in_stock` |
+| `lead_time_days` | integer | boş olabilir |  |
+| `sort_name` | text |  |  |
+| `created_at` | integer |  | product creation time ("newest" sort), not the row write time |
+| `sales_rank` | integer | boş olabilir |  |
+| `group_first` | integer |  |  |
+
+**Dizinler**
+
+- `catalog_index_name_idx`: `channel_id`, `lang`, `group_first`, `sort_name`, `variant_id`
+- `catalog_index_created_idx`: `channel_id`, `lang`, `group_first`, `created_at`, `variant_id`
+- `catalog_index_price_idx`: `channel_id`, `lang`, `group_first`, `price_min`, `variant_id`
+- `catalog_index_sales_idx`: `channel_id`, `lang`, `group_first`, `sales_rank`, `variant_id`
+- `catalog_index_product_idx`: `product_id`
+
+## catalog_index_collections
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `channel_id` | integer | anahtar |  |
+| `collection_id` | integer | anahtar |  |
+| `variant_id` | integer | anahtar |  |
+| `position` | integer | varsayılanı var | copy of the product's `collection_variants.position`: the collection page's default order |
+
+**Dizinler**
+
+- `catalog_index_collections_position_idx`: `channel_id`, `collection_id`, `position`, `variant_id`
+
+## catalog_index_facets
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `channel_id` | integer | anahtar |  |
+| `facet_value_id` | integer | anahtar |  |
+| `variant_id` | integer | anahtar |  |
+
+## customer_spend
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `customer_id` | integer | anahtar, → `customers.id` |  |
+| `currency` | text | anahtar |  |
+| `total_paid` | integer |  |  |
+| `total_refunded` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `customer_spend_net_idx`: `currency`, `ifade`
+
+## customer_stats
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `customer_id` | integer | anahtar, → `customers.id` |  |
+| `orders_count` | integer |  |  |
+| `paid_orders_count` | integer |  |  |
+| `first_order_at` | integer | boş olabilir |  |
+| `last_order_at` | integer | boş olabilir |  |
+| `last_seen_at` | integer | boş olabilir |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `customer_stats_last_order_idx`: `last_order_at`
+- `customer_stats_orders_count_idx`: `orders_count`
+
+## product_view
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `channel_id` | integer | anahtar |  |
+| `lang` | text | anahtar |  |
+| `slug` | text | anahtar |  |
+| `product_id` | integer |  |  |
+| `data` | json |  |  |
+
+**Dizinler**
+
+- `product_view_product_idx`: `product_id`

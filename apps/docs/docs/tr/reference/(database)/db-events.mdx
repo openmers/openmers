@@ -1,0 +1,77 @@
+---
+title: "Tablolar: Olaylar ve işler"
+description: "external_refs, outbox, scheduled_runs"
+sidebar:
+  label: "Olaylar ve işler"
+---
+
+## external_refs
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `source` | text |  | e.g. legacy-store during migration; app&#95;installations.app&#95;key at runtime |
+| `connection_id` | text | varsayılanı var | empty string because NULL would break uniqueness |
+| `entity_type` | text |  |  |
+| `local_public_id` | text |  |  |
+| `external_id` | text |  |  |
+| `external_code` | text | boş olabilir |  |
+| `digest` | text | boş olabilir |  |
+| `state` | text | boş olabilir |  |
+| `last_matched_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `external_refs_external_uq`: `source`, `connection_id`, `entity_type`, `external_id` (tek)
+- `external_refs_local_idx`: `entity_type`, `local_public_id`
+
+## outbox
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `kind` | text |  | `event`, `notify`, `webhook`, `reindex`, `collection`, `import`, `invoice`, `fulfillment`, `scheduled` |
+| `event` | text | boş olabilir |  |
+| `payload` | json |  |  |
+| `app_installation_id` | integer | boş olabilir |  |
+| `webhook_url` | text | boş olabilir | address of a `webhook` row; empty on rows written before an app could have several |
+| `status` | text |  | `pending`, `sending`, `sent`, `failed`, `dead` |
+| `attempts` | integer | varsayılanı var |  |
+| `priority` | integer |  | smallest first |
+| `next_attempt_at` | integer |  |  |
+| `claimed_at` | integer | boş olabilir |  |
+| `dedupe_key` | text | boş olabilir |  |
+| `last_error` | text | boş olabilir |  |
+| `request_id` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `outbox_public_id_uq`: `public_id` (tek)
+- `outbox_claim_idx`: `status`, `priority`, `next_attempt_at`
+- `outbox_dedupe_uq`: `kind`, `dedupe_key` (tek)
+- `outbox_status_created_idx`: `status`, `created_at`
+- `outbox_app_created_idx`: `app_installation_id`, `created_at`
+
+## scheduled_runs
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `task` | text |  | job name defined in code; built-in app jobs are prefixed `<app-id>.` |
+| `period` | integer |  | period start by cron, epoch ms |
+| `status` | text |  | `running`, `done`, `failed` |
+| `started_at` | integer |  |  |
+| `finished_at` | integer | boş olabilir |  |
+| `error` | text | boş olabilir |  |
+| `outbox_id` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `scheduled_runs_task_period_uq`: `task`, `period` (tek)

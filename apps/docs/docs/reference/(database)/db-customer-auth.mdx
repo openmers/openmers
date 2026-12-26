@@ -1,0 +1,129 @@
+---
+title: "Tables: Customer sign-in"
+description: "accounts, auth_verifications, passkeys, sessions, two_factors, users"
+sidebar:
+  label: "Customer sign-in"
+---
+
+## accounts
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `user_id` | integer | → `users.id` |  |
+| `provider_id` | text |  | credential · google · apple |
+| `account_id` | text |  |  |
+| `password` | text | may be empty |  |
+| `access_token` | text | may be empty |  |
+| `refresh_token` | text | may be empty |  |
+| `id_token` | text | may be empty |  |
+| `access_token_expires_at` | integer | may be empty |  |
+| `refresh_token_expires_at` | integer | may be empty |  |
+| `scope` | text | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `accounts_provider_account_uq`: `provider_id`, `account_id` (unique)
+- `accounts_user_idx`: `user_id`
+
+## auth_verifications
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `identifier` | text |  | `<purpose>:<target>` |
+| `value` | text |  |  |
+| `expires_at` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `auth_verifications_identifier_idx`: `identifier`
+- `auth_verifications_expires_idx`: `expires_at`
+
+## passkeys
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `user_id` | integer | → `users.id` |  |
+| `name` | text | may be empty |  |
+| `public_key` | text |  |  |
+| `credential_id` | text |  |  |
+| `counter` | integer |  |  |
+| `device_type` | text |  |  |
+| `backed_up` | integer |  |  |
+| `transports` | text | may be empty |  |
+| `aaguid` | text | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `passkeys_credential_uq`: `credential_id` (unique)
+- `passkeys_user_idx`: `user_id`
+
+## sessions
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `user_id` | integer | → `users.id` |  |
+| `token` | text |  | only the SHA-256 digest is written |
+| `expires_at` | integer |  |  |
+| `ip_address` | text | may be empty |  |
+| `user_agent` | text | may be empty |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `group_ids` | json |  |  |
+| `active_company_id` | integer | may be empty | companies in 0023: no FK |
+| `company_role` | text | may be empty | `admin`, `buyer`, `approver` |
+| `price_list_ids` | json |  | in priority order |
+| `session_version` | integer |  | copy of users.session&#95;version at sign-in; reject on mismatch |
+| `version` | integer | has a default | row's optimistic lock counter (active company switch) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `sessions_token_uq`: `token` (unique)
+- `sessions_user_idx`: `user_id`
+- `sessions_expires_idx`: `expires_at`
+
+## two_factors
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `user_id` | integer | → `users.id` |  |
+| `secret` | text |  |  |
+| `backup_codes` | text |  |  |
+| `verified` | integer | has a default |  |
+| `failed_verification_count` | integer | has a default |  |
+| `locked_until` | integer | may be empty |  |
+
+**Indexes**
+
+- `two_factors_user_uq`: `user_id` (unique)
+
+## users
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `name` | text |  |  |
+| `email` | text |  |  |
+| `email_verified` | integer | has a default |  |
+| `image` | text | may be empty |  |
+| `phone_number` | text | may be empty | phoneNumber plugin |
+| `phone_number_verified` | integer | may be empty |  |
+| `two_factor_enabled` | integer | has a default |  |
+| `session_version` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `users_email_uq`: `email` (unique)
+- `users_phone_number_uq`: `phone_number` (unique)

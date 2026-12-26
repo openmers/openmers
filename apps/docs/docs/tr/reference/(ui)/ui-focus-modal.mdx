@@ -1,0 +1,108 @@
+---
+title: "Focus modal"
+description: "Tek bir iş için büyük pencere."
+sidebar:
+  label: "Focus modal"
+---
+
+![Focus modal](/components/ui-focus-modal.webp)
+
+## Örnek
+
+```tsx
+import {
+  Button,
+  FocusModal,
+  FocusModalBody,
+  FocusModalContent,
+  FocusModalDescription,
+  FocusModalFooter,
+  FocusModalHeader,
+  FocusModalTitle,
+  FocusModalTrigger,
+  Input,
+} from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <FocusModal defaultOpen>
+      <FocusModalTrigger asChild>
+        <Button>New service</Button>
+      </FocusModalTrigger>
+      <FocusModalContent>
+        <FocusModalHeader>
+          <FocusModalTitle>New service</FocusModalTitle>
+          <FocusModalDescription>Customers can book it at once.</FocusModalDescription>
+        </FocusModalHeader>
+        <FocusModalBody>
+          <Input aria-label="Name" placeholder="Name" />
+        </FocusModalBody>
+        <FocusModalFooter>
+          <Button>Create</Button>
+        </FocusModalFooter>
+      </FocusModalContent>
+    </FocusModal>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### FocusModal
+
+```ts
+function FocusModal(props: ComponentProps<typeof DialogPrimitive.Root>): JSX.Element;
+```
+
+### FocusModalBody
+
+```ts
+function FocusModalBody(props: ComponentProps<"div">): JSX.Element;
+```
+
+### FocusModalClose
+
+```ts
+function FocusModalClose(props: ComponentProps<typeof DialogPrimitive.Close>): JSX.Element;
+```
+
+### FocusModalContent
+
+```ts
+function FocusModalContent(props: ComponentProps<typeof DialogContent>): JSX.Element;
+```
+
+### FocusModalDescription
+
+```ts
+const FocusModalDescription: typeof DialogDescription;
+```
+
+### FocusModalFooter
+
+```ts
+function FocusModalFooter(props: ComponentProps<"div">): JSX.Element;
+```
+
+### FocusModalHeader
+
+The title and anything beside it, with the close button at the end.
+
+```ts
+function FocusModalHeader(props: {
+  className?: string;
+  children?: ReactNode;
+}): JSX.Element;
+```
+
+### FocusModalTitle
+
+```ts
+const FocusModalTitle: typeof DialogTitle;
+```
+
+### FocusModalTrigger
+
+```ts
+function FocusModalTrigger(props: ComponentProps<typeof DialogPrimitive.Trigger>): JSX.Element;
+```

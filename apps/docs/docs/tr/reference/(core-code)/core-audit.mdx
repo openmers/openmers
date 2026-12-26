@@ -1,0 +1,165 @@
+---
+title: "Çekirdek: İşlem geçmişi"
+description: "Kim, neyi, ne zaman değiştirdi."
+sidebar:
+  label: "İşlem geçmişi"
+---
+
+```ts
+import { auditStatement } from "@openmers/core"
+```
+
+## İşlevler
+
+### auditRowHash
+
+Chain hash: the previous row's hash + this row, Web Crypto SHA-256 (Web Crypto only). By catalog design it is called in the sealing job, not at write time; so concurrent writes cannot break the chain (the seal has a single consumer, `seq` order). The sealing job is out of scope.
+
+```ts
+function auditRowHash(prevHash: string | null, row: AuditRow): Promise<string>;
+```
+
+### auditStatement
+
+An `INSERT audit_log` statement to be added to another `atomic()`; it does not write on its own. If a change was written, there is an audit row too.
+
+If `when` is given the write is conditional: an update whose condition fails (e.g. a `version` conflict) writes no audit row either. `prev_hash`/`row_hash` are not written here: the catalog 01 `audit_log` chain is built &#42;&#42;by the sealing job&#42;&#42; (single consumer, `seq` order), because concurrent write order is not guaranteed on D1.
+
+```ts
+function auditStatement(db: Db, entry: AuditEntry, now: number, when?: SQL): AtomicStatement;
+```
+
+### canonicalJson
+
+Canonical JSON: object keys sorted, array order kept, `undefined` fields ignored.
+
+```ts
+function canonicalJson(value: unknown): string;
+```
+
+### listAudit
+
+`audit:read` list: `seq` descending, cursor-paginated; `(seq)` PK scan.
+
+```ts
+function listAudit(db: Db, input?: ListAuditInput): Promise<{
+  items: AuditListItem[];
+  nextCursor: number | null;
+}>;
+```
+
+### maskContacts
+
+Copy of an API answer with every e-mail and phone text masked, and what buyers filled in for an app at checkout (it may be an identity number) hidden; all other values stay.
+
+```ts
+function maskContacts(value: unknown): unknown;
+```
+
+### maskEmail
+
+`ali@example.com` -&#62; `a***@example.com`; a value that does not look like an address is redacted.
+
+```ts
+function maskEmail(value: string): string;
+```
+
+### maskPhone
+
+Keeps the last two digits only: `+90 555 123 45 67` -&#62; `*******67`.
+
+```ts
+function maskPhone(value: string): string;
+```
+
+### verifyChain
+
+Recomputes the sealed hash chain in `seq` order.
+
+Only rows with a `row_hash` are checked: the sealing job writes the chain in `seq` order, so a pending (unsealed) tail is not a break. A gap in the middle means a deleted or unsealed row and is reported at the missing seq. A full scan normally starts at `expectedPrev = null`; after retention deleted the archived prefix, the head is accepted only when a monthly archive proves the link (SHA-256, count and seq bounds, and the archived tail hash equals the head's `prev_hash`). A deleted head with no archive is still reported. With a KEK, `verifyAnchors` closes the tail hole and reads anchors that now point into an archive.
+
+```ts
+function verifyChain(db: Db, input?: VerifyChainInput): Promise<VerifyChainResult>;
+```
+
+## Türler
+
+### AuditListItem
+
+```ts
+type AuditListItem = {
+  seq: number;
+  publicId: string;
+  actorType: AuditActorType;
+  actorId: number | null;
+  /** Resolved `admin_users.name` for an `admin` actor; `null` otherwise or when the row is gone. */
+  actorName: string | null;
+  action: string;
+  entityType: string | null;
+  entityPublicId: string | null;
+  channelId: number | null;
+  before: unknown;
+  after: unknown;
+  requestId: string | null;
+  createdAt: number;
+  rowHash: string | null;
+};
+```
+
+### AuditRow
+
+```ts
+type AuditRow = typeof auditLog.$inferSelect;
+```
+
+### ListAuditInput
+
+```ts
+type ListAuditInput = {
+  limit?: number;
+  /** The last `seq` value of the previous page; the cursor (descending order). */
+  cursor?: number;
+  actorType?: AuditActorType;
+  actorId?: number;
+  entityType?: string;
+  entityPublicId?: string;
+  action?: string;
+  /** Only rows for this channel; `includeNullChannel` also returns channel-less (global) rows. */
+  channelId?: number;
+  includeNullChannel?: boolean;
+  /** `created_at` range, epoch ms. */
+  from?: number;
+  to?: number;
+};
+```
+
+### VerifyChainInput
+
+`from`/`to` are inclusive `seq` bounds, not timestamps.
+
+```ts
+type VerifyChainInput = {
+  from?: number;
+  to?: number;
+  /** Vault KEK; anchors are verified only when given (without it the vault is asleep). */
+  kek?: AnchorKek;
+  /** Storage holding the monthly archives; a pruned head is accepted only when one proves it. */
+  storage?: Storage;
+  /** Descriptors from the archive job; when given, the object must match SHA-256 and header too. */
+  archives?: readonly AuditArchive[];
+};
+```
+
+### VerifyChainResult
+
+```ts
+type VerifyChainResult = {
+  ok: boolean;
+  /** Sealed rows whose hash was recomputed (an archived head link counts as one). */
+  checked: number;
+  /** Seq of the first break: missing, reordered or tampered row. */
+  firstBadSeq?: number;
+  /** Present only when a KEK was given; anchors are checked in the same seq range. */
+  anchors?: VerifyAnchorsResult;
+};
+```

@@ -1,0 +1,34 @@
+---
+title: "Tables: Gift cards"
+description: "gift_cards"
+sidebar:
+  label: "Gift cards"
+---
+
+## gift_cards
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `code_hash` | text |  |  |
+| `code_last4` | text |  |  |
+| `amount` | integer |  | minor units, positive |
+| `currency` | text |  |  |
+| `note` | text | may be empty |  |
+| `status` | text |  | `active`, `redeemed`, `void` |
+| `redeemed_by_customer_id` | integer | may be empty, → `customers.id` |  |
+| `redeemed_at` | integer | may be empty |  |
+| `expires_at` | integer | may be empty |  |
+| `created_by` | integer | → `admin_users.id` | the shop's first admin for a card a buyer bought (migrations never loosen a column) |
+| `order_line_id` | integer | may be empty, → `order_lines.id` | the order line a bought card belongs to, and which piece of it (from 0) |
+| `position` | integer | has a default |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `gift_cards_public_id_uq`: `public_id` (unique)
+- `gift_cards_code_hash_uq`: `code_hash` (unique)
+- `gift_cards_order_line_uq`: `order_line_id`, `position` (unique)
+- `gift_cards_channel_idx`: `channel_id`, `created_at`

@@ -1,0 +1,233 @@
+---
+title: "Çekirdek: İstek bağlamı"
+description: "Her işlevin aldığı veritabanı, saat, kanal ve çağıran bilgisi."
+sidebar:
+  label: "İstek bağlamı"
+---
+
+```ts
+import { buildCtx } from "@openmers/core"
+```
+
+## İşlevler
+
+### buildCtx
+
+Ctx setup: channel (memory) + segment. Without a session `actor` is anonymous and this path costs &#42;&#42;zero database round trips&#42;&#42;: `platform` is only placed on the context, none of its ports are called. `now` and `requestId` are injected from outside (can be faked in tests).
+
+```ts
+function buildCtx(input: BuildCtxInput): BuildCtxResult;
+```
+
+### channelFromHeader
+
+Header key → channel. An empty key is `undefined` (falls back to Host).
+
+```ts
+function channelFromHeader(snapshot: ChannelSnapshot, header: string | null | undefined): Channel | undefined;
+```
+
+### normalizePriceListIds
+
+Price list ids: non-negative integers, deduplicated, in ascending order.
+
+```ts
+function normalizePriceListIds(ids: readonly number[]): number[];
+```
+
+### pickCurrency
+
+```ts
+function pickCurrency(requested: string | undefined, channel: Ctx["channel"]): string;
+```
+
+### pickLang
+
+```ts
+function pickLang(requested: string | undefined, resolved: string, channel: Ctx["channel"]): string;
+```
+
+### resolveRequestChannel
+
+If `x-openmers-channel` is present it takes precedence over Host: the client picks its channel explicitly (mobile). The header only picks the channel and produces no domain redirect. Unknown header `INVALID_CHANNEL`, unknown Host `UNKNOWN_DOMAIN` (no fallback to default). Channel logic lives in `features/channels`; it is not duplicated here.
+
+```ts
+function resolveRequestChannel(input: ResolveRequestChannelInput): ResolvedChannel;
+```
+
+### segmentKey
+
+Stable segment key. Language is normalized to lowercase, currency to uppercase (`EN`/`en`, `usd`/`USD` give the same key). Input containing the separator throws: two different segments cannot collapse into the same key.
+
+```ts
+function segmentKey(input: SegmentInput): string;
+```
+
+## Değerler
+
+### ANONYMOUS_ACTOR
+
+Actor without a session (anonymous B2C): no permissions, no id.
+
+```ts
+const ANONYMOUS_ACTOR: CtxActor;
+```
+
+### CHANNEL_HEADER
+
+Header name carrying the publishable channel key (lowercase; Hono gives headers this way).
+
+```ts
+const CHANNEL_HEADER = "x-openmers-channel";
+```
+
+### CURRENCY_HEADER
+
+```ts
+const CURRENCY_HEADER = "x-openmers-currency";
+```
+
+### LANG_HEADER
+
+Header name carrying the requested language (lowercase; Hono gives headers this way).
+
+```ts
+const LANG_HEADER = "x-openmers-lang";
+```
+
+## Türler
+
+### ActorType
+
+```ts
+type ActorType = "anonymous" | "customer" | "admin" | "app" | "apiKey";
+```
+
+### ApiSurface
+
+Request surface: Shop (storefront/mobile) or Admin (panel/app/script).
+
+```ts
+type ApiSurface = "shop" | "admin";
+```
+
+### BuildCtxInput
+
+```ts
+type BuildCtxInput = {
+  platform: Platform;
+  api: ApiSurface;
+  /** In-memory channel table; the anonymous path does not hit the database. */
+  snapshot: ChannelSnapshot;
+  host?: string | null;
+  channelHeader?: string | null;
+  /** Requested language/currency; falls back to the channel default if the channel lacks it. */
+  lang?: string;
+  currency?: string;
+  customer?: CtxCustomer;
+  company?: CtxCompany;
+  priceListIds?: readonly number[];
+  /** Anonymous actor if not given (session path in item 10.8). */
+  actor?: CtxActor;
+  now: number;
+  requestId: string;
+};
+```
+
+### BuildCtxResult
+
+A secondary domain returns 301 to the primary; no Ctx is built (`api/app.ts` writes the redirect).
+
+```ts
+type BuildCtxResult = {
+  kind: "ctx";
+  ctx: Ctx;
+} | {
+  kind: "redirect";
+  to: string;
+};
+```
+
+### Ctx
+
+The first parameter of every `core` function; built once per request. `channel` is in memory, `segment` is the cache key.
+
+```ts
+interface Ctx {
+  platform: Platform;
+  api: ApiSurface;
+  channel: Channel;
+  lang: string;
+  currency: string;
+  customer?: CtxCustomer;
+  company?: CtxCompany;
+  /** In priority order; the segment key does not depend on this order. */
+  priceListIds: number[];
+  /** Cache key: channel + language + currency + price list set. */
+  segment: string;
+  actor: CtxActor;
+  now: number;
+  requestId: string;
+}
+```
+
+### CtxActor
+
+```ts
+type CtxActor = {
+  type: ActorType;
+  id?: number;
+  permissions: ReadonlySet<string>;
+};
+```
+
+### CtxCompany
+
+```ts
+type CtxCompany = {
+  id: number;
+  role: CtxCompanyRole;
+};
+```
+
+### CtxCompanyRole
+
+```ts
+type CtxCompanyRole = "admin" | "buyer" | "approver";
+```
+
+### CtxCustomer
+
+```ts
+type CtxCustomer = {
+  id: number;
+  groupIds: number[];
+};
+```
+
+### ResolveRequestChannelInput
+
+```ts
+type ResolveRequestChannelInput = {
+  /** In-memory channel table (`createChannelRegistry`); no query. */
+  snapshot: ChannelSnapshot;
+  /** The `Host` header. */
+  host?: string | null;
+  /** `x-openmers-channel`: the channel's `code` or `public_id` (case-insensitive). */
+  channelHeader?: string | null;
+};
+```
+
+### SegmentInput
+
+Segment = cache key. Channel + language + currency + price list set. Price list order is not part of the key: the same set in a different order is the same segment; priority order stays in `ctx.priceListIds`. Pure; no clock, I/O or randomness.
+
+```ts
+type SegmentInput = {
+  /** `channel.publicId` (not the internal integer id: the cache key must be stable externally). */
+  channel: string;
+  lang: string;
+  currency: string;
+  priceListIds: readonly number[];
+};
+```

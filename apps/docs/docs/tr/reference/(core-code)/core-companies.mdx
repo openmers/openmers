@@ -1,0 +1,471 @@
+---
+title: "Çekirdek: Şirketler"
+description: "Şirket müşterileri, üyeleri ve koşulları."
+sidebar:
+  label: "Şirketler"
+---
+
+```ts
+import { addCompanyAddress } from "@openmers/core"
+```
+
+## İşlevler
+
+### addCompanyAddress
+
+Adds one address (audit stores ids and type only, never the address text).
+
+```ts
+function addCompanyAddress(ctx: CompanyAdminCtx, input: AddCompanyAddressInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### addCompanyMember
+
+Adds an existing customer to a company. Anonymized customers cannot join; a second membership for the same company/customer pair is `CONFLICT` through the unique index.
+
+```ts
+function addCompanyMember(ctx: CompanyAdminCtx, input: AddCompanyMemberInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### applyCompany
+
+Creates a `pending` company and the applicant's admin membership in one `atomic()`. A customer may only belong to one company: the membership guard runs inside the insert, not just as a pre-check.
+
+```ts
+function applyCompany(ctx: CompanyAdminCtx, input: ApplyCompanyInput): Promise<OwnCompany>;
+```
+
+### applyRepDiscount
+
+Sales-rep discount in minor units, capped at `maxPercent` of the order subtotal (whole percent).
+
+```ts
+function applyRepDiscount(subtotal: number, requestedAmount: number, maxPercent: number): RepDiscountResult;
+```
+
+### can
+
+```ts
+function can(role: CompanyRole, ability: CompanyAbility): boolean;
+```
+
+### createCompany
+
+Company + audit in one `atomic()`. `status` defaults to `pending`; an unknown type with a value is refused by `normalizeTaxId` before anything is written.
+
+```ts
+function createCompany(ctx: CompanyAdminCtx, input: CreateCompanyInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### getCompany
+
+One company with its members; a missing company reads as `null` (the API maps it to 404).
+
+```ts
+function getCompany(p: Pick<Platform, "db">, publicId: string): Promise<CompanyDetail | null>;
+```
+
+### getOwnCompany
+
+The signed-in customer's latest company membership, or `null` when none exists.
+
+```ts
+function getOwnCompany(p: Pick<Platform, "db">, customerId: number): Promise<OwnCompany | null>;
+```
+
+### listCompanies
+
+Companies newest first on `(created_at, id)`, or by their orders; search and status are bound parameters.
+
+```ts
+function listCompanies(p: Pick<Platform, "batch">, input: ListCompaniesInput): Promise<{
+  items: CompanyListItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### listCustomerCompanies
+
+A customer's company memberships for admin reads; `null` when the customer does not exist.
+
+```ts
+function listCustomerCompanies(p: Pick<Platform, "db">, customerPublicId: string): Promise<OwnCompany[] | null>;
+```
+
+### listOwnCompanies
+
+Every company membership of one customer, newest first.
+
+```ts
+function listOwnCompanies(p: Pick<Platform, "db">, customerId: number): Promise<OwnCompany[]>;
+```
+
+### removeCompanyAddress
+
+Hard-deletes one company address and its audit row together.
+
+```ts
+function removeCompanyAddress(ctx: CompanyAdminCtx, input: RemoveCompanyAddressInput): Promise<{
+  changed: true;
+}>;
+```
+
+### removeCompanyMember
+
+Hard-deletes one membership and its audit row together.
+
+```ts
+function removeCompanyMember(ctx: CompanyAdminCtx, input: RemoveCompanyMemberInput): Promise<{
+  changed: true;
+}>;
+```
+
+### resolveCompanyPriceListId
+
+Price list assigned to the customer's company for cart/checkout pricing. With an explicit `companyId` (the order's chosen company) that company is used after membership + approval checks; otherwise only an unambiguous answer counts: the customer must belong to exactly one approved company with a role that can order (checkout binds the order to it then, so the cart price is the charged price), and that company must have a price list. Returns the internal price list id or `null`.
+
+```ts
+function resolveCompanyPriceListId(p: Pick<Platform, "batch">, input: {
+  customerId: number;
+  companyId?: number | null;
+}): Promise<number | null>;
+```
+
+### rolesWithAbility
+
+Roles that hold one ability; same table the admin screen and the checks read.
+
+```ts
+function rolesWithAbility(ability: CompanyAbility): CompanyRole[];
+```
+
+### updateCompany
+
+Update conditional on `version`; the audit row is bound to the old version and the bumping `UPDATE` runs last, so a race-losing call writes nothing and returns `CONFLICT`.
+
+```ts
+function updateCompany(ctx: CompanyAdminCtx, input: UpdateCompanyInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### updateCompanyAddress
+
+Replaces one company address; a concurrent type change makes the guarded write a miss.
+
+```ts
+function updateCompanyAddress(ctx: CompanyAdminCtx, input: UpdateCompanyAddressInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### updateCompanyMember
+
+Role change; writing the same role is an idempotent no-op without an audit row.
+
+```ts
+function updateCompanyMember(ctx: CompanyAdminCtx, input: UpdateCompanyMemberInput): Promise<{
+  changed: boolean;
+}>;
+```
+
+### validateTaxIdFormat
+
+Turkey only (VKN and TCKN); other countries return true until a rule is added to the table.
+
+```ts
+function validateTaxIdFormat(country: string, taxId: string): boolean;
+```
+
+## Değerler
+
+### COMPANY_ADDRESS_LIMIT
+
+At most 50 addresses per company.
+
+```ts
+const COMPANY_ADDRESS_LIMIT = 50;
+```
+
+### COMPANY_ROLES
+
+```ts
+const COMPANY_ROLES: readonly ["admin", "buyer", "approver", "viewer"];
+```
+
+### ROLE_ABILITIES
+
+Role to ability table; data, so the admin screen and the checks read the same source.
+
+```ts
+const ROLE_ABILITIES: Readonly<Record<CompanyRole, readonly CompanyAbility[]>>;
+```
+
+### companyAddressSchema
+
+Company address fields reuse the customer address rules for every stored column; only the extra `type` and the single `contactName` are company-specific (no tax id or custom fields).
+
+```ts
+const companyAddressSchema: z.ZodObject<{
+  label: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  addressLine1: z.ZodString;
+  addressLine2: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  city: z.ZodString;
+  region: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  district: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  postalCode: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  country: z.ZodPipe<z.ZodString, z.ZodTransform<string, string>>;
+  phone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  type: z.ZodEnum<{
+    billing: "billing";
+    shipping: "shipping";
+  }>;
+  contactName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+}, z.core.$strip>;
+```
+
+## Türler
+
+### AddCompanyAddressInput
+
+```ts
+type AddCompanyAddressInput = {
+  companyPublicId: string;
+  address: unknown;
+};
+```
+
+### AddCompanyMemberInput
+
+```ts
+type AddCompanyMemberInput = {
+  companyPublicId: string;
+  customerPublicId: string;
+  role: CompanyMemberRole;
+};
+```
+
+### ApplyCompanyInput
+
+```ts
+type ApplyCompanyInput = {
+  customerId: number;
+  name: string;
+  taxId: string;
+  taxIdType: string;
+};
+```
+
+### CompanyAbility
+
+```ts
+type CompanyAbility = "order" | "approve" | "manage_members" | "view_orders" | "view_quotes";
+```
+
+### CompanyAddress
+
+```ts
+type CompanyAddress = z.output<typeof companyAddressSchema>;
+```
+
+### CompanyAddressInput
+
+```ts
+type CompanyAddressInput = z.input<typeof companyAddressSchema>;
+```
+
+### CompanyAddressSummary
+
+```ts
+type CompanyAddressSummary = {
+  publicId: string;
+  type: CompanyAddressType;
+  label: string | null;
+  contactName: string | null;
+  addressLine1: string;
+  addressLine2: string | null;
+  city: string;
+  region: string | null;
+  district: string | null;
+  postalCode: string | null;
+  country: string;
+  phone: string | null;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### CompanyDetail
+
+```ts
+type CompanyDetail = CompanySummary & {
+  /** Most the company may owe on orders paid later; `null` = no limit. */
+  creditLimit: CreditLimit | null;
+  /** What it owes now on orders paid later, per currency. */
+  owed: CreditLimit[];
+  members: CompanyMemberSummary[];
+  addresses: CompanyAddressSummary[];
+};
+```
+
+### CompanyMemberSummary
+
+```ts
+type CompanyMemberSummary = {
+  publicId: string;
+  customerPublicId: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  role: CompanyMemberRole;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### CompanyPatch
+
+```ts
+type CompanyPatch = {
+  name?: string;
+  taxId?: string | null;
+  taxIdType?: string | null;
+  paymentTermsDays?: number | null;
+  creditLimit?: CreditLimit | null;
+  priceListId?: string | null;
+  status?: CompanyStatus;
+};
+```
+
+### CompanyRole
+
+```ts
+type CompanyRole = (typeof COMPANY_ROLES)[number];
+```
+
+### CompanySummary
+
+```ts
+type CompanySummary = {
+  publicId: string;
+  name: string;
+  taxId: string | null;
+  taxIdType: string | null;
+  status: CompanyStatus;
+  paymentTermsDays: number | null;
+  priceListId: string | null;
+  version: number;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### CreateCompanyInput
+
+```ts
+type CreateCompanyInput = {
+  name: string;
+  taxId?: string | null;
+  taxIdType?: string | null;
+  status?: CompanyStatus;
+  paymentTermsDays?: number | null;
+  priceListId?: string | null;
+};
+```
+
+### ListCompaniesInput
+
+```ts
+type ListCompaniesInput = {
+  /** Free text over name and tax id; capped at 100 characters. */
+  q?: string;
+  status?: string;
+  /** By number of orders instead of newest first. A cursor belongs to its sort. */
+  sort?: "created" | "orders";
+  ascending?: boolean;
+  cursor?: string;
+  limit?: number;
+};
+```
+
+### OwnCompany
+
+```ts
+type OwnCompany = {
+  publicId: string;
+  name: string;
+  status: CompanyStatus;
+  role: CompanyMemberRole;
+  paymentTermsDays: number | null;
+  priceListName: string | null;
+};
+```
+
+### RemoveCompanyAddressInput
+
+```ts
+type RemoveCompanyAddressInput = {
+  companyPublicId: string;
+  addressPublicId: string;
+};
+```
+
+### RemoveCompanyMemberInput
+
+```ts
+type RemoveCompanyMemberInput = {
+  companyPublicId: string;
+  memberPublicId: string;
+};
+```
+
+### RepDiscountResult
+
+```ts
+type RepDiscountResult = {
+  ok: true;
+  amount: number;
+} | {
+  ok: false;
+  maxAmount: number;
+};
+```
+
+### UpdateCompanyAddressInput
+
+```ts
+type UpdateCompanyAddressInput = {
+  companyPublicId: string;
+  addressPublicId: string;
+  address: unknown;
+};
+```
+
+### UpdateCompanyInput
+
+```ts
+type UpdateCompanyInput = {
+  publicId: string;
+  /** The version the client saw; a concurrent write returns `CONFLICT`. */
+  version: number;
+  patch: CompanyPatch;
+};
+```
+
+### UpdateCompanyMemberInput
+
+```ts
+type UpdateCompanyMemberInput = {
+  companyPublicId: string;
+  memberPublicId: string;
+  role: CompanyMemberRole;
+};
+```

@@ -1,0 +1,1953 @@
+---
+title: "Core: Customers"
+description: "Accounts, addresses, groups, consent and deletion."
+sidebar:
+  label: "Customers"
+---
+
+```ts
+import { getAccountProfile } from "@openmers/core"
+```
+
+## Functions
+
+### addAddress
+
+Adds an address: a single `atomic()` with a conditional `INSERT ... SELECT` (customer at the expected version and under 20 addresses), then the customer `version` bump guarded by the new row's existence.
+
+```ts
+function addAddress(ctx: CustomersCtx, input: AddAddressInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### addCustomerNote
+
+Internal note, written with its audit row in one `atomic()`.
+
+```ts
+function addCustomerNote(ctx: CustomerNoteCtx, input: AddCustomerNoteInput): Promise<CustomerNoteView>;
+```
+
+### addCustomerTag
+
+Idempotent add; audits only a real insert. Rejects a 31st tag with `LIMIT_EXCEEDED`.
+
+```ts
+function addCustomerTag(ctx: CustomerTagCtx, input: AddCustomerTagInput): Promise<{
+  added: boolean;
+}>;
+```
+
+### addGroupMember
+
+Adds a customer to a manual group; `changed: false` if already a member.
+
+```ts
+function addGroupMember(ctx: CustomerAdminCtx, input: GroupMemberInput): Promise<{
+  changed: boolean;
+}>;
+```
+
+### addressSchemaFor
+
+```ts
+function addressSchemaFor(country: string): typeof addressSchema;
+```
+
+### adminExportCustomerData
+
+Admin copy of a customer's personal data. A channel-scoped miss reads as `NOT_FOUND`; every export writes a `customers:export` audit row before the data is returned.
+
+```ts
+function adminExportCustomerData(platform: Platform, input: AdminExportCustomerDataInput): Promise<CustomerDataExport>;
+```
+
+### agreeToMarketing
+
+The marketing box of the checkout. A signed-in customer has confirmed the address already. A guest can type any address, so nothing is recorded yet: its owner agrees with the link in a mail (`confirmEmail`).
+
+```ts
+function agreeToMarketing(ctx: CustomersCtx & {
+  lang: string;
+}, input: {
+  customerId: number | null;
+  email: string | null;
+  channelId: number;
+  textVersion: string | null;
+}): Promise<void>;
+```
+
+### anonymizeCustomer
+
+GDPR erasure: irreversibly detaches the customer's identity while the commercial record stays. Runs as one `atomic()` batch:
+
+- the customer row is kept (orders reference it) only as `state = anonymized`, `anon+<id>@invalid`,   no profile fields and no `user_id`;
+
+- the linked account's identity rows and login credentials are removed, so it can never sign in again;
+
+- addresses, payment methods, notes, tags, group links, consent state, favourites, back-in-stock   subscriptions and active carts (both also guest ones of the same address) are hard-deleted;   other carts lose their e-mail and addresses;
+
+- checkout reservations whose hold ran out with no payment started are released (stock and coupon   usage given back); closed reservation snapshots lose the e-mail, addresses and checkout note   (`anonymizeReservations.ts` lists what stays and why);
+
+- reviews stay published but lose the customer link and show an anonymous name; blog comments   under the same address keep their text but lose the e-mail and name;
+
+- rows merged into this customer (also through chains) lose their identity the same way   (`anonymizeMerged.ts`);
+
+- `consents` (append-only marketing evidence) is untouched; coupon usage rows only lose the e-mail;
+
+- links to the orders that were e-mailed without a sign-in stop working;
+
+- orders, payments, refunds, returns and documents are &#42;&#42;untouched&#42;&#42; for legal retention.
+
+A channel-scoped miss reads as `NOT_FOUND`; `legal_hold` refuses with `LEGAL_HOLD`; open orders, open returns or a reservation where money may still arrive (payment started, hold still running) refuse with `ANONYMIZE_BLOCKED`, also when such a payment starts between the check and the batch; an already anonymized row is an idempotent no-op.
+
+```ts
+function anonymizeCustomer(platform: Platform, input: AnonymizeCustomerInput): Promise<{
+  changed: boolean;
+}>;
+```
+
+### applyBounce
+
+Marks a hard-bounced address: `customers.email_bounced_at` is set so the delivery handler sends nothing more to it, and a `bounce` withdrawal lands in the consent log with the provider reason. Unknown or already bounced addresses are a no-op (`false`).
+
+```ts
+function applyBounce(ctx: CustomersCtx, email: string, reason: string): Promise<boolean>;
+```
+
+### applyComplaint
+
+The recipient called a mail spam: a granted marketing consent ends, as with the unsubscribe link. Order mail goes on. `false` when there was nothing to end.
+
+```ts
+function applyComplaint(ctx: CustomersCtx, email: string, reason: string): Promise<boolean>;
+```
+
+### bulkTagCustomers
+
+Adds or removes one tag on up to 500 customers in one atomic batch with one audit row.
+
+```ts
+function bulkTagCustomers(ctx: CustomerTagCtx, input: BulkTagCustomersInput): Promise<BulkTagCustomersResult>;
+```
+
+### canSendMarketing
+
+Marketing mail needs a granted latest consent on an address that has not hard-bounced.
+
+```ts
+function canSendMarketing(p: Pick<Platform, "db">, email: string): Promise<boolean>;
+```
+
+### cancelDeletion
+
+Withdraws a pending deletion request; a no-op when none is pending.
+
+```ts
+function cancelDeletion(platform: Db, input: DeletionRequestInput): Promise<{
+  changed: boolean;
+}>;
+```
+
+### checkAnonymizePreconditions
+
+Erasure preconditions: a customer can only be anonymized once every order has reached a terminal state and every return is closed. Anonymizing mid-fulfilment would break shipping and refunds because those snapshots keep referring to the erased identity.
+
+```ts
+function checkAnonymizePreconditions(platform: Platform, customerId: number): Promise<AnonymizePreconditionResult>;
+```
+
+### clearBounce
+
+Clears a hard-bounce mark (`customers.email_bounced_at`) so delivery may try the address again. The consent log is untouched: a previous `bounce` withdrawal stays, and marketing consent is never re-granted here. A no-op on an address that is not bounced writes no audit row.
+
+A channel-scoped miss reads as `NOT_FOUND`; `anonymized` refuses with `CUSTOMER_ANONYMIZED`; a merged source refuses with `CUSTOMER_MERGED`.
+
+```ts
+function clearBounce(platform: Platform, input: ClearBounceInput): Promise<{
+  changed: boolean;
+}>;
+```
+
+### commerceGroupIds
+
+Group ids that go into the customer session: only `affects_commerce` groups (marketing groups do not grow the session or the segment key), ascending, at most 50 (membership writes enforce the cap).
+
+```ts
+function commerceGroupIds(p: Pick<Platform, "db">, customerId: number): Promise<number[]>;
+```
+
+### commerceSession
+
+What a customer's commerce groups bring to pricing, for reads made on their behalf.
+
+```ts
+function commerceSession(p: Pick<Platform, "batch" | "db">, customerId: number): Promise<{
+  groupIds: number[];
+  priceListIds: number[];
+}>;
+```
+
+### compileRule
+
+Compiles a validated rule into a single SQL condition; use it in a `where` over `customers`.
+
+```ts
+function compileRule(rule: Rule, options: CompileRuleOptions): SQL;
+```
+
+### confirmEmail
+
+Applies the link of a confirmation mail; `false` when it has expired or no longer stands for anything, such as a consent withdrawn after the mail was sent.
+
+```ts
+function confirmEmail(ctx: CustomersCtx, signer: EmailConfirmSigner, token: string): Promise<boolean>;
+```
+
+### consentStatements
+
+Append-only log row plus the per-customer state row; both go in the caller's `atomic()`.
+
+```ts
+function consentStatements(p: Pick<Platform, "db">, input: RecordConsentInput, now: number): AtomicStatement[];
+```
+
+### countCustomers
+
+Customers of the channel, within the admin's record policy.
+
+```ts
+function countCustomers(p: Pick<Platform, "batch">, input: {
+  channelId: number;
+  scoped?: SQL;
+}): Promise<number>;
+```
+
+### createAdminCustomer
+
+Admin-created customer (`source = admin`) linked to the request channel: no account, password or invite, and no marketing consent is recorded. The e-mail must be new (`CONFLICT` otherwise). `scope` is the caller's record policy; a customer outside it is refused with `FORBIDDEN`. Audited without PII.
+
+```ts
+function createAdminCustomer(ctx: CustomerAdminCtx, input: CreateAdminCustomerInput, scope?: SQL): Promise<{
+  publicId: string;
+}>;
+```
+
+### createManualGroup
+
+Manual customer group; smart groups are a separate path.
+
+```ts
+function createManualGroup(ctx: CustomerAdminCtx & {
+  channel: {
+    id: number;
+  };
+}, input: CreateManualGroupInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### createSmartGroup
+
+Creates a smart group from a validated rule; membership is evaluated from the rule, not stored.
+
+```ts
+function createSmartGroup(ctx: CustomerAdminCtx, input: CreateSmartGroupInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### createUnsubscribeSigner
+
+```ts
+function createUnsubscribeSigner(secret: string): UnsubscribeSigner;
+```
+
+### currentConsent
+
+The latest e-mail consent row for an address; `null` when none was ever recorded.
+
+```ts
+function currentConsent(p: Pick<Platform, "db">, email: string, purpose?: ConsentPurpose): Promise<CurrentConsent | null>;
+```
+
+### customerConsent
+
+Same as `currentConsent`, by the session customer's id (account area).
+
+```ts
+function customerConsent(p: Pick<Platform, "db">, customerId: number, purpose?: ConsentPurpose): Promise<CurrentConsent | null>;
+```
+
+### deleteAddress
+
+Deletes an address of this customer. A default that points to it is cleared (no other address is picked automatically). Order inside one `atomic()`: clear the defaults (the FK forbids deleting a referenced row), delete, then bump the version guarded by "the address is gone"; all three share the old-version condition.
+
+```ts
+function deleteAddress(ctx: CustomersCtx, input: DeleteAddressInput): Promise<{
+  version: number;
+}>;
+```
+
+### deleteCustomerAddress
+
+```ts
+function deleteCustomerAddress(ctx: CustomerAdminCtx, input: Write & {
+  addressPublicId: string;
+}): Promise<{
+  version: number;
+}>;
+```
+
+### deleteCustomerNote
+
+Hard delete (the table has no soft-delete column); the audit row keeps the trace.
+
+```ts
+function deleteCustomerNote(ctx: CustomerNoteCtx, input: DeleteCustomerNoteInput): Promise<void>;
+```
+
+### deleteManualGroup
+
+Deletes a manual group only when no promotion, price list, tax rate or policy still points at it.
+
+```ts
+function deleteManualGroup(ctx: CustomerAdminCtx, input: {
+  groupPublicId: string;
+}): Promise<{
+  changed: boolean;
+}>;
+```
+
+### deleteSmartGroup
+
+Deletes a smart group only when no promotion, price list, tax rate or policy still points at it.
+
+```ts
+function deleteSmartGroup(ctx: CustomerAdminCtx, input: {
+  groupPublicId: string;
+}): Promise<{
+  changed: boolean;
+}>;
+```
+
+### editCustomerNote
+
+The author alone may edit, and only while `created_at` is inside the 15-minute window.
+
+```ts
+function editCustomerNote(ctx: CustomerNoteCtx, input: EditCustomerNoteInput): Promise<CustomerNoteView>;
+```
+
+### exportCustomerData
+
+Personal data copy of one customer, built from an allow-list of columns: credentials, session or token values, payment provider tokens, admin notes, tags and internal metadata never enter it. Orders (and their returns) are limited to the given channel.
+
+```ts
+function exportCustomerData(platform: Pick<Platform, "db">, input: ExportCustomerDataInput): Promise<{
+  exportedAt: number;
+  truncated: string[];
+  profile: {
+    id: string;
+    email: string;
+    emailVerifiedAt: number | null;
+    firstName: string | null;
+    lastName: string | null;
+    companyName: string | null;
+    phone: string | null;
+    locale: string | null;
+    source: "admin" | "checkout" | "import" | "marketplace" | "register";
+    state: "active" | "anonymized" | "disabled";
+    customFields: {
+      [x: string]: unknown;
+    } | null;
+    deletionRequestedAt: number | null;
+    createdAt: number;
+    updatedAt: number;
+  };
+  addresses: AccountAddress[];
+  paymentMethods: {
+    id: string;
+    handler: string;
+    brand: string | null;
+    last4: string | null;
+    expMonth: number | null;
+    expYear: number | null;
+    isDefault: boolean;
+    createdAt: number;
+  }[];
+  orders: {
+    id: string;
+    number: string;
+    placedAt: number;
+    state: "cancelled" | "completed" | "placed";
+    paymentStatus: "authorized" | "awaiting" | "paid" | "partially_refunded" | "refunded";
+    fulfillmentStatus: "delivered" | "fulfilled" | "partially_fulfilled" | "returned" | "unfulfilled";
+    currency: string;
+    subtotalNet: number;
+    taxTotal: number;
+    discountTotal: number;
+    shippingTotal: number;
+    totalGross: number;
+    shippingAddress: {
+      [x: string]: unknown;
+    } | null;
+    billingAddress: {
+      [x: string]: unknown;
+    } | null;
+    customFields: {
+      [x: string]: unknown;
+    } | null;
+    lang: string;
+    lines: Omit<{
+      key: number;
+      orderKey: number;
+      id: string;
+      name: string;
+// …
+```
+
+### getAccountProfile
+
+The signed-in customer's own profile; the caller passes the session's customer id (ownership).
+
+```ts
+function getAccountProfile(p: Pick<Platform, "db">, customerId: number): Promise<AccountProfile | null>;
+```
+
+### getAdminCustomer
+
+One customer visible through the active channel (`customer_channels` link). A customer outside the channel reads as `null`, which the API maps to 404 so existence does not leak.
+
+```ts
+function getAdminCustomer(p: Pick<Platform, "db">, input: GetAdminCustomerInput): Promise<AdminCustomerProfile | null>;
+```
+
+### getCustomerContact
+
+Everything the admin can correct on a customer, with the version each write must send.
+
+```ts
+function getCustomerContact(p: Pick<Platform, "db">, ref: CustomerRef): Promise<CustomerContact>;
+```
+
+### groupPriceListIds
+
+The lists a customer gets through their commerce groups (`commerceGroupIds`).
+
+```ts
+function groupPriceListIds(p: Pick<Platform, "batch">, groupIds: readonly number[]): Promise<number[]>;
+```
+
+### importCustomers
+
+Customer rows from another system. A new e-mail becomes a customer without an account; a known one keeps everything it has and only gets what was empty. Safe to run twice. `dryRun` writes nothing.
+
+```ts
+function importCustomers(ctx: CustomerAdminCtx, input: {
+  channelId: number;
+  entries: readonly CustomerCsvEntry[];
+  dryRun: boolean;
+  scope?: SQL;
+}): Promise<CustomerImportResult[]>;
+```
+
+### linkUserOnVerified
+
+Binds `customers.user_id` after the account's email is verified. Before that the customer row (and its guest orders) stays unbound, so signing up with someone else's email reveals nothing. The guest row for the same email is reused (one row per email); if there is none, a `source = register` row is created. Returns `null` when the user is not verified, the row is already bound to another user, or the customer is anonymized. A row merged away keeps its email: the user is then bound to the active row it was merged into (also through chains), or to nothing when there is none. A row without a name takes the one given at sign-up.
+
+```ts
+function linkUserOnVerified(ctx: CustomersCtx, input: {
+  userId: number;
+  channelId?: number | null;
+}): Promise<LinkedCustomer | null>;
+```
+
+### listAccountAddresses
+
+Address book of this customer (≤ 20 rows) with the version address writes must send.
+
+```ts
+function listAccountAddresses(p: Pick<Platform, "db">, customerId: number): Promise<{
+  version: number;
+  items: AccountAddress[];
+} | null>;
+```
+
+### listAdminCustomerTags
+
+Distinct tags across the customers visible in one channel with their customer counts, highest first. Drives from `customer_channels_channel_idx` and joins `customer_tags` by customer, capped at `ADMIN_CUSTOMER_TAG_LIMIT` rows so it never scans tag rows outside the channel.
+
+```ts
+function listAdminCustomerTags(platform: Pick<Platform, "batch">, channelId: number, scoped?: SQL): Promise<AdminCustomerTag[]>;
+```
+
+### listAdminCustomers
+
+```ts
+function listAdminCustomers(p: Pick<Platform, "batch">, input: ListAdminCustomersInput): Promise<{
+  items: AdminCustomerListItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### listAdminCustomersQuery
+
+Customers visible through the active channel (`customer_channels.channel_id`), newest first on `(created_at, id)` unless sorted by their orders. The search adds `LIKE` terms over email, names and phone; the term itself is a bound parameter and wildcards are escaped, so no input reaches the SQL text.
+
+```ts
+function listAdminCustomersQuery(input: ListAdminCustomersInput): AtomicStatement;
+```
+
+### listCustomerNotes
+
+Notes of one customer: pinned first, then newest. Unknown/out-of-channel is `NOT_FOUND`.
+
+```ts
+function listCustomerNotes(platform: Pick<Platform, "batch">, input: ListCustomerNotesInput): Promise<CustomerNoteView[]>;
+```
+
+### listGroupMembers
+
+Members of one manual group, visible through the request channel and record policy.
+
+```ts
+function listGroupMembers(p: Pick<Platform, "batch" | "db">, input: ListGroupMembersInput): Promise<{
+  items: AdminCustomerSummary[];
+  nextCursor: string | null;
+}>;
+```
+
+### listManualGroups
+
+Manual groups are store-wide, but their counts are read through the request channel and record policy, so a scoped admin never learns how many customers sit outside their scope.
+
+```ts
+function listManualGroups(p: Pick<Platform, "db">, input: ListManualGroupsInput): Promise<ManualGroupSummary[]>;
+```
+
+### listSmartGroups
+
+Smart groups are store-wide, but their preview counts are read through the request channel and record policy, so a scoped admin never learns how many customers sit outside their scope.
+
+```ts
+function listSmartGroups(p: Pick<Platform, "db" | "batch">, input: ListSmartGroupsInput): Promise<SmartGroupSummary[]>;
+```
+
+### marketingUnsubscribe
+
+Marketing mail footers: the signed link and its `List-Unsubscribe` value, for callers outside notify. Built-in marketing notification types get their footer and one-click headers from the notify delivery handler instead.
+
+```ts
+function marketingUnsubscribe(signer: UnsubscribeSigner, baseUrl: string, email: string): Promise<MarketingUnsubscribe>;
+```
+
+### mergeCustomers
+
+Irreversible customer merge. The preview's validation runs first (channel scope, anonymized/merged/same-customer errors); a blocker refuses (`refuseBlocked`). Then one guarded `atomic()` batch moves everything to the keeper and marks the source `merged_into` + `disabled`. The source row is never deleted (historic orders, legal retention); its stored payment methods stay on it, since provider tokens are bound to the provider-side profile they were created for. No customer stats read model is written anywhere yet, so there is nothing to recompute.
+
+```ts
+function mergeCustomers(platform: Pick<Platform, "db" | "batch" | "atomic">, input: MergeCustomersInput): Promise<{
+  counts: MergeRowCounts;
+}>;
+```
+
+### normalizeBody
+
+Trimmed body, 1..5000 characters as the `customer_notes_body_ck` constraint requires.
+
+```ts
+function normalizeBody(body: string): string;
+```
+
+### normalizeEmail
+
+`customers.email_normalized`: trimmed, Unicode NFC, lowercase (locale-independent). One customer row per normalized email. Provider-specific rules (dots, `+tag`) are not applied: they differ per provider and would merge distinct people.
+
+```ts
+function normalizeEmail(email: string): string;
+```
+
+### normalizeTag
+
+Trim + lowercase; 1..40 characters limited to `[a-z0-9_-:]`.
+
+```ts
+function normalizeTag(value: string): string;
+```
+
+### parseAddress
+
+Validates with the country schema, reading a local phone number with it; invalid input is `INVALID_INPUT`.
+
+```ts
+function parseAddress(input: unknown): Address;
+```
+
+### parseCustomerCsv
+
+Reads customer CSV text; rows without an e-mail keep their line and a reason.
+
+```ts
+function parseCustomerCsv(text: string): {
+  entries: CustomerCsvEntry[];
+  errors: RowError[];
+  dataRows: number;
+};
+```
+
+### pinCustomerNote
+
+Flips `pinned`; the list sorts pinned first. `updated_at` is left alone so `editedAt` stays honest.
+
+```ts
+function pinCustomerNote(ctx: CustomerNoteCtx, input: PinCustomerNoteInput): Promise<CustomerNoteView>;
+```
+
+### previewMerge
+
+Read-only merge preview. Both customers must be visible through the acting channel (same scope as `getAdminCustomer`), distinct, not anonymized and not already merged. Everything is counted in one batched round trip; nothing is written.
+
+```ts
+function previewMerge(platform: Pick<Platform, "batch">, input: MergePreviewInput): Promise<MergePreview>;
+```
+
+### previewRule
+
+Read-only smart-group preview: customers of the channel that the rule matches, counted plus a newest-first sample. Same compiler as evaluation, so the preview equals the eventual membership.
+
+```ts
+function previewRule(p: Pick<Platform, "batch">, input: PreviewRuleInput): Promise<PreviewRuleResult>;
+```
+
+### recordConsent
+
+Records one consent decision: never updates or deletes a log row.
+
+```ts
+function recordConsent(ctx: CustomersCtx, input: RecordConsentInput): Promise<void>;
+```
+
+### removeCustomerTag
+
+Idempotent remove; audits only a real delete.
+
+```ts
+function removeCustomerTag(ctx: CustomerTagCtx, input: RemoveCustomerTagInput): Promise<{
+  removed: boolean;
+}>;
+```
+
+### removeGroupMember
+
+Removes a customer from a manual group; `changed: false` if not a member.
+
+```ts
+function removeGroupMember(ctx: CustomerAdminCtx, input: GroupMemberInput): Promise<{
+  changed: boolean;
+}>;
+```
+
+### renameCustomerTag
+
+Channel-scoped rename of one tag; when `to` already exists on a customer it merges (drops the duplicate). Customers already at `CUSTOMER_TAG_LIMIT` that lack `to` are skipped, not split. One atomic batch (`INSERT OR IGNORE` then `DELETE`) and one audit row on a real change.
+
+```ts
+function renameCustomerTag(ctx: CustomerTagCtx, input: RenameCustomerTagInput): Promise<{
+  changed: number;
+  skipped: number;
+}>;
+```
+
+### renameManualGroup
+
+Edits a manual group's name, description and whether it pays tax; the API layer refuses this for channel-bound or record-scoped admins because the group is store-wide.
+
+```ts
+function renameManualGroup(ctx: CustomerAdminCtx, input: RenameManualGroupInput): Promise<{
+  changed: boolean;
+}>;
+```
+
+### requestDeletion
+
+Customer-initiated erasure request: only stamps `deletion_requested_at` (the first request wins, repeating it keeps the original date). Nothing is anonymized here; `retentionSweep` does that after `DELETION_WAIT_MS` unless the request was cancelled or a legal hold is set.
+
+```ts
+function requestDeletion(platform: Db, input: DeletionRequestInput): Promise<{
+  requestedAt: number;
+  changed: boolean;
+}>;
+```
+
+### retentionSweep
+
+Anonymizes every customer whose deletion request is older than `DELETION_WAIT_MS` and who has no legal hold, one customer at a time through `anonymizeCustomer` (system actor, so each erasure writes its own audit row). Paged by id; a failing customer is logged and skipped, never failing the whole sweep. Returns the number of customers anonymized.
+
+```ts
+function retentionSweep(platform: Platform, input: RetentionSweepInput): Promise<number>;
+```
+
+### saveCustomerAddress
+
+Adds an address or replaces one, and makes it a default when asked.
+
+```ts
+function saveCustomerAddress(ctx: CustomerAdminCtx, input: SaveCustomerAddressInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### setCustomerMarketing
+
+Records what the customer said about marketing e-mail outside the shop. `reason` (where and how they said it) stays in the consent log as the proof. No row is added when nothing changes.
+
+```ts
+function setCustomerMarketing(ctx: CustomerAdminCtx, input: CustomerRef & {
+  granted: boolean;
+  reason: string;
+}): Promise<{
+  changed: boolean;
+}>;
+```
+
+### setCustomerState
+
+Disables or re-enables a customer: only `active <-> disabled`, so `anonymized` can never come back and a merged alias cannot be resurrected. A no-op on the same state writes no audit row. Runs as one `atomic()` batch:
+
+- the customer row flips state with a version bump;
+
+- on disable the customer's sessions (by `customer_id` and `user_id`) are revoked, so an existing   `om_s` cookie stops resolving; the shop session lookup and the sign-in hook already refuse a   non-`active` customer, this removes the rows too;
+
+- the audit row (`customers:disable` / `customers:enable`) carries no PII.
+
+A channel-scoped miss reads as `NOT_FOUND`; `anonymized` refuses with `CUSTOMER_ANONYMIZED`; a merged source refuses with `CUSTOMER_MERGED`.
+
+```ts
+function setCustomerState(platform: Platform, input: SetCustomerStateInput): Promise<{
+  changed: boolean;
+}>;
+```
+
+### setDefaultAddress
+
+Default addresses live on the customer row: structurally one default per kind, one guarded `UPDATE`.
+
+```ts
+function setDefaultAddress(ctx: CustomersCtx, input: SetDefaultAddressInput): Promise<{
+  version: number;
+}>;
+```
+
+### setLegalHold
+
+Sets or clears the legal hold flag. While it is on, anonymization (manual or by the retention sweep) is refused and a pending deletion request just waits. A no-op on the same value writes no audit row; a change writes `customers:legal_hold` without PII.
+
+A channel-scoped miss reads as `NOT_FOUND`; `anonymized` refuses with `CUSTOMER_ANONYMIZED`; a merged source refuses with `CUSTOMER_MERGED`.
+
+```ts
+function setLegalHold(platform: Platform, input: SetLegalHoldInput): Promise<{
+  changed: boolean;
+}>;
+```
+
+### unsubscribe
+
+Applies an unsubscribe token: deletes the address's back-in-stock subscriptions on every channel (also guest ones), matching the global consent, and records `withdrawn` (source `unsubscribe`) unless the latest consent is already withdrawn. Bad tokens and unknown addresses do nothing; the caller answers the same in every case so the response never reveals whether an account exists.
+
+```ts
+function unsubscribe(ctx: CustomersCtx, signer: UnsubscribeSigner, token: string): Promise<void>;
+```
+
+### unsubscribeLink
+
+Link for marketing mail footers; the storefront page posts the token to the shop API.
+
+```ts
+function unsubscribeLink(signer: UnsubscribeSigner, baseUrl: string, email: string): Promise<string>;
+```
+
+### updateAccountProfile
+
+Sets the signed-in customer's own name; `version`-guarded, a blank value is stored as `null`.
+
+```ts
+function updateAccountProfile(ctx: CustomersCtx, input: UpdateAccountProfileInput): Promise<{
+  version: number;
+}>;
+```
+
+### updateAddress
+
+Replaces an address of this customer; `version`-guarded, the customer bump is the last statement.
+
+```ts
+function updateAddress(ctx: CustomersCtx, input: UpdateAddressInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### updateAdminCustomer
+
+Corrects the customer's name, phone or e-mail. A customer with an account signs in with the e-mail, so it is refused there; a new e-mail starts unverified and without an old bounce mark.
+
+```ts
+function updateAdminCustomer(ctx: CustomerAdminCtx, input: UpdateAdminCustomerInput): Promise<{
+  version: number;
+}>;
+```
+
+### updateSmartGroup
+
+Renames a smart group or replaces its rule; nothing is written when the input changes nothing.
+
+```ts
+function updateSmartGroup(ctx: CustomerAdminCtx, input: UpdateSmartGroupInput): Promise<{
+  changed: boolean;
+}>;
+```
+
+### upsertCheckoutCustomer
+
+Guest checkout: finds the customer by `email_normalized`, otherwise creates a guest row (`user_id` empty, `source = checkout`). An existing row is &#42;&#42;never&#42;&#42; changed: without login, checkout does not touch the profile or the address book (the order keeps its own address snapshot). Marketplace customers are written by their own import path with `source = marketplace`; this function never creates them. The unique index on `email_normalized` decides races (`ON CONFLICT DO NOTHING`, then read). A row merged away keeps its email, so the order goes to the row it was merged into (also through chains).
+
+```ts
+function upsertCheckoutCustomer(ctx: CustomersCtx, input: UpsertCheckoutCustomerInput): Promise<UpsertCheckoutCustomerResult>;
+```
+
+### validateRule
+
+Validates and normalizes a smart-group rule. Never touches the database.
+
+```ts
+function validateRule(input: unknown): ValidateRuleResult;
+```
+
+## Errors and classes
+
+### CustomerError
+
+```ts
+class CustomerError extends DomainError<CustomerErrorCode> {
+  readonly code: CustomerErrorCode;
+  constructor(code: CustomerErrorCode, message: string, data?: Record<string, unknown>);
+}
+```
+
+### CustomerNoteError
+
+Expected note errors carry a stable `code` (same pattern as order notes).
+
+```ts
+class CustomerNoteError extends DomainError<CustomerNoteErrorCode> {
+  readonly code: CustomerNoteErrorCode;
+  constructor(code: CustomerNoteErrorCode, message: string);
+}
+```
+
+## Values
+
+### ADDRESS_LIMIT
+
+At most 20 addresses per customer.
+
+```ts
+const ADDRESS_LIMIT = 20;
+```
+
+### ADDRESS_LIMIT_BLOCKER
+
+```ts
+const ADDRESS_LIMIT_BLOCKER = "ADDRESS_LIMIT_EXCEEDED";
+```
+
+### ADMIN_CUSTOMER_PAGE_MAX
+
+```ts
+const ADMIN_CUSTOMER_PAGE_MAX = 100;
+```
+
+### ADMIN_CUSTOMER_TAG_LIMIT
+
+```ts
+const ADMIN_CUSTOMER_TAG_LIMIT = 200;
+```
+
+### BULK_TAG_MAX_CUSTOMERS
+
+```ts
+const BULK_TAG_MAX_CUSTOMERS = 500;
+```
+
+### COMMERCE_GROUP_LIMIT
+
+Session size cap: at most 50 commerce groups per customer.
+
+```ts
+const COMMERCE_GROUP_LIMIT = 50;
+```
+
+### CUSTOMER_EXPORT_LIMITS
+
+Row caps per section; a capped section is named in `truncated`.
+
+```ts
+const CUSTOMER_EXPORT_LIMITS: {
+  readonly entitlements: 500;
+  readonly documents: 500;
+  readonly carts: 100;
+  readonly cartLines: 2000;
+  readonly reservations: 100;
+  readonly storeCredit: 1000;
+  readonly giftCards: 500;
+  readonly couponUsage: 500;
+  readonly companies: 100;
+  readonly orders: 500;
+  readonly orderLines: 5000;
+  readonly returns: 500;
+  readonly consents: 1000;
+  readonly favourites: 500;
+  readonly reviews: 500;
+  readonly backInStock: 500;
+};
+```
+
+### CUSTOMER_IMPORT_MAX_ROWS
+
+Rows of one request; each new customer takes a write of its own.
+
+```ts
+const CUSTOMER_IMPORT_MAX_ROWS = 50;
+```
+
+### CUSTOMER_NOTE_EDIT_WINDOW_MS
+
+The author may edit for 15 minutes (same rule as order notes).
+
+```ts
+const CUSTOMER_NOTE_EDIT_WINDOW_MS: number;
+```
+
+### CUSTOMER_TAG_LIMIT
+
+```ts
+const CUSTOMER_TAG_LIMIT = 30;
+```
+
+### CUSTOMER_TAG_MAX_LENGTH
+
+```ts
+const CUSTOMER_TAG_MAX_LENGTH = 40;
+```
+
+### DAY_MS
+
+```ts
+const DAY_MS = 86400000;
+```
+
+### DELETION_WAIT_MS
+
+Waiting period between a deletion request and the retention sweep anonymizing the customer.
+
+```ts
+const DELETION_WAIT_MS: number;
+```
+
+### MARKETING_EMAIL_CONSENT
+
+Checkout consent code (`shop.checkout.reserve` `consents[]`) that grants marketing e-mail.
+
+```ts
+const MARKETING_EMAIL_CONSENT = "marketing_email";
+```
+
+### PREVIEW_SAMPLE_SIZE
+
+```ts
+const PREVIEW_SAMPLE_SIZE = 10;
+```
+
+### RULE_MAX_CONDITIONS
+
+```ts
+const RULE_MAX_CONDITIONS = 12;
+```
+
+### RULE_MAX_DEPTH
+
+```ts
+const RULE_MAX_DEPTH = 5;
+```
+
+### SMART_GROUP_LIMIT
+
+At most 20 smart groups.
+
+```ts
+const SMART_GROUP_LIMIT = 20;
+```
+
+### addressSchema
+
+```ts
+const addressSchema: z.ZodObject<{
+  label: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  firstName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  lastName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  company: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  addressLine1: z.ZodString;
+  addressLine2: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  city: z.ZodString;
+  region: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  district: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  postalCode: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  country: z.ZodPipe<z.ZodString, z.ZodTransform<string, string>>;
+  phone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  taxId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  taxIdType: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  customFields: z.ZodOptional<z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
+}, z.core.$strip>;
+```
+
+## Types
+
+### AccountAddress
+
+```ts
+type AccountAddress = {
+  publicId: string;
+  label: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  company: string | null;
+  addressLine1: string;
+  addressLine2: string | null;
+  city: string;
+  region: string | null;
+  district: string | null;
+  postalCode: string | null;
+  country: string;
+  phone: string | null;
+  taxId: string | null;
+  taxIdType: string | null;
+  isDefaultShipping: boolean;
+  isDefaultBilling: boolean;
+};
+```
+
+### AccountProfile
+
+```ts
+type AccountProfile = {
+  publicId: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  locale: string | null;
+  version: number;
+  /** Pending erasure request clock, or `null` when none is pending. */
+  deletionRequestedAt: number | null;
+};
+```
+
+### AddAddressInput
+
+```ts
+type AddAddressInput = AddressWriteBase & {
+  address: unknown;
+  /** Also make it the default shipping / billing address. */
+  defaultShipping?: boolean;
+  defaultBilling?: boolean;
+};
+```
+
+### AddCustomerNoteInput
+
+```ts
+type AddCustomerNoteInput = Scope & {
+  body: string;
+};
+```
+
+### AddCustomerTagInput
+
+```ts
+type AddCustomerTagInput = Scope & {
+  tag: string;
+};
+```
+
+### AdminCustomerOrder
+
+```ts
+type AdminCustomerOrder = {
+  publicId: string;
+  number: string;
+  placedAt: number;
+  state: string;
+  totalGross: number;
+};
+```
+
+### AdminCustomerProfile
+
+```ts
+type AdminCustomerProfile = {
+  publicId: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  state: string;
+  createdAt: number;
+  /** Set when the address hard-bounced; delivery skips it until cleared. */
+  emailBouncedAt: number | null;
+  groups: string[];
+  tags: string[];
+  addressCount: number;
+  defaultAddressCount: number;
+  orderCount: number;
+  /** Paid gross total of the customer's orders in the channel currency. */
+  paidTotal: number;
+  currency: string;
+  lastOrders: AdminCustomerOrder[];
+  deletionRequestedAt: number | null;
+  legalHold: boolean;
+};
+```
+
+### AdminCustomerSummary
+
+```ts
+type AdminCustomerSummary = {
+  publicId: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  state: string;
+  createdAt: number;
+};
+```
+
+### AdminCustomerTag
+
+```ts
+type AdminCustomerTag = {
+  tag: string;
+  customerCount: number;
+};
+```
+
+### AdminExportCustomerDataInput
+
+```ts
+type AdminExportCustomerDataInput = {
+  customerPublicId: string;
+  channelId: number;
+  now: number;
+  requestId?: string;
+  actor?: CtxActor;
+};
+```
+
+### AnonymizeBlockerKind
+
+Blocker kinds reported by the erasure preconditions (no ids or personal data); `pending_payments` comes from `anonymizeReservations.ts`.
+
+```ts
+type AnonymizeBlockerKind = "open_orders" | "open_returns" | "pending_payments";
+```
+
+### AnonymizeCustomerInput
+
+```ts
+type AnonymizeCustomerInput = {
+  customerPublicId: string;
+  channelId: number;
+  /** Request clock; defaults to `Date.now()` when called outside a request context. */
+  now?: number;
+  requestId?: string;
+  actor?: CtxActor;
+  /** Checkout's release write; without it any open reservation refuses the erasure. */
+  releaseReservation?: ReservationReleaser;
+};
+```
+
+### AnonymizePreconditionResult
+
+```ts
+type AnonymizePreconditionResult = {
+  openOrders: number;
+  openReturns: number;
+  blockers: AnonymizeBlockerKind[];
+};
+```
+
+### BulkTagCustomersInput
+
+```ts
+type BulkTagCustomersInput = {
+  tag: string;
+  action: "add" | "remove";
+  customerIds: string[];
+};
+```
+
+### BulkTagCustomersResult
+
+`changed`: tag really added/removed; `unchanged`: already in the requested state; `missing`: unknown or outside the admin's channel (single-tag `NOT_FOUND`); `skipped`: anonymized (single-tag `CONFLICT`) or, on add, already at `CUSTOMER_TAG_LIMIT` (single-tag `LIMIT_EXCEEDED`).
+
+```ts
+type BulkTagCustomersResult = {
+  changed: number;
+  unchanged: number;
+  missing: number;
+  skipped: number;
+};
+```
+
+### ClearBounceInput
+
+```ts
+type ClearBounceInput = {
+  customerPublicId: string;
+  channelId: number;
+  /** Request clock; defaults to `Date.now()` when called outside a request context. */
+  now?: number;
+  requestId?: string;
+  actor?: CtxActor;
+};
+```
+
+### CompileRuleOptions
+
+```ts
+type CompileRuleOptions = {
+  now: number;
+  channelId: number;
+};
+```
+
+### Cond
+
+```ts
+type Cond = LeafCondition | RuleGroup;
+```
+
+### ConsentCondition
+
+```ts
+type ConsentCondition = z.infer<typeof consentSchema>;
+```
+
+### ConsentPurpose
+
+```ts
+type ConsentPurpose = (typeof consentPurposes)[number];
+```
+
+### ConsentSource
+
+```ts
+type ConsentSource = (typeof consentSources)[number];
+```
+
+### CountCondition
+
+```ts
+type CountCondition = z.infer<typeof countSchema>;
+```
+
+### CountryCondition
+
+```ts
+type CountryCondition = z.infer<typeof countrySchema>;
+```
+
+### CreateAdminCustomerInput
+
+```ts
+type CreateAdminCustomerInput = UpsertCheckoutCustomerInput;
+```
+
+### CreateManualGroupInput
+
+```ts
+type CreateManualGroupInput = {
+  name: string;
+  description?: string | null;
+  /** Price list / promotion / tax / payment target: the group enters the customer session. */
+  affectsCommerce: boolean;
+  /** Members pay no tax; needs `affectsCommerce`. */
+  taxExempt?: boolean;
+  /** Public id of a smart group whose members of this moment it starts with. */
+  membersOf?: string;
+};
+```
+
+### CreateSmartGroupInput
+
+```ts
+type CreateSmartGroupInput = {
+  name: string;
+  description?: string | null;
+  /** Untrusted rule JSON; validated here so the API and the agent share one check. */
+  rule: unknown;
+};
+```
+
+### CurrentConsent
+
+```ts
+type CurrentConsent = {
+  granted: boolean;
+  source: ConsentSource;
+  createdAt: number;
+};
+```
+
+### CustomerAddress
+
+```ts
+type CustomerAddress = z.output<typeof addressSchema>;
+```
+
+### CustomerAddressInput
+
+```ts
+type CustomerAddressInput = z.input<typeof addressSchema>;
+```
+
+### CustomerAdminCtx
+
+Manual group writes come from the admin side; the actor goes to the audit row.
+
+```ts
+type CustomerAdminCtx = CustomersCtx & Pick<Ctx, "actor">;
+```
+
+### CustomerContact
+
+```ts
+type CustomerContact = {
+  version: number;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  /** Signs in with this e-mail, so only the customer can change it. */
+  hasAccount: boolean;
+  /** Latest answer about marketing e-mail; `null` when it was never asked. */
+  marketing: CurrentConsent | null;
+  addresses: AccountAddress[];
+};
+```
+
+### CustomerCsvEntry
+
+```ts
+type CustomerCsvEntry = {
+  line: number;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  tags: string[];
+  /** `true` only for a clear yes. */
+  acceptsMarketing: boolean;
+  /** `null` when the row has no street. */
+  address: Record<string, string> | null;
+};
+```
+
+### CustomerDataExport
+
+```ts
+type CustomerDataExport = NonNullable<Awaited<ReturnType<typeof exportCustomerData>>>;
+```
+
+### CustomerErrorCode
+
+Expected customer errors carry a `code` (mapped to HTTP status in the API layer).
+
+```ts
+type CustomerErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "FORBIDDEN" | "CONFLICT" | "LEGAL_HOLD" | "LIMIT_EXCEEDED" | "SAME_CUSTOMER" | "CUSTOMER_ANONYMIZED" | "CUSTOMER_MERGED" | "ANONYMIZE_BLOCKED" | "MERGE_BLOCKED";
+```
+
+### CustomerImportResult
+
+```ts
+type CustomerImportResult = {
+  line: number;
+  ok: true;
+  status: "created" | "updated" | "unchanged";
+  publicId: string | null;
+} | {
+  line: number;
+  ok: false;
+  code: string;
+  message: string;
+};
+```
+
+### CustomerNoteCtx
+
+The `Ctx` part of note writes: channel-scoped, audited like the other admin writes.
+
+```ts
+type CustomerNoteCtx = {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+  channelId: number;
+};
+```
+
+### CustomerNoteErrorCode
+
+```ts
+type CustomerNoteErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "FORBIDDEN" | "EDIT_WINDOW_EXPIRED" | "CONFLICT";
+```
+
+### CustomerNoteView
+
+```ts
+type CustomerNoteView = {
+  id: number;
+  body: string;
+  pinned: boolean;
+  authorId: number;
+  authorName: string;
+  createdAt: number;
+  editedAt: number | null;
+};
+```
+
+### CustomerRef
+
+```ts
+type CustomerRef = {
+  customerPublicId: string;
+  channelId: number;
+};
+```
+
+### CustomerStateAction
+
+```ts
+type CustomerStateAction = "disable" | "enable";
+```
+
+### CustomerTagCtx
+
+```ts
+type CustomerTagCtx = {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+  channelId: number;
+};
+```
+
+### CustomersCtx
+
+The part of `Ctx` customer writes need.
+
+```ts
+type CustomersCtx = Pick<Ctx, "platform" | "now" | "requestId">;
+```
+
+### DateCondition
+
+```ts
+type DateCondition = z.infer<typeof dateSchema>;
+```
+
+### DeleteAddressInput
+
+```ts
+type DeleteAddressInput = AddressWriteBase & {
+  publicId: string;
+};
+```
+
+### DeleteCustomerNoteInput
+
+```ts
+type DeleteCustomerNoteInput = Scope & {
+  noteId: number;
+};
+```
+
+### DeletionRequestInput
+
+```ts
+type DeletionRequestInput = {
+  customerId: number;
+  /** Request clock; defaults to `Date.now()`. */
+  now?: number;
+};
+```
+
+### EditCustomerNoteInput
+
+```ts
+type EditCustomerNoteInput = Scope & {
+  noteId: number;
+  body: string;
+};
+```
+
+### ExportCustomerDataInput
+
+```ts
+type ExportCustomerDataInput = {
+  customerId: number;
+  channelId: number;
+  now: number;
+};
+```
+
+### FlagCondition
+
+```ts
+type FlagCondition = z.infer<typeof flagSchema>;
+```
+
+### GetAdminCustomerInput
+
+```ts
+type GetAdminCustomerInput = {
+  customerPublicId: string;
+  channelId: number;
+  /** Active channel currency; only matching paid orders count toward `paidTotal`. */
+  currency: string;
+};
+```
+
+### GroupMemberInput
+
+```ts
+type GroupMemberInput = {
+  groupPublicId: string;
+  customerPublicId: string;
+};
+```
+
+### LabelCondition
+
+```ts
+type LabelCondition = z.infer<typeof labelSchema>;
+```
+
+### LeafCondition
+
+```ts
+type LeafCondition = CountCondition | TotalPaidCondition | DateCondition | FlagCondition | CountryCondition | LabelCondition | SourceCondition | ConsentCondition;
+```
+
+### LinkedCustomer
+
+```ts
+type LinkedCustomer = {
+  customerId: number;
+  publicId: string;
+};
+```
+
+### ListAdminCustomersInput
+
+```ts
+type ListAdminCustomersInput = {
+  /** Newest customers first when left out. A cursor belongs to the sort it was made with. */
+  sort?: CustomerSort;
+  ascending?: boolean;
+  /** The channel's currency, for `paidTotal`; other currencies are not added up. */
+  currency?: string;
+  channelId: number;
+  /** Free text over email, first/last name and phone; capped at 100 characters. */
+  q?: string;
+  /** The caller may not read contacts: e-mail and phone match only when typed in full. */
+  exactContact?: boolean;
+  state?: string;
+  /** Exact tag match through `customer_tags_tag_idx`; normalized to trim + lowercase. */
+  tag?: string;
+  cursor?: string;
+  limit?: number;
+  /** Extra condition on `customers` (the admin's record policy); omitted means none. */
+  scoped?: SQL;
+  /** Only customers that are members of this manual group. */
+  groupPublicId?: string;
+};
+```
+
+### ListCustomerNotesInput
+
+```ts
+type ListCustomerNotesInput = {
+  customerPublicId: string;
+  channelId: number;
+};
+```
+
+### ListGroupMembersInput
+
+```ts
+type ListGroupMembersInput = {
+  groupPublicId: string;
+  channelId: number;
+  cursor?: string;
+  limit?: number;
+  /** The admin's `customers` record policy. */
+  scoped?: SQL;
+};
+```
+
+### ListManualGroupsInput
+
+```ts
+type ListManualGroupsInput = {
+  channelId: number;
+  /** The admin's `customers` record policy; the member count only covers those customers. */
+  scoped?: SQL;
+};
+```
+
+### ListSmartGroupsInput
+
+```ts
+type ListSmartGroupsInput = {
+  channelId: number;
+  now: number;
+  /** The admin's `customers` record policy; the preview count only covers those customers. */
+  scoped?: SQL;
+};
+```
+
+### ManualGroupSummary
+
+```ts
+type ManualGroupSummary = {
+  publicId: string;
+  name: string;
+  description: string | null;
+  affectsCommerce: boolean;
+  taxExempt: boolean;
+  memberCount: number;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### MarketingUnsubscribe
+
+Footer link plus the header value a mail provider may attach.
+
+```ts
+type MarketingUnsubscribe = {
+  /** Absolute storefront URL to put in the mail footer. */
+  link: string;
+  /** `List-Unsubscribe` value; only forward it when the provider can send custom headers. */
+  headers: Readonly<Record<string, string>>;
+};
+```
+
+### MergeCustomersInput
+
+```ts
+type MergeCustomersInput = MergePreviewInput & {
+  /** Request clock; defaults to `Date.now()` when called outside a request context. */
+  now?: number;
+  requestId?: string;
+  actor?: CtxActor;
+};
+```
+
+### PinCustomerNoteInput
+
+```ts
+type PinCustomerNoteInput = Scope & {
+  noteId: number;
+};
+```
+
+### PreviewRuleInput
+
+```ts
+type PreviewRuleInput = {
+  /** Untrusted rule JSON; validated here so the API and the agent share one check. */
+  rule: unknown;
+  channelId: number;
+  now: number;
+  /** Extra condition on `customers` (the admin's record policy); omitted means none. */
+  scoped?: SQL;
+};
+```
+
+### PreviewRuleResult
+
+```ts
+type PreviewRuleResult = {
+  count: number;
+  sample: AdminCustomerSummary[];
+};
+```
+
+### RecordConsentInput
+
+```ts
+type RecordConsentInput = {
+  customerId: number;
+  granted: boolean;
+  source: ConsentSource;
+  /** Defaults to `marketing`; only the e-mail channel is delivered today. */
+  purpose?: ConsentPurpose;
+  /** Required by the schema when `source = admin`. */
+  reason?: string | null;
+  /** Legal text version the customer saw, when known. */
+  textVersion?: string | null;
+};
+```
+
+### RemoveCustomerTagInput
+
+```ts
+type RemoveCustomerTagInput = Scope & {
+  tag: string;
+};
+```
+
+### RenameCustomerTagInput
+
+```ts
+type RenameCustomerTagInput = {
+  from: string;
+  to: string;
+};
+```
+
+### RenameManualGroupInput
+
+```ts
+type RenameManualGroupInput = {
+  groupPublicId: string;
+  name?: string;
+  description?: string | null;
+  taxExempt?: boolean;
+};
+```
+
+### ReservationReleaser
+
+Builds the checkout release write for one reservation (checkout's `releaseReservationStatements`), bound to `when`. Injected by the caller: customers may not import checkout.
+
+```ts
+type ReservationReleaser = (reservation: {
+  id: number;
+  snapshot: unknown;
+}, now: number, opts: {
+  when: SQL;
+}) => AtomicStatement[];
+```
+
+### RetentionSweepInput
+
+```ts
+type RetentionSweepInput = {
+  now: number;
+  /** Rows read per page; the sweep keeps paging until no due customer is left. */
+  pageSize?: number;
+  /** Checkout's release write, so reservations whose hold ran out are released. */
+  releaseReservation?: ReservationReleaser;
+};
+```
+
+### Rule
+
+```ts
+type Rule = RuleGroup;
+```
+
+### RuleGroup
+
+```ts
+type RuleGroup = {
+  all?: Cond[];
+  any?: Cond[];
+};
+```
+
+### SaveCustomerAddressInput
+
+```ts
+type SaveCustomerAddressInput = Write & {
+  /** Absent for a new address. */
+  addressPublicId?: string;
+  address: unknown;
+  defaultShipping?: boolean;
+  defaultBilling?: boolean;
+};
+```
+
+### SetCustomerStateInput
+
+```ts
+type SetCustomerStateInput = {
+  customerPublicId: string;
+  channelId: number;
+  action: CustomerStateAction;
+  /** Request clock; defaults to `Date.now()` when called outside a request context. */
+  now?: number;
+  requestId?: string;
+  actor?: CtxActor;
+};
+```
+
+### SetDefaultAddressInput
+
+```ts
+type SetDefaultAddressInput = AddressWriteBase & {
+  publicId: string;
+  kind: "shipping" | "billing";
+};
+```
+
+### SetLegalHoldInput
+
+```ts
+type SetLegalHoldInput = {
+  customerPublicId: string;
+  channelId: number;
+  on: boolean;
+  /** Request clock; defaults to `Date.now()` when called outside a request context. */
+  now?: number;
+  requestId?: string;
+  actor?: CtxActor;
+};
+```
+
+### SmartGroupSummary
+
+```ts
+type SmartGroupSummary = {
+  publicId: string;
+  name: string;
+  description: string | null;
+  affectsCommerce: boolean;
+  rule: Record<string, unknown>;
+  ruleVersion: number;
+  memberCount: number;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### SourceCondition
+
+```ts
+type SourceCondition = z.infer<typeof sourceSchema>;
+```
+
+### TotalPaidCondition
+
+```ts
+type TotalPaidCondition = z.infer<typeof totalPaidSchema>;
+```
+
+### UnsubscribeSigner
+
+```ts
+type UnsubscribeSigner = {
+  sign(email: string): Promise<string>;
+  /** The normalized address when the signature holds, else `null`. */
+  verify(token: string): Promise<string | null>;
+};
+```
+
+### UpdateAccountProfileInput
+
+```ts
+type UpdateAccountProfileInput = {
+  /** The session's customer id (ownership); never taken from request input. */
+  customerId: number;
+  version: number;
+  firstName?: string | null;
+  lastName?: string | null;
+};
+```
+
+### UpdateAddressInput
+
+```ts
+type UpdateAddressInput = AddressWriteBase & {
+  publicId: string;
+  address: unknown;
+};
+```
+
+### UpdateAdminCustomerInput
+
+```ts
+type UpdateAdminCustomerInput = Write & {
+  email?: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  phone?: string | null;
+};
+```
+
+### UpdateSmartGroupInput
+
+```ts
+type UpdateSmartGroupInput = {
+  groupPublicId: string;
+  name?: string;
+  description?: string | null;
+  /** Untrusted rule JSON; a replacement bumps `ruleVersion`. */
+  rule?: unknown;
+};
+```
+
+### UpsertCheckoutCustomerInput
+
+```ts
+type UpsertCheckoutCustomerInput = {
+  email: string;
+  channelId: number;
+  firstName?: string | null;
+  lastName?: string | null;
+  phone?: string | null;
+  locale?: string | null;
+};
+```
+
+### UpsertCheckoutCustomerResult
+
+```ts
+type UpsertCheckoutCustomerResult = {
+  customerId: number;
+  publicId: string;
+  created: boolean;
+};
+```
+
+### ValidateRuleResult
+
+```ts
+type ValidateRuleResult = {
+  ok: true;
+  rule: Rule;
+} | {
+  ok: false;
+  errors: string[];
+};
+```

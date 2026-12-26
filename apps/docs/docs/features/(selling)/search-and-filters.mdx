@@ -1,0 +1,34 @@
+---
+title: "How do shoppers find products?"
+description: "What the search of the shop understands, how filters and sorting work, and what it does not do."
+sidebar:
+  label: "Search and filters"
+---
+
+The search works without an outside service. It is part of the shop's own database, so there is nothing to connect and nothing to pay.
+
+## What does the search understand?
+
+- **Beginnings of words:** `teap` finds *teapot*.
+- **Letters with and without marks:** `isik` finds *ışık*, and `cafe` finds *café*.
+- **Several words:** all of them have to appear, in any order. The first eight count.
+- **More than the name:** the SKU, the filter values and the description count as well.
+- **The language of the page:** a German page searches the German texts.
+
+The best matches come first. Shoppers can sort by price, name, newest or best selling instead.
+
+## How do filters work?
+
+Filters come from [facets](/store/collections#how-do-you-add-filters-to-the-shop), such as material or season. They show on collections and in the search, with the number of products behind each value. Several values can be chosen together.
+
+## What does a member of a company see?
+
+The same products with [their own prices](/features/contract-prices).
+
+## How fast does a change appear?
+
+Saving a product puts it into the search index right away. Developers find how the index is built in [Catalog](/develop/commerce-catalog).
+
+## What is missing?
+
+It does not correct typing errors, knows no synonyms, and does not place chosen products at the top. The core has a place for an outside search engine, but no ready module fills it yet.

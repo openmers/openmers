@@ -1,0 +1,23 @@
+---
+title: "Tables: Staff invites"
+description: "admin_invites"
+sidebar:
+  label: "Staff invites"
+---
+
+## admin_invites
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `token_hash` | text |  |  |
+| `expires_at` | integer |  |  |
+| `accepted_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `admin_invites_hash_uq`: `token_hash` (unique)
+- `admin_invites_admin_user_idx`: `admin_user_id`, `accepted_at`
+- `admin_invites_expires_idx`: `expires_at`

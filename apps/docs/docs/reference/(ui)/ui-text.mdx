@@ -1,0 +1,33 @@
+---
+title: "Text"
+description: "A paragraph or a word."
+sidebar:
+  label: "Text"
+---
+
+![Text](/components/ui-text.webp)
+
+## Example
+
+```tsx
+import { Text } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-1">
+      <Text weight="plus">Blue mug</Text>
+      <Text size="small">Stoneware, 300 ml</Text>
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### Text
+
+```ts
+function Text(props: ComponentProps<"p"> & TextVariants & {
+  as?: "p" | "span" | "div";
+}): JSX.Element;
+```

@@ -1,0 +1,27 @@
+---
+title: "Tables: Markets"
+description: "markets"
+sidebar:
+  label: "Markets"
+---
+
+## markets
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text |  |  |
+| `currency` | text |  |  |
+| `lang` | text |  |  |
+| `enabled` | integer | has a default |  |
+| `position` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `markets_public_id_uq`: `public_id` (unique)
+- `markets_channel_name_uq`: `channel_id`, `name` (unique)
+- `markets_channel_position_idx`: `channel_id`, `position`

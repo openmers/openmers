@@ -1,0 +1,476 @@
+---
+title: "Core: Shipping"
+description: "Zones, methods and price calculation."
+sidebar:
+  label: "Shipping"
+---
+
+```ts
+import { createShippingMethod } from "@openmers/core"
+```
+
+## Functions
+
+### createShippingMethod
+
+Shipping method + default channel link + audit + `shipping_method.changed` in one `atomic()`. A new method is linked to the caller's channel; use `setShippingMethodChannels` for other channels or an empty set. Calculator arguments are validated against the built-in calculators and every reference (zone, tax category, pickup location) must exist.
+
+```ts
+function createShippingMethod(ctx: ShippingMethodAdminCtx, input: CreateShippingMethodInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### deleteShippingMethod
+
+Hard delete guarded by "no cart and no order shipping line references it": a method that was ever selected is kept. Channel links are removed first, then the method.
+
+```ts
+function deleteShippingMethod(ctx: ShippingMethodAdminCtx, input: {
+  publicId: string;
+}): Promise<{
+  publicId: string;
+}>;
+```
+
+### deliveryCountries
+
+Countries the channel's methods deliver to, sorted; `null` when one of them ships everywhere or the channel has no method at all (pure).
+
+```ts
+function deliveryCountries(methods: readonly Pick<ShippingMethod, "zoneId" | "channelIds">[], channelId: number, zones: readonly Zone[]): string[] | null;
+```
+
+### deliveryWindow
+
+The first and last day a parcel ordered now arrives, as calendar dates of the shop; `null` = unknown.
+
+```ts
+function deliveryWindow(estimates: DeliveryEstimates, methodId: string, now: number, timeZone: string): {
+  from: string;
+  to: string;
+} | null;
+```
+
+### duplicateShippingMethod
+
+Inactive copy of a shipping method in one `atomic()`: zone, checker rules, calculator rates, tax category and pickup location are copied and the name gets " (copy)". No channel links, so it is offered nowhere until assigned.
+
+```ts
+function duplicateShippingMethod(ctx: ShippingMethodAdminCtx, input: {
+  publicId: string;
+}): Promise<{
+  publicId: string;
+}>;
+```
+
+### getShippingMethod
+
+Normalized read for admin: the method row plus its channel `public_id`s and reference `public_id`s.
+
+```ts
+function getShippingMethod(ctx: Pick<ShippingMethodAdminCtx, "platform">, publicId: string): Promise<ShippingMethodDetail | null>;
+```
+
+### getShippingOptions
+
+```ts
+function getShippingOptions(db: Db, channelId: number): Promise<ShippingOptions>;
+```
+
+### listShippingMethods
+
+Keyset page over shipping methods linked to the request channel plus unassigned methods (linked to no channel, so they are offered nowhere but stay editable here); methods linked only to other channels are hidden, `(updated_at, public_id)` descending.
+
+```ts
+function listShippingMethods(ctx: Pick<ShippingMethodAdminCtx, "platform" | "channel">, input?: ListShippingMethodsInput): Promise<{
+  items: ShippingMethodListItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### loadShippingMethods
+
+Shipping methods + channel links, in one round trip via `batch` (kept in memory).
+
+```ts
+function loadShippingMethods(p: Pick<Platform, "db" | "batch">): Promise<ShippingMethod[]>;
+```
+
+### pickupEligible
+
+Store pickup eligibility: the method's warehouse has sellable stock for each physical item's quantity (`stockNeeds`); untracked variants always pass. The warehouse `pickup_enabled` check lives in the caller's method list.
+
+```ts
+function pickupEligible(method: Pick<ShippingMethod, "pickupLocationId">, lines: readonly ShipLine[], stockAt: StockAt): boolean;
+```
+
+### quoteShipping
+
+Shipping options. Only physical items are weighed (in a mixed cart digital items do not count toward shipping); with no physical item no shipping is needed. Of the channel-linked methods, those eligible by zone (warehouse stock for store pickup) and whose calculator returns a result, sorted by fee, then changed by the shop's rules. While the cart has no address, a zoned method is matched only against `fallbackZoneId` (the channel's default shipping zone) by id. Its own limits (`withinLimits`) come on top. A method with the checker of an app or a non-built-in calculator (live rate app) is not offered here; the hook port is separate work.
+
+```ts
+function quoteShipping(input: QuoteInput): Quote;
+```
+
+### setShippingMethodChannels
+
+Replaces the method's channel set in one `atomic()`: the old links are deleted and the resolved set is inserted. An empty `channelIds` is allowed and means the method is offered nowhere.
+
+```ts
+function setShippingMethodChannels(ctx: ShippingMethodAdminCtx, input: SetShippingMethodChannelsInput): Promise<{
+  publicId: string;
+  channelIds: string[];
+}>;
+```
+
+### updateShippingMethod
+
+Update: every reference is resolved and the effective calculator pair is validated before the write. There is no version column on `shipping_methods`, so the update is last-write-wins; a concurrently deleted row writes nothing and returns `NOT_FOUND`.
+
+```ts
+function updateShippingMethod(ctx: ShippingMethodAdminCtx, input: UpdateShippingMethodInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### updateShippingOptions
+
+Applies a partial patch and writes the merged setting (audited).
+
+```ts
+function updateShippingOptions(p: Pick<Platform, "db" | "atomic">, channelId: number, patch: Partial<ShippingOptions>, now: number, actor: AuditActor): Promise<ShippingOptions>;
+```
+
+### zoneEligible
+
+Zone eligibility (pure): a method without zones ships everywhere; a zoned method only if the address is in that zone. With no address yet, a zoned method is eligible only when its zone id equals the channel's fallback zone id (`fallbackZoneId`), matched by id rather than by address. Without a fallback it is not eligible. The zone table is shared with tax (`zones`).
+
+```ts
+function zoneEligible(method: Pick<ShippingMethod, "zoneId">, address: Address | null, zones: readonly Zone[], fallbackZoneId?: number | null): boolean;
+```
+
+## Errors and classes
+
+### ShippingMethodAdminError
+
+```ts
+class ShippingMethodAdminError extends DomainError<ShippingMethodAdminErrorCode> {
+  readonly code: ShippingMethodAdminErrorCode;
+  constructor(code: ShippingMethodAdminErrorCode, message: string);
+}
+```
+
+## Values
+
+### BUILT_IN_CALCULATORS
+
+Built-in calculators, `code` → definition (no queries).
+
+```ts
+const BUILT_IN_CALCULATORS: ReadonlyMap<string, CalculatorDef<never>>;
+```
+
+### LIMITS_CHECKER
+
+`checker_code` of the built-in limits, e.g. for local delivery.
+
+```ts
+const LIMITS_CHECKER = "limits";
+```
+
+### SHIPPING_METHOD_PAGE_DEFAULT
+
+```ts
+const SHIPPING_METHOD_PAGE_DEFAULT = 50;
+```
+
+### SHIPPING_METHOD_PAGE_MAX
+
+```ts
+const SHIPPING_METHOD_PAGE_MAX = 100;
+```
+
+## Types
+
+### CalcResult
+
+```ts
+type CalcResult = {
+  ok: true;
+  amount: number;
+}
+```
+
+### CalculatorDef
+
+```ts
+type CalculatorDef<A = unknown> = {
+  code: string;
+  args: z.ZodType<A>;
+  calculate(args: A, parcel: Parcel): CalcResult;
+};
+```
+
+### CreateShippingMethodInput
+
+```ts
+type CreateShippingMethodInput = ShippingMethodInput & {
+  /** Generated with the `shm_` prefix when omitted. */
+  publicId?: string;
+};
+```
+
+### CurrencyArgs
+
+`calculatorArgs.currencies`: ISO 4217 code → the calculator's full argument set in that currency.
+
+```ts
+type CurrencyArgs = Record<string, Record<string, unknown>>;
+```
+
+### DeliveryEstimates
+
+```ts
+type DeliveryEstimates = z.infer<typeof estimatesSchema>;
+```
+
+### DeliveryRule
+
+```ts
+type DeliveryRule = z.infer<typeof deliveryRuleSchema>;
+```
+
+### ListShippingMethodsInput
+
+```ts
+type ListShippingMethodsInput = {
+  cursor?: string;
+  limit?: number;
+};
+```
+
+### Parcel
+
+Total of physical items; if any item is unknown the total is `null` too.
+
+```ts
+type Parcel = {
+  weightGrams: number | null;
+  volumeMm3: number | null;
+  /** Cart amount for free-over shipping (minor units). */
+  subtotal: number;
+};
+```
+
+### Quote
+
+```ts
+type Quote = {
+  needsShipping: boolean;
+  parcel: Parcel;
+  options: ShippingOption[];
+};
+```
+
+### QuoteInput
+
+```ts
+type QuoteInput = {
+  methods: readonly ShippingMethod[];
+  channelId: number;
+  lines: readonly ShipLine[];
+  address: Address | null;
+  zones: readonly Zone[];
+  /** Channel default shipping zone id; only used while there is no address (direct id match). */
+  fallbackZoneId?: number | null;
+  subtotal: number;
+  /** Grams of box and filling added to what is weighed. */
+  packageWeight?: number;
+  stockAt: StockAt;
+  /** The shop's rules, and what they look at besides the address. */
+  rules?: readonly DeliveryRule[];
+  collections?: ReadonlySet<string>;
+  /** Whether `subtotal` is in the channel's default currency; absent means it is. */
+  ownCurrency?: boolean;
+  calculators?: ReadonlyMap<string, CalculatorDef<never>>;
+};
+```
+
+### SetShippingMethodChannelsInput
+
+```ts
+type SetShippingMethodChannelsInput = {
+  publicId: string;
+  /** Channel `public_id`s; an empty list means the method is offered nowhere. */
+  channelIds: readonly string[];
+};
+```
+
+### ShipLine
+
+Cart item; weight in grams, dimensions in millimetres, per unit; `null` = unknown (not 0).
+
+```ts
+type ShipLine = {
+  variantId: number;
+  quantity: number;
+  physical: boolean;
+  /** Stock source of a bundle/pack and units per item; absent means the variant itself, 1. */
+  baseVariantId?: number | null;
+  unitFactor?: number;
+  parts?: readonly SetPart[] | null;
+  /** `false`: untracked, always available; absent means tracked. */
+  trackInventory?: boolean;
+  weight: number | null;
+  length: number | null;
+  width: number | null;
+  height: number | null;
+};
+```
+
+### ShippingMethod
+
+In-memory shipping method (`shipping_methods` + `shipping_method_channels`).
+
+```ts
+type ShippingMethod = {
+  id: number;
+  publicId: string;
+  name: string;
+  /** Shown under the name at checkout. */
+  description?: string | null;
+  /** `null` = everywhere. */
+  zoneId: number | null;
+  checkerCode: string | null;
+  checkerArgs: Record<string, unknown> | null;
+  calculatorCode: string;
+  calculatorArgs: Record<string, unknown>;
+  taxCategoryId: number;
+  /** If set, a store pickup method (the delivery type is data, not inferred from the name text). */
+  pickupLocationId: number | null;
+  channelIds: number[];
+};
+```
+
+### ShippingMethodAdminCtx
+
+The part of `Ctx` shipping method writes need; the audit actor is derived from it.
+
+```ts
+type ShippingMethodAdminCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now" | "requestId">;
+```
+
+### ShippingMethodAdminErrorCode
+
+Expected shipping method admin errors are typed, not values.
+
+```ts
+type ShippingMethodAdminErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT";
+```
+
+### ShippingMethodDetail
+
+```ts
+type ShippingMethodDetail = {
+  publicId: string;
+  name: string;
+  description: string | null;
+  /** Zone `public_id`; `null` = everywhere. */
+  zoneId: string | null;
+  checkerCode: string | null;
+  checkerArgs: Json | null;
+  calculatorCode: string;
+  calculatorArgs: Json;
+  taxCategoryCode: string;
+  /** Store pickup location `public_id`; `null` = not pickup. */
+  pickupLocationId: string | null;
+  channelIds: string[];
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### ShippingMethodInput
+
+Fields shared by create and update; references are `public_id`s, resolved to internal ids.
+
+```ts
+type ShippingMethodInput = {
+  name: string;
+  description?: string | null;
+  /** Zone `public_id`; `null`/omitted means the method ships everywhere. */
+  zoneId?: string | null;
+  checkerCode?: string | null;
+  checkerArgs?: Json | null;
+  /** Calculator code from `BUILT_IN_CALCULATORS`. */
+  calculatorCode: string;
+  calculatorArgs: Json;
+  /** Tax category `code` (e.g. `standard`). */
+  taxCategoryCode: string;
+  /** Store pickup `stock_locations.public_id`; `null`/omitted means not pickup. */
+  pickupLocationId?: string | null;
+};
+```
+
+### ShippingMethodListItem
+
+```ts
+type ShippingMethodListItem = Omit<ShippingMethodDetail, "channelIds">;
+```
+
+### ShippingMethodPatch
+
+```ts
+type ShippingMethodPatch = Partial<ShippingMethodInput>;
+```
+
+### ShippingOption
+
+```ts
+type ShippingOption = {
+  methodId: number;
+  publicId: string;
+  name: string;
+  description?: string | null;
+  amount: number;
+  taxCategoryId: number;
+  pickupLocationId: number | null;
+  /** A delivery rule gave it another name. */
+  renamed?: true;
+};
+```
+
+### ShippingOptions
+
+```ts
+type ShippingOptions = z.infer<typeof optionsSchema>;
+```
+
+### StockAt
+
+Sellable quantity per warehouse × variant (the caller provides it from a stock read).
+
+```ts
+type StockAt = (locationId: number, variantId: number) => number;
+```
+
+### Tier
+
+Tier: `upTo` is an inclusive upper bound; `null` = unbounded (last tier only).
+
+```ts
+type Tier = {
+  upTo: number | null;
+  amount: number;
+};
+```
+
+### UpdateShippingMethodInput
+
+```ts
+type UpdateShippingMethodInput = {
+  publicId: string;
+  patch: ShippingMethodPatch;
+};
+```

@@ -1,0 +1,44 @@
+---
+title: "Suggestion"
+description: "Something worth doing next."
+sidebar:
+  label: "Suggestion"
+---
+
+![Suggestion](/components/ui-suggestion.webp)
+
+## Example
+
+```tsx
+import { Suggestion, SuggestionGroup } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <SuggestionGroup>
+      <Suggestion onDismiss={() => {}}>
+        <a href="#stock">4 products are almost sold out</a>
+      </Suggestion>
+    </SuggestionGroup>
+  )
+}
+```
+
+## Parts and props
+
+### Suggestion
+
+Something worth doing next; the child is the link or the button that does it.
+
+```ts
+function Suggestion(props: ComponentProps<"li"> & {
+  onDismiss?: () => void;
+}): JSX.Element;
+```
+
+### SuggestionGroup
+
+Stacks suggestions into one block.
+
+```ts
+function SuggestionGroup(props: ComponentProps<"ul">): JSX.Element;
+```

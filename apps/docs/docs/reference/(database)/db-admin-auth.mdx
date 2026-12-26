@@ -1,0 +1,127 @@
+---
+title: "Tables: Staff sign-in"
+description: "admin_accounts, admin_passkeys, admin_sessions, admin_two_factors, admin_users, admin_verifications"
+sidebar:
+  label: "Staff sign-in"
+---
+
+## admin_accounts
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `provider_id` | text |  |  |
+| `account_id` | text |  |  |
+| `password` | text | may be empty |  |
+| `access_token` | text | may be empty | OAuth fields are empty on the admin side; the Better Auth schema requires them |
+| `refresh_token` | text | may be empty |  |
+| `id_token` | text | may be empty |  |
+| `access_token_expires_at` | integer | may be empty |  |
+| `refresh_token_expires_at` | integer | may be empty |  |
+| `scope` | text | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `admin_accounts_provider_account_uq`: `provider_id`, `account_id` (unique)
+- `admin_accounts_admin_user_idx`: `admin_user_id`
+
+## admin_passkeys
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `name` | text | may be empty |  |
+| `public_key` | text |  |  |
+| `credential_id` | text |  |  |
+| `counter` | integer |  |  |
+| `device_type` | text |  |  |
+| `backed_up` | integer |  |  |
+| `transports` | text | may be empty |  |
+| `aaguid` | text | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `admin_passkeys_credential_uq`: `credential_id` (unique)
+- `admin_passkeys_admin_user_idx`: `admin_user_id`
+
+## admin_sessions
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `token` | text |  | Better Auth 1.7.23 has no hash option for session.token; the adapter wrapper writes only the SHA-256 digest |
+| `expires_at` | integer |  |  |
+| `ip_address` | text | may be empty |  |
+| `user_agent` | text | may be empty |  |
+| `session_version` | integer |  |  |
+| `permissions` | json |  |  |
+| `policy_sql` | text | may be empty |  |
+| `reauth_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `admin_sessions_token_uq`: `token` (unique)
+- `admin_sessions_admin_user_idx`: `admin_user_id`
+- `admin_sessions_expires_idx`: `expires_at`
+
+## admin_two_factors
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `secret` | text |  |  |
+| `backup_codes` | text |  |  |
+| `verified` | integer | has a default |  |
+| `failed_verification_count` | integer | has a default |  |
+| `locked_until` | integer | may be empty |  |
+
+**Indexes**
+
+- `admin_two_factors_admin_user_uq`: `admin_user_id` (unique)
+
+## admin_users
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `email` | text |  |  |
+| `email_verified` | integer | has a default |  |
+| `image` | text | may be empty |  |
+| `two_factor_enabled` | integer | has a default |  |
+| `session_version` | integer | has a default |  |
+| `lang` | text | may be empty |  |
+| `status` | text |  | `invited`, `active`, `suspended` |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `admin_users_public_id_uq`: `public_id` (unique)
+- `admin_users_email_uq`: `email` (unique)
+
+## admin_verifications
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `identifier` | text |  | verification.storeIdentifier "hashed" stores a digest; no option for value |
+| `value` | text |  |  |
+| `expires_at` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `admin_verifications_identifier_idx`: `identifier`
+- `admin_verifications_expires_idx`: `expires_at`

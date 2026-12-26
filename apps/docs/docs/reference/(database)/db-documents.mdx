@@ -1,0 +1,22 @@
+---
+title: "Tables: Documents"
+description: "documents"
+sidebar:
+  label: "Documents"
+---
+
+## documents
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `order_id` | integer | → `orders.id` |  |
+| `kind` | text |  | `order_summary`, `packing_slip`, `delivery_note` |
+| `version` | integer |  |  |
+| `content_hash` | text |  |  |
+| `r2_key` | text |  |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `documents_order_kind_version_uq`: `order_id`, `kind`, `version` (unique)

@@ -1,0 +1,45 @@
+---
+title: "Native select"
+description: "Telefonun kendi biçiminde gösterdiği liste."
+sidebar:
+  label: "Native select"
+---
+
+![Native select](/components/shop-ui-native-select.webp)
+
+## Örnek
+
+```tsx
+import { NativeSelect, NativeSelectOption } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <NativeSelect aria-label="Size" defaultValue="m">
+      <NativeSelectOption value="s">Small</NativeSelectOption>
+      <NativeSelectOption value="m">Medium</NativeSelectOption>
+    </NativeSelect>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### NativeSelect
+
+```ts
+function NativeSelect(props: Omit<ComponentProps<"select">, "size"> & {
+  size?: "sm" | "default";
+}): JSX.Element;
+```
+
+### NativeSelectOptGroup
+
+```ts
+function NativeSelectOptGroup(props: ComponentProps<"optgroup">): JSX.Element;
+```
+
+### NativeSelectOption
+
+```ts
+function NativeSelectOption(props: ComponentProps<"option">): JSX.Element;
+```

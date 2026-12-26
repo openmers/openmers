@@ -1,0 +1,88 @@
+---
+title: "Select"
+description: "One choice out of a list."
+sidebar:
+  label: "Select"
+---
+
+![Select](/components/ui-select.webp)
+
+## Example
+
+```tsx
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Select defaultValue="de">
+      <SelectTrigger aria-label="Country">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="de">Germany</SelectItem>
+        <SelectItem value="tr">Türkiye</SelectItem>
+      </SelectContent>
+    </Select>
+  )
+}
+```
+
+## Parts and props
+
+### Select
+
+```ts
+function Select(props: ComponentProps<typeof SelectPrimitive.Root> & {
+  size?: SelectSize;
+}): JSX.Element;
+```
+
+### SelectContent
+
+Opens under the field; long lists scroll.
+
+```ts
+function SelectContent(props: ComponentProps<typeof SelectPrimitive.Content>): JSX.Element;
+```
+
+### SelectGroup
+
+```ts
+function SelectGroup(props: ComponentProps<typeof SelectPrimitive.Group>): JSX.Element;
+```
+
+### SelectItem
+
+```ts
+function SelectItem(props: ComponentProps<typeof SelectPrimitive.Item>): JSX.Element;
+```
+
+### SelectLabel
+
+```ts
+function SelectLabel(props: ComponentProps<typeof SelectPrimitive.Label>): JSX.Element;
+```
+
+### SelectSeparator
+
+```ts
+function SelectSeparator(props: ComponentProps<typeof SelectPrimitive.Separator>): JSX.Element;
+```
+
+### SelectTrigger
+
+```ts
+function SelectTrigger(props: ComponentProps<typeof SelectPrimitive.Trigger>): JSX.Element;
+```
+
+### SelectValue
+
+```ts
+function SelectValue(props: ComponentProps<typeof SelectPrimitive.Value>): JSX.Element;
+```
+
+### SelectSize
+
+```ts
+type SelectSize = "base" | "small";
+```

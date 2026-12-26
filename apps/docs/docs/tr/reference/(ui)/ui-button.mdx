@@ -1,0 +1,52 @@
+---
+title: "Button"
+description: "Bir işi başlatır."
+sidebar:
+  label: "Button"
+---
+
+![Button](/components/ui-button.webp)
+
+## Örnek
+
+```tsx
+import { Button } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex items-center gap-2">
+      <Button>Save</Button>
+      <Button variant="secondary">Cancel</Button>
+      <Button variant="danger">Delete</Button>
+      <Button isLoading>Saving</Button>
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Button
+
+```ts
+function Button(props: ComponentProps<"button"> & ButtonVariants & {
+  isLoading?: boolean;
+}): JSX.Element;
+```
+
+### ButtonVariants
+
+```ts
+type ButtonVariants = {
+  variant?: "primary" | "secondary" | "transparent" | "danger";
+  size?: "small" | "base" | "large" | "xlarge";
+};
+```
+
+### buttonVariants
+
+The button look for an element that is not a `<button>`, e.g. a router link.
+
+```ts
+function buttonVariants(props?: ButtonVariants): string;
+```

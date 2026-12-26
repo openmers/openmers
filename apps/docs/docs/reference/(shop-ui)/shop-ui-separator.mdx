@@ -1,0 +1,32 @@
+---
+title: "Separator"
+description: "A line between two parts."
+sidebar:
+  label: "Separator"
+---
+
+![Separator](/components/shop-ui-separator.webp)
+
+## Example
+
+```tsx
+import { Separator } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-3">
+      <span>Points</span>
+      <Separator />
+      <span>Vouchers</span>
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### Separator
+
+```ts
+function Separator(props: ComponentProps<typeof SeparatorPrimitive.Root>): JSX.Element;
+```

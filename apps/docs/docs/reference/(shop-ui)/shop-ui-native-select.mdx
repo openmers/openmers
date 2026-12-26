@@ -1,0 +1,45 @@
+---
+title: "Native select"
+description: "A list the phone shows in its own way."
+sidebar:
+  label: "Native select"
+---
+
+![Native select](/components/shop-ui-native-select.webp)
+
+## Example
+
+```tsx
+import { NativeSelect, NativeSelectOption } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <NativeSelect aria-label="Size" defaultValue="m">
+      <NativeSelectOption value="s">Small</NativeSelectOption>
+      <NativeSelectOption value="m">Medium</NativeSelectOption>
+    </NativeSelect>
+  )
+}
+```
+
+## Parts and props
+
+### NativeSelect
+
+```ts
+function NativeSelect(props: Omit<ComponentProps<"select">, "size"> & {
+  size?: "sm" | "default";
+}): JSX.Element;
+```
+
+### NativeSelectOptGroup
+
+```ts
+function NativeSelectOptGroup(props: ComponentProps<"optgroup">): JSX.Element;
+```
+
+### NativeSelectOption
+
+```ts
+function NativeSelectOption(props: ComponentProps<"option">): JSX.Element;
+```

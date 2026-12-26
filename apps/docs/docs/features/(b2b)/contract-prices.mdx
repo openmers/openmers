@@ -1,0 +1,33 @@
+---
+title: "How does a company get its own prices?"
+description: "Give a company, a customer group or a large quantity its own price, and know which price wins."
+sidebar:
+  label: "Contract prices"
+---
+
+A company, a customer group or a large quantity can have its own price. All three are price lists, so they are kept and changed in one place.
+
+## How do you agree a price with a company?
+
+1. Open **Settings → Price lists** and create a list. Let it follow your main prices with a percentage, or type the prices in.
+2. Open **Customers → Companies**, choose the company and select the list.
+
+Members see these prices as soon as they sign in, on the product pages, in the search and in the cart. Products that are not in the list keep their usual price.
+
+## Which price wins?
+
+| Order | Price | Applies to |
+| --- | --- | --- |
+| 1 | Contract | The company, or the groups on the list |
+| 2 | Sale | Everybody, while the sale runs |
+| 3 | Main price | Everybody |
+
+A contract price wins over a sale. If two lists of the same kind fit, the one with the higher priority is used. How the choice is made in the code stands in [Prices](/develop/commerce-pricing).
+
+## Can the price fall with the quantity?
+
+Yes, but only through the [Admin API](/reference/admin-prices): give a price a `minQty`, such as 10. The cart then uses it from ten pieces on. The admin shows and edits the price for one piece only.
+
+## Can you agree a price for one order?
+
+Yes. Make a [draft order](/store/draft-orders) and type in the price of each line. The customer pays exactly that.

@@ -1,0 +1,142 @@
+---
+title: "Core: Launches"
+description: "Changes that go live together at a set time."
+sidebar:
+  label: "Launches"
+---
+
+```ts
+import { getLaunch } from "@openmers/core"
+```
+
+## Functions
+
+### createLaunch
+
+A draft; nothing of it is live before it is scheduled.
+
+```ts
+function createLaunch(ctx: LaunchCtx, fields: LaunchFields): Promise<LaunchView>;
+```
+
+### deleteLaunch
+
+Drafts and past launches; one that is over leaves nothing behind.
+
+```ts
+function deleteLaunch(ctx: LaunchCtx, publicId: string): Promise<void>;
+```
+
+### endLaunch
+
+Ends an active launch now, or with `keep` makes its changes stay for good.
+
+```ts
+function endLaunch(ctx: LaunchCtx, input: {
+  publicId: string;
+  keep: boolean;
+}): Promise<LaunchView>;
+```
+
+### getLaunch
+
+```ts
+function getLaunch(ctx: LaunchCtx, publicId: string): Promise<LaunchView>;
+```
+
+### listLaunches
+
+Newest first; the 200 latest of the channel.
+
+```ts
+function listLaunches(ctx: LaunchCtx): Promise<LaunchView[]>;
+```
+
+### runDueLaunches
+
+Does the starts and ends that are due; `id` limits it to one launch. Returns how many it did.
+
+```ts
+function runDueLaunches(p: P, now: number, id?: number): Promise<number>;
+```
+
+### scheduleLaunch
+
+Puts a draft on the calendar. Its promotions and price lists get the dates of the launch and wait for them; without a start it goes live at once.
+
+```ts
+function scheduleLaunch(ctx: LaunchCtx, publicId: string): Promise<LaunchView>;
+```
+
+### unscheduleLaunch
+
+Takes one that has not started off the calendar; its promotions and price lists stay switched off.
+
+```ts
+function unscheduleLaunch(ctx: LaunchCtx, publicId: string): Promise<LaunchView>;
+```
+
+### updateLaunch
+
+A draft, or one that waits for its start: that one stays on the calendar with the change. A live one takes a name and an end.
+
+```ts
+function updateLaunch(ctx: LaunchCtx, input: {
+  publicId: string;
+} & Partial<LaunchFields>): Promise<LaunchView>;
+```
+
+## Errors and classes
+
+### LaunchError
+
+```ts
+class LaunchError extends DomainError<LaunchErrorCode> {
+  readonly code: LaunchErrorCode;
+  constructor(code: LaunchErrorCode, message: string);
+}
+```
+
+## Types
+
+### LaunchErrorCode
+
+```ts
+type LaunchErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT" | "INVALID_STATE";
+```
+
+### LaunchFields
+
+```ts
+type LaunchFields = {
+  name: string;
+  /** Empty: as soon as it is scheduled. */
+  startsAt: number | null;
+  /** Empty: the changes stay. */
+  endsAt: number | null;
+  promotions: string[];
+  priceLists: string[];
+  /** Theme settings that change; the others keep following the shop's own. */
+  theme: Record<string, unknown>;
+};
+```
+
+### LaunchStatus
+
+```ts
+type LaunchStatus = "draft" | "scheduled" | "active" | "ended";
+```
+
+### LaunchView
+
+```ts
+type LaunchView = Omit<LaunchFields, "promotions" | "priceLists"> & {
+  publicId: string;
+  status: LaunchStatus;
+  /** `name` null: deleted since. */
+  promotions: Named[];
+  priceLists: Named[];
+  createdAt: number;
+  updatedAt: number;
+};
+```

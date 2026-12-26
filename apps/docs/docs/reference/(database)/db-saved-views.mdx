@@ -1,0 +1,24 @@
+---
+title: "Tables: Saved views"
+description: "saved_views"
+sidebar:
+  label: "Saved views"
+---
+
+## saved_views
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `admin_id` | integer | → `admin_users.id` |  |
+| `screen` | text |  | the list it belongs to: products, orders, customers, stock |
+| `name` | text |  |  |
+| `filters` | json |  |  |
+| `hidden` | json |  |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `saved_views_public_id_uq`: `public_id` (unique)
+- `saved_views_admin_idx`: `admin_id`, `screen`

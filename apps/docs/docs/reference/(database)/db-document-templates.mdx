@@ -1,0 +1,25 @@
+---
+title: "Tables: Document templates"
+description: "document_templates"
+sidebar:
+  label: "Document templates"
+---
+
+## document_templates
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `kind` | text |  | `pick_list`, `packing_slip`, `order_summary`, `delivery_note`, `custom` |
+| `name` | text | may be empty | only for a document of its own |
+| `html` | text | may be empty | the body with &#123;&#123; variables &#125;&#125;; empty for a pick list |
+| `fields` | json | may be empty | columns of the pick list, in order |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `document_templates_public_id_uq`: `public_id` (unique)
+- `document_templates_builtin_uq`: `channel_id`, `kind` (unique)

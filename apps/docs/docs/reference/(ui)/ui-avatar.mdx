@@ -1,0 +1,36 @@
+---
+title: "Avatar"
+description: "A picture of a person, or their letters."
+sidebar:
+  label: "Avatar"
+---
+
+![Avatar](/components/ui-avatar.webp)
+
+## Example
+
+```tsx
+import { Avatar } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex gap-3">
+      <Avatar fallback="AL" size="large" />
+      <Avatar fallback="GH" />
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### Avatar
+
+```ts
+function Avatar(props: Omit<ComponentProps<typeof BaseAvatar>, "children" | "size"> & {
+  src?: string;
+  /** One or two letters; also picks the colour. */
+  fallback: string;
+  size?: keyof typeof sizes;
+}): JSX.Element;
+```

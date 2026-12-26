@@ -1,0 +1,73 @@
+---
+title: "Empty"
+description: "What is shown while there is nothing."
+sidebar:
+  label: "Empty"
+---
+
+![Empty](/components/shop-ui-empty.webp)
+
+## Example
+
+```tsx
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle>No bookings yet</EmptyTitle>
+        <EmptyDescription>Choose a day to see free times.</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button>Choose a day</Button>
+      </EmptyContent>
+    </Empty>
+  )
+}
+```
+
+## Parts and props
+
+### Empty
+
+```ts
+function Empty(props: ComponentProps<"div">): JSX.Element;
+```
+
+### EmptyHeader
+
+```ts
+function EmptyHeader(props: ComponentProps<"div">): JSX.Element;
+```
+
+### EmptyTitle
+
+```ts
+function EmptyTitle(props: ComponentProps<"div">): JSX.Element;
+```
+
+### EmptyDescription
+
+```ts
+function EmptyDescription(props: ComponentProps<"p">): JSX.Element;
+```
+
+### EmptyContent
+
+```ts
+function EmptyContent(props: ComponentProps<"div">): JSX.Element;
+```
+
+### EmptyMedia
+
+```ts
+function EmptyMedia(props: ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>): JSX.Element;
+```

@@ -1,0 +1,85 @@
+---
+title: "App icon"
+description: "The glossy icon of an app, from a sign and a color."
+sidebar:
+  label: "App icon"
+---
+
+![App icon](/components/ui-app-icon.webp)
+
+## Example
+
+```tsx
+import { AppIcon } from "@openmers/ui"
+import { Package, Tag, Truck } from "@openmers/ui/icons"
+
+export default function Example() {
+  return (
+    <div className="flex gap-3">
+      <AppIcon icon={Package} color="blue" />
+      <AppIcon icon={Tag} color="pink" />
+      <AppIcon icon={Truck} color="green" />
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### AppIcon
+
+The glossy tile of an app with a white sign on it. Decorative: the name of the app stands beside it.
+
+```ts
+function AppIcon(props: {
+  icon: LucideIcon;
+  color: AppIconColor;
+  className?: string;
+}): JSX.Element;
+```
+
+### APP_SIGNS
+
+The signs a small app may pick for its icon, by the name in its `app.json`.
+
+```ts
+const APP_SIGNS: {
+  bell: LucideIcon;
+  blocks: LucideIcon;
+  book: LucideIcon;
+  calendar: LucideIcon;
+  camera: LucideIcon;
+  chart: LucideIcon;
+  checklist: LucideIcon;
+  clipboard: LucideIcon;
+  clock: LucideIcon;
+  file: LucideIcon;
+  gift: LucideIcon;
+  globe: LucideIcon;
+  heart: LucideIcon;
+  image: LucideIcon;
+  key: LucideIcon;
+  mail: LucideIcon;
+  message: LucideIcon;
+  package: LucideIcon;
+  percent: LucideIcon;
+  phone: LucideIcon;
+  pin: LucideIcon;
+  qr: LucideIcon;
+  shield: LucideIcon;
+  sparkles: LucideIcon;
+  star: LucideIcon;
+  store: LucideIcon;
+  tag: LucideIcon;
+  ticket: LucideIcon;
+  truck: LucideIcon;
+  users: LucideIcon;
+  wrench: LucideIcon;
+};
+```
+
+### AppIconColor
+
+```ts
+type AppIconColor = "orange" | "red" | "pink" | "purple" | "blue" | "teal" | "green" | "yellow" | "gray";
+```

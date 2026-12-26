@@ -1,0 +1,33 @@
+---
+title: "Kişiye özel ürün nasıl satılır?"
+description: "Ürün sayfasında alıcıdan metin, seçim veya görsel isteyin ve yanıtları siparişte görün."
+sidebar:
+  label: "Kişiye özel ürünler"
+---
+
+Ürün, sepete eklenmeden önce alıcıya soru sorabilir. Kazınacak isim veya basılacak fotoğraf gibi.
+
+## Soru nasıl eklenir?
+
+1. Ürünü açıp **Kişiselleştirme** bölümünü bulun.
+2. **Kişiselleştirmeyi aç** ayarını açıp bir alan ekleyin.
+3. Etiketini yazın, türünü seçin ve zorunlu olup olmadığını belirtin.
+
+Bir üründe en çok on alan olabilir.
+
+## Hangi türler var?
+
+| Tür | Alıcı ne yapar | Neyi sınırlarsınız |
+| --- | --- | --- |
+| Metin | İsim veya mesaj yazar | Karakter sayısını |
+| Seçim | Seçeneklerinizden birini alır | Seçenekleri |
+| Görsel | Dosya yükler | Zorunlu olup olmadığını |
+| Evet veya hayır | Hediye paketi gibi bir kutuyu işaretler | Zorunlu olup olmadığını |
+
+## Yanıtlar nerede görülür?
+
+Siparişin satırında. Aynı ürün iki farklı metinle sepette iki satır olur, bu yüzden hiçbir şey karışmaz. Yüklenen görseller gizlidir ve yalnız siparişleri okuyabilen ekip üyeleri açar.
+
+## Ek ücret alınabilir mi?
+
+Alınabilir. Doldurulan her alan için sabit tutar veya yüzde eklenir. Ürün formunda henüz alanı olmadığı için tutar [Admin API](/reference/admin-products) ile `personalization.surcharge` içine yazılır.

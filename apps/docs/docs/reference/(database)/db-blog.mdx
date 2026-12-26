@@ -1,0 +1,121 @@
+---
+title: "Tables: Blog"
+description: "blog_comments, post_channels, post_tag_links, post_tag_translations, post_tags, post_translations, posts"
+sidebar:
+  label: "Blog"
+---
+
+## blog_comments
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `post_id` | integer | → `posts.id` |  |
+| `author_name` | text |  |  |
+| `author_email` | text | may be empty |  |
+| `body` | text |  |  |
+| `status` | text | has a default | `pending`, `approved`, `spam`, `rejected` |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `blog_comments_public_id_uq`: `public_id` (unique)
+- `blog_comments_post_idx`: `post_id`, `status`, `created_at`
+- `blog_comments_queue_idx`: `status`, `created_at`
+
+## post_channels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `post_id` | integer | key, → `posts.id` |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `post_channels_channel_idx`: `channel_id`, `post_id`
+
+## post_tag_links
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `post_id` | integer | key, → `posts.id` |  |
+| `tag_id` | integer | key, → `post_tags.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `post_tag_links_tag_idx`: `tag_id`, `post_id`
+
+## post_tag_translations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `tag_id` | integer | key, → `post_tags.id` |  |
+| `lang` | text | key |  |
+| `name` | text |  |  |
+| `slug` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `post_tag_translations_slug_uq`: `lang`, `slug` (unique)
+
+## post_tags
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `version` | integer | has a default |  |
+| `deleted_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `post_tags_public_id_uq`: `public_id` (unique)
+
+## post_translations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `post_id` | integer | key, → `posts.id` |  |
+| `lang` | text | key |  |
+| `title` | text |  |  |
+| `slug` | text |  |  |
+| `excerpt` | text | may be empty |  |
+| `body_md` | text | has a default |  |
+| `seo_title` | text | may be empty |  |
+| `seo_description` | text | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `post_translations_slug_uq`: `lang`, `slug` (unique)
+
+## posts
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `status` | text | has a default |  |
+| `published_at` | integer | may be empty |  |
+| `author_name` | text | may be empty |  |
+| `cover_media_id` | integer | may be empty, → `media.id` |  |
+| `robots` | text | may be empty |  |
+| `comments_enabled` | integer | has a default |  |
+| `version` | integer | has a default |  |
+| `deleted_at` | integer | may be empty |  |
+| `custom_fields` | json | may be empty | values of the shop's own fields, by key (`field_definitions`) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `posts_public_id_uq`: `public_id` (unique)
+- `posts_published_idx`: `status`, `published_at`

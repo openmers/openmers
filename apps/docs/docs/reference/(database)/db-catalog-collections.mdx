@@ -1,0 +1,74 @@
+---
+title: "Tables: Collections"
+description: "collection_channels, collection_translations, collection_variants, collections"
+sidebar:
+  label: "Collections"
+---
+
+## collection_channels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `collection_id` | integer | key, → `collections.id` |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `collection_channels_channel_idx`: `channel_id`, `collection_id`
+
+## collection_translations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `collection_id` | integer | key, → `collections.id` |  |
+| `lang` | text | key |  |
+| `name` | text |  |  |
+| `slug` | text |  |  |
+| `description` | text | may be empty |  |
+| `seo_title` | text | may be empty |  |
+| `seo_description` | text | may be empty |  |
+| `social` | json | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `collection_translations_slug_uq`: `lang`, `slug` (unique)
+
+## collection_variants
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `collection_id` | integer | key, → `collections.id` |  |
+| `variant_id` | integer | key, → `product_variants.id` |  |
+| `position` | integer | has a default | manual order of the product inside the collection; every variant of a product shares it |
+
+**Indexes**
+
+- `collection_variants_variant_idx`: `variant_id`
+
+## collections
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `parent_id` | integer | may be empty, → `collections.id` |  |
+| `position` | integer |  |  |
+| `filters` | json | may be empty | CollectionFilter operations [&#123;code, args&#125;]; manual membership is also an operation |
+| `inherit_filters` | integer | has a default |  |
+| `indexable_filters` | json | may be empty |  |
+| `robots` | text | may be empty |  |
+| `image_media_id` | integer | may be empty, → `media.id` |  |
+| `default_sort` | text | has a default | order of the storefront page until the visitor picks another (`default` = by hand) · `default`, `name`, `newest`, `price`, `price_desc`, `sales` |
+| `version` | integer | has a default |  |
+| `deleted_at` | integer | may be empty |  |
+| `custom_fields` | json | may be empty | values of the shop's own fields, by key (`field_definitions`) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `collections_public_id_uq`: `public_id` (unique)
+- `collections_parent_idx`: `parent_id`, `position`

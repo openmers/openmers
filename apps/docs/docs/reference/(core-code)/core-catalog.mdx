@@ -1,0 +1,898 @@
+---
+title: "Core: Products"
+description: "Products, variants and options."
+sidebar:
+  label: "Products"
+---
+
+```ts
+import { parseProductCsv } from "@openmers/core"
+```
+
+## Functions
+
+### addVariant
+
+Adds a variant to an existing product: variant + `variant_option_values` + channel assignments + audit + `reindex` job in one `atomic()`. If the product is missing, no statement writes (`NOT_FOUND`). Option values must belong to the product's options; the composite FK is the last gate. The combination must be complete and free: checked by a read first and again as a write condition.
+
+```ts
+function addVariant(ctx: CatalogCtx, input: AddVariantInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### assertHasVariant
+
+Catalog rule: every product has &#42;&#42;at least one&#42;&#42; variant and the SKU is unique in the catalog (partial unique index `product_variants_sku_uq`, excluding deleted ones). A duplicate SKU within the payload is rejected in the same message, before reaching the database.
+
+```ts
+function assertHasVariant(variants: ReadonlyArray<{
+  sku: string;
+}>, opts?: {
+  previous?: readonly string[];
+}): void;
+```
+
+### assertOptionCombinations
+
+Combination rule for products with options: every variant carries &#42;&#42;exactly one value from each option&#42;&#42;, never two values from the same option, and the same combination is not repeated across two variants. In a product without options, variants carry no option values. Pure: no DB.
+
+```ts
+function assertOptionCombinations(options: readonly OptionLike[], variants: readonly VariantLike[]): void;
+```
+
+### createProduct
+
+New product in one `atomic()`: product, translations, options, variants, channels, audit, reindex. Price and stock are not written: the variant is born without price/stock.
+
+```ts
+function createProduct(ctx: CatalogCtx, input: CreateProductInput, scope?: ProductScope): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### deleteProduct
+
+&#42;&#42;Soft&#42;&#42; deletes the product: the product and all its variants get `deleted_at` and the version goes up; a deleted variant's SKU can be reused (partial index). The storefront decides 301/410 from settings. The index is cleaned by the `reindex` job.
+
+Conditional statements are bound to the &#42;&#42;old version&#42;&#42;; the version-bumping `UPDATE` is the last statement (see `updateProduct`): the losing call writes no rows.
+
+```ts
+function deleteProduct(ctx: CatalogCtx, input: {
+  publicId: string;
+  version: number;
+}): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### duplicateProduct
+
+Draft copy of a product in one `atomic()`: names get " (copy)", slugs and SKUs a free `-copy` suffix, barcodes are cleared, stock is not copied. Prices, images (same media), collections, facet values and personalization are copied; channels follow create (request channel + default), audit and reindex too.
+
+```ts
+function duplicateProduct(ctx: CatalogCtx, input: {
+  publicId: string;
+}, scope?: ProductScope): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### findUnknownTaxCategories
+
+Preview helper: reports one unknown tax category code per entry (first variant with one) without throwing. A found product only writes its primary variant's code, so a preview still surfaces codes of the other variants as a warning.
+
+```ts
+function findUnknownTaxCategories(ctx: CatalogCtx, entries: readonly CreateProductInput[]): Promise<UnknownTaxCategory[]>;
+```
+
+### firstAssetKeys
+
+First ready, public asset key per product for the page's ids, one query per chunk. Channel-linked media only, mirroring the admin media library; ordered by position, then id.
+
+```ts
+function firstAssetKeys(db: Db, channelId: number, productIds: number[]): Promise<Map<number, string>>;
+```
+
+### getProduct
+
+Normalized read for admin: product + translations + options + variants from the write tables.
+
+```ts
+function getProduct(ctx: Pick<CatalogCtx, "platform" | "lang">, publicId: string, scope?: CompiledScope): Promise<ProductDetail | null>;
+```
+
+### getProductMedia
+
+The product's (or one option value's) images in display order.
+
+```ts
+function getProductMedia(ctx: Pick<CatalogCtx, "platform">, publicId: string, optionValue?: MediaOptionValue): Promise<ProductMediaItem[]>;
+```
+
+### getRelatedProducts
+
+Product ids linked as related (cross-sell), in display order; archived or deleted targets are skipped.
+
+```ts
+function getRelatedProducts(ctx: Pick<CatalogCtx, "platform">, publicId: string): Promise<string[] | null>;
+```
+
+### listProducts
+
+Admin list: cursor-paginated `{ items, nextCursor }`; name/slug in the requested language, else the first translation.
+
+```ts
+function listProducts(ctx: Pick<CatalogCtx, "platform" | "channel" | "lang">, input?: ListProductsInput): Promise<{
+  items: ProductListItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### listProductsQuery
+
+Keyset page: `(updated_at, public_id)` descending; walks the `(deleted_at, updated_at)` index (`assertNoFullScan` test). The cursor is the last row's `updated_at`+`public_id`.
+
+```ts
+function listProductsQuery(db: Db, input?: ListProductsInput): Omit<SQLiteSelectBase<"products", "async" | "sync", unknown, {
+  id: SQLiteColumn<{
+    name: "id";
+    tableName: "products";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: true;
+    isPrimaryKey: true;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  publicId: SQLiteColumn<{
+    name: "public_id";
+    tableName: "products";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  version: SQLiteColumn<{
+    name: "version";
+    tableName: "products";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: true;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  status: SQLiteColumn<{
+    name: "status";
+    tableName: "products";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: "active" | "archived" | "draft";
+// …
+```
+
+### parseProductCsv
+
+Parses product CSV text into `CreateProductInput` rows. The first non-blank record is the header; header names are case-insensitive. Each bad row keeps its physical start line, and no row is dropped silently. The caller still validates each input against the contract schema.
+
+```ts
+function parseProductCsv(text: string, defaultLang: string): ProductCsvParseResult;
+```
+
+### previewUpsertMany
+
+Read-only counterpart of `upsertMany`: resolves the natural key and computes the same created/updated/unchanged decision, but never calls `createProduct` or `updateProduct`. The plan can still differ from the write for data the write validates later (for example a taken slug or SKU). `scope` refuses a new row the write would refuse; every new product gets the same links, so it is checked once per call.
+
+```ts
+function previewUpsertMany(ctx: CatalogCtx, entries: readonly CreateProductInput[], mayUpdate?: (publicId: string) => Promise<boolean>, scope?: ProductScope): Promise<ProductUpsertPreviewResult[]>;
+```
+
+### productLabels
+
+Vendors, product types and tags already in use, so a form can offer them.
+
+```ts
+function productLabels(p: Pick<Platform, "batch">): Promise<{
+  vendors: string[];
+  types: string[];
+  tags: string[];
+}>;
+```
+
+### productPageSize
+
+```ts
+function productPageSize(limit: number | undefined): number;
+```
+
+### publishDueProducts
+
+Makes the drafts whose `publish_at` has come active; a product edited meanwhile waits for the next run.
+
+```ts
+function publishDueProducts(p: Pick<Platform, "db" | "atomic">, now: number): Promise<number>;
+```
+
+### reindexJob
+
+The product changed: `reindex(product)` job; no new one if the same job is pending.
+
+```ts
+function reindexJob(productPublicId: string, requestId?: string): OutboxJobInput;
+```
+
+### removeVariant
+
+Soft deletes the variant (`deleted_at`; the SKU can be reused). A single conditional `atomic()`: the version must match, the variant must be under the product and &#42;&#42;must not be the last one&#42;&#42;. If it cannot be deleted no row is written; it is then classified as `NOT_FOUND` / `CONFLICT` / `INVALID_INPUT`.
+
+```ts
+function removeVariant(ctx: CatalogCtx, input: {
+  publicId: string;
+  productPublicId: string;
+  version: number;
+}): Promise<{
+  publicId: string;
+}>;
+```
+
+### setProductMedia
+
+Replaces the images of the product or one option value; every id must be a public image of the channel's media library.
+
+```ts
+function setProductMedia(ctx: CatalogCtx, input: {
+  publicId: string;
+  mediaIds: readonly string[];
+  optionValue?: MediaOptionValue;
+}): Promise<ProductMediaItem[]>;
+```
+
+### setProductOptions
+
+Replaces a product's options in one `atomic()`, conditional on the version like `updateProduct`. The missing variants follow one by one: a failure there leaves valid variants, and running the call again creates the rest.
+
+```ts
+function setProductOptions(ctx: CatalogCtx, input: SetProductOptionsInput): Promise<{
+  publicId: string;
+  version: number;
+  created: number;
+}>;
+```
+
+### setRelatedProducts
+
+Replaces the related (cross-sell) products of one product. The input is ordered and unique; missing or archived targets are ignored and self links are refused.
+
+```ts
+function setRelatedProducts(ctx: CatalogCtx, input: SetRelatedProductsInput): Promise<{
+  publicId: string;
+  relatedProductIds: string[];
+}>;
+```
+
+### setVariantComponents
+
+Makes a variant a set of other variants, or changes what it contains. Orders keep the contents they were sold with, so this can change at any time. Every write is bound to the variant's version and to `setRules`; the version update is last.
+
+```ts
+function setVariantComponents(ctx: CatalogCtx, input: SetComponentsInput): Promise<{
+  version: number;
+}>;
+```
+
+### updateProduct
+
+Product update: a single `version`-conditional `atomic()`.
+
+Order matters: translation/audit/outbox writes are conditional on the &#42;&#42;old version&#42;&#42;, while the version-bumping `UPDATE` is the &#42;&#42;last&#42;&#42; statement. Since the old version does not change within the same transaction, the conditions either all hold or none do; the race-losing call writes no rows and gets `CONFLICT`. (Bumping the version first would make the loser's `version + 1` condition match the winner's new version.)
+
+```ts
+function updateProduct(ctx: CatalogCtx, input: UpdateProductInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### updateVariant
+
+Variant update: a single `version`-conditional `atomic()`; the variant must be under the product. Audit/outbox are conditional writes bound to the &#42;&#42;old version&#42;&#42;, the version-bumping `UPDATE` is the last statement (see `updateProduct`): on conflict no row is written and `CONFLICT` is returned.
+
+```ts
+function updateVariant(ctx: CatalogCtx, input: UpdateVariantInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### upsertMany
+
+Product upsert by primary variant SKU: missing -&#62; `createProduct`, found and identical -&#62; no write, found and changed -&#62; `updateProduct`. One request, one result per entry (same index order), and a bad entry reports its typed code without aborting the rest of the batch. `mayUpdate` rejects a found product before it is compared or written; `scope` refuses a create outside it (`createProduct`).
+
+```ts
+function upsertMany(ctx: CatalogCtx, entries: readonly CreateProductInput[], mayUpdate?: (publicId: string) => Promise<boolean>, scope?: ProductScope): Promise<ProductUpsertResult[]>;
+```
+
+## Errors and classes
+
+### CatalogError
+
+```ts
+class CatalogError extends DomainError<CatalogErrorCode> {
+  readonly code: CatalogErrorCode;
+  constructor(code: CatalogErrorCode, message: string);
+}
+```
+
+## Values
+
+### MAX_RELATED_PRODUCTS
+
+```ts
+const MAX_RELATED_PRODUCTS = 12;
+```
+
+### MAX_SET_COMPONENTS
+
+```ts
+const MAX_SET_COMPONENTS = 20;
+```
+
+### PRODUCT_CHANGED
+
+`catalog` emits this name today (`reindexJob`); the reindex handler reads `payload.product`.
+
+```ts
+const PRODUCT_CHANGED: EventDefinition<"product.changed", {
+  product: string;
+}>;
+```
+
+### PRODUCT_IMPORT_MAX_ROWS
+
+Boundary limit for one import. A row that updates the product and sets its price and stock takes up to 16 queries of the 1000 Cloudflare D1 allows per invocation.
+
+```ts
+const PRODUCT_IMPORT_MAX_ROWS = 50;
+```
+
+### PRODUCT_PAGE_DEFAULT
+
+```ts
+const PRODUCT_PAGE_DEFAULT = 50;
+```
+
+### PRODUCT_PAGE_MAX
+
+```ts
+const PRODUCT_PAGE_MAX = 100;
+```
+
+### UPSERT_MAX_ENTRIES
+
+Upper bound for one upsert call (same number as the contract's `BULK_MAX_RECORDS`).
+
+```ts
+const UPSERT_MAX_ENTRIES = 100;
+```
+
+### catalogEvents
+
+```ts
+const catalogEvents: readonly [EventDefinition<"product.changed", {
+  product: string;
+}>];
+```
+
+## Types
+
+### AddVariantInput
+
+```ts
+type AddVariantInput = {
+  productPublicId: string;
+  variant: ProductVariantInput;
+};
+```
+
+### CatalogCtx
+
+The part of `Ctx` catalog writes need; the audit actor is derived from it.
+
+```ts
+type CatalogCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now" | "requestId" | "lang">;
+```
+
+### CatalogErrorCode
+
+Expected catalog errors are returned as typed errors carrying a `code`, not as values.
+
+```ts
+type CatalogErrorCode = "INVALID_INPUT" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT";
+```
+
+### CreateProductInput
+
+```ts
+type CreateProductInput = ProductPatch & {
+  /** If not given, an id with the `prod_` prefix is generated and retried on collision (item 6.6). */
+  publicId?: string;
+  translations: ProductTranslationInput[];
+  options?: ProductOptionInput[];
+  variants: ProductVariantInput[];
+  /** Product-level facet values; omitted/`[]` mean none on create. */
+  facetValues?: FacetValueInput[];
+};
+```
+
+### FacetValueInput
+
+A facet value link by external codes; the internal ids stay behind the write boundary.
+
+```ts
+type FacetValueInput = {
+  facetCode: string;
+  code: string;
+};
+```
+
+### ListProductsInput
+
+```ts
+type ListProductsInput = {
+  cursor?: string;
+  limit?: number;
+  status?: ProductStatus;
+  /** Case-insensitive substring match on any translated name (any language or channel) or active variant SKU. */
+  q?: string;
+  vendor?: string;
+  productType?: string;
+  tag?: string;
+  /** Admin record-level policy; absent means a worker/system query without a policy. */
+  scope?: CompiledScope;
+};
+```
+
+### ProductCsvEntry
+
+One data row read from the CSV, with the physical line its record started on.
+
+```ts
+type ProductCsvEntry = {
+  line: number;
+  input: CreateProductInput;
+  /** As written; the caller knows the currency and location they belong to. */
+  price?: string;
+  stock?: string;
+};
+```
+
+### ProductCsvParseResult
+
+```ts
+type ProductCsvParseResult = {
+  entries: ProductCsvEntry[];
+  errors: ProductCsvRowError[];
+  /** Non-blank data records after the header, valid or not. */
+  dataRows: number;
+};
+```
+
+### ProductCsvRowError
+
+A row (or the header) that could not become an input; `line` is 1-based.
+
+```ts
+type ProductCsvRowError = {
+  line: number;
+  message: string;
+};
+```
+
+### ProductDetail
+
+```ts
+type ProductDetail = {
+  publicId: string;
+  version: number;
+  status: ProductStatus;
+  publishAt: number | null;
+  robots: string | null;
+  vendor: string | null;
+  productType: string | null;
+  googleCategory: string | null;
+  tags: string[];
+  personalization: Record<string, unknown> | null;
+  withdrawalExemptKind: string | null;
+  customFields: Record<string, unknown> | null;
+  metadata: Record<string, unknown> | null;
+  privateMetadata: Record<string, unknown> | null;
+  createdAt: number;
+  updatedAt: number;
+  translations: ProductTranslationDetail[];
+  options: ProductOptionDetail[];
+  variants: ProductVariantDetail[];
+  facetValues: ProductFacetValueDetail[];
+  channels: string[];
+};
+```
+
+### ProductFacetValueDetail
+
+```ts
+type ProductFacetValueDetail = {
+  facetCode: string;
+  code: string;
+};
+```
+
+### ProductListItem
+
+```ts
+type ProductListItem = {
+  publicId: string;
+  version: number;
+  status: ProductStatus;
+  publishAt: number | null;
+  createdAt: number;
+  updatedAt: number;
+  name: string;
+  slug: string;
+  /** True when at least one active variant has no price in the channel's default list. */
+  hasUnpricedVariant: boolean;
+  /** URL of the product's first ready, public asset in this channel; null when it has none. */
+  thumbnailUrl: string | null;
+} & ProductFigures;
+```
+
+### ProductMediaItem
+
+```ts
+type ProductMediaItem = {
+  id: string;
+  fileName: string | null;
+  key: string;
+  width: number | null;
+  height: number | null;
+  sizes: number[];
+  alt: string | null;
+  mime: string | null;
+};
+```
+
+### ProductOptionDetail
+
+```ts
+type ProductOptionDetail = {
+  code: string;
+  position: number;
+  name: string;
+  values: Array<{
+    code: string;
+    position: number;
+    name: string;
+  }>;
+};
+```
+
+### ProductOptionInput
+
+Options and option values belong to the product (`product_options.product_id`). `name` is written the same for all product languages: no separate translation input for option names in v1 (deviation).
+
+```ts
+type ProductOptionInput = {
+  code: string;
+  name: string;
+  position?: number;
+  values: Array<{
+    code: string;
+    name: string;
+    position?: number;
+  }>;
+};
+```
+
+### ProductPatch
+
+```ts
+type ProductPatch = {
+  /** Only `active` products reach the read model (shop); create defaults to `draft`. */
+  status?: ProductStatus;
+  /** When a draft goes live by itself; any other status clears it. */
+  publishAt?: number | null;
+  robots?: string | null;
+  vendor?: string | null;
+  productType?: string | null;
+  googleCategory?: string | null;
+  tags?: string[] | null;
+  personalization?: Record<string, unknown> | null;
+  withdrawalExemptKind?: string | null;
+  customFields?: Record<string, unknown> | null;
+  metadata?: Record<string, unknown> | null;
+  privateMetadata?: Record<string, unknown> | null;
+};
+```
+
+### ProductStatus
+
+Write fields; `patch` semantics for translations and variants (fields not given stay unchanged).
+
+```ts
+type ProductStatus = "draft" | "active" | "archived";
+```
+
+### ProductTranslationDetail
+
+```ts
+type ProductTranslationDetail = {
+  lang: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+};
+```
+
+### ProductTranslationInput
+
+```ts
+type ProductTranslationInput = {
+  lang: string;
+  name: string;
+  /** Missing/empty means "keep the stored slug or generate one from the name". */
+  slug?: string;
+  description?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+};
+```
+
+### ProductUpsertPreviewResult
+
+What an upsert would do without writing; `publicId`/`version` are unknown for a new product.
+
+```ts
+type ProductUpsertPreviewResult = {
+  index: number;
+  ok: true;
+  status: "created" | "updated" | "unchanged";
+  publicId: string | null;
+  version: number | null;
+} | {
+  index: number;
+  ok: false;
+  code: CatalogErrorCode;
+  message: string;
+};
+```
+
+### ProductUpsertResult
+
+```ts
+type ProductUpsertResult = {
+  index: number;
+  ok: true;
+  status: ProductUpsertStatus;
+  publicId: string;
+  version: number;
+} | {
+  index: number;
+  ok: false;
+  code: CatalogErrorCode | "INTERNAL";
+  message: string;
+};
+```
+
+### ProductUpsertStatus
+
+Natural key: &#42;&#42;the SKU of the entry's first variant&#42;&#42; (its primary variant).
+
+Of the unique keys in the write schema, `products.public_id` is generated (not natural), `product_translations` is unique on `(lang, slug)` only — a product has one slug per language, so there is no single slug column to key on — and `product_variants.sku` is unique globally (partial index over non-deleted rows). The first variant's SKU is therefore the one value that already identifies exactly one product and is always present in the payload.
+
+Variants are not replaced by the upsert write: a found product gets its translations and patch fields compared and updated, plus the primary variant's tax category (through `updateVariant`).
+
+```ts
+type ProductUpsertStatus = "created" | "updated" | "unchanged";
+```
+
+### ProductVariantDetail
+
+```ts
+type ProductVariantDetail = {
+  publicId: string;
+  sku: string;
+  barcode: string | null;
+  taxCategoryCode: string;
+  weight: number | null;
+  length: number | null;
+  width: number | null;
+  height: number | null;
+  trackInventory: boolean;
+  allowBackorder: boolean;
+  backorderFloor: number | null;
+  minOrderQty: number | null;
+  orderMultiple: number | null;
+  fulfillmentType: "physical" | "digital";
+  giftCard: boolean;
+  leadTimeDays: number | null;
+  cost: number | null;
+  costCurrency: string | null;
+  originCountry: string | null;
+  hsCode: string | null;
+  unitMeasure: UnitMeasure | null;
+  customFields: Record<string, unknown> | null;
+  version: number;
+  optionValues: Array<{
+    option: string;
+    value: string;
+  }>;
+  facetValues: ProductFacetValueDetail[];
+  channels: string[];
+  /** What the variant contains when it is a set. */
+  components: VariantComponent[];
+};
+```
+
+### ProductVariantInput
+
+The sold unit; price and stock are out of scope for these endpoints (the variant is born without price/stock).
+
+```ts
+type ProductVariantInput = {
+  /** Missing/empty means "generate one from the product's slug and the option values". */
+  sku?: string;
+  /** `tax_categories.code`; the internal id is never exposed, the code is resolved via a subquery. */
+  taxCategoryCode: string;
+  barcode?: string | null;
+  weight?: number | null;
+  length?: number | null;
+  width?: number | null;
+  height?: number | null;
+  trackInventory?: boolean;
+  allowBackorder?: boolean;
+  backorderFloor?: number | null;
+  minOrderQty?: number | null;
+  orderMultiple?: number | null;
+  fulfillmentType?: "physical" | "digital";
+  /** Sold as a gift card: digital, without stock; one code per piece on the paid order. */
+  giftCard?: boolean;
+  leadTimeDays?: number | null;
+  /** What one piece costs the shop, in minor units of the channel's default currency. */
+  cost?: number | null;
+  originCountry?: string | null;
+  hsCode?: string | null;
+  unitMeasure?: UnitMeasure | null;
+  /** Values of the shop's own fields, by key; given = replace the whole set. */
+  customFields?: Record<string, unknown> | null;
+  /** Option **codes**; the combination must be complete and not repeated (02-katalog §1). */
+  optionValues?: Array<{
+    option: string;
+    value: string;
+  }>;
+  /** Omitted = unchanged, given = replace the whole set, `[]` clears. */
+  facetValues?: FacetValueInput[];
+};
+```
+
+### SetComponentsInput
+
+```ts
+type SetComponentsInput = {
+  variantId: string;
+  /** What one set contains, by variant public id; an empty list makes it an ordinary variant again. */
+  components: readonly {
+    variantId: string;
+    quantity: number;
+  }[];
+};
+```
+
+### SetProductOptionsInput
+
+```ts
+type SetProductOptionsInput = {
+  publicId: string;
+  version: number;
+  /** The whole list, in order; an option or value is recognised by its code. */
+  options: ProductOptionInput[];
+  /** Also create a variant for every combination none carries, priced like the first variant. */
+  createMissing?: boolean;
+};
+```
+
+### SetRelatedProductsInput
+
+```ts
+type SetRelatedProductsInput = {
+  publicId: string;
+  relatedProductIds: readonly string[];
+};
+```
+
+### UnknownTaxCategory
+
+One entry whose tax category code is missing, by entry index and 0-based position in the batch.
+
+```ts
+type UnknownTaxCategory = {
+  index: number;
+  code: string;
+};
+```
+
+### UpdateProductInput
+
+```ts
+type UpdateProductInput = {
+  publicId: string;
+  /** The version the client saw; a concurrent write returns a `CONFLICT`. */
+  version: number;
+  translations?: ProductTranslationInput[];
+  /** Omitted = unchanged, given = replace the whole set, `[]` clears. */
+  facetValues?: FacetValueInput[];
+  patch: ProductPatch;
+};
+```
+
+### UpdateVariantInput
+
+```ts
+type UpdateVariantInput = {
+  publicId: string;
+  productPublicId: string;
+  version: number;
+  patch: VariantPatch;
+};
+```
+
+### VariantComponent
+
+```ts
+type VariantComponent = {
+  variantId: string;
+  sku: string;
+  name: string;
+  quantity: number;
+};
+```
+
+### VariantPatch
+
+`optionValues` given = replace the whole combination; it is validated against the product.
+
+```ts
+type VariantPatch = Partial<Omit<ProductVariantInput, "sku" | "taxCategoryCode">> & {
+  sku?: string;
+  taxCategoryCode?: string;
+};
+```

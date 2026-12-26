@@ -1,0 +1,36 @@
+---
+title: "Number input"
+description: "A number with plus and minus buttons."
+sidebar:
+  label: "Number input"
+---
+
+![Number input](/components/ui-number-input.webp)
+
+## Example
+
+```tsx
+import { NumberInput } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <NumberInput type="number" defaultValue={6} min={1} max={12} aria-label="Pieces" suffix="pcs" />
+  )
+}
+```
+
+## Parts and props
+
+### NumberInput
+
+Number field with minus and plus buttons; the arrow keys do the same, ten at a time with Shift. `Input` turns into it for `type="number"` and for a numeric `inputMode`. As a text field it stops at 0 unless `min` says otherwise, and keeps a decimal comma.
+
+```ts
+function NumberInput(props: Omit<ComponentProps<"input">, "size" | "prefix"> & {
+  size?: "base" | "small";
+  /** A currency or unit inside the field. */
+  prefix?: ReactNode;
+  suffix?: ReactNode;
+  inputClassName?: string;
+}): JSX.Element;
+```

@@ -1,0 +1,84 @@
+---
+title: "Tablolar: Sipariş satırları"
+description: "order_adjustments, order_lines, order_shipping_lines, order_tax_lines"
+sidebar:
+  label: "Sipariş satırları"
+---
+
+## order_adjustments
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `order_id` | integer | → `orders.id` |  |
+| `order_line_id` | integer | boş olabilir, → `order_lines.id` |  |
+| `source` | text |  | `promotion`, `coupon`, `manual` |
+| `promotion_id` | integer | boş olabilir, → `promotions.id` |  |
+| `amount` | integer |  |  |
+| `target` | text |  | `line`, `order`, `shipping` |
+| `description` | text | boş olabilir | copy of promotion/coupon name |
+
+**Dizinler**
+
+- `order_adjustments_order_idx`: `order_id`
+
+## order_lines
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `order_id` | integer | → `orders.id` |  |
+| `variant_id` | integer | → `product_variants.id` | reference; name and sku are copies |
+| `name` | text |  |  |
+| `sku` | text |  |  |
+| `unit_price_net` | integer |  |  |
+| `unit_price_gross` | integer |  |  |
+| `base_unit_price` | integer |  | before the surcharge |
+| `surcharge` | integer | varsayılanı var | personalization surcharge |
+| `unit_cost` | integer | boş olabilir | cost of one piece when it was sold, in the order's currency; empty when unknown |
+| `quantity` | integer |  |  |
+| `stock_units` | integer |  | quantity × unit&#95;factor |
+| `location_id` | integer | boş olabilir, → `stock_locations.id` |  |
+| `set_parts` | json | boş olabilir | what a set was made of when it was sold, with the warehouse of each part; empty for the rest |
+| `stock_sources` | json | boş olabilir | every warehouse of a line that no single one could cover, for the whole quantity; else empty |
+| `personalization` | json | boş olabilir |  |
+| `fulfillment_type` | text | varsayılanı var | `physical`, `digital` |
+| `gift_card` | integer | varsayılanı var | as it was when sold: a variant that becomes a gift card later mints nothing for old orders |
+| `customizes_goods` | integer | varsayılanı var |  |
+
+**Dizinler**
+
+- `order_lines_public_id_uq`: `public_id` (tek)
+- `order_lines_order_idx`: `order_id`
+- `order_lines_variant_idx`: `variant_id`
+
+## order_shipping_lines
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `order_id` | integer | → `orders.id` |  |
+| `shipping_method_id` | integer | boş olabilir, → `shipping_methods.id` |  |
+| `method_name` | text |  |  |
+| `weight` | integer | boş olabilir | priced weight |
+| `amount` | integer |  |  |
+
+**Dizinler**
+
+- `order_shipping_lines_order_idx`: `order_id`
+
+## order_tax_lines
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `order_id` | integer | → `orders.id` |  |
+| `order_line_id` | integer | boş olabilir, → `order_lines.id` |  |
+| `rate_bp` | integer |  |  |
+| `amount` | integer |  |  |
+| `tax_category` | text | boş olabilir | copy of category code; empty for external tax service |
+
+**Dizinler**
+
+- `order_tax_lines_order_idx`: `order_id`

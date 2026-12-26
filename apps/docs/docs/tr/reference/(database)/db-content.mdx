@@ -1,0 +1,43 @@
+---
+title: "Tablolar: İçerik türleri"
+description: "content_entries, content_types"
+sidebar:
+  label: "İçerik türleri"
+---
+
+## content_entries
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `type_id` | integer | → `content_types.id` |  |
+| `handle` | text |  |  |
+| `name` | text |  |  |
+| `status` | text | varsayılanı var |  |
+| `custom_fields` | json | boş olabilir |  |
+| `version` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `content_entries_public_id_uq`: `public_id` (tek)
+- `content_entries_type_handle_uq`: `type_id`, `handle` (tek)
+- `content_entries_type_created_idx`: `type_id`, `created_at`
+
+## content_types
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `handle` | text |  |  |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `content_types_public_id_uq`: `public_id` (tek)
+- `content_types_handle_uq`: `handle` (tek)

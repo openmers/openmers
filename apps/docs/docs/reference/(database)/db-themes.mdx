@@ -1,0 +1,79 @@
+---
+title: "Tables: Themes"
+description: "channel_themes, theme_builds, theme_settings, themes"
+sidebar:
+  label: "Themes"
+---
+
+## channel_themes
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `theme_build_id` | integer | → `theme_builds.id` |  |
+| `previous_build_id` | integer | may be empty, → `theme_builds.id` |  |
+| `published_at` | integer |  |  |
+| `published_by_admin_id` | integer | may be empty, → `admin_users.id` |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `channel_themes_previous_idx`: `previous_build_id`
+
+## theme_builds
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `theme_id` | integer | → `themes.id` |  |
+| `commit_sha` | text |  |  |
+| `integrity_digest` | text | may be empty |  |
+| `state` | text |  | `queued`, `building`, `ready`, `failed` |
+| `log_ref` | text | may be empty | Build log lives outside the row (R2/local key). |
+| `output_ref` | text | may be empty | Worker version id or local directory. |
+| `shell_version` | text |  |  |
+| `size_report` | json | may be empty | Per-page JS/CSS bytes and image hint audit. |
+| `expired_at` | integer | may be empty | Dropped out of Cloudflare's last 100 versions; annotated, not a state. |
+| `created_by_admin_id` | integer | may be empty, → `admin_users.id` |  |
+| `created_at` | integer |  |  |
+| `finished_at` | integer | may be empty |  |
+
+**Indexes**
+
+- `theme_builds_public_id_uq`: `public_id` (unique)
+- `theme_builds_theme_created_idx`: `theme_id`, `created_at`
+- `theme_builds_state_idx`: `state`
+
+## theme_settings
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `theme_id` | integer | key, → `themes.id` |  |
+| `settings` | json | has a default | Published settings (JSON). |
+| `draft` | json | may be empty | Draft settings; NULL = no draft. |
+| `version` | integer | has a default |  |
+| `updated_at` | integer |  |  |
+
+## themes
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `source` | text |  | `builtin`, `github` |
+| `repo` | text | may be empty |  |
+| `branch` | text | may be empty |  |
+| `github_installation_id` | integer | may be empty |  |
+| `status` | text | has a default | `active`, `archived` |
+| `auto_publish` | integer | has a default |  |
+| `source_digest` | text | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `themes_public_id_uq`: `public_id` (unique)
+- `themes_repo_branch_idx`: `github_installation_id`, `repo`, `branch`

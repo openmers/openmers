@@ -1,0 +1,74 @@
+---
+title: "Tablolar: Satın alma ve aktarımlar"
+description: "stock_order_items, stock_orders, suppliers"
+sidebar:
+  label: "Satın alma ve aktarımlar"
+---
+
+## stock_order_items
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `stock_order_id` | integer | → `stock_orders.id` |  |
+| `variant_id` | integer | → `product_variants.id` |  |
+| `quantity` | integer |  |  |
+| `received` | integer | varsayılanı var |  |
+| `rejected` | integer | varsayılanı var | arrived but not taken into stock |
+| `unit_cost` | integer | boş olabilir |  |
+
+**Dizinler**
+
+- `stock_order_items_variant_uq`: `stock_order_id`, `variant_id` (tek)
+- `stock_order_items_variant_idx`: `variant_id`
+
+## stock_orders
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `kind` | text |  | `transfer`, `purchase` |
+| `seq` | integer |  | counts up per kind; shown as TR-1, PO-1 |
+| `status` | text | varsayılanı var | open: a transfer has left its source, a purchase is placed with the supplier · `draft`, `open`, `closed`, `cancelled` |
+| `source_location_id` | integer | boş olabilir, → `stock_locations.id` |  |
+| `supplier_id` | integer | boş olabilir, → `suppliers.id` |  |
+| `location_id` | integer | → `stock_locations.id` |  |
+| `currency` | text | boş olabilir | of the unit costs |
+| `reference` | text | boş olabilir |  |
+| `note` | text | boş olabilir |  |
+| `carrier` | text | boş olabilir |  |
+| `tracking_number` | text | boş olabilir |  |
+| `expected_at` | integer | boş olabilir |  |
+| `sent_at` | integer | boş olabilir |  |
+| `finished_at` | integer | boş olabilir |  |
+| `version` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `stock_orders_public_id_uq`: `public_id` (tek)
+- `stock_orders_seq_uq`: `kind`, `seq` (tek)
+- `stock_orders_status_idx`: `kind`, `status`
+
+## suppliers
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `contact_name` | text | boş olabilir |  |
+| `email` | text | boş olabilir |  |
+| `phone` | text | boş olabilir |  |
+| `address` | text | boş olabilir |  |
+| `note` | text | boş olabilir |  |
+| `version` | integer | varsayılanı var |  |
+| `deleted_at` | integer | boş olabilir | the row stays for past purchase orders |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `suppliers_public_id_uq`: `public_id` (tek)

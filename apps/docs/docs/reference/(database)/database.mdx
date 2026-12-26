@@ -1,0 +1,78 @@
+---
+title: "Which tables does the database have?"
+description: "All 182 tables with their columns, rules and indexes."
+sidebar:
+  label: "Overview"
+---
+
+The tables are the same on SQLite and on D1. Read them for reports and scripts, and write through the [core's functions](/reference/core-code): they keep prices, stock and the audit log right. How the schema is changed stands in [Database](/develop/core-database).
+
+- `id` is the number used inside the database. `public_id` is the one that leaves it.
+- Times are milliseconds since 1970, in UTC.
+- Money is a whole number in the smallest unit, so 19.90 is `1990`.
+- Tax rates are hundredths of a percent, so 20% is `2000`.
+
+| Part | Tables |
+| --- | --- |
+| [Staff sign-in](/reference/db-admin-auth) | `admin_accounts`, `admin_passkeys`, `admin_sessions`, `admin_two_factors`, `admin_users`, `admin_verifications` |
+| [Staff invites](/reference/db-admin-invites) | `admin_invites` |
+| [Assistant](/reference/db-agent) | `agent_memories`, `agent_messages`, `agent_sessions`, `agent_tool_calls` |
+| [Agents](/reference/db-agents) | `agent_runs`, `agents` |
+| [Connected apps](/reference/db-apps) | `app_installations` |
+| [Sign-in hand-over](/reference/db-auth-handoff) | `auth_handoffs` |
+| [Back in stock](/reference/db-back-in-stock) | `bia_back_in_stock_subscriptions` |
+| [Blog](/reference/db-blog) | `blog_comments`, `post_channels`, `post_tag_links`, `post_tag_translations`, `post_tags`, `post_translations`, `posts` |
+| [Cart and checkout](/reference/db-cart) | `cart_lines`, `carts`, `checkout_reservations` |
+| [Collections](/reference/db-catalog-collections) | `collection_channels`, `collection_translations`, `collection_variants`, `collections` |
+| [Facets](/reference/db-catalog-facets) | `facet_channels`, `facet_translations`, `facet_value_channels`, `facet_value_translations`, `facet_values`, `facets`, `product_facet_values`, `variant_facet_values` |
+| [Options and variants](/reference/db-catalog-options) | `option_value_translations`, `option_values`, `product_assets`, `product_option_translations`, `product_options`, `variant_option_values` |
+| [Products](/reference/db-catalog-products) | `product_channels`, `product_translations`, `product_variants`, `products`, `variant_channels`, `variant_components` |
+| [Channels](/reference/db-channels) | `channel_domains`, `channels` |
+| [Links between records](/reference/db-commerce-links) | `order_number_counters`, `payment_method_channels`, `promotion_channels`, `shipping_method_channels` |
+| [Companies](/reference/db-companies) | `companies`, `company_addresses`, `company_members` |
+| [Content types](/reference/db-content) | `content_entries`, `content_types` |
+| [Customer sign-in](/reference/db-customer-auth) | `accounts`, `auth_verifications`, `passkeys`, `sessions`, `two_factors`, `users` |
+| [Customer groups](/reference/db-customer-groups) | `consents`, `customer_consent_state`, `customer_group_members`, `customer_groups`, `customer_notes`, `customer_tags` |
+| [Customers](/reference/db-customers) | `addresses`, `customer_channels`, `customer_payment_methods`, `customers` |
+| [Document templates](/reference/db-document-templates) | `document_templates` |
+| [Documents](/reference/db-documents) | `documents` |
+| [Draft orders](/reference/db-draft-orders) | `draft_orders` |
+| [E-mail automations](/reference/db-email-automations) | `email_automation_sends`, `email_automations` |
+| [E-mail campaigns](/reference/db-email-campaigns) | `email_campaigns` |
+| [Events and jobs](/reference/db-events) | `external_refs`, `outbox`, `scheduled_runs` |
+| [Custom fields](/reference/db-field-definitions) | `field_definitions` |
+| [Shipments and returns](/reference/db-fulfillment) | `digital_entitlements`, `fulfillment_lines`, `fulfillments`, `returns` |
+| [Gift cards](/reference/db-gift-cards) | `gift_cards` |
+| [Launches](/reference/db-launches) | `launches` |
+| [Marketing](/reference/db-marketing) | `marketing_campaigns`, `order_sources` |
+| [Markets](/reference/db-markets) | `markets` |
+| [Media](/reference/db-media) | `digital_assets`, `media`, `media_channels` |
+| [Menus](/reference/db-navigation) | `menu_items`, `menus` |
+| [Notifications](/reference/db-notifications) | `notification_log`, `notification_settings`, `notification_templates` |
+| [Order lines](/reference/db-order-lines) | `order_adjustments`, `order_lines`, `order_shipping_lines`, `order_tax_lines` |
+| [Order agreements](/reference/db-order-agreements) | `order_agreements` |
+| [Orders](/reference/db-orders) | `order_events`, `order_guest_access`, `order_notes`, `order_tags`, `orders` |
+| [Pages](/reference/db-pages) | `page_channels`, `page_translations`, `pages` |
+| [Password reset](/reference/db-password-reset) | `password_reset_tokens` |
+| [Payments](/reference/db-payments) | `payment_methods`, `payments`, `pending_payments`, `refunds` |
+| [Phone codes](/reference/db-phone-codes) | `phone_codes` |
+| [Prices](/reference/db-pricing) | `currency_rates`, `price_list_targets`, `price_lists`, `prices` |
+| [Related products](/reference/db-product-related) | `product_related` |
+| [Discounts](/reference/db-promotions) | `promotion_codes`, `promotion_usage`, `promotions` |
+| [Catalog index](/reference/db-read-model) | `catalog_index`, `catalog_index_collections`, `catalog_index_facets`, `customer_spend`, `customer_stats`, `product_view` |
+| [Redirects](/reference/db-redirects) | `redirects` |
+| [Reviews](/reference/db-reviews) | `bia_reviews_reviews` |
+| [Roles](/reference/db-roles) | `access_policies`, `admin_role_assignments`, `role_permissions`, `roles` |
+| [Saved views](/reference/db-saved-views) | `saved_views` |
+| [Security](/reference/db-security) | `api_keys`, `audit_anchors`, `audit_log`, `channel_publishable_keys`, `idempotency_keys`, `secrets` |
+| [Service keys](/reference/db-service-keys) | `service_keys` |
+| [Settings](/reference/db-settings) | `settings` |
+| [Old addresses](/reference/db-slug-history) | `slug_history` |
+| [Statistics](/reference/db-stats) | `search_terms`, `stats_applied_events`, `stats_daily_products`, `stats_daily_sales`, `visit_salts`, `visits` |
+| [Purchase orders and transfers](/reference/db-stock-orders) | `stock_order_items`, `stock_orders`, `suppliers` |
+| [Stock](/reference/db-stock) | `channel_stock_locations`, `stock_levels`, `stock_locations`, `stock_movements` |
+| [Store credit](/reference/db-store-credit) | `store_credit_entries` |
+| [Small apps](/reference/db-store-apps) | `store_app_drafts`, `store_app_files`, `store_app_records`, `store_app_versions`, `store_apps` |
+| [Tax and shipping](/reference/db-tax-shipping) | `shipping_methods`, `tax_categories`, `tax_rates`, `zone_members`, `zones` |
+| [Themes](/reference/db-themes) | `channel_themes`, `theme_builds`, `theme_settings`, `themes` |
+| [Wishlist](/reference/db-wishlist) | `bia_wishlist_items` |

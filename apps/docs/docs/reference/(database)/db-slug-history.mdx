@@ -1,0 +1,21 @@
+---
+title: "Tables: Old addresses"
+description: "slug_history"
+sidebar:
+  label: "Old addresses"
+---
+
+## slug_history
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `entity_type` | text |  |  |
+| `entity_id` | integer |  |  |
+| `lang` | text |  |  |
+| `slug` | text |  |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `slug_history_uq`: `entity_type`, `lang`, `slug` (unique)
+- `slug_history_entity_idx`: `entity_type`, `entity_id`

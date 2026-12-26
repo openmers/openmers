@@ -1,0 +1,33 @@
+---
+title: "Tablolar: Pazarlama"
+description: "marketing_campaigns, order_sources"
+sidebar:
+  label: "Pazarlama"
+---
+
+## marketing_campaigns
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text |  |  |
+| `code` | text |  | `utm_campaign` its links carry; never changes, or what was counted would be lost |
+| `also` | json |  | other `utm_campaign` names counted for it |
+| `links` | json |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `marketing_campaigns_public_id_uq`: `public_id` (tek)
+- `marketing_campaigns_code_uq`: `channel_id`, `code` (tek)
+
+## order_sources
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `order_id` | integer | anahtar, → `orders.id` |  |
+| `source` | text |  |  |
+| `campaign` | text |  |  |

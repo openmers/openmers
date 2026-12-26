@@ -1,0 +1,34 @@
+---
+title: "Tablolar: E-posta otomasyonları"
+description: "email_automation_sends, email_automations"
+sidebar:
+  label: "E-posta otomasyonları"
+---
+
+## email_automation_sends
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `automation_id` | integer | anahtar, → `email_automations.id` |  |
+| `customer_id` | integer | anahtar, → `customers.id` |  |
+| `anchor` | integer | anahtar |  |
+| `created_at` | integer |  |  |
+
+## email_automations
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `kind` | text |  | `welcome`, `first_order`, `second_order`, `win_back` |
+| `enabled_at` | integer | boş olabilir |  |
+| `delay_hours` | integer |  |  |
+| `subject` | text |  |  |
+| `body` | text |  |  |
+| `sent_count` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `email_automations_channel_kind_uq`: `channel_id`, `kind` (tek)

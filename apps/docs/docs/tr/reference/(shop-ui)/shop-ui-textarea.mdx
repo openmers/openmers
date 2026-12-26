@@ -1,0 +1,26 @@
+---
+title: "Textarea"
+description: "Birkaç satırlık metin alanı."
+sidebar:
+  label: "Textarea"
+---
+
+![Textarea](/components/shop-ui-textarea.webp)
+
+## Örnek
+
+```tsx
+import { Textarea } from "@openmers/shop-ui"
+
+export default function Example() {
+  return <Textarea aria-label="Message" placeholder="Your message on the card" />
+}
+```
+
+## Parçalar ve özellikler
+
+### Textarea
+
+```ts
+function Textarea(props: ComponentProps<"textarea">): JSX.Element;
+```

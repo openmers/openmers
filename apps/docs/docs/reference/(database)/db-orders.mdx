@@ -1,0 +1,129 @@
+---
+title: "Tables: Orders"
+description: "order_events, order_guest_access, order_notes, order_tags, orders"
+sidebar:
+  label: "Orders"
+---
+
+## order_events
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `order_id` | integer | → `orders.id` |  |
+| `kind` | text |  |  |
+| `from_state` | text | may be empty |  |
+| `to_state` | text | may be empty |  |
+| `actor` | json | may be empty |  |
+| `data` | json | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `order_events_order_idx`: `order_id`, `created_at`
+
+## order_guest_access
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `order_id` | integer | → `orders.id` |  |
+| `token_hash` | text |  |  |
+| `revoked_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `order_guest_access_token_uq`: `token_hash` (unique)
+- `order_guest_access_order_idx`: `order_id`
+
+## order_notes
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `order_id` | integer | → `orders.id` |  |
+| `body` | text |  |  |
+| `visibility` | text |  | `internal`, `customer` |
+| `pinned` | integer | has a default |  |
+| `author_id` | integer |  | no FK in the catalog |
+| `author_name` | text |  |  |
+| `created_at` | integer |  |  |
+| `edited_at` | integer | may be empty |  |
+| `deleted_at` | integer | may be empty |  |
+
+**Indexes**
+
+- `order_notes_order_idx`: `order_id`, `expression`, `expression`
+
+## order_tags
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `order_id` | integer | key, → `orders.id` |  |
+| `tag` | text | key |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `order_tags_tag_idx`: `tag`
+
+## orders
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `number` | text |  | sequence per year + channel, gap-free |
+| `channel_id` | integer | → `channels.id` |  |
+| `customer_id` | integer | → `customers.id` | a guest is also a customer row |
+| `company_id` | integer | may be empty |  |
+| `payment_terms_days` | integer | may be empty | Snapshot of the company's payment terms at order creation; null without a company or terms. |
+| `placed_by_customer_id` | integer | may be empty, → `customers.id` |  |
+| `reservation_id` | integer | → `checkout_reservations.id` | settlement: INSERT ... ON CONFLICT(reservation&#95;id) DO NOTHING |
+| `source` | text | has a default | copied from the reservation; no CHECK: the subscription module adds `subscription` (03) |
+| `settlement_token` | text | may be empty | `SET settlement_token = :uuid WHERE reservation_id = ? AND settlement_token IS NULL` |
+| `currency` | text |  |  |
+| `subtotal_net` | integer |  |  |
+| `tax_total` | integer |  |  |
+| `total_gross` | integer |  |  |
+| `discount_total` | integer |  |  |
+| `shipping_total` | integer |  |  |
+| `payment_fee` | integer | has a default | the part of `shipping_total` charged for the payment method (cash on delivery), gross |
+| `tip` | integer | has a default | given on top of the order, untaxed; part of `total_gross` only |
+| `shipping_address` | json | may be empty |  |
+| `billing_address` | json | may be empty |  |
+| `shipping_region` | text | may be empty | copy of the region from the delivery address (policy scope) |
+| `assigned_admin_id` | integer | may be empty, → `admin_users.id` |  |
+| `state` | text | has a default | `placed`, `completed`, `cancelled` |
+| `payment_status` | text |  | cache: derived from payments/refunds, in the same atomic() · `awaiting`, `authorized`, `paid`, `partially_refunded`, `refunded` |
+| `fulfillment_status` | text | has a default | cache: derived from fulfillments · `unfulfilled`, `partially_fulfilled`, `fulfilled`, `delivered`, `returned` |
+| `po_number` | text | may be empty |  |
+| `payment_terms` | text | may be empty |  |
+| `payment_due_at` | integer | may be empty | last due day for credit/invoice payment |
+| `payment_reminders` | integer | has a default | reminders sent about it: 1 = it is due soon, 2 = it is overdue |
+| `lang` | text |  |  |
+| `fx_rate` | json | may be empty | &#123; base, quote, rate&#95;e9, day &#125; |
+| `legal_snapshot` | json | may be empty |  |
+| `stock_exception` | integer | has a default |  |
+| `has_personalization` | integer | has a default |  |
+| `custom_fields` | json | may be empty |  |
+| `held_at` | integer | may be empty | nothing more is shipped while set |
+| `hold_reason` | text | may be empty |  |
+| `placed_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `orders_public_id_uq`: `public_id` (unique)
+- `orders_reservation_uq`: `reservation_id` (unique)
+- `orders_number_uq`: `channel_id`, `number` (unique)
+- `orders_channel_placed_idx`: `channel_id`, `placed_at`
+- `orders_customer_placed_idx`: `customer_id`, `placed_at`
+- `orders_company_placed_idx`: `company_id`, `placed_at`
+- `orders_open_idx`: `state`
+- `orders_updated_idx`: `updated_at`
+- `orders_source_idx`: `channel_id`, `source`, `placed_at`
+- `orders_region_idx`: `channel_id`, `shipping_region`
+- `orders_payment_due_idx`: `payment_due_at`

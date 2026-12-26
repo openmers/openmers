@@ -1,0 +1,53 @@
+---
+title: "Tabs"
+description: "Sekmelerin arkasındaki sayfa bölümleri."
+sidebar:
+  label: "Tabs"
+---
+
+![Tabs](/components/ui-tabs.webp)
+
+## Örnek
+
+```tsx
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Tabs defaultValue="open">
+      <TabsList>
+        <TabsTrigger value="open">Open</TabsTrigger>
+        <TabsTrigger value="done">Done</TabsTrigger>
+      </TabsList>
+      <TabsContent value="open">12 orders to pack</TabsContent>
+      <TabsContent value="done">Nothing yet</TabsContent>
+    </Tabs>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Tabs
+
+```ts
+function Tabs(props: ComponentProps<typeof TabsPrimitive.Root>): JSX.Element;
+```
+
+### TabsContent
+
+```ts
+function TabsContent(props: ComponentProps<typeof TabsPrimitive.Content>): JSX.Element;
+```
+
+### TabsList
+
+```ts
+function TabsList(props: ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>): JSX.Element;
+```
+
+### TabsTrigger
+
+```ts
+function TabsTrigger(props: ComponentProps<typeof TabsPrimitive.Trigger>): JSX.Element;
+```

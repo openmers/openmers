@@ -1,0 +1,113 @@
+---
+title: "Tables: Customers"
+description: "addresses, customer_channels, customer_payment_methods, customers"
+sidebar:
+  label: "Customers"
+---
+
+## addresses
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `label` | text | may be empty |  |
+| `first_name` | text | may be empty |  |
+| `last_name` | text | may be empty |  |
+| `company` | text | may be empty |  |
+| `address_line1` | text |  |  |
+| `address_line2` | text | may be empty |  |
+| `city` | text |  |  |
+| `region` | text | may be empty |  |
+| `district` | text | may be empty |  |
+| `postal_code` | text | may be empty |  |
+| `country` | text |  | ISO 3166-1 alpha-2 |
+| `phone` | text | may be empty |  |
+| `tax_id` | text | may be empty |  |
+| `tax_id_type` | text | may be empty |  |
+| `custom_fields` | json | may be empty | country-specific fields (country pack, e-invoice module) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `addresses_public_id_uq`: `public_id` (unique)
+- `addresses_customer_idx`: `customer_id`
+- `addresses_country_idx`: `country`
+
+## customer_channels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `customer_id` | integer | key, → `customers.id` |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `customer_channels_channel_idx`: `channel_id`, `customer_id`
+
+## customer_payment_methods
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `handler` | text |  | PaymentHandler code |
+| `provider_token` | text |  |  |
+| `brand` | text | may be empty |  |
+| `last4` | text | may be empty |  |
+| `exp_month` | integer | may be empty |  |
+| `exp_year` | integer | may be empty |  |
+| `is_default` | integer | has a default | one per customer: application rule |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+| `deleted_at` | integer | may be empty |  |
+
+**Indexes**
+
+- `customer_payment_methods_public_id_uq`: `public_id` (unique)
+- `customer_payment_methods_customer_idx`: `customer_id`
+- `customer_payment_methods_exp_idx`: `exp_year`, `exp_month`
+
+## customers
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `email` | text |  | `anon+<id>@invalid` on anonymization |
+| `email_normalized` | text |  | lowercase, trimmed; one record per e-mail |
+| `email_verified_at` | integer | may be empty |  |
+| `email_bounced_at` | integer | may be empty | hard bounce: no further mail goes to this address |
+| `first_name` | text | may be empty |  |
+| `last_name` | text | may be empty |  |
+| `company_name` | text | may be empty |  |
+| `phone` | text | may be empty | E.164 |
+| `locale` | text | may be empty |  |
+| `user_id` | integer | may be empty, → `users.id` | after e-mail verification `UPDATE ... WHERE user_id IS NULL` |
+| `assigned_admin_id` | integer | may be empty, → `admin_users.id` |  |
+| `source` | text |  | `checkout`, `register`, `admin`, `import`, `marketplace` |
+| `state` | text | has a default | `active`, `disabled`, `anonymized` |
+| `default_shipping_address_id` | integer | may be empty, → `addresses.id` |  |
+| `default_billing_address_id` | integer | may be empty, → `addresses.id` |  |
+| `merged_into` | integer | may be empty, → `customers.id` |  |
+| `legal_hold` | integer | has a default |  |
+| `deletion_requested_at` | integer | may be empty |  |
+| `custom_fields` | json | may be empty |  |
+| `metadata` | json | may be empty |  |
+| `private_metadata` | json | may be empty |  |
+| `created_by` | integer | may be empty, → `admin_users.id` |  |
+| `version` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `customers_public_id_uq`: `public_id` (unique)
+- `customers_email_normalized_uq`: `email_normalized` (unique)
+- `customers_user_uq`: `user_id` (unique)
+- `customers_created_idx`: `created_at`
+- `customers_deletion_idx`: `deletion_requested_at`

@@ -3,7 +3,7 @@ import { defineMeta } from "blume"
 export default defineMeta({
   title: "Reference",
   icon: "list",
-  order: 7,
+  order: 8,
   pages: [
     "environment",
     "commands",
@@ -12,5 +12,9 @@ export default defineMeta({
     "agent-tools",
     "shop-api",
     "admin-api",
+    "ui",
+    "shop-ui",
+    "core-code",
+    "database",
   ],
 })

@@ -1,0 +1,40 @@
+---
+title: "Code editor"
+description: "A field for code with line numbers and colors."
+sidebar:
+  label: "Code editor"
+---
+
+![Code editor](/components/ui-code-editor.webp)
+
+## Example
+
+```tsx
+import { CodeEditor } from "@openmers/ui"
+import { useState } from "react"
+
+export default function Example() {
+  const [code, setCode] = useState("<p>\n  Hello {{name}}\n</p>")
+  return <CodeEditor language="html" value={code} onChange={setCode} aria-label="Template" />
+}
+```
+
+## Parts and props
+
+### CodeEditor
+
+Code to edit, with line numbers and colours. The coloured text lies under a textarea whose own letters are clear, so typing, undo and screen readers work as in any text field.
+
+```ts
+function CodeEditor(props: Omit<ComponentProps<"textarea">, "value" | "onChange" | "rows"> & {
+  language: CodeLanguage;
+  value: string;
+  onChange: (code: string) => void;
+}): JSX.Element;
+```
+
+### CodeLanguage
+
+```ts
+type CodeLanguage = "html" | "javascript" | "json";
+```

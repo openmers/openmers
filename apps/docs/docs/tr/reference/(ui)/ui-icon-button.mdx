@@ -1,0 +1,40 @@
+---
+title: "Icon button"
+description: "Yalnız simgeden oluşan düğme."
+sidebar:
+  label: "Icon button"
+---
+
+![Icon button](/components/ui-icon-button.webp)
+
+## Örnek
+
+```tsx
+import { IconButton } from "@openmers/ui"
+import { Plus, X } from "@openmers/ui/icons"
+
+export default function Example() {
+  return (
+    <div className="flex gap-2">
+      <IconButton aria-label="Add">
+        <Plus />
+      </IconButton>
+      <IconButton aria-label="Remove" variant="transparent">
+        <X />
+      </IconButton>
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### IconButton
+
+```ts
+function IconButton(props: ComponentProps<"button"> & {
+  variant?: keyof typeof variants;
+  size?: keyof typeof sizes;
+  isLoading?: boolean;
+}): JSX.Element;
+```

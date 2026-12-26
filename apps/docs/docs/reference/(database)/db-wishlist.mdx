@@ -1,0 +1,22 @@
+---
+title: "Tables: Wishlist"
+description: "bia_wishlist_items"
+sidebar:
+  label: "Wishlist"
+---
+
+## bia_wishlist_items
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `product_id` | integer | → `products.id` |  |
+| `variant_id` | integer | may be empty, → `product_variants.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `bia_wishlist_items_uq`: `channel_id`, `customer_id`, `product_id`, `expression` (unique)
+- `bia_wishlist_items_customer_idx`: `customer_id`, `channel_id`, `created_at`

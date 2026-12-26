@@ -1,0 +1,60 @@
+---
+title: "Setup guide"
+description: "A short list of first tasks."
+sidebar:
+  label: "Setup guide"
+---
+
+![Setup guide](/components/ui-setup-guide.webp)
+
+## Example
+
+```tsx
+import { Button, SetupGuide } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <SetupGuide
+      title="Set up bookings"
+      steps={[
+        { id: "service", title: "Add a service", done: true },
+        {
+          id: "hours",
+          title: "Set your hours",
+          description: "Customers can book only inside them.",
+          action: <Button size="small">Set hours</Button>,
+          done: false,
+        },
+      ]}
+    />
+  )
+}
+```
+
+## Parts and props
+
+### SetupGuide
+
+A short list of first tasks, one open at a time. Done comes from the owner; nobody ticks a step.
+
+```ts
+function SetupGuide(props: {
+  title: string;
+  description?: ReactNode;
+  steps: SetupStep[];
+  className?: string;
+}): JSX.Element;
+```
+
+### SetupStep
+
+```ts
+type SetupStep = {
+  id: string;
+  title: string;
+  description?: ReactNode;
+  /** Usually one button. */
+  action?: ReactNode;
+  done: boolean;
+};
+```

@@ -1,0 +1,500 @@
+---
+title: "Core: Pages"
+description: "Pages, their sections and versions."
+sidebar:
+  label: "Pages"
+---
+
+```ts
+import { createPage } from "@openmers/core"
+```
+
+## Functions
+
+### assertNotAutomated
+
+An automated text would be overwritten again, so it is not edited among the pages.
+
+```ts
+function assertNotAutomated(ctx: Read, publicId: string): Promise<void>;
+```
+
+### automatePolicy
+
+Publishes our text for a policy and keeps it so; what was written there is replaced.
+
+```ts
+function automatePolicy(ctx: PageAdminCtx, role: LegalPageRole): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### createPage
+
+Page + translations + channel links + audit in one `atomic()`. A new record joins the caller's channel and the default channel.
+
+```ts
+function createPage(ctx: PageAdminCtx, input: CreatePageInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### deletePage
+
+Soft delete (sets `deleted_at`), versioned like other writes; the page is gone from the storefront.
+
+```ts
+function deletePage(ctx: PageAdminCtx, input: {
+  publicId: string;
+  version: number;
+}): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### duplicatePage
+
+Draft copy of a page in one `atomic()`: robots and every translation, each title gets " (copy)" and a free slug. No channel links, so it is visible nowhere until assigned.
+
+```ts
+function duplicatePage(ctx: PageAdminCtx, input: {
+  publicId: string;
+}): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### getLegalRoleAssignment
+
+The current channel's role → page assignment, with unassigned roles filled in as `null`.
+
+```ts
+function getLegalRoleAssignment(ctx: Pick<PageAdminCtx, "platform" | "channel">): Promise<LegalRoleAssignment>;
+```
+
+### getPage
+
+Normalized admin read: page, translations and channels.
+
+```ts
+function getPage(ctx: Pick<PageAdminCtx, "platform">, publicId: string): Promise<PageDetail | null>;
+```
+
+### getShopLegalPages
+
+Published, channel-linked pages for the assigned legal roles, in role order. A role whose page is missing, deleted, unpublished, scheduled or not linked to the current channel is left out.
+
+```ts
+function getShopLegalPages(ctx: ShopLegalPageLinkCtx, now?: number): Promise<ShopLegalPageLink[]>;
+```
+
+### legalSnapshot
+
+Role → &#123; pageId, version &#125; for the current channel. Reads the configured mapping, validates it and looks up each referenced page once (one query); a role pointing at a deleted or unknown page is left out. `version` is the page's version counter, which every page write bumps.
+
+```ts
+function legalSnapshot(ctx: LegalSnapshotCtx): Promise<LegalPageVersions>;
+```
+
+### legalTemplates
+
+Starting texts for every policy in every language.
+
+```ts
+function legalTemplates(ctx: Pick<PageAdminCtx, "platform" | "channel" | "now">): Promise<LegalTemplate[]>;
+```
+
+### listPages
+
+Keyset page over `(created_at, public_id)` descending.
+
+```ts
+function listPages(ctx: Pick<PageAdminCtx, "platform" | "channel" | "lang">, input?: ListPagesInput): Promise<{
+  items: PageListItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### listPolicies
+
+Every written policy of the channel and whether customers can read it now.
+
+```ts
+function listPolicies(ctx: Pick<PageAdminCtx, "platform" | "channel" | "now">): Promise<PolicyView[]>;
+```
+
+### listPolicyVariables
+
+Every variable a policy text may hold, with what it stands for now.
+
+```ts
+function listPolicyVariables(ctx: Pick<PageAdminCtx, "platform" | "channel" | "now">, lang: string): Promise<PolicyVariable[]>;
+```
+
+### policyPage
+
+The page behind a policy, as long as it still exists.
+
+```ts
+function policyPage(ctx: Pick<PageAdminCtx, "platform" | "channel">, role: LegalPageRole): Promise<PageDetail | null>;
+```
+
+### removePolicy
+
+Takes the policy off the footer and the checkout; its page stays with the other pages.
+
+```ts
+function removePolicy(ctx: PageAdminCtx, role: LegalPageRole): Promise<void>;
+```
+
+### resolveLegalPages
+
+Channel → global → empty mapping, through the shared settings mechanism. A stored value that no longer matches the schema is ignored instead of breaking checkout.
+
+```ts
+function resolveLegalPages(db: Db, channelId: number | null): Promise<LegalPagesSetting>;
+```
+
+### savePolicy
+
+Writes one language of a policy by hand, which ends its automation, and publishes it: the page is made on the first save.
+
+```ts
+function savePolicy(ctx: PageAdminCtx, { role, lang, title, bodyMd, version }: SavePolicyInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### setLegalRoleAssignment
+
+Validates and stores the channel's role → page assignment. A referenced page must be published and linked to the current channel; an unknown, deleted, draft or other-channel page is rejected. A role that is left out keeps its page.
+
+```ts
+function setLegalRoleAssignment(ctx: PageAdminCtx, input: LegalPagesSetting): Promise<LegalRoleAssignment>;
+```
+
+### setPageChannels
+
+Replaces the page's channel set in one `atomic()`. An empty list means the page is visible nowhere.
+
+```ts
+function setPageChannels(ctx: PageAdminCtx, input: SetPageChannelsInput): Promise<{
+  publicId: string;
+  channelIds: string[];
+}>;
+```
+
+### syncAutomatedPolicies
+
+After an update of our texts or a new shop language: rewrites the automated pages that differ.
+
+```ts
+function syncAutomatedPolicies(platform: Platform, now: number): Promise<number>;
+```
+
+### updatePage
+
+Versioned update, mirroring collections: translation/audit writes carry the old-version guard and the version-bumping `UPDATE` is last.
+
+```ts
+function updatePage(ctx: PageAdminCtx, input: UpdatePageInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+## Errors and classes
+
+### PageError
+
+```ts
+class PageError extends DomainError<PageErrorCode> {
+  readonly code: PageErrorCode;
+  constructor(code: PageErrorCode, message: string);
+}
+```
+
+## Values
+
+### LEGAL_PAGES_KEY
+
+```ts
+const LEGAL_PAGES_KEY = "legal.pages";
+```
+
+### LEGAL_PAGE_ROLES
+
+Legal page roles: a channel maps each role to one page; checkout consents are tied to roles and the order keeps the approved text version. The mapping is a channel setting, so it needs no schema or migration change.
+
+```ts
+const LEGAL_PAGE_ROLES: readonly ["terms", "privacy", "returns", "shipping", "distance-sales", "pre-information", "contact", "legal-notice"];
+```
+
+### PAGE_PAGE_DEFAULT
+
+```ts
+const PAGE_PAGE_DEFAULT = 100;
+```
+
+### PAGE_PAGE_MAX
+
+```ts
+const PAGE_PAGE_MAX = 250;
+```
+
+### legalPagesSchema
+
+Role → page public id. Every role is optional; `null` means "not assigned".
+
+```ts
+const legalPagesSchema: z.ZodObject<{
+  terms: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  privacy: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  returns: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  shipping: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  "distance-sales": z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  "pre-information": z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  contact: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+  "legal-notice": z.ZodOptional<z.ZodNullable<z.ZodString>>;
+}, z.core.$strict>;
+```
+
+## Types
+
+### CreatePageInput
+
+```ts
+type CreatePageInput = {
+  publicId?: string;
+  status?: PageStatus;
+  publishedAt?: number | null;
+  robots?: string | null;
+  translations: readonly PageTranslationInput[];
+};
+```
+
+### LegalPageRole
+
+```ts
+type LegalPageRole = (typeof LEGAL_PAGE_ROLES)[number];
+```
+
+### LegalPageVersion
+
+One role's page version at snapshot time: the page `public_id` and its `version` guard.
+
+```ts
+type LegalPageVersion = {
+  pageId: string;
+  version: number;
+};
+```
+
+### LegalPageVersions
+
+Roles whose page existed when the snapshot was taken; unassigned or missing pages are absent.
+
+```ts
+type LegalPageVersions = Partial<Record<LegalPageRole, LegalPageVersion>>;
+```
+
+### LegalPagesSetting
+
+```ts
+type LegalPagesSetting = z.infer<typeof legalPagesSchema>;
+```
+
+### LegalRoleAssignment
+
+Every role present; an unassigned role is `null` so admin clients can render a stable form.
+
+```ts
+type LegalRoleAssignment = Required<Record<(typeof LEGAL_PAGE_ROLES)[number], string | null>>;
+```
+
+### LegalSnapshotCtx
+
+```ts
+type LegalSnapshotCtx = Pick<Ctx, "platform" | "channel">;
+```
+
+### LegalTemplate
+
+```ts
+type LegalTemplate = {
+  key: string;
+  role: LegalPageRole;
+  lang: Locale;
+  title: string;
+  /** Markdown with `{{variables}}` that are filled whenever the page is read. */
+  bodyMd: string;
+  /** HTML as customers read it now; every filled value stands in an element with `data-variable`. */
+  previewHtml: string;
+};
+```
+
+### PageAdminCtx
+
+The part of `Ctx` page writes need; the audit actor is derived from it.
+
+```ts
+type PageAdminCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now" | "requestId" | "lang">;
+```
+
+### PageDetail
+
+```ts
+type PageDetail = {
+  publicId: string;
+  version: number;
+  status: PageStatus;
+  publishedAt: number | null;
+  robots: string | null;
+  translations: PageTranslation[];
+  channelIds: string[];
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### PageListItem
+
+```ts
+type PageListItem = {
+  publicId: string;
+  version: number;
+  status: PageStatus;
+  publishedAt: number | null;
+  title: string;
+  slug: string;
+  channelIds: string[];
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### PagePatch
+
+```ts
+type PagePatch = {
+  status?: PageStatus;
+  /** Explicit publish date; omitted keeps the stored one and stamps `now` on first publish. */
+  publishedAt?: number | null;
+  robots?: string | null;
+};
+```
+
+### PageStatus
+
+```ts
+type PageStatus = "draft" | "published";
+```
+
+### PageTranslation
+
+```ts
+type PageTranslation = {
+  lang: string;
+  title: string;
+  slug: string;
+  bodyMd: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+};
+```
+
+### PageTranslationInput
+
+One language row; a missing slug is generated and a given one is normalized.
+
+```ts
+type PageTranslationInput = {
+  lang: string;
+  title: string;
+  slug?: string;
+  bodyMd?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+};
+```
+
+### PolicyVariable
+
+```ts
+type PolicyVariable = {
+  name: string;
+  label: string;
+  group: "shop" | "order";
+  /** Settings the value comes from; null when no setting holds it. */
+  source: VariableSource | null;
+  /** Null while nothing is set, and always for an order. */
+  value: string | null;
+};
+```
+
+### PolicyView
+
+```ts
+type PolicyView = {
+  role: LegalPageRole;
+  required: boolean;
+  /** The page is kept equal to our text. */
+  automated: boolean;
+  /** Null while the shop has no text for it. */
+  page: {
+    publicId: string;
+    version: number;
+    title: string;
+    live: boolean;
+  } | null;
+};
+```
+
+### SavePolicyInput
+
+```ts
+type SavePolicyInput = {
+  role: LegalPageRole;
+  lang: string;
+  title: string;
+  bodyMd: string;
+  /** Version of the page the text was edited from; a newer one refuses the save. */
+  version?: number;
+};
+```
+
+### SetPageChannelsInput
+
+```ts
+type SetPageChannelsInput = {
+  publicId: string;
+  /** Channel `public_id`s; an empty list means the page is visible nowhere. */
+  channelIds: readonly string[];
+};
+```
+
+### ShopLegalPageLink
+
+```ts
+type ShopLegalPageLink = {
+  role: LegalPageRole;
+  title: string;
+  slug: string;
+};
+```
+
+### UpdatePageInput
+
+```ts
+type UpdatePageInput = {
+  publicId: string;
+  version: number;
+  translations?: readonly PageTranslationInput[];
+  patch: PagePatch;
+};
+```

@@ -1,0 +1,41 @@
+---
+title: "Toggle group"
+description: "A few buttons of which one or several stay pressed."
+sidebar:
+  label: "Toggle group"
+---
+
+![Toggle group](/components/shop-ui-toggle-group.webp)
+
+## Example
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <ToggleGroup type="single" defaultValue="m" variant="outline" aria-label="Size">
+      <ToggleGroupItem value="s">S</ToggleGroupItem>
+      <ToggleGroupItem value="m">M</ToggleGroupItem>
+      <ToggleGroupItem value="l">L</ToggleGroupItem>
+    </ToggleGroup>
+  )
+}
+```
+
+## Parts and props
+
+### ToggleGroup
+
+```ts
+function ToggleGroup(props: ComponentProps<typeof ToggleGroupPrimitive.Root> & VariantProps<typeof toggleVariants> & {
+  spacing?: number;
+  orientation?: "horizontal" | "vertical";
+}): JSX.Element;
+```
+
+### ToggleGroupItem
+
+```ts
+function ToggleGroupItem(props: ComponentProps<typeof ToggleGroupPrimitive.Item> & VariantProps<typeof toggleVariants>): JSX.Element;
+```

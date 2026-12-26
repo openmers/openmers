@@ -1,0 +1,948 @@
+---
+title: "Data table"
+description: "Aramalı, sıralamalı, filtreli ve sayfalı liste."
+sidebar:
+  label: "Data table"
+---
+
+![Data table](/components/ui-data-table.webp)
+
+## Örnek
+
+```tsx
+import {
+  createDataTableColumnHelper,
+  DataTable,
+  DataTableSearch,
+  DataTableTable,
+  DataTableToolbar,
+  Money,
+  useDataTable,
+} from "@openmers/ui"
+import { useState } from "react"
+
+type Product = { id: string; name: string; price: number }
+
+const column = createDataTableColumnHelper<Product>()
+const columns = [
+  column.accessor("name", { header: "Name", enableSorting: true }),
+  column.accessor("price", {
+    header: "Price",
+    cell: ({ row }) => <Money amount={row.original.price} currency="EUR" />,
+  }),
+]
+const products: Product[] = [
+  { id: "1", name: "Blue mug", price: 1290 },
+  { id: "2", name: "Teapot", price: 3490 },
+]
+
+export default function Example() {
+  const [search, setSearch] = useState("")
+  const instance = useDataTable({
+    data: products.filter((product) => product.name.toLowerCase().includes(search.toLowerCase())),
+    columns,
+    getRowId: (row) => row.id,
+    search: { state: search, onSearchChange: setSearch },
+  })
+  return (
+    <DataTable instance={instance}>
+      <DataTableToolbar>
+        <DataTableSearch placeholder="Search products" />
+      </DataTableToolbar>
+      <DataTableTable />
+    </DataTable>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### PINNED_COLUMNS
+
+Structural DataTable columns that never move: selection stays on the left and row actions stay on the right. Callers can pass their own list to pin more columns.
+
+```ts
+const PINNED_COLUMNS: string[];
+```
+
+### DataTable
+
+```ts
+function DataTable<TData extends DataTableRowData>(props: {
+  instance: DataTableInstance<TData>;
+  className?: string;
+  children?: ReactNode;
+}): JSX.Element;
+```
+
+### DataTableCommandBar
+
+```ts
+function DataTableCommandBar(props: {
+  selectedLabel?: ((count: number) => string) | string;
+}): JSX.Element | null;
+```
+
+### DataTableContent
+
+Renders cell/header content; kept for parity with custom renderers that import it.
+
+```ts
+function DataTableContent(props: {
+  content: ReactNode;
+}): JSX.Element;
+```
+
+### DataTableEmptyStateDisplay
+
+```ts
+function DataTableEmptyStateDisplay(props: {
+  state: DataTableEmptyState;
+  props?: DataTableEmptyStateProps;
+}): JSX.Element | null;
+```
+
+### DataTablePagination
+
+```ts
+function DataTablePagination(props: {
+  translations?: {
+    of?: string;
+    results?: string;
+    pages?: string;
+    prev?: string;
+    next?: string;
+  };
+}): JSX.Element | null;
+```
+
+### DataTableSearch
+
+```ts
+function DataTableSearch(props: {
+  autoFocus?: boolean;
+  className?: string;
+  placeholder?: string;
+}): JSX.Element | null;
+```
+
+### DataTableToolbar
+
+```ts
+function DataTableToolbar(props: {
+  className?: string;
+  children?: ReactNode;
+  translations?: {
+    clearAll?: string;
+    sort?: string;
+    columns?: string;
+  };
+  filterBarContent?: ReactNode;
+  alwaysShowFilterBar?: boolean;
+}): JSX.Element;
+```
+
+### DataTableActionCell
+
+```ts
+function DataTableActionCell(props: {
+  ctx: DataTableCellContext<DataTableRowData>;
+}): JSX.Element | null;
+```
+
+### DataTableSelectCell
+
+```ts
+function DataTableSelectCell(props: {
+  row: DataTableRowType;
+}): JSX.Element;
+```
+
+### DataTableSelectHeader
+
+```ts
+function DataTableSelectHeader(props: {
+  ctx: DataTableHeaderContext<DataTableRowData>;
+}): JSX.Element;
+```
+
+### DataTableSortingIcon
+
+```ts
+function DataTableSortingIcon(props: {
+  direction: DataTableSortDirection | false;
+  firstDirection?: DataTableSortDirection;
+}): JSX.Element;
+```
+
+### DataTableTruncatedCell
+
+```ts
+function DataTableTruncatedCell(props: {
+  content: DataTableRenderedContent;
+  truncateTooltip?: boolean;
+}): JSX.Element;
+```
+
+### DataTableColumnOrderMenu
+
+Column reorder control: native HTML5 drag and drop for pointer users plus explicit up/down buttons and arrow keys for keyboard users. No extra dependency; the order stays controlled through `columnOrder.state` / `onColumnOrderChange`.
+
+```ts
+function DataTableColumnOrderMenu(props: {
+  className?: string;
+  tooltip?: string;
+  title?: string;
+  pinned?: readonly string[];
+}): JSX.Element | null;
+```
+
+### DataTableFilterItem
+
+```ts
+function DataTableFilterItem(props: {
+  id: string;
+  filter: unknown;
+  isNew?: boolean;
+  onUpdate?: (value: unknown) => void;
+  onRemove?: () => void;
+}): JSX.Element | null;
+```
+
+### DataTableFilterBar
+
+```ts
+function DataTableFilterBar(props: {
+  clearAllFiltersLabel?: string;
+  alwaysShow?: boolean;
+  children?: ReactNode;
+}): JSX.Element | null;
+```
+
+### DataTableColumnVisibilityMenu
+
+```ts
+function DataTableColumnVisibilityMenu(props: {
+  className?: string;
+  tooltip?: string;
+}): JSX.Element | null;
+```
+
+### DataTableFilterMenu
+
+```ts
+function DataTableFilterMenu(props: {
+  tooltip?: string;
+  onAddFilter?: (id: string, value: unknown) => void;
+}): JSX.Element | null;
+```
+
+### DataTableSortingMenu
+
+```ts
+function DataTableSortingMenu(props: {
+  tooltip?: string;
+}): JSX.Element | null;
+```
+
+### DataTableBodyRow
+
+```ts
+function DataTableBodyRow(props: {
+  row: DataTableRowType;
+  hasSelect: boolean;
+  showStickyBorder: boolean;
+}): JSX.Element;
+```
+
+### DataTableHeaderCell
+
+```ts
+function DataTableHeaderCell(props: {
+  index: number;
+  hasSelect: boolean;
+  showStickyBorder: boolean;
+} & {
+  header: DataTableHeaderGroup["headers"][number];
+}): JSX.Element;
+```
+
+### DataTableTable
+
+```ts
+function DataTableTable(props: {
+  emptyState?: DataTableEmptyStateProps;
+}): JSX.Element;
+```
+
+### DEFAULT_FORMAT_DATE_VALUE
+
+```ts
+const DEFAULT_FORMAT_DATE_VALUE: (value: Date) => string;
+```
+
+### moveColumnKey
+
+Moves `key` so that it ends up at the absolute index `toIndex`, matching `Array#splice` semantics (the target index is the position in the returned array). Unknown keys and pinned keys are ignored, other keys keep their relative order, and pinned columns stay at their index. A target index inside a pinned run resolves to the nearest movable slot, and out-of-range indexes are clamped.
+
+```ts
+function moveColumnKey(order: readonly string[], key: string, toIndex: number, pinned?: readonly string[]): string[];
+```
+
+### normalizeColumnOrder
+
+Merges a stored order with the columns that actually exist. Unknown keys are dropped and missing keys keep their natural position, so a stale order from the URL or storage can never hide or reorder a column that the component does not know about.
+
+```ts
+function normalizeColumnOrder(columnIds: readonly string[], order: readonly string[]): string[];
+```
+
+### createDataTableColumnHelper
+
+Builds column definitions with the kit's meta contract. `enableSorting` is off by default; a column turns it on explicitly for server-side sorting.
+
+```ts
+function createDataTableColumnHelper<TData extends DataTableRowData>(): DataTableColumnHelper<TData>;
+```
+
+### createDataTableCommandHelper
+
+Returns the command definition as is; it exists only for type inference.
+
+```ts
+function createDataTableCommandHelper(): {
+  command: (command: DataTableCommand) => DataTableCommand;
+};
+```
+
+### createDataTableFilterHelper
+
+Binds filter definitions to a column key; `custom` leaves a free-form definition.
+
+```ts
+function createDataTableFilterHelper<TData>(): {
+  accessor: (accessor: keyof TData & string, props: DataTableFilterProps) => DataTableFilter;
+  custom: <T extends DataTableFilterProps>(props: T) => DataTableFilter<T>;
+};
+```
+
+### DateGranularity
+
+```ts
+type DateGranularity = "day" | "minute";
+```
+
+### fromDateValue
+
+```ts
+function fromDateValue(value: DateValue | undefined): string | undefined;
+```
+
+### toDateValue
+
+```ts
+function toDateValue(iso: string | undefined, granularity: DateGranularity): DateValue | undefined;
+```
+
+### DataTableFeatureSet
+
+```ts
+type DataTableFeatureSet = typeof dataTableFeatures;
+```
+
+### dataTableFeatures
+
+The table-core features DataTable uses. Sorting stays manual by default for server-paged lists; client-side sorting opts into the sorted row model.
+
+```ts
+const dataTableFeatures: {
+  coreReactivityFeature: TableReactivityBindings;
+  rowSelectionFeature: TableFeature;
+  rowSortingFeature: TableFeature;
+  sortedRowModel: (table: Table<any, any>) => () => RowModel<any, any>;
+  sortFns: {
+    alphanumeric: CreatedSortFn<any, any>;
+    datetime: CreatedSortFn<any, any>;
+    text: CreatedSortFn<any, any>;
+  };
+  columnFilteringFeature: TableFeature;
+  columnVisibilityFeature: TableFeature;
+  columnOrderingFeature: TableFeature;
+};
+```
+
+### getFilterDisplayValue
+
+```ts
+function getFilterDisplayValue(filter: DataTableFilter | null, value: unknown): {
+  displayValue: string | null;
+  isCustomRange: boolean;
+};
+```
+
+### getFilterOptions
+
+```ts
+function getFilterOptions<T>(filter: DataTableFilter | null): DataTableFilterOption<T>[] | null;
+```
+
+### isDateComparisonOperator
+
+```ts
+function isDateComparisonOperator(value: unknown): value is DataTableDateComparisonOperator;
+```
+
+### isEmptyFilterValue
+
+```ts
+function isEmptyFilterValue(value: unknown): boolean;
+```
+
+### DataTableAction
+
+```ts
+type DataTableAction<TData extends DataTableRowData = DataTableRowData> = {
+  label: string;
+  onClick: (ctx: DataTableCellContext<TData>) => void;
+  icon?: ReactNode;
+};
+```
+
+### DataTableActionColumnDef
+
+```ts
+interface DataTableActionColumnDef<TData extends DataTableRowData> extends Omit<DataTableDisplayColumnDef<TData>, "cell" | "header"> {
+  actions: DataTableActions<TData>;
+}
+```
+
+### DataTableActions
+
+```ts
+type DataTableActions<TData extends DataTableRowData = DataTableRowData> = DataTableAction<TData>[] | DataTableAction<TData>[][] | ((ctx: DataTableCellContext<TData>) => DataTableAction<TData>[] | DataTableAction<TData>[][]);
+```
+
+### DataTableAlignableColumnDef
+
+```ts
+type DataTableAlignableColumnDef = {
+  headerAlign?: DataTableColumnAlignment;
+  align?: DataTableColumnAlignment;
+};
+```
+
+### DataTableBooleanFilterProps
+
+```ts
+interface DataTableBooleanFilterProps extends DataTableBaseFilterProps {
+  type: "boolean";
+  trueLabel?: string;
+  falseLabel?: string;
+}
+```
+
+### DataTableCellContext
+
+```ts
+type DataTableCellContext<TData extends DataTableRowData, TValue = unknown> = CellContext<DataTableFeatureSet, TData, TValue>;
+```
+
+### DataTableColumn
+
+```ts
+type DataTableColumn<TData extends DataTableRowData = DataTableRowData> = Column<DataTableFeatureSet, TData, unknown>;
+```
+
+### DataTableColumnAlignment
+
+```ts
+type DataTableColumnAlignment = "left" | "center" | "right";
+```
+
+### DataTableColumnDef
+
+```ts
+type DataTableColumnDef<TData extends DataTableRowData, TValue = unknown> = ColumnDef<DataTableFeatureSet, TData, TValue>;
+```
+
+### DataTableColumnFilter
+
+```ts
+type DataTableColumnFilter = {
+  id: string;
+  value: unknown;
+};
+```
+
+### DataTableColumnHelper
+
+```ts
+interface DataTableColumnHelper<TData extends DataTableRowData> {
+  accessor: (accessor: keyof TData & string, column?: DataTableDisplayColumnDef<TData> & DataTableSortableColumnDef & DataTableAlignableColumnDef & {
+    truncateTooltip?: boolean;
+  }) => DataTableColumnDef<TData>;
+  display: (column: DataTableDisplayColumnDef<TData>) => DataTableColumnDef<TData>;
+  action: (props: DataTableActionColumnDef<TData>) => DataTableColumnDef<TData>;
+  select: (props?: DataTableSelectColumnDef<TData>) => DataTableColumnDef<TData>;
+}
+```
+
+### DataTableColumnMeta
+
+```ts
+type DataTableColumnMeta<TData extends DataTableRowData = DataTableRowData> = {
+  name?: string;
+  ___sortMetaData?: DataTableSortableColumnDef;
+  ___alignMetaData?: DataTableAlignableColumnDef;
+  ___truncateTooltip?: boolean;
+  ___actions?: DataTableActions<TData>;
+  ___customSelectHeader?: boolean;
+  ___customSelectCell?: boolean;
+};
+```
+
+### DataTableColumnOrderState
+
+```ts
+type DataTableColumnOrderState = ColumnOrderState;
+```
+
+### DataTableCommand
+
+```ts
+interface DataTableCommand {
+  label: string;
+  action: (selection: DataTableRowSelectionState) => void | Promise<void>;
+  shortcut: string;
+}
+```
+
+### DataTableCustomFilterProps
+
+```ts
+interface DataTableCustomFilterProps extends DataTableBaseFilterProps {
+  type: "custom";
+  render: (props: DataTableCustomFilterRenderProps) => DataTableRenderedContent;
+}
+```
+
+### DataTableCustomFilterRenderProps
+
+```ts
+type DataTableCustomFilterRenderProps = {
+  value: unknown;
+  onChange: (value: unknown) => void;
+  onRemove: () => void;
+};
+```
+
+### DataTableDateComparisonOperator
+
+```ts
+type DataTableDateComparisonOperator = {
+  $gte?: string;
+  $lte?: string;
+  $lt?: string;
+  $gt?: string;
+};
+```
+
+### DataTableDateFilterProps
+
+```ts
+interface DataTableDateFilterProps extends DataTableBaseFilterProps {
+  type: "date";
+  format?: "date" | "date-time";
+  rangeOptionLabel?: string;
+  rangeOptionStartLabel?: string;
+  rangeOptionEndLabel?: string;
+  disableRangeOption?: boolean;
+  formatDateValue?: (value: Date) => string;
+  options: DataTableFilterOption<DataTableDateComparisonOperator>[];
+}
+```
+
+### DataTableDisplayColumnDef
+
+```ts
+type DataTableDisplayColumnDef<TData extends DataTableRowData> = {
+  id?: string;
+  header?: string | DataTableHeaderRenderer<TData>;
+  cell?: DataTableCellRenderer<TData>;
+  meta?: DataTableColumnMeta<TData>;
+  minSize?: number;
+  maxSize?: number;
+  size?: number;
+};
+```
+
+### DataTableEmptyStateContent
+
+```ts
+type DataTableEmptyStateContent = {
+  icon?: ComponentType<{
+    className?: string;
+    "aria-hidden"?: boolean;
+  }>;
+  heading?: string;
+  description?: string;
+  /** What to do about it, such as a link that creates the first record. */
+  action?: ReactNode;
+};
+```
+
+### DataTableEmptyStateProps
+
+```ts
+type DataTableEmptyStateProps = {
+  filtered?: DataTableEmptyStateContent;
+  empty?: DataTableEmptyStateContent;
+};
+```
+
+### DataTableFilter
+
+```ts
+type DataTableFilter<T extends DataTableFilterProps = DataTableFilterProps> = T & {
+  id: string;
+};
+```
+
+### DataTableFilteringState
+
+```ts
+type DataTableFilteringState = Record<string, unknown>;
+```
+
+### DataTableFilterOption
+
+```ts
+type DataTableFilterOption<T = string> = {
+  label: string;
+  value: T;
+};
+```
+
+### DataTableFilterProps
+
+```ts
+type DataTableFilterProps = DataTableRadioFilterProps | DataTableSelectFilterProps | DataTableDateFilterProps | DataTableMultiselectFilterProps | DataTableStringFilterProps | DataTableNumberFilterProps | DataTableNumberRangeFilterProps | DataTableBooleanFilterProps | DataTableCustomFilterProps;
+```
+
+### DataTableFilterType
+
+```ts
+type DataTableFilterType = "radio" | "select" | "date" | "multiselect" | "string" | "number" | "number-range" | "boolean" | "custom";
+```
+
+### DataTableHeaderContext
+
+```ts
+type DataTableHeaderContext<TData extends DataTableRowData, TValue = unknown> = HeaderContext<DataTableFeatureSet, TData, TValue>;
+```
+
+### DataTableHeaderGroup
+
+```ts
+type DataTableHeaderGroup<TData extends DataTableRowData = DataTableRowData> = HeaderGroup<DataTableFeatureSet, TData>;
+```
+
+### DataTableMultiselectFilterProps
+
+```ts
+interface DataTableMultiselectFilterProps extends DataTableBaseFilterProps {
+  type: "multiselect";
+  options: DataTableFilterOption[];
+  searchable?: boolean;
+}
+```
+
+### DataTableNumberComparisonOperator
+
+```ts
+type DataTableNumberComparisonOperator = {
+  $gte?: number;
+  $lte?: number;
+  $lt?: number;
+  $gt?: number;
+  $eq?: number;
+};
+```
+
+### DataTableNumberFilterProps
+
+```ts
+interface DataTableNumberFilterProps extends DataTableBaseFilterProps {
+  type: "number";
+  placeholder?: string;
+  includeOperators?: boolean;
+}
+```
+
+### DataTableNumberRangeFilterProps
+
+```ts
+interface DataTableNumberRangeFilterProps extends DataTableBaseFilterProps {
+  type: "number-range";
+  placeholder?: string;
+}
+```
+
+### DataTablePaginationState
+
+```ts
+type DataTablePaginationState = PaginationState;
+```
+
+### DataTableRadioFilterProps
+
+```ts
+interface DataTableRadioFilterProps extends DataTableBaseFilterProps {
+  type: "radio";
+  options: DataTableFilterOption[];
+}
+```
+
+### DataTableRenderedContent
+
+Cell/header content: plain text or any React node.
+
+```ts
+type DataTableRenderedContent = ReactNode;
+```
+
+### DataTableRow
+
+```ts
+type DataTableRow<TData extends DataTableRowData = DataTableRowData> = Row<DataTableFeatureSet, TData>;
+```
+
+### DataTableRowData
+
+```ts
+type DataTableRowData = RowData;
+```
+
+### DataTableRowModel
+
+```ts
+type DataTableRowModel<TData extends DataTableRowData = DataTableRowData> = RowModel<DataTableFeatureSet, TData>;
+```
+
+### DataTableRowSelectionState
+
+```ts
+type DataTableRowSelectionState = RowSelectionState;
+```
+
+### DataTableSelectColumnDef
+
+```ts
+interface DataTableSelectColumnDef<TData extends DataTableRowData> extends Pick<DataTableDisplayColumnDef<TData>, "cell" | "header"> {
+}
+```
+
+### DataTableSelectFilterProps
+
+```ts
+interface DataTableSelectFilterProps extends DataTableBaseFilterProps {
+  type: "select";
+  options: DataTableFilterOption[];
+}
+```
+
+### DataTableSortableColumnDef
+
+```ts
+type DataTableSortableColumnDef = {
+  sortLabel?: string;
+  sortAscLabel?: string;
+  sortDescLabel?: string;
+  enableSorting?: boolean;
+};
+```
+
+### DataTableSortDirection
+
+```ts
+type DataTableSortDirection = SortDirection;
+```
+
+### DataTableSortingState
+
+```ts
+type DataTableSortingState = ColumnSort;
+```
+
+### DataTableStringFilterProps
+
+```ts
+interface DataTableStringFilterProps extends DataTableBaseFilterProps {
+  type: "string";
+  placeholder?: string;
+}
+```
+
+### DataTableVisibilityState
+
+```ts
+type DataTableVisibilityState = ColumnVisibilityState;
+```
+
+### DataTableInstance
+
+```ts
+interface DataTableInstance<TData extends DataTableRowData = DataTableRowData> {
+  getHeaderGroups: () => DataTableHeaderGroup<TData>[];
+  getRowModel: () => DataTableRowModel<TData>;
+  getAllColumns: () => DataTableColumn<TData>[];
+  setColumnVisibility: (state: DataTableVisibilityState) => void;
+  setColumnOrder: (state: DataTableColumnOrderState) => void;
+  setColumnOrderFromArray: (order: string[]) => void;
+  enablePagination: boolean;
+  getCanNextPage: () => boolean;
+  getCanPreviousPage: () => boolean;
+  nextPage: () => void;
+  previousPage: () => void;
+  getPageCount: () => number | null;
+  pageIndex: number;
+  pageSize: number;
+  rowCount?: number;
+  enableSearch: boolean;
+  getSearch: () => string;
+  onSearchChange: (search: string) => void;
+  enableSorting: boolean;
+  getSorting: () => DataTableSortingState | null;
+  setSorting: (sortingOrUpdater: DataTableSortingState | ((prev: DataTableSortingState | null) => DataTableSortingState)) => void;
+  enableFiltering: boolean;
+  getFilters: () => DataTableFilter[];
+  getFilterOptions: <T extends string | string[] | DataTableDateComparisonOperator>(id: string) => DataTableFilterOption<T>[] | null;
+  getFilterMeta: (id: string) => DataTableFilter | null;
+  getFiltering: () => DataTableFilteringState;
+  addFilter: (filter: DataTableColumnFilter) => void;
+  removeFilter: (id: string) => void;
+  clearFilters: () => void;
+  updateFilter: (filter: DataTableColumnFilter) => void;
+  getCommands: () => DataTableCommand[];
+  getRowSelection: () => DataTableRowSelectionState;
+  onRowClick?: (event: MouseEvent, row: TData) => void;
+  /** The row the pointer is on, `null` once it leaves; e.g. to load the record ahead of a click. */
+  onRowPoint?: (row: TData | null) => void;
+  emptyState: DataTableEmptyState;
+  isLoading: boolean;
+  showSkeleton: boolean;
+  enableColumnVisibility: boolean;
+  enableColumnOrder: boolean;
+  columnOrder: DataTableColumnOrderState;
+}
+```
+
+### DataTableOptions
+
+```ts
+interface DataTableOptions<TData extends DataTableRowData> {
+  data: TData[];
+  columns: DataTableColumnDef<TData>[];
+  filters?: DataTableFilter[];
+  commands?: DataTableCommand[];
+  isLoading?: boolean;
+  getRowId?: (row: TData, index: number) => string;
+  filtering?: {
+    state: DataTableFilteringState;
+    onFilteringChange: (state: DataTableFilteringState) => void;
+  };
+  rowSelection?: {
+    state: DataTableRowSelectionState;
+    onRowSelectionChange: (state: DataTableRowSelectionState) => void;
+    enableRowSelection?: boolean;
+  };
+  sorting?: {
+    state: DataTableSortingState | null;
+    onSortingChange: (state: DataTableSortingState | null) => void;
+  };
+  /** Sort rows locally; only use when all rows are loaded (not server-paged). */
+  clientSorting?: boolean;
+  search?: {
+    state: string;
+    onSearchChange: (state: string) => void;
+    debounce?: number;
+  };
+  pagination?: {
+    state: DataTablePaginationState;
+    onPaginationChange: (state: DataTablePaginationState) => void;
+  };
+  onRowClick?: (event: MouseEvent, row: TData) => void;
+  /** The row the pointer is on, `null` once it leaves; e.g. to load the record ahead of a click. */
+  onRowPoint?: (row: TData | null) => void;
+  /** Not provided in cursor-based pagination; then only previous/next are shown. */
+  rowCount?: number;
+  /** Cursor pagination: whether the API returned a next cursor (overrides the full-page guess). */
+  hasNextPage?: boolean;
+  columnVisibility?: {
+    state: DataTableVisibilityState;
+    onColumnVisibilityChange: (state: DataTableVisibilityState) => void;
+  };
+  columnOrder?: {
+    state: DataTableColumnOrderState;
+    onColumnOrderChange: (state: DataTableColumnOrderState) => void;
+  };
+}
+```
+
+### DataTableEmptyState
+
+```ts
+const DataTableEmptyState: {
+  readonly EMPTY: "EMPTY";
+  readonly FILTERED_EMPTY: "FILTERED_EMPTY";
+  readonly POPULATED: "POPULATED";
+};
+type DataTableEmptyState = (typeof DataTableEmptyState)[keyof typeof DataTableEmptyState];
+```
+
+### DataTableUrlState
+
+The slice of DataTable state that is safe to round-trip through the URL.
+
+```ts
+type DataTableUrlState = {
+  filters: DataTableFilteringState;
+  sort: DataTableSortingState | null;
+  /** Free-text search. */
+  search: string;
+  /** Cursor for cursor-based pagination; `null` means the first page. */
+  cursor: string | null;
+};
+```
+
+### parseTableState
+
+Unknown keys and malformed values are ignored; the result always has safe defaults.
+
+```ts
+function parseTableState(params: URLSearchParams): DataTableUrlState;
+```
+
+### serializeTableState
+
+Filters are JSON encoded so arrays, numbers, booleans and date operators keep their type. Keys are sorted to keep URLs stable across renders.
+
+```ts
+function serializeTableState(state: DataTableUrlState): URLSearchParams;
+```
+
+### createDataTable
+
+Alias kept for the earlier factory name.
+
+```ts
+const createDataTable: typeof useDataTable;
+```
+
+### useDataTable
+
+The kit's `useDataTable` counterpart. The table does not fetch, sort or filter data; every feature is controlled from outside through a `state` + `on…Change` pair.
+
+```ts
+function useDataTable<TData extends DataTableRowData>(options: DataTableOptions<TData>): DataTableInstance<TData>;
+```

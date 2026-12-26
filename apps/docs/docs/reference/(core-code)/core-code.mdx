@@ -1,0 +1,83 @@
+---
+title: "What does @openmers/core export?"
+description: "Every function, type and error of the core, by feature."
+sidebar:
+  label: "Overview"
+---
+
+The API, the scheduled jobs and the scripts of a shop all call these functions. Use them when you [extend the core](/develop/core-feature), write [a script](/develop/core-scripts) or [a module](/develop/modules). An app inside the shop uses the [app API](/develop/app-data) instead.
+
+The pages are written from the code, so they always match it.
+
+| Part | What it holds | Exports |
+| --- | --- | --- |
+| [Shop config](/reference/core-config) | What `store.config.ts` holds and how it is checked. | 19 |
+| [Request context](/reference/core-ctx) | The database, clock, channel and caller that every function gets. | 22 |
+| [Errors](/reference/core-errors) | The error classes and their codes. | 3 |
+| [Events](/reference/core-events) | The events of a shop and what each one carries. | 5 |
+| [Security headers](/reference/core-http) | The headers every answer of the API carries. | 6 |
+| [Jobs](/reference/core-jobs) | Work that runs later or on a schedule. | 19 |
+| [Helpers](/reference/core-lib) | Small functions that several features share. | 18 |
+| [Platform](/reference/core-platform) | What Node.js and Cloudflare each provide to the core. | 46 |
+| [Assistant](/reference/core-agent) | Sessions, approvals and tool calls of the assistant. | 47 |
+| [Assistant memory](/reference/core-agent-memory) | What the assistant keeps between conversations. | 12 |
+| [Agents](/reference/core-agents) | Agents of the shop and their runs. | 45 |
+| [Connected apps](/reference/core-apps) | Outside apps, their tokens and webhooks. | 59 |
+| [Audit log](/reference/core-audit) | Who changed what and when. | 13 |
+| [Sign-in and permissions](/reference/core-auth) | Staff, roles, API keys and access rules. | 127 |
+| [Back in stock](/reference/core-back-in-stock) | Requests to be told when a product returns. | 22 |
+| [Blog](/reference/core-blog) | Posts, tags and comments. | 56 |
+| [Cache](/reference/core-cache) | Cached reads, tags and purging. | 32 |
+| [Cart](/reference/core-cart) | Lines, prices and rules of a cart. | 76 |
+| [Products](/reference/core-catalog) | Products, variants and options. | 68 |
+| [Catalog index](/reference/core-catalog-index) | The read model behind listings and search. | 90 |
+| [Channels](/reference/core-channels) | Sales channels, domains and their settings. | 30 |
+| [Checkout](/reference/core-checkout) | Reservations and the way from a cart to an order. | 34 |
+| [Collections](/reference/core-collections) | Product groups, by hand or by rule. | 49 |
+| [Companies](/reference/core-companies) | Company customers, members and terms. | 44 |
+| [Compatibility](/reference/core-compat) | Checks that an app fits the installed version. | 4 |
+| [Content types](/reference/core-content) | Own content types and their entries. | 17 |
+| [Customers](/reference/core-customers) | Accounts, addresses, groups, consent and deletion. | 187 |
+| [Digital products](/reference/core-digital) | Files of a product and download links. | 17 |
+| [Documents](/reference/core-documents) | Invoices, slips and their templates. | 32 |
+| [Draft orders](/reference/core-draft-orders) | Orders that staff prepare for a customer. | 15 |
+| [E-mail automations](/reference/core-email-automations) | Mails that follow something a customer did. | 10 |
+| [E-mail campaigns](/reference/core-email-campaigns) | Newsletters and their results. | 32 |
+| [Newsletter confirmation](/reference/core-email-confirm) | The link that confirms a subscription. | 7 |
+| [Limits](/reference/core-entitlements) | Limits a host can set for a shop. | 5 |
+| [Extension points](/reference/core-extend) | Where a module joins the core. | 32 |
+| [Facets](/reference/core-facets) | Features to filter products by. | 30 |
+| [Custom fields](/reference/core-field-definitions) | Own fields on products, orders and customers. | 30 |
+| [Shipments and returns](/reference/core-fulfillment) | Packing, shipping and taking goods back. | 69 |
+| [Gift cards](/reference/core-gift-cards) | Codes, balances and their use. | 28 |
+| [Idempotency](/reference/core-idempotency) | Makes sure a repeated request acts once. | 15 |
+| [IDs](/reference/core-ids) | Public ids and their prefixes. | 20 |
+| [Launches](/reference/core-launches) | Changes that go live together at a set time. | 14 |
+| [Marketing](/reference/core-marketing) | Campaign links and what they brought in. | 12 |
+| [Markets](/reference/core-markets) | Countries with their own currency and prices. | 14 |
+| [Media](/reference/core-media) | Uploads, pictures and private files. | 63 |
+| [Menus](/reference/core-menus) | Menus of the storefront. | 19 |
+| [Notifications](/reference/core-notify) | Mails and texts, their templates and delivery. | 182 |
+| [Logs and health](/reference/core-observability) | Logs, error reports and health checks. | 21 |
+| [First steps](/reference/core-onboarding) | The list of tasks of a new shop. | 8 |
+| [Orders](/reference/core-orders) | Reading, changing and cancelling orders. | 122 |
+| [Outbox](/reference/core-outbox) | Events waiting to be delivered. | 36 |
+| [Pages](/reference/core-pages) | Pages, their sections and versions. | 48 |
+| [Payments](/reference/core-payments) | Payment methods, settlement and refunds. | 102 |
+| [Prices](/reference/core-pricing) | Prices, price lists and exchange rates. | 68 |
+| [Discounts](/reference/core-promotions) | Conditions, actions and codes of a discount. | 56 |
+| [Reports](/reference/core-reports) | Sales figures and exports. | 92 |
+| [Reviews](/reference/core-reviews) | Product reviews and replies. | 34 |
+| [Saved views](/reference/core-saved-views) | Filters a person keeps for a list. | 5 |
+| [Secrets](/reference/core-secrets) | Encrypted keys of providers. | 13 |
+| [Search engines](/reference/core-seo) | Redirects, sitemaps and page data. | 28 |
+| [Service keys](/reference/core-service-keys) | Keys of services that apps use. | 15 |
+| [Settings](/reference/core-settings) | Settings of a shop and of a channel. | 29 |
+| [Shipping](/reference/core-shipping) | Zones, methods and price calculation. | 44 |
+| [Stock](/reference/core-stock) | Levels, locations, holds and transfers. | 108 |
+| [Small apps](/reference/core-store-apps) | Apps that run inside the shop, their code and rights. | 70 |
+| [Store credit](/reference/core-store-credit) | Balances of customers. | 19 |
+| [System](/reference/core-system) | State of the database and the backups. | 8 |
+| [Tax](/reference/core-tax) | Zones, rates and splitting tax from prices. | 54 |
+| [Themes](/reference/core-themes) | Look and texts of the storefront. | 25 |
+| [Wishlist](/reference/core-wishlist) | Products a customer keeps for later. | 17 |

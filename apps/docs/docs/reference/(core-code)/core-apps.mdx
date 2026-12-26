@@ -1,0 +1,572 @@
+---
+title: "Core: Connected apps"
+description: "Outside apps, their tokens and webhooks."
+sidebar:
+  label: "Connected apps"
+---
+
+```ts
+import { installPrivateApp } from "@openmers/core"
+```
+
+## Functions
+
+### appByPublicId
+
+An `active` installation by public id (`app_`); uninstalled rows are not returned.
+
+```ts
+function appByPublicId(p: Pick<Platform, "db">, publicId: string): Promise<AppInstallationRow | null>;
+```
+
+### appByToken
+
+Resolves a bearer app token (`Authorization: Bearer oma_…`, later slice). The lookup is by SHA-256 digest and only an `active` installation is accepted; an uninstalled row keeps its hash but never matches. `token_last_used_at` is deliberately not written here (the sparse-write policy lives with the auth slice).
+
+```ts
+function appByToken(p: Pick<Platform, "db">, token: string): Promise<AppInstallationRow | null>;
+```
+
+### appSessionIssuer
+
+Origin the app session `iss` is bound to: the configured public URL when present, otherwise the channel's primary domain. The request `Host` header is never an input.
+
+```ts
+function appSessionIssuer(input: AppSessionIssuerInput): string;
+```
+
+### assertPublicHttps
+
+Validates a webhook URL: `https`, no credentials, no localhost, no IP literal and no private/loopback/link-local address. Installation does the syntax check; delivery passes `resolve` too.
+
+```ts
+function assertPublicHttps(raw: string, options?: AssertPublicHttpsOptions): Promise<PublicHttpsTarget>;
+```
+
+### createDeliverWebhook
+
+Outbox `webhook` handler: load installation + vault secret, sign, POST with a 10 s timeout. Success resets `consecutive_failures`; a failure throws so the dispatcher applies the outbox backoff, and the counter is bumped here; the 20th consecutive failure suspends the installation (audit row). A row for an uninstalled/missing app settles as `sent`; a suspended app's row is deferred.
+
+```ts
+function createDeliverWebhook(options?: WebhookDeliveryOptions): JobHandler;
+```
+
+### enqueueWebhookStatements
+
+One `webhook` outbox row per subscribed address, returned as statements for the caller's `atomic()`. No subscriber = no row; the caller never delivers inside the request.
+
+```ts
+function enqueueWebhookStatements(p: Pick<Platform, "db">, input: EnqueueWebhookInput): Promise<AtomicStatement[]>;
+```
+
+### hashAppToken
+
+SHA-256 hex digest of an app token; the only form ever stored.
+
+```ts
+function hashAppToken(token: string): Promise<string>;
+```
+
+### installPrivateApp
+
+Installs a manifest-less private app as `active` in one `atomic()`: row + token hash + audit, then writes the webhook signing secret to the vault and returns both plain values exactly once.
+
+```ts
+function installPrivateApp(p: Pick<Platform, "db" | "atomic" | "secrets">, input: InstallPrivateAppInput, now: number): Promise<InstallPrivateAppResult>;
+```
+
+### isBlockedAddress
+
+Fail-closed: an unparseable address is treated as blocked.
+
+```ts
+function isBlockedAddress(address: string): boolean;
+```
+
+### jwks
+
+Public JWK set for iframe hosts; the key is created on first use (sign or this call).
+
+```ts
+function jwks(p: Pick<Platform, "db" | "atomic" | "secrets">, now: number): Promise<Jwks>;
+```
+
+### listApps
+
+Every installation, newest first (uninstalled rows included so the admin sees the history).
+
+```ts
+function listApps(p: Pick<Platform, "db">): Promise<AppInstallationRow[]>;
+```
+
+### newAppToken
+
+Generates ≥32 random bytes, base64url; `token` is shown once, `hash` is stored.
+
+```ts
+function newAppToken(): Promise<NewAppToken>;
+```
+
+### newWebhookSecret
+
+`whsec_` + 32 random bytes, base64url; shown once, stored only in the vault.
+
+```ts
+function newWebhookSecret(): string;
+```
+
+### parseSignatureHeader
+
+```ts
+function parseSignatureHeader(header: string): ParsedSignature | null;
+```
+
+### requireInstalledApp
+
+Loads an installation that must still be installed; `APP_NOT_FOUND` otherwise.
+
+```ts
+function requireInstalledApp(p: Pick<Platform, "db">, publicId: string): Promise<{
+  id: number;
+  publicId: string;
+  appKey: string;
+  kind: "manifest" | "private";
+  name: string;
+  manifestUrl: string | null;
+  appVersion: string | null;
+  manifest: Record<string, unknown>;
+  pendingManifest: Record<string, unknown> | null;
+  permissions: string[];
+  channelIds: number[] | null;
+  tokenPrefix: string;
+  tokenHash: string;
+  tokenLastUsedAt: number | null;
+  status: "active" | "installing" | "uninstalled";
+  webhooksSuspendedAt: number | null;
+  consecutiveFailures: number;
+  trusted: boolean;
+  agentToolsEnabled: boolean;
+  disabledAgentTools: string[];
+  installedByAdminId: number;
+  uninstalledAt: number | null;
+  version: number;
+  createdAt: number;
+  updatedAt: number;
+}>;
+```
+
+### resumeWebhooks
+
+Clears `webhooks_suspended_at` and the failure counter so deliveries start again (`apps:write`); the app's deferred webhook rows become due now instead of waiting out the deferral. `false` when no suspended, still-installed app has this id.
+
+```ts
+function resumeWebhooks(p: Pick<Platform, "db" | "atomic">, input: ResumeWebhooksInput, now: number): Promise<boolean>;
+```
+
+### rotateWebhookSecret
+
+Gives the app a new signing secret, returned once. The old one keeps signing next to it for a day, so the app can switch without missing a delivery.
+
+```ts
+function rotateWebhookSecret(p: Pick<Platform, "db" | "atomic" | "secrets">, input: {
+  publicId: string;
+  adminUserId: number;
+}, now: number): Promise<RotatedWebhookSecret>;
+```
+
+### signAppSessionJwt
+
+Signs a 60-second session token; `iat`/`exp` are seconds, `expiresAt` is epoch ms.
+
+```ts
+function signAppSessionJwt(p: Pick<Platform, "db" | "atomic" | "secrets">, input: SignAppSessionInput): Promise<SignedAppSession>;
+```
+
+### signPayload
+
+`now` is epoch ms (platform clock); the header carries whole seconds. Several secrets sign the same body while a renewed one is being taken over by the app.
+
+```ts
+function signPayload(secret: string | readonly string[], body: string, now: number): Promise<SignedWebhook>;
+```
+
+### signingSecrets
+
+Secrets that sign a delivery now: the current one, then the replaced one while it is still valid.
+
+```ts
+function signingSecrets(p: Pick<Platform, "db" | "secrets">, installationId: number, now: number): Promise<string[]>;
+```
+
+### subscriptionIndex
+
+Active, non-suspended installations subscribed to `topic`; one entry per address.
+
+```ts
+function subscriptionIndex(p: Pick<Platform, "db">, topic: string): Promise<WebhookSubscription[]>;
+```
+
+### uninstallApp
+
+Marks the installation `uninstalled` and bumps `version`; the token stops working immediately because `appByToken` only accepts `active`. The row (and its token hash) stays as the audit actor. An app subscribed to `app.uninstalled` (and not suspended) gets that delivery in the same `atomic()`; its other queued webhook rows settle as `sent` there too, so they never retry into `dead`. Returns `false` when there is no active installation with this id.
+
+```ts
+function uninstallApp(p: Pick<Platform, "db" | "atomic">, input: UninstallAppInput, now: number): Promise<boolean>;
+```
+
+### verifyAppSessionJwt
+
+Verifies signature, `aud`, `iss` and expiry. Rejects a token whose `kid` does not match the current key, so a rotated key invalidates old tokens immediately.
+
+```ts
+function verifyAppSessionJwt(p: Pick<Platform, "db" | "secrets">, token: string, opts: {
+  audience: string;
+  issuer: string;
+  now: number;
+}): Promise<AppSessionClaims>;
+```
+
+### verifySignature
+
+Verifies a delivered signature (app-side equivalent lands in `@openmers/app-sdk`). `now` is epoch ms; `toleranceS` defaults to 300. Comparison is constant-time, including the length check.
+
+```ts
+function verifySignature(header: string, body: string, secret: string, now: number, toleranceS?: number): Promise<boolean>;
+```
+
+### webhookSecretRef
+
+Vault address of one installation's signing secret (catalog 01 `app_installations`).
+
+```ts
+function webhookSecretRef(instanceId: number): SecretRef;
+```
+
+### webhookUrls
+
+Every address in the manifest, once.
+
+```ts
+function webhookUrls(manifest: Manifest): string[];
+```
+
+### webhookUrlsForTopic
+
+A webhook entry from a manifest or the private-app form: `{ topic, url }` or `{ events: [...], url }`.
+
+```ts
+function webhookUrlsForTopic(manifest: Manifest, topic: string): string[];
+```
+
+## Errors and classes
+
+### AppError
+
+```ts
+class AppError extends DomainError<AppErrorCode> {
+  readonly code: AppErrorCode;
+  constructor(code: AppErrorCode, message: string);
+}
+```
+
+## Values
+
+### EVENT_HEADER
+
+```ts
+const EVENT_HEADER = "X-Openmers-Event";
+```
+
+### EVENT_ID_HEADER
+
+```ts
+const EVENT_ID_HEADER = "X-Openmers-Event-Id";
+```
+
+### SIGNATURE_HEADER
+
+```ts
+const SIGNATURE_HEADER = "X-Openmers-Signature";
+```
+
+### SUSPEND_AFTER_FAILURES
+
+```ts
+const SUSPEND_AFTER_FAILURES = 20;
+```
+
+### WEBHOOK_SECRET_KEY
+
+```ts
+const WEBHOOK_SECRET_KEY = "webhook.secret";
+```
+
+### WEBHOOK_SECRET_OVERLAP_MS
+
+How long deliveries are also signed with the secret that was replaced.
+
+```ts
+const WEBHOOK_SECRET_OVERLAP_MS: number;
+```
+
+## Types
+
+### AppErrorCode
+
+```ts
+type AppErrorCode = "INVALID_APP" | "UNKNOWN_PERMISSION" | "APP_NOT_FOUND" | "APP_NOT_ACTIVE" | "INVALID_APP_SESSION" | "INVALID_WEBHOOK_URL";
+```
+
+### AppInstallationRow
+
+```ts
+type AppInstallationRow = typeof appInstallations.$inferSelect;
+```
+
+### AppSessionClaims
+
+```ts
+type AppSessionClaims = {
+  iss: string;
+  aud: string;
+  sub: string;
+  iat: number;
+  exp: number;
+  jti: string;
+};
+```
+
+### AppSessionIssuerInput
+
+```ts
+type AppSessionIssuerInput = {
+  /** Configured public origin (`OPENMERS_PUBLIC_URL`); wins over the channel domain. */
+  publicUrl?: string;
+  /** Channel resolved for the request; only its domains are read. */
+  channel: ChannelDomains;
+};
+```
+
+### AssertPublicHttpsOptions
+
+```ts
+type AssertPublicHttpsOptions = {
+  /** Local dev/tests only (`OPENMERS_WEBHOOK_ALLOW_PRIVATE=1`): skips the private-address filter. */
+  allowPrivate?: boolean;
+  /** When present, every resolved address is checked too (delivery time). Omitted = syntax check only. */
+  resolve?: HostResolver;
+};
+```
+
+### EnqueueWebhookInput
+
+```ts
+type EnqueueWebhookInput = {
+  /** Domain event name, e.g. `order.placed`; also the outbox `event` column. */
+  topic: string;
+  payload: Record<string, unknown>;
+  now: number;
+  /** Bound to the command's success condition (e.g. "my order row won"). */
+  when?: SQL;
+  requestId?: string;
+};
+```
+
+### HostResolver
+
+Injectable DNS resolver: tests and the Node worker pass their own; core never imports a DNS module.
+
+```ts
+type HostResolver = (hostname: string) => Promise<readonly string[]>;
+```
+
+### InstallPrivateAppInput
+
+```ts
+type InstallPrivateAppInput = {
+  name: string;
+  permissions: string[];
+  installedByAdminId: number;
+  /** Stored in `manifest.webhooks`; validated with the SSRF syntax check. */
+  webhooks?: InstallWebhookInput[];
+  /** Dev/test only (`OPENMERS_WEBHOOK_ALLOW_PRIVATE`): permit localhost/private webhook URLs. */
+  allowPrivateWebhooks?: boolean;
+};
+```
+
+### InstallPrivateAppResult
+
+```ts
+type InstallPrivateAppResult = {
+  app: AppInstallationRow;
+  /** Returned once; never written in plain form or logged. */
+  token: string;
+  /** Returned once; stored only in the vault as `app_installation/<id>/webhook.secret`. */
+  webhookSecret: string | null;
+};
+```
+
+### InstallWebhookInput
+
+```ts
+type InstallWebhookInput = {
+  topic: string;
+  url: string;
+};
+```
+
+### Jwks
+
+```ts
+type Jwks = {
+  keys: (JsonWebKey & {
+    kid: string;
+    alg: typeof JWKS_ALG;
+    use: "sig";
+  })[];
+};
+```
+
+### NewAppInstallation
+
+```ts
+type NewAppInstallation = typeof appInstallations.$inferInsert;
+```
+
+### NewAppToken
+
+```ts
+type NewAppToken = {
+  token: string;
+  /** `oma_` + the first 6 token characters, for display in the admin list. */
+  prefix: string;
+  hash: string;
+};
+```
+
+### ParsedSignature
+
+```ts
+type ParsedSignature = {
+  timestamp: number;
+  signatures: string[];
+};
+```
+
+### PublicHttpsTarget
+
+A checked webhook URL plus the addresses that passed the check (empty when no resolver ran).
+
+```ts
+type PublicHttpsTarget = {
+  url: URL;
+  /**
+   * Exactly the addresses `resolve` returned and this guard accepted. Delivery hands them to a
+   * pinned fetch so the connection goes to one of them instead of resolving the name again.
+   */
+  addresses: readonly string[];
+};
+```
+
+### ResumeWebhooksInput
+
+```ts
+type ResumeWebhooksInput = {
+  publicId: string;
+  adminUserId: number;
+};
+```
+
+### RotatedWebhookSecret
+
+```ts
+type RotatedWebhookSecret = {
+  secret: string;
+  previousValidUntil: number;
+};
+```
+
+### SignAppSessionInput
+
+```ts
+type SignAppSessionInput = {
+  issuer: string;
+  appPublicId: string;
+  adminPublicId: string;
+  now: number;
+  ttlSeconds?: number;
+};
+```
+
+### SignedAppSession
+
+```ts
+type SignedAppSession = {
+  token: string;
+  expiresAt: number;
+  kid: string;
+};
+```
+
+### SignedWebhook
+
+```ts
+type SignedWebhook = {
+  /** `t=<unix seconds>,v1=<hex>`, one `v1` per valid secret; the only form of the signature that crosses the wire. */
+  header: string;
+  timestamp: number;
+};
+```
+
+### UninstallAppInput
+
+```ts
+type UninstallAppInput = {
+  publicId: string;
+  adminUserId: number;
+};
+```
+
+### WebhookDeliveryOptions
+
+```ts
+type WebhookDeliveryOptions = {
+  /** Tests inject a fake; the Node worker passes the pinned fetch, the default is the global one. */
+  fetch?: WebhookFetch;
+  /** DNS check at delivery; omitted = syntax check only. */
+  resolve?: HostResolver;
+  /** `OPENMERS_WEBHOOK_ALLOW_PRIVATE=1`: local dev/tests only. */
+  allowPrivate?: boolean;
+  timeoutMs?: number;
+  /** Consecutive failures that suspend the installation's subscriptions (brief: 20). */
+  suspendAfter?: number;
+  /** Epoch-ms clock read when the request is signed; defaults to Date.now. */
+  clock?: () => number;
+};
+```
+
+### WebhookFetch
+
+```ts
+type WebhookFetch = (url: string, init: RequestInit, resolution?: WebhookResolution) => Promise<Response>;
+```
+
+### WebhookResolution
+
+Validated addresses for one delivery; the Node path pins the connection to them.
+
+```ts
+type WebhookResolution = {
+  addresses: readonly string[];
+};
+```
+
+### WebhookSubscription
+
+```ts
+type WebhookSubscription = {
+  installationId: number;
+  publicId: string;
+  url: string;
+};
+```

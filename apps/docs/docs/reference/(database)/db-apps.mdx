@@ -1,0 +1,43 @@
+---
+title: "Tables: Connected apps"
+description: "app_installations"
+sidebar:
+  label: "Connected apps"
+---
+
+## app_installations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `app_key` | text |  | Manifest `id` (reverse domain) or `private.<public_id>` for private apps. |
+| `kind` | text |  | `manifest`, `private` |
+| `name` | text |  |  |
+| `manifest_url` | text | may be empty |  |
+| `app_version` | text | may be empty |  |
+| `manifest` | json |  | Last approved manifest, or the equivalent generated from the private app form. |
+| `pending_manifest` | json | may be empty | A newer version whose permissions/tools/risk expanded; waits for approval. |
+| `permissions` | json |  |  |
+| `channel_ids` | json | may be empty | NULL = all channels. |
+| `token_prefix` | text |  |  |
+| `token_hash` | text |  | SHA-256 hex digest only; the plain token is shown once at install. |
+| `token_last_used_at` | integer | may be empty |  |
+| `status` | text |  | `installing`, `active`, `uninstalled` |
+| `webhooks_suspended_at` | integer | may be empty |  |
+| `consecutive_failures` | integer | has a default |  |
+| `trusted` | integer | has a default | `read` agent tools may run without approval only when trusted. |
+| `agent_tools_enabled` | integer | has a default |  |
+| `disabled_agent_tools` | json | has a default |  |
+| `installed_by_admin_id` | integer | → `admin_users.id` |  |
+| `uninstalled_at` | integer | may be empty |  |
+| `version` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `app_installations_public_id_uq`: `public_id` (unique)
+- `app_installations_token_hash_uq`: `token_hash` (unique)
+- `app_installations_app_key_uq`: `app_key` (unique)
+- `app_installations_status_idx`: `status`

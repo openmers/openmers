@@ -1,0 +1,318 @@
+---
+title: "Core: Facets"
+description: "Features to filter products by."
+sidebar:
+  label: "Facets"
+---
+
+```ts
+import { createFacet } from "@openmers/core"
+```
+
+## Functions
+
+### createFacet
+
+Facet + translations + a link to the caller's channel + audit in one `atomic()`. The catalog listing tag is purged afterwards; no product read model depends on a brand-new facet yet.
+
+```ts
+function createFacet(ctx: FacetAdminCtx, input: CreateFacetInput): Promise<{
+  code: string;
+}>;
+```
+
+### createFacetValue
+
+Facet value + translations + a link to the caller's channel + audit in one `atomic()`. The catalog listing tag is purged afterwards; no product read model depends on a brand-new value yet.
+
+```ts
+function createFacetValue(ctx: FacetAdminCtx, input: CreateFacetValueInput): Promise<{
+  facetCode: string;
+  code: string;
+}>;
+```
+
+### deleteFacet
+
+Hard delete of an unused facet: any product or variant link to one of its values refuses the call (`CONFLICT`). Translations, channel links and values are removed explicitly; there is no cascade.
+
+```ts
+function deleteFacet(ctx: FacetAdminCtx, input: {
+  code: string;
+}): Promise<{
+  code: string;
+}>;
+```
+
+### deleteFacetValue
+
+Hard delete of an unused facet value: any product or variant link refuses the call (`CONFLICT`). Channel links and translations are removed explicitly; there is no cascade.
+
+```ts
+function deleteFacetValue(ctx: FacetAdminCtx, input: {
+  facetCode: string;
+  code: string;
+}): Promise<{
+  facetCode: string;
+  code: string;
+}>;
+```
+
+### facetPageSize
+
+```ts
+function facetPageSize(limit: number | undefined): number;
+```
+
+### getFacet
+
+Normalized admin read: facet, its translations, channels and values with their own translations.
+
+```ts
+function getFacet(ctx: Pick<FacetAdminCtx, "platform">, code: string): Promise<FacetDetail | null>;
+```
+
+### listFacets
+
+Keyset page over facets linked to the request channel plus unassigned facets (linked to no channel, so they are visible nowhere but stay editable here); facets linked only to other channels are hidden, `(updated_at, code)` descending.
+
+```ts
+function listFacets(ctx: Pick<FacetAdminCtx, "platform" | "channel">, input?: ListFacetsInput): Promise<{
+  items: FacetListItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### setFacetChannels
+
+Replaces the facet's channel set in one `atomic()`. An empty list is allowed and means the facet is visible on no channel. Every product using one of its values is reindexed.
+
+```ts
+function setFacetChannels(ctx: FacetAdminCtx, input: SetFacetChannelsInput): Promise<{
+  code: string;
+  channelIds: string[];
+}>;
+```
+
+### setFacetValueChannels
+
+Replaces the value's channel set in one `atomic()`. An empty list is allowed and means the value is visible on no channel. Every product linked to the value is reindexed.
+
+```ts
+function setFacetValueChannels(ctx: FacetAdminCtx, input: SetFacetValueChannelsInput): Promise<{
+  facetCode: string;
+  code: string;
+  channelIds: string[];
+}>;
+```
+
+### updateFacet
+
+Update: the row plus a full translation replacement when given. There is no version column on `facets`, so this is last-write-wins; a concurrently deleted row writes nothing and returns `NOT_FOUND`. Every affected product is reindexed because the facet code/name/visibility reaches its read model.
+
+```ts
+function updateFacet(ctx: FacetAdminCtx, input: UpdateFacetInput): Promise<{
+  code: string;
+}>;
+```
+
+### updateFacetValue
+
+Update: the value row plus a full translation replacement when given. There is no version column on `facet_values`, so this is last-write-wins. Every product linked to the value is reindexed because the value code/name reaches its read model.
+
+```ts
+function updateFacetValue(ctx: FacetAdminCtx, input: UpdateFacetValueInput): Promise<{
+  facetCode: string;
+  code: string;
+}>;
+```
+
+## Errors and classes
+
+### FacetAdminError
+
+```ts
+class FacetAdminError extends DomainError<FacetAdminErrorCode> {
+  readonly code: FacetAdminErrorCode;
+  constructor(code: FacetAdminErrorCode, message: string);
+}
+```
+
+## Values
+
+### FACET_PAGE_DEFAULT
+
+```ts
+const FACET_PAGE_DEFAULT = 50;
+```
+
+### FACET_PAGE_MAX
+
+```ts
+const FACET_PAGE_MAX = 100;
+```
+
+## Types
+
+### CreateFacetInput
+
+```ts
+type CreateFacetInput = {
+  code: string;
+  private?: boolean;
+  translations: readonly FacetTranslationInput[];
+};
+```
+
+### CreateFacetValueInput
+
+```ts
+type CreateFacetValueInput = {
+  facetCode: string;
+  code: string;
+  translations: readonly FacetTranslationInput[];
+};
+```
+
+### FacetAdminCtx
+
+The part of `Ctx` facet writes need; the audit actor is derived from it.
+
+```ts
+type FacetAdminCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now" | "requestId">;
+```
+
+### FacetAdminErrorCode
+
+Expected facet admin errors are typed, not values.
+
+```ts
+type FacetAdminErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT";
+```
+
+### FacetDetail
+
+```ts
+type FacetDetail = {
+  code: string;
+  private: boolean;
+  translations: FacetTranslation[];
+  channelIds: string[];
+  values: FacetValueDetail[];
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### FacetListItem
+
+```ts
+type FacetListItem = {
+  code: string;
+  private: boolean;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### FacetPatch
+
+```ts
+type FacetPatch = {
+  code?: string;
+  private?: boolean;
+  /** Full replacement of the translation set; an empty list is rejected. */
+  translations?: readonly FacetTranslationInput[];
+};
+```
+
+### FacetTranslation
+
+```ts
+type FacetTranslation = {
+  lang: string;
+  name: string;
+};
+```
+
+### FacetTranslationInput
+
+```ts
+type FacetTranslationInput = {
+  lang: string;
+  name: string;
+};
+```
+
+### FacetValueDetail
+
+```ts
+type FacetValueDetail = {
+  code: string;
+  translations: FacetTranslation[];
+  channelIds: string[];
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### FacetValuePatch
+
+```ts
+type FacetValuePatch = {
+  code?: string;
+  translations?: readonly FacetTranslationInput[];
+};
+```
+
+### ListFacetsInput
+
+```ts
+type ListFacetsInput = {
+  cursor?: string;
+  limit?: number;
+  private?: boolean;
+  /** Code or any-language name search. */
+  q?: string;
+};
+```
+
+### SetFacetChannelsInput
+
+```ts
+type SetFacetChannelsInput = {
+  code: string;
+  /** Channel `public_id`s; an empty list means the facet is visible nowhere. */
+  channelIds: readonly string[];
+};
+```
+
+### SetFacetValueChannelsInput
+
+```ts
+type SetFacetValueChannelsInput = {
+  facetCode: string;
+  code: string;
+  /** Channel `public_id`s; an empty list means the value is visible nowhere. */
+  channelIds: readonly string[];
+};
+```
+
+### UpdateFacetInput
+
+```ts
+type UpdateFacetInput = {
+  code: string;
+  patch: FacetPatch;
+};
+```
+
+### UpdateFacetValueInput
+
+```ts
+type UpdateFacetValueInput = {
+  facetCode: string;
+  code: string;
+  patch: FacetValuePatch;
+};
+```

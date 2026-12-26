@@ -1,0 +1,25 @@
+---
+title: "Tablolar: Belge şablonları"
+description: "document_templates"
+sidebar:
+  label: "Belge şablonları"
+---
+
+## document_templates
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `kind` | text |  | `pick_list`, `packing_slip`, `order_summary`, `delivery_note`, `custom` |
+| `name` | text | boş olabilir | only for a document of its own |
+| `html` | text | boş olabilir | the body with &#123;&#123; variables &#125;&#125;; empty for a pick list |
+| `fields` | json | boş olabilir | columns of the pick list, in order |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `document_templates_public_id_uq`: `public_id` (tek)
+- `document_templates_builtin_uq`: `channel_id`, `kind` (tek)

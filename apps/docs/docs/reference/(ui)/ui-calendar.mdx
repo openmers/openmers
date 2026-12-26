@@ -1,0 +1,74 @@
+---
+title: "Calendar"
+description: "A month to choose a day from."
+sidebar:
+  label: "Calendar"
+---
+
+![Calendar](/components/ui-calendar.webp)
+
+## Example
+
+```tsx
+import { Calendar, parseDate } from "@openmers/ui"
+
+export default function Example() {
+  return <Calendar defaultValue={parseDate("2027-03-12")} aria-label="Delivery date" />
+}
+```
+
+## Parts and props
+
+### Calendar
+
+```ts
+function Calendar(props: Omit<ComponentProps<"fieldset">, "defaultValue"> & {
+  value?: DateValue;
+  defaultValue?: DateValue;
+  onValueChange?: (value: DateValue | undefined) => void;
+  /** The date whose month is shown when there is no value. */
+  placeholder?: DateValue;
+  locale?: string;
+  minValue?: DateValue;
+  maxValue?: DateValue;
+  isDateUnavailable?: (date: DateValue) => boolean;
+  disabled?: boolean;
+}): JSX.Element;
+```
+
+### CalendarDay
+
+```ts
+function CalendarDay(props: {
+  date: CalendarDate;
+  className?: string;
+}): JSX.Element;
+```
+
+### CalendarGrid
+
+```ts
+function CalendarGrid(props: {
+  className?: string;
+}): JSX.Element;
+```
+
+### CalendarHeader
+
+```ts
+function CalendarHeader(props: {
+  className?: string;
+}): JSX.Element;
+```
+
+### CalendarNextButton
+
+```ts
+function CalendarNextButton(props: ComponentProps<"button">): JSX.Element;
+```
+
+### CalendarPrevButton
+
+```ts
+function CalendarPrevButton(props: ComponentProps<"button">): JSX.Element;
+```

@@ -1,0 +1,26 @@
+---
+title: "Textarea"
+description: "Birkaç satırlık metin alanı."
+sidebar:
+  label: "Textarea"
+---
+
+![Textarea](/components/ui-textarea.webp)
+
+## Örnek
+
+```tsx
+import { Textarea } from "@openmers/ui"
+
+export default function Example() {
+  return <Textarea aria-label="Note" defaultValue="Please wrap it as a gift." />
+}
+```
+
+## Parçalar ve özellikler
+
+### Textarea
+
+```ts
+function Textarea(props: ComponentProps<"textarea">): JSX.Element;
+```

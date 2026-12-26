@@ -1,0 +1,394 @@
+---
+title: "Core: Checkout"
+description: "Reservations and the way from a cart to an order."
+sidebar:
+  label: "Checkout"
+---
+
+```ts
+import { expiredQuery } from "@openmers/core"
+```
+
+## Functions
+
+### allocateStock
+
+Location allocation (pure): the total quantity of each stock-tracked variant goes to the first channel location, by priority, that covers it alone, else to the first ones that cover it together; `INSUFFICIENT_STOCK` if all of them do not. The final decision is the reservation's conditional write; this is only the choice. Allocation is in stock rows (`stockNeeds`).
+
+```ts
+function allocateStock(data: CartData): StockLine[];
+```
+
+### availableCredit
+
+Credit a new reservation may still apply: balance not held by another open checkout.
+
+```ts
+function availableCredit(platform: Pick<Platform, "batch">, customerId: number, currency: string): Promise<number>;
+```
+
+### buildSnapshot
+
+Reservation snapshot: order lines are read from here, never from provider metadata. Lines, price/surcharge, discount, tax, shipping, addresses, location allocation.
+
+```ts
+function buildSnapshot(input: SnapshotInput): Record<string, unknown>;
+```
+
+### confirmPhone
+
+Confirms that the buyer holds `phone` (E.164). Without a code it sends one, at most once a minute; asking again sooner answers `sent` for the code already on its way.
+
+```ts
+function confirmPhone(ctx: Pick<Ctx, "platform" | "channel" | "lang" | "now">, input: {
+  cartPublicId: string;
+  phone: string;
+  code?: string;
+}): Promise<PhoneConfirmation>;
+```
+
+### createReservation
+
+Reservation: one `atomic()`, all statements conditional, all-or-nothing without raising: 1. `INSERT checkout_reservations ... WHERE` the cart is still at the `version` read and    `active` + every line has enough sellable stock (`stockOpGuard`). 2. Promotion usage (`buildUsageStatements`), guarded by the reservation existing as `active`    and by the limits. That guard looks up the reservation row, so it cannot go into statement    1's condition; if it fails, statement 3 deletes the new reservation (no usage row written). 4. Stock reservation + movements, extra guard "reservation exists as `active`": nothing is    written if 1 skipped or 3 deleted. On failure the cause is told apart: 3 deleted -&#62; coupon (limit reached, disabled or out of its date window); 1 skipped -&#62; one read round checks the cart version, unchanged means stock.
+
+```ts
+function createReservation(ctx: {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+}, input: CreateReservationInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### expiredQuery
+
+Expired open reservations of the given methods (`checkout_reservations_open_idx`).
+
+```ts
+function expiredQuery(now: number, input: SweepInput, after?: SweepCursor): AtomicStatement;
+```
+
+### getReservation
+
+Reservation + its order (if settled) in one read; the return page and ownership checks use it.
+
+```ts
+function getReservation(p: Pick<Platform, "batch">, publicId: string): Promise<ReservationView | null>;
+```
+
+### legalPolicyVersionFrom
+
+Stable policy version for a legal page set: `role:version` pairs sorted by role and joined, `null` when nothing is assigned. Changes whenever an assigned page version changes.
+
+```ts
+function legalPolicyVersionFrom(versions: LegalPageVersions): string | null;
+```
+
+### markPaymentPending
+
+`active → payment_pending` when the provider reports the payment as started. Release and settlement both accept `payment_pending`; a second call is a no-op.
+
+```ts
+function markPaymentPending(ctx: {
+  platform: Pick<Platform, "atomic">;
+  now: number;
+}, input: {
+  reservationPublicId: string;
+}): Promise<boolean>;
+```
+
+### reconcileJob
+
+Reconciliation: open reservations of methods with `fetchStatus` and `unknown` refunds are re-read from the provider and fed into the normal settle / release / refund paths, so the system converges even if a webhook never arrives. Reservations are looked up by the provider session reference `createCheckout` returned (else their public id). A hold is only let go when the provider reports a failure, or still reports it unpaid `SESSION_GRACE_MS` after the session's reported expiry. A provider error keeps the hold. Without a session expiry the reservation's own `expires_at` is used instead, and past it a missing record or failed lookup also lets go (a later payment still settles a released hold). Every checked row moves to the back of the queue (`updated_at`), so rows that never resolve cannot fill the batch and starve the rest.
+
+```ts
+function reconcileJob(ctx: RefundCtx, input: ReconcileInput): Promise<ReconcileResult>;
+```
+
+### releaseReservation
+
+Releases a reservation in one `atomic()`: status changes only from `active`/`payment_pending`; stock and promotion reversals are bound to "reservation is now in `status`" (if a concurrent settlement made it `settled`, stock and coupon are not returned). A second release is a no-op: the status guard fails and stock already has a release movement. Returns whether this call released it.
+
+```ts
+function releaseReservation(ctx: {
+  platform: Pick<Platform, "atomic" | "batch">;
+  now: number;
+}, input: {
+  reservationPublicId: string;
+  status?: ReleaseStatus;
+}): Promise<boolean>;
+```
+
+### releaseReservationStatements
+
+The release write itself: the status flips from an open status to `to` (and only when `when` holds); stock and coupon reversals are bound to "reservation is now in `to`". Also used by customer erasure inside its own batch.
+
+```ts
+function releaseReservationStatements(reservation: {
+  id: number;
+  snapshot: unknown;
+}, now: number, opts?: {
+  to?: ReleaseStatus;
+  when?: SQL;
+}): AtomicStatement[];
+```
+
+### resolveOrderCompany
+
+Company an order belongs to. The company id, when given, is a public id and must match one of the customer's own memberships. Zero memberships means no company (an explicit id is refused); one membership binds automatically only when it can order (approved, order role), else the order stays personal (another id is refused); two or more require an explicit id. An explicit id is bound as is: approval and role checks stay in createReservation.
+
+```ts
+function resolveOrderCompany(p: Pick<Platform, "batch">, customerId: number | null, companyPublicId?: string): Promise<number | null>;
+```
+
+### settle
+
+Settlement: webhook, return page and reconciliation all call this. One `atomic()`: counter + `INSERT orders … ON CONFLICT(reservation_id) DO NOTHING` carrying a fresh `settlement_token`, both bound to "no order yet and the reservation is in this path's states"; every side write (lines, payment, coupon usage, outbox, cart, reservation) is bound to "the order carries my token". A second or concurrent trigger writes nothing and gets the winner's order. A reservation already released goes the late path (`lateSettlement.ts`).
+
+```ts
+function settle(ctx: SettleCtx, input: SettleInput): Promise<SettleResult>;
+```
+
+### startCheckout
+
+Opens the provider checkout for a reservation just created for `target.publicId`.
+
+- `createCheckout` throws: the hold is released as `failed` and the original error rethrown.   Even a timeout that left a session live at the provider is safe to release: its payment page   (URL / token) only exists in the lost response, so the shopper can never pay on it.
+
+- A returned provider session is kept in the snapshot (no column for it), so reconciliation   can look it up by the provider's own reference and expiry.
+
+```ts
+function startCheckout(ctx: {
+  platform: Pick<Platform, "atomic" | "batch">;
+  now: number;
+}, method: Pick<PaymentMethod, "handler" | "args">, target: CheckoutTarget): Promise<CheckoutStart>;
+```
+
+### sweepExpired
+
+Sweep: releases expired reservations of manual methods as `expired`, stock and coupon usage returned. Hosted payment pages are never swept here (only a verified webhook or reconciliation releases them). Each release is its own conditional `atomic()`, so a concurrent settlement wins cleanly. Failing rows are paged past (keyset on `expires_at, public_id`) so up to `limit` other rows are still handled; they are retried on the next run. Returns how many released.
+
+```ts
+function sweepExpired(ctx: {
+  platform: Pick<Platform, "atomic" | "batch">;
+  now: number;
+}, input: SweepInput): Promise<number>;
+```
+
+## Errors and classes
+
+### CheckoutError
+
+Expected checkout errors are typed errors carrying a `code` (same pattern as catalog).
+
+```ts
+class CheckoutError extends DomainError<CheckoutErrorCode> {
+  readonly code: CheckoutErrorCode;
+  constructor(code: CheckoutErrorCode, message: string);
+}
+```
+
+## Values
+
+### OPEN_RESERVATION_STATUSES
+
+```ts
+const OPEN_RESERVATION_STATUSES: readonly ["active", "payment_pending"];
+```
+
+### ORDER_PLACED
+
+`checkout` emits this name when a reservation settles (`settle.ts`).
+
+```ts
+const ORDER_PLACED: EventDefinition<"order.placed", {
+  order: string;
+  reservation: string;
+  late: boolean;
+}>;
+```
+
+### checkoutEvents
+
+```ts
+const checkoutEvents: readonly [EventDefinition<"order.placed", {
+  order: string;
+  reservation: string;
+  late: boolean;
+}>];
+```
+
+## Types
+
+### CheckoutErrorCode
+
+```ts
+type CheckoutErrorCode = "INVALID_INPUT" | "NOT_FOUND"
+```
+
+### CreateReservationInput
+
+```ts
+type CreateReservationInput = {
+  /** `loadCartData` + `calculate` output; the conditional write is bound to the `version` read. */
+  data: CartData;
+  totals: CartTotals;
+  paymentMethodId: number;
+  expiresAt: number;
+  source?: ReservationSource;
+  /**
+   * Company resolved by the caller for this customer; `null` for no company. Omitted keeps the
+   * cart's own company (and so the old behaviour). A company is guarded in the atomic() condition.
+   */
+  companyId?: number | null;
+} & Pick<SnapshotInput, "consents" | "legalPolicyVersion" | "legalPages" | "attribution" | "customerNote" | "appFields" | "storeCredit" | "lang">;
+```
+
+### PhoneConfirmation
+
+```ts
+type PhoneConfirmation = "confirmed" | "sent" | "wrong" | "limit";
+```
+
+### ReconcileInput
+
+```ts
+type ReconcileInput = {
+  payments: Pick<PaymentRegistry, "all">;
+  /** Only reservations open at least this long are asked about (default 15 min). */
+  olderThanMs?: number;
+  limit?: number;
+};
+```
+
+### ReconcileResult
+
+```ts
+type ReconcileResult = {
+  checked: number;
+  changed: number;
+  refunds: number;
+};
+```
+
+### ReleaseStatus
+
+```ts
+type ReleaseStatus = "released" | "expired" | "failed";
+```
+
+### ReservationSource
+
+```ts
+type ReservationSource = "web" | "agent" | "admin" | "api";
+```
+
+### ReservationView
+
+```ts
+type ReservationView = {
+  publicId: string;
+  channelId: number;
+  status: string;
+  paymentMethodId: number;
+  expiresAt: number;
+  cartPublicId: string | null;
+  customerId: number | null;
+  providerSessionReference: string | null;
+  gross: number;
+  currency: string;
+  /** Language the buyer checked out in; null on reservations made without one. */
+  lang: string | null;
+  order: {
+    publicId: string;
+    number: string;
+  } | null;
+};
+```
+
+### SettleCtx
+
+```ts
+type SettleCtx = {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+};
+```
+
+### SettleInput
+
+```ts
+type SettleInput = {
+  reservationPublicId: string;
+  /** Omitted for methods that settle without money (cash on delivery, credit terms). */
+  payment?: SettlePayment;
+  /** Guest customer row created by checkout when the snapshot has none. */
+  customerId?: number;
+  /** Defaults to the channel's `default_lang`. */
+  lang?: string;
+  numberFormat?: OrderNumberFormat;
+};
+```
+
+### SettlePayment
+
+```ts
+type SettlePayment = {
+  amount: number;
+  currency: string;
+  /** Provider reference; unique per method (`payments_provider_reference_uq`). */
+  reference: string | null;
+  state: "authorized" | "settled";
+  /** Defaults to the reservation's method. */
+  methodId?: number;
+  statementDescriptor?: string | null;
+};
+```
+
+### SettleResult
+
+```ts
+type SettleResult = {
+  orderPublicId: string;
+  number: string;
+  /** `false`: another trigger (webhook, return page, reconcile) settled it first. */
+  created: boolean;
+  stockException: boolean;
+};
+```
+
+### SnapshotInput
+
+```ts
+type SnapshotInput = {
+  data: CartData;
+  totals: CartTotals;
+  allocation: readonly StockLine[];
+  now: number;
+  /** Consent checkboxes (e.g. personalized-goods return notice) -> consent timestamp. */
+  consents?: Readonly<Record<string, number>>;
+  /** `legal_policy` version; supplied by the caller until the settings feature exists. */
+  legalPolicyVersion?: string | null;
+  /** Role → page version approved at reservation time (`legalSnapshot`); absent on old callers. */
+  legalPages?: LegalPageVersions;
+  attribution?: Readonly<Record<string, unknown>>;
+  /** Optional plain-text order note typed by the customer at checkout. */
+  customerNote?: string | null;
+  /** What the buyer filled in for the fields of the shop's own apps. */
+  appFields?: readonly OrderAppField[];
+  /** Store credit applied at reservation time; spent when the order is placed. */
+  storeCredit?: StoreCreditSnapshot | null;
+  /** Shopper's language; the order and its e-mails use it. Absent keeps the channel default. */
+  lang?: string;
+};
+```
+
+### SweepInput
+
+```ts
+type SweepInput = {
+  /** Methods whose local `expires_at` is authoritative (manual: bank transfer). */
+  methodIds: readonly number[];
+  limit?: number;
+};
+```

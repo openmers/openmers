@@ -1,0 +1,68 @@
+---
+title: "Tablolar: Roller"
+description: "access_policies, admin_role_assignments, role_permissions, roles"
+sidebar:
+  label: "Roller"
+---
+
+## access_policies
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `role_id` | integer | boş olabilir, → `roles.id` |  |
+| `admin_id` | integer | boş olabilir, → `admin_users.id` |  |
+| `resource` | text |  | `orders`, `customers`, `products`, `companies`, `quotes` |
+| `condition` | json |  |  |
+| `active` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `access_policies_public_id_uq`: `public_id` (tek)
+- `access_policies_role_idx`: `role_id`
+- `access_policies_admin_idx`: `admin_id`
+
+## admin_role_assignments
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `role_id` | integer | → `roles.id` |  |
+| `channel_id` | integer | boş olabilir, → `channels.id` | NULL = all channels, including ones opened later |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `admin_role_assignments_uq`: `admin_user_id`, `role_id`, `ifade` (tek)
+- `admin_role_assignments_role_idx`: `role_id`
+
+## role_permissions
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `role_id` | integer | anahtar, → `roles.id` |  |
+| `permission` | text | anahtar | &#60;entity&#62;:&#60;action&#62;; dictionary in code |
+| `created_at` | integer |  |  |
+
+## roles
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `code` | text |  |  |
+| `name` | text |  |  |
+| `description` | text | boş olabilir |  |
+| `is_system` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `roles_public_id_uq`: `public_id` (tek)
+- `roles_code_uq`: `code` (tek)

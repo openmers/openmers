@@ -1,0 +1,97 @@
+---
+title: "Tables: Shipments and returns"
+description: "digital_entitlements, fulfillment_lines, fulfillments, returns"
+sidebar:
+  label: "Shipments and returns"
+---
+
+## digital_entitlements
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `order_line_id` | integer | → `order_lines.id` |  |
+| `customer_id` | integer | may be empty, → `customers.id` | empty for guest |
+| `media_id` | integer | → `media.id` |  |
+| `token_hash` | text |  | digest only |
+| `expires_at` | integer |  |  |
+| `download_limit` | integer |  |  |
+| `downloads` | integer | has a default |  |
+| `revoked_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `digital_entitlements_public_id_uq`: `public_id` (unique)
+- `digital_entitlements_token_uq`: `token_hash` (unique)
+- `digital_entitlements_order_line_idx`: `order_line_id`
+
+## fulfillment_lines
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `fulfillment_id` | integer | key, → `fulfillments.id` |  |
+| `order_line_id` | integer | key, → `order_lines.id` |  |
+| `quantity` | integer |  |  |
+| `stock_sources` | json | may be empty | which units this shipment took, for a line split over warehouses; else empty |
+
+**Indexes**
+
+- `fulfillment_lines_order_line_idx`: `order_line_id`
+
+## fulfillments
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `order_id` | integer | → `orders.id` |  |
+| `location_id` | integer | may be empty, → `stock_locations.id` | empty for digital |
+| `kind` | text | has a default | `physical`, `digital` |
+| `state` | text | has a default | `pending`, `shipped`, `delivered`, `cancelled` |
+| `handler_code` | text | has a default | FulfillmentHandler code |
+| `carrier` | text | may be empty |  |
+| `tracking_number` | text | may be empty |  |
+| `tracking_url_template` | text | may be empty |  |
+| `label_media_id` | integer | may be empty, → `media.id` |  |
+| `delivered_at` | integer | may be empty | start of the withdrawal period |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `fulfillments_public_id_uq`: `public_id` (unique)
+- `fulfillments_order_idx`: `order_id`
+- `fulfillments_tracking_idx`: `carrier`, `tracking_number`
+
+## returns
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `order_id` | integer | → `orders.id` |  |
+| `lines` | json |  | [&#123;order&#95;line&#95;id, quantity, restockable&#125;]; no separate return&#95;lines |
+| `reason` | text | may be empty |  |
+| `wants_instead` | text | may be empty | what the customer wants sent in place of the money; empty = the money |
+| `restocking_percent` | integer | has a default | what the shop keeps from the refund, by its rules on the day of the request |
+| `return_shipping_fee` | integer | has a default |  |
+| `rejection_reason` | text | may be empty | the merchant's note when rejecting; plain text, at most 1000 chars (enforced in core) |
+| `state` | text | has a default | `requested`, `approved`, `received`, `rejected` |
+| `kind` | text |  | `withdrawal`, `other` |
+| `notice_channel` | text | may be empty | `form`, `email`, `written` |
+| `notice_at` | integer | may be empty |  |
+| `return_code` | text | may be empty | return shipping code from the carrier app |
+| `shipment_status` | text | may be empty | the return shipment the customer sends back; filled by an admin · `awaiting`, `shipped`, `delivered` |
+| `shipment_carrier` | text | may be empty |  |
+| `tracking_number` | text | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `returns_public_id_uq`: `public_id` (unique)
+- `returns_order_idx`: `order_id`
+- `returns_state_idx`: `state`, `created_at`

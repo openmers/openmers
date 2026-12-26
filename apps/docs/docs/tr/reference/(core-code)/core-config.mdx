@@ -1,0 +1,187 @@
+---
+title: "Çekirdek: Mağaza yapılandırması"
+description: "`store.config.ts` içinde neler var ve nasıl denetlenir."
+sidebar:
+  label: "Mağaza yapılandırması"
+---
+
+```ts
+import { defineStore } from "@openmers/core"
+```
+
+## İşlevler
+
+### defineStore
+
+Identity helper for the root `store.config.ts`: it keeps the literal input type for inference and gives the store one typed place to declare build-time behaviour. Merging and validation happen at startup (`mergeConfig` + `validateConfig`), not here.
+
+```ts
+function defineStore<const C extends StoreConfigInput>(config: C): C;
+```
+
+### mergeConfig
+
+Pure merge of a store's build-time config over the defaults. Only keys the store gives override the defaults; nested objects are merged one level deep and arrays are replaced (never concatenated).
+
+```ts
+function mergeConfig(defaults: StoreConfig, config?: StoreConfigInput): StoreConfig;
+```
+
+### resolvePolicy
+
+Channel → global → `policy-tr`, through the shared settings mechanism. A stored value that no longer matches the schema falls back to the code default instead of breaking checkout/returns.
+
+```ts
+function resolvePolicy(db: Db, channelId: number | null): Promise<LegalPolicy>;
+```
+
+### validateConfig
+
+Validates the merged config at startup. An invalid value throws instead of being ignored: a typo in `store.config.ts` must fail the deploy, not silently change behaviour.
+
+```ts
+function validateConfig(config: unknown): StoreConfig;
+```
+
+## Hatalar ve sınıflar
+
+### StoreConfigError
+
+Invalid build-time config; `path` names the offending key (for example `images.widths.0`).
+
+```ts
+class StoreConfigError extends Error {
+  readonly path: string;
+  constructor(path: string, message: string);
+}
+```
+
+## Değerler
+
+### DEFAULT_CURRENCY
+
+Fallback currency when a channel does not pick one (same value `createDefaultChannel` uses).
+
+```ts
+const DEFAULT_CURRENCY = "USD";
+```
+
+### DEFAULT_IMAGE_WIDTHS
+
+```ts
+const DEFAULT_IMAGE_WIDTHS: readonly number[];
+```
+
+### DEFAULT_ORDER_NUMBER_FORMAT
+
+```ts
+const DEFAULT_ORDER_NUMBER_FORMAT: OrderNumberFormat;
+```
+
+### LEGAL_POLICY_KEY
+
+```ts
+const LEGAL_POLICY_KEY = "legal_policy";
+```
+
+### STORE_DEFAULTS
+
+Market-neutral baseline; a store overrides only the keys it changes.
+
+```ts
+const STORE_DEFAULTS: StoreConfig;
+```
+
+### legalPolicySchema
+
+`legal_policy` setting. The withdrawal window and its exceptions are data, not code: the store picks a policy; the default is `policy-tr`.
+
+```ts
+const legalPolicySchema: z.ZodObject<{
+  code: z.ZodString;
+  withdrawalWindowDays: z.ZodNumber;
+  windowStartsAt: z.ZodLiteral<"delivered_at">;
+  digitalAfterStartExempt: z.ZodBoolean;
+  customizedGoodsExempt: z.ZodBoolean;
+}, z.core.$strip>;
+```
+
+### policyTr
+
+Turkish distance-sales policy. This is the only place the withdrawal numbers live; everything else reads the resolved policy.
+
+```ts
+const policyTr: LegalPolicy;
+```
+
+## Türler
+
+### CustomFieldDefinitions
+
+One entity's `field name -> Zod schema`; the write path validates with these schemas.
+
+```ts
+type CustomFieldDefinitions = Readonly<Record<string, z.ZodType>>;
+```
+
+### CustomFieldEntity
+
+Entities that may carry custom fields.
+
+```ts
+type CustomFieldEntity = "product" | "variant" | "collection" | "customer" | "company" | "address" | "order" | "orderLine" | "channel" | "quote";
+```
+
+### CustomFields
+
+```ts
+type CustomFields = Readonly<Partial<Record<CustomFieldEntity, CustomFieldDefinitions>>>;
+```
+
+### LegalPolicy
+
+```ts
+type LegalPolicy = z.infer<typeof legalPolicySchema>;
+```
+
+### StoreConfig
+
+Build-time configuration: everything that needs code and therefore a deploy. Runtime settings (store name, payment methods, ...) live in the `settings` table instead.
+
+```ts
+type StoreConfig = {
+  /** Payment modules an admin can choose from, besides bank transfer and cash on delivery. */
+  readonly payments: readonly PaymentHandlerDefinition[];
+  /** E-mail modules this build can send with; the environment picks one. */
+  readonly email: readonly EmailModule[];
+  /** SMS modules this build can send with; the environment picks one. */
+  readonly sms: readonly SmsModule[];
+  readonly customFields: CustomFields;
+  readonly images: StoreImages;
+};
+```
+
+### StoreConfigInput
+
+What a store's `store.config.ts` may write: every key is optional and overrides the defaults.
+
+```ts
+type StoreConfigInput = {
+  readonly payments?: readonly PaymentHandlerDefinition[];
+  readonly email?: readonly EmailModule[];
+  readonly sms?: readonly SmsModule[];
+  readonly customFields?: CustomFields;
+  readonly images?: {
+    readonly widths?: readonly number[];
+  };
+};
+```
+
+### StoreImages
+
+```ts
+type StoreImages = {
+  /** Width ladder generated on upload; replaces the default array, never appends to it. */
+  readonly widths: readonly number[];
+};
+```

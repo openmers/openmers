@@ -1,0 +1,756 @@
+---
+title: "Core: Small apps"
+description: "Apps that run inside the shop, their code and rights."
+sidebar:
+  label: "Small apps"
+---
+
+```ts
+import { applyDraft } from "@openmers/core"
+```
+
+## Functions
+
+### applyDraft
+
+Makes the reviewed draft the live version, in one `atomic()`. `revision` is the one the person saw: a later edit, or another version applied meanwhile, refuses the whole step. Trial data is dropped. `sameOwner`: its unattended runs go on in the name of whoever applied the live version.
+
+```ts
+function applyDraft(ctx: StoreAppCtx, input: {
+  publicId: string;
+  revision: number;
+  passOnFailure?: boolean;
+  sameOwner?: boolean;
+}): Promise<{
+  version: number;
+}>;
+```
+
+### claimRecord
+
+Takes a key nobody holds: one of many callers at the same moment gets it, the others `TAKEN`. With `expiresAt` the key is free again after that time (a slot held during checkout).
+
+```ts
+function claimRecord(s: RecordScope, input: {
+  type: string;
+  key: string;
+  data: unknown;
+  expiresAt?: number | null;
+}): Promise<void>;
+```
+
+### createDraft
+
+Opens a draft: of a new app, of the live version, or with the files of an older `version`. Going back is a draft like any other, so it is reviewed and applied the same way.
+
+```ts
+function createDraft(ctx: StoreAppCtx, input: {
+  key: string;
+  name?: string;
+  version?: number;
+  /** First files of a new app. */
+  files?: Readonly<Record<string, string>>;
+  /** The files come from the app store; these also take the place of those of a live app. */
+  source?: StoreAppSource;
+}): Promise<{
+  publicId: string;
+}>;
+```
+
+### discardDraft
+
+Closes a draft without applying it; its trial data goes with it.
+
+```ts
+function discardDraft(ctx: StoreAppCtx, publicId: string): Promise<void>;
+```
+
+### draftFromStore
+
+Opens a draft with the approved files of an app of the store.
+
+```ts
+function draftFromStore(ctx: StoreAppCtx, input: {
+  app: string;
+}, load: typeof fetch): Promise<{
+  publicId: string;
+}>;
+```
+
+### draftOfUpdate
+
+Opens a draft when the store has a newer version of a live app, in place of an older one nobody touched. NULL: nothing new. Unattended, a version someone discarded is not offered again.
+
+```ts
+function draftOfUpdate(ctx: StoreAppCtx, input: {
+  key: string;
+  unattended?: boolean;
+}, load: typeof fetch): Promise<{
+  publicId: string;
+} | null>;
+```
+
+### editDraft
+
+Writes or (`null`) removes files of an open draft; a parallel edit of the same draft is refused.
+
+```ts
+function editDraft(ctx: StoreAppCtx, input: {
+  publicId: string;
+  files: Readonly<Record<string, string | null>>;
+}): Promise<{
+  revision: number;
+}>;
+```
+
+### getRecord
+
+```ts
+function getRecord(s: RecordScope, type: string, key: string): Promise<AppRecord | null>;
+```
+
+### healthOf
+
+```ts
+function healthOf(app: Pick<typeof storeApps.$inferSelect, "failures" | "lastError" | "lastUsedAt">, live: {
+  manifest: StoreAppManifest;
+  since: number;
+} | null, now: number): StoreAppHealth;
+```
+
+### listCheckoutApps
+
+Live apps that add something to the checkout, oldest first.
+
+```ts
+function listCheckoutApps(p: Pick<Platform, "db">): Promise<CheckoutApp[]>;
+```
+
+### listRecords
+
+Records in key order; `after` is the last key of the previous page.
+
+```ts
+function listRecords(s: RecordScope, type: string, options?: {
+  prefix?: string;
+  after?: string;
+  limit?: number;
+}): Promise<AppRecord[]>;
+```
+
+### listStoreAppVersions
+
+```ts
+function listStoreAppVersions(p: Pick<Platform, "db">, key: string): Promise<{
+  number: number;
+  createdAt: number;
+  appliedByAdminId: number | null;
+}[]>;
+```
+
+### listStoreApps
+
+Every app that is live or being drafted, oldest first.
+
+```ts
+function listStoreApps(p: Pick<Platform, "db">, now: number): Promise<StoreAppSummary[]>;
+```
+
+### listStorefrontApps
+
+Live apps that show something in the shop, oldest first.
+
+```ts
+function listStorefrontApps(p: Pick<Platform, "db">): Promise<StorefrontApp[]>;
+```
+
+### liveAppFiles
+
+Files of every live app, for a check by another version of the shop: it reads only columns that were there from the start, so the database need not be updated yet.
+
+```ts
+function liveAppFiles(p: Pick<Platform, "db">): Promise<{
+  key: string;
+  files: Record<string, string>;
+}[]>;
+```
+
+### loadDraft
+
+```ts
+function loadDraft(ctx: Pick<StoreAppCtx, "platform">, publicId: string): Promise<DraftRow>;
+```
+
+### loadDraftCode
+
+```ts
+function loadDraftCode(p: Pick<Platform, "db" | "atomic">, publicId: string): Promise<StoreAppCode>;
+```
+
+### loadLiveCode
+
+```ts
+function loadLiveCode(p: Pick<Platform, "db">, key: string): Promise<StoreAppCode>;
+```
+
+### moreRights
+
+What `now` may do that `before` could not. A new version without any goes live by itself, as whoever let the app in agreed to all it does; with one, a person decides.
+
+```ts
+function moreRights(before: StoreAppManifest, now: StoreAppManifest): string[];
+```
+
+### noteFailedRun
+
+A run nobody watched failed. `critical`: it can hold up orders, so the owners hear of it at once.
+
+```ts
+function noteFailedRun(p: P, input: {
+  key: string;
+  error: string;
+  channelId: number;
+  critical?: boolean;
+}, now: number): Promise<void>;
+```
+
+### noteGoodRun
+
+A run nobody watched went well. `kind: "check"` is the daily check, which does not count as use.
+
+```ts
+function noteGoodRun(p: P, input: {
+  key: string;
+  kind: "run" | "check";
+}, now: number): Promise<void>;
+```
+
+### parseManifest
+
+Reads `app.json`; the message names the place, so an agent can repair its own mistake.
+
+```ts
+function parseManifest(text: string, files: readonly string[]): StoreAppManifest;
+```
+
+### putRecord
+
+Writes a record, whatever was there.
+
+```ts
+function putRecord(s: RecordScope, input: {
+  type: string;
+  key: string;
+  data: unknown;
+  expiresAt?: number | null;
+}): Promise<void>;
+```
+
+### queueEventRuns
+
+Queues a run of every live app function that listens to the event; answers how many.
+
+```ts
+function queueEventRuns(p: P, event: {
+  topic: string;
+  publicId: string;
+  payload: Record<string, unknown>;
+}, shop: {
+  channelId: number;
+}, now: number): Promise<number>;
+```
+
+### queueScheduledRuns
+
+Queues the scheduled functions that are due, once per planned minute; answers how many.
+
+```ts
+function queueScheduledRuns(p: P, shop: {
+  channelId: number;
+  timeZone: string;
+}, now: number): Promise<number>;
+```
+
+### readCheckoutAnswers
+
+Reads what the buyer sent. `refused` is the first field that is missing or not one of its choices; names no app knows (an app paused meanwhile) are dropped.
+
+```ts
+function readCheckoutAnswers(apps: readonly CheckoutApp[], sent: Readonly<Record<string, string>>, langs: readonly string[]): {
+  answers: CheckoutAnswer[];
+  refused: string | null;
+};
+```
+
+### readFiles
+
+Texts of the files, by name.
+
+```ts
+function readFiles(p: Pick<Platform, "db">, files: FileMap): Promise<Record<string, string>>;
+```
+
+### readSeen
+
+The last report of an open draft; `null` when there is none for the files it has now.
+
+```ts
+function readSeen(p: Pick<Platform, "db">, publicId: string): Promise<StoreAppSeen | null>;
+```
+
+### rebaseDraft
+
+Moves a draft onto the version that is live now. A file only one side changed is taken from that side; where both did, the draft keeps its own and the name comes back in `conflicts`.
+
+```ts
+function rebaseDraft(ctx: StoreAppCtx, publicId: string): Promise<{
+  conflicts: string[];
+}>;
+```
+
+### removeRecord
+
+```ts
+function removeRecord(s: RecordScope, type: string, key: string): Promise<void>;
+```
+
+### reportSeen
+
+Keeps what the draft's page showed in a browser.
+
+```ts
+function reportSeen(ctx: StoreAppCtx, publicId: string, report: Omit<StoreAppSeen, "at">): Promise<void>;
+```
+
+### reviewDraft
+
+What applying the draft would change, against the version that is live now. Taken from the files alone, so it does not depend on what whoever wrote them says about them. For a draft that was applied it is what it changed then.
+
+```ts
+function reviewDraft(ctx: P, publicId: string): Promise<DraftReview>;
+```
+
+### setStoreAppEnabled
+
+Pauses an app (no page, events or schedules) or lets it run again; its data stays.
+
+```ts
+function setStoreAppEnabled(ctx: StoreAppCtx, input: {
+  key: string;
+  enabled: boolean;
+}): Promise<void>;
+```
+
+### storefrontView
+
+A view's component file and the function run for it, or `null` when the app has none of that name.
+
+```ts
+function storefrontView(manifest: StoreAppManifest, name: StorefrontView): {
+  file: string;
+  load?: string | undefined;
+} | null;
+```
+
+### textIn
+
+The text for a language, else for the shop's own, else any.
+
+```ts
+function textIn(value: LocalText, langs: readonly string[]): string;
+```
+
+### updateRecord
+
+Changes a record only if it is still the version the caller read (a balance, a counter).
+
+```ts
+function updateRecord(s: RecordScope, input: {
+  type: string;
+  key: string;
+  data: unknown;
+  ifVersion: number;
+  /** Leave out to keep the current end. */
+  expiresAt?: number | null;
+}): Promise<{
+  version: number;
+}>;
+```
+
+### withdrawnReason
+
+Why a live app should no longer be used, when the store has withdrawn it; NULL also while the store is silent.
+
+```ts
+function withdrawnReason(p: Db, key: string, load: typeof fetch): Promise<string | null>;
+```
+
+## Errors and classes
+
+### StoreAppError
+
+```ts
+class StoreAppError extends DomainError<StoreAppErrorCode> {
+  readonly code: StoreAppErrorCode;
+  constructor(code: StoreAppErrorCode, message: string);
+}
+```
+
+## Values
+
+### APP_PERMISSIONS
+
+```ts
+const APP_PERMISSIONS: ("admins:read" | "admins:write" | "agent:publish" | "agent:use" | "apiKeys:read" | "apiKeys:write" | "approvals:decide" | "apps:read" | "apps:write" | "audit:export" | "audit:read" | "channels:read" | "channels:write" | "companies:approve" | "companies:read" | "companies:write" | "customers:delete" | "customers:read" | "customers:read_pii" | "customers:write" | "media:read" | "media:write" | "orders:delete" | "orders:read" | "orders:write" | "outbox:read" | "outbox:write" | "pages:read" | "pages:write" | "prices:read" | "prices:write" | "products:delete" | "products:read" | "products:write" | "promotions:read" | "promotions:write" | "quotes:offer" | "quotes:read" | "quotes:write" | "reports:read" | "roles:read" | "roles:write" | "secrets:write" | "settings:read" | "settings:write" | "stock:read" | "stock:write" | "themes:read" | "themes:write")[];
+```
+
+### MANIFEST_FILE
+
+```ts
+const MANIFEST_FILE = "app.json";
+```
+
+### MAX_APP_BYTES
+
+All files of one app together, in bytes.
+
+```ts
+const MAX_APP_BYTES: number;
+```
+
+### MAX_APP_FILES
+
+```ts
+const MAX_APP_FILES = 50;
+```
+
+### STORE_APP_CHECK
+
+In place of a function name: the daily check. No function can have this name.
+
+```ts
+const STORE_APP_CHECK = "#check";
+```
+
+### STORE_APP_EVENTS
+
+What an app can react to; the outbox brings each one to its functions.
+
+```ts
+const STORE_APP_EVENTS: readonly ["order.placed", "order.amended", "order.fulfilled", "order.completed", "order.cancelled", "fulfillment.shipped", "fulfillment.delivered", "return.requested", "return.approved", "return.rejected", "refund.settled", "refund.failed", "review.pending", "stock.low"];
+```
+
+### STORE_APP_FAILING
+
+Outbox topic: the owners get a mail about an app that keeps failing.
+
+```ts
+const STORE_APP_FAILING = "storeApp.failing";
+```
+
+### STORE_APP_RUN
+
+Outbox topic of one function run; the row brings retries, a limit and a place in the admin.
+
+```ts
+const STORE_APP_RUN = "storeApp.run";
+```
+
+### STORE_APP_UPDATE
+
+The same for an app of the app store: takes its newest version, every hour.
+
+```ts
+const STORE_APP_UPDATE = "#update";
+```
+
+### checkoutFormFields
+
+The form fields of all apps; `id` names a field in the form and in the order's input.
+
+```ts
+const checkoutFormFields: (apps: readonly CheckoutApp[], langs: readonly string[]) => {
+  id: string;
+  label: string;
+  type: "checkbox" | "choice" | "hidden" | "text";
+  required: boolean;
+  options: {
+    value: string;
+    label: string;
+  }[];
+}[];
+```
+
+### isWorthNoting
+
+Whether `noteGoodRun` has anything to write, so that a visitor need not wait for it.
+
+```ts
+const isWorthNoting: ({ failures, lastUsedAt }: {
+  failures: number;
+  lastUsedAt: number | null;
+}, now: number) => boolean;
+```
+
+### placesOf
+
+The places where the app has a part.
+
+```ts
+const placesOf: ({ storefront }: StoreAppManifest) => AppPlace[];
+```
+
+### publicData
+
+Numeric ids are internal and stay out of what an app sees.
+
+```ts
+const publicData: (payload: Record<string, unknown>) => {
+  [k: string]: string;
+};
+```
+
+### readCatalog
+
+Every app of the store as it is approved now, withdrawn ones too.
+
+```ts
+const readCatalog: (load: typeof fetch) => Promise<CatalogApp[]>;
+```
+
+### rightsFor
+
+What a person must hold to apply the app or use its page; giving store credit counts as changing customers.
+
+```ts
+const rightsFor: ({ permissions, buyers }: StoreAppManifest) => string[];
+```
+
+## Types
+
+### AppRecord
+
+```ts
+type AppRecord = {
+  key: string;
+  data: unknown;
+  version: number;
+  expiresAt: number | null;
+};
+```
+
+### CheckoutAnswer
+
+A field the buyer filled in, as the order keeps it.
+
+```ts
+type CheckoutAnswer = {
+  app: string;
+  key: string;
+  label: string;
+  value: string;
+};
+```
+
+### CheckoutApp
+
+```ts
+type CheckoutApp = {
+  key: string;
+  fields: CheckoutField[];
+  rule: string | null;
+  /** The person who applied the app chose to let orders through when the rule gives no answer. */
+  passOnFailure: boolean;
+};
+```
+
+### DraftReview
+
+```ts
+type DraftReview = {
+  draft: DraftRow;
+  /** NULL while `app.json` cannot be read; `problem` says why. */
+  manifest: StoreAppManifest | null;
+  problem: string | null;
+  /** A newer version went live since the draft was opened. */
+  outdated: boolean;
+  changes: FileChange[];
+  permissions: {
+    added: string[];
+    removed: string[];
+    kept: string[];
+  };
+  /** What it may do that the live version may not; NULL without a live version to compare with. */
+  moreRights: string[] | null;
+  files: Record<string, string>;
+};
+```
+
+### DraftRow
+
+```ts
+type DraftRow = {
+  id: number;
+  publicId: string;
+  status: "open" | "applied" | "discarded";
+  baseVersion: number | null;
+  files: FileMap;
+  revision: number;
+  source: StoreAppSource | null;
+  app: Pick<typeof storeApps.$inferSelect, "id" | "key" | "name" | "currentVersion" | "enabled" | "passOnFailure">;
+};
+```
+
+### FileChange
+
+```ts
+type FileChange = {
+  name: string;
+  before: string | null;
+  after: string | null;
+};
+```
+
+### LocalText
+
+```ts
+type LocalText = z.infer<typeof localText>;
+```
+
+### RecordScope
+
+Whose data: an app's live records, or the ones a draft wrote while it was tried.
+
+```ts
+type RecordScope = {
+  platform: Pick<Platform, "db" | "atomic">;
+  now: number;
+  appId: number;
+  /** 0 for live data. */
+  draftId: number;
+};
+```
+
+### StoreAppCode
+
+What is needed to run an app: its live version, or a draft that is being tried.
+
+```ts
+type StoreAppCode = {
+  appId: number;
+  key: string;
+  /** 0 for the live version. */
+  draftId: number;
+  manifest: StoreAppManifest;
+  files: Record<string, string>;
+  /** Of the draft; NULL for the live version. */
+  revision: number | null;
+  /** Who applied the live version; the app never does more in the shop than this person may. */
+  appliedByAdminId: number | null;
+  /** Its number; 0 for a draft. */
+  version: number;
+  failures: number;
+  lastUsedAt: number | null;
+};
+```
+
+### StoreAppCtx
+
+```ts
+type StoreAppCtx = {
+  platform: Pick<Platform, "db" | "atomic">;
+  now: number;
+  actor: AuditActor;
+  requestId?: string;
+};
+```
+
+### StoreAppErrorCode
+
+```ts
+type StoreAppErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT" | "TAKEN" | "OFF" | "UNREACHABLE";
+```
+
+### StoreAppHealth
+
+```ts
+type StoreAppHealth = {
+  state: "ok" | "failing" | "stopped";
+  error: string | null;
+  /** Live for a long time and nobody and nothing used it. */
+  unused: boolean;
+};
+```
+
+### StoreAppManifest
+
+```ts
+type StoreAppManifest = z.infer<typeof manifestSchema>;
+```
+
+### StoreAppRunPayload
+
+```ts
+type StoreAppRunPayload = {
+  app: string;
+  run: string;
+  channelId: number;
+  input: StoreAppTriggerInput;
+};
+```
+
+### StoreAppSummary
+
+```ts
+type StoreAppSummary = {
+  key: string;
+  name: string;
+  icon: AppIconChoice;
+  enabled: boolean;
+  currentVersion: number | null;
+  description: string;
+  permissions: string[];
+  hasPage: boolean;
+  health: StoreAppHealth;
+  /** Where the live version came from; NULL for one written here or uploaded. */
+  source: StoreAppSource | null;
+  /** The draft that became the live version: what a person read before it went live. */
+  liveDraft: string | null;
+  drafts: {
+    id: string;
+    updatedAt: number;
+    source: StoreAppSource | null;
+  }[];
+};
+```
+
+### StoreAppTriggerInput
+
+What the function receives. `id` stays the same when a run is tried again.
+
+```ts
+type StoreAppTriggerInput = {
+  id: string;
+  /** `schedule`, or the event's name. */
+  event: string;
+  /** Public ids of the event (`{ order: "ord_..." }`), or the planned minute of a schedule. */
+  data: Record<string, string>;
+};
+```
+
+### StorefrontApp
+
+```ts
+type StorefrontApp = {
+  key: string;
+  pages: {
+    path: string;
+    title: LocalText;
+  }[];
+  /** Where it has a part. */
+  places: AppPlace[];
+  product: boolean;
+  version: number;
+  loads: Record<StorefrontView, string>;
+};
+```

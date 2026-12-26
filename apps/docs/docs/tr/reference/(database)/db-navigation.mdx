@@ -1,0 +1,42 @@
+---
+title: "Tablolar: Menüler"
+description: "menu_items, menus"
+sidebar:
+  label: "Menüler"
+---
+
+## menu_items
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `menu_id` | integer | → `menus.id` |  |
+| `parent_id` | integer | boş olabilir, → `menu_items.id` |  |
+| `position` | integer |  |  |
+| `label` | text |  |  |
+| `target_type` | text |  | `url`, `collection`, `product`, `page`, `post` |
+| `target` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `menu_items_menu_parent_position_idx`: `menu_id`, `parent_id`, `position`
+
+## menus
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `handle` | text |  |  |
+| `title` | text |  |  |
+| `version` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `menus_public_id_uq`: `public_id` (tek)
+- `menus_channel_handle_uq`: `channel_id`, `handle` (tek)

@@ -1,0 +1,32 @@
+---
+title: "Separator"
+description: "İki bölüm arasında çizgi."
+sidebar:
+  label: "Separator"
+---
+
+![Separator](/components/shop-ui-separator.webp)
+
+## Örnek
+
+```tsx
+import { Separator } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-3">
+      <span>Points</span>
+      <Separator />
+      <span>Vouchers</span>
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Separator
+
+```ts
+function Separator(props: ComponentProps<typeof SeparatorPrimitive.Root>): JSX.Element;
+```

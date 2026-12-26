@@ -1,0 +1,722 @@
+---
+title: "Core: Shipments and returns"
+description: "Packing, shipping and taking goods back."
+sidebar:
+  label: "Shipments and returns"
+---
+
+```ts
+import { createFulfillment } from "@openmers/core"
+```
+
+## Functions
+
+### approveReturn
+
+requested → approved; the guarded event lets a lost race emit nothing.
+
+```ts
+function approveReturn(ctx: ReturnCtx, input: {
+  returnPublicId: string;
+}): Promise<void>;
+```
+
+### canFulfillmentTransition
+
+```ts
+function canFulfillmentTransition(from: FulfillmentState, to: FulfillmentState): boolean;
+```
+
+### canReturnTransition
+
+```ts
+function canReturnTransition(from: ReturnState, to: ReturnState): boolean;
+```
+
+### cancelFulfillment
+
+pending → cancelled: undoes the shipment's stock commit. The units go back to `on_hand` (a `return` movement) and to `reserved` (a `reservation` movement), both `ref_type = 'fulfillment'`, so the order's reservation is whole again and a later order cancel or re-ship moves it once. A stock-exception order reserved nothing, so only `on_hand` comes back. A completed order is closed: its shipments cannot be cancelled (checked up front and again in the write).
+
+```ts
+function cancelFulfillment(ctx: FulfillmentCtx, input: {
+  fulfillmentPublicId: string;
+}): Promise<void>;
+```
+
+### computeWindow
+
+Pure withdrawal window: starts at `delivered_at`, no delivery means it never closes. A line is selectable unless it is exempt by product/variant flag or by a policy exception (customized goods, a digital right that already started downloading).
+
+```ts
+function computeWindow(input: {
+  policy: LegalPolicy;
+  deliveredAt: number | null;
+  now: number;
+  lines: readonly WithdrawalLineFacts[];
+}): WithdrawalWindow;
+```
+
+### createFulfillment
+
+Shipment creation, one `atomic()`: fulfillment + lines, committed stock (`on_hand −`, `reserved −`, `sale` movements, reusing the stock statements), the cached fulfillment column, the `order.fulfilled` outbox event and an audit row. Only physical lines; digital entitlements are a later slice.
+
+```ts
+function createFulfillment(ctx: FulfillmentCtx, input: CreateFulfillmentInput): Promise<CreateFulfillmentResult>;
+```
+
+### deliverOrder
+
+Marks every shipment of the order that is on its way as delivered.
+
+```ts
+function deliverOrder(ctx: FulfillmentCtx, input: OrderInput): Promise<{
+  delivered: number;
+}>;
+```
+
+### getFulfillmentHandler
+
+```ts
+function getFulfillmentHandler(code: string): FulfillmentHandler | undefined;
+```
+
+### getReturn
+
+One return with its lines; `orderLinePublicId` is resolved from the internal stored ids.
+
+```ts
+function getReturn(ctx: Pick<ReturnCtx, "platform" | "channelId">, returnPublicId: string): Promise<ReturnView>;
+```
+
+### isFinalSale
+
+Whether the shop says it does not take this product back (its final-sale label).
+
+```ts
+function isFinalSale(p: Pick<Platform, "batch">, input: {
+  productPublicId: string;
+  channelId: number;
+}): Promise<boolean>;
+```
+
+### listFulfillments
+
+Every shipment of one order (channel-scoped); a missing order is `NOT_FOUND`.
+
+```ts
+function listFulfillments(platform: Pick<Platform, "batch">, input: ListFulfillmentsInput): Promise<FulfillmentView[]>;
+```
+
+### listReturns
+
+```ts
+function listReturns(ctx: Pick<ReturnCtx, "platform" | "channelId">, input: ListReturnsInput): Promise<{
+  items: ReturnSummary[];
+  nextCursor: string | null;
+}>;
+```
+
+### listReturnsQuery
+
+Channel-scoped returns, newest first, keyset on `(created_at, id)`.
+
+```ts
+function listReturnsQuery(ctx: Pick<ReturnCtx, "channelId">, input: ListReturnsInput): AtomicStatement;
+```
+
+### loadReturnSettings
+
+Channel → global → code default, validated per key so a stale row falls back safely.
+
+```ts
+function loadReturnSettings(db: Db, channelId: number | null): Promise<LoadedReturnSettings>;
+```
+
+### markDelivered
+
+shipped → delivered; `delivered_at` starts the withdrawal window and the derived column is refreshed.
+
+```ts
+function markDelivered(ctx: FulfillmentCtx, input: {
+  fulfillmentPublicId: string;
+}): Promise<void>;
+```
+
+### markShipped
+
+pending → shipped, optionally filling in the carrier and tracking number.
+
+```ts
+function markShipped(ctx: FulfillmentCtx, input: {
+  fulfillmentPublicId: string;
+  carrier?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+}): Promise<void>;
+```
+
+### receiveReturn
+
+approved → received, one `atomic()`: restockable lines go back to `on_hand` with a `return` movement (`ref_type = 'return'`), then the refund is queued as a separate outbox step, unless a replacement is sent for the goods. `completesOrder`: with this one, the received returns cover every order line in full. It is decided in SQL inside the same `atomic()` (two guarded inserts, exactly one writes), so of two concurrent receives only the later one sees the other as received and carries the flag.
+
+```ts
+function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): Promise<void>;
+```
+
+### rejectReturn
+
+requested or approved → rejected; the guarded event lets a lost race emit nothing.
+
+```ts
+function rejectReturn(ctx: ReturnCtx, input: {
+  returnPublicId: string;
+  reason?: string | null;
+}): Promise<void>;
+```
+
+### requestReturn
+
+Opens a return. Quantities are bounded by the delivered fulfillment lines minus earlier non-rejected returns; a `withdrawal` also runs the legal window. A merchant call skips the customer setting and the window because the seller decides. One `atomic()`: `returns` row + audit + `return.requested` event.
+
+```ts
+function requestReturn(ctx: ReturnCtx, input: RequestReturnInput): Promise<RequestReturnResult>;
+```
+
+### resolveReturnSettings
+
+```ts
+function resolveReturnSettings(db: Db, channelId: number | null): Promise<ReturnSettings>;
+```
+
+### setReturnShipment
+
+Records the return shipment an admin fills in by hand. Only an approved return carries one, and its status moves forward (awaiting → shipped → delivered); a null status is set to awaiting first. Re-sending the current status only refreshes the carrier data. The seller bears the cost. A new code or carrier on a parcel still awaited is mailed to the buyer, who needs it to send it.
+
+```ts
+function setReturnShipment(ctx: ReturnCtx, input: SetReturnShipmentInput): Promise<void>;
+```
+
+### shipOrder
+
+Sends the whole order: what is on no shipment yet gets one, then every waiting shipment is marked shipped. A failure half way leaves a waiting shipment, which the next call picks up.
+
+```ts
+function shipOrder(ctx: FulfillmentCtx, input: OrderInput & {
+  carrier?: string;
+  trackingNumber?: string;
+}): Promise<{
+  shipped: number;
+}>;
+```
+
+### updateReturnSettings
+
+Writes only the keys present in `patch` to the request channel; each write is audited.
+
+```ts
+function updateReturnSettings(ctx: Pick<ReturnCtx, "platform" | "channelId" | "now" | "actor">, patch: ReturnSettingsPatch): Promise<ReturnSettings>;
+```
+
+### updateTracking
+
+Corrects the carrier or number of a parcel that has not arrived. What is left out stays, "" clears it. The customer's order page follows at once; no mail goes out (the shipping mail can be resent).
+
+```ts
+function updateTracking(ctx: FulfillmentCtx, input: {
+  fulfillmentPublicId: string;
+  carrier?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+}): Promise<void>;
+```
+
+## Errors and classes
+
+### FulfillmentError
+
+Expected fulfillment errors carry a stable `code` (same pattern as orders/stock).
+
+```ts
+class FulfillmentError extends DomainError<FulfillmentErrorCode> {
+  readonly code: FulfillmentErrorCode;
+  constructor(code: FulfillmentErrorCode, message: string);
+}
+```
+
+### ReturnError
+
+Expected return errors carry a stable `code` (same pattern as fulfillment/orders).
+
+```ts
+class ReturnError extends DomainError<ReturnErrorCode> {
+  readonly code: ReturnErrorCode;
+  constructor(code: ReturnErrorCode, message: string);
+}
+```
+
+## Values
+
+### FULFILLMENT_HANDLERS
+
+Handler registry keyed by `fulfillments.handler_code`; only the core `manual` handler exists.
+
+```ts
+const FULFILLMENT_HANDLERS: Readonly<Record<string, FulfillmentHandler>>;
+```
+
+### FULFILLMENT_TRANSITIONS
+
+Fulfillment `state` transition table. A shipment is written `pending`; the carrier step moves it to `shipped`, delivery to `delivered`; cancelling is only possible while pending (stock is restored). Terminal states have no way out.
+
+```ts
+const FULFILLMENT_TRANSITIONS: Readonly<Record<FulfillmentState, readonly FulfillmentState[]>>;
+```
+
+### RETURN_AUTO_APPROVE_KEY
+
+```ts
+const RETURN_AUTO_APPROVE_KEY = "returns.autoApprove";
+```
+
+### RETURN_AUTO_COMPLETE_DELIVERED_KEY
+
+```ts
+const RETURN_AUTO_COMPLETE_DELIVERED_KEY = "returns.autoCompleteDelivered";
+```
+
+### RETURN_CUSTOMER_CAN_REQUEST_KEY
+
+```ts
+const RETURN_CUSTOMER_CAN_REQUEST_KEY = "returns.customerCanRequest";
+```
+
+### RETURN_DESCRIPTION_KEY
+
+```ts
+const RETURN_DESCRIPTION_KEY = "returns.description";
+```
+
+### RETURN_MAX_DAYS_KEY
+
+```ts
+const RETURN_MAX_DAYS_KEY = "returns.maxDays";
+```
+
+### RETURN_PAGE_MAX
+
+```ts
+const RETURN_PAGE_MAX = 100;
+```
+
+### RETURN_SETTINGS_DEFAULTS
+
+```ts
+const RETURN_SETTINGS_DEFAULTS: ReturnSettings;
+```
+
+### RETURN_TRANSITIONS
+
+Return `state` transition table. A customer opens `requested`; an admin approves or rejects it, and only an approved return can be received. Terminal states close.
+
+```ts
+const RETURN_TRANSITIONS: Readonly<Record<ReturnState, readonly ReturnState[]>>;
+```
+
+### manualHandler
+
+Default handler: no external call, the pending shipment is ready for the admin.
+
+```ts
+const manualHandler: FulfillmentHandler;
+```
+
+### returnSettingsPatchSchema
+
+```ts
+const returnSettingsPatchSchema: z.ZodObject<{
+  maxDays: z.ZodOptional<z.ZodNumber>;
+  description: z.ZodOptional<z.ZodString>;
+  customerCanRequest: z.ZodOptional<z.ZodBoolean>;
+  autoApprove: z.ZodOptional<z.ZodBoolean>;
+  autoCompleteDelivered: z.ZodOptional<z.ZodBoolean>;
+  rules: z.ZodOptional<z.ZodObject<{
+    restockingPercent: z.ZodNumber;
+    shippingFee: z.ZodNumber;
+    finalSaleTag: z.ZodString;
+  }, z.core.$strip>>;
+}, z.core.$strip>;
+```
+
+## Types
+
+### CreateFulfillmentInput
+
+```ts
+type CreateFulfillmentInput = {
+  orderPublicId: string;
+  lines: FulfillmentLineInput[];
+  /** Internal location id; defaults to the first line's snapshot location. */
+  locationId?: number;
+  carrier?: string;
+  trackingNumber?: string;
+  /** The carrier's page for this parcel; see `carrierPage`. */
+  trackingUrl?: string;
+  /** Admin record-level policy; absent means unrestricted. */
+  scope?: CompiledScope;
+};
+```
+
+### CreateFulfillmentResult
+
+```ts
+type CreateFulfillmentResult = {
+  publicId: string;
+};
+```
+
+### FulfillmentCtx
+
+The `Ctx` part of fulfillment writes: channel-scoped, audited like the other admin writes.
+
+```ts
+type FulfillmentCtx = {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+  channelId: number;
+};
+```
+
+### FulfillmentErrorCode
+
+```ts
+type FulfillmentErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "NOT_FULFILLABLE" | "CONFLICT";
+```
+
+### FulfillmentHandler
+
+A fulfillment handler talks to a carrier (label, tracking). The core ships one handler, `manual`: an admin enters the carrier and tracking number and marks the shipment. Provider handlers are outbox steps in later slices; they implement the same interface and are looked up by `handler_code`.
+
+```ts
+type FulfillmentHandler = {
+  code: string;
+  /**
+   * Called after the `pending` row is written; a real handler fetches the label/tracking. The core
+   * `manual` handler is a no-op: the row is already ready for the admin.
+   */
+  prepare?: (input: {
+    fulfillmentPublicId: string;
+    now: number;
+  }) => Promise<void> | void;
+};
+```
+
+### FulfillmentLineInput
+
+```ts
+type FulfillmentLineInput = {
+  orderLinePublicId?: string;
+  id?: number;
+  quantity: number;
+};
+```
+
+### FulfillmentLineView
+
+```ts
+type FulfillmentLineView = {
+  orderLinePublicId: string;
+  quantity: number;
+};
+```
+
+### FulfillmentState
+
+```ts
+type FulfillmentState = "pending" | "shipped" | "delivered" | "cancelled";
+```
+
+### FulfillmentView
+
+```ts
+type FulfillmentView = {
+  publicId: string;
+  state: string;
+  kind: string;
+  carrier: string | null;
+  trackingNumber: string | null;
+  trackingUrlTemplate: string | null;
+  deliveredAt: number | null;
+  createdAt: number;
+  lines: FulfillmentLineView[];
+};
+```
+
+### ListFulfillmentsInput
+
+```ts
+type ListFulfillmentsInput = {
+  orderPublicId: string;
+  channelId: number;
+  /** Admin record-level policy; absent means unrestricted. */
+  scope?: CompiledScope;
+};
+```
+
+### ListReturnsInput
+
+```ts
+type ListReturnsInput = {
+  orderPublicId?: string;
+  state?: ReturnState;
+  cursor?: string;
+  limit?: number;
+  /** Admin record-level policy on orders; absent means a system query without a policy. */
+  scope?: CompiledScope;
+};
+```
+
+### LoadedReturnSettings
+
+```ts
+type LoadedReturnSettings = {
+  settings: ReturnSettings;
+  /** Whether a store actually wrote `returns.maxDays`; unset keeps the old `other` window. */
+  maxDaysConfigured: boolean;
+};
+```
+
+### NoticeChannel
+
+```ts
+type NoticeChannel = "form" | "email" | "written";
+```
+
+### ReceiveReturnInput
+
+```ts
+type ReceiveReturnInput = {
+  returnPublicId: string;
+  /** Per-line override of the stored `restockable` flag. */
+  restock?: readonly RestockDecision[];
+};
+```
+
+### RequestReturnInput
+
+```ts
+type RequestReturnInput = {
+  orderPublicId: string;
+  /** Shop request: the order must belong to this customer. */
+  customerId?: number;
+  /** Shop request by a guest whose token already resolved the order: customer rules, no owner filter. */
+  guest?: boolean;
+  lines: ReturnLineInput[];
+  kind: ReturnKind;
+  reason?: string;
+  /** Another size or product the customer wants in place of the money. */
+  wantsInstead?: string;
+  noticeChannel?: NoticeChannel;
+  /** Admin/merchant call: skips the customer request setting and the return window. */
+  byMerchant?: boolean;
+  /** Give the full price back although the shop's rules keep a part. */
+  waiveFees?: boolean;
+  /** Approve the new return right away, on top of the channel's `autoApprove`. */
+  autoApprove?: boolean;
+};
+```
+
+### RequestReturnResult
+
+```ts
+type RequestReturnResult = {
+  publicId: string;
+};
+```
+
+### RestockDecision
+
+```ts
+type RestockDecision = {
+  orderLinePublicId: string;
+  restockable: boolean;
+};
+```
+
+### ReturnCtx
+
+The `Ctx` part of return writes; channel-scoped and audited like the other admin writes.
+
+```ts
+type ReturnCtx = {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+  channelId: number;
+};
+```
+
+### ReturnErrorCode
+
+```ts
+type ReturnErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT" | "WINDOW_CLOSED"
+```
+
+### ReturnKind
+
+```ts
+type ReturnKind = "withdrawal" | "other";
+```
+
+### ReturnLineInput
+
+```ts
+type ReturnLineInput = {
+  orderLinePublicId: string;
+  quantity: number;
+  /** Merchant override of the computed restock decision; the shop omits it. */
+  restockable?: boolean;
+};
+```
+
+### ReturnLineView
+
+```ts
+type ReturnLineView = {
+  orderLinePublicId: string;
+  quantity: number;
+  restockable: boolean;
+};
+```
+
+### ReturnSettings
+
+Per-channel return settings; values fall back to these documented defaults.
+
+```ts
+type ReturnSettings = {
+  /** Store return window in days, counted from delivery. */
+  maxDays: number;
+  /** Customer-facing return policy text. */
+  description: string;
+  /** Whether a shop customer may open a return. */
+  customerCanRequest: boolean;
+  /** Skip `requested` and approve the return immediately. */
+  autoApprove: boolean;
+  /** Move delivered orders to `completed` once the return window closes. */
+  autoCompleteDelivered: boolean;
+  rules: ReturnRules;
+};
+```
+
+### ReturnSettingsPatch
+
+```ts
+type ReturnSettingsPatch = z.infer<typeof returnSettingsPatchSchema>;
+```
+
+### ReturnShipmentStatus
+
+```ts
+type ReturnShipmentStatus = "awaiting" | "shipped" | "delivered";
+```
+
+### ReturnState
+
+```ts
+type ReturnState = "requested" | "approved" | "received" | "rejected";
+```
+
+### ReturnSummary
+
+```ts
+type ReturnSummary = {
+  publicId: string;
+  orderPublicId: string;
+  orderNumber: string;
+  state: ReturnState;
+  kind: ReturnKind;
+  createdAt: number;
+  noticeAt: number | null;
+  rejectionReason: string | null;
+  /** Barcode / return code and carrier the buyer sends the goods back with. */
+  returnCode: string | null;
+  shipmentCarrier: string | null;
+};
+```
+
+### ReturnView
+
+```ts
+type ReturnView = {
+  publicId: string;
+  orderPublicId: string;
+  state: ReturnState;
+  kind: ReturnKind;
+  reason: string | null;
+  /** What the customer asked for in place of the money. */
+  wantsInstead: string | null;
+  noticeChannel: string | null;
+  noticeAt: number | null;
+  returnCode: string | null;
+  shipmentStatus: ReturnShipmentStatus | null;
+  shipmentCarrier: string | null;
+  trackingNumber: string | null;
+  rejectionReason: string | null;
+  createdAt: number;
+  restockingPercent: number;
+  returnShippingFee: number;
+  /** The draft that replaces the goods, and the order made from it. */
+  exchange: {
+    draft: string;
+    number: string;
+    order: string | null;
+  } | null;
+  lines: ReturnLineView[];
+};
+```
+
+### SetReturnShipmentInput
+
+```ts
+type SetReturnShipmentInput = {
+  returnPublicId: string;
+  /** Barcode / return code from the carrier, kept in `returns.return_code`. */
+  returnCode?: string;
+  carrier?: string;
+  trackingNumber?: string;
+  status: ReturnShipmentStatus;
+};
+```
+
+### WithdrawalLineFacts
+
+Per-line facts the window needs; the caller loads them from the order/snapshot.
+
+```ts
+type WithdrawalLineFacts = {
+  orderLineId: number;
+  quantity: number;
+  /** Variant or product `withdrawal_exempt_kind` is non-empty. */
+  withdrawalExempt: boolean;
+  /** `order_lines.customizes_goods`. */
+  customized: boolean;
+  /** Digital line whose entitlement was already downloaded. */
+  digitalEntitlementUsed: boolean;
+};
+```
+
+### WithdrawalWindow
+
+```ts
+type WithdrawalWindow = {
+  /** Whether the withdrawal right is still available (no delivery yet means never closed). */
+  open: boolean;
+  /** Last instant the right is open; `null` when no delivery is known. */
+  closesAt: number | null;
+  /** Lines the customer may select for a withdrawal. */
+  selectableLines: WithdrawalLineFacts[];
+};
+```

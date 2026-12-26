@@ -1,0 +1,328 @@
+---
+title: "Çekirdek: Önbellek"
+description: "Önbellekli okumalar, etiketler ve temizleme."
+sidebar:
+  label: "Önbellek"
+---
+
+```ts
+import { cacheHeaders } from "@openmers/core"
+```
+
+## İşlevler
+
+### cacheHeaders
+
+Pure: an allow-listed policy plus the request segment produce the response headers. The segment is part of the cache key (URL + segment), so `Vary` is deliberately not set; an empty segment means the key is unknown and the response must not be shared.
+
+```ts
+function cacheHeaders(policy: CachePolicy | undefined, segment: string, params?: CacheTagParams): CacheHeaders;
+```
+
+### cachePolicy
+
+The policy for a request path, or `undefined` (the caller then writes `private, no-store`).
+
+```ts
+function cachePolicy(path: string): CachePolicy | undefined;
+```
+
+### categoryTag
+
+```ts
+function categoryTag(publicId: string): string;
+```
+
+### createHotCache
+
+Hot configuration loader: the first layer is memory, the second the platform cache (KV), the last the single query. A version change invalidates the memory and KV entries, so a stale copy cannot win. Concurrent misses share one `load`.
+
+The cache is not a source of truth: a failing KV read/write falls through to `load` instead of failing the request. `now` is injected so the TTL is testable.
+
+```ts
+function createHotCache<T>(opts: HotCacheOptions<T>): HotCache<T>;
+```
+
+### createSessionCache
+
+Session cache against the platform cache port. Version comparison is `validateSession`'s job, not this adapter's: it only maps session keys to namespaced cache entries and applies the short TTL.
+
+```ts
+function createSessionCache<T>(opts: SessionCacheOptions): SessionCache<T>;
+```
+
+### menuTag
+
+One navigation menu; a menu write purges its tag so the next storefront read rebuilds.
+
+```ts
+function menuTag(publicId: string): string;
+```
+
+### priceListTag
+
+```ts
+function priceListTag(publicId: string): string;
+```
+
+### productTag
+
+```ts
+function productTag(publicId: string): string;
+```
+
+### purgeContent
+
+Purges `tags`, and on failure purges the whole HTTP cache. An empty tag list already means "all": the port maps it to a full purge, so the fallback is skipped.
+
+```ts
+function purgeContent(purge: Purge, tags: readonly string[]): Promise<void>;
+```
+
+### purgeStock
+
+Best-effort stock purge: only the product tag, no full purge fallback. Callers run this only when the bucket changed (`bucketChanged`), not on every quantity movement.
+
+Returns whether the purge reached the cache; the caller keeps going either way.
+
+```ts
+function purgeStock(purge: Purge, productPublicId: string, options?: PurgeStockOptions): Promise<boolean>;
+```
+
+### signSegmentCookie
+
+Signs a segment key into a cookie value: `base64url(payload).base64url(hmac)`.
+
+```ts
+function signSegmentCookie(segment: string, options: SegmentCookieOptions): Promise<string>;
+```
+
+### verifySegmentCookie
+
+Returns the segment, or `null` when the cookie is missing, tampered with, expired or malformed.
+
+```ts
+function verifySegmentCookie(value: string | undefined, options: SegmentCookieOptions): Promise<string | null>;
+```
+
+## Hatalar ve sınıflar
+
+### CachePurgeError
+
+Content purge: tagged purge first, then everything, then fail. Content writes are rare, so stale content is never accepted silently; the request reports the failure instead.
+
+```ts
+class CachePurgeError extends Error {
+  readonly tags: readonly string[];
+  readonly code = "CACHE_PURGE_FAILED";
+  constructor(tags: readonly string[], options?: {
+    cause?: unknown;
+  });
+}
+```
+
+## Değerler
+
+### BLOG
+
+Blog posts and tags; a blog write purges it so the next storefront read rebuilds.
+
+```ts
+const BLOG = "blog";
+```
+
+### CATALOG_LISTINGS
+
+Carried by catalog listings (list, facets, search): which products a listing contains changes when a product is created, activated or edited, which a per-product tag cannot evict from a listing that did not contain the product yet (an empty listing included).
+
+```ts
+const CATALOG_LISTINGS = "catalog";
+```
+
+### DEFAULT_HOT_TTL_MS
+
+In-memory freshness of hot configuration.
+
+```ts
+const DEFAULT_HOT_TTL_MS = 30000;
+```
+
+### DEFAULT_SESSION_TTL_SECONDS
+
+Session entries are short lived: sign-out/password/role changes delete them explicitly.
+
+```ts
+const DEFAULT_SESSION_TTL_SECONDS = 60;
+```
+
+### PAGES
+
+Content pages; a page write purges it so the next storefront read rebuilds the page.
+
+```ts
+const PAGES = "pages";
+```
+
+### PRIVATE_NO_STORE
+
+Every response that is not on the allow-list, and every unresolved segment.
+
+```ts
+const PRIVATE_NO_STORE = "private, no-store";
+```
+
+### REDIRECTS
+
+Storefront redirect lookups; a redirect write purges it so the next 404 checks the new table.
+
+```ts
+const REDIRECTS = "redirects";
+```
+
+### SESSION_CACHE_PREFIX
+
+```ts
+const SESSION_CACHE_PREFIX = "om:session:";
+```
+
+### SHELL
+
+The storefront shell (layout, navigation, theme) — purged when the shell itself changes.
+
+```ts
+const SHELL = "shell";
+```
+
+## Türler
+
+### CacheHeaders
+
+```ts
+type CacheHeaders = {
+  "Cache-Control": string;
+  "Cache-Tag"?: string;
+};
+```
+
+### CachePolicy
+
+```ts
+type CachePolicy = {
+  /** Browser freshness in seconds. */
+  maxAge: number;
+  /** Shared-cache freshness in seconds. */
+  sMaxAge: number;
+  tags: (params: CacheTagParams) => readonly string[];
+};
+```
+
+### CacheTagParams
+
+Values the handler knows about the response; a missing value simply produces no tag.
+
+```ts
+type CacheTagParams = {
+  /** Product public id (`prd_...`), not the internal integer id. */
+  product?: string;
+  /** Category/collection public id. */
+  category?: string;
+  /** Price list public ids the segment was built from. */
+  priceLists?: readonly string[];
+  /** Product public ids the response contains; each becomes a `product:` tag. */
+  products?: readonly string[];
+  /** Navigation menu public id the response renders; becomes its `menu:` tag. */
+  menu?: string;
+};
+```
+
+### HotCache
+
+```ts
+type HotCache<T> = {
+  /** Memory → platform cache → one `load`; a fresh memory value costs no calls. */
+  get(): Promise<T>;
+  /** Drops the memory copy (a version read decides on the next call). */
+  invalidate(): void;
+};
+```
+
+### HotCacheOptions
+
+```ts
+type HotCacheOptions<T> = {
+  /** `platform.cache`: KV on Workers, in-memory LRU self-host. */
+  cache: Cache;
+  /** Platform cache key; choose one per loader (`settings:global`, `channels`). */
+  key: string;
+  /** Cheap version read (e.g. `settings_version`); a change invalidates both layers. */
+  version: () => Promise<number>;
+  /** The single query on a full miss. */
+  load: () => Promise<T>;
+  /** Injected clock (`Ctx.now`), so tests can fake it. */
+  now: () => number;
+  /** Memory TTL; default `DEFAULT_HOT_TTL_MS`. */
+  ttlMs?: number;
+};
+```
+
+### PurgeStockOptions
+
+```ts
+type PurgeStockOptions = {
+  /** Defaults to `console.warn`; tests and the API pass a logger instead. */
+  onFailure?: (failure: StockPurgeFailure) => void;
+};
+```
+
+### SegmentCookieOptions
+
+Signed segment cookie: a channel that requires login carries the B2B segment in a cookie. Only the signature protects it — an unsigned, tampered or expired cookie verifies to `null`, and the caller falls back to the anonymous segment built from the channel.
+
+Web Crypto only (Workers and Node); no `node:*` import.
+
+```ts
+type SegmentCookieOptions = {
+  /** HMAC secret; rotating it invalidates every existing cookie. */
+  secret: string;
+  /** Epoch ms; injectable for tests. */
+  now?: number;
+  /** Optional lifetime in ms; the cookie carries no expiry when omitted. */
+  ttlMs?: number;
+};
+```
+
+### SessionCache
+
+```ts
+type SessionCache<T> = {
+  /** `undefined` on a miss or expiry; the caller then reads the database once. */
+  get(key: string): Promise<T | undefined>;
+  set(key: string, value: T): Promise<void>;
+  /** Sign-out, password or role change: the next request misses the cache. */
+  delete(key: string): Promise<void>;
+};
+```
+
+### SessionCacheOptions
+
+```ts
+type SessionCacheOptions = {
+  /** `platform.cache`: KV on Workers, in-memory LRU self-host. */
+  cache: Cache;
+  /** Entry TTL; default `DEFAULT_SESSION_TTL_SECONDS`. */
+  ttlSeconds?: number;
+  /** Key namespace; default `SESSION_CACHE_PREFIX`. */
+  prefix?: string;
+};
+```
+
+### StockPurgeFailure
+
+A stock purge failure is not fatal: the short TTL is the safety net.
+
+```ts
+type StockPurgeFailure = {
+  tag: string;
+  error: unknown;
+};
+```

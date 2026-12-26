@@ -1,0 +1,41 @@
+---
+title: "Otp input"
+description: "Altı haneli kod alanı."
+sidebar:
+  label: "Otp input"
+---
+
+![Otp input](/components/ui-otp-input.webp)
+
+## Örnek
+
+```tsx
+import { OtpInput } from "@openmers/ui"
+
+export default function Example() {
+  return <OtpInput defaultValue="4821" />
+}
+```
+
+## Parçalar ve özellikler
+
+### OtpInput
+
+A single transparent numeric input over painted cells, so paste and one-time-code autofill work natively.
+
+```ts
+function OtpInput(props: Omit<ComponentProps<"div">, "onChange" | "defaultValue"> & {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  onComplete?: (value: string) => void;
+  length?: number;
+  groupSize?: number;
+  separator?: ReactNode;
+  disabled?: boolean;
+  readOnly?: boolean;
+  autoFocus?: boolean;
+  inputClassName?: string;
+  "aria-invalid"?: boolean | "true" | "false";
+}): JSX.Element;
+```

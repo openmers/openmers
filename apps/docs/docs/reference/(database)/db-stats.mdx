@@ -1,0 +1,85 @@
+---
+title: "Tables: Statistics"
+description: "search_terms, stats_applied_events, stats_daily_products, stats_daily_sales, visit_salts, visits"
+sidebar:
+  label: "Statistics"
+---
+
+## search_terms
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `day` | text | key |  |
+| `term` | text | key |  |
+| `searches` | integer | has a default |  |
+| `misses` | integer | has a default | searches of the day that found nothing |
+
+## stats_applied_events
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `event_public_id` | text | key | `outbox.public_id` of the delivered event. |
+
+## stats_daily_products
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `day` | text | key |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `currency` | text | key |  |
+| `variant_id` | integer | key, → `product_variants.id` |  |
+| `quantity` | integer | has a default |  |
+| `net_amount` | integer | has a default |  |
+| `refunded_quantity` | integer | has a default |  |
+
+**Indexes**
+
+- `stats_daily_products_channel_day_idx`: `channel_id`, `day`
+
+## stats_daily_sales
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `day` | text | key | `YYYY-MM-DD` in the channel's IANA time zone (core lib/channelDay). |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `currency` | text | key |  |
+| `order_count` | integer | has a default |  |
+| `gross` | integer | has a default |  |
+| `discount` | integer | has a default |  |
+| `net` | integer | has a default |  |
+| `tax` | integer | has a default |  |
+| `shipping` | integer | has a default |  |
+| `refunded_amount` | integer | has a default |  |
+| `refund_count` | integer | has a default |  |
+
+**Indexes**
+
+- `stats_daily_sales_channel_day_idx`: `channel_id`, `day`
+
+## visit_salts
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `day` | text | key |  |
+| `salt` | text |  |  |
+
+## visits
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `day` | text | key |  |
+| `visitor` | text | key |  |
+| `step` | integer | has a default | furthest step of the day: 0 any page, 1 product, 2 cart, 3 checkout, 4 order |
+| `page_views` | integer | has a default |  |
+| `path` | text |  | page open last, without its query |
+| `source` | text | has a default | campaign source or the site the visitor came from; empty = direct |
+| `campaign` | text | has a default | name in the campaign link the visitor followed; empty = none |
+| `country` | text | may be empty |  |
+| `device` | text |  | `desktop`, `mobile` |
+| `last_seen_at` | integer |  |  |
+
+**Indexes**
+
+- `visits_channel_seen_idx`: `channel_id`, `last_seen_at`

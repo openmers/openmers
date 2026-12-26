@@ -1,0 +1,64 @@
+---
+title: "Tables: Notifications"
+description: "notification_log, notification_settings, notification_templates"
+sidebar:
+  label: "Notifications"
+---
+
+## notification_log
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `type` | text |  |  |
+| `channel` | text |  | `email`, `sms` |
+| `sales_channel_id` | integer |  | no FK: the row survives a deleted sales channel |
+| `recipient` | text |  | always masked; never the full address (features/notify/log/maskRecipient) |
+| `status` | text |  | `sent`, `failed`, `skipped_no_provider` |
+| `provider_id` | text | may be empty |  |
+| `outbox_public_id` | text |  |  |
+| `error` | text | may be empty |  |
+| `order_public_id` | text | may be empty | the order and shipment a customer was written to about; public ids, as the log outlives both |
+| `fulfillment_public_id` | text | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `notification_log_order_idx`: `order_public_id`, `id`
+- `notification_log_outbox_uq`: `outbox_public_id` (unique)
+- `notification_log_channel_created_idx`: `sales_channel_id`, `created_at`
+
+## notification_settings
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `sales_channel_id` | integer | → `channels.id` |  |
+| `type` | text |  |  |
+| `channel` | text |  | `email`, `sms` |
+| `enabled` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `notification_settings_type_channel_uq`: `sales_channel_id`, `type`, `channel` (unique)
+
+## notification_templates
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `type` | text |  |  |
+| `channel` | text |  | `email`, `sms` |
+| `sales_channel_id` | integer | → `channels.id` |  |
+| `lang` | text |  |  |
+| `subject` | text | may be empty |  |
+| `body` | text | has a default |  |
+| `version` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `notification_templates_type_channel_uq`: `type`, `channel`, `sales_channel_id`, `lang` (unique)

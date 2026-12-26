@@ -1,0 +1,32 @@
+---
+title: "Tables: Launches"
+description: "launches"
+sidebar:
+  label: "Launches"
+---
+
+## launches
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text |  |  |
+| `scheduled` | integer | has a default |  |
+| `starts_at` | integer | may be empty | empty in a draft: starts as soon as it is scheduled |
+| `ends_at` | integer | may be empty | empty: the changes stay |
+| `promotions` | json |  | public ids |
+| `price_lists` | json |  |  |
+| `theme` | json |  |  |
+| `theme_before` | json | may be empty |  |
+| `started_at` | integer | may be empty | when the job did the start and the end |
+| `ended_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `launches_public_id_uq`: `public_id` (unique)
+- `launches_channel_idx`: `channel_id`, `created_at`
+- `launches_due_idx`: `scheduled`, `ended_at`, `starts_at`

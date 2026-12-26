@@ -1,0 +1,68 @@
+---
+title: "Tables: Roles"
+description: "access_policies, admin_role_assignments, role_permissions, roles"
+sidebar:
+  label: "Roles"
+---
+
+## access_policies
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `role_id` | integer | may be empty, → `roles.id` |  |
+| `admin_id` | integer | may be empty, → `admin_users.id` |  |
+| `resource` | text |  | `orders`, `customers`, `products`, `companies`, `quotes` |
+| `condition` | json |  |  |
+| `active` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `access_policies_public_id_uq`: `public_id` (unique)
+- `access_policies_role_idx`: `role_id`
+- `access_policies_admin_idx`: `admin_id`
+
+## admin_role_assignments
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `admin_user_id` | integer | → `admin_users.id` |  |
+| `role_id` | integer | → `roles.id` |  |
+| `channel_id` | integer | may be empty, → `channels.id` | NULL = all channels, including ones opened later |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `admin_role_assignments_uq`: `admin_user_id`, `role_id`, `expression` (unique)
+- `admin_role_assignments_role_idx`: `role_id`
+
+## role_permissions
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `role_id` | integer | key, → `roles.id` |  |
+| `permission` | text | key | &#60;entity&#62;:&#60;action&#62;; dictionary in code |
+| `created_at` | integer |  |  |
+
+## roles
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `code` | text |  |  |
+| `name` | text |  |  |
+| `description` | text | may be empty |  |
+| `is_system` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `roles_public_id_uq`: `public_id` (unique)
+- `roles_code_uq`: `code` (unique)

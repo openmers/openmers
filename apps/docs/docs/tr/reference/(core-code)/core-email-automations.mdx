@@ -1,0 +1,114 @@
+---
+title: "Çekirdek: E-posta otomasyonları"
+description: "Müşterinin bir davranışını izleyen postalar."
+sidebar:
+  label: "E-posta otomasyonları"
+---
+
+```ts
+import { listAutomations } from "@openmers/core"
+```
+
+## İşlevler
+
+### listAutomations
+
+Every kind in its fixed order, with the built-in text where the shop has none of its own.
+
+```ts
+function listAutomations(p: P, channelId: number): Promise<AutomationView[]>;
+```
+
+### runEmailAutomations
+
+Hands the mails whose time has come to the outbox; returns how many.
+
+```ts
+function runEmailAutomations(p: Pick<Platform, "db" | "atomic">, now: number): Promise<number>;
+```
+
+### sendAutomationTest
+
+The saved mail to one address of the admin's own.
+
+```ts
+function sendAutomationTest(p: CampaignSendPlatform, input: {
+  channelId: number;
+  kind: AutomationKind;
+  recipient: string;
+}, delivery: DeliveryOptions): Promise<{
+  status: "sent" | "failed";
+  error?: string;
+}>;
+```
+
+### updateAutomation
+
+Changes an automation. Turning it on starts from now: whoever's turn already passed is left alone.
+
+```ts
+function updateAutomation(ctx: {
+  platform: CampaignSendPlatform;
+  channelId: number;
+  now: number;
+  delivery: DeliveryOptions;
+  actor: CtxActor;
+  requestId?: string;
+}, input: UpdateAutomationInput): Promise<AutomationView>;
+```
+
+## Değerler
+
+### AUTOMATION_DELAY_MAX_HOURS
+
+A year; longer waits are a mistake.
+
+```ts
+const AUTOMATION_DELAY_MAX_HOURS = 8760;
+```
+
+### EMAIL_AUTOMATION_SEND_EVENT
+
+```ts
+const EMAIL_AUTOMATION_SEND_EVENT = "email_automation.send";
+```
+
+### createAutomationHandlers
+
+```ts
+const createAutomationHandlers: (delivery: DeliveryOptions) => JobHandlers;
+```
+
+## Türler
+
+### AutomationKind
+
+```ts
+type AutomationKind = (typeof emailAutomationKinds)[number];
+```
+
+### AutomationView
+
+```ts
+type AutomationView = {
+  kind: AutomationKind;
+  enabled: boolean;
+  /** How long after the customer's step it goes out. */
+  delayHours: number;
+  subject: string;
+  body: string;
+  sentCount: number;
+};
+```
+
+### UpdateAutomationInput
+
+```ts
+type UpdateAutomationInput = {
+  kind: AutomationKind;
+  enabled?: boolean;
+  delayHours?: number;
+  subject?: string;
+  body?: string;
+};
+```

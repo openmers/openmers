@@ -102,7 +102,7 @@ export function CodeBlock({ snippets, hideLabels = false, className, children, .
           <div className="max-w-[90%]">
             <pre
               className={cn("whitespace-pre-wrap bg-transparent", {
-                "grid grid-cols-[auto,1fr] gap-x-4": !active.hideLineNumbers,
+                "grid grid-cols-[auto_1fr] gap-x-4": !active.hideLineNumbers,
               })}
             >
               {!active.hideLineNumbers && (

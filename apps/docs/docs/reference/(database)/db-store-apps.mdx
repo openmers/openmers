@@ -1,0 +1,91 @@
+---
+title: "Tables: Small apps"
+description: "store_app_drafts, store_app_files, store_app_records, store_app_versions, store_apps"
+sidebar:
+  label: "Small apps"
+---
+
+## store_app_drafts
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `app_id` | integer | → `store_apps.id` |  |
+| `base_version` | integer | may be empty |  |
+| `files` | json |  |  |
+| `revision` | integer | has a default |  |
+| `status` | text |  | `open`, `applied`, `discarded` |
+| `seen` | json | may be empty |  |
+| `source` | json | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `store_app_drafts_public_id_uq`: `public_id` (unique)
+- `store_app_drafts_app_idx`: `app_id`, `status`
+
+## store_app_files
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `hash` | text | key |  |
+| `content` | text |  |  |
+| `created_at` | integer |  |  |
+
+## store_app_records
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `app_id` | integer | → `store_apps.id` |  |
+| `draft_id` | integer | has a default |  |
+| `type` | text |  |  |
+| `key` | text |  |  |
+| `data` | json |  |  |
+| `version` | integer | has a default |  |
+| `expires_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `store_app_records_key_uq`: `app_id`, `draft_id`, `type`, `key` (unique)
+
+## store_app_versions
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `app_id` | integer | → `store_apps.id` |  |
+| `number` | integer |  |  |
+| `files` | json |  |  |
+| `manifest` | json |  |  |
+| `applied_by_admin_id` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `store_app_versions_number_uq`: `app_id`, `number` (unique)
+
+## store_apps
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `key` | text |  |  |
+| `name` | text |  |  |
+| `current_version` | integer | may be empty |  |
+| `enabled` | integer | has a default |  |
+| `pass_on_failure` | integer | has a default |  |
+| `failures` | integer | has a default |  |
+| `last_error` | text | may be empty |  |
+| `alerted_at` | integer | may be empty |  |
+| `last_used_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `store_apps_key_uq`: `key` (unique)

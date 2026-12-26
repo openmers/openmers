@@ -1,0 +1,75 @@
+---
+title: "Progress tabs"
+description: "Durumlarıyla yan yana adımlar."
+sidebar:
+  label: "Progress tabs"
+---
+
+![Progress tabs](/components/ui-progress-tabs.webp)
+
+## Örnek
+
+```tsx
+import { ProgressTabs, ProgressTabsList, ProgressTabsTrigger } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <ProgressTabs defaultValue="price">
+      <ProgressTabsList>
+        <ProgressTabsTrigger value="details" status="completed">
+          Details
+        </ProgressTabsTrigger>
+        <ProgressTabsTrigger value="price" status="in-progress">
+          Price
+        </ProgressTabsTrigger>
+        <ProgressTabsTrigger value="stock" status="not-started">
+          Stock
+        </ProgressTabsTrigger>
+      </ProgressTabsList>
+    </ProgressTabs>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### ProgressTabs
+
+```ts
+function ProgressTabs(props: ComponentProps<typeof TabsPrimitive.Root>): JSX.Element;
+```
+
+### ProgressTabsContent
+
+```ts
+function ProgressTabsContent(props: ComponentProps<typeof TabsPrimitive.Content>): JSX.Element;
+```
+
+### ProgressTabsIndicator
+
+```ts
+function ProgressTabsIndicator(props: {
+  status?: ProgressStatus;
+  className?: string;
+}): JSX.Element;
+```
+
+### ProgressTabsList
+
+```ts
+function ProgressTabsList(props: ComponentProps<typeof TabsPrimitive.List>): JSX.Element;
+```
+
+### ProgressTabsTrigger
+
+```ts
+function ProgressTabsTrigger(props: ComponentProps<typeof TabsPrimitive.Trigger> & {
+  status?: ProgressStatus;
+}): JSX.Element;
+```
+
+### ProgressStatus
+
+```ts
+type ProgressStatus = "not-started" | "in-progress" | "completed";
+```

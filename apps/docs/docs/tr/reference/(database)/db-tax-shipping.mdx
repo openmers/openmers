@@ -1,0 +1,86 @@
+---
+title: "Tablolar: Vergi ve kargo"
+description: "shipping_methods, tax_categories, tax_rates, zone_members, zones"
+sidebar:
+  label: "Vergi ve kargo"
+---
+
+## shipping_methods
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `description` | text | boş olabilir | shown to the shopper under the name: delivery time, pickup instructions |
+| `zone_id` | integer | boş olabilir, → `zones.id` |  |
+| `checker_code` | text | boş olabilir |  |
+| `checker_args` | json | boş olabilir |  |
+| `calculator_code` | text |  | live-price app timeout and fallback fee (amount + currency) inside args |
+| `calculator_args` | json |  |  |
+| `tax_category_id` | integer | → `tax_categories.id` |  |
+| `pickup_location_id` | integer | boş olabilir, → `stock_locations.id` | in-store pickup method |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `shipping_methods_public_id_uq`: `public_id` (tek)
+
+## tax_categories
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `code` | text |  | API external key; standard, reduced, food, book, shipping ... (not a closed list) |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `tax_categories_code_uq`: `code` (tek)
+
+## tax_rates
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `zone_id` | integer | → `zones.id` |  |
+| `tax_category_id` | integer | → `tax_categories.id` |  |
+| `customer_group_id` | integer | boş olabilir | NULL = everyone |
+| `rate_bp` | integer |  | basis points (20% = 2000) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `tax_rates_public_id_uq`: `public_id` (tek)
+- `tax_rates_uq`: `zone_id`, `tax_category_id`, `ifade` (tek)
+
+## zone_members
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `zone_id` | integer | → `zones.id` |  |
+| `country` | text |  | ISO 3166-1 alpha-2 |
+| `region` | text | boş olabilir | ISO 3166-2 subdivision; NULL = whole country |
+
+**Dizinler**
+
+- `zone_members_uq`: `zone_id`, `country`, `ifade` (tek)
+
+## zones
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `zones_public_id_uq`: `public_id` (tek)

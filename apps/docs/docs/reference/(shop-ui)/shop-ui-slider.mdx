@@ -1,0 +1,26 @@
+---
+title: "Slider"
+description: "A number chosen by dragging."
+sidebar:
+  label: "Slider"
+---
+
+![Slider](/components/shop-ui-slider.webp)
+
+## Example
+
+```tsx
+import { Slider } from "@openmers/shop-ui"
+
+export default function Example() {
+  return <Slider defaultValue={[40]} max={100} aria-label="Donation" />
+}
+```
+
+## Parts and props
+
+### Slider
+
+```ts
+function Slider(props: ComponentProps<typeof SliderPrimitive.Root>): JSX.Element;
+```

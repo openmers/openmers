@@ -1,0 +1,1001 @@
+---
+title: "Çekirdek: Raporlar"
+description: "Satış rakamları ve dışa aktarma."
+sidebar:
+  label: "Raporlar"
+---
+
+```ts
+import { channelDay } from "@openmers/core"
+```
+
+## İşlevler
+
+### addDays
+
+Calendar-day arithmetic on a `YYYY-MM-DD` string (UTC math, format preserved).
+
+```ts
+function addDays(day: string, amount: number): string;
+```
+
+### channelDay
+
+```ts
+function channelDay(eventTime: number, timeZone: string): string;
+```
+
+### createReportHandlers
+
+Report consumers. Summary topics stay independent of notify; the CSV export uses the `export_ready` notify type. The entry points compose the two handler maps with `composeJobHandlers`, which runs all handlers of a topic so one failing consumer does not starve the other on retry.
+
+```ts
+function createReportHandlers(): JobHandlers;
+```
+
+### csvCell
+
+One CSV cell: formula-guarded, quoted only when it has to be.
+
+```ts
+function csvCell(value: string | number | null | undefined): string;
+```
+
+### csvLine
+
+One CSV record from its cells.
+
+```ts
+function csvLine(cells: readonly (string | number | null | undefined)[]): string;
+```
+
+### dayBounds
+
+Half-open `[startMs, endMs)` of `day` in `timeZone`; `23:59:59.999` of the day is inside it.
+
+```ts
+function dayBounds(day: string, timeZone: string): [start: number, end: number];
+```
+
+### downloadReportCsv
+
+Produces the CSV for one export kind synchronously, capped at `maxRows`. Over the cap reports `too_large` instead of truncating, so the caller can fall back to the queued export.
+
+```ts
+function downloadReportCsv(ctx: ReportCsvDownloadCtx, input: ReportCsvDownloadInput, maxRows?: number): Promise<ReportCsvDownloadResult>;
+```
+
+### emptyTotals
+
+Canonical empty totals so every currency carries the same shape.
+
+```ts
+function emptyTotals(): ReportTotals;
+```
+
+### isExportKind
+
+```ts
+function isExportKind(value: unknown): value is ExportKind;
+```
+
+### liveVisits
+
+Who is in the shop right now.
+
+```ts
+function liveVisits(p: Reader, channelId: number, now: number): Promise<LiveVisits>;
+```
+
+### purgeVisits
+
+Drops old visits, and the salts no running day needs any more.
+
+```ts
+function purgeVisits(p: Pick<Platform, "atomic">, now: number): Promise<number>;
+```
+
+### rebuildDay
+
+```ts
+function rebuildDay(platform: Platform, input: RebuildDayInput): Promise<void>;
+```
+
+### rebuildReports
+
+Admin report rebuild: enqueues the first rebuild slice and audits the request in one row carrying the request id. Rebuilding with no orders leaves the queue untouched but is still audited.
+
+```ts
+function rebuildReports(ctx: RebuildReportsCtx): Promise<void>;
+```
+
+### recordVisit
+
+Counts one opened page. Robots and visitors without an address are left out.
+
+```ts
+function recordVisit(p: Pick<Platform, "db" | "atomic">, input: VisitInput, now: number): Promise<boolean>;
+```
+
+### reportBreakdown
+
+Sales of the range by country, discount or what the products are.
+
+```ts
+function reportBreakdown(p: Pick<Platform, "db" | "batch">, channelId: number, input: {
+  from: string;
+  to: string;
+  by: Breakdown;
+}, scoped?: SQL): Promise<BreakdownReport>;
+```
+
+### reportLowStock
+
+Low-stock report for one channel; variants are ranked by available stock, lowest first.
+
+```ts
+function reportLowStock(p: Pick<Platform, "db">, channelId: number, input: {
+  threshold: number;
+  limit: number;
+  lang: string;
+}): Promise<LowStock>;
+```
+
+### reportNewReturning
+
+New vs returning customers per currency for the range. A customer is new when their first qualifying order in this channel (paid or partially refunded, not cancelled, the top-customers filter) falls inside the range, returning when they have an earlier one. Guest checkouts are customer rows keyed by unique normalized e-mail, so they need no separate bucket. Money stays integer minor units and is never summed across currencies.
+
+```ts
+function reportNewReturning(p: Pick<Platform, "db">, channelId: number, input: ReportRangeInput, 
+```
+
+### reportOverview
+
+Daily sales summary for one channel and one calendar-day range, plus the immediately preceding equal-length period. Reads `stats_daily_sales` only and keeps every currency separate.
+
+```ts
+function reportOverview(p: Pick<Platform, "db">, channelId: number, input: ReportRangeInput): Promise<ReportOverview>;
+```
+
+### reportPaymentMethods
+
+Paid revenue and order count per payment method and currency for the range. Counts settled payments of non-cancelled orders placed in the range whose payment is paid or partially refunded, matching the top-customers report; refunds are booked separately. Money stays integer minor units and is never summed across currencies.
+
+```ts
+function reportPaymentMethods(p: Pick<Platform, "db">, channelId: number, input: ReportRangeInput, 
+```
+
+### reportProfit
+
+What was earned on the goods sold in the range, by each piece's cost at the time of sale. Returned and paid-back pieces leave both sides, on the day of the sale.
+
+```ts
+function reportProfit(p: Pick<Platform, "db">, channelId: number, input: {
+  from: string;
+  to: string;
+}, scoped?: SQL): Promise<ProfitReport>;
+```
+
+### reportSearches
+
+What visitors looked for, and what the shop could not show them.
+
+```ts
+function reportSearches(p: Reader, channelId: number, input: {
+  from: string;
+  to: string;
+}): Promise<SearchReport>;
+```
+
+### reportTaxSummary
+
+Accounting period report by tax rate: per currency, ascending `rateBp`, the taxable base and tax for non-cancelled orders placed in the range and for settled non-reversal refunds of non-cancelled orders created in the range. Reads transaction tables; money stays integer minor units and is never summed across currencies. Untaxed amounts land on `rateBp: 0`.
+
+```ts
+function reportTaxSummary(p: Pick<Platform, "db">, channelId: number, input: ReportRangeInput, 
+```
+
+### reportTopCustomers
+
+Top customers by paid order total per currency for the range. Cancelled orders and orders whose payment is fully refunded are left out; a partially refunded order keeps its paid gross, matching the report summaries, which book refunds separately. Money stays integer minor units and is never summed across currencies.
+
+```ts
+function reportTopCustomers(p: Pick<Platform, "db">, channelId: number, input: ReportRangeInput & {
+  limit: number;
+}, 
+```
+
+### reportTopProducts
+
+Top variants by net amount, grouped per currency (never summed across currencies). Variants whose product/variant row cannot be resolved stay in the list with null public identity rather than an internal integer id.
+
+```ts
+function reportTopProducts(p: Pick<Platform, "db">, channelId: number, input: ReportRangeInput & {
+  limit: number;
+  lang: string;
+}): Promise<TopProducts>;
+```
+
+### reportVisits
+
+Visitors per day, how far they got and where they came from.
+
+```ts
+function reportVisits(p: Reader, channelId: number, input: {
+  from: string;
+  to: string;
+}): Promise<VisitReport>;
+```
+
+### startReportExport
+
+Queue a CSV export: no file is produced in the request. The job reads with a keyset cursor, writes `private/exports/...` and the link arrives by e-mail only to the requesting admin. Missing permissions or configuration fail before anything is queued.
+
+```ts
+function startReportExport(ctx: ReportExportCtx, input: ReportExportInput): Promise<void>;
+```
+
+### startReportRebuild
+
+Admin rebuild entry point: starts at the channel's first order day and rebuilds up to today. The admin HTTP route lands in a later slice; this is the core function it will call.
+
+```ts
+function startReportRebuild(platform: Platform, input: {
+  channelId: number;
+  now: number;
+}): Promise<void>;
+```
+
+### validateRange
+
+Validates a `YYYY-MM-DD` range and derives the immediately preceding equal-length period. An invalid day, reversed order or a period longer than `MAX_REPORT_DAYS` is a 400.
+
+```ts
+function validateRange(input: {
+  from: string;
+  to: string;
+}): ValidRange;
+```
+
+### verifyRecentDays
+
+```ts
+function verifyRecentDays(platform: Platform, input: VerifyRecentDaysInput): Promise<number>;
+```
+
+## Hatalar ve sınıflar
+
+### ReportAdminError
+
+```ts
+class ReportAdminError extends DomainError<"BAD_REQUEST"> {
+  readonly code: "BAD_REQUEST";
+  constructor(message: string);
+}
+```
+
+### ReportExportError
+
+Forbidden data permission or missing export configuration; both fail before any job is queued.
+
+```ts
+class ReportExportError extends DomainError<keyof typeof STATUS> {
+  readonly code: keyof typeof STATUS;
+  constructor(code: keyof typeof STATUS, message: string);
+}
+```
+
+## Değerler
+
+### BREAKDOWNS
+
+```ts
+const BREAKDOWNS: readonly ["product", "collection", "vendor", "product_type", "country", "discount"];
+```
+
+### EXPORT_KINDS
+
+Exportable data sets.
+
+```ts
+const EXPORT_KINDS: readonly ["orders", "order_lines", "customers", "stock", "products", "low_stock", "top_customers", "promotions"];
+```
+
+### EXPORT_PERMISSION
+
+The extra read permission each kind needs, on top of `reports:read`.
+
+```ts
+const EXPORT_PERMISSION: Record<ExportKind, string>;
+```
+
+### MAX_REPORT_DAYS
+
+Inclusive day count cap for one overview request.
+
+```ts
+const MAX_REPORT_DAYS = 366;
+```
+
+### RANGE_KINDS
+
+Kinds that require a `from`/`to` day range.
+
+```ts
+const RANGE_KINDS: ReadonlySet<ExportKind>;
+```
+
+### REBUILD_CHUNK_DAYS
+
+Upper bound of days one handler invocation rebuilds before chaining the next event.
+
+```ts
+const REBUILD_CHUNK_DAYS = 14;
+```
+
+### REPORT_EXPORT_CLEANUP_EVENT
+
+Delayed job that deletes an expired export object.
+
+```ts
+const REPORT_EXPORT_CLEANUP_EVENT = "report.export.cleanup";
+```
+
+### REPORT_EXPORT_DOWNLOAD_MAX_ROWS
+
+Row cap for a direct browser download; larger exports fall back to the queued job.
+
+```ts
+const REPORT_EXPORT_DOWNLOAD_MAX_ROWS = 5000;
+```
+
+### REPORT_EXPORT_EVENT
+
+Queues a CSV export job.
+
+```ts
+const REPORT_EXPORT_EVENT = "report.export";
+```
+
+### REPORT_EXPORT_MAX_ROWS
+
+Hard row cap for one export file; the e-mail reports a truncated file instead of cutting silently.
+
+```ts
+const REPORT_EXPORT_MAX_ROWS = 100000;
+```
+
+### REPORT_REBUILD_EVENT
+
+Outbox event that rebuilds a channel's summary in `REBUILD_CHUNK_DAYS`-day slices.
+
+```ts
+const REPORT_REBUILD_EVENT = "report.rebuild";
+```
+
+### VISIT_STEPS
+
+```ts
+const VISIT_STEPS: readonly ["page", "product", "cart", "checkout", "order"];
+```
+
+### rebuildReportDays
+
+Rebuilds up to `REBUILD_CHUNK_DAYS` days, then enqueues the next slice as another outbox event. Rebuilding a slice twice is safe (the day rebuild is deterministic and writes no derived rows twice), and the dedupe key keeps a repeated enqueue from piling up.
+
+```ts
+const rebuildReportDays: JobHandler;
+```
+
+### runReportExport
+
+CSV export worker: keyset-reads the request channel's data, writes one `private/exports` object, then queues the `export_ready` e-mail for the requesting admin and a delayed cleanup. An inactive requester receives nothing.
+
+```ts
+const runReportExport: JobHandler;
+```
+
+### runReportExportCleanup
+
+Delayed cleanup: once the 24-hour link expires, the export object is deleted. Deleting a missing object is a no-op, so a retried job is safe.
+
+```ts
+const runReportExportCleanup: JobHandler;
+```
+
+## Türler
+
+### Breakdown
+
+```ts
+type Breakdown = (typeof BREAKDOWNS)[number];
+```
+
+### BreakdownItem
+
+```ts
+type BreakdownItem = {
+  /** Empty when the orders say nothing about it, such as a product without a vendor. */
+  name: string;
+  orders: number;
+  /** Pieces sold, returned ones included. */
+  quantity: number;
+  /** Pieces that came back and were paid back. */
+  returned: number;
+  /** Goods without tax and shipping, after discounts and returned pieces. */
+  sales: number;
+  /** What the discount took off; only for `discount`. */
+  discount: number | null;
+};
+```
+
+### BreakdownReport
+
+```ts
+type BreakdownReport = {
+  from: string;
+  to: string;
+  by: Breakdown;
+  currencies: {
+    currency: string;
+    items: BreakdownItem[];
+  }[];
+};
+```
+
+### ExportKind
+
+```ts
+type ExportKind = (typeof EXPORT_KINDS)[number];
+```
+
+### ExportScope
+
+```ts
+type ExportScope = "channel" | "all";
+```
+
+### LiveVisits
+
+```ts
+type LiveVisits = {
+  visitors: number;
+  /** Of them, with a full cart, in the checkout, and done ordering. */
+  cart: number;
+  checkout: number;
+  ordered: number;
+  pages: {
+    path: string;
+    visitors: number;
+  }[];
+  countries: {
+    country: string;
+    visitors: number;
+  }[];
+};
+```
+
+### LowStock
+
+```ts
+type LowStock = {
+  threshold: number;
+  items: LowStockItem[];
+};
+```
+
+### LowStockItem
+
+```ts
+type LowStockItem = {
+  variantPublicId: string;
+  productName: string;
+  variantName: string;
+  sku: string | null;
+  available: number;
+};
+```
+
+### NewReturning
+
+```ts
+type NewReturning = {
+  from: string;
+  to: string;
+  currencies: NewReturningCurrency[];
+};
+```
+
+### NewReturningCurrency
+
+```ts
+type NewReturningCurrency = {
+  currency: string;
+  newCustomers: number;
+  newOrders: number;
+  newTotal: number;
+  returningCustomers: number;
+  returningOrders: number;
+  returningTotal: number;
+};
+```
+
+### PaymentMethodSales
+
+```ts
+type PaymentMethodSales = {
+  from: string;
+  to: string;
+  currencies: PaymentMethodSalesCurrency[];
+};
+```
+
+### PaymentMethodSalesCurrency
+
+```ts
+type PaymentMethodSalesCurrency = {
+  currency: string;
+  items: PaymentMethodSalesItem[];
+};
+```
+
+### PaymentMethodSalesItem
+
+```ts
+type PaymentMethodSalesItem = {
+  methodCode: string;
+  methodName: string;
+  orderCount: number;
+  total: number;
+};
+```
+
+### ProductDelta
+
+```ts
+type ProductDelta = {
+  day: string;
+  channelId: number;
+  currency: string;
+  variantId: number;
+  quantity: number;
+  netAmount: number;
+  refundedQuantity: number;
+};
+```
+
+### ProfitCurrency
+
+```ts
+type ProfitCurrency = {
+  currency: string;
+  /** Goods without tax and shipping, after discounts and returned pieces. */
+  sales: number;
+  /** The part of `sales` whose cost is known; `profit` = this minus `cost`. */
+  costedSales: number;
+  cost: number;
+  profit: number;
+  /** Pieces sold without a known cost; they are in `sales` only. */
+  unknownQuantity: number;
+  items: ProfitItem[];
+};
+```
+
+### ProfitItem
+
+```ts
+type ProfitItem = {
+  name: string;
+  sku: string;
+  quantity: number;
+  sales: number;
+  /** `null` when no piece sold had a known cost. */
+  cost: number | null;
+  profit: number | null;
+};
+```
+
+### ProfitReport
+
+```ts
+type ProfitReport = {
+  from: string;
+  to: string;
+  currencies: ProfitCurrency[];
+};
+```
+
+### RebuildDayInput
+
+Rebuilds one `(day, channel)` summary from the transaction tables. Everything happens in one `atomic()`, so a reader never sees a half-rebuilt day, and the same rules as the incremental consumers are expressed in SQL:
+
+- sales: non-cancelled orders booked on their `placed_at` day (order.placed + order.cancelled   net to zero, so only the surviving orders are aggregated);
+
+- refunds: settled, positive, non-reversal refunds of non-cancelled orders booked on   `refunds.created_at`, by currency (a cancelled order's refunds stay out, as in the live apply);
+
+- store credit: spent credit counts as paid money, credit given back as a refund on its day;
+
+- returned units: from `returns.lines`, only for the smallest-id settled refund of a return.
+
+Pending outbox events whose data this rebuild already reflects are marked applied in the same `atomic()`. Otherwise a later delivery of a not-yet-consumed `order.placed` / `order.cancelled` / `refund.settled` would add the same numbers a second time.
+
+```ts
+type RebuildDayInput = {
+  channelId: number;
+  day: string;
+  timezone: string;
+  /** Accepted for call-site symmetry; the rebuild is clock-independent. */
+  now: number;
+};
+```
+
+### RebuildReportsCtx
+
+```ts
+type RebuildReportsCtx = {
+  platform: Platform;
+  channelId: number;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+};
+```
+
+### ReportCsvDownloadCtx
+
+```ts
+type ReportCsvDownloadCtx = {
+  platform: Platform;
+  channelId: number;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+  permissions: ReadonlySet<string>;
+};
+```
+
+### ReportCsvDownloadInput
+
+```ts
+type ReportCsvDownloadInput = {
+  kind: ExportKind;
+  from?: string;
+  to?: string;
+};
+```
+
+### ReportCsvDownloadResult
+
+```ts
+type ReportCsvDownloadResult = {
+  status: "ok";
+  filename: string;
+  csv: string;
+  rows: number;
+} | {
+  status: "too_large";
+};
+```
+
+### ReportCurrencyOverview
+
+```ts
+type ReportCurrencyOverview = {
+  currency: string;
+  current: ReportTotals;
+  previous: ReportTotals;
+  days: ReportDay[];
+};
+```
+
+### ReportDay
+
+```ts
+type ReportDay = {
+  day: string;
+  orderCount: number;
+  gross: number;
+  refundedAmount: number;
+};
+```
+
+### ReportExportCtx
+
+```ts
+type ReportExportCtx = {
+  platform: Platform;
+  channelId: number;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+  /** Whether `currentSender` finds one; the delivery consumer owns the provider. */
+  hasEmailProvider: boolean;
+  /** The request actor's permissions in the request channel. */
+  permissions: ReadonlySet<string>;
+};
+```
+
+### ReportExportInput
+
+```ts
+type ReportExportInput = {
+  kind: ExportKind;
+  from?: string;
+  to?: string;
+};
+```
+
+### ReportExportPayload
+
+Export request event; the link and the CSV bytes are not part of the payload.
+
+```ts
+type ReportExportPayload = {
+  kind: ExportKind;
+  channelId: number;
+  from?: string;
+  to?: string;
+  adminUserId: number;
+};
+```
+
+### ReportLine
+
+```ts
+type ReportLine = {
+  id: number;
+  variantId: number;
+  quantity: number;
+  unitPriceNet: number;
+};
+```
+
+### ReportOverview
+
+```ts
+type ReportOverview = {
+  from: string;
+  to: string;
+  currencies: ReportCurrencyOverview[];
+};
+```
+
+### ReportRangeInput
+
+```ts
+type ReportRangeInput = {
+  from: string;
+  to: string;
+};
+```
+
+### ReportTotals
+
+```ts
+type ReportTotals = {
+  orderCount: number;
+  gross: number;
+  discount: number;
+  net: number;
+  tax: number;
+  shipping: number;
+  refundedAmount: number;
+  refundCount: number;
+};
+```
+
+### SalesDelta
+
+Pure deltas for the two summary tables. An apply function per event turns loaded rows into these; the store layer adds them with `ON CONFLICT DO UPDATE`.
+
+Booking day decision (needed for a later rebuild from transaction tables):
+
+- `order.placed` books on the order's `placed_at` day (channel time zone).
+
+- `order.cancelled` books on the order's &#42;&#42;placed&#95;at&#42;&#42; day too, so the sale and its reversal are   in the same day row and a rebuild can simply aggregate non-cancelled orders by `placed_at`.
+
+- `refund.settled` books on the refund's `created_at` day (the day the refund settled), which a   rebuild reads straight from `refunds.created_at`.
+
+A cancelled order is reversed &#42;&#42;once&#42;&#42;, by `order.cancelled`, in the sale columns. A refund only adds to the refund columns (`refunded_amount`, `refund_count`, product `refunded_quantity`), and a cancelled order's refunds stay out of those columns, so a cancel that also refunds is not subtracted twice.
+
+```ts
+type SalesDelta = {
+  day: string;
+  channelId: number;
+  currency: string;
+  orderCount: number;
+  gross: number;
+  discount: number;
+  net: number;
+  tax: number;
+  shipping: number;
+  refundedAmount: number;
+  refundCount: number;
+};
+```
+
+### SearchReport
+
+```ts
+type SearchReport = {
+  from: string;
+  to: string;
+  /** Most searched first. */
+  top: SearchTerm[];
+  /** Searches that found nothing, most often first. */
+  missed: SearchTerm[];
+};
+```
+
+### TaxSummary
+
+```ts
+type TaxSummary = {
+  from: string;
+  to: string;
+  currencies: TaxSummaryCurrency[];
+};
+```
+
+### TaxSummaryCurrency
+
+```ts
+type TaxSummaryCurrency = {
+  currency: string;
+  rates: TaxSummaryRate[];
+};
+```
+
+### TaxSummaryRate
+
+```ts
+type TaxSummaryRate = {
+  rateBp: number;
+  salesBase: number;
+  salesTax: number;
+  refundBase: number;
+  refundTax: number;
+};
+```
+
+### TopCustomerItem
+
+```ts
+type TopCustomerItem = {
+  customerPublicId: string;
+  displayName: string;
+  orderCount: number;
+  total: number;
+};
+```
+
+### TopCustomers
+
+```ts
+type TopCustomers = {
+  from: string;
+  to: string;
+  currencies: TopCustomersCurrency[];
+};
+```
+
+### TopCustomersCurrency
+
+```ts
+type TopCustomersCurrency = {
+  currency: string;
+  items: TopCustomerItem[];
+};
+```
+
+### TopProductItem
+
+```ts
+type TopProductItem = {
+  variantPublicId: string | null;
+  productName: string;
+  variantName: string;
+  sku: string | null;
+  quantity: number;
+  netAmount: number;
+  refundedQuantity: number;
+};
+```
+
+### TopProducts
+
+```ts
+type TopProducts = {
+  from: string;
+  to: string;
+  currencies: TopProductsCurrency[];
+};
+```
+
+### TopProductsCurrency
+
+```ts
+type TopProductsCurrency = {
+  currency: string;
+  items: TopProductItem[];
+};
+```
+
+### VerifyRecentDaysInput
+
+Nightly verification: for every channel, re-derive the last `days` days from the transaction tables and compare each day's summary with what was stored. A day that differs is rebuilt in place and logged with `console.warn`. Returns the count of `(channel, day)` pairs that were out of date (0 = every summary matched).
+
+```ts
+type VerifyRecentDaysInput = {
+  now: number;
+  /** Number of calendar days per channel to check; defaults to 3. */
+  days?: number;
+};
+```
+
+### VisitInput
+
+```ts
+type VisitInput = {
+  channel: {
+    id: number;
+    timezone: string;
+  };
+  /** Address and browser of the visitor; only hashed, never stored. */
+  client: string;
+  agent: string;
+  path: string;
+  step: VisitStep;
+  /** `utm_source`, or the site the visitor came from. */
+  source: string;
+  /** `utm_campaign` of the link. */
+  campaign?: string;
+  country: string | null;
+  /** Number of the order just placed, on the page that thanks for it. */
+  order?: string;
+  /** What was typed in the shop's search, and whether it found anything. */
+  search?: {
+    term: string;
+    found: boolean;
+  };
+};
+```
+
+### VisitReport
+
+```ts
+type VisitReport = {
+  from: string;
+  to: string;
+  current: VisitTotals;
+  previous: VisitTotals;
+  days: {
+    day: string;
+    visitors: number;
+    ordered: number;
+  }[];
+  /** Where visitors came from; an empty source is a direct visit. */
+  sources: {
+    source: string;
+    visitors: number;
+    ordered: number;
+  }[];
+  /** Named campaign links that brought someone. */
+  campaigns: {
+    campaign: string;
+    visitors: number;
+    ordered: number;
+  }[];
+  devices: {
+    device: string;
+    visitors: number;
+    ordered: number;
+  }[];
+};
+```
+
+### VisitStep
+
+```ts
+type VisitStep = (typeof VISIT_STEPS)[number];
+```

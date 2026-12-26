@@ -1,0 +1,295 @@
+---
+title: "Çekirdek: Genişletme noktaları"
+description: "Modülün çekirdeğe bağlandığı yerler."
+sidebar:
+  label: "Genişletme noktaları"
+---
+
+```ts
+import { buildRegistry } from "@openmers/core"
+```
+
+## İşlevler
+
+### appToolName
+
+Agent tool name for an app tool: `app_<appId>_<tool>`; throws on an invalid segment.
+
+```ts
+function appToolName(appId: string, tool: string): string;
+```
+
+### buildRegistry
+
+Pure: groups operations as `kind -> code -> operation`; a repeated code within a kind throws.
+
+```ts
+function buildRegistry<T extends Operation>(operations: readonly T[]): Map<string, Map<string, T>>;
+```
+
+### crudPermissions
+
+Permission keys for a custom resource: `<resource>:read|write|delete`.
+
+```ts
+function crudPermissions(resource: string): string[];
+```
+
+### deprecationHeaders
+
+`Deprecation` and `Sunset` response headers for a deprecated path, or null when it is not listed.
+
+```ts
+function deprecationHeaders(path: string, list?: readonly Deprecation[]): Record<string, string> | null;
+```
+
+### diffPermissions
+
+Only a wider permission set needs the owner's approval again; dropping scopes does not.
+
+```ts
+function diffPermissions(previous: readonly string[], next: readonly string[]): PermissionDiff;
+```
+
+### duplicateToolNames
+
+Names that appear more than once, so the caller can reject the manifest.
+
+```ts
+function duplicateToolNames(names: readonly string[]): string[];
+```
+
+### indexMigrations
+
+CREATE INDEX statements for `index: true` custom fields of one entity table (JSON column `custom_fields`).
+
+```ts
+function indexMigrations(table: string, fields: readonly string[]): string[];
+```
+
+### mergeDefinitions
+
+Merges the definitions of one entity; a field name defined twice is a startup error.
+
+```ts
+function mergeDefinitions(sources: readonly DefinitionSource[]): CustomFieldDefinitions;
+```
+
+### resolveMessage
+
+Picks the message by Accept-Language, then the channel default, then `en`; a missing key throws.
+
+```ts
+function resolveMessage(messages: Messages, key: string, acceptLanguage: string | null, channelDefault: string): string;
+```
+
+### runGuards
+
+Runs guards in order; the first rejection wins and later guards are not called.
+
+```ts
+function runGuards<C>(guards: readonly Guard<C>[], context: C): Promise<GuardResult>;
+```
+
+### stripUnknown
+
+Drops stored keys whose definition was removed; the data stays stored, only hidden.
+
+```ts
+function stripUnknown(definitions: CustomFieldDefinitions, stored: Readonly<Record<string, unknown>>): Record<string, unknown>;
+```
+
+### validateApps
+
+Startup check of the enabled built-in apps; returns every problem, empty when all is fine.
+
+```ts
+function validateApps(apps: readonly BuiltInAppInfo[], coreVersion: string): string[];
+```
+
+### validateCustomFields
+
+Validates a write: unknown keys are rejected, every known key must match its schema.
+
+```ts
+function validateCustomFields(definitions: CustomFieldDefinitions, values: Readonly<Record<string, unknown>>): CustomFieldsResult;
+```
+
+### validateMetadataWrite
+
+Keys are prefixed with the app id and a dot; an app may only write its own prefix. `null` = a staff or API key write: only the size limits apply.
+
+```ts
+function validateMetadataWrite(appId: string | null, current: Readonly<Record<string, unknown>>, writes: Readonly<Record<string, unknown>>): MetadataWriteResult;
+```
+
+### withTimeout
+
+Races an async operation against a timer; the timer is always cleared.
+
+```ts
+function withTimeout<T>(run: () => Promise<T>, options: TimeoutOptions<T>): Promise<T>;
+```
+
+## Hatalar ve sınıflar
+
+### DuplicateCustomField
+
+```ts
+class DuplicateCustomField extends Error {
+  readonly field: string;
+  readonly sources: readonly [string, string];
+  constructor(field: string, sources: readonly [string, string]);
+}
+```
+
+### DuplicateOperationCode
+
+```ts
+class DuplicateOperationCode extends Error {
+  readonly kind: string;
+  readonly code: string;
+  constructor(kind: string, code: string);
+}
+```
+
+### OperationTimeout
+
+```ts
+class OperationTimeout extends Error {
+  readonly ms: number;
+  constructor(ms: number);
+}
+```
+
+## Değerler
+
+### DEPRECATIONS
+
+Endpoints and fields scheduled for removal; empty until the first API is deprecated.
+
+```ts
+const DEPRECATIONS: readonly Deprecation[];
+```
+
+### METADATA_ENTITY_MAX_BYTES
+
+```ts
+const METADATA_ENTITY_MAX_BYTES: number;
+```
+
+### METADATA_KEY_MAX_BYTES
+
+```ts
+const METADATA_KEY_MAX_BYTES: number;
+```
+
+## Türler
+
+### BuiltInAppInfo
+
+```ts
+type BuiltInAppInfo = {
+  id: string;
+  compatibility: string;
+  requires?: readonly string[];
+  /** Table names the app creates; each must start with `bia_<id>_`. */
+  tables?: readonly string[];
+};
+```
+
+### CustomFieldsResult
+
+```ts
+type CustomFieldsResult = {
+  ok: true;
+  value: Record<string, unknown>;
+} | {
+  ok: false;
+  errors: Record<string, string>;
+};
+```
+
+### DefinitionSource
+
+```ts
+type DefinitionSource = {
+  source: string;
+  definitions: CustomFieldDefinitions;
+};
+```
+
+### Deprecation
+
+```ts
+type Deprecation = {
+  path: string;
+  sunset: string;
+  note: string;
+};
+```
+
+### Guard
+
+```ts
+type Guard<C> = (context: C) => GuardResult | Promise<GuardResult>;
+```
+
+### GuardResult
+
+```ts
+type GuardResult = {
+  allow: true;
+} | {
+  allow: false;
+  reason: string;
+};
+```
+
+### Messages
+
+```ts
+type Messages = Readonly<Record<string, Readonly<Record<string, string>>>>;
+```
+
+### MetadataWriteResult
+
+```ts
+type MetadataWriteResult = {
+  ok: true;
+} | {
+  ok: false;
+  reason: string;
+};
+```
+
+### Operation
+
+```ts
+type Operation = {
+  kind: string;
+  code: string;
+};
+```
+
+### PermissionDiff
+
+```ts
+type PermissionDiff = {
+  added: string[];
+  removed: string[];
+  needsReapproval: boolean;
+};
+```
+
+### TimeoutOptions
+
+```ts
+type TimeoutOptions<T> = {
+  ms: number;
+  /** Value returned on timeout or failure (shipping, tax); without it the error is thrown (payment). */
+  fallback?: () => T;
+  /** Injectable timer so tests and runtimes without global timers control the clock. */
+  setTimer?: (fn: () => void, ms: number) => () => void;
+};
+```

@@ -1,0 +1,83 @@
+---
+title: "Table"
+description: "Beden tablosu gibi bir tablo."
+sidebar:
+  label: "Table"
+---
+
+![Table](/components/shop-ui-table.webp)
+
+## Örnek
+
+```tsx
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Size</TableHead>
+          <TableHead>Chest</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>M</TableCell>
+          <TableCell>96 cm</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Table
+
+```ts
+function Table(props: ComponentProps<"table">): JSX.Element;
+```
+
+### TableHeader
+
+```ts
+function TableHeader(props: ComponentProps<"thead">): JSX.Element;
+```
+
+### TableBody
+
+```ts
+function TableBody(props: ComponentProps<"tbody">): JSX.Element;
+```
+
+### TableFooter
+
+```ts
+function TableFooter(props: ComponentProps<"tfoot">): JSX.Element;
+```
+
+### TableHead
+
+```ts
+function TableHead(props: ComponentProps<"th">): JSX.Element;
+```
+
+### TableRow
+
+```ts
+function TableRow(props: ComponentProps<"tr">): JSX.Element;
+```
+
+### TableCell
+
+```ts
+function TableCell(props: ComponentProps<"td">): JSX.Element;
+```
+
+### TableCaption
+
+```ts
+function TableCaption(props: ComponentProps<"caption">): JSX.Element;
+```

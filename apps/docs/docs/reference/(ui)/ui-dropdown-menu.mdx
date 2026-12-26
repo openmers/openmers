@@ -1,0 +1,136 @@
+---
+title: "Dropdown menu"
+description: "A menu that opens from a button."
+sidebar:
+  label: "Dropdown menu"
+---
+
+![Dropdown menu](/components/ui-dropdown-menu.webp)
+
+## Example
+
+```tsx
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger asChild>
+        <Button variant="secondary">Actions</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+        <DropdownMenuItem>Print</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem>Archive</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+```
+
+## Parts and props
+
+### DropdownMenu
+
+```ts
+function DropdownMenu(props: ComponentProps<typeof DropdownMenuPrimitive.Root>): JSX.Element;
+```
+
+### DropdownMenuCheckboxItem
+
+```ts
+function DropdownMenuCheckboxItem(props: ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & {
+  inset?: boolean;
+}): JSX.Element;
+```
+
+### DropdownMenuContent
+
+As wide as its longest item; the trigger is often just an icon.
+
+```ts
+function DropdownMenuContent(props: ComponentProps<typeof BaseContent>): JSX.Element;
+```
+
+### DropdownMenuHint
+
+```ts
+const DropdownMenuHint: typeof DropdownMenuShortcut;
+```
+
+### DropdownMenuItem
+
+```ts
+function DropdownMenuItem(props: ComponentProps<typeof DropdownMenuPrimitive.Item> & {
+  inset?: boolean;
+  variant?: "default" | "destructive";
+}): JSX.Element;
+```
+
+### DropdownMenuLabel
+
+```ts
+function DropdownMenuLabel(props: ComponentProps<typeof DropdownMenuPrimitive.Label> & {
+  inset?: boolean;
+}): JSX.Element;
+```
+
+### DropdownMenuRadioGroup
+
+```ts
+function DropdownMenuRadioGroup(props: ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>): JSX.Element;
+```
+
+### DropdownMenuRadioItem
+
+```ts
+function DropdownMenuRadioItem(props: ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
+  inset?: boolean;
+}): JSX.Element;
+```
+
+### DropdownMenuSeparator
+
+```ts
+function DropdownMenuSeparator(props: ComponentProps<typeof DropdownMenuPrimitive.Separator>): JSX.Element;
+```
+
+### DropdownMenuShortcut
+
+```ts
+function DropdownMenuShortcut(props: ComponentProps<"span">): JSX.Element;
+```
+
+### DropdownMenuSub
+
+```ts
+function DropdownMenuSub(props: ComponentProps<typeof DropdownMenuPrimitive.Sub>): JSX.Element;
+```
+
+### DropdownMenuSubContent
+
+```ts
+function DropdownMenuSubContent(props: ComponentProps<typeof BaseSubContent>): JSX.Element;
+```
+
+### DropdownMenuSubTrigger
+
+```ts
+function DropdownMenuSubTrigger(props: ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & {
+  inset?: boolean;
+}): JSX.Element;
+```
+
+### DropdownMenuTrigger
+
+```ts
+function DropdownMenuTrigger(props: ComponentProps<typeof DropdownMenuPrimitive.Trigger>): JSX.Element;
+```

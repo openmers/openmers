@@ -1,0 +1,121 @@
+---
+title: "Core: Saved views"
+description: "Filters a person keeps for a list."
+sidebar:
+  label: "Saved views"
+---
+
+```ts
+import { listSavedViews } from "@openmers/core"
+```
+
+## Functions
+
+### createSavedView
+
+```ts
+function createSavedView(p: P, input: Owner & {
+  name: string;
+  filters: Record<string, string>;
+  hidden: string[];
+  now: number;
+}): Promise<{
+  id: string;
+}>;
+```
+
+### deleteSavedView
+
+```ts
+function deleteSavedView(p: P, input: {
+  adminId: number;
+  id: string;
+}): Promise<void>;
+```
+
+### listSavedViews
+
+```ts
+function listSavedViews(p: P, { adminId, screen }: Owner): Omit<SQLiteSelectBase<"saved_views", "async" | "sync", unknown, {
+  id: SQLiteColumn<{
+    name: "public_id";
+    tableName: "saved_views";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  name: SQLiteColumn<{
+    name: "name";
+    tableName: "saved_views";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  filters: SQLiteColumn<{
+    name: "filters";
+    tableName: "saved_views";
+    dataType: "json";
+    columnType: "SQLiteTextJson";
+    data: Record<string, string>;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    $type: Record<string, string>;
+  }>;
+  hidden: SQLiteColumn<{
+    name: "hidden";
+// …
+```
+
+## Errors and classes
+
+### SavedViewError
+
+```ts
+class SavedViewError extends DomainError<keyof typeof STATUS> {
+  readonly code: keyof typeof STATUS;
+  constructor(code: keyof typeof STATUS, message: string);
+}
+```
+
+## Values
+
+### SAVED_VIEWS_MAX
+
+Views one person can keep per list.
+
+```ts
+const SAVED_VIEWS_MAX = 25;
+```

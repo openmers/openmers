@@ -1,0 +1,92 @@
+---
+title: "Metrics bar"
+description: "A few numbers side by side with their change."
+sidebar:
+  label: "Metrics bar"
+---
+
+![Metrics bar](/components/ui-metrics-bar.webp)
+
+## Example
+
+```tsx
+import { Metric, MetricLabel, MetricsBar, MetricTrend, MetricValue, Sparkline } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <MetricsBar>
+      <Metric>
+        <MetricLabel>Orders</MetricLabel>
+        <MetricValue>128</MetricValue>
+        <MetricTrend value={12} />
+        <Sparkline data={[4, 7, 5, 9, 12, 11, 14]} />
+      </Metric>
+      <Metric>
+        <MetricLabel>Refunds</MetricLabel>
+        <MetricValue>3</MetricValue>
+        <MetricTrend value={-40} invert />
+      </Metric>
+    </MetricsBar>
+  )
+}
+```
+
+## Parts and props
+
+### Metric
+
+```ts
+function Metric(props: ComponentProps<"div"> & {
+  asChild?: boolean;
+}): JSX.Element;
+```
+
+### MetricLabel
+
+```ts
+function MetricLabel(props: ComponentProps<"span">): JSX.Element;
+```
+
+### MetricsBar
+
+```ts
+function MetricsBar(props: ComponentProps<"div">): JSX.Element;
+```
+
+### MetricsBarFilter
+
+Leading control, usually the date range the metrics describe.
+
+```ts
+function MetricsBarFilter(props: ComponentProps<"div">): JSX.Element;
+```
+
+### MetricTrend
+
+Change against the previous period. The sign carries the meaning, not colour alone.
+
+```ts
+function MetricTrend(props: Omit<ComponentProps<"span">, "children"> & {
+  value: number;
+  /** Set when a decrease is the good outcome, such as refunds. */
+  invert?: boolean;
+}): JSX.Element;
+```
+
+### MetricValue
+
+```ts
+function MetricValue(props: ComponentProps<"span">): JSX.Element;
+```
+
+### Sparkline
+
+A small trend line, 48×16 unless you size it. It stretches to any width. Decorative: pair it with a MetricValue.
+
+```ts
+function Sparkline(props: Omit<ComponentProps<"svg">, "data"> & {
+  data: number[];
+  /** The period before, drawn as dots. */
+  comparison?: number[];
+}): JSX.Element;
+```

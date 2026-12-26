@@ -1,0 +1,129 @@
+---
+title: "Tablolar: Siparişler"
+description: "order_events, order_guest_access, order_notes, order_tags, orders"
+sidebar:
+  label: "Siparişler"
+---
+
+## order_events
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `order_id` | integer | → `orders.id` |  |
+| `kind` | text |  |  |
+| `from_state` | text | boş olabilir |  |
+| `to_state` | text | boş olabilir |  |
+| `actor` | json | boş olabilir |  |
+| `data` | json | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `order_events_order_idx`: `order_id`, `created_at`
+
+## order_guest_access
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `order_id` | integer | → `orders.id` |  |
+| `token_hash` | text |  |  |
+| `revoked_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `order_guest_access_token_uq`: `token_hash` (tek)
+- `order_guest_access_order_idx`: `order_id`
+
+## order_notes
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `order_id` | integer | → `orders.id` |  |
+| `body` | text |  |  |
+| `visibility` | text |  | `internal`, `customer` |
+| `pinned` | integer | varsayılanı var |  |
+| `author_id` | integer |  | no FK in the catalog |
+| `author_name` | text |  |  |
+| `created_at` | integer |  |  |
+| `edited_at` | integer | boş olabilir |  |
+| `deleted_at` | integer | boş olabilir |  |
+
+**Dizinler**
+
+- `order_notes_order_idx`: `order_id`, `ifade`, `ifade`
+
+## order_tags
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `order_id` | integer | anahtar, → `orders.id` |  |
+| `tag` | text | anahtar |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `order_tags_tag_idx`: `tag`
+
+## orders
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `number` | text |  | sequence per year + channel, gap-free |
+| `channel_id` | integer | → `channels.id` |  |
+| `customer_id` | integer | → `customers.id` | a guest is also a customer row |
+| `company_id` | integer | boş olabilir |  |
+| `payment_terms_days` | integer | boş olabilir | Snapshot of the company's payment terms at order creation; null without a company or terms. |
+| `placed_by_customer_id` | integer | boş olabilir, → `customers.id` |  |
+| `reservation_id` | integer | → `checkout_reservations.id` | settlement: INSERT ... ON CONFLICT(reservation&#95;id) DO NOTHING |
+| `source` | text | varsayılanı var | copied from the reservation; no CHECK: the subscription module adds `subscription` (03) |
+| `settlement_token` | text | boş olabilir | `SET settlement_token = :uuid WHERE reservation_id = ? AND settlement_token IS NULL` |
+| `currency` | text |  |  |
+| `subtotal_net` | integer |  |  |
+| `tax_total` | integer |  |  |
+| `total_gross` | integer |  |  |
+| `discount_total` | integer |  |  |
+| `shipping_total` | integer |  |  |
+| `payment_fee` | integer | varsayılanı var | the part of `shipping_total` charged for the payment method (cash on delivery), gross |
+| `tip` | integer | varsayılanı var | given on top of the order, untaxed; part of `total_gross` only |
+| `shipping_address` | json | boş olabilir |  |
+| `billing_address` | json | boş olabilir |  |
+| `shipping_region` | text | boş olabilir | copy of the region from the delivery address (policy scope) |
+| `assigned_admin_id` | integer | boş olabilir, → `admin_users.id` |  |
+| `state` | text | varsayılanı var | `placed`, `completed`, `cancelled` |
+| `payment_status` | text |  | cache: derived from payments/refunds, in the same atomic() · `awaiting`, `authorized`, `paid`, `partially_refunded`, `refunded` |
+| `fulfillment_status` | text | varsayılanı var | cache: derived from fulfillments · `unfulfilled`, `partially_fulfilled`, `fulfilled`, `delivered`, `returned` |
+| `po_number` | text | boş olabilir |  |
+| `payment_terms` | text | boş olabilir |  |
+| `payment_due_at` | integer | boş olabilir | last due day for credit/invoice payment |
+| `payment_reminders` | integer | varsayılanı var | reminders sent about it: 1 = it is due soon, 2 = it is overdue |
+| `lang` | text |  |  |
+| `fx_rate` | json | boş olabilir | &#123; base, quote, rate&#95;e9, day &#125; |
+| `legal_snapshot` | json | boş olabilir |  |
+| `stock_exception` | integer | varsayılanı var |  |
+| `has_personalization` | integer | varsayılanı var |  |
+| `custom_fields` | json | boş olabilir |  |
+| `held_at` | integer | boş olabilir | nothing more is shipped while set |
+| `hold_reason` | text | boş olabilir |  |
+| `placed_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `orders_public_id_uq`: `public_id` (tek)
+- `orders_reservation_uq`: `reservation_id` (tek)
+- `orders_number_uq`: `channel_id`, `number` (tek)
+- `orders_channel_placed_idx`: `channel_id`, `placed_at`
+- `orders_customer_placed_idx`: `customer_id`, `placed_at`
+- `orders_company_placed_idx`: `company_id`, `placed_at`
+- `orders_open_idx`: `state`
+- `orders_updated_idx`: `updated_at`
+- `orders_source_idx`: `channel_id`, `source`, `placed_at`
+- `orders_region_idx`: `channel_id`, `shipping_region`
+- `orders_payment_due_idx`: `payment_due_at`

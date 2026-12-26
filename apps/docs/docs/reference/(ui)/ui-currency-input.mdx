@@ -1,0 +1,30 @@
+---
+title: "Currency input"
+description: "A field for an amount of money."
+sidebar:
+  label: "Currency input"
+---
+
+![Currency input](/components/ui-currency-input.webp)
+
+## Example
+
+```tsx
+import { CurrencyInput } from "@openmers/ui"
+
+export default function Example() {
+  return <CurrencyInput symbol="€" code="EUR" defaultValue="19.90" aria-label="Price" />
+}
+```
+
+## Parts and props
+
+### CurrencyInput
+
+```ts
+function CurrencyInput(props: Omit<ComponentProps<"input">, "size" | "prefix"> & {
+  size?: "base" | "small";
+  symbol: string;
+  code: string;
+}): JSX.Element;
+```

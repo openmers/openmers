@@ -1,0 +1,21 @@
+---
+title: "Tables: Service keys"
+description: "service_keys"
+sidebar:
+  label: "Service keys"
+---
+
+## service_keys
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `name` | text |  |  |
+| `hosts` | json |  |  |
+| `ending` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `service_keys_name_uq`: `name` (unique)

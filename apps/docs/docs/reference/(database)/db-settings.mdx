@@ -1,0 +1,22 @@
+---
+title: "Tables: Settings"
+description: "settings"
+sidebar:
+  label: "Settings"
+---
+
+## settings
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `scope` | text |  | `global`, `channel`, `admin_user`, `customer`, `built_in_app` |
+| `scope_id` | integer | has a default |  |
+| `key` | text |  |  |
+| `value` | json |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `settings_scope_key_uq`: `scope`, `scope_id`, `key` (unique)

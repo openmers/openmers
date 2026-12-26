@@ -1,0 +1,34 @@
+---
+title: "Tablolar: E-posta kampanyaları"
+description: "email_campaigns"
+sidebar:
+  label: "E-posta kampanyaları"
+---
+
+## email_campaigns
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `subject` | text |  |  |
+| `body` | text |  |  |
+| `status` | text | varsayılanı var | `draft`, `queued`, `sent` |
+| `channel_id` | integer | boş olabilir, → `channels.id` |  |
+| `group_id` | integer | boş olabilir |  |
+| `scheduled_at` | integer | boş olabilir |  |
+| `recipient_count` | integer | varsayılanı var |  |
+| `queued_count` | integer | varsayılanı var |  |
+| `queued_to` | integer | varsayılanı var |  |
+| `sent_count` | integer | varsayılanı var |  |
+| `skipped_count` | integer | varsayılanı var |  |
+| `stopped_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `email_campaigns_public_id_uq`: `public_id` (tek)
+- `email_campaigns_status_idx`: `status`
+- `email_campaigns_channel_idx`: `channel_id`, `created_at`

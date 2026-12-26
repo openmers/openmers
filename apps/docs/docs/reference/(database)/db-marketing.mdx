@@ -1,0 +1,33 @@
+---
+title: "Tables: Marketing"
+description: "marketing_campaigns, order_sources"
+sidebar:
+  label: "Marketing"
+---
+
+## marketing_campaigns
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text |  |  |
+| `code` | text |  | `utm_campaign` its links carry; never changes, or what was counted would be lost |
+| `also` | json |  | other `utm_campaign` names counted for it |
+| `links` | json |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `marketing_campaigns_public_id_uq`: `public_id` (unique)
+- `marketing_campaigns_code_uq`: `channel_id`, `code` (unique)
+
+## order_sources
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `order_id` | integer | key, → `orders.id` |  |
+| `source` | text |  |  |
+| `campaign` | text |  |  |

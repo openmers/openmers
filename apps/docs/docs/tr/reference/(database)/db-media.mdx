@@ -1,0 +1,64 @@
+---
+title: "Tablolar: Medya"
+description: "digital_assets, media, media_channels"
+sidebar:
+  label: "Medya"
+---
+
+## digital_assets
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `variant_id` | integer | → `product_variants.id` |  |
+| `media_id` | integer | → `media.id` |  |
+| `version` | integer |  |  |
+| `label` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `digital_assets_variant_idx`: `variant_id`, `version`
+- `digital_assets_media_idx`: `media_id`
+
+## media
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `status` | text |  | `pending`, `ready`, `rejected` |
+| `bucket` | text |  | `public`, `private` |
+| `key` | text |  | content-addressed path |
+| `file_name` | text | boş olabilir | sanitized basename of the uploaded file; null for rows created before the column existed |
+| `alt` | text | boş olabilir | describes the picture for screen readers and search engines; one text for every language |
+| `folder` | text | boş olabilir | the merchant's own grouping in the library, e.g. "Banners" |
+| `mime` | text | boş olabilir |  |
+| `bytes` | integer | boş olabilir |  |
+| `width` | integer | boş olabilir |  |
+| `height` | integer | boş olabilir |  |
+| `sizes` | json | boş olabilir | generated width ladder, e.g. [320, 640, 1000] |
+| `owner_kind` | text | boş olabilir | owner of the personalization image; no FK (polymorphic) · `cart`, `order` |
+| `owner_id` | integer | boş olabilir |  |
+| `poster_media_id` | integer | boş olabilir, → `media.id` |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `media_public_id_uq`: `public_id` (tek)
+- `media_bucket_key_uq`: `bucket`, `key` (tek)
+- `media_status_created_idx`: `status`, `created_at`
+- `media_owner_idx`: `owner_kind`, `owner_id`
+
+## media_channels
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `media_id` | integer | anahtar, → `media.id` |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `media_channels_channel_idx`: `channel_id`, `media_id`

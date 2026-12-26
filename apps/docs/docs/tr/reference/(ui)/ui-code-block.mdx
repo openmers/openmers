@@ -1,0 +1,51 @@
+---
+title: "Code block"
+description: "Renkli ve kopyalama düğmeli birkaç satır kod."
+sidebar:
+  label: "Code block"
+---
+
+![Code block](/components/ui-code-block.webp)
+
+## Örnek
+
+```tsx
+import { CodeBlock } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <CodeBlock
+      snippets={[
+        {
+          label: "app.json",
+          language: "json",
+          code: '{\n  "name": "Packing list",\n  "version": "1.0.0"\n}',
+        },
+      ]}
+    />
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### CodeBlock
+
+```ts
+function CodeBlock(props: ComponentProps<"div"> & {
+  snippets: CodeSnippet[];
+  hideLabels?: boolean;
+}): JSX.Element | null;
+```
+
+### CodeSnippet
+
+```ts
+type CodeSnippet = {
+  label: string;
+  language: string;
+  code: string;
+  hideLineNumbers?: boolean;
+  hideCopy?: boolean;
+};
+```

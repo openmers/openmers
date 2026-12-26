@@ -1,0 +1,33 @@
+---
+title: "Switch"
+description: "Turns something on or off at once."
+sidebar:
+  label: "Switch"
+---
+
+![Switch](/components/ui-switch.webp)
+
+## Example
+
+```tsx
+import { Label, Switch } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex items-center gap-2">
+      <Switch id="live" defaultChecked />
+      <Label htmlFor="live">Show in the shop</Label>
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### Switch
+
+```ts
+function Switch(props: Omit<ComponentProps<typeof BaseSwitch>, "size"> & {
+  size?: "small" | "base";
+}): JSX.Element;
+```

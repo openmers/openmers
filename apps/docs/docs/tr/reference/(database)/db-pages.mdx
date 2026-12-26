@@ -1,0 +1,55 @@
+---
+title: "Tablolar: Sayfalar"
+description: "page_channels, page_translations, pages"
+sidebar:
+  label: "Sayfalar"
+---
+
+## page_channels
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `page_id` | integer | anahtar, → `pages.id` |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `page_channels_channel_idx`: `channel_id`, `page_id`
+
+## page_translations
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `page_id` | integer | anahtar, → `pages.id` |  |
+| `lang` | text | anahtar |  |
+| `title` | text |  |  |
+| `slug` | text |  |  |
+| `body_md` | text | varsayılanı var |  |
+| `seo_title` | text | boş olabilir |  |
+| `seo_description` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `page_translations_slug_uq`: `lang`, `slug` (tek)
+
+## pages
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `status` | text | varsayılanı var |  |
+| `published_at` | integer | boş olabilir |  |
+| `robots` | text | boş olabilir |  |
+| `version` | integer | varsayılanı var |  |
+| `deleted_at` | integer | boş olabilir |  |
+| `custom_fields` | json | boş olabilir | values of the shop's own fields, by key (`field_definitions`) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `pages_public_id_uq`: `public_id` (tek)

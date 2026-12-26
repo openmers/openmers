@@ -1,0 +1,33 @@
+---
+title: "Command"
+description: "One command for the terminal."
+sidebar:
+  label: "Command"
+---
+
+![Command](/components/ui-command.webp)
+
+## Example
+
+```tsx
+import { Command, Copy } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Command>
+      <code>pnpm app new packing-list</code>
+      <Copy className="ms-auto" content="pnpm app new packing-list" />
+    </Command>
+  )
+}
+```
+
+## Parts and props
+
+### Command
+
+One terminal command on the dark chrome, usually with a `Copy` button after it.
+
+```ts
+function Command(props: ComponentProps<"div">): JSX.Element;
+```

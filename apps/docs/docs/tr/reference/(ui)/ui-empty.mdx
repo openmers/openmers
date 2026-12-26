@@ -1,0 +1,48 @@
+---
+title: "Empty"
+description: "Liste boşken gösterilen metin."
+sidebar:
+  label: "Empty"
+---
+
+![Empty](/components/ui-empty.webp)
+
+## Örnek
+
+```tsx
+import { Button, Empty } from "@openmers/ui"
+import { Package } from "@openmers/ui/icons"
+
+export default function Example() {
+  return (
+    <Empty
+      icon={Package}
+      title="No orders to pack"
+      description="New orders appear here by themselves."
+    >
+      <Button variant="secondary">Read how it works</Button>
+    </Empty>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Empty
+
+What a list says, and offers, while it has nothing in it.
+
+```ts
+function Empty(props: {
+  icon?: ComponentType<{
+    className?: string;
+    "aria-hidden"?: boolean;
+  }>;
+  title: ReactNode;
+  /** What belongs here, or what to do next. */
+  description?: ReactNode;
+  /** The way on: a button, or a few choices. */
+  children?: ReactNode;
+  className?: string;
+}): JSX.Element;
+```

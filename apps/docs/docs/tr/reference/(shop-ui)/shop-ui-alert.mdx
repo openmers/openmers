@@ -1,0 +1,57 @@
+---
+title: "Alert"
+description: "Alıcının kaçırmaması gereken ileti."
+sidebar:
+  label: "Alert"
+---
+
+![Alert](/components/shop-ui-alert.webp)
+
+## Örnek
+
+```tsx
+import { Alert, AlertDescription, AlertTitle } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <Alert>
+      <AlertTitle>Ordered before noon, shipped today</AlertTitle>
+      <AlertDescription>Orders after that leave the next working day.</AlertDescription>
+    </Alert>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Alert
+
+```ts
+function Alert(props: ComponentProps<"div"> & VariantProps<typeof alertVariants>): JSX.Element;
+```
+
+### AlertAction
+
+```ts
+function AlertAction(props: ComponentProps<"div">): JSX.Element;
+```
+
+### AlertDescription
+
+```ts
+function AlertDescription(props: ComponentProps<"div">): JSX.Element;
+```
+
+### AlertTitle
+
+```ts
+function AlertTitle(props: ComponentProps<"div">): JSX.Element;
+```
+
+### alertVariants
+
+```ts
+const alertVariants: (props?: ({
+  variant?: "default" | "destructive" | null | undefined;
+}) | undefined) => string;
+```

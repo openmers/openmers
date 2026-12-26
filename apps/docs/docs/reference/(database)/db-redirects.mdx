@@ -1,0 +1,25 @@
+---
+title: "Tables: Redirects"
+description: "redirects"
+sidebar:
+  label: "Redirects"
+---
+
+## redirects
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `from_path` | text |  |  |
+| `to_path` | text |  |  |
+| `status` | integer |  |  |
+| `hits` | integer | has a default |  |
+| `source` | text |  | `manual`, `import`, `auto` |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `redirects_channel_from_uq`: `channel_id`, `from_path` (unique)
+- `redirects_channel_to_idx`: `channel_id`, `to_path`

@@ -1,0 +1,33 @@
+---
+title: "How do you see who changed what?"
+description: "The audit log records every change by staff, API keys, the assistant and apps, and shows if someone altered it."
+sidebar:
+  label: "Audit log"
+---
+
+Every change in the admin leaves a line in the audit log. Open it under **Settings → Audit log**.
+
+## What does a line hold?
+
+- who did it: a person, an API key, the assistant or an app
+- what was done, and to which record
+- the values before and after
+- when, and in which channel
+
+E-mail addresses and phone numbers in it are masked. Passwords and keys are never written.
+
+## Which changes are in it?
+
+All of them: prices, stock, orders, refunds, customers, settings, roles and staff. The line is written in the same step as the change, so one cannot exist without the other.
+
+## Can someone change the log afterwards?
+
+Not without it showing. Each line carries a hash of the one before it, and once a day the newest hash is signed. If a line is altered or removed, the chain no longer fits. Nobody can edit the log in the admin, not even the owner.
+
+## How long is it kept?
+
+Two years. Older lines are first written to an archive file in your storage and then removed from the database.
+
+## How do developers write to it?
+
+Every function of the core that changes something adds its line. How to do that in your own code stands in [Services](/develop/core-services), and the calls to read it in the [Admin API](/reference/admin-audit).

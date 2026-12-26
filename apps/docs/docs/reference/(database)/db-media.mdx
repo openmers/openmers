@@ -1,0 +1,64 @@
+---
+title: "Tables: Media"
+description: "digital_assets, media, media_channels"
+sidebar:
+  label: "Media"
+---
+
+## digital_assets
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `variant_id` | integer | → `product_variants.id` |  |
+| `media_id` | integer | → `media.id` |  |
+| `version` | integer |  |  |
+| `label` | text | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `digital_assets_variant_idx`: `variant_id`, `version`
+- `digital_assets_media_idx`: `media_id`
+
+## media
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `status` | text |  | `pending`, `ready`, `rejected` |
+| `bucket` | text |  | `public`, `private` |
+| `key` | text |  | content-addressed path |
+| `file_name` | text | may be empty | sanitized basename of the uploaded file; null for rows created before the column existed |
+| `alt` | text | may be empty | describes the picture for screen readers and search engines; one text for every language |
+| `folder` | text | may be empty | the merchant's own grouping in the library, e.g. "Banners" |
+| `mime` | text | may be empty |  |
+| `bytes` | integer | may be empty |  |
+| `width` | integer | may be empty |  |
+| `height` | integer | may be empty |  |
+| `sizes` | json | may be empty | generated width ladder, e.g. [320, 640, 1000] |
+| `owner_kind` | text | may be empty | owner of the personalization image; no FK (polymorphic) · `cart`, `order` |
+| `owner_id` | integer | may be empty |  |
+| `poster_media_id` | integer | may be empty, → `media.id` |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `media_public_id_uq`: `public_id` (unique)
+- `media_bucket_key_uq`: `bucket`, `key` (unique)
+- `media_status_created_idx`: `status`, `created_at`
+- `media_owner_idx`: `owner_kind`, `owner_id`
+
+## media_channels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `media_id` | integer | key, → `media.id` |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `media_channels_channel_idx`: `channel_id`, `media_id`

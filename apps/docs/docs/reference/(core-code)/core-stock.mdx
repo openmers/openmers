@@ -1,0 +1,1380 @@
+---
+title: "Core: Stock"
+description: "Levels, locations, holds and transfers."
+sidebar:
+  label: "Stock"
+---
+
+```ts
+import { bucketChanged } from "@openmers/core"
+```
+
+## Functions
+
+### adjustStock
+
+Manual adjustment: level + `stock_movements` + audit (+ `reindex` if the bucket changed) in the &#42;&#42;same&#42;&#42; `atomic()`. If the row is missing it is opened at zero. If the resulting `on_hand` is negative no row is written (`INVALID_INPUT`); a decrease below `reserved` is refused the same way (`CONFLICT`). Conditional rows come before the update and are bound to the same condition as the update; no write can interleave within the same transaction, so both hold or neither does.
+
+```ts
+function adjustStock(ctx: StockCtx, input: AdjustStockInput): Promise<{
+  applied: true;
+}>;
+```
+
+### auditReserved
+
+Read-only consistency report for stock counters. Never corrects:
+
+- `reserved` is recomputed from open reservations plus unshipped order lines;
+
+- `on_hand` is compared with the on-hand-affecting `stock_movements`.
+
+Pages over the `(variant_id, location_id)` primary key so a job tick stays small; no `IN` list is built, so D1's bound-parameter limit is not a concern.
+
+```ts
+function auditReserved(p: Pick<Platform, "db">, input?: AuditReservedInput): Promise<AuditReservedResult>;
+```
+
+### bucketChanged
+
+Whether the bucket changed; `reindex` is only produced then (no cache churn under heavy sales).
+
+```ts
+function bucketChanged(before: number, after: number, thresholds?: BucketThresholds): boolean;
+```
+
+### cancelStockOrder
+
+Calls the order off; units of a transfer that did not arrive go back to its source.
+
+```ts
+function cancelStockOrder(ctx: StockCtx, input: Ref): Promise<void>;
+```
+
+### changeUnitFactor
+
+Changes a variant's `unit_factor`. The write is conditional: when the variant has an open reservation or an order line in a non-cancelled order, nothing is written and the call fails with `CONFLICT`, because those rows computed their stock units with the old factor. Setting the same value is a no-op; an unknown or deleted variant is `NOT_FOUND`.
+
+```ts
+function changeUnitFactor(ctx: StockCtx, input: ChangeUnitFactorInput): Promise<void>;
+```
+
+### channelAvailableSql
+
+The variant's sellable (`on_hand − reserved − safety`) over the warehouses the channel sells from: linked through `channel_stock_locations` and active. Same rows as the storefront bucket. With `backorder`, what may still be sold after that is included.
+
+```ts
+function channelAvailableSql(variantId: number | SQL, channelId: number | SQL, backorder?: boolean): SQL;
+```
+
+### closeStockOrder
+
+Ends an open order although units are missing; what did not arrive is not stocked anywhere.
+
+```ts
+function closeStockOrder(ctx: StockCtx, input: Ref): Promise<void>;
+```
+
+### commitStock
+
+Subtracts the reserved amount from on-hand (`sale` movement); no effect (`false`) if there is no reservation or it was released.
+
+```ts
+function commitStock(p: Atomic, lines: readonly StockLine[], ref: StockRef, now: number): Promise<boolean>;
+```
+
+### createLocation
+
+Warehouse + its `ctx.channel` link + audit in one `atomic()`. The link is always written so the location never lands outside every channel's scope; `linkLocationToChannel` changes the priority.
+
+```ts
+function createLocation(ctx: StockCtx, input: CreateLocationInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### createStockOrder
+
+A draft transfer or purchase order; no stock moves until it is sent or received.
+
+```ts
+function createStockOrder(ctx: StockCtx, input: CreateStockOrderInput): Promise<{
+  id: string;
+}>;
+```
+
+### createSupplier
+
+```ts
+function createSupplier(ctx: StockCtx, input: SupplierInput): Promise<{
+  id: string;
+}>;
+```
+
+### deleteLocation
+
+Deletes an empty warehouse: it leaves every list and sells nothing, while past orders and stock movements keep pointing at it. The conditions are checked again inside the write, so stock that arrives meanwhile is never lost.
+
+```ts
+function deleteLocation(ctx: StockCtx, publicId: string): Promise<void>;
+```
+
+### getStockLevels
+
+```ts
+function getStockLevels(ctx: Pick<StockCtx, "platform" | "channel">, variantPublicId: string): Promise<StockLevelItem[]>;
+```
+
+### getStockLevelsQuery
+
+The variant's warehouse rows linked to the channel; via the `stock_levels` PK prefix (`assertNoFullScan`).
+
+```ts
+function getStockLevelsQuery(db: Db, channelId: number, variantPublicId: string): Omit<SQLiteSelectBase<"stock_levels", "async" | "sync", unknown, {
+  location: SQLiteColumn<{
+    name: "public_id";
+    tableName: "stock_locations";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  onHand: SQLiteColumn<{
+    name: "on_hand";
+    tableName: "stock_levels";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: true;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  reserved: SQLiteColumn<{
+    name: "reserved";
+    tableName: "stock_levels";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: true;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  held: SQLiteColumn<{
+    name: "safety";
+    tableName: "stock_levels";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+// …
+```
+
+### getStockOrder
+
+One transfer or purchase order with its lines, for the admin.
+
+```ts
+function getStockOrder(ctx: Pick<StockCtx, "platform" | "lang">, publicId: string): Promise<{
+  id: string;
+  number: string;
+  kind: "purchase" | "transfer";
+  status: "cancelled" | "closed" | "draft" | "open";
+  source: {
+    id: string;
+    name: string;
+  } | null;
+  supplier: {
+    id: string;
+    name: string;
+  } | null;
+  location: {
+    id: string;
+    name: string;
+  };
+  currency: string | null;
+  reference: string | null;
+  note: string | null;
+  carrier: string | null;
+  trackingNumber: string | null;
+  expectedAt: number | null;
+  sentAt: number | null;
+  finishedAt: number | null;
+  createdAt: number;
+  version: number;
+  items: {
+    variantId: string;
+    sku: string;
+    quantity: number;
+    received: number;
+    rejected: number;
+    unitCost: number | null;
+    productName: string;
+  }[];
+}>;
+```
+
+### importStockCsv
+
+Stock CSV import (`sku,location,on_hand`): each valid row is an absolute `setStock` write (its own `atomic()`), so one bad row never blocks the others. Errors keep the CSV line and a reason.
+
+```ts
+function importStockCsv(ctx: StockCtx, csv: string, mayWrite?: StockImportMayWrite): Promise<StockImportResult>;
+```
+
+### linkLocationToChannel
+
+Links the warehouse to `ctx.channel` or updates its priority (lower first); `NOT_FOUND` if the warehouse is missing.
+
+```ts
+function linkLocationToChannel(ctx: StockCtx, input: {
+  locationPublicId: string;
+  priority: number;
+}): Promise<void>;
+```
+
+### linkedLowStockConfig
+
+Config for a write spanning these warehouses: every active-linked channel can cross.
+
+```ts
+function linkedLowStockConfig(db: Db, channelId: number, now: number, locationIds: readonly number[]): Promise<StockLowStock>;
+```
+
+### listLocations
+
+Warehouse list (a table with few rows), the one orders leave from first; the channel link is joined via the PK.
+
+```ts
+function listLocations(ctx: Pick<StockCtx, "platform" | "channel">): Promise<LocationItem[]>;
+```
+
+### listStockHistory
+
+```ts
+function listStockHistory(ctx: Pick<StockCtx, "platform" | "channel">, input: StockHistoryInput): Promise<{
+  items: StockHistoryItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### listStockLevels
+
+Admin read: channel stock per variant; `lowOnly` applies the channel's low-stock threshold.
+
+```ts
+function listStockLevels(ctx: Pick<StockCtx, "platform" | "channel" | "lang">, input?: ListStockLevelsInput): Promise<{
+  items: StockLevelRow[];
+  nextCursor: string | null;
+}>;
+```
+
+### listStockLevelsQuery
+
+One row per tracked variant (a level row in one of the channel's linked warehouses), summed over those warehouses — the same rule as the low-stock report. `threshold` keeps variants whose available stock is at or below it. Walks the `stock_levels` PK `(variant_id, …)` in order with a keyset on the variant id (`assertNoFullScan` test).
+
+```ts
+function listStockLevelsQuery(db: Db, channelId: number, input: {
+  cursor?: string;
+  limit?: number;
+  q?: string;
+  lang: string;
+  locationPublicId?: string;
+  threshold?: number;
+  scoped?: SQL;
+}): Omit<SQLiteSelectBase<"stock_levels", "async" | "sync", unknown, {
+  id: SQLiteColumn<{
+    name: "variant_id";
+    tableName: "stock_levels";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  variantId: SQLiteColumn<{
+    name: "public_id";
+    tableName: "product_variants";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  sku: SQLiteColumn<{
+    name: "sku";
+    tableName: "product_variants";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+// …
+```
+
+### listStockOrders
+
+Transfers or purchase orders, newest first.
+
+```ts
+function listStockOrders(ctx: Pick<StockCtx, "platform">, input: ListStockOrdersInput): Promise<{
+  items: {
+    id: string;
+    status: "cancelled" | "closed" | "draft" | "open";
+    location: string;
+    reference: string | null;
+    expectedAt: number | null;
+    createdAt: number;
+    number: string;
+    from: string | null;
+    units: number;
+    done: number;
+  }[];
+  nextCursor: string | null;
+}>;
+```
+
+### listStockOrdersQuery
+
+```ts
+function listStockOrdersQuery(db: Db, input: ListStockOrdersInput & {
+  limit: number;
+}): Omit<SQLiteSelectBase<"stock_orders", "async" | "sync", unknown, {
+  id: SQLiteColumn<{
+    name: "public_id";
+    tableName: "stock_orders";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  seq: SQLiteColumn<{
+    name: "seq";
+    tableName: "stock_orders";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  status: SQLiteColumn<{
+    name: "status";
+    tableName: "stock_orders";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: "cancelled" | "closed" | "draft" | "open";
+    driverParam: string;
+    notNull: true;
+    hasDefault: true;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: ["draft", "open", "closed", "cancelled"];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  source: SQLiteColumn<{
+    name: "name";
+// …
+```
+
+### listSuppliers
+
+```ts
+function listSuppliers(ctx: Pick<StockCtx, "platform">, input?: {
+  q?: string;
+  cursor?: string;
+  limit?: number;
+}): Promise<{
+  items: {
+    id: string;
+    name: string;
+    contactName: string | null;
+    email: string | null;
+    phone: string | null;
+    address: string | null;
+    note: string | null;
+    version: number;
+  }[];
+  nextCursor: string | null;
+}>;
+```
+
+### loadLowStockThreshold
+
+```ts
+function loadLowStockThreshold(db: Db, channelId: number | null): Promise<number>;
+```
+
+### loadLowStockThresholds
+
+Threshold per channel in one settings read; used by the read-model rebuild.
+
+```ts
+function loadLowStockThresholds(db: Db, channelIds: readonly number[]): Promise<Map<number, number>>;
+```
+
+### lowStockConfig
+
+Producer config for one write; the threshold is resolved in SQL with the write.
+
+```ts
+function lowStockConfig(db: Db, channelId: number, now: number): StockLowStock;
+```
+
+### lowStockCrossingGuard
+
+True only when the write crosses the channel's sellable from above the threshold to at-or-below it.
+
+```ts
+function lowStockCrossingGuard(target: LowStockTarget, channelId: number, threshold: number | SQL): SQL;
+```
+
+### lowStockStatements
+
+Conditional `INSERT outbox` rows, one `stock.low` event per crossing variant. `when` is the caller's write guard, so nothing is queued when the stock write itself does not happen.
+
+```ts
+function lowStockStatements(p: Pick<Platform, "db">, config: LowStockConfig, targets: readonly LowStockTarget[], when?: SQL): AtomicStatement[];
+```
+
+### lowStockThresholdSql
+
+Channel → global → code default, resolved inside the write's own SQL (no extra round trip).
+
+```ts
+function lowStockThresholdSql(channelId: number | SQL): SQL;
+```
+
+### opReindexStatements
+
+`reindex` jobs for a reserve (`sign` −1) or release (+1) on these lines: per stock variant, its own product and every live pack or set sold from it, each only when its bucket changes and `guard` holds. They read the level rows &#42;&#42;before&#42;&#42; the write, so put them before the `stock_levels` update.
+
+```ts
+function opReindexStatements(lines: readonly StockLine[], sign: 1 | -1, guard: SQL, now: number): AtomicStatement[];
+```
+
+### parseStockCsv
+
+Parses `sku,location,on_hand` CSV text (header names case-insensitive, any order). Bad rows keep their line and a reason; good rows are returned so the caller can still apply them.
+
+```ts
+function parseStockCsv(text: string): StockCsvParseResult;
+```
+
+### receiveStockOrder
+
+Takes arrived units into the destination; the order closes once every line is accounted for.
+
+```ts
+function receiveStockOrder(ctx: StockCtx, input: ReceiveStockOrderInput): Promise<{
+  status: StockOrderStatus;
+}>;
+```
+
+### releaseStock
+
+Releases the reference's reservation; no effect (`false`) if already released/committed.
+
+```ts
+function releaseStock(p: Atomic, lines: readonly StockLine[], ref: StockRef, now: number): Promise<boolean>;
+```
+
+### reserveStock
+
+Reserves all lines or none; `INSUFFICIENT_STOCK` if short (no rows written).
+
+```ts
+function reserveStock(p: Atomic, lines: readonly StockLine[], ref: StockRef, now: number): Promise<void>;
+```
+
+### resolveStockSettings
+
+Channel → global → code default; a stale row falls back to the code default.
+
+```ts
+function resolveStockSettings(db: Db, channelId: number | null): Promise<StockSettings>;
+```
+
+### sendStockOrder
+
+Draft to open: a transfer takes its units out of the source, a purchase is placed.
+
+```ts
+function sendStockOrder(ctx: StockCtx, input: Ref): Promise<void>;
+```
+
+### setStock
+
+Absolute stock write: level + movement (`units` = new − old, read before the update) + audit (+ `reindex` if the bucket changed) in one `atomic()`. If the row is missing it is opened at zero.
+
+```ts
+function setStock(ctx: StockCtx, input: SetStockInput): Promise<{
+  version: number | null;
+}>;
+```
+
+### stockBucket
+
+Sellable quantity → bucket (pure): `<= 0` → `out`, `<= low` → `low`, otherwise `in_stock`.
+
+```ts
+function stockBucket(available: number, thresholds?: BucketThresholds): StockBucket;
+```
+
+### stockBundlesStatement
+
+Live packs and sets sold from the stock variants `match` picks, for `stockReindexStatements`.
+
+```ts
+function stockBundlesStatement(match: (id: SQL) => SQL): AtomicStatement;
+```
+
+### stockHistoryQuery
+
+Movements of one variant in the channel's warehouses, newest first; walks the level index prefix.
+
+```ts
+function stockHistoryQuery(db: Db, channelId: number, input: StockHistoryInput & {
+  limit: number;
+}): Omit<SQLiteSelectBase<"stock_movements", "async" | "sync", unknown, {
+  id: SQLiteColumn<{
+    name: "id";
+    tableName: "stock_movements";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: true;
+    isPrimaryKey: true;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  at: SQLiteColumn<{
+    name: "created_at";
+    tableName: "stock_movements";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  kind: SQLiteColumn<{
+    name: "kind";
+    tableName: "stock_movements";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: "adjustment" | "erp_sync" | "release" | "reservation" | "return" | "sale" | "transfer";
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: ["adjustment", "reservation", "release", "sale", "return", "transfer", "erp_sync"];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  units: SQLiteColumn<{
+    name: "units";
+    tableName: "stock_movements";
+    dataType: "number";
+// …
+```
+
+### stockOpGuard
+
+The same "all lines hold" condition for the caller's own conditional rows.
+
+```ts
+function stockOpGuard(op: StockOp, lines: readonly StockLine[], ref: StockRef): SQL;
+```
+
+### stockOpStatements
+
+Two statements; each affects either the aggregated line count or 0 (order per op, see above). `extra`: the caller's additional condition (e.g. "reservation still `active`"); both statements are bound to it, so it must only read tables neither statement writes.
+
+```ts
+function stockOpStatements(op: StockOp, lines: readonly StockLine[], ref: StockRef, now: number, extra?: SQL, lowStock?: StockLowStock): AtomicStatement[];
+```
+
+### stockReindexStatements
+
+`reindex` jobs for `delta` units on stock variant `variantId`: its own product and every pack or set sold from it, each only when its bucket changes and `guard` holds. Put them before the level update.
+
+```ts
+function stockReindexStatements(variantId: number, delta: number | SQL, bundles: readonly StockBundle[], input: StockScope & {
+  thresholds: BucketThresholds;
+  now: number;
+  guard: SQL;
+  requestId?: string;
+}): AtomicStatement[];
+```
+
+### toStockBundles
+
+```ts
+function toStockBundles(rows: readonly Record<string, unknown>[]): StockBundle[];
+```
+
+### transferStock
+
+Moves units between two warehouses in one `atomic()`: both levels, one `transfer` movement on each side and one audit row, or nothing. A return may have come back to a warehouse deleted since, so the source may be deleted. What is reserved in the source stays there (`CONFLICT`). A channel that sells from both warehouses gets no low-stock notice, since its total does not move.
+
+```ts
+function transferStock(ctx: StockCtx, input: TransferStockInput): Promise<void>;
+```
+
+### updateLocation
+
+Changes a warehouse, its place in the channel and writes the audit row in one `atomic()`.
+
+```ts
+function updateLocation(ctx: StockCtx, { locationPublicId, patch }: UpdateLocationInput): Promise<{
+  changed: boolean;
+}>;
+```
+
+### updateStockOrder
+
+Details of an order that is not finished; the lines only while it is a draft.
+
+```ts
+function updateStockOrder(ctx: StockCtx, input: UpdateStockOrderInput): Promise<void>;
+```
+
+### updateStockSettings
+
+Writes only the provided keys to the request channel; each write is audited by `setSetting`.
+
+```ts
+function updateStockSettings(ctx: StockCtx, patch: StockSettingsPatch): Promise<StockSettings>;
+```
+
+### variantDeltas
+
+Sum the write quantities per variant so a multi-warehouse line can cross its variant threshold.
+
+```ts
+function variantDeltas(lines: readonly {
+  variantId: number;
+  quantity: number;
+}[], sign: 1 | -1): LowStockTarget[];
+```
+
+## Errors and classes
+
+### StockError
+
+Expected stock errors are typed errors carrying a `code` (same pattern as the catalog).
+
+```ts
+class StockError extends DomainError<StockErrorCode> {
+  readonly code: StockErrorCode;
+  constructor(code: StockErrorCode, message: string);
+}
+```
+
+## Values
+
+### DEFAULT_BUCKET_THRESHOLDS
+
+```ts
+const DEFAULT_BUCKET_THRESHOLDS: BucketThresholds;
+```
+
+### DEFAULT_LOW_STOCK_THRESHOLD
+
+Lowest sellable quantity the channel marks `low`; 0 disables the `low` bucket.
+
+```ts
+const DEFAULT_LOW_STOCK_THRESHOLD: number;
+```
+
+### MAX_LOW_STOCK_THRESHOLD
+
+```ts
+const MAX_LOW_STOCK_THRESHOLD = 10000;
+```
+
+### STOCK_IMPORT_MAX_ROWS
+
+Rows of one request: each takes up to 9 queries of the 1000 Cloudflare D1 allows per invocation.
+
+```ts
+const STOCK_IMPORT_MAX_ROWS = 100;
+```
+
+### STOCK_LOW_EVENT
+
+Outbox event the notify handler consumes; see `handlers/lowStockAdmin.ts`.
+
+```ts
+const STOCK_LOW_EVENT = "stock.low";
+```
+
+### STOCK_LOW_STOCK_THRESHOLD_KEY
+
+```ts
+const STOCK_LOW_STOCK_THRESHOLD_KEY = "stock.lowStockThreshold";
+```
+
+### STOCK_NOTE_MAX
+
+```ts
+const STOCK_NOTE_MAX = 300;
+```
+
+### STOCK_ORDER_MAX_ITEMS
+
+Lines in one order: every line adds a few statements to one write.
+
+```ts
+const STOCK_ORDER_MAX_ITEMS = 100;
+```
+
+### commitStatements
+
+```ts
+const commitStatements: (lines: readonly StockLine[], ref: StockRef, now: number) => AtomicStatement[];
+```
+
+### deleteSupplier
+
+Hides the supplier; its past purchase orders keep its name.
+
+```ts
+const deleteSupplier: (ctx: StockCtx, input: {
+  id: string;
+  version: number;
+}) => Promise<void>;
+```
+
+### releaseStatements
+
+```ts
+const releaseStatements: (...args: OpArgs) => AtomicStatement[];
+```
+
+### reserveStatements
+
+```ts
+const reserveStatements: (...args: OpArgs) => AtomicStatement[];
+```
+
+### stockReasons
+
+Why a person changed the stock; shown in the variant's stock history.
+
+```ts
+const stockReasons: readonly ["correction", "count", "received", "returned", "damaged", "lost", "giveaway", "other"];
+```
+
+### stockSettingsPatchSchema
+
+```ts
+const stockSettingsPatchSchema: z.ZodObject<{
+  lowStockThreshold: z.ZodOptional<z.ZodNumber>;
+}, z.core.$strip>;
+```
+
+### updateSupplier
+
+Replaces the supplier's details.
+
+```ts
+const updateSupplier: (ctx: StockCtx, input: SupplierInput & {
+  id: string;
+  version: number;
+}) => Promise<void>;
+```
+
+## Types
+
+### AdjustStockInput
+
+```ts
+type AdjustStockInput = StockOrigin & {
+  variantPublicId: string;
+  locationPublicId: string;
+  /** Signed `on_hand` delta (count correction); cannot be 0. */
+  delta: number;
+  thresholds?: BucketThresholds;
+};
+```
+
+### AuditReservedCursor
+
+Position of the last level checked; feed it back as `cursor` on the next tick.
+
+```ts
+type AuditReservedCursor = {
+  variantId: number;
+  locationId: number;
+};
+```
+
+### AuditReservedInput
+
+```ts
+type AuditReservedInput = {
+  /** Continue after this `(variant, location)` pair (exclusive). */
+  cursor?: AuditReservedCursor;
+  /** Levels per call; default and maximum 100. */
+  limit?: number;
+};
+```
+
+### AuditReservedResult
+
+```ts
+type AuditReservedResult = {
+  checked: number;
+  drifts: StockDrift[];
+  /** `null` when every level has been visited. */
+  nextCursor: AuditReservedCursor | null;
+};
+```
+
+### BucketThresholds
+
+```ts
+type BucketThresholds = {
+  /** `low` if sellable is equal to or less than this number (and > 0). */
+  low: number;
+};
+```
+
+### ChangeUnitFactorInput
+
+```ts
+type ChangeUnitFactorInput = {
+  variantPublicId: string;
+  /** Bundle factor; at least 1 (04-stok §8). */
+  unitFactor: number;
+};
+```
+
+### CreateLocationInput
+
+```ts
+type CreateLocationInput = {
+  name: string;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  city?: string | null;
+  region?: string | null;
+  district?: string | null;
+  postalCode?: string | null;
+  /** ISO 3166-1 alpha-2. */
+  countryCode?: string | null;
+  active?: boolean;
+  pickupEnabled?: boolean;
+  /** Mails the orders that leave from here to whoever packs them. */
+  fulfillmentEmail?: string | null;
+  /** Priority of the link to `ctx.channel` (lower first); defaults to 0. */
+  channelPriority?: number;
+};
+```
+
+### CreateStockOrderInput
+
+```ts
+type CreateStockOrderInput = StockOrderDetails & {
+  kind: StockOrderKind;
+  /** Transfers: the warehouse the goods leave. */
+  sourceLocationPublicId?: string;
+  /** Purchase orders. */
+  supplierId?: string | null;
+  currency?: string;
+  locationPublicId: string;
+  items: StockOrderItemInput[];
+};
+```
+
+### ListStockLevelsInput
+
+```ts
+type ListStockLevelsInput = {
+  cursor?: string;
+  limit?: number;
+  q?: string;
+  lowOnly?: boolean;
+  /** Only this warehouse; the counts are then its own. */
+  locationPublicId?: string;
+  /** Admin `products` record policy; variants of products outside it are left out. */
+  scoped?: SQL;
+};
+```
+
+### ListStockOrdersInput
+
+```ts
+type ListStockOrdersInput = {
+  kind: StockOrderKind;
+  status?: StockOrderStatus;
+  cursor?: string;
+  limit?: number;
+  /** Channels the reader may see; an order shows when one of them sells from its warehouse. */
+  channelIds?: readonly number[];
+};
+```
+
+### LocationItem
+
+```ts
+type LocationItem = {
+  publicId: string;
+  name: string;
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  region: string | null;
+  district: string | null;
+  postalCode: string | null;
+  countryCode: string | null;
+  active: boolean;
+  pickupEnabled: boolean;
+  fulfillmentEmail: string | null;
+  /** The priority if linked to `ctx.channel`, otherwise `null`. */
+  channelPriority: number | null;
+};
+```
+
+### LowStockConfig
+
+```ts
+type LowStockConfig = {
+  channelId: number;
+  /** 0 disables the low bucket (04-stok §5), so no crossing is reported. */
+  threshold: number | SQL;
+  now: number;
+};
+```
+
+### LowStockTarget
+
+One variant and how this write changes its sellable quantity (negative reduces it). `locationId` is the written warehouse; without it the delta is taken as already within the channel.
+
+```ts
+type LowStockTarget = {
+  variantId: number;
+  delta: number | SQL;
+  locationId?: number | SQL;
+};
+```
+
+### ReceiveStockOrderInput
+
+```ts
+type ReceiveStockOrderInput = Ref & {
+  items: {
+    variantPublicId: string;
+    received: number;
+    rejected?: number;
+  }[];
+};
+```
+
+### SetStockInput
+
+```ts
+type SetStockInput = StockOrigin & {
+  variantPublicId: string;
+  locationPublicId: string;
+  /** Absolute on-hand quantity (count / ERP); `reserved` is left untouched (04-stok §4). */
+  onHand?: number;
+  /** Units held back from sale: a safety buffer, damaged goods and goods under quality control. */
+  safety?: number;
+  damaged?: number;
+  quality?: number;
+  /** Shelf or bin name in this warehouse; `null` clears it. */
+  bin?: string | null;
+  /** A count: refused with `CONFLICT` when the on-hand quantity is no longer the one counted against. */
+  expectedOnHand?: number;
+  refType?: "manual" | "import";
+  /** If given, the write is conditional on this version (`version` protected); `CONFLICT` on mismatch. */
+  version?: number;
+  thresholds?: BucketThresholds;
+};
+```
+
+### StockBucket
+
+The storefront never sees exact quantities; the bucket lives in `catalog_index.stock_bucket`.
+
+```ts
+type StockBucket = "in_stock" | "low" | "out";
+```
+
+### StockBundle
+
+```ts
+type StockBundle = {
+  id: number;
+  baseVariantId: number;
+  unitFactor: number;
+};
+```
+
+### StockCsvRowError
+
+A row (or the header) that could not be applied; `line` is the 1-based physical CSV line.
+
+```ts
+type StockCsvRowError = {
+  line: number;
+  message: string;
+};
+```
+
+### StockCtx
+
+The `Ctx` part of stock writes (same as the catalog; audit actor via `auditActorOf`).
+
+```ts
+type StockCtx = CatalogCtx;
+```
+
+### StockDrift
+
+One read-only finding: what the counter says versus what the ledger says.
+
+```ts
+type StockDrift = {
+  variantId: number;
+  locationId: number;
+  kind: "reserved" | "on_hand";
+  stored: number;
+  expected: number;
+};
+```
+
+### StockErrorCode
+
+```ts
+type StockErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT" | "INSUFFICIENT_STOCK";
+```
+
+### StockHistoryInput
+
+```ts
+type StockHistoryInput = {
+  variantPublicId: string;
+  locationPublicId?: string;
+  cursor?: string;
+  limit?: number;
+};
+```
+
+### StockHistoryItem
+
+```ts
+type StockHistoryItem = {
+  id: string;
+  at: number;
+  kind: (typeof stockMovements.$inferSelect)["kind"];
+  location: string;
+  /** Changes of the physical, the reserved and the held back quantity. */
+  onHand: number;
+  reserved: number;
+  unavailable: number;
+  reason: string | null;
+  note: string | null;
+  actorType: string | null;
+  actorName: string | null;
+  /** The order behind the change, when there is one. */
+  order: {
+    publicId: string;
+    number: string;
+  } | null;
+  /** The transfer or purchase order behind it. */
+  stockOrder: {
+    publicId: string;
+    number: string;
+    kind: StockOrderKind;
+  } | null;
+};
+```
+
+### StockImportMayWrite
+
+Per-row permission check (record access scope); `false` reports the row as not found.
+
+```ts
+type StockImportMayWrite = (variantPublicId: string, locationPublicId: string) => Promise<boolean>;
+```
+
+### StockImportResult
+
+```ts
+type StockImportResult = {
+  /** Non-blank data rows after the header. */
+  total: number;
+  applied: number;
+  /** Every row that was not applied, sorted by line. */
+  errors: StockCsvRowError[];
+};
+```
+
+### StockLevelItem
+
+```ts
+type StockLevelItem = {
+  location: string;
+  onHand: number;
+  reserved: number;
+  /** Held back as a buffer; `damaged` and `quality` are held back too. */
+  safety: number;
+  damaged: number;
+  quality: number;
+  bin: string | null;
+  /** On its way here with an open transfer or purchase order. */
+  incoming: number;
+  /** `on_hand − reserved` without everything held back (04-stok §1). */
+  available: number;
+  version: number;
+};
+```
+
+### StockLevelRow
+
+```ts
+type StockLevelRow = {
+  variantId: string;
+  sku: string;
+  productName: string;
+  onHand: number;
+  reserved: number;
+  /** Damaged, under quality control or kept as a safety buffer. */
+  unavailable: number;
+  /** Set when the list is of one warehouse. */
+  bin: string | null;
+  /** `on_hand − reserved − safety` summed over the channel's warehouses. */
+  available: number;
+};
+```
+
+### StockLine
+
+Reserve/release/commit line; internal ids (checkout knows them from the cart line).
+
+```ts
+type StockLine = {
+  variantId: number;
+  locationId: number;
+  quantity: number;
+};
+```
+
+### StockLowStock
+
+Caller helper: the event config with the platform database attached. `channels` lists every channel selling from the written warehouses; without it only `channelId` is checked.
+
+```ts
+type StockLowStock = LowStockConfig & {
+  db: Db;
+  channels?: readonly number[];
+};
+```
+
+### StockOp
+
+Stock operation statements. Added to another `atomic()` (checkout reservation, shipment); they do not write on their own.
+
+&#42;&#42;All or nothing, without throwing.&#42;&#42; Each operation is two statements: a single `UPDATE stock_levels` and a single `INSERT stock_movements ... SELECT ... WHERE G`. `G` combines the condition of all lines in a single `NOT EXISTS` subquery and is not tied to the outer row: it is evaluated once per statement, before any rows change. If even one line fails, both statements return 0 rows; if all hold, both return the (summed) line count. If lines were split into separate `UPDATE`s, the first line's write would change the condition of the next ones; hence a single statement.
+
+Both statements must see the same `G`: the first statement does not touch the table `G` reads. In `reserve`, `G` only reads `stock_levels` (sellable) → movement first, then `UPDATE`. In `release`/`commit`, `G` only reads `stock_movements` (the reference has a reservation, no release/commit: double release is impossible) → `UPDATE` first, then movement. In these, if `reserved`/`on_hand` goes negative (inconsistent data) `stock_levels_counts_ck` fails and the whole batch is rolled back. Low-stock and catalog `reindex` rows go before the `UPDATE` (they read the level rows before it). The caller checks the count of the last statement; it binds its own rows with `stockOpGuard`, &#42;&#42;before&#42;&#42; these statements, to the same condition.
+
+Ids and quantities are validated safe integers and are embedded in SQL as &#42;&#42;literals&#42;&#42;: so that D1's per-statement bound parameter limit (100) does not cap the line count (no injection, only values passing `Number.isSafeInteger`).
+
+```ts
+type StockOp = "reserve" | "release" | "commit";
+```
+
+### StockOrderItemInput
+
+```ts
+type StockOrderItemInput = {
+  variantPublicId: string;
+  quantity: number;
+  /** Purchase orders: what the supplier asks per unit, in minor units of `currency`. */
+  unitCost?: number | null;
+};
+```
+
+### StockOrderKind
+
+```ts
+type StockOrderKind = (typeof stockOrders.$inferSelect)["kind"];
+```
+
+### StockOrderStatus
+
+```ts
+type StockOrderStatus = (typeof stockOrders.$inferSelect)["status"];
+```
+
+### StockReason
+
+```ts
+type StockReason = (typeof stockReasons)[number];
+```
+
+### StockRef
+
+`stock_movements.ref_type` (narrow fixed list) + internal `id` (never exposed by the API). `id` may also be a subquery yielding the id of a row written in the same `atomic()` (same pattern as promotion usage).
+
+```ts
+type StockRef = {
+  type: "reservation" | "order" | "fulfillment" | "return" | "import" | "manual";
+  id: number | SQL;
+};
+```
+
+### StockSettings
+
+```ts
+type StockSettings = {
+  lowStockThreshold: number;
+};
+```
+
+### StockSettingsPatch
+
+```ts
+type StockSettingsPatch = z.infer<typeof stockSettingsPatchSchema>;
+```
+
+### SupplierInput
+
+```ts
+type SupplierInput = {
+  name: string;
+  contactName?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  note?: string | null;
+};
+```
+
+### TransferStockInput
+
+```ts
+type TransferStockInput = StockOrigin & {
+  variantPublicId: string;
+  fromLocationPublicId: string;
+  toLocationPublicId: string;
+  /** Units moved; positive. */
+  quantity: number;
+};
+```
+
+### UpdateLocationInput
+
+`channelPriority` changes the order of `ctx.channel`; what is left out stays as it is.
+
+```ts
+type UpdateLocationInput = {
+  locationPublicId: string;
+  patch: Partial<CreateLocationInput>;
+};
+```
+
+### UpdateStockOrderInput
+
+```ts
+type UpdateStockOrderInput = StockOrderDetails & {
+  id: string;
+  version: number;
+  /** Drafts only: replaces every line. */
+  items?: StockOrderItemInput[];
+};
+```

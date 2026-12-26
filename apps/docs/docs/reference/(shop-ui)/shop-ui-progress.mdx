@@ -1,0 +1,26 @@
+---
+title: "Progress"
+description: "How far something is."
+sidebar:
+  label: "Progress"
+---
+
+![Progress](/components/shop-ui-progress.webp)
+
+## Example
+
+```tsx
+import { Progress } from "@openmers/shop-ui"
+
+export default function Example() {
+  return <Progress value={70} aria-label="Until free shipping" />
+}
+```
+
+## Parts and props
+
+### Progress
+
+```ts
+function Progress(props: ComponentProps<typeof ProgressPrimitive.Root>): JSX.Element;
+```

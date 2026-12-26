@@ -1,0 +1,271 @@
+---
+title: "Çekirdek: Arama motorları"
+description: "Yönlendirmeler, site haritaları ve sayfa verisi."
+sidebar:
+  label: "Arama motorları"
+---
+
+```ts
+import { createRedirect } from "@openmers/core"
+```
+
+## İşlevler
+
+### auditActorOf
+
+`audit_log` actor types; anonymous/customer cannot write redirects, recorded as system.
+
+```ts
+function auditActorOf(ctx: SeoAdminCtx): AuditActor;
+```
+
+### createRedirect
+
+Redirect + audit in one `atomic()`, with chains collapsed: rows that pointed at the new source now point where the new redirect goes, and a target that is itself a source resolves to its target.
+
+```ts
+function createRedirect(ctx: SeoAdminCtx, input: CreateRedirectInput, options?: {
+  purge?: boolean;
+}): Promise<{
+  fromPath: string;
+  toPath: string;
+  status: RedirectStatus;
+}>;
+```
+
+### decodeRedirectCursor
+
+```ts
+function decodeRedirectCursor(value: string): RedirectCursor;
+```
+
+### deleteRedirect
+
+Deletes one channel redirect and records the audit entry only when the row existed.
+
+```ts
+function deleteRedirect(ctx: SeoAdminCtx, input: {
+  fromPath: string;
+}): Promise<{
+  fromPath: string;
+}>;
+```
+
+### encodeRedirectCursor
+
+```ts
+function encodeRedirectCursor(cursor: RedirectCursor): string;
+```
+
+### importRedirects
+
+Up to 250 manual import rows, one result per row: an existing source, an invalid path or a self-reference is skipped instead of failing the whole import. Rows are stored with `source: "import"`.
+
+```ts
+function importRedirects(ctx: SeoAdminCtx, rows: readonly ImportRedirectInput[]): Promise<ImportRedirectsResult>;
+```
+
+### listRedirects
+
+Keyset page over the request channel's redirects, `(updated_at, from_path)` descending.
+
+```ts
+function listRedirects(ctx: Pick<SeoAdminCtx, "platform" | "channel">, input?: ListRedirectsInput): Promise<{
+  items: RedirectListItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### lookupRedirect
+
+One indexed lookup on `(channel_id, from_path)` for the storefront: `{ to, status }` or null. `hits` is deliberately not updated here; the shop read path is read-only.
+
+```ts
+function lookupRedirect(ctx: Pick<SeoAdminCtx, "platform" | "channel">, path: string): Promise<{
+  to: string;
+  status: RedirectStatus;
+} | null>;
+```
+
+### normalizePath
+
+One canonical redirect path: starts with `/`, has no scheme/host, no query and no fragment, at most 500 characters. The trailing slash is stripped (`/` stays). The result is percent-encoded the way a browser sends it (`/ürün` and `/%c3%bcr%C3%BCn` both become `/%C3%BCr%C3%BCn`), never twice.
+
+```ts
+function normalizePath(input: string): string;
+```
+
+### pathForms
+
+Every form a stored row may hold for this path: the encoded one, plus the as-given and decoded forms written before paths were encoded. Throws like `normalizePath`, except on the encoded length.
+
+```ts
+function pathForms(input: string): string[];
+```
+
+### redirectPageSize
+
+```ts
+function redirectPageSize(limit: number | undefined): number;
+```
+
+### updateRedirect
+
+Retargets one channel redirect and/or changes its status, with the same validation and one-hop chain collapsing as `createRedirect`; the source path itself is the row key and cannot change.
+
+```ts
+function updateRedirect(ctx: SeoAdminCtx, input: UpdateRedirectInput): Promise<{
+  fromPath: string;
+  toPath: string;
+  status: RedirectStatus;
+}>;
+```
+
+## Hatalar ve sınıflar
+
+### SeoAdminError
+
+```ts
+class SeoAdminError extends DomainError<SeoAdminErrorCode> {
+  readonly code: SeoAdminErrorCode;
+  constructor(code: SeoAdminErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### REDIRECT_IMPORT_MAX
+
+```ts
+const REDIRECT_IMPORT_MAX = 250;
+```
+
+### REDIRECT_PAGE_DEFAULT
+
+```ts
+const REDIRECT_PAGE_DEFAULT = 50;
+```
+
+### REDIRECT_PAGE_MAX
+
+```ts
+const REDIRECT_PAGE_MAX = 100;
+```
+
+## Türler
+
+### CreateRedirectInput
+
+```ts
+type CreateRedirectInput = {
+  fromPath: string;
+  toPath: string;
+  status?: RedirectStatus;
+  source?: RedirectSource;
+};
+```
+
+### ImportRedirectInput
+
+```ts
+type ImportRedirectInput = {
+  fromPath: string;
+  toPath: string;
+  status?: RedirectStatus;
+};
+```
+
+### ImportRedirectResult
+
+```ts
+type ImportRedirectResult = {
+  index: number;
+  fromPath: string;
+  status: "created" | "skipped";
+  reason?: string;
+};
+```
+
+### ImportRedirectsResult
+
+```ts
+type ImportRedirectsResult = {
+  items: ImportRedirectResult[];
+  created: number;
+  skipped: number;
+};
+```
+
+### ListRedirectsInput
+
+```ts
+type ListRedirectsInput = {
+  cursor?: string;
+  limit?: number;
+  /** Case-insensitive substring filter on the source path. */
+  q?: string;
+};
+```
+
+### RedirectCursor
+
+Keyset cursor over `(updated_at, from_path)`; carries public fields only.
+
+```ts
+type RedirectCursor = {
+  updatedAt: number;
+  fromPath: string;
+};
+```
+
+### RedirectListItem
+
+```ts
+type RedirectListItem = {
+  fromPath: string;
+  toPath: string;
+  status: RedirectStatus;
+  source: RedirectSource;
+  hits: number;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### RedirectSource
+
+```ts
+type RedirectSource = "manual" | "import" | "auto";
+```
+
+### RedirectStatus
+
+```ts
+type RedirectStatus = 301 | 302;
+```
+
+### SeoAdminCtx
+
+The part of `Ctx` redirect writes need; the audit actor is derived from it.
+
+```ts
+type SeoAdminCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now" | "requestId">;
+```
+
+### SeoAdminErrorCode
+
+Expected redirect admin errors are typed, not values.
+
+```ts
+type SeoAdminErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT";
+```
+
+### UpdateRedirectInput
+
+```ts
+type UpdateRedirectInput = {
+  fromPath: string;
+  toPath: string;
+  status?: RedirectStatus;
+};
+```

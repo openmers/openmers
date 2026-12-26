@@ -1,0 +1,34 @@
+---
+title: "Alıcılar ürünü nasıl bulur?"
+description: "Mağaza araması neleri anlar, filtreler ve sıralama nasıl çalışır, neleri yapmaz."
+sidebar:
+  label: "Arama ve filtreler"
+---
+
+Arama dış bir servis olmadan çalışır. Mağazanın kendi veritabanındadır, bu yüzden bağlanacak veya ödenecek bir şey yoktur.
+
+## Arama neleri anlar?
+
+- **Kelimenin başını:** `çayd` yazınca *çaydanlık* bulunur.
+- **İşaretli ve işaretsiz harfleri:** `isik` yazınca *ışık*, `cafe` yazınca *café* bulunur.
+- **Birkaç kelimeyi:** hepsinin geçmesi gerekir, sıraları önemli değildir. İlk sekizi sayılır.
+- **Addan fazlasını:** SKU, filtre değerleri ve açıklama da aranır.
+- **Sayfanın dilini:** Almanca sayfa Almanca metinlerde arar.
+
+En iyi eşleşme önce gelir. Alıcı isterse fiyata, ada, yeniliğe veya çok satana göre sıralar.
+
+## Filtreler nasıl çalışır?
+
+Filtreler malzeme veya sezon gibi [filtre özelliklerinden](/store/collections) gelir. Koleksiyonlarda ve aramada, her değerin arkasındaki ürün sayısıyla görünür. Birkaç değer birlikte seçilebilir.
+
+## Şirket üyesi ne görür?
+
+Aynı ürünleri [kendi fiyatlarıyla](/features/contract-prices) görür.
+
+## Değişiklik ne kadar sürede görünür?
+
+Ürünü kaydetmek onu hemen arama dizinine yazar. Dizinin nasıl kurulduğu [Katalog](/develop/commerce-catalog) sayfasında.
+
+## Neler eksik?
+
+Yazım hatasını düzeltmez, eş anlamlı kelimeleri bilmez ve seçtiğiniz ürünleri en üste koymaz. Çekirdekte dış arama motoru için bir yer var ama onu dolduran hazır bir modül henüz yok.

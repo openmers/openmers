@@ -1,0 +1,27 @@
+---
+title: "Tables: Store credit"
+description: "store_credit_entries"
+sidebar:
+  label: "Store credit"
+---
+
+## store_credit_entries
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `amount` | integer |  | minor units, signed |
+| `currency` | text |  |  |
+| `reason` | text |  |  |
+| `order_id` | integer | may be empty, → `orders.id` |  |
+| `app` | text | may be empty | the shop's own app that gave it; empty for people and orders |
+| `created_by` | integer | may be empty, → `admin_users.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `store_credit_entries_public_id_uq`: `public_id` (unique)
+- `store_credit_entries_customer_idx`: `customer_id`, `created_at`

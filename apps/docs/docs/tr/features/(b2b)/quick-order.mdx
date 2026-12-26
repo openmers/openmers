@@ -1,0 +1,30 @@
+---
+title: "Düzenli alıcılar nasıl daha hızlı sipariş verir?"
+description: "Eski siparişi yeniden verin, birçok SKU'yu tek seferde ekleyin ve bunların neye ihtiyaç duyduğunu öğrenin."
+sidebar:
+  label: "Hızlı ve yeniden sipariş"
+---
+
+Her ay aynı ürünleri alan kişi onları yeniden aramak zorunda kalmamalı. Sepete giden iki kısa yol var.
+
+## Yeniden sipariş nasıl verilir?
+
+Giriş yapmış müşteri hesabında eski siparişini açar ve ürünlerini sepete ekler. Bugünün fiyatı ve stoğu geçerlidir. Artık satılmayan ürünler eklenmez ve sayfa kaç tane olduğunu yazar.
+
+Ekibiniz de müşteri adına aynısını yapabilir. Paneldeki siparişten aynı ürünlerle bir [taslak sipariş](/store/draft-orders) başlatın.
+
+## Birçok SKU tek seferde nasıl eklenir?
+
+Hızlı sipariş sayfası her ürün için bir satır alır: SKU, virgül ve adet. Liste tablo programından yapıştırılabilir ve 500 satıra kadar çıkabilir.
+
+```csv
+sku,quantity
+MUG-BLUE,24
+TEAPOT-1L,6
+```
+
+Sayfa her satır için sonucu yazar: eklendi, SKU bulunamadı veya eklenemedi. [Kişiye özel metin](/features/personalized-products) isteyen ürünler kendi sayfasından eklenir.
+
+## Hızlı sipariş sayfası nerede?
+
+`/quick-order` adresinde ve yalnız türü `b2b` veya `hybrid` olan kanallarda. Panelde bunun için henüz alan yok. Yeni kanal her zaman `b2c` olur ve sayfa "bulunamadı" yanıtını verir. Bir geliştirici [`channels`](/reference/db-channels) tablosundaki `type` değerini değiştirebilir. Sayfanın arkasındaki [`cart.addMany`](/reference/shop-cart) çağrısı her kanalda çalışır.

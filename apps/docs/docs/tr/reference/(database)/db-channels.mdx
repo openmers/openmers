@@ -1,0 +1,60 @@
+---
+title: "Tablolar: Kanallar"
+description: "channel_domains, channels"
+sidebar:
+  label: "Kanallar"
+---
+
+## channel_domains
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `channel_id` | integer | → `channels.id` | no ON DELETE: a channel with domains is not deleted |
+| `domain` | text |  |  |
+| `default_lang` | text | boş olabilir |  |
+| `is_primary` | integer | varsayılanı var |  |
+| `secondary_mode` | text | boş olabilir | secondary domains only: redirect (301 to primary) \| serve; NULL on primary · `redirect`, `serve` |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `channel_domains_domain_uq`: `domain` (tek)
+- `channel_domains_primary_uq`: `channel_id` (tek)
+- `channel_domains_channel_idx`: `channel_id`
+
+## channels
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `code` | text |  |  |
+| `type` | text | varsayılanı var | `b2c`, `b2b`, `hybrid` |
+| `default_currency` | text |  |  |
+| `currencies` | json |  |  |
+| `default_lang` | text | varsayılanı var |  |
+| `langs` | json |  |  |
+| `unpublished_langs` | json | varsayılanı var | added but not shown to buyers yet; never overlaps `langs` |
+| `prices_include_tax` | integer | varsayılanı var |  |
+| `access` | text | varsayılanı var | `public`, `login_required`, `approved_companies_only` |
+| `guest_checkout` | integer | varsayılanı var |  |
+| `min_order_amounts` | json | boş olabilir | minor unit per currency, &#123; "USD": 5000 &#125; |
+| `sync_prices` | integer | varsayılanı var |  |
+| `statement_name` | text | boş olabilir |  |
+| `timezone` | text | varsayılanı var |  |
+| `is_default` | integer | varsayılanı var |  |
+| `settings` | json | varsayılanı var | appearance/contact settings; schema in code (features/channels/settings.ts) |
+| `settings_version` | integer | varsayılanı var |  |
+| `default_tax_zone_id` | integer | boş olabilir, → `zones.id` | regions used when there is no address (0010) |
+| `default_shipping_zone_id` | integer | boş olabilir, → `zones.id` |  |
+| `default_price_list_id` | integer | boş olabilir, → `price_lists.id` | channel is created before the listing; an empty channel cannot sell (0008) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `channels_public_id_uq`: `public_id` (tek)
+- `channels_code_uq`: `code` (tek)
+- `channels_default_uq`: `is_default` (tek)

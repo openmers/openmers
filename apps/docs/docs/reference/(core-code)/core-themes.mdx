@@ -1,0 +1,264 @@
+---
+title: "Core: Themes"
+description: "Look and texts of the storefront."
+sidebar:
+  label: "Themes"
+---
+
+```ts
+import { ensureDefaultTheme } from "@openmers/core"
+```
+
+## Functions
+
+### assertSettingsObject
+
+A settings document must be a JSON object; arrays and scalars are rejected.
+
+```ts
+function assertSettingsObject(value: unknown, where: string): Record<string, unknown>;
+```
+
+### ensureDefaultTheme
+
+A fresh channel must have a published theme. Runs after channel creation: reuses the built-in default theme and its ready build across channels, then adds this channel's settings row and pointer. Idempotent: an existing `channel_themes` row returns immediately.
+
+```ts
+function ensureDefaultTheme(p: Pick<Platform, "db" | "atomic">, channelPublicId: string, now: number): Promise<EnsureDefaultThemeResult>;
+```
+
+### publishBuild
+
+One `atomic()`: point `channel_themes` at a ready build of the channel's theme, move the old build to `previous_build_id`, bump the settings version and write the audit row. Non-ready, expired or foreign-theme builds are rejected; a stale expected version or a lost pointer race is CONFLICT.
+
+Statement order matters: the version bump is guarded by the pointer the caller saw, and the pointer swap is guarded by the new version. A stale version or a moved pointer therefore leaves both untouched (all or nothing). The audit row runs first, on the bump's pre-state.
+
+```ts
+function publishBuild(p: Pick<Platform, "db" | "atomic">, input: PublishBuildInput, now: number): Promise<{
+  version: number;
+}>;
+```
+
+### publishSettings
+
+Copies `draft` → `settings` (published) and bumps the version; the theme build does not change, so a settings change never needs a rebuild. Stale version is CONFLICT; no draft is INVALID&#95;INPUT.
+
+```ts
+function publishSettings(p: Pick<Platform, "db" | "atomic">, input: PublishSettingsInput, now: number): Promise<{
+  version: number;
+}>;
+```
+
+### rollback
+
+One conditional pointer swap: publish the stored previous build and keep the build it replaces as the new previous one. No previous build is NO&#95;PREVIOUS&#95;BUILD; a concurrent publish that moved the pointer first is CONFLICT. The settings version does not change (the document did not).
+
+```ts
+function rollback(p: Pick<Platform, "db" | "atomic">, input: RollbackInput, now: number): Promise<{
+  ok: true;
+}>;
+```
+
+### saveDraft
+
+Validates the JSON object (≤ 64 KB) and writes it to `draft`; `settings` (published) is untouched. A stale `expectedVersion` is CONFLICT; the audit row is written only when the draft was written.
+
+```ts
+function saveDraft(p: Pick<Platform, "db" | "atomic">, input: SaveDraftInput, now: number): Promise<{
+  version: number;
+}>;
+```
+
+### themeOverlay
+
+Statements that put `values` over the channel's published theme settings, and what the settings were before. With `expected`, a setting somebody changed in the meantime is left as it is. A saved draft moves along where it holds the same as the published settings, so that publishing it later does not bring the old values back. The statement writes nothing when the settings changed since they were read; the caller guards its own writes with the same `version`.
+
+```ts
+function themeOverlay(p: Pick<Platform, "db">, input: {
+  channelId: number;
+  values: Settings;
+  expected?: Settings;
+  now: number;
+}): Promise<{
+  before: Settings;
+  themeId: number;
+  version: number;
+  statements: AtomicStatement[];
+} | null>;
+```
+
+### themeSettingsToCssVars
+
+Maps allow-listed published theme settings to existing token CSS custom properties. Non-hex values and unknown keys are dropped so settings cannot inject CSS.
+
+```ts
+function themeSettingsToCssVars(settings: unknown): Record<string, string>;
+```
+
+### themeState
+
+The channel's theme pointer, the build it points at, the previous build and the settings document (draft + published + version). An uninitialised channel returns an empty state.
+
+```ts
+function themeState(p: Pick<Platform, "db">, channelId: number): Promise<ThemeState>;
+```
+
+## Errors and classes
+
+### ThemeError
+
+```ts
+class ThemeError extends DomainError<ThemeErrorCode> {
+  readonly code: ThemeErrorCode;
+  constructor(code: ThemeErrorCode, message: string);
+}
+```
+
+## Values
+
+### DEFAULT_SHELL_VERSION
+
+```ts
+const DEFAULT_SHELL_VERSION = "1.0.0";
+```
+
+### DEFAULT_THEME_COMMIT
+
+```ts
+const DEFAULT_THEME_COMMIT = "builtin";
+```
+
+### DEFAULT_THEME_NAME
+
+```ts
+const DEFAULT_THEME_NAME = "Default";
+```
+
+### DEFAULT_THEME_OUTPUT
+
+```ts
+const DEFAULT_THEME_OUTPUT = "builtin/default";
+```
+
+### MAX_SETTINGS_BYTES
+
+Settings JSON is a small document; a bigger one is a client bug, not a store config.
+
+```ts
+const MAX_SETTINGS_BYTES: number;
+```
+
+## Types
+
+### EnsureDefaultThemeResult
+
+```ts
+type EnsureDefaultThemeResult = {
+  themePublicId: string;
+  buildPublicId: string;
+} | null;
+```
+
+### PublishBuildInput
+
+```ts
+type PublishBuildInput = {
+  channelId: number;
+  buildPublicId: string;
+  /** The settings version the caller saw; a stale value is CONFLICT. */
+  expectedVersion: number;
+  actor: ThemeActor;
+  requestId?: string;
+};
+```
+
+### PublishSettingsInput
+
+```ts
+type PublishSettingsInput = {
+  channelId: number;
+  themePublicId: string;
+  expectedVersion: number;
+  actor: ThemeActor;
+  requestId?: string;
+};
+```
+
+### RollbackInput
+
+```ts
+type RollbackInput = {
+  channelId: number;
+  actor: ThemeActor;
+  requestId?: string;
+};
+```
+
+### SaveDraftInput
+
+```ts
+type SaveDraftInput = {
+  channelId: number;
+  themePublicId: string;
+  settings: Record<string, unknown>;
+  expectedVersion: number;
+  actor: ThemeActor;
+  requestId?: string;
+};
+```
+
+### ThemeActor
+
+Audit actor for theme writes (admin session, or `system` for an automatic publish).
+
+```ts
+type ThemeActor = AuditActor;
+```
+
+### ThemeBuildView
+
+```ts
+type ThemeBuildView = {
+  id: string;
+  commitSha: string;
+  state: "queued" | "building" | "ready" | "failed";
+  shellVersion: string;
+  createdAt: number;
+};
+```
+
+### ThemeErrorCode
+
+Expected theme errors: a stable code and the HTTP status declared in one table.
+
+```ts
+type ThemeErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT" | "BUILD_NOT_READY" | "NO_PREVIOUS_BUILD";
+```
+
+### ThemeState
+
+```ts
+type ThemeState = {
+  theme: ThemeView | null;
+  publishedBuild: ThemeBuildView | null;
+  previousBuild: ThemeBuildView | null;
+  settings: {
+    draft: Record<string, unknown> | null;
+    published: Record<string, unknown>;
+    version: number;
+  };
+};
+```
+
+### ThemeView
+
+Wire views carry `public_id`; internal rows stay numeric.
+
+```ts
+type ThemeView = {
+  id: string;
+  name: string;
+  source: "builtin" | "github";
+  status: "active" | "archived";
+};
+```

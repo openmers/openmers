@@ -1,0 +1,34 @@
+---
+title: "Tables: E-mail campaigns"
+description: "email_campaigns"
+sidebar:
+  label: "E-mail campaigns"
+---
+
+## email_campaigns
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `subject` | text |  |  |
+| `body` | text |  |  |
+| `status` | text | has a default | `draft`, `queued`, `sent` |
+| `channel_id` | integer | may be empty, → `channels.id` |  |
+| `group_id` | integer | may be empty |  |
+| `scheduled_at` | integer | may be empty |  |
+| `recipient_count` | integer | has a default |  |
+| `queued_count` | integer | has a default |  |
+| `queued_to` | integer | has a default |  |
+| `sent_count` | integer | has a default |  |
+| `skipped_count` | integer | has a default |  |
+| `stopped_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `email_campaigns_public_id_uq`: `public_id` (unique)
+- `email_campaigns_status_idx`: `status`
+- `email_campaigns_channel_idx`: `channel_id`, `created_at`

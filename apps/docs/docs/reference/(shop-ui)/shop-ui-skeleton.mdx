@@ -1,0 +1,31 @@
+---
+title: "Skeleton"
+description: "A gray shape while something loads."
+sidebar:
+  label: "Skeleton"
+---
+
+![Skeleton](/components/shop-ui-skeleton.webp)
+
+## Example
+
+```tsx
+import { Skeleton } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-2">
+      <Skeleton className="h-5 w-48" />
+      <Skeleton className="h-5 w-32" />
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### Skeleton
+
+```ts
+function Skeleton(props: ComponentProps<"div">): JSX.Element;
+```

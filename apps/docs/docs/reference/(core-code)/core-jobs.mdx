@@ -1,0 +1,230 @@
+---
+title: "Core: Jobs"
+description: "Work that runs later or on a schedule."
+sidebar:
+  label: "Jobs"
+---
+
+```ts
+import { composeJobHandlers } from "@openmers/core"
+```
+
+## Functions
+
+### composeJobHandlers
+
+Merges handler groups for the entry points. The outbox registry holds one handler per topic; when several groups register the same topic they all run for that job, in argument order. Every handler of the topic runs even if an earlier one throws, and the first error is rethrown afterwards so the outbox marks the row failed and retries the whole job. Consumers must be idempotent (report rows use `stats_applied_events`, notify rows use deterministic ids), so the successful ones safely run again on that retry.
+
+```ts
+function composeJobHandlers(...groups: readonly JobHandlers[]): JobHandlers;
+```
+
+### defineHandlers
+
+Freezes the registry and rejects empty topic names; features define their handlers this way.
+
+```ts
+function defineHandlers(handlers: JobHandlers): JobHandlers;
+```
+
+### handlerFor
+
+```ts
+function handlerFor(handlers: JobHandlers, topic: string): JobHandler | undefined;
+```
+
+### runMaintenanceOnce
+
+Sweep jobs: requeue stuck `sending` rows, delete old `sent` rows, expired idempotency keys, stale uploads, abandoned cart images and unbought expired carts; seal the audit chain, write the daily anchor, archive sealed rows past `audit.retention_days` and prune only what the archives proved; with a payment registry also the manual-method checkout sweep and reconciliation. Each job runs &#42;&#42;once per period&#42;&#42; via `claimRun`, so concurrent triggers run it once; one job's failure does not stop the others.
+
+```ts
+function runMaintenanceOnce(platform: Platform, input: RunMaintenanceOnceInput): Promise<MaintenanceResult>;
+```
+
+### runOutboxOnce
+
+One tick: `claimBatch` → handler for each job → `markSent` / `markFailed`. One job's failure does not stop the others (each row is independent with its own attempts); an unregistered topic becomes `failed` and falls to `dead` at the attempt limit.
+
+```ts
+function runOutboxOnce(platform: Platform, handlers: JobHandlers, input: RunOutboxOnceInput): Promise<OutboxRunCounters>;
+```
+
+### topicOf
+
+The row's topic: the event name if present (`order.placed`), otherwise the job kind (`notify`, `reindex`). The catalog 01 `outbox.event` column carries the event name; the kind is in `kind`.
+
+```ts
+function topicOf(row: {
+  event?: string | null;
+  kind: OutboxKind;
+}): string;
+```
+
+## Values
+
+### CHECKOUT_TASKS
+
+Checkout jobs; they run only when a payment registry is given.
+
+```ts
+const CHECKOUT_TASKS: {
+  readonly sweepExpired: "checkout.sweep_expired";
+  readonly reconcile: "checkout.reconcile";
+};
+```
+
+### MAINTENANCE_PERIOD_MS
+
+```ts
+const MAINTENANCE_PERIOD_MS = 300000;
+```
+
+### MAINTENANCE_TASKS
+
+Names the maintenance jobs are claimed under in `scheduled_runs`.
+
+```ts
+const MAINTENANCE_TASKS: {
+  readonly requeueStuck: "outbox.requeue_stuck";
+  readonly releaseStuckAgents: "agents.release_stuck";
+  readonly purgeSent: "outbox.purge_sent";
+  readonly purgeIdempotency: "idempotency.purge_expired";
+  readonly purgeExpiredAuth: "auth.purge_expired";
+  readonly sweepPendingMedia: "media.sweep_pending";
+  readonly sweepCartUploads: "media.sweep_cart_uploads";
+  readonly purgeExpiredCarts: "carts.purge_expired";
+  readonly remindAbandonedCarts: "carts.remind_abandoned";
+  readonly emailAutomations: "email.automations";
+  readonly remindDuePayments: "orders.remind_due_payments";
+  readonly notifyBackInStock: "back_in_stock.notify";
+  readonly syncPolicies: "pages.sync_policies";
+  readonly launches: "launches.run";
+  readonly publishScheduled: "catalog.publish_scheduled";
+  readonly expirePriceLists: "pricing.expire_lists";
+  readonly sealAudit: "audit.seal";
+  readonly archiveAudit: "audit.archive";
+  readonly retainAudit: "audit.retain";
+  readonly verifyReports: "reports.verify";
+  readonly purgeVisits: "reports.purge_visits";
+  readonly retentionSweep: "customers.retention_sweep";
+  readonly autoCompleteDelivered: "orders.auto_complete_delivered";
+  readonly refreshCatalogSales: "catalog.refresh_sales";
+  readonly auditStock: "stock.audit_reserved";
+  readonly deadManSwitch: "observability.dead_man_switch";
+  readonly alerts: "observability.alerts";
+};
+```
+
+### unconsumedEventHandlers
+
+```ts
+const unconsumedEventHandlers: Readonly<Record<string, JobHandler>>;
+```
+
+## Types
+
+### JobContext
+
+```ts
+type JobContext = {
+  platform: Platform;
+  /** The tick's clock; `Date.now()` is not called inside a job. */
+  now: number;
+};
+```
+
+### JobHandler
+
+The function doing the work. If it throws, the row becomes `failed`; it must be idempotent.
+
+```ts
+type JobHandler = (job: OutboxJob, ctx: JobContext) => Promise<void> | void;
+```
+
+### JobHandlers
+
+`topic → handler`. An unregistered topic becomes `failed` (unknown jobs are not silently swallowed).
+
+```ts
+type JobHandlers = Readonly<Record<string, JobHandler>>;
+```
+
+### MaintenanceResult
+
+```ts
+type MaintenanceResult = {
+  period: number;
+  tasks: Record<keyof typeof MAINTENANCE_TASKS, MaintenanceTaskResult> & Partial<Record<keyof typeof CHECKOUT_TASKS | "updateRates", MaintenanceTaskResult>>;
+};
+```
+
+### MaintenanceTaskResult
+
+```ts
+type MaintenanceTaskResult = {
+  /** `false` = the period was already claimed by another trigger; the job did not run. */
+  ran: boolean;
+  affected: number;
+  error?: string;
+};
+```
+
+### OutboxJob
+
+The consumer-facing view of an outbox row; `payload` is small (ids + changed fields).
+
+```ts
+type OutboxJob = {
+  id: number;
+  publicId: string;
+  kind: OutboxKind;
+  /** `event ?? kind`; the key of the handler registry. */
+  topic: string;
+  payload: Record<string, unknown>;
+  /** Target installation for `webhook` rows; `null` for every other kind. */
+  appInstallationId: number | null;
+  /** Address of a `webhook` row; absent on rows written before an app could have several. */
+  webhookUrl?: string | null;
+  /** Count before this attempt (markFailed writes +1). */
+  attempts: number;
+};
+```
+
+### OutboxRunCounters
+
+Counters of a tick. `dead` = rows that reached the attempt limit (10th attempt).
+
+```ts
+type OutboxRunCounters = {
+  claimed: number;
+  sent: number;
+  failed: number;
+  dead: number;
+};
+```
+
+### RunMaintenanceOnceInput
+
+```ts
+type RunMaintenanceOnceInput = {
+  now: number;
+  periodMs?: number;
+  limits?: OutboxLimits;
+  taskTimeoutMs?: number;
+  /** Installed payment methods; enables the manual-method sweep and reconciliation. */
+  payments?: Pick<PaymentRegistry, "all">;
+  /** Loads the central bank's bulletin; enables the daily exchange rates. */
+  loadRates?: () => Promise<string>;
+};
+```
+
+### RunOutboxOnceInput
+
+```ts
+type RunOutboxOnceInput = {
+  now: number;
+  /** Rows per tick (default 20). */
+  limit?: number;
+  limits?: OutboxLimits;
+};
+```

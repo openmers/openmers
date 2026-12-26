@@ -1,0 +1,27 @@
+---
+title: "Tablolar: Pazarlar"
+description: "markets"
+sidebar:
+  label: "Pazarlar"
+---
+
+## markets
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text |  |  |
+| `currency` | text |  |  |
+| `lang` | text |  |  |
+| `enabled` | integer | varsayılanı var |  |
+| `position` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `markets_public_id_uq`: `public_id` (tek)
+- `markets_channel_name_uq`: `channel_id`, `name` (tek)
+- `markets_channel_position_idx`: `channel_id`, `position`

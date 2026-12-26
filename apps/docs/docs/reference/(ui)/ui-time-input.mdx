@@ -1,0 +1,36 @@
+---
+title: "Time input"
+description: "A field for a time."
+sidebar:
+  label: "Time input"
+---
+
+![Time input](/components/ui-time-input.webp)
+
+## Example
+
+```tsx
+import { Time } from "@internationalized/date"
+import { TimeInput } from "@openmers/ui"
+
+export default function Example() {
+  return <TimeInput defaultValue={new Time(14, 30)} />
+}
+```
+
+## Parts and props
+
+### TimeInput
+
+```ts
+function TimeInput(props: {
+  value?: TimeValue;
+  defaultValue?: TimeValue;
+  onChange?: (value: TimeValue | undefined) => void;
+  hourCycle?: 12 | 24;
+  locale?: string;
+  isDisabled?: boolean;
+  className?: string;
+  "aria-label"?: string;
+}): JSX.Element;
+```

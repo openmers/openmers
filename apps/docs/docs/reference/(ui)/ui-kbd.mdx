@@ -1,0 +1,30 @@
+---
+title: "Kbd"
+description: "A key on the keyboard."
+sidebar:
+  label: "Kbd"
+---
+
+![Kbd](/components/ui-kbd.webp)
+
+## Example
+
+```tsx
+import { Kbd, Text } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Text>
+      Press <Kbd>⌘</Kbd> <Kbd>K</Kbd> to search.
+    </Text>
+  )
+}
+```
+
+## Parts and props
+
+### Kbd
+
+```ts
+function Kbd(props: ComponentProps<"kbd">): JSX.Element;
+```

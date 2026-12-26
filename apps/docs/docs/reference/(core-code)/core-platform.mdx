@@ -1,0 +1,472 @@
+---
+title: "Core: Platform"
+description: "What Node.js and Cloudflare each provide to the core."
+sidebar:
+  label: "Platform"
+---
+
+```ts
+import { affected } from "@openmers/core"
+```
+
+## Functions
+
+### affected
+
+Did statement `i` touch a row ("did I win"). An out-of-range index is an error.
+
+```ts
+function affected(result: AtomicResult, i: number): boolean;
+```
+
+### allAffected
+
+`true` if every statement touched at least one row (an empty result is also `true`).
+
+```ts
+function allAffected(result: AtomicResult): boolean;
+```
+
+### chunked
+
+Splits a list into chunks of at most `size` elements; the last chunk may be shorter.
+
+```ts
+function chunked<T>(list: readonly T[], size?: number): T[][];
+```
+
+### createFixedWindow
+
+`limit` requests per window. Keys are kept in an LRU; if `maxKeys` is exceeded the oldest is reset.
+
+```ts
+function createFixedWindow(opts: {
+  limit: number;
+  windowMs: number;
+  maxKeys?: number;
+}): FixedWindow;
+```
+
+### createLru
+
+```ts
+function createLru<V>(opts: {
+  max: number;
+  ttlMs?: number;
+}): Lru<V>;
+```
+
+### guardedInsertStatement
+
+`INSERT ... SELECT ... WHERE <guard>`: if the condition fails it &#42;&#42;writes no rows&#42;&#42;, and does not throw either. Used inside a multi-statement `atomic()` to separate concurrent writes without "read first, then decide" (e.g. an update whose `version` condition fails writes no audit/outbox row either).
+
+If an `SQL` value is given in `values` it is embedded as a subquery (the new row's `id`: a subquery via `public_id`). Other values are bound via the column's driver mapping (`JSON`, `boolean`).
+
+```ts
+function guardedInsertStatement(table: Table, values: Record<string, unknown>, guard: SQL, 
+```
+
+### inChunks
+
+Runs `fn` once per chunk in order and concatenates the rows. An empty list runs `fn` zero times, so call sites keep their "no query, empty result" behaviour. Sequential by default because most call sites issue writes or share a transaction; pass `parallel` for independent reads (`Promise.all`) when the caller does not depend on cross-chunk ordering.
+
+```ts
+function inChunks<T, R>(list: readonly T[], fn: (chunk: T[]) => Promise<R[]>, options?: {
+  parallel?: boolean;
+}): Promise<R[]>;
+```
+
+### jsonInsertStatements
+
+```ts
+function jsonInsertStatements(table: Table, rows: readonly Record<string, unknown>[], rowsPerStatement?: number): AtomicStatement[];
+```
+
+### readOutside
+
+Reads at most `MAX_OUTSIDE_BYTES` of a response, then lets go of it.
+
+```ts
+function readOutside(response: Response): Promise<OutsideResponse>;
+```
+
+### sqlStatement
+
+Converts a hand-built `sql` fragment into an `atomic()` statement (shapes the builder lacks, like CTE/`VALUES`).
+
+```ts
+function sqlStatement(query: SQL): AtomicStatement;
+```
+
+## Errors and classes
+
+### CopyError
+
+Why there is no copy now, in words for the admin.
+
+```ts
+class CopyError extends Error {
+}
+```
+
+## Values
+
+### CHUNK
+
+Chunk size used for bound lists. Leaves room for the statement's other filters (channel, status, currency, limit, ...) under `D1_MAX_PARAMS`.
+
+```ts
+const CHUNK = 80;
+```
+
+### D1_MAX_PARAMS
+
+D1 rejects a statement that binds more than 100 parameters (`too many SQL variables`); SQLite on the Node target allows far more, so unbounded `inArray`/`notInArray`/`IN (...)` lists written against SQLite break on D1. Measured on a real D1 database (2026-12-06): 100 parameters pass, 101 fails. A batch of 5000 &#42;statements&#42; is accepted, so the limit is per statement, not per batch.
+
+```ts
+const D1_MAX_PARAMS = 100;
+```
+
+### LEFT_OUT_OF_COPIES
+
+Tables a copy starts without: keys and sessions that must not exist twice, and what would drown the trial's own traces (`audit_log`, `outbox`). No other table points to them.
+
+```ts
+const LEFT_OUT_OF_COPIES: readonly ["secrets", "service_keys", "accounts", "admin_accounts", "admin_passkeys", "admin_two_factors", "admin_verifications", "admin_sessions", "admin_invites", "auth_handoffs", "auth_verifications", "passkeys", "password_reset_tokens", "phone_codes", "sessions", "two_factors", "order_guest_access", "agent_tool_calls", "agent_messages", "audit_anchors", "audit_log", "idempotency_keys", "notification_log", "outbox", "scheduled_runs"];
+```
+
+## Types
+
+### AtomicResult
+
+Number of rows affected by each statement, in statement order.
+
+```ts
+type AtomicResult = number[];
+```
+
+### AtomicStatement
+
+```ts
+type AtomicStatement = {
+  sql: string;
+  params: unknown[];
+};
+```
+
+### BatchRows
+
+An array of rows; column names as in the database (snake&#95;case).
+
+```ts
+type BatchRows = Record<string, unknown>[];
+```
+
+### BooleanEntitlement
+
+```ts
+type BooleanEntitlement = "hub.enabled" | "organization.enabled";
+```
+
+### Cache
+
+```ts
+type Cache = {
+  /** `undefined` if missing or expired. */
+  get<T>(key: string): Promise<T | undefined>;
+  /** Adapter default if `ttlSeconds` is missing. The value must be JSON-serializable (KV). */
+  set<T>(key: string, value: T, opts?: {
+    ttlSeconds?: number;
+  }): Promise<void>;
+  delete(key: string): Promise<void>;
+};
+```
+
+### CodeResult
+
+```ts
+type CodeResult = {
+  ok: true;
+  output: unknown;
+  logs: string[];
+}
+```
+
+### CodeRun
+
+```ts
+type CodeRun = {
+  /** Keeps two apps with the same code apart in memory. */
+  app: string;
+  /** File name to JavaScript source; imports between them are relative. */
+  modules: Readonly<Record<string, string>>;
+  /** The module whose default export runs: `(input, { store, log }) => output`. */
+  entry: string;
+  input: unknown;
+  store: CodeStore;
+  timeoutMs?: number;
+};
+```
+
+### CodeRunner
+
+```ts
+type CodeRunner = {
+  run(run: CodeRun): Promise<CodeResult>;
+};
+```
+
+### CodeStore
+
+The only way out of the code: calls the shop as the app, so the caller checks the app's permissions.
+
+```ts
+type CodeStore = (path: string, input: unknown) => Promise<unknown>;
+```
+
+### Copies
+
+Makes throw-away copies of the database, one at a time; throws `CopyError` when it cannot.
+
+```ts
+type Copies = {
+  open(): Promise<DatabaseCopy>;
+};
+```
+
+### DatabaseCopy
+
+A second database with the shop's data, for one trial. Nothing written there reaches the shop.
+
+```ts
+type DatabaseCopy = Pick<Platform, "db" | "readDb" | "atomic" | "batch"> & {
+  /** Throws the copy away. */
+  close(): Promise<void>;
+};
+```
+
+### Db
+
+Common type of the D1 (async) and better-sqlite3 (sync) Drizzle instances; core `await`s every call. No relational `db.query`: preparing it walks the whole schema, on Workers once per request.
+
+```ts
+type Db = BaseSQLiteDatabase<"sync" | "async", unknown>;
+```
+
+### Enqueue
+
+```ts
+type Enqueue = (job: Job) => Promise<void>;
+```
+
+### EntitlementKey
+
+```ts
+type EntitlementKey = BooleanEntitlement | LimitEntitlement;
+```
+
+### Entitlements
+
+`null` = unlimited.
+
+```ts
+type Entitlements = {
+  enabled(key: BooleanEntitlement): Promise<boolean>;
+  limit(key: LimitEntitlement): Promise<number | null>;
+};
+```
+
+### FixedWindow
+
+```ts
+type FixedWindow = {
+  hit(key: string, now: number): RateLimitResult;
+};
+```
+
+### ImageFormat
+
+```ts
+type ImageFormat = "webp" | "jpeg" | "png";
+```
+
+### Images
+
+```ts
+type Images = {
+  resize(input: ArrayBuffer | Uint8Array, opts: {
+    width: number;
+    height?: number;
+    format?: ImageFormat;
+  }): Promise<Uint8Array>;
+};
+```
+
+### Job
+
+```ts
+type Job = {
+  type: string;
+  payload?: unknown;
+};
+```
+
+### LimitEntitlement
+
+```ts
+type LimitEntitlement = "hub.bindings.max" | "organization.stores.max" | "orders.monthly";
+```
+
+### Lru
+
+```ts
+type Lru<V> = {
+  /** `undefined` if missing or expired; becomes the newest when found. */
+  get(key: string, now: number): V | undefined;
+  /** Default if `ttlMs` is missing; no expiry if that is missing too. The oldest is evicted when over the limit. */
+  set(key: string, value: V, now: number, ttlMs?: number): void;
+  delete(key: string): boolean;
+  readonly size: number;
+};
+```
+
+### Outside
+
+```ts
+type Outside = {
+  /** Addresses of a host name; each is checked before anything is sent. */
+  resolve(hostname: string): Promise<readonly string[]>;
+  /** Sends to one of the checked `addresses` where the target can pin them; never follows a redirect. */
+  fetch(url: string, init: RequestInit, addresses: readonly string[]): Promise<OutsideResponse>;
+};
+```
+
+### OutsideResponse
+
+```ts
+type OutsideResponse = {
+  status: number;
+  headers: Headers;
+  text: string;
+  /** The body was longer than what is read. */
+  cut: boolean;
+};
+```
+
+### Platform
+
+`apps/api` builds a single `Platform` for its target at startup; core only sees this.
+
+```ts
+type Platform = {
+  /** Write + consistent read. */
+  db: Db;
+  /** Storefront reads: D1 read session / second read-only connection. */
+  readDb: Db;
+  /** All or nothing; statements in order, conditional. Returns the number of rows affected by each statement. */
+  atomic(stmts: readonly AtomicStatement[]): Promise<AtomicResult>;
+  /** Independent reads in one round trip (D1) / in order (self-host); rows in query order. */
+  batch(queries: readonly AtomicStatement[]): Promise<BatchRows[]>;
+  storage: Storage;
+  cache: Cache;
+  purge: Purge;
+  enqueue: Enqueue;
+  rateLimit: RateLimit;
+  /** Feature and quota rights; self-host is permissive, a paid host plugs in its own. */
+  entitlements: Entitlements;
+  /** Without `kek` the vault is dormant (item 11). */
+  secrets: {
+    kek?: CryptoKey | string;
+  };
+  /** Absent when there is no binding / `sharp`. */
+  images?: Images;
+  /** Runs the shop's own small apps; absent = those apps are off. */
+  codeRunner?: CodeRunner;
+  /** Throw-away copies of the database, for trying what changes the shop; absent = no such trials. */
+  copies?: Copies;
+  /** Reaches services outside the shop; absent = the agent and the small apps cannot. */
+  outside?: Outside;
+};
+```
+
+### Purge
+
+```ts
+type Purge = (tags: readonly string[]) => Promise<void>;
+```
+
+### RateLimit
+
+Fail-open contract: if the limiter crashes or the binding is missing, the adapter does not throw, it returns `{ ok: true }`; the request passes. Rate limiting is a protection layer, not a correctness condition.
+
+```ts
+type RateLimit = (key: string) => Promise<RateLimitResult>;
+```
+
+### RateLimitResult
+
+```ts
+type RateLimitResult = {
+  ok: boolean;
+  /** Seconds until retry when `ok: false` (HTTP `Retry-After`). */
+  retryAfter?: number;
+};
+```
+
+### SignedUrlOptions
+
+```ts
+type SignedUrlOptions = {
+  method: "GET" | "PUT";
+  /** Seconds the URL stays valid. */
+  expiresIn: number;
+  /** Signing clock (ms); injected so links are reproducible in tests. */
+  now: number;
+  /** `PUT` only: the upload must send this `Content-Type` (signed where the driver can enforce it). */
+  contentType?: string;
+};
+```
+
+### Storage
+
+```ts
+type Storage = {
+  put(key: string, body: StorageBody, opts?: {
+    contentType?: string;
+  }): Promise<void>;
+  /** `null` if missing. */
+  get(key: string): Promise<StorageObject | null>;
+  /** Passes silently if missing. */
+  delete(key: string): Promise<void>;
+  /** Metadata without the body; `null` if missing. */
+  head(key: string): Promise<StorageMeta | null>;
+  /** Public URL of a `public/` key (CDN or bucket domain); no request is made. */
+  url(key: string): string;
+  /** Short-lived URL: direct upload (`PUT`) or a private read (`GET`); the body never passes the API. */
+  signedUrl(key: string, opts: SignedUrlOptions): Promise<string>;
+};
+```
+
+### StorageBody
+
+```ts
+type StorageBody = ReadableStream<Uint8Array> | ArrayBuffer | Uint8Array | string;
+```
+
+### StorageMeta
+
+```ts
+type StorageMeta = {
+  size: number;
+  contentType?: string;
+  etag?: string;
+};
+```
+
+### StorageObject
+
+```ts
+type StorageObject = StorageMeta & {
+  body: ReadableStream<Uint8Array>;
+};
+```

@@ -1,0 +1,154 @@
+---
+title: "Prompt"
+description: "Asks before something that cannot be undone."
+sidebar:
+  label: "Prompt"
+---
+
+![Prompt](/components/ui-prompt.webp)
+
+## Example
+
+```tsx
+import {
+  Button,
+  Prompt,
+  PromptAction,
+  PromptCancel,
+  PromptContent,
+  PromptDescription,
+  PromptFooter,
+  PromptHeader,
+  PromptTitle,
+  PromptTrigger,
+} from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Prompt defaultOpen>
+      <PromptTrigger asChild>
+        <Button variant="danger">Delete</Button>
+      </PromptTrigger>
+      <PromptContent>
+        <PromptHeader>
+          <PromptTitle>Delete this service?</PromptTitle>
+          <PromptDescription>Its bookings stay. This cannot be undone.</PromptDescription>
+        </PromptHeader>
+        <PromptFooter>
+          <PromptCancel>Cancel</PromptCancel>
+          <PromptAction>Delete</PromptAction>
+        </PromptFooter>
+      </PromptContent>
+    </Prompt>
+  )
+}
+```
+
+## Parts and props
+
+### Prompt
+
+```ts
+function Prompt(props: ComponentProps<typeof AlertDialog> & {
+  variant?: PromptVariant;
+}): JSX.Element;
+```
+
+### PromptAction
+
+```ts
+function PromptAction(props: ComponentProps<typeof Button>): JSX.Element;
+```
+
+### PromptCancel
+
+```ts
+function PromptCancel(props: ComponentProps<typeof Button>): JSX.Element;
+```
+
+### PromptContent
+
+```ts
+function PromptContent(props: ComponentProps<typeof AlertDialogPrimitive.Content> & {
+  size?: "default" | "sm";
+}): JSX.Element;
+```
+
+### PromptDescription
+
+```ts
+const PromptDescription: typeof AlertDialogDescription;
+```
+
+### PromptFooter
+
+```ts
+const PromptFooter: typeof AlertDialogFooter;
+```
+
+### PromptHeader
+
+```ts
+const PromptHeader: typeof AlertDialogHeader;
+```
+
+### PromptTitle
+
+```ts
+const PromptTitle: typeof AlertDialogTitle;
+```
+
+### PromptTrigger
+
+```ts
+function PromptTrigger(props: ComponentProps<typeof AlertDialogPrimitive.Trigger>): JSX.Element;
+```
+
+### PromptHost
+
+```ts
+function PromptHost(): JSX.Element;
+```
+
+### PromptVariant
+
+```ts
+type PromptVariant = "danger" | "confirmation";
+```
+
+### getPromptRequest
+
+`PromptHost` is rendered once in the root layout; the request is kept in module state.
+
+```ts
+function getPromptRequest(): PromptOptions & {
+  resolve: (confirmed: boolean) => void;
+} | null;
+```
+
+### PromptOptions
+
+```ts
+type PromptOptions = {
+  title: string;
+  description: string;
+  variant?: PromptVariant;
+  /** Text that must be typed to confirm destructive actions ("type the store name"). */
+  verificationText?: string;
+  verificationInstruction?: string;
+  cancelText?: string;
+  confirmText?: string;
+};
+```
+
+### prompt
+
+```ts
+function prompt(options: PromptOptions): Promise<boolean>;
+```
+
+### settlePrompt
+
+```ts
+function settlePrompt(confirmed: boolean): void;
+```

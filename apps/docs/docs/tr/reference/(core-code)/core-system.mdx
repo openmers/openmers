@@ -1,0 +1,88 @@
+---
+title: "Çekirdek: Sistem"
+description: "Veritabanının ve yedeklerin durumu."
+sidebar:
+  label: "Sistem"
+---
+
+```ts
+import { backupStatus } from "@openmers/core"
+```
+
+## İşlevler
+
+### backupStatus
+
+Config-only backup state from the Docker entrypoint's variables. It says whether replication was set up, not whether it is healthy: the replica's last-write time is not visible to the app.
+
+```ts
+function backupStatus(env: Record<string, string | undefined>): BackupStatus;
+```
+
+### migrationCheck
+
+Compares the migration files known to the build with the applied records. Without a file list (e.g. Workers, where the migrations folder is not bundled) the check is `unknown` and must not fail readiness.
+
+```ts
+function migrationCheck(files: readonly string[] | undefined, applied: readonly string[]): MigrationCheck;
+```
+
+### readAppliedMigrations
+
+Applied migration names, oldest first; one query feeds the count, the latest name and the check.
+
+```ts
+function readAppliedMigrations(p: Pick<Platform, "db">): Promise<string[]>;
+```
+
+### readSystemStatus
+
+Migration bookkeeping and outbox counts; the API adds the version and server time.
+
+```ts
+function readSystemStatus(p: Pick<Platform, "db">, files?: readonly string[]): Promise<SystemStatus>;
+```
+
+## Türler
+
+### BackupStatus
+
+```ts
+type BackupStatus = "configured" | "missing" | "disabled";
+```
+
+### MigrationCheck
+
+Readiness of the build's migration files against the applied records.
+
+```ts
+type MigrationCheck = {
+  status: "ok";
+  pending: 0;
+} | {
+  status: "pending";
+  pending: number;
+} | {
+  status: "unknown";
+  pending: 0;
+};
+```
+
+### MigrationStatus
+
+```ts
+type MigrationStatus = {
+  applied: number;
+  latest: string | null;
+  check: MigrationCheck;
+};
+```
+
+### SystemStatus
+
+```ts
+type SystemStatus = {
+  migrations: MigrationStatus;
+  outbox: OutboxStatusCounts;
+};
+```

@@ -1,0 +1,97 @@
+---
+title: "Tablolar: Gönderiler ve iadeler"
+description: "digital_entitlements, fulfillment_lines, fulfillments, returns"
+sidebar:
+  label: "Gönderiler ve iadeler"
+---
+
+## digital_entitlements
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `order_line_id` | integer | → `order_lines.id` |  |
+| `customer_id` | integer | boş olabilir, → `customers.id` | empty for guest |
+| `media_id` | integer | → `media.id` |  |
+| `token_hash` | text |  | digest only |
+| `expires_at` | integer |  |  |
+| `download_limit` | integer |  |  |
+| `downloads` | integer | varsayılanı var |  |
+| `revoked_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `digital_entitlements_public_id_uq`: `public_id` (tek)
+- `digital_entitlements_token_uq`: `token_hash` (tek)
+- `digital_entitlements_order_line_idx`: `order_line_id`
+
+## fulfillment_lines
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `fulfillment_id` | integer | anahtar, → `fulfillments.id` |  |
+| `order_line_id` | integer | anahtar, → `order_lines.id` |  |
+| `quantity` | integer |  |  |
+| `stock_sources` | json | boş olabilir | which units this shipment took, for a line split over warehouses; else empty |
+
+**Dizinler**
+
+- `fulfillment_lines_order_line_idx`: `order_line_id`
+
+## fulfillments
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `order_id` | integer | → `orders.id` |  |
+| `location_id` | integer | boş olabilir, → `stock_locations.id` | empty for digital |
+| `kind` | text | varsayılanı var | `physical`, `digital` |
+| `state` | text | varsayılanı var | `pending`, `shipped`, `delivered`, `cancelled` |
+| `handler_code` | text | varsayılanı var | FulfillmentHandler code |
+| `carrier` | text | boş olabilir |  |
+| `tracking_number` | text | boş olabilir |  |
+| `tracking_url_template` | text | boş olabilir |  |
+| `label_media_id` | integer | boş olabilir, → `media.id` |  |
+| `delivered_at` | integer | boş olabilir | start of the withdrawal period |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `fulfillments_public_id_uq`: `public_id` (tek)
+- `fulfillments_order_idx`: `order_id`
+- `fulfillments_tracking_idx`: `carrier`, `tracking_number`
+
+## returns
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `order_id` | integer | → `orders.id` |  |
+| `lines` | json |  | [&#123;order&#95;line&#95;id, quantity, restockable&#125;]; no separate return&#95;lines |
+| `reason` | text | boş olabilir |  |
+| `wants_instead` | text | boş olabilir | what the customer wants sent in place of the money; empty = the money |
+| `restocking_percent` | integer | varsayılanı var | what the shop keeps from the refund, by its rules on the day of the request |
+| `return_shipping_fee` | integer | varsayılanı var |  |
+| `rejection_reason` | text | boş olabilir | the merchant's note when rejecting; plain text, at most 1000 chars (enforced in core) |
+| `state` | text | varsayılanı var | `requested`, `approved`, `received`, `rejected` |
+| `kind` | text |  | `withdrawal`, `other` |
+| `notice_channel` | text | boş olabilir | `form`, `email`, `written` |
+| `notice_at` | integer | boş olabilir |  |
+| `return_code` | text | boş olabilir | return shipping code from the carrier app |
+| `shipment_status` | text | boş olabilir | the return shipment the customer sends back; filled by an admin · `awaiting`, `shipped`, `delivered` |
+| `shipment_carrier` | text | boş olabilir |  |
+| `tracking_number` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `returns_public_id_uq`: `public_id` (tek)
+- `returns_order_idx`: `order_id`
+- `returns_state_idx`: `state`, `created_at`

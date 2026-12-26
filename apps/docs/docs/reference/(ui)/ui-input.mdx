@@ -1,0 +1,33 @@
+---
+title: "Input"
+description: "A field for a line of text."
+sidebar:
+  label: "Input"
+---
+
+![Input](/components/ui-input.webp)
+
+## Example
+
+```tsx
+import { Input, Label } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="name">Name</Label>
+      <Input id="name" placeholder="Blue mug" />
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### Input
+
+```ts
+function Input(props: Omit<ComponentProps<"input">, "size"> & {
+  size?: "base" | "small";
+}): JSX.Element;
+```

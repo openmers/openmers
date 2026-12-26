@@ -1,0 +1,33 @@
+---
+title: "Bir şirkete özel fiyat nasıl verilir?"
+description: "Şirkete, müşteri grubuna veya yüksek adede özel fiyat verin ve hangi fiyatın geçerli olduğunu bilin."
+sidebar:
+  label: "Anlaşmalı fiyatlar"
+---
+
+Şirketin, müşteri grubunun veya yüksek adedin kendi fiyatı olabilir. Üçü de fiyat listesidir, bu yüzden tek yerde durur ve oradan değişir.
+
+## Şirketle fiyat nasıl belirlenir?
+
+1. **Ayarlar → Fiyat listeleri** sayfasında bir liste oluşturun. Liste ana fiyatlarınızı bir yüzdeyle izleyebilir veya fiyatları siz yazarsınız.
+2. **Müşteriler → Şirketler** sayfasında şirketi açıp listeyi seçin.
+
+Üyeler giriş yaptıkları anda ürün sayfasında, aramada ve sepette bu fiyatları görür. Listede olmayan ürünler normal fiyatıyla kalır.
+
+## Hangi fiyat geçerli olur?
+
+| Sıra | Fiyat | Kime uygulanır |
+| --- | --- | --- |
+| 1 | Anlaşma | Şirkete veya listedeki gruplara |
+| 2 | Kampanya | Süresi boyunca herkese |
+| 3 | Ana fiyat | Herkese |
+
+Anlaşmalı fiyat kampanyanın önüne geçer. Aynı türden iki liste uyuyorsa önceliği yüksek olan kullanılır. Seçimin kodda nasıl yapıldığı [Fiyatlar](/develop/commerce-pricing) sayfasında.
+
+## Adet arttıkça fiyat düşebilir mi?
+
+Düşebilir ama bunu şimdilik yalnız [Admin API](/reference/admin-prices) ile yaparsınız. Fiyata 10 gibi bir `minQty` verin, sepet on adetten sonra o fiyatı kullanır. Panel yalnız tek adedin fiyatını gösterir ve değiştirir.
+
+## Tek bir sipariş için fiyat verilebilir mi?
+
+Verilebilir. [Taslak sipariş](/store/draft-orders) hazırlayıp her satırın fiyatını kendiniz yazın. Müşteri tam o tutarı öder.

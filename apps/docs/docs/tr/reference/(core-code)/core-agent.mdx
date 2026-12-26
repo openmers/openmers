@@ -1,0 +1,458 @@
+---
+title: "Çekirdek: Asistan"
+description: "Asistanın oturumları, onayları ve araç çağrıları."
+sidebar:
+  label: "Asistan"
+---
+
+```ts
+import { listAgentDrafts } from "@openmers/core"
+```
+
+## İşlevler
+
+### appendAgentMessage
+
+Appends one provider message (stored verbatim, history is append-only) while the lock is held; also bumps the session's `updated_at` so a live loop never looks stale. Returns the new `seq`.
+
+```ts
+function appendAgentMessage(p: P, held: Held, msg: {
+  role: AgentRole;
+  content: unknown;
+  usage?: unknown;
+}, now: number): Promise<number>;
+```
+
+### appendAgentNote
+
+Appends a server-authored assistant line (e.g. the checkpoint undo report) without holding the loop lock; the undo route has already checked that the session is idle.
+
+```ts
+function appendAgentNote(p: P, sessionId: number, msg: {
+  content: unknown;
+}, now: number): Promise<void>;
+```
+
+### createAgentSession
+
+```ts
+function createAgentSession(p: P, input: {
+  adminUserId: number;
+  channelId: number;
+  title: string;
+  model: string | null;
+}, now: number): Promise<string>;
+```
+
+### decideAgentToolCall
+
+Conditional user decision on a parked call: only a `pending_approval` row flips, so a double click (or two devices) can never run the tool twice.
+
+```ts
+function decideAgentToolCall(p: P, input: {
+  sessionId: number;
+  callId: string;
+  decision: "approve" | "reject";
+}, now: number): Promise<boolean>;
+```
+
+### findAgentSession
+
+Sessions belong to their admin: another admin's id reads as missing.
+
+```ts
+function findAgentSession(p: P, input: {
+  publicId: string;
+  adminUserId: number;
+}): Promise<AgentSession | null>;
+```
+
+### findAgentSessionById
+
+Looks up one session by internal id (loop prompt injection needs its channel).
+
+```ts
+function findAgentSessionById(p: P, id: number): Promise<AgentSession | null>;
+```
+
+### finishAgentToolCall
+
+```ts
+function finishAgentToolCall(p: P, held: Held, call: {
+  callId: string;
+  status: "done" | "failed";
+  resultSummary: string;
+}, now: number): Promise<void>;
+```
+
+### getAgentDailyTokenLimit
+
+Channel → global → 0; a stale stored value counts as unlimited.
+
+```ts
+function getAgentDailyTokenLimit(db: Db, channelId: number): Promise<number>;
+```
+
+### getAgentUsage
+
+Sum of prompt + completion tokens used by the channel's assistant messages in one UTC day.
+
+```ts
+function getAgentUsage(platform: Pick<Platform, "batch">, channelId: number, dayStartMs: number): Promise<number>;
+```
+
+### getAgentUsageSummary
+
+Today's token usage and the active limit for one channel.
+
+```ts
+function getAgentUsageSummary(platform: Pick<Platform, "db" | "batch">, channelId: number, now: number): Promise<AgentUsage>;
+```
+
+### listAgentDrafts
+
+Drafts left by the agent in this channel: creations from done, not-undone tool calls whose record is still a draft product or a disabled promotion / payment method. Newest first, capped at 100.
+
+```ts
+function listAgentDrafts(platform: Pick<Platform, "batch">, channelId: number, adminId?: number): Promise<AgentDraft[]>;
+```
+
+### listAgentMessages
+
+```ts
+function listAgentMessages(p: P, sessionId: number): Promise<AgentMessage[]>;
+```
+
+### listAgentSessions
+
+The admin's own sessions in a channel, most recently active first.
+
+```ts
+function listAgentSessions(p: P, input: {
+  adminUserId: number;
+  channelId: number;
+  limit: number;
+}): Promise<AgentSession[]>;
+```
+
+### listAgentToolCalls
+
+```ts
+function listAgentToolCalls(p: P, sessionId: number): Promise<AgentToolCall[]>;
+```
+
+### listRecoverableAgentDrafts
+
+Undone agent creations from the last 7 days whose record still exists soft-deleted. Kinds without a soft-delete column (promotion, paymentMethod) are never listed because the record is gone.
+
+```ts
+function listRecoverableAgentDrafts(platform: Pick<Platform, "batch">, channelId: number, now: number, adminId?: number): Promise<RecoverableDraft[]>;
+```
+
+### lockAgentSession
+
+Conditional lock: wins only if no live loop holds the session. `false` = another loop is running.
+
+```ts
+function lockAgentSession(p: P, input: {
+  id: number;
+  token: string;
+}, now: number): Promise<boolean>;
+```
+
+### recordAgentToolCall
+
+Records a tool call before it runs; `false` if this call id already exists (never run twice).
+
+```ts
+function recordAgentToolCall(p: P, held: Held, call: {
+  messageSeq: number;
+  callId: string;
+  name: string;
+  input: string;
+  risk: AgentRisk;
+  /** Defaults to `running`; risky calls are parked as `pending_approval`. */
+  status?: "running" | "pending_approval";
+}, now: number): Promise<boolean>;
+```
+
+### recoverAgentDraft
+
+Clears `deleted_at` on a soft-deleted record; kinds without a soft-delete column are unsupported.
+
+```ts
+function recoverAgentDraft(ctx: RecoveryCtx, input: {
+  kind: string;
+  publicId: string;
+}): Promise<RecoverResult>;
+```
+
+### redactSecrets
+
+Replaces secret-looking substrings so tool output never carries them.
+
+```ts
+function redactSecrets(text: string): string;
+```
+
+### releaseAgentSession
+
+Releases the lock (only by its holder) and records how the loop ended.
+
+```ts
+function releaseAgentSession(p: P, input: {
+  id: number;
+  token: string;
+  status: "idle" | "error" | "awaiting_approval";
+}, now: number): Promise<void>;
+```
+
+### setAgentDailyTokenLimit
+
+Writes the channel's daily limit (audited by `setSetting`) and returns the refreshed summary.
+
+```ts
+function setAgentDailyTokenLimit(platform: Pick<Platform, "db" | "atomic" | "batch">, channelId: number, limit: number, now: number, actor: AuditActor): Promise<AgentUsage>;
+```
+
+### setAgentSessionModel
+
+Records the model chosen for the next turn of a session.
+
+```ts
+function setAgentSessionModel(p: P, input: {
+  id: number;
+  model: string;
+}, now: number): Promise<void>;
+```
+
+### setAgentToolUndo
+
+Stores the undo payload of a successful write call; only that call's own row is touched.
+
+```ts
+function setAgentToolUndo(p: P, held: Held, call: {
+  callId: string;
+  undo: unknown;
+}, now: number): Promise<void>;
+```
+
+### setAgentToolUndone
+
+Marks reversed calls so a second undo of the same checkpoint cannot run them again.
+
+```ts
+function setAgentToolUndone(p: P, input: {
+  sessionId: number;
+  callIds: readonly string[];
+}, now: number): Promise<void>;
+```
+
+### stripForStrict
+
+Deep copy of a JSON Schema without the length keywords strict tool schemas do not accept.
+
+```ts
+function stripForStrict<T>(schema: T): T;
+```
+
+### titleAgentSession
+
+Names a chat nobody named after its first message.
+
+```ts
+function titleAgentSession(p: Pick<Platform, "atomic">, session: {
+  id: number;
+  title: string;
+}, text: string): Promise<void>;
+```
+
+### utcDayStart
+
+Start of the UTC day that contains `now`.
+
+```ts
+function utcDayStart(now: number): number;
+```
+
+## Hatalar ve sınıflar
+
+### AgentLockLost
+
+```ts
+class AgentLockLost extends Error {
+  constructor();
+}
+```
+
+## Değerler
+
+### AGENT_DAILY_TOKEN_LIMIT_KEY
+
+Daily token budget per channel; 0 or absent means unlimited.
+
+```ts
+const AGENT_DAILY_TOKEN_LIMIT_KEY = "agent.daily_token_limit";
+```
+
+### AGENT_DAILY_TOKEN_LIMIT_MAX
+
+```ts
+const AGENT_DAILY_TOKEN_LIMIT_MAX = 1000000000000;
+```
+
+### AGENT_LOCK_STALE_MS
+
+A running lock older than this is treated as abandoned (the process died mid-loop).
+
+```ts
+const AGENT_LOCK_STALE_MS: number;
+```
+
+### AGENT_USAGE_DAY_MS
+
+```ts
+const AGENT_USAGE_DAY_MS = 86400000;
+```
+
+### DRAFT_RECOVERY_WINDOW_MS
+
+How long an undone agent-created draft stays recoverable.
+
+```ts
+const DRAFT_RECOVERY_WINDOW_MS: number;
+```
+
+### NEW_SESSION_TITLE
+
+```ts
+const NEW_SESSION_TITLE = "New session";
+```
+
+### UNRECOVERABLE_DRAFT_KINDS
+
+Creation kinds without a soft-delete column (hard-deleted, nothing left to clear).
+
+```ts
+const UNRECOVERABLE_DRAFT_KINDS: readonly ["promotion", "paymentMethod"];
+```
+
+## Türler
+
+### AgentDraft
+
+```ts
+type AgentDraft = {
+  kind: AgentDraftKind;
+  publicId: string;
+  name: string;
+  sessionId: string;
+  createdAt: number;
+};
+```
+
+### AgentDraftKind
+
+```ts
+type AgentDraftKind = "product" | "promotion" | "paymentMethod";
+```
+
+### AgentMessage
+
+```ts
+type AgentMessage = {
+  seq: number;
+  role: AgentRole;
+  content: unknown;
+  createdAt: number;
+};
+```
+
+### AgentRisk
+
+```ts
+type AgentRisk = "read" | "write" | "destructive" | "money" | "external";
+```
+
+### AgentRole
+
+```ts
+type AgentRole = "user" | "assistant" | "tool";
+```
+
+### AgentSession
+
+```ts
+type AgentSession = {
+  id: number;
+  publicId: string;
+  adminUserId: number;
+  channelId: number;
+  title: string;
+  status: AgentSessionStatus;
+  model: string | null;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### AgentSessionStatus
+
+```ts
+type AgentSessionStatus = "idle" | "running" | "awaiting_approval" | "error";
+```
+
+### AgentToolCall
+
+```ts
+type AgentToolCall = {
+  messageSeq: number;
+  createdAt: number;
+  callId: string;
+  name: string;
+  input: string;
+  risk: AgentRisk;
+  status: string;
+  resultSummary: string | null;
+  /** Before-image for checkpoint undo; null when the call cannot be reversed. */
+  undo: unknown;
+  undoneAt: number | null;
+};
+```
+
+### AgentUsage
+
+```ts
+type AgentUsage = {
+  used: number;
+  limit: number;
+};
+```
+
+### RecoverResult
+
+```ts
+type RecoverResult = "restored" | "not_found" | "unsupported" | "conflict";
+```
+
+### RecoverableDraft
+
+```ts
+type RecoverableDraft = {
+  kind: RecoverableDraftKind;
+  publicId: string;
+  name: string;
+  sessionId: string;
+  createdAt: number;
+  undoneAt: number;
+  productPublicId?: string;
+};
+```
+
+### RecoverableDraftKind
+
+Creation kinds that have a soft-delete column and can therefore be recovered.
+
+```ts
+type RecoverableDraftKind = "product" | "page" | "post" | "collection" | "variant";
+```

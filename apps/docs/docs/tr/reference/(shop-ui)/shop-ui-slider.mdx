@@ -1,0 +1,26 @@
+---
+title: "Slider"
+description: "Sürükleyerek seçilen sayı."
+sidebar:
+  label: "Slider"
+---
+
+![Slider](/components/shop-ui-slider.webp)
+
+## Örnek
+
+```tsx
+import { Slider } from "@openmers/shop-ui"
+
+export default function Example() {
+  return <Slider defaultValue={[40]} max={100} aria-label="Donation" />
+}
+```
+
+## Parçalar ve özellikler
+
+### Slider
+
+```ts
+function Slider(props: ComponentProps<typeof SliderPrimitive.Root>): JSX.Element;
+```

@@ -1,0 +1,23 @@
+---
+title: "Tables: Sign-in hand-over"
+description: "auth_handoffs"
+sidebar:
+  label: "Sign-in hand-over"
+---
+
+## auth_handoffs
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `user_id` | integer | → `users.id` |  |
+| `token_hash` | text |  |  |
+| `expires_at` | integer |  |  |
+| `used_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `auth_handoffs_hash_uq`: `token_hash` (unique)
+- `auth_handoffs_user_idx`: `user_id`, `used_at`
+- `auth_handoffs_expires_idx`: `expires_at`

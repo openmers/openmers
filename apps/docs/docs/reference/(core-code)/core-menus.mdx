@@ -1,0 +1,195 @@
+---
+title: "Core: Menus"
+description: "Menus of the storefront."
+sidebar:
+  label: "Menus"
+---
+
+```ts
+import { deleteMenu } from "@openmers/core"
+```
+
+## Functions
+
+### deleteMenu
+
+Hard-deletes the menu and its items in one `atomic()`; the storefront no longer sees it.
+
+```ts
+function deleteMenu(ctx: MenuAdminCtx, handle: string): Promise<{
+  publicId: string;
+}>;
+```
+
+### duplicateMenu
+
+Copy of a menu and its whole item tree in the same channel (a menu belongs to one channel), under a free `-copy` handle and a " (copy)" title. Insert only: a racing handle maps to `CONFLICT`.
+
+```ts
+function duplicateMenu(ctx: MenuAdminCtx, input: {
+  handle: string;
+}): Promise<{
+  publicId: string;
+  handle: string;
+  version: number;
+}>;
+```
+
+### getMenu
+
+Normalized read: the menu of the current channel with a nested, ordered tree.
+
+```ts
+function getMenu(ctx: Pick<MenuAdminCtx, "platform" | "channel">, handle: string): Promise<MenuDetail | null>;
+```
+
+### listMenus
+
+Keyset page over `(created_at, public_id)` descending, scoped to the current channel.
+
+```ts
+function listMenus(ctx: Pick<MenuAdminCtx, "platform" | "channel">, input?: ListMenusInput): Promise<{
+  items: MenuListItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### setMenu
+
+Creates or replaces the whole menu tree in one `atomic()`: old items are deleted, new rows inserted. An existing menu is versioned; a missing `version` uses the stored one but the write still guards it.
+
+```ts
+function setMenu(ctx: MenuAdminCtx, input: SetMenuInput): Promise<SetMenuResult>;
+```
+
+## Errors and classes
+
+### MenuError
+
+```ts
+class MenuError extends DomainError<MenuErrorCode> {
+  readonly code: MenuErrorCode;
+  constructor(code: MenuErrorCode, message: string);
+}
+```
+
+## Values
+
+### MENU_MAX_DEPTH
+
+```ts
+const MENU_MAX_DEPTH = 3;
+```
+
+### MENU_MAX_ITEMS
+
+```ts
+const MENU_MAX_ITEMS = 100;
+```
+
+### MENU_MAX_LABEL_LENGTH
+
+```ts
+const MENU_MAX_LABEL_LENGTH = 120;
+```
+
+### MENU_MAX_TARGET_LENGTH
+
+```ts
+const MENU_MAX_TARGET_LENGTH = 64;
+```
+
+### MENU_PAGE_DEFAULT
+
+```ts
+const MENU_PAGE_DEFAULT = 50;
+```
+
+### MENU_PAGE_MAX
+
+```ts
+const MENU_PAGE_MAX = 100;
+```
+
+## Types
+
+### MenuAdminCtx
+
+The part of `Ctx` menu reads and writes need.
+
+```ts
+type MenuAdminCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now" | "requestId" | "lang">;
+```
+
+### MenuDetail
+
+```ts
+type MenuDetail = {
+  publicId: string;
+  handle: string;
+  title: string;
+  version: number;
+  items: MenuItemNode[];
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### MenuItemInput
+
+One input node; `children` are ordered and become `position`.
+
+```ts
+type MenuItemInput = {
+  label: string;
+  targetType: MenuTargetType;
+  target: string;
+  children?: readonly MenuItemInput[];
+};
+```
+
+### MenuItemNode
+
+One stored node; `broken` marks a non-url target that no longer exists.
+
+```ts
+type MenuItemNode = {
+  label: string;
+  targetType: MenuTargetType;
+  target: string;
+  position: number;
+  broken: boolean;
+  children: MenuItemNode[];
+};
+```
+
+### MenuListItem
+
+```ts
+type MenuListItem = {
+  publicId: string;
+  handle: string;
+  title: string;
+  version: number;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### MenuTargetType
+
+```ts
+type MenuTargetType = "url" | "collection" | "product" | "page" | "post";
+```
+
+### SetMenuInput
+
+```ts
+type SetMenuInput = {
+  handle: string;
+  title: string;
+  /** When given on an existing menu it must match the stored version. */
+  version?: number;
+  items: readonly MenuItemInput[];
+};
+```

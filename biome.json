@@ -3,6 +3,7 @@
     "includes": [
       "**",
       "!apps/docs/public/skills.md",
+      "!integration-tests/docs-media/components/*.css",
       "!docs",
       "!.claude",
       "!templates/skills",

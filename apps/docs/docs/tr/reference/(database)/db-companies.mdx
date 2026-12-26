@@ -1,0 +1,75 @@
+---
+title: "Tablolar: Şirketler"
+description: "companies, company_addresses, company_members"
+sidebar:
+  label: "Şirketler"
+---
+
+## companies
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `tax_id` | text | boş olabilir |  |
+| `tax_id_type` | text | boş olabilir | Country-specific scheme (`TR` VKN/TCKN); the value drives format validation, never a lookup. |
+| `status` | text | varsayılanı var | `pending`, `approved`, `suspended` |
+| `payment_terms_days` | integer | boş olabilir |  |
+| `credit_limit` | integer | boş olabilir | most the company may owe on orders paid later, in `credit_currency`; empty = no limit |
+| `credit_currency` | text | boş olabilir |  |
+| `price_list_id` | integer | boş olabilir, → `price_lists.id` | Company price list; takes precedence over customer-group price lists in cart pricing. |
+| `version` | integer | varsayılanı var |  |
+| `custom_fields` | json | boş olabilir | values of the shop's own fields, by key (`field_definitions`) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `companies_public_id_uq`: `public_id` (tek)
+- `companies_created_idx`: `created_at`
+- `companies_price_list_idx`: `price_list_id`
+
+## company_addresses
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `company_id` | integer | → `companies.id` |  |
+| `type` | text |  | `shipping`, `billing` |
+| `label` | text | boş olabilir |  |
+| `contact_name` | text | boş olabilir |  |
+| `address_line1` | text |  |  |
+| `address_line2` | text | boş olabilir |  |
+| `city` | text |  |  |
+| `region` | text | boş olabilir |  |
+| `district` | text | boş olabilir |  |
+| `postal_code` | text | boş olabilir |  |
+| `country` | text |  | ISO 3166-1 alpha-2 |
+| `phone` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `company_addresses_public_id_uq`: `public_id` (tek)
+- `company_addresses_company_idx`: `company_id`
+
+## company_members
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `company_id` | integer | → `companies.id` |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `role` | text |  | `admin`, `buyer`, `approver`, `viewer` |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `company_members_public_id_uq`: `public_id` (tek)
+- `company_members_company_customer_uq`: `company_id`, `customer_id` (tek)
+- `company_members_customer_idx`: `customer_id`

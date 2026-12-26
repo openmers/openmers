@@ -1,0 +1,104 @@
+---
+title: "Tables: Payments"
+description: "payment_methods, payments, pending_payments, refunds"
+sidebar:
+  label: "Payments"
+---
+
+## payment_methods
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `code` | text |  | externally visible id (instead of public&#95;id) |
+| `name` | text |  |  |
+| `position` | integer |  |  |
+| `handler_code` | text |  |  |
+| `handler_args` | json | may be empty | contains no secret |
+| `checker_code` | text | may be empty |  |
+| `checker_args` | json | may be empty |  |
+| `enabled` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `payment_methods_code_uq`: `code` (unique)
+
+## payments
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `order_id` | integer | → `orders.id` |  |
+| `payment_method_id` | integer | → `payment_methods.id` |  |
+| `amount` | integer |  |  |
+| `currency` | text |  |  |
+| `state` | text |  | `authorized`, `settled`, `declined`, `cancelled` |
+| `capture_claimed_at` | integer | may be empty | lease timestamp of an in-flight admin capture; stale claims are reclaimable |
+| `provider_reference` | text | may be empty |  |
+| `external_refunded_amount` | integer | has a default | additive total of manually recorded (provider-untouched) refunds |
+| `refunded_amount` | integer | has a default | cumulative refund reported by the provider; `WHERE refunded_amount < :cumulative` |
+| `statement_descriptor` | text | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `payments_public_id_uq`: `public_id` (unique)
+- `payments_order_idx`: `order_id`
+- `payments_provider_reference_uq`: `payment_method_id`, `provider_reference` (unique)
+
+## pending_payments
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `reservation_id` | integer | → `checkout_reservations.id` |  |
+| `payment_method_id` | integer | → `payment_methods.id` |  |
+| `amount` | integer |  | expected amount |
+| `currency` | text |  |  |
+| `state` | text | has a default | `pending`, `confirmed`, `cancelled`, `expired` |
+| `expires_at` | integer | may be empty | empty for cash on delivery |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `pending_payments_reservation_uq`: `reservation_id` (unique)
+- `pending_payments_sweep_idx`: `expires_at`
+
+## refunds
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `payment_id` | integer | → `payments.id` |  |
+| `order_id` | integer | → `orders.id` | revenue report without joining payments |
+| `return_id` | integer | may be empty, → `returns.id` |  |
+| `amount` | integer |  |  |
+| `currency` | text |  |  |
+| `reason` | text | may be empty |  |
+| `state` | text |  | `pending`, `settled`, `failed`, `unknown` |
+| `lines` | json | may be empty | line breakdown; proportional allocation to tax lines |
+| `source` | text |  | `admin`, `provider`, `manual` |
+| `provider_event_id` | text | may be empty |  |
+| `provider_refund_id` | text | may be empty |  |
+| `idempotency_key` | text | may be empty | client key on admin refund; also forwarded to the provider |
+| `reverses_refund_id` | integer | may be empty, → `refunds.id` | reversal entry; a refund is cancelled only once |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `refunds_public_id_uq`: `public_id` (unique)
+- `refunds_payment_idx`: `payment_id`
+- `refunds_order_idx`: `order_id`
+- `refunds_provider_event_uq`: `payment_id`, `provider_event_id` (unique)
+- `refunds_provider_refund_uq`: `payment_id`, `provider_refund_id` (unique)
+- `refunds_idempotency_key_uq`: `idempotency_key` (unique)
+- `refunds_reverses_uq`: `reverses_refund_id` (unique)
+- `refunds_unknown_idx`: `state`
+- `refunds_created_idx`: `created_at`

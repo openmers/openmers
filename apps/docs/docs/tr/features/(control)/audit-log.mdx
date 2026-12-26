@@ -1,0 +1,33 @@
+---
+title: "Kimin neyi değiştirdiği nasıl görülür?"
+description: "İşlem geçmişi ekibin, API anahtarlarının, asistanın ve uygulamaların her değişikliğini yazar ve sonradan oynanırsa bunu gösterir."
+sidebar:
+  label: "İşlem geçmişi"
+---
+
+Paneldeki her değişiklik işlem geçmişine bir satır bırakır. **Ayarlar → İşlem geçmişi** altında açılır.
+
+## Bir satırda ne var?
+
+- yapanın kim olduğu: kişi, API anahtarı, asistan veya uygulama
+- ne yapıldığı ve hangi kayda yapıldığı
+- önceki ve sonraki değerler
+- zamanı ve kanalı
+
+İçindeki e-posta ve telefonlar maskelidir. Parolalar ve anahtarlar hiç yazılmaz.
+
+## Hangi değişiklikler yazılır?
+
+Hepsi: fiyatlar, stok, siparişler, para iadeleri, müşteriler, ayarlar, roller ve ekip. Satır değişiklikle aynı adımda yazılır, biri olmadan diğeri olmaz.
+
+## Geçmiş sonradan değiştirilebilir mi?
+
+Belli olmadan değiştirilemez. Her satır bir öncekinin özetini taşır ve en yeni özet günde bir kez imzalanır. Bir satır değişir veya silinirse zincir tutmaz. Panelde geçmişi mağaza sahibi dahil kimse düzenleyemez.
+
+## Ne kadar saklanır?
+
+İki yıl. Daha eski satırlar önce depolama alanınızdaki bir arşiv dosyasına yazılır, sonra veritabanından silinir.
+
+## Geliştiriciler nasıl yazar?
+
+Çekirdeğin bir şeyi değiştiren her işlevi kendi satırını ekler. Kendi kodunuzda nasıl yapılacağı [Servisler](/develop/core-services) sayfasında, okuma çağrıları [Admin API](/reference/admin-audit) sayfasında.

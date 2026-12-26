@@ -1,0 +1,93 @@
+---
+title: "Table"
+description: "A plain table. For lists with search take DataTable."
+sidebar:
+  label: "Table"
+---
+
+![Table](/components/ui-table.webp)
+
+## Example
+
+```tsx
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHeaderCell>Item</TableHeaderCell>
+          <TableHeaderCell>Pieces</TableHeaderCell>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Blue mug</TableCell>
+          <TableCell>2</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  )
+}
+```
+
+## Parts and props
+
+### Table
+
+```ts
+function Table(props: ComponentProps<"table">): JSX.Element;
+```
+
+### TableBody
+
+```ts
+function TableBody(props: ComponentProps<"tbody">): JSX.Element;
+```
+
+### TableCell
+
+```ts
+function TableCell(props: ComponentProps<"td">): JSX.Element;
+```
+
+### TableHeader
+
+```ts
+function TableHeader(props: ComponentProps<"thead">): JSX.Element;
+```
+
+### TableHeaderCell
+
+```ts
+function TableHeaderCell(props: ComponentProps<"th">): JSX.Element;
+```
+
+### TableRow
+
+```ts
+function TableRow(props: ComponentProps<"tr">): JSX.Element;
+```
+
+### TablePagination
+
+```ts
+function TablePagination(props: ComponentProps<"div"> & {
+  count: number;
+  pageSize: number;
+  pageIndex: number;
+  pageCount: number;
+  canPreviousPage: boolean;
+  canNextPage: boolean;
+  translations?: {
+    of?: string;
+    results?: string;
+    pages?: string;
+    prev?: string;
+    next?: string;
+  };
+  previousPage: () => void;
+  nextPage: () => void;
+}): JSX.Element;
+```

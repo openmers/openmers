@@ -1,0 +1,60 @@
+---
+title: "Tables: Channels"
+description: "channel_domains, channels"
+sidebar:
+  label: "Channels"
+---
+
+## channel_domains
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `channel_id` | integer | → `channels.id` | no ON DELETE: a channel with domains is not deleted |
+| `domain` | text |  |  |
+| `default_lang` | text | may be empty |  |
+| `is_primary` | integer | has a default |  |
+| `secondary_mode` | text | may be empty | secondary domains only: redirect (301 to primary) \| serve; NULL on primary · `redirect`, `serve` |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `channel_domains_domain_uq`: `domain` (unique)
+- `channel_domains_primary_uq`: `channel_id` (unique)
+- `channel_domains_channel_idx`: `channel_id`
+
+## channels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `code` | text |  |  |
+| `type` | text | has a default | `b2c`, `b2b`, `hybrid` |
+| `default_currency` | text |  |  |
+| `currencies` | json |  |  |
+| `default_lang` | text | has a default |  |
+| `langs` | json |  |  |
+| `unpublished_langs` | json | has a default | added but not shown to buyers yet; never overlaps `langs` |
+| `prices_include_tax` | integer | has a default |  |
+| `access` | text | has a default | `public`, `login_required`, `approved_companies_only` |
+| `guest_checkout` | integer | has a default |  |
+| `min_order_amounts` | json | may be empty | minor unit per currency, &#123; "USD": 5000 &#125; |
+| `sync_prices` | integer | has a default |  |
+| `statement_name` | text | may be empty |  |
+| `timezone` | text | has a default |  |
+| `is_default` | integer | has a default |  |
+| `settings` | json | has a default | appearance/contact settings; schema in code (features/channels/settings.ts) |
+| `settings_version` | integer | has a default |  |
+| `default_tax_zone_id` | integer | may be empty, → `zones.id` | regions used when there is no address (0010) |
+| `default_shipping_zone_id` | integer | may be empty, → `zones.id` |  |
+| `default_price_list_id` | integer | may be empty, → `price_lists.id` | channel is created before the listing; an empty channel cannot sell (0008) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `channels_public_id_uq`: `public_id` (unique)
+- `channels_code_uq`: `code` (unique)
+- `channels_default_uq`: `is_default` (unique)

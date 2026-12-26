@@ -1,0 +1,68 @@
+---
+title: "Date segment"
+description: "Tarihin veya saatin ayrı ayrı yazılan bölümleri."
+sidebar:
+  label: "Date segment"
+---
+
+![Date segment](/components/ui-date-segment.webp)
+
+## Örnek
+
+```tsx
+import { Time } from "@internationalized/date"
+import { TimeInput } from "@openmers/ui"
+
+export default function Example() {
+  return <TimeInput defaultValue={new Time(9, 30)} />
+}
+```
+
+## Parçalar ve özellikler
+
+### DateSegment
+
+Renders one segment from `useDateField`; spread the segment `props` to make it editable.
+
+```ts
+function DateSegment(props: Omit<ComponentProps<"span">, "children"> & {
+  part: SegmentPart | "literal";
+  value: string;
+}): JSX.Element;
+```
+
+### DateFieldSegment
+
+```ts
+type DateFieldSegment = {
+  part: SegmentPart | "literal";
+  value: string;
+  props?: Record<string, unknown>;
+};
+```
+
+### Granularity
+
+```ts
+type Granularity = "day" | "hour" | "minute" | "second";
+```
+
+### SegmentPart
+
+```ts
+type SegmentPart = "year" | "month" | "day" | "hour" | "minute" | "second" | "dayPeriod";
+```
+
+### TimeValue
+
+```ts
+type TimeValue = Time | CalendarDateTime | ZonedDateTime;
+```
+
+### useDateField
+
+Segmented, keyboard-editable date or time field state built on locale-aware part order.
+
+```ts
+function useDateField<T extends DateValue | TimeValue>(props: Options<T>): DateFieldSegment[];
+```

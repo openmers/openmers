@@ -1,0 +1,277 @@
+---
+title: "Core: Back in stock"
+description: "Requests to be told when a product returns."
+sidebar:
+  label: "Back in stock"
+---
+
+```ts
+import { listBackInStockDemand } from "@openmers/core"
+```
+
+## Functions
+
+### assertBackInStockEnabled
+
+A disabled app reads as missing, like any other unknown endpoint.
+
+```ts
+function assertBackInStockEnabled(db: Db): Promise<void>;
+```
+
+### backInStockErasureStatement
+
+Erasure: every subscription of the customer or of their address (also guest ones) is deleted, only when `ok` holds.
+
+```ts
+function backInStockErasureStatement(db: Db, customerId: number, email: string | null, ok: SQL): AtomicStatement;
+```
+
+### backInStockMergeStatements
+
+Customer merge: rows are unique per channel, variant and e-mail, never per customer, so the source's subscriptions simply move to the keeper.
+
+```ts
+function backInStockMergeStatements(db: Db, ids: {
+  keepId: number;
+  mergeId: number;
+}, ok: SQL): AtomicStatement[];
+```
+
+### confirmBackInStock
+
+The owner of the address agreed: every request waiting under it in the channel counts from now on. `false` when there is none (dropped, or unsubscribed since).
+
+```ts
+function confirmBackInStock(platform: Pick<Platform, "db" | "atomic">, input: {
+  email: string;
+  channelId: number;
+}, now: number): Promise<boolean>;
+```
+
+### deleteBackInStockByEmail
+
+Marketing unsubscribe: every subscription of the address on every channel goes, guest or not.
+
+```ts
+function deleteBackInStockByEmail(platform: Pick<Platform, "db">, email: string): Promise<void>;
+```
+
+### exportCustomerBackInStock
+
+The customer's linked subscriptions in one channel for the personal data export, newest first.
+
+```ts
+function exportCustomerBackInStock(db: Db, customerId: number, channelId: number, limit: number): Omit<SQLiteSelectBase<"bia_back_in_stock_subscriptions", "async" | "sync", unknown, {
+  variantId: SQLiteColumn<{
+    name: "public_id";
+    tableName: "product_variants";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  email: SQLiteColumn<{
+    name: "email";
+    tableName: "bia_back_in_stock_subscriptions";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  locale: SQLiteColumn<{
+    name: "locale";
+    tableName: "bia_back_in_stock_subscriptions";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  createdAt: SQLiteColumn<{
+    name: "created_at";
+// …
+```
+
+### getBackInStockSettings
+
+```ts
+function getBackInStockSettings(db: Db): Promise<BackInStockSettings>;
+```
+
+### listBackInStockDemand
+
+Variants with the most customers waiting in one channel, highest first, keyset on (waiting desc, variantId desc). No addresses leave here.
+
+```ts
+function listBackInStockDemand(platform: Pick<Platform, "db">, input: {
+  channelId: number;
+  limit: number;
+  /** Opaque cursor from the previous page's `nextCursor`. */
+  cursor?: string;
+  /** Admin `products` record policy; variants of products outside it are left out. */
+  scoped?: SQL;
+}): Promise<BackInStockDemandPage>;
+```
+
+### normalizeBackInStockEmail
+
+Addresses are compared and stored trimmed and lower-cased.
+
+```ts
+function normalizeBackInStockEmail(email: string): string;
+```
+
+### notifyBackInStock
+
+Enqueues one `back_in_stock.available` event per waiting, confirmed subscription whose variant is live in its channel and can be ordered again, marking `notified_at` in the same atomic batch so a subscription is never notified twice (a later re-subscribe re-arms it). Marketing consent is not required: the subscription itself is the shopper's explicit request for this one mail, which still carries the unsubscribe footer. Does nothing while the app is disabled. Returns the number of rows marked.
+
+```ts
+function notifyBackInStock(p: Pick<Platform, "db" | "atomic">, input: {
+  now: number;
+  limit?: number;
+}): Promise<number>;
+```
+
+### setBackInStockEnabled
+
+Turns the app on or off store-wide; the write is audited by `setSetting`.
+
+```ts
+function setBackInStockEnabled(platform: Pick<Platform, "db" | "atomic">, enabled: boolean, now: number, actor: AuditActor): Promise<BackInStockSettings>;
+```
+
+### subscribeBackInStock
+
+Idempotent subscribe: a repeat keeps one row and re-arms an already notified one. Only a variant that cannot be ordered right now (tracked, no backorder, no sellable unit) accepts subscriptions. It waits for the owner of the address: a customer's own address and one that confirmed before count at once, any other gets a mail with a link (`confirmBackInStock`). Both caps are checked inside the insert so concurrent requests cannot pass them.
+
+```ts
+function subscribeBackInStock(platform: Pick<Platform, "db" | "atomic">, input: SubscribeBackInStockInput, now: number): Promise<void>;
+```
+
+## Errors and classes
+
+### BackInStockError
+
+```ts
+class BackInStockError extends DomainError<BackInStockErrorCode> {
+  readonly code: BackInStockErrorCode;
+  constructor(code: BackInStockErrorCode, message: string);
+}
+```
+
+## Values
+
+### BACK_IN_STOCK_APP_ID
+
+Built-in app id; its tables use the `bia_back_in_stock_` prefix.
+
+```ts
+const BACK_IN_STOCK_APP_ID = "backInStock";
+```
+
+### BACK_IN_STOCK_ENABLED_KEY
+
+```ts
+const BACK_IN_STOCK_ENABLED_KEY = "backInStock.enabled";
+```
+
+### BACK_IN_STOCK_EVENT
+
+```ts
+const BACK_IN_STOCK_EVENT = "back_in_stock.available";
+```
+
+### BACK_IN_STOCK_LIMITS
+
+Active (not yet notified) subscriptions allowed per e-mail and channel, and per variant and channel.
+
+```ts
+const BACK_IN_STOCK_LIMITS: {
+  readonly perEmail: 50;
+  readonly perVariant: 10000;
+};
+```
+
+### BACK_IN_STOCK_NOTIFY_LIMIT
+
+At most this many subscriptions per run; keeps the atomic batch small.
+
+```ts
+const BACK_IN_STOCK_NOTIFY_LIMIT = 100;
+```
+
+## Types
+
+### BackInStockDemand
+
+```ts
+type BackInStockDemand = {
+  variantId: string;
+  productId: string;
+  sku: string;
+  /** Name in the channel's default language; the SKU when the product has no translation. */
+  name: string;
+  /** Active (confirmed, not yet notified) subscriptions. */
+  waiting: number;
+};
+```
+
+### BackInStockErrorCode
+
+```ts
+type BackInStockErrorCode = "APP_DISABLED" | "NOT_FOUND" | "INVALID_INPUT" | "ALREADY_AVAILABLE" | "LIMIT_EXCEEDED";
+```
+
+### BackInStockSettings
+
+```ts
+type BackInStockSettings = {
+  enabled: boolean;
+};
+```
+
+### SubscribeBackInStockInput
+
+```ts
+type SubscribeBackInStockInput = {
+  channelId: number;
+  variantId: string;
+  email: string;
+  locale: string;
+  /** Signed-in customer; linked only when the address is the customer's own. */
+  customerId?: number | null;
+};
+```

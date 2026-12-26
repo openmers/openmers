@@ -1,0 +1,113 @@
+---
+title: "Tablolar: Müşteriler"
+description: "addresses, customer_channels, customer_payment_methods, customers"
+sidebar:
+  label: "Müşteriler"
+---
+
+## addresses
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `label` | text | boş olabilir |  |
+| `first_name` | text | boş olabilir |  |
+| `last_name` | text | boş olabilir |  |
+| `company` | text | boş olabilir |  |
+| `address_line1` | text |  |  |
+| `address_line2` | text | boş olabilir |  |
+| `city` | text |  |  |
+| `region` | text | boş olabilir |  |
+| `district` | text | boş olabilir |  |
+| `postal_code` | text | boş olabilir |  |
+| `country` | text |  | ISO 3166-1 alpha-2 |
+| `phone` | text | boş olabilir |  |
+| `tax_id` | text | boş olabilir |  |
+| `tax_id_type` | text | boş olabilir |  |
+| `custom_fields` | json | boş olabilir | country-specific fields (country pack, e-invoice module) |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `addresses_public_id_uq`: `public_id` (tek)
+- `addresses_customer_idx`: `customer_id`
+- `addresses_country_idx`: `country`
+
+## customer_channels
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `customer_id` | integer | anahtar, → `customers.id` |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `customer_channels_channel_idx`: `channel_id`, `customer_id`
+
+## customer_payment_methods
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `handler` | text |  | PaymentHandler code |
+| `provider_token` | text |  |  |
+| `brand` | text | boş olabilir |  |
+| `last4` | text | boş olabilir |  |
+| `exp_month` | integer | boş olabilir |  |
+| `exp_year` | integer | boş olabilir |  |
+| `is_default` | integer | varsayılanı var | one per customer: application rule |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+| `deleted_at` | integer | boş olabilir |  |
+
+**Dizinler**
+
+- `customer_payment_methods_public_id_uq`: `public_id` (tek)
+- `customer_payment_methods_customer_idx`: `customer_id`
+- `customer_payment_methods_exp_idx`: `exp_year`, `exp_month`
+
+## customers
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `email` | text |  | `anon+<id>@invalid` on anonymization |
+| `email_normalized` | text |  | lowercase, trimmed; one record per e-mail |
+| `email_verified_at` | integer | boş olabilir |  |
+| `email_bounced_at` | integer | boş olabilir | hard bounce: no further mail goes to this address |
+| `first_name` | text | boş olabilir |  |
+| `last_name` | text | boş olabilir |  |
+| `company_name` | text | boş olabilir |  |
+| `phone` | text | boş olabilir | E.164 |
+| `locale` | text | boş olabilir |  |
+| `user_id` | integer | boş olabilir, → `users.id` | after e-mail verification `UPDATE ... WHERE user_id IS NULL` |
+| `assigned_admin_id` | integer | boş olabilir, → `admin_users.id` |  |
+| `source` | text |  | `checkout`, `register`, `admin`, `import`, `marketplace` |
+| `state` | text | varsayılanı var | `active`, `disabled`, `anonymized` |
+| `default_shipping_address_id` | integer | boş olabilir, → `addresses.id` |  |
+| `default_billing_address_id` | integer | boş olabilir, → `addresses.id` |  |
+| `merged_into` | integer | boş olabilir, → `customers.id` |  |
+| `legal_hold` | integer | varsayılanı var |  |
+| `deletion_requested_at` | integer | boş olabilir |  |
+| `custom_fields` | json | boş olabilir |  |
+| `metadata` | json | boş olabilir |  |
+| `private_metadata` | json | boş olabilir |  |
+| `created_by` | integer | boş olabilir, → `admin_users.id` |  |
+| `version` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `customers_public_id_uq`: `public_id` (tek)
+- `customers_email_normalized_uq`: `email_normalized` (tek)
+- `customers_user_uq`: `user_id` (tek)
+- `customers_created_idx`: `created_at`
+- `customers_deletion_idx`: `deletion_requested_at`

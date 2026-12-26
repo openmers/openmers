@@ -1,0 +1,80 @@
+---
+title: "Tables: Prices"
+description: "currency_rates, price_list_targets, price_lists, prices"
+sidebar:
+  label: "Prices"
+---
+
+## currency_rates
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `day` | text | key | YYYY-MM-DD, UTC calendar day |
+| `base` | text | key |  |
+| `quote` | text | key |  |
+| `rate_e9` | integer |  |  |
+| `source` | text |  | `manual` or a RateProvider code |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `currency_rates_pair_idx`: `base`, `quote`, `day`
+
+## price_list_targets
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `price_list_id` | integer | → `price_lists.id` |  |
+| `customer_group_id` | integer | may be empty |  |
+| `company_id` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `price_list_targets_uq`: `price_list_id`, `expression`, `expression` (unique)
+- `price_list_targets_group_idx`: `customer_group_id`
+- `price_list_targets_company_idx`: `company_id`
+
+## price_lists
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `currency` | text |  | immutable after creation; prices.currency matches this |
+| `type` | text |  | `base`, `sale`, `contract` |
+| `priority` | integer |  |  |
+| `starts_at` | integer | may be empty |  |
+| `ends_at` | integer | may be empty |  |
+| `includes_tax` | integer |  |  |
+| `status` | text | has a default | `active`, `expired` |
+| `fx_source_price_list_id` | integer | may be empty, → `price_lists.id` | if set, target of the rate conversion job |
+| `fx_rounding` | json | may be empty | e.g. &#123; "mode": "ceil", "step": 100, "ending": 99 &#125; |
+| `follow_rule` | json | may be empty | the list follows its source list: `{ rate, percent, ending, compareAt }`; empty = every price is typed in |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `price_lists_public_id_uq`: `public_id` (unique)
+- `price_lists_channel_type_idx`: `channel_id`, `type`
+- `price_lists_base_uq`: `channel_id`, `currency` (unique)
+- `price_lists_fx_source_idx`: `fx_source_price_list_id`
+
+## prices
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `price_list_id` | integer | key, → `price_lists.id` |  |
+| `variant_id` | integer | key, → `product_variants.id` |  |
+| `min_qty` | integer | key, has a default |  |
+| `amount` | integer |  | minor unit |
+| `compare_at_amount` | integer | may be empty |  |
+| `currency` | text |  |  |
+| `derived` | integer | has a default | written by the list's rule; a price typed in by hand is left alone |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |

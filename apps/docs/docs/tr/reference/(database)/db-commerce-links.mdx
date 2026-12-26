@@ -1,0 +1,51 @@
+---
+title: "Tablolar: Kayıtlar arası bağlar"
+description: "order_number_counters, payment_method_channels, promotion_channels, shipping_method_channels"
+sidebar:
+  label: "Kayıtlar arası bağlar"
+---
+
+## order_number_counters
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `period` | integer | anahtar |  |
+| `last_value` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## payment_method_channels
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `payment_method_id` | integer | anahtar, → `payment_methods.id` |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `payment_method_channels_channel_idx`: `channel_id`, `payment_method_id`
+
+## promotion_channels
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `promotion_id` | integer | anahtar, → `promotions.id` |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `promotion_channels_channel_idx`: `channel_id`, `promotion_id`
+
+## shipping_method_channels
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `shipping_method_id` | integer | anahtar, → `shipping_methods.id` |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `shipping_method_channels_channel_idx`: `channel_id`, `shipping_method_id`

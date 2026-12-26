@@ -1,0 +1,47 @@
+---
+title: "Tooltip"
+description: "An explanation while the pointer is on something."
+sidebar:
+  label: "Tooltip"
+---
+
+![Tooltip](/components/ui-tooltip.webp)
+
+## Example
+
+```tsx
+import { Badge, Tooltip } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Tooltip content="Sold in the last 30 days" defaultOpen>
+      <Badge color="blue">128</Badge>
+    </Tooltip>
+  )
+}
+```
+
+## Parts and props
+
+### Tooltip
+
+```ts
+function Tooltip(props: {
+  /** Tooltip body. */
+  content: ReactNode;
+  children?: ReactNode;
+  /** Renders `children` as the trigger element instead of wrapping it in a button. */
+  asChild?: boolean;
+  className?: string;
+  side?: "bottom" | "left" | "top" | "right";
+  sideOffset?: number;
+  maxWidth?: number;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  delayDuration?: number;
+  skipDelayDuration?: number;
+  disabled?: boolean;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+}): JSX.Element;
+```

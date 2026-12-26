@@ -1,0 +1,191 @@
+---
+title: "Çekirdek: Dijital ürünler"
+description: "Ürünün dosyaları ve indirme bağlantıları."
+sidebar:
+  label: "Dijital ürünler"
+---
+
+```ts
+import { attachDigitalAsset } from "@openmers/core"
+```
+
+## İşlevler
+
+### attachDigitalAsset
+
+Attaches a ready private library file of the caller's channel as the variant's next version; new entitlements get it. Public media is refused, so a download can never be a public URL.
+
+```ts
+function attachDigitalAsset(ctx: AssetCtx, input: {
+  variantId: string;
+  mediaId: string;
+  label: string;
+}): Promise<{
+  version: number;
+}>;
+```
+
+### claimDownload
+
+Counts one download atomically (limit, revocation, expiry and a ready file are checked in the same UPDATE) and returns a short-lived signed GET link to the file. The link is signed before the count, so a failing key lookup or storage call never burns a download.
+
+```ts
+function claimDownload(ctx: DigitalCtx & {
+  platform: Pick<Platform, "storage">;
+}, entitlementPublicId: string, ownership: DownloadOwnership): Promise<{
+  url: string;
+}>;
+```
+
+### ensureEntitlements
+
+Lazily grants one download entitlement per paid digital order line, for the newest version of the variant's digital asset. Idempotent: the insert re-checks the line, so a concurrent call adds nothing. The token digest only satisfies the schema; the raw token is discarded.
+
+```ts
+function ensureEntitlements(ctx: DigitalCtx, order: DigitalOrderRef): Promise<number>;
+```
+
+### listDigitalAssets
+
+Files of one variant, newest version first. The record access check is the caller's.
+
+```ts
+function listDigitalAssets(ctx: AssetCtx, input: {
+  variantId: string;
+}): Promise<DigitalAssetView[]>;
+```
+
+### listDownloads
+
+Grants missing entitlements, then lists the live ones of the order (no ids beyond `ent_`).
+
+```ts
+function listDownloads(ctx: DigitalCtx, order: DigitalOrderRef): Promise<DownloadView[]>;
+```
+
+### listOrderEntitlements
+
+Admin/agent read of every entitlement of the order, including revoked and expired ones. Read-only by design: unlike `listDownloads`, it never grants missing entitlements.
+
+```ts
+function listOrderEntitlements(ctx: DigitalCtx, order: DigitalOrderRef): Promise<OrderEntitlementView[]>;
+```
+
+### removeDigitalAsset
+
+Detaches every version of the file from the variant. Entitlements already granted keep their file (they point at the media row), and the file stays in the private library.
+
+```ts
+function removeDigitalAsset(ctx: AssetCtx, input: {
+  variantId: string;
+  mediaId: string;
+}): Promise<void>;
+```
+
+### revokeRefundedEntitlements
+
+Statement for the refund's own atomic: revokes the entitlements of the lines the refund pays back. A refund records its line selection only through its return (`refunds.return_id`), so a line counts once that return lists it and non-rejected returns cover its quantity (as `NOT_RETURNED`). Unlike the read-side check, the revocation stays if the return is later rejected: the money is gone. A full order refund is already refused by `PAID`. Idempotent.
+
+```ts
+function revokeRefundedEntitlements(refundPublicId: string, now: number, when: SQL): AtomicStatement;
+```
+
+## Hatalar ve sınıflar
+
+### DigitalError
+
+```ts
+class DigitalError extends DomainError<DigitalErrorCode> {
+  readonly code: DigitalErrorCode;
+  constructor(code: DigitalErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### ENTITLEMENT_DOWNLOAD_LIMIT
+
+```ts
+const ENTITLEMENT_DOWNLOAD_LIMIT = 5;
+```
+
+### ENTITLEMENT_TTL_MS
+
+```ts
+const ENTITLEMENT_TTL_MS: number;
+```
+
+## Türler
+
+### DigitalAssetView
+
+Admin/agent view of a variant's file; no storage key or link ever leaves the API.
+
+```ts
+type DigitalAssetView = {
+  mediaId: string;
+  label: string | null;
+  version: number;
+  mime: string | null;
+  bytes: number | null;
+  createdAt: number;
+};
+```
+
+### DigitalErrorCode
+
+```ts
+type DigitalErrorCode = "NOT_FOUND" | "DOWNLOAD_UNAVAILABLE";
+```
+
+### DigitalOrderRef
+
+Order reference the caller has already resolved through the shop ownership rules.
+
+```ts
+type DigitalOrderRef = {
+  orderPublicId: string;
+  channelId: number;
+};
+```
+
+### DownloadOwnership
+
+Customer: any of their orders in the channel; guest: the one order its `otk_` token opened.
+
+```ts
+type DownloadOwnership = {
+  channelId: number;
+  customerId: number;
+} | {
+  channelId: number;
+  orderPublicId: string;
+};
+```
+
+### DownloadView
+
+```ts
+type DownloadView = {
+  publicId: string;
+  label: string;
+  remaining: number;
+  expiresAt: number;
+};
+```
+
+### OrderEntitlementView
+
+Admin/agent view; no token data. `revokedAt` is set once the entitlement is revoked.
+
+```ts
+type OrderEntitlementView = {
+  publicId: string;
+  label: string;
+  downloads: number;
+  downloadLimit: number;
+  remaining: number;
+  expiresAt: number;
+  revokedAt: number | null;
+};
+```

@@ -1,0 +1,33 @@
+---
+title: "How do you sell personalized products?"
+description: "Ask the buyer for a text, a choice or a picture on the product page, and see the answers on the order."
+sidebar:
+  label: "Personalized products"
+---
+
+A product can ask the buyer questions before it goes into the cart, such as the name to engrave or a photo to print.
+
+## How do you add questions?
+
+1. Open the product and find **Personalization**.
+2. Turn on **Enable personalization** and add a field.
+3. Give it a label, choose the type and say whether it is required.
+
+A product can have up to ten fields.
+
+## Which types are there?
+
+| Type | What the buyer does | What you can limit |
+| --- | --- | --- |
+| Text | Types a name or a message | The number of characters |
+| Choice | Picks one of your options | The options |
+| Picture | Uploads a file | Whether it is required |
+| Yes or no | Ticks a box, such as gift wrap | Whether it is required |
+
+## Where do you see the answers?
+
+On the line of the order. The same product with two different texts makes two lines in the cart, so nothing gets mixed up. Uploaded pictures are private: only staff who may read orders open them.
+
+## Can it cost more?
+
+Yes, with a fixed amount or a percentage for each filled field. The amount is entered through the [Admin API](/reference/admin-products) in `personalization.surcharge`, because the product form has no field for it yet.

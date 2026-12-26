@@ -1,0 +1,53 @@
+---
+title: "Tables: Agents"
+description: "agent_runs, agents"
+sidebar:
+  label: "Agents"
+---
+
+## agent_runs
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `agent_id` | integer | → `agents.id` |  |
+| `trigger` | text |  | `manual`, `schedule`, `event` |
+| `period_key` | text | may be empty |  |
+| `status` | text |  | `running`, `done`, `failed`, `awaiting_approval` |
+| `session_id` | integer | may be empty, → `agent_sessions.id` |  |
+| `summary` | text | may be empty |  |
+| `started_at` | integer |  |  |
+| `finished_at` | integer | may be empty |  |
+
+**Indexes**
+
+- `agent_runs_public_id_uq`: `public_id` (unique)
+- `agent_runs_agent_idx`: `agent_id`, `started_at`
+- `agent_runs_agent_period_uq`: `agent_id`, `period_key` (unique)
+
+## agents
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text |  |  |
+| `category` | text |  | `Storefront`, `Content`, `Email`, `Growth`, `Operations`, `Reports`, `Research`, `Support` |
+| `source` | text |  | `template`, `custom` |
+| `template_key` | text | may be empty |  |
+| `trigger_kind` | text |  | `schedule`, `event`, `manual` |
+| `cron` | text | may be empty |  |
+| `event` | text | may be empty |  |
+| `instructions` | text |  |  |
+| `allowed_tools` | json |  |  |
+| `enabled` | integer | has a default |  |
+| `created_by` | integer | → `admin_users.id` |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `agents_public_id_uq`: `public_id` (unique)
+- `agents_channel_idx`: `channel_id`, `created_at`

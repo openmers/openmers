@@ -1,0 +1,149 @@
+---
+title: "Core: Service keys"
+description: "Keys of services that apps use."
+sidebar:
+  label: "Service keys"
+---
+
+```ts
+import { cleanHosts } from "@openmers/core"
+```
+
+## Functions
+
+### cleanHosts
+
+Sorted and without doubles, so the same list always reads the same.
+
+```ts
+function cleanHosts(hosts: readonly string[]): string[];
+```
+
+### listServiceKeys
+
+```ts
+function listServiceKeys(p: Pick<Platform, "db">): Promise<ServiceKey[]>;
+```
+
+### outsideTarget
+
+Hosts and key names of a request, read before anything is sent.
+
+```ts
+function outsideTarget(request: OutsideRequest): {
+  host: string;
+  keys: string[];
+};
+```
+
+### pageText
+
+The readable text of an HTML page, with the addresses of its links kept beside them.
+
+```ts
+function pageText(html: string): string;
+```
+
+### removeServiceKey
+
+```ts
+function removeServiceKey(ctx: Ctx, name: string): Promise<void>;
+```
+
+### requestOutside
+
+One request to a service outside the shop: https only, to a public address, at most ten seconds, no redirects. Keys are put in here, only for the hosts they were saved for, and never come back. `content` fills lowercase names in the same pass, so a text from outside that spells a key stays a text.
+
+```ts
+function requestOutside(p: Pick<Platform, "db" | "secrets" | "outside">, request: OutsideRequest, content?: Readonly<Record<string, string>>): Promise<OutsideAnswer>;
+```
+
+### saveServiceKey
+
+Saves a key, or replaces its value and hosts together.
+
+```ts
+function saveServiceKey(ctx: Ctx, input: {
+  name: string;
+  hosts: readonly string[];
+  value: string;
+}): Promise<ServiceKey>;
+```
+
+## Errors and classes
+
+### ServiceError
+
+```ts
+class ServiceError extends DomainError<ServiceErrorCode> {
+  readonly code: ServiceErrorCode;
+  constructor(code: ServiceErrorCode, message: string);
+}
+```
+
+## Values
+
+### HOST
+
+`api.example.com`, or `*.example.com` for every subdomain (not the domain itself).
+
+```ts
+const HOST: RegExp;
+```
+
+### KEY_NAME
+
+```ts
+const KEY_NAME: RegExp;
+```
+
+### hostAllowed
+
+```ts
+const hostAllowed: (host: string, hosts: readonly string[]) => boolean;
+```
+
+## Types
+
+### OutsideAnswer
+
+```ts
+type OutsideAnswer = {
+  status: number;
+  contentType: string;
+  /** Where a redirect points; it is not followed. */
+  location: string | null;
+  text: string;
+  cut: boolean;
+};
+```
+
+### OutsideRequest
+
+```ts
+type OutsideRequest = {
+  method: string;
+  /** `{{KEY_NAME}}`, or `{{base64:KEY_NAME}}`, stands for a saved key here, in a header and in the body. */
+  url: string;
+  headers?: Readonly<Record<string, string>>;
+  /** Text as it is, anything else as JSON. */
+  body?: unknown;
+};
+```
+
+### ServiceErrorCode
+
+```ts
+type ServiceErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "FORBIDDEN" | "OFF" | "UNREACHABLE";
+```
+
+### ServiceKey
+
+```ts
+type ServiceKey = {
+  name: string;
+  hosts: string[];
+  ending: string;
+  updatedAt: number;
+};
+```

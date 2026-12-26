@@ -1,0 +1,106 @@
+---
+title: "Drawer"
+description: "A panel that slides in from the side."
+sidebar:
+  label: "Drawer"
+---
+
+![Drawer](/components/ui-drawer.webp)
+
+## Example
+
+```tsx
+import {
+  Button,
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+  Textarea,
+} from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Drawer defaultOpen>
+      <DrawerTrigger asChild>
+        <Button variant="secondary">Edit note</Button>
+      </DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Order 2027-000042</DrawerTitle>
+          <DrawerDescription>Only staff see this note.</DrawerDescription>
+        </DrawerHeader>
+        <DrawerBody>
+          <Textarea aria-label="Note" defaultValue="Ring the bell twice." />
+        </DrawerBody>
+        <DrawerFooter>
+          <Button>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+```
+
+## Parts and props
+
+### Drawer
+
+```ts
+function Drawer(props: ComponentProps<typeof SheetPrimitive.Root>): JSX.Element;
+```
+
+### DrawerBody
+
+```ts
+function DrawerBody(props: ComponentProps<"div">): JSX.Element;
+```
+
+### DrawerClose
+
+```ts
+function DrawerClose(props: ComponentProps<typeof SheetPrimitive.Close>): JSX.Element;
+```
+
+### DrawerContent
+
+```ts
+function DrawerContent(props: ComponentProps<typeof SheetContent>): JSX.Element;
+```
+
+### DrawerDescription
+
+```ts
+const DrawerDescription: typeof SheetDescription;
+```
+
+### DrawerFooter
+
+```ts
+const DrawerFooter: typeof SheetFooter;
+```
+
+### DrawerHeader
+
+```ts
+function DrawerHeader(props: {
+  className?: string;
+  children?: ReactNode;
+}): JSX.Element;
+```
+
+### DrawerTitle
+
+```ts
+const DrawerTitle: typeof SheetTitle;
+```
+
+### DrawerTrigger
+
+```ts
+function DrawerTrigger(props: ComponentProps<typeof SheetPrimitive.Trigger>): JSX.Element;
+```

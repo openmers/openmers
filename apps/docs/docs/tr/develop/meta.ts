@@ -3,7 +3,7 @@ import { defineMeta } from "blume"
 export default defineMeta({
   title: "Geliştirme",
   icon: "code",
-  order: 6,
+  order: 7,
   pages: [
     "index",
     "setup",

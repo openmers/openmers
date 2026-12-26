@@ -1,0 +1,45 @@
+---
+title: "Resizable"
+description: "Two parts with a line between them to drag."
+sidebar:
+  label: "Resizable"
+---
+
+![Resizable](/components/ui-resizable.webp)
+
+## Example
+
+```tsx
+import { ResizableSplit, Text } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <ResizableSplit
+      className="h-32 rounded-lg border"
+      start={<Text className="p-4">List</Text>}
+      end={<Text className="p-4">Preview</Text>}
+    />
+  )
+}
+```
+
+## Parts and props
+
+### ResizableSplit
+
+Two horizontal panes with a draggable, keyboard-operable separator between them.
+
+```ts
+function ResizableSplit(props: Omit<ComponentProps<"div">, "children"> & {
+  start: ReactNode;
+  end: ReactNode;
+  /** Start pane width in percent of the container. */
+  defaultSize?: number;
+  minSize?: number;
+  maxSize?: number;
+  /** Accessible name of the drag handle. */
+  handleLabel?: string;
+  /** The one pane shown on screens too narrow for both. */
+  narrowPane?: "start" | "end";
+}): JSX.Element;
+```

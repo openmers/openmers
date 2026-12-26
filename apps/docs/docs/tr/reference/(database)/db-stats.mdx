@@ -1,0 +1,85 @@
+---
+title: "Tablolar: İstatistikler"
+description: "search_terms, stats_applied_events, stats_daily_products, stats_daily_sales, visit_salts, visits"
+sidebar:
+  label: "İstatistikler"
+---
+
+## search_terms
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `day` | text | anahtar |  |
+| `term` | text | anahtar |  |
+| `searches` | integer | varsayılanı var |  |
+| `misses` | integer | varsayılanı var | searches of the day that found nothing |
+
+## stats_applied_events
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `event_public_id` | text | anahtar | `outbox.public_id` of the delivered event. |
+
+## stats_daily_products
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `day` | text | anahtar |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `currency` | text | anahtar |  |
+| `variant_id` | integer | anahtar, → `product_variants.id` |  |
+| `quantity` | integer | varsayılanı var |  |
+| `net_amount` | integer | varsayılanı var |  |
+| `refunded_quantity` | integer | varsayılanı var |  |
+
+**Dizinler**
+
+- `stats_daily_products_channel_day_idx`: `channel_id`, `day`
+
+## stats_daily_sales
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `day` | text | anahtar | `YYYY-MM-DD` in the channel's IANA time zone (core lib/channelDay). |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `currency` | text | anahtar |  |
+| `order_count` | integer | varsayılanı var |  |
+| `gross` | integer | varsayılanı var |  |
+| `discount` | integer | varsayılanı var |  |
+| `net` | integer | varsayılanı var |  |
+| `tax` | integer | varsayılanı var |  |
+| `shipping` | integer | varsayılanı var |  |
+| `refunded_amount` | integer | varsayılanı var |  |
+| `refund_count` | integer | varsayılanı var |  |
+
+**Dizinler**
+
+- `stats_daily_sales_channel_day_idx`: `channel_id`, `day`
+
+## visit_salts
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `day` | text | anahtar |  |
+| `salt` | text |  |  |
+
+## visits
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `day` | text | anahtar |  |
+| `visitor` | text | anahtar |  |
+| `step` | integer | varsayılanı var | furthest step of the day: 0 any page, 1 product, 2 cart, 3 checkout, 4 order |
+| `page_views` | integer | varsayılanı var |  |
+| `path` | text |  | page open last, without its query |
+| `source` | text | varsayılanı var | campaign source or the site the visitor came from; empty = direct |
+| `campaign` | text | varsayılanı var | name in the campaign link the visitor followed; empty = none |
+| `country` | text | boş olabilir |  |
+| `device` | text |  | `desktop`, `mobile` |
+| `last_seen_at` | integer |  |  |
+
+**Dizinler**
+
+- `visits_channel_seen_idx`: `channel_id`, `last_seen_at`

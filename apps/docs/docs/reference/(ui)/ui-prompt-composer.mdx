@@ -1,0 +1,75 @@
+---
+title: "Prompt composer"
+description: "Where someone writes to an assistant."
+sidebar:
+  label: "Prompt composer"
+---
+
+![Prompt composer](/components/ui-prompt-composer.webp)
+
+## Example
+
+```tsx
+import {
+  PromptComposer,
+  PromptComposerInput,
+  PromptComposerSubmit,
+  PromptComposerToolbar,
+} from "@openmers/ui"
+import { useState } from "react"
+
+export default function Example() {
+  const [text, setText] = useState("Which products ran out this week?")
+  return (
+    <PromptComposer value={text} onValueChange={setText} onSubmit={() => setText("")}>
+      <PromptComposerInput placeholder="Ask something" aria-label="Message" />
+      <PromptComposerToolbar>
+        <PromptComposerSubmit className="ms-auto" aria-label="Send" />
+      </PromptComposerToolbar>
+    </PromptComposer>
+  )
+}
+```
+
+## Parts and props
+
+### PromptComposer
+
+Where a request to an assistant is written. Enter sends, Shift+Enter breaks the line. The text stays until the owner empties `value`, so nothing typed is lost when sending fails.
+
+```ts
+function PromptComposer(props: Omit<ComponentProps<"form">, "onSubmit"> & Pick<{
+  value: string;
+  onValueChange: (value: string) => void;
+  pending: boolean;
+  disabled: boolean;
+}, "value" | "onValueChange"> & {
+  /** Runs with the trimmed text. */
+  onSubmit: (value: string) => void;
+  /** An answer is on its way: the next text can be written, not sent. */
+  pending?: boolean;
+  disabled?: boolean;
+}): JSX.Element;
+```
+
+### PromptComposerInput
+
+```ts
+function PromptComposerInput(props: Omit<ComponentProps<"textarea">, "value" | "onChange" | "disabled">): JSX.Element;
+```
+
+### PromptComposerSubmit
+
+The round send button; name it with `aria-label`.
+
+```ts
+function PromptComposerSubmit(props: Omit<ComponentProps<typeof Button>, "children" | "type"> & {
+  "aria-label": string;
+}): JSX.Element;
+```
+
+### PromptComposerToolbar
+
+```ts
+function PromptComposerToolbar(props: ComponentProps<"div">): JSX.Element;
+```

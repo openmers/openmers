@@ -1,0 +1,1509 @@
+---
+title: "Core: Orders"
+description: "Reading, changing and cancelling orders."
+sidebar:
+  label: "Orders"
+---
+
+```ts
+import { cancelOrder } from "@openmers/core"
+```
+
+## Functions
+
+### addOrderNote
+
+Internal note, written with its audit row in one `atomic()`.
+
+```ts
+function addOrderNote(ctx: OrderNoteCtx, input: AddOrderNoteInput): Promise<OrderNoteView>;
+```
+
+### addOrderTag
+
+Idempotent add; audits only a real insert. Rejects a 21st tag with `LIMIT_EXCEEDED`.
+
+```ts
+function addOrderTag(ctx: OrderTagCtx, input: AddOrderTagInput): Promise<{
+  added: boolean;
+}>;
+```
+
+### applyAmendment
+
+Applies an amendment in one `atomic()`: lines, their tax lines, the reserved stock, the order totals, one `orders:amend` audit row and one `amended` order event.
+
+The audit row is written first, bound to `orders.updated_at = expectedVersion` and to enough stock; every other statement follows it, so a concurrent change or short stock writes nothing and reports a conflict. The same `requestId` is idempotent (`applied: false`, no second row). Line-level blockers come from `buildAmendment`, the rest from `planAmendment`. Shipping is kept as charged.
+
+```ts
+function applyAmendment(ctx: OrderAdminCtx, input: ApplyAmendmentInput): Promise<ApplyAmendmentResult>;
+```
+
+### applyTransition
+
+Transition in one `atomic()`: event row, outbox event and caller statements are guarded by `state = :from` and come first; the `UPDATE` that flips the state goes last, so every statement sees the same pre-state. A wrong expected state writes nothing. Returns whether this call moved the order.
+
+```ts
+function applyTransition(ctx: {
+  platform: Pick<Platform, "atomic" | "db">;
+  now: number;
+}, input: TransitionInput): Promise<boolean>;
+```
+
+### assessOrderCompletion
+
+Reads the order's current facts and evaluates the shared completion rule.
+
+```ts
+function assessOrderCompletion(platform: Pick<Platform, "batch">, orderPublicId: string): Promise<OrderCompletion>;
+```
+
+### buildAmendment
+
+Pure amendment preview: per-line before/after price and quantity, line-level totals from the shared tax helpers, stock units per variant and blockers. No database, no writes. A blocked edit (shipped line, bad quantity, unknown variant) is not applied, so `after` stays the current state for that line.
+
+```ts
+function buildAmendment(input: AmendmentInput): AmendmentPreview;
+```
+
+### buildCounterStatement
+
+Settlement's counter step. Gapless because it lives in the same `atomic()` as the order insert: a rolled-back batch rolls the counter back too. `when` must read the pre-state (e.g. "no order for this reservation yet").
+
+```ts
+function buildCounterStatement(input: {
+  channelId: number;
+  period: number;
+  now: number;
+  when: SQL;
+  format?: OrderNumberFormat;
+}): CounterStatement;
+```
+
+### bulkTagOrders
+
+Adds or removes one tag on up to 100 orders in one atomic batch with one audit row.
+
+```ts
+function bulkTagOrders(ctx: OrderTagCtx, input: BulkTagOrdersInput): Promise<BulkTagOrdersResult>;
+```
+
+### canTransition
+
+```ts
+function canTransition(from: OrderState, to: OrderState): boolean;
+```
+
+### cancelOrder
+
+```ts
+function cancelOrder(ctx: OrderAdminCtx, input: CancelOrderInput): Promise<CancelOrderResult>;
+```
+
+### countOrderTags
+
+```ts
+function countOrderTags(platform: Pick<Platform, "batch">, orderId: number): Promise<number>;
+```
+
+### deleteOrderNote
+
+Soft delete; the row stays and drops out of the list.
+
+```ts
+function deleteOrderNote(ctx: OrderNoteCtx, input: DeleteOrderNoteInput): Promise<void>;
+```
+
+### editOrderNote
+
+The author alone may edit, and only while `created_at` is inside the 15-minute window.
+
+```ts
+function editOrderNote(ctx: OrderNoteCtx, input: EditOrderNoteInput): Promise<OrderNoteView>;
+```
+
+### evaluateAmendment
+
+The one rule set the preview and the apply path share: refusals the line builder cannot see, then the stock plan. Anything whose totals or stock this command would get wrong is refused instead of recalculated: discounts, a total below the captured or authorized money, bundle/multi-unit lines, removing lines with downloads, lines with several tax rows or any fulfillment, and stock held outside the reservation (late settlement).
+
+```ts
+function evaluateAmendment(facts: AmendmentFacts, preview: AmendmentPreview): AmendmentEvaluation;
+```
+
+### fulfillmentStatusSql
+
+Cached `orders.fulfillment_status` from non-cancelled fulfillments: no rows → `unfulfilled`; every physical order line covered → `fulfilled` (or `delivered` when all are delivered); otherwise `partially_fulfilled`. Digital lines are never shipped, so they never count (same coverage as `leftToShipSql`). `returned` belongs to the returns flow.
+
+```ts
+function fulfillmentStatusSql(orderId: number | SQL): SQL;
+```
+
+### getGuestOrder
+
+Order for a guest token in this channel; unknown, revoked or other-channel token is `null`.
+
+```ts
+function getGuestOrder(p: Pick<Platform, "batch">, input: {
+  token: string;
+  channelId: number;
+}): Promise<OrderView | null>;
+```
+
+### getOrder
+
+Order detail in one `batch` (order, lines, payments). Every query carries the same channel (and customer) filter, so an order outside it is `null`, never a partial read.
+
+```ts
+function getOrder(p: Pick<Platform, "batch">, input: GetOrderInput): Promise<OrderView | null>;
+```
+
+### hasOrderTag
+
+```ts
+function hasOrderTag(platform: Pick<Platform, "batch">, orderId: number, tag: string): Promise<boolean>;
+```
+
+### issueGuestToken
+
+Guest order access: knowing `ord_…` is not enough; a revocable `otk_…` bearer token is. Only its SHA-256 is stored (`order_guest_access`).
+
+```ts
+function issueGuestToken(ctx: {
+  platform: Pick<Platform, "atomic">;
+  now: number;
+}, orderPublicId: string): Promise<string>;
+```
+
+### listOrderNotes
+
+Notes of one order: not deleted, pinned first, then newest first. Unknown order is `NOT_FOUND`.
+
+```ts
+function listOrderNotes(platform: Pick<Platform, "batch">, input: ListOrderNotesInput): Promise<OrderNoteView[]>;
+```
+
+### listOrderSteps
+
+Outbox rows whose payload names the order (`$.order`), oldest first. The owning order must match the channel and record scope, so an out-of-scope order yields an empty list. No payload is read into the result: only topic, status, attempts, error and timestamps.
+
+```ts
+function listOrderSteps(p: Pick<Platform, "batch">, input: ListOrderStepsInput): Promise<OrderStepView[]>;
+```
+
+### listOrderTags
+
+All tags of an order, alphabetical.
+
+```ts
+function listOrderTags(platform: Pick<Platform, "batch">, orderId: number): Promise<string[]>;
+```
+
+### listOrders
+
+```ts
+function listOrders(p: Pick<Platform, "batch">, input: ListOrdersInput): Promise<{
+  items: OrderSummary[];
+  nextCursor: string | null;
+}>;
+```
+
+### listOrdersQuery
+
+Newest first, keyset on `(placed_at, id)`: the customer list walks `orders_customer_placed_idx`, the admin list `orders_channel_placed_idx` (no full scan, see the query plan test). State and personalization filters narrow the index walk; `limit + 1` rows tell whether a next page exists.
+
+```ts
+function listOrdersQuery(input: ListOrdersInput): AtomicStatement;
+```
+
+### loadAmendmentFacts
+
+Reads what `applyAmendment` needs beyond the preview; `null` for a missing order.
+
+```ts
+function loadAmendmentFacts(platform: Pick<Platform, "batch">, input: {
+  orderPublicId: string;
+  channelId: number;
+  requestId: string;
+  addIds: string[];
+}): Promise<AmendmentFacts | null>;
+```
+
+### loadAmendmentInput
+
+Reads everything the pure amendment needs for one channel-scoped order: state, address and price inclusion, the lines with shipped quantity and tax, and current prices for the `add` variants. A missing or out-of-scope order is `null`; an unpriced variant is left out (the builder blocks it).
+
+```ts
+function loadAmendmentInput(platform: Pick<Platform, "db" | "batch">, input: LoadAmendmentInput): Promise<AmendmentInput | null>;
+```
+
+### locationAddress
+
+Address of a location on one line.
+
+```ts
+function locationAddress(at: Street): string;
+```
+
+### normalizeOrderTag
+
+Trim + lowercase; 1..64 characters.
+
+```ts
+function normalizeOrderTag(value: string): string;
+```
+
+### numberPeriod
+
+Counter period for `now` (pure); the year follows `timeZone` (IANA, default UTC).
+
+```ts
+function numberPeriod(now: number, f?: OrderNumberFormat, timeZone?: string): number;
+```
+
+### orderAudit
+
+Audit row bound to the transition's `won` condition (no move, no audit).
+
+```ts
+function orderAudit(ctx: OrderAdminCtx, orderPublicId: string, after: Record<string, unknown>, won: SQL): AtomicStatement;
+```
+
+### orderBuyer
+
+The caller has already checked that the admin may read this order.
+
+```ts
+function orderBuyer(platform: Pick<Platform, "batch">, input: {
+  orderPublicId: string;
+  withEmail: boolean;
+}): Promise<OrderBuyer | null>;
+```
+
+### orderCompletion
+
+Shared completion rule: the view's advisory fields and the write guard both call this.
+
+```ts
+function orderCompletion(input: {
+  state: string;
+  fullyPaid: boolean;
+  leftToShip: boolean;
+}): OrderCompletion;
+```
+
+### orderDiscounts
+
+What made up the order's discount, one row per promotion; admin only.
+
+```ts
+function orderDiscounts(platform: Pick<Platform, "batch">, orderPublicId: string): Promise<OrderDiscount[]>;
+```
+
+### orderForCopy
+
+What a new draft takes over from an order. The caller has checked that it may be read.
+
+```ts
+function orderForCopy(p: Pick<Platform, "batch">, input: {
+  orderPublicId: string;
+  channelId: number;
+}): Promise<OrderForCopy | null>;
+```
+
+### orderHistory
+
+Everything that happened to an order, newest first: its events, the audit rows of the order and of its shipments, payments and returns, its notes, payments and refunds, and the messages to its customer. The caller has checked that the admin may read the order.
+
+```ts
+function orderHistory(p: Pick<Platform, "batch">, orderPublicId: string): Promise<OrderHistoryEntry[]>;
+```
+
+### orderHold
+
+```ts
+function orderHold(p: Pick<Platform, "batch">, orderPublicId: string): Promise<OrderHold | null>;
+```
+
+### orderInfoOf
+
+The lines of every source, in the order the sources first wrote.
+
+```ts
+function orderInfoOf(customFields: unknown): OrderInfoLine[];
+```
+
+### orderNumber
+
+Formats a sequence value (pure). Same output as `orderNumberSql`.
+
+```ts
+function orderNumber(period: number, seq: number, f?: OrderNumberFormat): string;
+```
+
+### orderNumberSql
+
+SQL twin of `orderNumber`: the sequence is only known inside the settlement `atomic()`.
+
+```ts
+function orderNumberSql(period: number, seq: SQL, f?: OrderNumberFormat): SQL;
+```
+
+### pinOrderNote
+
+Flips `pinned`; the list sorts pinned first.
+
+```ts
+function pinOrderNote(ctx: OrderNoteCtx, input: PinOrderNoteInput): Promise<OrderNoteView>;
+```
+
+### readOrderState
+
+Current state of a channel's order; `NOT_FOUND` outside the channel.
+
+```ts
+function readOrderState(ctx: Pick<OrderAdminCtx, "platform" | "channelId">, orderPublicId: string): Promise<OrderState>;
+```
+
+### refreshDerivedState
+
+Recomputes the cached `orders.payment_status` from `payments`. Append it to the `atomic()` of every payment/refund write, after those writes; it is idempotent. The fulfillment column has its own derivation below.
+
+```ts
+function refreshDerivedState(orderId: number | SQL, now: number): AtomicStatement;
+```
+
+### refreshFulfillmentState
+
+Recomputes the cached `orders.fulfillment_status`; append after a fulfillment write.
+
+```ts
+function refreshFulfillmentState(orderId: number | SQL, now: number, when?: SQL): AtomicStatement;
+```
+
+### remindDuePayments
+
+One reminder shortly before an order has to be paid and one when it is overdue.
+
+```ts
+function remindDuePayments(p: Pick<Platform, "db" | "atomic" | "batch">, now: number): Promise<number>;
+```
+
+### removeOrderTag
+
+Idempotent remove; audits only a real delete.
+
+```ts
+function removeOrderTag(ctx: OrderTagCtx, input: RemoveOrderTagInput): Promise<{
+  removed: boolean;
+}>;
+```
+
+### searchOrderVariants
+
+Admin order picker search: every channel variant, priced from the default list when present.
+
+```ts
+function searchOrderVariants(ctx: {
+  platform: Pick<Platform, "db">;
+  lang: string;
+}, input: SearchOrderVariantsInput): Promise<{
+  items: OrderVariantSearchItem[];
+}>;
+```
+
+### searchOrderVariantsQuery
+
+Variants sold in the channel whose SKU or product translation name matches `q`, or whose public id it is. Channel membership is the order-create rule (`product_channels` + `variant_channels`); stock is not required.
+
+```ts
+function searchOrderVariantsQuery(db: Db, input: SearchOrderVariantsInput): Omit<SQLiteSelectBase<"product_channels", "async" | "sync", unknown, {
+  id: SQLiteColumn<{
+    name: "id";
+    tableName: "product_variants";
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
+    notNull: true;
+    hasDefault: true;
+    isPrimaryKey: true;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  publicId: SQLiteColumn<{
+    name: "public_id";
+    tableName: "product_variants";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  sku: SQLiteColumn<{
+    name: "sku";
+    tableName: "product_variants";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  productId: SQLiteColumn<{
+    name: "product_id";
+    tableName: "product_variants";
+    dataType: "number";
+// …
+```
+
+### setOrderHold
+
+Stops new shipments of an order (`reason`) or lets them go on again (`null`). Payment, stock and shipments already made stay as they are. The reason is on the order's history, not in the audit log.
+
+```ts
+function setOrderHold(ctx: OrderAdminCtx, input: {
+  orderPublicId: string;
+  reason: string | null;
+}): Promise<void>;
+```
+
+### setOrderInfo
+
+Replaces the lines one source keeps on an order; none removes them. The rest of `custom_fields` and the lines of others stay, also when two write at once. Answers whether there is such an order.
+
+```ts
+function setOrderInfo(p: Pick<Platform, "db" | "atomic">, input: {
+  orderPublicId: string;
+  source: string;
+  lines: readonly OrderInfoLine[];
+}, now: number): Promise<boolean>;
+```
+
+### setShippingAddress
+
+Corrects where an order goes. Amounts and tax stay as paid, which is why the country is fixed. The audit row names the changed fields only, never the address itself.
+
+```ts
+function setShippingAddress(ctx: OrderAdminCtx, input: {
+  orderPublicId: string;
+  address: CustomerAddress;
+}): Promise<void>;
+```
+
+### transitionOrder
+
+Admin state move from the state read now; cancellation has its own flow (`cancelOrder`: stock and refunds). Returns whether this call moved the order.
+
+```ts
+function transitionOrder(ctx: OrderAdminCtx, input: {
+  orderPublicId: string;
+  to: Exclude<OrderState, "cancelled" | "placed">;
+}): Promise<boolean>;
+```
+
+## Errors and classes
+
+### OrderError
+
+Expected order errors are typed errors carrying a `code` (same pattern as checkout).
+
+```ts
+class OrderError extends DomainError<OrderErrorCode> {
+  readonly code: OrderErrorCode;
+  constructor(code: OrderErrorCode, message: string);
+}
+```
+
+### OrderNoteError
+
+Expected note errors carry a stable `code` (same pattern as orders/fulfillment).
+
+```ts
+class OrderNoteError extends DomainError<OrderNoteErrorCode> {
+  readonly code: OrderNoteErrorCode;
+  constructor(code: OrderNoteErrorCode, message: string);
+}
+```
+
+### OrderTagError
+
+Expected tag errors carry a stable `code` (same pattern as order notes).
+
+```ts
+class OrderTagError extends DomainError<OrderTagErrorCode> {
+  readonly code: OrderTagErrorCode;
+  constructor(code: OrderTagErrorCode, message: string);
+}
+```
+
+## Values
+
+### BULK_TAG_MAX_ORDERS
+
+```ts
+const BULK_TAG_MAX_ORDERS = 100;
+```
+
+### DEFAULT_ORDER_NUMBER
+
+```ts
+const DEFAULT_ORDER_NUMBER: OrderNumberFormat;
+```
+
+### GUEST_TOKEN_PREFIX
+
+```ts
+const GUEST_TOKEN_PREFIX = "otk_";
+```
+
+### NOTE_EDIT_WINDOW_MS
+
+The author may edit for 15 minutes.
+
+```ts
+const NOTE_EDIT_WINDOW_MS: number;
+```
+
+### ORDER_PAGE_MAX
+
+```ts
+const ORDER_PAGE_MAX = 100;
+```
+
+### ORDER_STEP_ERROR_MAX
+
+Last-error text is clipped so a provider body cannot dominate the response.
+
+```ts
+const ORDER_STEP_ERROR_MAX = 200;
+```
+
+### ORDER_TAG_LIMIT
+
+```ts
+const ORDER_TAG_LIMIT = 20;
+```
+
+### ORDER_TAG_MAX_LENGTH
+
+```ts
+const ORDER_TAG_MAX_LENGTH = 64;
+```
+
+### ORDER_TRANSITIONS
+
+Order `state` transition table. Payment and fulfillment are derived axes and are not part of it; apps may add guards and after-hooks, never new states.
+
+```ts
+const ORDER_TRANSITIONS: Readonly<Record<OrderState, readonly OrderState[]>>;
+```
+
+### VARIANT_SEARCH_DEFAULT
+
+```ts
+const VARIANT_SEARCH_DEFAULT = 20;
+```
+
+### VARIANT_SEARCH_MAX
+
+```ts
+const VARIANT_SEARCH_MAX = 50;
+```
+
+## Types
+
+### AddOrderNoteInput
+
+```ts
+type AddOrderNoteInput = Scope & {
+  body: string;
+};
+```
+
+### AddOrderTagInput
+
+```ts
+type AddOrderTagInput = Scope & {
+  tag: string;
+};
+```
+
+### AmendmentBlocker
+
+```ts
+type AmendmentBlocker = {
+  code: "ORDER_NOT_PLACED";
+  state: OrderState;
+} | {
+  code: "LINE_NOT_FOUND";
+  lineId: string;
+} | {
+  code: "UNKNOWN_VARIANT";
+  variantId: string;
+} | {
+  code: "INVALID_QUANTITY";
+  lineId?: string;
+  variantId?: string;
+} | {
+  code: "LINE_SHIPPED";
+  lineId: string;
+  shippedQuantity: number;
+} | {
+  code: "BELOW_SHIPPED";
+  lineId: string;
+  quantity: number;
+  shippedQuantity: number;
+} | {
+  code: "ORDER_HAS_DISCOUNTS";
+} | {
+  code: "TOTAL_BELOW_HELD";
+} | {
+  code: "EMPTY_ORDER";
+} | {
+  code: "ADD_MULTI_UNIT";
+  variantId: string;
+} | {
+  code: "INSUFFICIENT_STOCK";
+  variantId: string;
+} | {
+  code: "LINE_HAS_DOWNLOADS";
+  lineId: string;
+} | {
+  code: "MULTIPLE_TAX_ROWS";
+  lineId: string;
+} | {
+  code: "LINE_FULFILLED";
+  lineId: string;
+} | {
+  code: "LINE_MULTI_UNIT";
+  lineId: string;
+} | {
+  code: "STOCK_NOT_RESERVED";
+} | {
+  code: "RESERVATION_INSUFFICIENT";
+};
+```
+
+### AmendmentEdit
+
+```ts
+type AmendmentEdit = {
+  kind: "quantity";
+  lineId: string;
+  quantity: number;
+} | {
+  kind: "remove";
+  lineId: string;
+} | {
+  kind: "add";
+  variantId: string;
+  quantity: number;
+};
+```
+
+### AmendmentEvaluation
+
+Refusals shared by the preview and the apply path; `plan` stays `null` while any is present.
+
+```ts
+type AmendmentEvaluation = {
+  blockers: AmendmentBlocker[];
+  plan: AmendmentPlan | null;
+};
+```
+
+### AmendmentFacts
+
+```ts
+type AmendmentFacts = {
+  orderId: number;
+  version: number;
+  totalGross: number;
+  /** This request already wrote its `orders:amend` audit row. */
+  replayed: boolean;
+  stockException: boolean;
+  reservationId: number;
+  /** Reservation snapshot allocation; order cancellation releases exactly this. */
+  allocation: StockLine[];
+  /** Stock re-reserved under the order by a late settlement. */
+  heldByOrder: boolean;
+  adjustments: number;
+  /** Money already held: settled minus refunded plus open authorizations. */
+  held: number;
+  lines: Map<string, LineFacts>;
+  variants: Map<string, VariantFacts>;
+  /**
+   * Sellable stock of the added and already ordered variants in the channel's locations, priority
+   * order. An inactive warehouse stays listed with 0, so an increase on a line stored there fails.
+   */
+  locations: StockAt[];
+};
+```
+
+### AmendmentInput
+
+```ts
+type AmendmentInput = {
+  state: OrderState;
+  currency: string;
+  lines: readonly AmendmentLine[];
+  /** Catalog facts for the `add` edits only; an absent variant is reported as unknown. */
+  variants: readonly AmendmentVariant[];
+  edits: readonly AmendmentEdit[];
+  /** Optimistic token read from `orders.updated_at`; the builder only passes it through. */
+  version?: number;
+};
+```
+
+### AmendmentLine
+
+Priced line as the order stored it; `taxAmount` is the line's `order_tax_lines` sum.
+
+```ts
+type AmendmentLine = {
+  lineId: string;
+  variantId: string;
+  name: string;
+  sku: string | null;
+  quantity: number;
+  /** Shipped or delivered quantity; a line with any cannot be changed or removed. */
+  shippedQuantity: number;
+  unitPriceNet: number;
+  unitPriceGross: number;
+  /** Sum of the line's tax rate basis points (`order_tax_lines.rate_bp`). */
+  taxRateBp: number;
+  /** Stored line tax; used only to recover the inclusive/exclusive flag. */
+  taxAmount: number;
+  /** Channel-level fallback when the stored tax does not disambiguate the flag. */
+  includesTax: boolean;
+  /** Variant `unit_factor`; stock moves in units, not sale quantities. */
+  unitFactor: number;
+};
+```
+
+### AmendmentLineDiff
+
+```ts
+type AmendmentLineDiff = {
+  /** `null` for a newly added line. */
+  lineId: string | null;
+  variantId: string;
+  name: string;
+  sku: string | null;
+  change: "unchanged" | "increased" | "decreased" | "removed" | "added";
+  before: AmendmentLinePrices | null;
+  after: AmendmentLinePrices | null;
+  beforeAmount: Split | null;
+  afterAmount: Split | null;
+};
+```
+
+### AmendmentLinePrices
+
+```ts
+type AmendmentLinePrices = {
+  quantity: number;
+  unitPriceNet: number;
+  unitPriceGross: number;
+};
+```
+
+### AmendmentPlan
+
+```ts
+type AmendmentPlan = {
+  /** Where each `added` preview line leaves from, in preview order; empty when stock is not tracked. */
+  added: StockSource[][];
+  /** The same for each changed line, by line public id; lines without tracked stock are left out. */
+  changed: Map<string, StockSource[]>;
+  reserve: StockLine[];
+  release: StockLine[];
+  /** Reservation allocation after the amendment, so cancellation releases the amended stock. */
+  allocation: StockLine[];
+};
+```
+
+### AmendmentPreview
+
+Line-level preview; shipping, discounts and payments are outside it.
+
+```ts
+type AmendmentPreview = {
+  currency: string;
+  state: OrderState;
+  /** `orders.updated_at` at preview time; an apply call must send it back as `expectedVersion`. */
+  version?: number;
+  lines: AmendmentLineDiff[];
+  totals: {
+    before: AmendmentTotals;
+    after: AmendmentTotals;
+  };
+  stockDelta: AmendmentStockDelta[];
+  blockers: AmendmentBlocker[];
+};
+```
+
+### AmendmentStockDelta
+
+```ts
+type AmendmentStockDelta = {
+  variantId: string;
+  units: number;
+};
+```
+
+### AmendmentTotals
+
+```ts
+type AmendmentTotals = {
+  net: number;
+  tax: number;
+  gross: number;
+};
+```
+
+### AmendmentVariant
+
+Sellable variant a requested `add` line can be priced from (resolved by the loader).
+
+```ts
+type AmendmentVariant = {
+  variantId: string;
+  name: string;
+  sku: string | null;
+  unitPriceNet: number;
+  unitPriceGross: number;
+  taxRateBp: number;
+  includesTax: boolean;
+  unitFactor: number;
+};
+```
+
+### ApplyAmendmentInput
+
+```ts
+type ApplyAmendmentInput = {
+  orderPublicId: string;
+  /** `orders.updated_at` returned by the preview; a stale value is a conflict. */
+  expectedVersion: number;
+  edits: readonly AmendmentEdit[];
+  /** Admin record-level policy; absent means unrestricted. */
+  scope?: CompiledScope;
+};
+```
+
+### ApplyAmendmentResult
+
+```ts
+type ApplyAmendmentResult = {
+  /** `false` when this request was already applied (same `requestId`). */
+  applied: boolean;
+  /** New `orders.updated_at` after a write, or the current one on an idempotent replay. */
+  version: number;
+  preview: AmendmentPreview;
+};
+```
+
+### BulkTagOrdersInput
+
+```ts
+type BulkTagOrdersInput = {
+  tag: string;
+  action: "add" | "remove";
+  orderIds: string[];
+  scope?: CompiledScope;
+};
+```
+
+### BulkTagOrdersResult
+
+`changed`: tag really added/removed; `unchanged`: already in the requested state; `missing`: unknown order, outside the channel or outside the record policy; `skipped`: on add, already at `ORDER_TAG_LIMIT`.
+
+```ts
+type BulkTagOrdersResult = {
+  changed: number;
+  unchanged: number;
+  missing: number;
+  skipped: number;
+};
+```
+
+### CancelOrderInput
+
+```ts
+type CancelOrderInput = {
+  orderPublicId: string;
+  reason?: string;
+  /** The method a payment was made with (registry lookup by `payment_method_id`). */
+  methodOf: (methodId: number) => {
+    handler: PaymentHandler;
+    args: HandlerArgs;
+  } | undefined;
+  /** Customer self-service: another customer's order is `NOT_FOUND`; see `selfCancelSql`. */
+  customerId?: number;
+};
+```
+
+### CancelOrderResult
+
+```ts
+type CancelOrderResult = {
+  cancelled: boolean;
+  refunds: RefundOutcome[];
+  failedRefunds: CancelRefundFailure[];
+  /** Uncaptured card amounts the provider did not give back. */
+  failedReleases: ReleaseFailure[];
+};
+```
+
+### CounterStatement
+
+```ts
+type CounterStatement = {
+  /** `INSERT … ON CONFLICT DO UPDATE SET last_value = last_value + 1`, only when `when` holds. */
+  statement: AtomicStatement;
+  /** The formatted number read back from the counter row (for the order `INSERT`). */
+  number: SQL;
+};
+```
+
+### DeleteOrderNoteInput
+
+```ts
+type DeleteOrderNoteInput = Scope & {
+  noteId: number;
+};
+```
+
+### EditOrderNoteInput
+
+```ts
+type EditOrderNoteInput = Scope & {
+  noteId: number;
+  body: string;
+};
+```
+
+### GetOrderInput
+
+```ts
+type GetOrderInput = {
+  orderPublicId: string;
+  channelId: number;
+  /** Shop: the session customer; another customer's order reads as missing. */
+  customerId?: number;
+  /** Admin record-level policy; absent for the shop/guest read. */
+  scope?: CompiledScope;
+};
+```
+
+### ListOrderNotesInput
+
+```ts
+type ListOrderNotesInput = {
+  orderPublicId: string;
+  channelId: number;
+  /** Admin record-level policy; absent means unrestricted. */
+  scope?: CompiledScope;
+};
+```
+
+### ListOrderStepsInput
+
+```ts
+type ListOrderStepsInput = {
+  orderPublicId: string;
+  channelId: number;
+  /** Admin record-level policy; absent means unrestricted. */
+  scope?: CompiledScope;
+};
+```
+
+### ListOrdersInput
+
+```ts
+type ListOrdersInput = {
+  channelId: number;
+  /** Shop: own orders only (`orders_customer_placed_idx`); admin: whole channel. */
+  customerId?: number;
+  /** One customer by public id; the admin list asked for from the customer page. */
+  customer?: string;
+  state?: OrderState;
+  personalized?: boolean;
+  /** Only open orders with something left to ship. */
+  toShip?: boolean;
+  /** Only orders whose shipping is stopped for now. */
+  onHold?: boolean;
+  /** Only unpaid orders that were due before this epoch ms. */
+  dueBefore?: number;
+  /** Order number prefix; also a customer e-mail substring when `searchEmail` is set. */
+  q?: string;
+  /** Admin holds `customers:read_pii`; without it `q` never touches customer e-mails. */
+  searchEmail?: boolean;
+  /** Condition on `customers` (the admin's customers record policy) the e-mail search is limited to. */
+  customerScoped?: SQL;
+  /** Placed-at range in epoch ms: `from` inclusive, `to` exclusive. */
+  from?: number;
+  to?: number;
+  /** Only orders whose `updated_at` is at or after this epoch ms (changed recently). */
+  updatedSince?: number;
+  /** Exact tag match through `order_tags_tag_idx`; trimmed + lowercased. */
+  tag?: string;
+  /** Adds the buyer name; the shop list goes without. */
+  withBuyer?: boolean;
+  cursor?: string;
+  limit?: number;
+  /** Admin record-level policy; absent means an unrestricted shop/owner query. */
+  scope?: CompiledScope;
+};
+```
+
+### LoadAmendmentInput
+
+```ts
+type LoadAmendmentInput = {
+  orderPublicId: string;
+  channelId: number;
+  now: number;
+  edits: readonly AmendmentEdit[];
+  /** Admin record-level policy; absent means unrestricted. */
+  scope?: CompiledScope;
+};
+```
+
+### OrderAdminCtx
+
+```ts
+type OrderAdminCtx = {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+  channelId: number;
+};
+```
+
+### OrderBuyer
+
+Who the order goes to and how; admin only, the shop view never carries it.
+
+```ts
+type OrderBuyer = {
+  customerId: string;
+  name: string | null;
+  /** `null` when the reader may not see personal data. */
+  email: string | null;
+  shippingAddress: Record<string, unknown> | null;
+  /** `null` when missing or the same as the shipping address. */
+  billingAddress: Record<string, unknown> | null;
+  shippingMethod: string | null;
+  /** What the buyer filled in for the shop's own apps; empty for a reader without personal data. */
+  checkoutFields: {
+    app: string;
+    key: string;
+    label: string;
+    value: string;
+  }[];
+};
+```
+
+### OrderCompletion
+
+```ts
+type OrderCompletion = {
+  canComplete: boolean;
+  completeBlockedReason: string | null;
+};
+```
+
+### OrderDiscount
+
+```ts
+type OrderDiscount = {
+  /** The promotion's name when the order was placed; `null` for a discount given by hand. */
+  name: string | null;
+  couponCode: string | null;
+  amount: number;
+};
+```
+
+### OrderErrorCode
+
+```ts
+type OrderErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "INVALID_TRANSITION" | "CONFLICT";
+```
+
+### OrderForCopy
+
+```ts
+type OrderForCopy = {
+  number: string;
+  currency: string;
+  customerId: string;
+  shippingAddress: Record<string, unknown> | null;
+  billingAddress: Record<string, unknown> | null;
+  shippingMethodId: number | null;
+  lines: {
+    id: string;
+    variantId: number;
+    /** Sold in this channel now, so the shop has a price for it. */
+    onSale: boolean;
+    name: string;
+    physical: boolean;
+    quantity: number;
+    /** Price of one as the shop writes prices: with tax when its prices include it. */
+    unitPrice: number;
+  }[];
+};
+```
+
+### OrderHistoryEntry
+
+```ts
+type OrderHistoryEntry = {
+  id: string;
+  at: number;
+  /** What happened, e.g. `placed`, `held`, `shipment_shipped`, `payment_received`. */
+  kind: string;
+  /** Who did it; `null` when the shop did it by itself. */
+  by: {
+    type: "admin" | "customer" | "app" | "apiKey" | "agent";
+    name: string | null;
+  } | null;
+  amount: number | null;
+  /** Reason, note, tag or tracking number. */
+  text: string | null;
+  /** A mail or SMS to the customer; the address is masked. */
+  message?: {
+    id: string;
+    type: string;
+    channel: "email" | "sms";
+    recipient: string;
+  };
+};
+```
+
+### OrderHold
+
+Why nothing more is sent for now; `null` when the order may be shipped.
+
+```ts
+type OrderHold = {
+  reason: string;
+  at: number;
+};
+```
+
+### OrderInfoLine
+
+A line the buyer sees on the order, e.g. a licence number; kept in `orders.custom_fields.info`.
+
+```ts
+type OrderInfoLine = {
+  label: string;
+  value: string;
+};
+```
+
+### OrderLineView
+
+```ts
+type OrderLineView = {
+  publicId: string;
+  name: string;
+  sku: string | null;
+  quantity: number;
+  /** Delivered minus quantities on non-rejected returns; the shop form's max. */
+  returnableQuantity: number;
+  warehouses: OrderLineWarehouse[];
+  /** Units the admin can still put on a shipment. */
+  shippableQuantity: number;
+  unitPriceNet: number;
+  unitPriceGross: number;
+  personalization: Record<string, unknown> | null;
+  /** What a set was made of when it was sold; empty for an ordinary line. */
+  contents: OrderLineContent[];
+};
+```
+
+### OrderNoteCtx
+
+The `Ctx` part of note writes: channel-scoped, audited like the other admin writes.
+
+```ts
+type OrderNoteCtx = {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+  channelId: number;
+};
+```
+
+### OrderNoteErrorCode
+
+```ts
+type OrderNoteErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "FORBIDDEN" | "EDIT_WINDOW_EXPIRED";
+```
+
+### OrderNoteView
+
+```ts
+type OrderNoteView = {
+  id: number;
+  body: string;
+  visibility: OrderNoteVisibility;
+  pinned: boolean;
+  authorId: number;
+  authorName: string;
+  createdAt: number;
+  editedAt: number | null;
+};
+```
+
+### OrderNoteVisibility
+
+`internal`: admin-only note; `customer`: typed by the buyer at checkout.
+
+```ts
+type OrderNoteVisibility = "internal" | "customer";
+```
+
+### OrderNumberFormat
+
+`orderNumber` strategy. Default: yearly sequence per channel, `2026-000001`.
+
+```ts
+type OrderNumberFormat = {
+  prefix: string;
+  suffix?: string;
+  /** Zero-padded width of the sequence. */
+  width: number;
+  /** `year`: counter restarts every year in the channel time zone; `none`: one counter (period 0). */
+  period: "year" | "none";
+};
+```
+
+### OrderPaymentView
+
+```ts
+type OrderPaymentView = {
+  publicId: string;
+  amount: number;
+  currency: string;
+  state: string;
+  refunded: number;
+};
+```
+
+### OrderState
+
+```ts
+type OrderState = (typeof orderStates)[number];
+```
+
+### OrderStepStatus
+
+The outbox statuses a step row can carry; no ordering is implied.
+
+```ts
+type OrderStepStatus = "pending" | "sending" | "sent" | "failed" | "dead";
+```
+
+### OrderStepView
+
+Read-only summary of one outbox row; the payload body never leaves the server.
+
+```ts
+type OrderStepView = {
+  /** Public id (`evt_…`); internal integer ids stay out. */
+  id: string;
+  kind: string;
+  topic: string;
+  status: OrderStepStatus;
+  attempts: number;
+  lastError: string | null;
+  nextAttemptAt: number;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### OrderSummary
+
+```ts
+type OrderSummary = {
+  publicId: string;
+  number: string;
+  state: string;
+  paymentStatus: string;
+  fulfillmentStatus: string;
+  currency: string;
+  totalGross: number;
+  hasPersonalization: boolean;
+  /** Stock could not be reserved at checkout; the order holds nothing. */
+  stockException: boolean;
+  placedAt: number;
+  /** Name on the parcel or on the customer record; admin lists only (`withBuyer`). */
+  buyer?: string | null;
+  /** Shipping is stopped for now; admin lists only (`withBuyer`). */
+  onHold?: boolean;
+  /** Set for an order that is paid later; admin lists only (`withBuyer`). */
+  paymentDueAt?: number | null;
+};
+```
+
+### OrderTagCtx
+
+The `Ctx` part of tag writes: channel-scoped, audited like the other admin writes.
+
+```ts
+type OrderTagCtx = {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+  channelId: number;
+};
+```
+
+### OrderTagErrorCode
+
+```ts
+type OrderTagErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "LIMIT_EXCEEDED";
+```
+
+### OrderVariantSearchItem
+
+```ts
+type OrderVariantSearchItem = {
+  publicId: string;
+  sku: string;
+  productName: string;
+  variantName: string;
+  price: number | null;
+  currency: string;
+};
+```
+
+### OrderView
+
+```ts
+type OrderView = {
+  publicId: string;
+  number: string;
+  state: string;
+  paymentStatus: string;
+  fulfillmentStatus: string;
+  currency: string;
+  subtotalNet: number;
+  taxTotal: number;
+  totalGross: number;
+  discountTotal: number;
+  shippingTotal: number;
+  /** The part of `shippingTotal` charged for the payment method. */
+  paymentFee: number;
+  tip: number;
+  stockException: boolean;
+  hasPersonalization: boolean;
+  placedAt: number;
+  /** Admin labels; sorted alphabetically. */
+  tags: string[];
+  /** Company the order belongs to; absent on callers that build a partial view. */
+  company?: {
+    publicId: string;
+    name: string;
+  } | null;
+  /** Snapshotted company payment terms in days; `null` when the order has no fixed terms. */
+  paymentTermsDays: number | null;
+  /** Set for an order that is paid later; epoch ms. */
+  paymentDueAt?: number | null;
+  /** Order language; documents fall back to `en`. */
+  lang: string;
+  /** Address snapshot copied at checkout; `null` when the order has no shipping address. */
+  shippingAddress: Record<string, unknown> | null;
+  /** Name of the payment method chosen at checkout; absent on callers that build a partial view. */
+  paymentMethod?: string | null;
+  /** Where the customer collects it; `null` when it is sent. Absent like the ones above. */
+  pickup?: string | null;
+  lines: OrderLineView[];
+  payments: OrderPaymentView[];
+  fulfillments: OrderFulfillmentView[];
+  /** Lines of the shop's own apps for the buyer; absent on callers that build a partial view. */
+  info?: OrderInfoLine[];
+};
+```
+
+### PinOrderNoteInput
+
+```ts
+type PinOrderNoteInput = Scope & {
+  noteId: number;
+};
+```
+
+### RemoveOrderTagInput
+
+```ts
+type RemoveOrderTagInput = Scope & {
+  tag: string;
+};
+```
+
+### SearchOrderVariantsInput
+
+```ts
+type SearchOrderVariantsInput = {
+  channelId: number;
+  lang: string;
+  q: string;
+  limit?: number;
+  /** Admin `products` record policy; variants of products outside it are left out. */
+  scoped?: SQL;
+};
+```
+
+### TransitionInput
+
+```ts
+type TransitionInput = {
+  orderPublicId: string;
+  from: OrderState;
+  to: OrderState;
+  actor?: Record<string, unknown>;
+  data?: Record<string, unknown>;
+  /** App guard hook; throwing aborts before anything is written. */
+  guard?: (t: {
+    orderPublicId: string;
+    from: OrderState;
+    to: OrderState;
+  }) => void | Promise<void>;
+  /** Caller statements bound to the same transition (e.g. stock release on cancel). */
+  extra?: (won: SQL) => AtomicStatement[];
+  /** Extra write-time condition on the `"orders"` row (ANDed into the guard and the `UPDATE`). */
+  when?: SQL;
+};
+```

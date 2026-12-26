@@ -1,0 +1,220 @@
+---
+title: "Çekirdek: Mağaza kredisi"
+description: "Müşterilerin bakiyeleri."
+sidebar:
+  label: "Mağaza kredisi"
+---
+
+```ts
+import { adjustStoreCredit } from "@openmers/core"
+```
+
+## İşlevler
+
+### adjustStoreCredit
+
+Appends one signed ledger entry and an audit row in one `atomic()`. Refuses a zero amount and any result that would leave the balance negative. The customer must belong to the active channel.
+
+```ts
+function adjustStoreCredit(platform: Pick<Platform, "atomic" | "batch" | "db">, input: AdjustStoreCreditInput): Promise<AdjustStoreCreditResult>;
+```
+
+### getBalance
+
+Sum of one customer's ledger in a currency (minor units).
+
+```ts
+function getBalance(platform: Pick<Platform, "batch">, customerId: number, currency: string): Promise<number>;
+```
+
+### giveStoreCredit
+
+Store credit from an app, with its audit row, in one `atomic()`. Safe to repeat: the caller can try again until it hears back. The daily limit is part of the write, so parallel gifts cannot pass it.
+
+```ts
+function giveStoreCredit(platform: Pick<Platform, "atomic" | "batch">, input: GiveStoreCreditInput): Promise<void>;
+```
+
+### listEntries
+
+One customer's ledger rows, newest first; an optional limit caps the result.
+
+```ts
+function listEntries(platform: Pick<Platform, "batch">, customerId: number, currency?: string, limit?: number): Promise<StoreCreditEntryView[]>;
+```
+
+### resolveStoreCreditCustomer
+
+Customer through the channel link; unknown or outside the channel is `NOT_FOUND`.
+
+```ts
+function resolveStoreCreditCustomer(platform: Pick<Platform, "batch">, input: {
+  customerPublicId: string;
+  channelId: number;
+}): Promise<CreditCustomer>;
+```
+
+### restoreOrderCredit
+
+Returns store credit spent on an order to the customer. Idempotent per refund (`refundPublicId`) or else per order + reason: a replay is a no-op, and the total restored across refunds and reasons never exceeds the credit spent on the order. Writes the ledger entry and an audit row in one `atomic()`.
+
+```ts
+function restoreOrderCredit(platform: Pick<Platform, "atomic" | "batch" | "db">, input: RestoreOrderCreditInput, attempt?: number): Promise<RestoreOrderCreditResult>;
+```
+
+## Hatalar ve sınıflar
+
+### StoreCreditError
+
+```ts
+class StoreCreditError extends DomainError<StoreCreditErrorCode> {
+  readonly code: StoreCreditErrorCode;
+  constructor(code: StoreCreditErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### ORDER_CREDIT_RESTORE_REASONS
+
+```ts
+const ORDER_CREDIT_RESTORE_REASONS: readonly ["Order cancelled", "Order refunded"];
+```
+
+### STORE_CREDIT_REASON_MAX
+
+```ts
+const STORE_CREDIT_REASON_MAX = 200;
+```
+
+## Türler
+
+### AdjustStoreCreditInput
+
+```ts
+type AdjustStoreCreditInput = {
+  /** Customer public id (`cus_...`), visible through the request channel. */
+  customerId: string;
+  channelId: number;
+  currency: string;
+  /** Minor units, signed; positive grants credit, negative spends or adjusts down. */
+  amount: number;
+  reason: string;
+  orderId?: number | null;
+  now?: number;
+  requestId?: string;
+  actor?: CtxActor;
+};
+```
+
+### AdjustStoreCreditResult
+
+```ts
+type AdjustStoreCreditResult = {
+  balance: number;
+  entry: {
+    id: number;
+    publicId: string;
+    amount: number;
+    currency: string;
+    reason: string;
+    orderId: number | null;
+    createdBy: number | null;
+    createdAt: number;
+  };
+};
+```
+
+### CreditCustomer
+
+```ts
+type CreditCustomer = {
+  id: number;
+  publicId: string;
+  state: string;
+};
+```
+
+### GiveStoreCreditInput
+
+```ts
+type GiveStoreCreditInput = {
+  /** The shop's own app that gives it, and its own key for this gift: the same key gives once. */
+  app: string;
+  key: string;
+  /** Customer public id. */
+  customerId: string;
+  channelId: number;
+  currency: string;
+  /** Minor units, positive. */
+  amount: number;
+  /** The most this app gives one customer within 24 hours. */
+  dailyMax: number;
+  reason: string;
+  now: number;
+};
+```
+
+### OrderCreditRestoreReason
+
+```ts
+type OrderCreditRestoreReason = (typeof ORDER_CREDIT_RESTORE_REASONS)[number];
+```
+
+### RestoreOrderCreditInput
+
+```ts
+type RestoreOrderCreditInput = {
+  orderId: number;
+  reason: OrderCreditRestoreReason;
+  /** Most credit this call may restore; omitted restores whatever remains up to the spent amount. */
+  cap?: number;
+  /** The refund or return this restore belongs to: each restores once; without it, once per reason. */
+  refundPublicId?: string;
+  now: number;
+  actor?: CtxActor;
+  requestId?: string;
+};
+```
+
+### RestoreOrderCreditResult
+
+```ts
+type RestoreOrderCreditResult = {
+  restored: number;
+  entryPublicId: string | null;
+};
+```
+
+### StoreCreditCtx
+
+```ts
+type StoreCreditCtx = {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+  channelId: number;
+};
+```
+
+### StoreCreditEntryView
+
+```ts
+type StoreCreditEntryView = {
+  id: number;
+  publicId: string;
+  amount: number;
+  currency: string;
+  reason: string;
+  orderId: number | null;
+  createdBy: number | null;
+  createdAt: number;
+};
+```
+
+### StoreCreditErrorCode
+
+```ts
+type StoreCreditErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT";
+```

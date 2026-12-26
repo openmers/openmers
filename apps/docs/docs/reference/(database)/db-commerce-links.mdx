@@ -1,0 +1,51 @@
+---
+title: "Tables: Links between records"
+description: "order_number_counters, payment_method_channels, promotion_channels, shipping_method_channels"
+sidebar:
+  label: "Links between records"
+---
+
+## order_number_counters
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `period` | integer | key |  |
+| `last_value` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## payment_method_channels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `payment_method_id` | integer | key, → `payment_methods.id` |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `payment_method_channels_channel_idx`: `channel_id`, `payment_method_id`
+
+## promotion_channels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `promotion_id` | integer | key, → `promotions.id` |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `promotion_channels_channel_idx`: `channel_id`, `promotion_id`
+
+## shipping_method_channels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `shipping_method_id` | integer | key, → `shipping_methods.id` |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `shipping_method_channels_channel_idx`: `channel_id`, `shipping_method_id`

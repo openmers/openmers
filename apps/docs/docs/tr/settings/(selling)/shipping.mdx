@@ -1,0 +1,97 @@
+---
+title: "Kargo nasıl ayarlanır?"
+description: "Bölgeye göre sabit, ağırlığa veya boyuta bağlı ya da ücretsiz kargo, yerel teslimat ve mağazadan teslim oluşturun."
+sidebar:
+  label: "Kargo"
+---
+
+Yöntemleri **Ayarlar → Kargo** altında oluşturun. Alıcı yalnız adresine ve sepetine uyan yöntemleri görür.
+
+## Kargo yöntemi nasıl eklenir?
+
+![Hareketli görüntü: Kargo yöntemi nasıl eklenir](../../../media/tr/shipping.webp)
+
+1. **Ayarlar → Kargo** sayfasını açın ve **Yeni kargo yöntemi** düğmesine basın.
+2. Alıcının göreceği adı ve teslim süresini yazın.
+3. Ücreti girin.
+
+   ![Ücreti girin](../../../media/tr/shipping-1.webp)
+
+4. **Oluştur** düğmesine basın.
+
+## Ücret nasıl hesaplanır?
+
+| Tür | Ücret |
+| --- | --- |
+| Sabit | Her siparişte aynıdır |
+| Belli tutarın üstünde ücretsiz | Sepet belirlediğiniz tutara ulaşınca ücretsiz olur |
+| Ağırlığa göre | 1 kg'a kadar, 5 kg'a kadar gibi kademelerle |
+| Desiye göre | Hacim ağırlığı kademeleriyle |
+
+Ağırlığa göre ücret için her varyanta ağırlık girin. Kutunun ağırlığını da yazabilirsiniz, bu ağırlık her siparişe eklenir.
+
+## Yöntem nerede geçerli olur?
+
+Bir veya birkaç ülkeden oluşan bölgede geçerli olur. Yerel teslimat için posta koduyla sınırlayın. `341*` yazarsanız 341 ile başlayan bütün kodlar geçerli olur. En az sipariş tutarı da verebilirsiniz.
+
+## Diğer para birimleri nasıl çalışır?
+
+Ücretler kanalın varsayılan para birimindedir ve çevrilmez. Yöntemi başka bir para biriminde sunmak için o birimde de ücret girin.
+
+## Ödeme sayfasında yöntem nasıl gizlenir, adı veya sırası nasıl değişir?
+
+![Hareketli görüntü: Kargo yöntemi nasıl gizlenir](../../../media/tr/delivery-rule.webp)
+
+1. **Ayarlar → Kargo → Teslimat kuralları** bölümünde **Yeni teslimat kuralı** düğmesine basın.
+2. Kuralın ne yapacağını seçin: gizle, adını değiştir, başta göster veya sonda göster. Değişecek yöntemleri işaretleyin.
+
+   ![Kuralın ne yapacağını seçin](../../../media/tr/delivery-rule-1.webp)
+
+3. Ne zaman geçerli olacağını yazın: ülke, posta kodu, sipariş tutarı veya sepette bir koleksiyondan ürün olması. Doldurduğunuz koşulların hepsi sağlanmalı.
+4. Kaydedin. Listedeki anahtar kuralı kapatır, oklar sırasını değiştirir. Kurallar yukarıdan aşağıya uygulanır.
+
+Alıcının seçtiği yöntem sonradan gizlenirse yeniden seçim yapması istenir. Yeni ad siparişe de yazılır. Tutar koşulu yalnız kanalın varsayılan para birimindeki sepetlerde geçerlidir.
+
+## Alıcı siparişin ne zaman geleceğini nasıl görür?
+
+**Ayarlar → Kargo → Tahmini teslim tarihi** sayfasını açın. Siparişi kaç iş gününde hazırladığınızı, günün son sipariş saatini, çalışma günlerinizi ve her yöntemin yolda en kısa ve en uzun süresini yazın. Ödeme sayfası yöntemin yanında "Tahmini teslim: 28–30 Ara" gibi bir tarih gösterir. Openmers resmî tatilleri bilmez.
+
+## Müşteri siparişini kendisi alabilir mi?
+
+Alabilir. Bir depoyu teslim noktası olarak işaretleyin ve onun için bir teslim alma yöntemi oluşturun.
+
+## Siparişi hangi depo gönderir?
+
+Ürünü bulunan depolar arasında önceliği en yüksek olan gönderir. Alıcının ülkesindeki depoya öncelik verilmesini de seçebilirsiniz.
+
+## Yazdırılan belgeler nasıl değiştirilir?
+
+![Hareketli görüntü: Yazdırılan belgeler nasıl değiştirilir](../../../media/tr/document.webp)
+
+**Ayarlar → Kargo → Belgeler** bölümünde siparişleriniz için yazdırdıklarınız durur: toplama listesi, paketleme fişi, sipariş özeti ve irsaliye.
+
+1. Değiştirmek için birini açın. Kendi belgenizi eklemek için **Belge oluştur** düğmesine basın, boş veya bir kopyadan başlayın.
+
+   ![Belge oluştur](../../../media/tr/document-1.webp)
+
+2. **Düzenle** sekmesinde belgenin HTML'i var. `{{ order.number }}` gibi çift süslü parantezli adlar yazdırırken doldurulur. Hepsi metnin altında listelenir.
+
+   ![HTML'i düzenleyin](../../../media/tr/document-2.webp)
+
+3. **Önizleme** belgeyi örnek bir siparişle gösterir.
+
+   ![Önizleme](../../../media/tr/document-3.webp)
+
+4. Kaydedin. Kendi belgeniz her [siparişte](/store/orders) hazır belgelerin yanında çıkar.
+
+`label` ile başlayan değişkenler belgenin sözcükleridir ve siparişin diline göre değişir. Sizin yazdığınız metin her dilde aynı basılır.
+
+**Varsayılana dön** hazır belgeyi ilk hâline getirir.
+
+## Toplama listesi nedir?
+
+Bir veya birçok sipariş için raflardan alınacak ürünlerin tek listesidir. Farklı siparişlerdeki aynı ürün toplanır, satırlar raf adına göre sıralanır, gönderilmiş ürünler listeye girmez. Sütunlarını ve sırasını **Belgeler** altında açıp seçebilirsiniz.
+
+## Openmers kargo etiketi basar mı?
+
+Basmaz. Gönderiyi kargo firmasında siz oluşturur, takip numarasını [siparişe](/store/orders) girersiniz.

@@ -1,0 +1,694 @@
+---
+title: "Core: Discounts"
+description: "Conditions, actions and codes of a discount."
+sidebar:
+  label: "Discounts"
+---
+
+```ts
+import { createPromotion } from "@openmers/core"
+```
+
+## Functions
+
+### applyPromotions
+
+Applies promotions to the cart. Date/channel/coupon filter, priority order (higher first), actions if all conditions are true. Actions work on the amount &#42;&#42;remaining&#42;&#42; from earlier promotions (overlapping discounts never push a line negative). A `contract`-priced line is invisible to a promotion without `applyToContract`. A promotion that does not go together with an effective earlier one is skipped; an ineffective (0 discount) one neither blocks others nor consumes the counter.
+
+```ts
+function applyPromotions(input: {
+  promotions: readonly CompiledPromotion[];
+  cart: PromoCart;
+  now: number;
+}): ApplyPromotionsResult;
+```
+
+### buildLateUsageStatements
+
+Payment after release: the release returned the usage, yet the order keeps the snapshot discount, so the usage is recorded again under the order. Only promotions without a row for the reservation are touched, so a repeat run is a no-op. Limits do not block it (the payment is already captured); `exceeded` lets the caller flag the order for review instead.
+
+```ts
+function buildLateUsageStatements(input: LateUsageInput): LateUsage;
+```
+
+### buildOrderCancelUsageStatements
+
+Inverse statements on order cancel: `used − 1` (never below 0) on every promotion the order consumed, then its usage rows are deleted, both only when `when` holds (the cancel that won). A repeat cancel finds no rows left, so it changes nothing.
+
+```ts
+function buildOrderCancelUsageStatements(orderId: number, when: SQL): AtomicStatement[];
+```
+
+### buildReleaseUsageStatements
+
+Inverse statements on release: `used − 1` only on promotions with a usage row for this reservation (not turned into an order), then the rows are deleted. A second release has no effect (no rows left).
+
+```ts
+function buildReleaseUsageStatements(reservationId: number | SQL): AtomicStatement[];
+```
+
+### buildUsageStatements
+
+Usage statements for the reservation `atomic()`. &#42;&#42;All or nothing, without throwing&#42;&#42; (same pattern as stock reservation): `G` combines the condition of all effective promotions (reservation `active`, promotion still `enabled` and inside its `starts_at`/`ends_at` window at `now`, `usage_limit IS NULL OR used < usage_limit`, per-customer limit) into a single subquery not tied to the outer row; `INSERT ... SELECT ... WHERE G` is evaluated once and writes either one row per promotion or none. Then `used + 1` only increments on promotions that have a usage row for this reservation: if the first statement wrote 0 rows the second writes 0 too. A second call for the same reservation hits the unique `(promotion_id, reservation_id)` index and the whole `atomic()` is rolled back (no double counting).
+
+Per-customer limit: `count(promotion_usage WHERE customer_id OR email) < per_customer_limit`, inside the same `G`. Counted rows are open reservations + those turned into orders; a released reservation's row is deleted, so it is not counted.
+
+One-time code: spent while a usage row names it, so a release or a cancel frees it by itself.
+
+```ts
+function buildUsageStatements(input: UsageInput): UsageStatements;
+```
+
+### collectRequirements
+
+Collects the `requires` keys of promotion conditions: at most one query per key, all of them go into the caller's cart data `batch`. An unknown key is an error.
+
+```ts
+function collectRequirements(p: Pick<Platform, "db">, promotions: readonly CompiledPromotion[], ctx: RequirementCtx): CollectedRequirements;
+```
+
+### compilePromotions
+
+Compiles enabled promotions per channel: arguments are validated once, condition/action functions are bound into closures. Channel links are `promotion_channels`; an unlinked promotion runs on no channel. Those with `enabled = false` are skipped.
+
+```ts
+function compilePromotions(rows: readonly PromotionRow[], links: readonly PromotionChannelLink[], opts?: {
+  conditions?: ReadonlyMap<string, ConditionDef<never>>;
+  actions?: ReadonlyMap<string, ActionDef<never>>;
+}): CompiledPromotions;
+```
+
+### createPromotion
+
+Promotion + default channel link + audit + `promotion.changed` in one `atomic()`. A new promotion is linked to the caller's channel; use `setPromotionChannels` for other channels or an empty set.
+
+```ts
+function createPromotion(ctx: PromotionAdminCtx, input: CreatePromotionInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### createPromotionCodes
+
+Adds random codes that each work once; from then on the promotion needs a code.
+
+```ts
+function createPromotionCodes(ctx: PromotionAdminCtx, input: {
+  publicId: string;
+  count: number;
+  prefix?: string;
+}): Promise<{
+  codes: string[];
+}>;
+```
+
+### deletePromotion
+
+Hard delete guarded by "no `promotion_usage` row and no order adjustment references it": a promotion that has ever been used is disabled, not deleted. Channel links are removed first, then the promotion.
+
+```ts
+function deletePromotion(ctx: PromotionAdminCtx, input: {
+  publicId: string;
+}): Promise<{
+  publicId: string;
+}>;
+```
+
+### deletePromotionCodes
+
+Takes back one-time codes no order or running checkout uses: the given ones, or every unused one.
+
+```ts
+function deletePromotionCodes(ctx: PromotionAdminCtx, input: {
+  publicId: string;
+  codes?: readonly string[];
+}): Promise<{
+  deleted: number;
+}>;
+```
+
+### duplicatePromotion
+
+Disabled copy of a promotion in one `atomic()`: name gets " (copy)", a coupon code a free `-COPY` suffix; usage counters are not copied. Rules, window, limits and channel links are copied.
+
+```ts
+function duplicatePromotion(ctx: PromotionAdminCtx, input: {
+  publicId: string;
+}): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+### getPromotion
+
+Normalized read for admin: the promotion row plus its channel `public_id`s.
+
+```ts
+function getPromotion(ctx: Pick<PromotionAdminCtx, "platform">, publicId: string): Promise<PromotionDetail | null>;
+```
+
+### listPromotionCodes
+
+One-time codes in the order they were made, with the order that spent each.
+
+```ts
+function listPromotionCodes(ctx: Pick<PromotionAdminCtx, "platform">, input: {
+  publicId: string;
+  cursor?: string;
+  limit?: number;
+}): Promise<PromotionCodesPage>;
+```
+
+### listPromotions
+
+Keyset page over promotions linked to the request channel plus unassigned promotions (linked to no channel, so they run nowhere but stay editable here); promotions linked only to other channels are hidden, `(updated_at, public_id)` descending.
+
+```ts
+function listPromotions(ctx: Pick<PromotionAdminCtx, "platform" | "channel">, input?: ListPromotionsInput): Promise<{
+  items: PromotionListItem[];
+  nextCursor: string | null;
+}>;
+```
+
+### loadPromotions
+
+Enabled promotions + channel links, in one round trip via `batch` (input of `compilePromotions`).
+
+```ts
+function loadPromotions(p: Pick<Platform, "db" | "batch">): Promise<{
+  rows: PromotionRow[];
+  links: PromotionChannelLink[];
+}>;
+```
+
+### promotionOfCode
+
+The promotion an unspent one-time code belongs to; `null` for an unknown or spent one.
+
+```ts
+function promotionOfCode(p: Pick<Platform, "batch">, code: string): Promise<number | null>;
+```
+
+### setPromotionChannels
+
+Replaces the promotion's channel set in one `atomic()`: the old links are deleted and the resolved set is inserted. An empty `channelIds` is allowed and means the promotion runs on no channel.
+
+```ts
+function setPromotionChannels(ctx: PromotionAdminCtx, input: SetPromotionChannelsInput): Promise<{
+  publicId: string;
+  channelIds: string[];
+}>;
+```
+
+### updatePromotion
+
+Update: conditional on `version`; audit/outbox are bound to the old version and the version-bumping `UPDATE` is the last statement, so a race-losing call writes nothing and returns `CONFLICT`.
+
+```ts
+function updatePromotion(ctx: PromotionAdminCtx, input: UpdatePromotionInput): Promise<{
+  publicId: string;
+  version: number;
+}>;
+```
+
+## Errors and classes
+
+### PromotionAdminError
+
+```ts
+class PromotionAdminError extends DomainError<PromotionAdminErrorCode> {
+  readonly code: PromotionAdminErrorCode;
+  constructor(code: PromotionAdminErrorCode, message: string);
+}
+```
+
+## Values
+
+### BUILT_IN_ACTIONS
+
+Built-in actions, `code` → definition.
+
+```ts
+const BUILT_IN_ACTIONS: ReadonlyMap<string, ActionDef<never>>;
+```
+
+### BUILT_IN_CONDITIONS
+
+Built-in conditions, `code` → definition.
+
+```ts
+const BUILT_IN_CONDITIONS: ReadonlyMap<string, ConditionDef<never>>;
+```
+
+### CUSTOMER_ORDER_COUNT
+
+```ts
+const CUSTOMER_ORDER_COUNT = "customerOrderCount";
+```
+
+### PROMOTION_CODES_MAX
+
+```ts
+const PROMOTION_CODES_MAX = 1000;
+```
+
+### PROMOTION_PAGE_DEFAULT
+
+```ts
+const PROMOTION_PAGE_DEFAULT = 50;
+```
+
+### PROMOTION_PAGE_MAX
+
+```ts
+const PROMOTION_PAGE_MAX = 100;
+```
+
+## Types
+
+### ActionDef
+
+```ts
+type ActionDef<A = unknown> = {
+  code: string;
+  args: z.ZodType<A>;
+  /** Args carry a minor-unit amount (no currency); see `CompiledPromotion.fixedAmount`. */
+  fixedAmount?: boolean | ((args: A) => boolean);
+  run(args: A, state: ActionState): Discount[];
+};
+```
+
+### ActionState
+
+State seen by an action: the amount of lines and shipping &#42;&#42;remaining&#42;&#42; from earlier promotions.
+
+```ts
+type ActionState = {
+  lines: readonly {
+    line: PromoLine;
+    remaining: number;
+  }[];
+  shipping: number;
+};
+```
+
+### Adjustment
+
+`promotionId` is `null` for a discount the shop gave by hand on a draft order; `name` is its reason.
+
+```ts
+type Adjustment = Discount & {
+  promotionId: number | null;
+  name?: string | null;
+};
+```
+
+### ApplyPromotionsResult
+
+```ts
+type ApplyPromotionsResult = {
+  adjustments: Adjustment[];
+  /** Promotions whose conditions held, in application order. */
+  results: PromotionResult[];
+  /** Total discount per line (line + distributed order discount); tax is computed on top of this. */
+  lineDiscounts: Record<string, number>;
+  shippingDiscount: number;
+};
+```
+
+### CartView
+
+The cart as seen by a condition: only promotion-eligible lines (`contract` filtered out).
+
+```ts
+type CartView = {
+  cart: PromoCart;
+  lines: readonly PromoLine[];
+  subtotal: number;
+};
+```
+
+### CollectedRequirements
+
+```ts
+type CollectedRequirements = {
+  /** Queries to add to the cart data `batch` (no extra round trip). */
+  queries: AtomicStatement[];
+  /** Converts the rows of these queries in the `batch` result (in the same order) into `PromoCart.data`. */
+  read(rows: readonly BatchRows[]): Record<string, unknown>;
+};
+```
+
+### CompiledPromotion
+
+```ts
+type CompiledPromotion = {
+  id: number;
+  publicId: string;
+  name: string;
+  priority: number;
+  startsAt: number | null;
+  endsAt: number | null;
+  couponCode: string | null;
+  /** Also usable with one of its one-time codes (`promotion_codes`). */
+  uniqueCodes: boolean;
+  usageLimit: number | null;
+  perCustomerLimit: number | null;
+  /** Counter at compile time; display only (correctness lives in the reservation). */
+  used: number;
+  stackable: boolean;
+  /** What it discounts, for `combinesWith`. */
+  classes: readonly DiscountClass[];
+  /** Kinds of discounts it goes together with; `null` = only `stackable` decides. */
+  combinesWith: readonly DiscountClass[] | null;
+  applyToContract: boolean;
+  channelIds: ReadonlySet<number>;
+  conditions: readonly ((view: CartView) => boolean)[];
+  actions: readonly ((state: ActionState) => Discount[])[];
+  requires: readonly string[];
+  /**
+   * Some condition/action carries a minor-unit amount, implicitly in the channel default currency.
+   * Such a promotion is skipped for carts in another currency; per-currency amounts need a schema field later.
+   */
+  fixedAmount?: boolean;
+};
+```
+
+### CompiledPromotions
+
+```ts
+type CompiledPromotions = {
+  /** Channel → enabled promotions, in priority order (higher first, ties by smaller `id`). */
+  byChannel: Map<number, CompiledPromotion[]>;
+  /** Promotions that failed to compile (unknown code, invalid argument); not applied. */
+  invalid: {
+    id: number;
+    reason: string;
+  }[];
+};
+```
+
+### ConditionDef
+
+A condition is pure and synchronous; if it needs data it asks via `requires`, it never queries inside.
+
+```ts
+type ConditionDef<A = unknown> = {
+  code: string;
+  args: z.ZodType<A>;
+  requires?: readonly string[];
+  /** Args carry a minor-unit amount (no currency); see `CompiledPromotion.fixedAmount`. */
+  fixedAmount?: boolean;
+  check(args: A, view: CartView): boolean;
+};
+```
+
+### CreatePromotionInput
+
+```ts
+type CreatePromotionInput = PromotionPatch & {
+  name: string;
+  /** Generated with the `prm_` prefix when omitted. */
+  publicId?: string;
+};
+```
+
+### Discount
+
+Discount draft; amounts never exceed the remainder (the action clips, the applier checks again).
+
+```ts
+type Discount = {
+  target: "line";
+  lineKey: string;
+  amount: number;
+} | {
+  target: "order";
+  amount: number;
+  allocation: {
+    lineKey: string;
+    amount: number;
+  }[];
+} | {
+  target: "shipping";
+  amount: number;
+};
+```
+
+### ListPromotionsInput
+
+```ts
+type ListPromotionsInput = {
+  cursor?: string;
+  limit?: number;
+  enabled?: boolean;
+  q?: string;
+};
+```
+
+### PromoCart
+
+```ts
+type PromoCart = {
+  channelId: number;
+  /** Cart currency and the channel default currency; fixed amounts only apply when they match. */
+  currency?: string;
+  defaultCurrency?: string;
+  lines: readonly PromoLine[];
+  /** Shipping fee (the shipping discount is computed off this). */
+  shipping: number;
+  customerId: number | null;
+  customerGroupIds: readonly number[];
+  companyId: number | null;
+  /** Country of the delivery address, once it is known. */
+  country?: string | null;
+  couponCodes: readonly string[];
+  /** Values gathered in the cart data round trip via `requires` (`collectRequirements`). */
+  data: Readonly<Record<string, unknown>>;
+};
+```
+
+### PromoLine
+
+Cart line (promotion view). Amount in minor units, line total (unit × quantity).
+
+```ts
+type PromoLine = {
+  key: string;
+  variantId: number;
+  productId: number;
+  collectionIds?: readonly number[];
+  quantity: number;
+  amount: number;
+  /** List type of the selected price; default promotions are not applied to a `contract` line. */
+  priceType: PriceListType;
+  personalized?: boolean;
+};
+```
+
+### PromotionAdminCtx
+
+The part of `Ctx` promotion writes need; the audit actor is derived from it.
+
+```ts
+type PromotionAdminCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now" | "requestId">;
+```
+
+### PromotionAdminErrorCode
+
+Expected promotion admin errors are typed, not values.
+
+```ts
+type PromotionAdminErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT";
+```
+
+### PromotionChannelLink
+
+```ts
+type PromotionChannelLink = {
+  promotionId: number;
+  channelId: number;
+};
+```
+
+### PromotionCodesPage
+
+```ts
+type PromotionCodesPage = {
+  items: {
+    code: string;
+    usedAt: number | null;
+    orderNumber: string | null;
+  }[];
+  total: number;
+  used: number;
+  nextCursor: string | null;
+};
+```
+
+### PromotionDetail
+
+```ts
+type PromotionDetail = {
+  publicId: string;
+  name: string;
+  version: number;
+  startsAt: number | null;
+  endsAt: number | null;
+  enabled: boolean;
+  priority: number;
+  couponCode: string | null;
+  /** Has one-time codes (`listPromotionCodes`); without a code it does not apply. */
+  uniqueCodes: boolean;
+  usageLimit: number | null;
+  perCustomerLimit: number | null;
+  used: number;
+  conditions: PromotionRule[];
+  actions: PromotionRule[];
+  stackable: boolean;
+  combinesWith: DiscountClass[] | null;
+  applyToContract: boolean;
+  channelIds: string[];
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### PromotionListItem
+
+```ts
+type PromotionListItem = Omit<PromotionDetail, "conditions" | "actions" | "channelIds"> & {
+  /** Codes of what it does and of whom or what it needs. */
+  actionCodes: string[];
+  conditionCodes: string[];
+};
+```
+
+### PromotionPatch
+
+```ts
+type PromotionPatch = {
+  name?: string;
+  startsAt?: number | null;
+  endsAt?: number | null;
+  enabled?: boolean;
+  priority?: number;
+  couponCode?: string | null;
+  usageLimit?: number | null;
+  perCustomerLimit?: number | null;
+  conditions?: readonly PromotionRuleInput[];
+  actions?: readonly PromotionRuleInput[];
+  stackable?: boolean;
+  combinesWith?: DiscountClass[] | null;
+  applyToContract?: boolean;
+};
+```
+
+### PromotionResult
+
+```ts
+type PromotionResult = {
+  promotionId: number;
+  /** Conditions held but there is no discount > 0 anywhere: does not consume the counter (08 §3 "no effect"). */
+  effective: boolean;
+  discount: number;
+  /** The one-time code (`promotion_codes.id`) it was unlocked with; spent with the usage. */
+  codeId?: number;
+};
+```
+
+### PromotionRow
+
+```ts
+type PromotionRow = typeof promotions.$inferSelect;
+```
+
+### PromotionRule
+
+A rule after validation: the registry accepted the code and its arguments.
+
+```ts
+type PromotionRule = {
+  code: string;
+  args: Record<string, unknown>;
+};
+```
+
+### PromotionRuleInput
+
+A rule as written: the code is resolved against the operation registries later.
+
+```ts
+type PromotionRuleInput = {
+  code: string;
+  args?: Record<string, unknown>;
+};
+```
+
+### RequirementCtx
+
+```ts
+type RequirementCtx = {
+  customerId: number | null;
+  /** Buyer e-mail (guest checkout); counted together with `customerId` like the reserve guard. */
+  email?: string | null;
+  cartId?: number;
+  couponCodes?: readonly string[];
+};
+```
+
+### SetPromotionChannelsInput
+
+```ts
+type SetPromotionChannelsInput = {
+  publicId: string;
+  /** Channel `public_id`s; an empty list means the promotion runs on no channel. */
+  channelIds: readonly string[];
+};
+```
+
+### UpdatePromotionInput
+
+```ts
+type UpdatePromotionInput = {
+  publicId: string;
+  /** The version the client saw; a concurrent write returns `CONFLICT`. */
+  version: number;
+  patch: PromotionPatch;
+};
+```
+
+### UsageInput
+
+```ts
+type UsageInput = {
+  /** `applyPromotions` results; only `effective` ones consume the counter. */
+  results: readonly {
+    promotionId: number;
+    effective: boolean;
+    codeId?: number;
+  }[];
+  /** The reservation written in the same `atomic()`: its id or a subquery yielding the id. */
+  reservationId: number | SQL;
+  /** Counted together with `email`; with neither, a per-customer-limited promotion fails the guard. */
+  customerId: number | null;
+  /** Buyer e-mail (guest checkout); falls back to the customer's normalized e-mail. */
+  email?: string | null;
+  now: number;
+};
+```
+
+### UsageStatements
+
+```ts
+type UsageStatements = {
+  /** `[INSERT promotion_usage, UPDATE promotions]`; empty if there is no effective promotion. */
+  statements: AtomicStatement[];
+  /** Number of rows the first statement must hit (the number of effective promotions). */
+  expected: number;
+  /** The same "all limits hold" condition for the caller's own conditional rows. */
+  guard: SQL;
+};
+```

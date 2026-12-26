@@ -1,0 +1,22 @@
+---
+title: "Tablolar: Ayarlar"
+description: "settings"
+sidebar:
+  label: "Ayarlar"
+---
+
+## settings
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `scope` | text |  | `global`, `channel`, `admin_user`, `customer`, `built_in_app` |
+| `scope_id` | integer | varsayılanı var |  |
+| `key` | text |  |  |
+| `value` | json |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `settings_scope_key_uq`: `scope`, `scope_id`, `key` (tek)

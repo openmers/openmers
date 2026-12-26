@@ -1,0 +1,18 @@
+---
+title: "Tablolar: İlgili ürünler"
+description: "product_related"
+sidebar:
+  label: "İlgili ürünler"
+---
+
+## product_related
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `product_id` | integer | anahtar, → `products.id` |  |
+| `related_product_id` | integer | anahtar, → `products.id` |  |
+| `position` | integer | varsayılanı var |  |
+
+**Dizinler**
+
+- `product_related_product_idx`: `product_id`, `position`

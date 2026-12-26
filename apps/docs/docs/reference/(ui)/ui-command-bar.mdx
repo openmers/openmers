@@ -1,0 +1,73 @@
+---
+title: "Command bar"
+description: "A bar with actions for the selected rows."
+sidebar:
+  label: "Command bar"
+---
+
+![Command bar](/components/ui-command-bar.webp)
+
+## Example
+
+```tsx
+import {
+  CommandBar,
+  CommandBarBar,
+  CommandBarCommand,
+  CommandBarSeparator,
+  CommandBarValue,
+} from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <CommandBar open>
+      <CommandBarBar>
+        <CommandBarValue>3 selected</CommandBarValue>
+        <CommandBarSeparator />
+        <CommandBarCommand label="Archive" shortcut="a" action={() => {}} />
+      </CommandBarBar>
+    </CommandBar>
+  )
+}
+```
+
+## Parts and props
+
+### CommandBar
+
+```ts
+function CommandBar(props: {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children?: ReactNode;
+}): JSX.Element;
+```
+
+### CommandBarBar
+
+```ts
+function CommandBarBar(props: ComponentProps<"div">): JSX.Element;
+```
+
+### CommandBarCommand
+
+```ts
+function CommandBarCommand(props: Omit<ComponentProps<"button">, "onClick" | "children"> & {
+  action: () => void | Promise<void>;
+  label: string;
+  shortcut: string;
+}): JSX.Element;
+```
+
+### CommandBarSeparator
+
+```ts
+function CommandBarSeparator(props: Omit<ComponentProps<"div">, "children">): JSX.Element;
+```
+
+### CommandBarValue
+
+```ts
+function CommandBarValue(props: ComponentProps<"div">): JSX.Element;
+```

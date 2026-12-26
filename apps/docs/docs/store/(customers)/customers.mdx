@@ -1,0 +1,50 @@
+---
+title: "How do you manage customers?"
+description: "See orders and contact details, group and tag customers, import and merge them, and answer privacy requests."
+sidebar:
+  label: "Customers"
+---
+
+**Customers** lists everybody who ordered, registered or was added by you. Each row has the number of orders, what was paid and the last order. Click a heading to sort by it. A customer page shows orders, addresses, groups, credit, notes and marketing consent.
+
+## How do you add a customer yourself?
+
+![Moving picture: How do you add a customer yourself](../../media/en/customer.webp)
+
+1. Open **Customers** and choose **New customer**.
+2. Enter the e-mail and the name.
+
+   ![Enter the e-mail and the name](../../media/en/customer-1.webp)
+
+3. Choose **Create customer**. No e-mail is sent.
+
+## How do groups work?
+
+- **Manual group:** you add and remove members.
+- **Smart group:** a rule decides, for example "ordered twice". Members change by themselves.
+
+A smart group can start from a ready one: e-mail subscribers, bought once, bought more than once, never bought, left a cart in the last 30 days, or no order for 90 days. Change its rule as you like. The list shows what share of your customers each group holds.
+
+**Write e-mail** on a group opens a new campaign for it. **Give a discount** opens a new promotion for it. For a smart group, its customers of that moment are copied into a new manual group first, and customers who match later are not added.
+
+Groups can decide prices, promotions, tax and who gets a campaign. A manual group affects prices only with **Affects commerce** on. Its members can also be free of tax.
+
+## How do you import customers?
+
+Use CSV with an `email` column. Names, phone, tags, address and `accepts marketing` are optional. Customers you already have keep their data, and only empty fields are filled. Nobody gets an e-mail.
+
+Mark `accepts marketing` as yes only for people who agreed.
+
+## How do you merge two records of one person?
+
+Open one, choose the other, and look at the preview. Orders, addresses, notes, consents and tags move to the record you keep. This cannot be undone.
+
+## How do you answer a privacy request?
+
+- **Export:** downloads one customer's data as JSON.
+- **Erase:** removes the personal data for good. Orders, payments and documents are kept, because the law asks for them.
+- **Legal hold:** blocks erasing while it is on.
+
+## Who can see contact details?
+
+Only admins whose role has the `customers:read_pii` permission. Outside AI agents see masked e-mails and phones.

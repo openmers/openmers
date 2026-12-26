@@ -1,0 +1,46 @@
+---
+title: "Radio group"
+description: "Birkaç seçenekten biri."
+sidebar:
+  label: "Radio group"
+---
+
+![Radio group](/components/ui-radio-group.webp)
+
+## Örnek
+
+```tsx
+import { RadioGroup, RadioGroupChoiceBox } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <RadioGroup defaultValue="pickup" aria-label="Delivery">
+      <RadioGroupChoiceBox value="ship" label="Ship it" description="Arrives in 2 to 3 days" />
+      <RadioGroupChoiceBox value="pickup" label="Pick up" description="Ready today" />
+    </RadioGroup>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### RadioGroup
+
+```ts
+function RadioGroup(props: ComponentProps<typeof RadioGroupPrimitive.Root>): JSX.Element;
+```
+
+### RadioGroupChoiceBox
+
+```ts
+function RadioGroupChoiceBox(props: Omit<ComponentProps<typeof RadioGroupPrimitive.Item>, "children"> & {
+  label: string;
+  description: string;
+}): JSX.Element;
+```
+
+### RadioGroupItem
+
+```ts
+function RadioGroupItem(props: ComponentProps<typeof RadioGroupPrimitive.Item>): JSX.Element;
+```

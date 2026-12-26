@@ -1,0 +1,964 @@
+---
+title: "Çekirdek: Sepet"
+description: "Sepetin satırları, fiyatları ve kuralları."
+sidebar:
+  label: "Sepet"
+---
+
+```ts
+import { addMany } from "@openmers/core"
+```
+
+## İşlevler
+
+### abandonedCartSql
+
+```ts
+function abandonedCartSql(channelId: number, now: number, delayMs: number): SQL;
+```
+
+### addLine
+
+Adds a line: one conditional write; same variant + same personalization adds quantity. Stock is not reserved here. Returns the new cart version; `CART_CHANGED` if the cart changed in between.
+
+```ts
+function addLine(ctx: CartCtx, input: AddLineInput): Promise<{
+  version: number;
+  lineKey: string;
+}>;
+```
+
+### addMany
+
+Quick order: adds many sku rows with the same checks as `addLine` (quantity bounds, active product, personalization, quantity cap on merge) in one conditional write. Rows that fail stay out of the write and get their own result; nothing is written if the cart changed meanwhile.
+
+```ts
+function addMany(ctx: CartCtx, input: AddManyInput): Promise<{
+  version: number;
+  lines: AddManyLine[];
+}>;
+```
+
+### adoptCart
+
+Binds a guest cart (no customer yet) to a customer on sign-in; `false` if it was not a guest cart.
+
+```ts
+function adoptCart(ctx: CartCtx, input: {
+  cartPublicId: string;
+  customerId: number;
+}): Promise<boolean>;
+```
+
+### buildAddManyResult
+
+Per-row outcome. `lookup` maps a sku to every variant carrying it; more than one match is ambiguous and never guessed.
+
+```ts
+function buildAddManyResult(rows: readonly QuickOrderRow[], lookup: ReadonlyMap<string, readonly SkuLookup[]>): {
+  sku: string;
+  quantity: number;
+  status: AddManyStatus;
+  variantId?: number;
+}[];
+```
+
+### calculate
+
+`calculate(cart, data) -> CartTotals`, pure: price -&#62; promotion -&#62; shipping -&#62; tax -&#62; totals. Carts store no amounts; storefront, quotes and checkout call the same function.
+
+Shipping discounts depend on the shipping fee while free-over-amount shipping depends on the discounted subtotal, so promotions run twice (both in memory): first without shipping (for the discounted subtotal), then with the selected method's fee; the second pass is the result. When the second pass moves the line total across the free-over threshold (a non-stackable shipping promotion is ineffective at fee 0 but cuts later line promotions at the real fee), no outcome satisfies both, so the first pass stands: its lines are what the threshold saw and it gives no shipping discount, so the fee is charged in full.
+
+```ts
+function calculate(data: CartData, config: CalcConfig): CartTotals;
+```
+
+### calculateWithExternalTax
+
+Async wrapper around the pure `calculate`: line taxes may come from an external service, the internal result is both the fallback and the source of everything else. Shipping tax always stays internal. Each line sends its discounted amount in its price convention (gross when the line includes tax, net otherwise).
+
+```ts
+function calculateWithExternalTax(data: CartData, config: CalcConfig, port: ExternalTaxPort | undefined, options?: QuoteWithFallbackOptions): Promise<CartTotals & {
+  taxSource: CartTaxSource;
+}>;
+```
+
+### canonicalJson
+
+Canonical JSON: sorted keys, no whitespace (`line_key` input; values already normalized).
+
+```ts
+function canonicalJson(value: Readonly<Record<string, string | true>>): string;
+```
+
+### closeCart
+
+Closes an `active` cart whose checkout is as good as an order (it only waits for a transfer).
+
+```ts
+function closeCart(ctx: CartCtx, input: {
+  cartPublicId: string;
+}): Promise<void>;
+```
+
+### createCart
+
+New empty `active` cart; returns its public id.
+
+```ts
+function createCart(ctx: CartCtx, input: CreateCartInput): Promise<string>;
+```
+
+### effectiveDefinition
+
+Effective definition of a variant: `null` on the variant inherits from the product, `{ enabled: false }` disables. A malformed definition (written outside admin validation) counts as disabled: the storefront flag is never trusted.
+
+```ts
+function effectiveDefinition(product: unknown, variant: unknown): Extract<PersonalizationDefinition, {
+  enabled: true;
+}> | null;
+```
+
+### findCustomerCart
+
+The customer's newest `active` cart in the channel (`carts_customer_status_idx`).
+
+```ts
+function findCustomerCart(p: Pick<Platform, "batch">, input: {
+  customerId: number;
+  channelId: number;
+}): Promise<string | null>;
+```
+
+### lineKey
+
+`line_key`: first 16 bytes of SHA-256 over the canonical `personalization` JSON, 32 lowercase hex. `""` for a line without personalization. Web Crypto: same on Workers and Node.
+
+```ts
+function lineKey(value: PersonalizationValue | null): Promise<string>;
+```
+
+### listAbandonedCarts
+
+Admin read: the channel's abandoned carts (idle threshold = the reminder delay setting, whether or not reminders are on), most recently touched first. Keyset on `(updated_at, id)`; the cursor is `updatedAt:id`. E-mail: the cart's own (guest checkout) or else the owner's.
+
+```ts
+function listAbandonedCarts(p: Pick<Platform, "db" | "batch">, input: {
+  channelId: number;
+  now: number;
+  cursor?: string;
+  limit?: number;
+  /** Condition on `customers` (the admin's record policy): carts of other owners are left out. */
+  scoped?: SQL;
+}): Promise<{
+  items: AbandonedCartRow[];
+  nextCursor: string | null;
+}>;
+```
+
+### loadCartData
+
+Cart data in at most two rounds: 1) cart + lines (with variant/product fields), 2) price candidates, sellable stock in the channel's locations and promotion `requires` queries in one `batch`. Tax and shipping tables live in memory (registries). `null` if no cart.
+
+`getPricesQuery` is not reused: raw `batch` rows are keyed by column name and its two `public_id` columns would collide.
+
+Line `name`/`sku` use the same resolution as order creation (`orderChildStatements`): the request-language translation, otherwise the lowest translation id, then the variant SKU.
+
+```ts
+function loadCartData(p: P, input: {
+  cartPublicId: string;
+  lang: string;
+  promotions?: readonly CompiledPromotion[];
+}): Promise<CartData | null>;
+```
+
+### loadReorderLines
+
+The order's lines with what re-adding them needs. Stock counts as in the shop: a pack takes from its base variant, a set from its components, and a backorderable variant may go below zero. `customerId` makes another customer's order `null`; a guest token is resolved to its own order before this runs.
+
+```ts
+function loadReorderLines(p: Pick<Platform, "batch">, input: {
+  orderPublicId: string;
+  channelId: number;
+  customerId?: number;
+  /** Lines already in the cart: their stock is taken. */
+  inCart: readonly StockNeedLine[];
+}): Promise<ReorderLine[] | null>;
+```
+
+### mergeIntoGuestCart
+
+Sign-in with something in the guest cart: that cart becomes the customer's, and what their earlier cart held is added to it. For a line in both, the guest quantity stays: it is the latest choice. `false` (nothing changed) when either cart has moved on or the two have different currencies.
+
+```ts
+function mergeIntoGuestCart(ctx: CartCtx, input: {
+  guestPublicId: string;
+  earlierPublicId: string;
+  customerId: number;
+}): Promise<boolean>;
+```
+
+### normalizeText
+
+Text normalization: `\r\n` -&#62; `\n`, Unicode NFC, control characters removed, leading/trailing whitespace trimmed. HTML is not interpreted (escaping is the printer's job); empty result is `""`.
+
+```ts
+function normalizeText(value: string, multiline?: boolean): string;
+```
+
+### parseQuickOrderCsv
+
+Parses `sku,quantity` lines; a header line, blanks and `#` comments are skipped.
+
+```ts
+function parseQuickOrderCsv(text: string): QuickOrderParse;
+```
+
+### purgeExpiredCarts
+
+Hard-deletes expired carts nobody bought. Lines go first in the same atomic batch (personalization values live inline on the line); uploaded personalization images are `media` rows owned by the cart and are removed together with their storage objects by `sweepCartUploads` once the cart is gone. Returns the number of carts deleted.
+
+```ts
+function purgeExpiredCarts(p: Pick<Platform, "atomic">, input: PurgeExpiredCartsInput): Promise<number>;
+```
+
+### remindAbandonedCarts
+
+Enqueues one `cart.reminder` event per abandoned cart on channels that enabled `cart.abandonedReminder.enabled`, marking `reminded_at` in the same atomic batch so a cart is never reminded twice. Returns the number of carts marked.
+
+```ts
+function remindAbandonedCarts(p: Pick<Platform, "db" | "atomic" | "batch">, input: {
+  now: number;
+  limit?: number;
+}): Promise<number>;
+```
+
+### remindCart
+
+One reminder sent by staff for a cart of the abandoned list, whether or not automatic reminders are on. The consent rules stay the same, and a cart is not reminded twice within a day. The mark also keeps the automatic reminder away from this cart.
+
+```ts
+function remindCart(ctx: {
+  platform: Pick<Platform, "db" | "atomic" | "batch">;
+  channelId: number;
+  now: number;
+  requestId: string;
+}, input: {
+  cartPublicId: string;
+  actor: AuditActor;
+  /** Condition on `customers` (the admin's record policy). */
+  scoped?: SQL;
+}): Promise<void>;
+```
+
+### removeLine
+
+Deletes a line; single `atomic()` bound to the cart `version`. `NOT_FOUND` if missing.
+
+```ts
+function removeLine(ctx: CartCtx, input: RemoveLineInput): Promise<{
+  version: number;
+}>;
+```
+
+### resolveCartReminderSettings
+
+```ts
+function resolveCartReminderSettings(db: Db, channelId: number): Promise<CartReminderSettings>;
+```
+
+### setCartCurrency
+
+An empty cart follows the visitor's market on its own; one with lines changes currency only when the shopper picks a market (`withLines`), never as a side effect of opening a page.
+
+```ts
+function setCartCurrency(ctx: CartCtx, input: {
+  cartPublicId: string;
+  currency: string;
+  withLines?: boolean;
+}): Promise<boolean>;
+```
+
+### surchargePerUnit
+
+Per-unit surcharge: rules bound to filled fields are summed. Fixed amounts are per currency; if a rule has no amount in this currency the result is `null` (line counts as unpriced, never sold undercharged). Percent is of the list price, rounded half up.
+
+```ts
+function surchargePerUnit(def: EnabledDefinition | null, value: PersonalizationValue | null, listUnitPrice: number, currency: string): number | null;
+```
+
+### updateCart
+
+Cart header fields (coupons, shipping method, addresses, email) in one conditional write bound to the `version` the caller saw (read once when omitted). `CART_CHANGED` if it moved.
+
+```ts
+function updateCart(ctx: CartCtx, input: {
+  cartPublicId: string;
+  version?: number;
+  patch: CartPatch;
+}): Promise<{
+  version: number;
+}>;
+```
+
+### updateCartReminderSettings
+
+Writes only the provided keys to the channel; each write is audited by `setSetting`.
+
+```ts
+function updateCartReminderSettings(ctx: {
+  platform: Pick<Platform, "db" | "atomic">;
+  channelId: number;
+  now: number;
+}, patch: CartReminderSettingsPatch, actor: AuditActor): Promise<CartReminderSettings>;
+```
+
+### updateLine
+
+Edits quantity and/or personalization. If `line_key` changes the old line is deleted and re-added under the new key (merging with an existing line of that key), all in one `atomic()` bound to the cart `version`.
+
+```ts
+function updateLine(ctx: CartCtx, input: UpdateLineInput): Promise<{
+  version: number;
+  lineKey: string;
+}>;
+```
+
+### validatePersonalization
+
+Server-side validation, rule order: non-empty input with a disabled/missing definition is `PERSONALIZATION_NOT_ALLOWED`; unknown key; per field type, length, pattern, option, image type/size; required fields last. Empty fields are dropped. Pure: image info comes from `media`.
+
+```ts
+function validatePersonalization(def: EnabledDefinition | null, input: unknown, media?: MediaLookup): PersonalizationValue | null;
+```
+
+## Hatalar ve sınıflar
+
+### CartError
+
+Expected cart errors are typed errors carrying a `code` (same pattern as catalog).
+
+```ts
+class CartError extends DomainError<CartErrorCode> {
+  readonly code: CartErrorCode;
+  /** Personalization: field key + sub-code (`REQUIRED`, `MAX_LENGTH`, ...). */
+  readonly field?: {
+    key: string;
+    reason: string;
+  };
+  constructor(code: CartErrorCode, message: string, field?: {
+    key: string;
+    reason: string;
+  });
+}
+```
+
+## Değerler
+
+### CART_REMINDER_DEFAULTS
+
+Off by default: a reminder is marketing-adjacent, so the store opts in per channel.
+
+```ts
+const CART_REMINDER_DEFAULTS: CartReminderSettings;
+```
+
+### CART_REMINDER_DELAY_HOURS_KEY
+
+```ts
+const CART_REMINDER_DELAY_HOURS_KEY = "cart.abandonedReminder.delayHours";
+```
+
+### CART_REMINDER_ENABLED_KEY
+
+```ts
+const CART_REMINDER_ENABLED_KEY = "cart.abandonedReminder.enabled";
+```
+
+### CART_REMINDER_EVENT
+
+```ts
+const CART_REMINDER_EVENT = "cart.reminder";
+```
+
+### CART_REMINDER_LIMIT
+
+At most this many reminders per run; keeps the atomic batch small.
+
+```ts
+const CART_REMINDER_LIMIT = 100;
+```
+
+### CART_TTL_MS
+
+Abandoned carts expire after this (the cleanup job reads `carts_expires_idx`).
+
+```ts
+const CART_TTL_MS: number;
+```
+
+### MAX_LINE_QUANTITY
+
+```ts
+const MAX_LINE_QUANTITY = 9999;
+```
+
+### PURGE_EXPIRED_CARTS_LIMIT
+
+At most this many carts per maintenance run; keeps the atomic batch small.
+
+```ts
+const PURGE_EXPIRED_CARTS_LIMIT = 200;
+```
+
+### QUICK_ORDER_MAX_ROWS
+
+```ts
+const QUICK_ORDER_MAX_ROWS = 500;
+```
+
+### cartReminderSettingsPatchSchema
+
+```ts
+const cartReminderSettingsPatchSchema: z.ZodObject<{
+  enabled: z.ZodOptional<z.ZodBoolean>;
+  delayHours: z.ZodOptional<z.ZodNumber>;
+}, z.core.$strip>;
+```
+
+### personalizationDefinition
+
+```ts
+const personalizationDefinition: z.ZodUnion<readonly [z.ZodObject<{
+  enabled: z.ZodLiteral<false>;
+}, z.core.$strip>, z.ZodObject<{
+  enabled: z.ZodLiteral<true>;
+  fields: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+    key: z.ZodString;
+    label: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodRecord<z.ZodString, z.ZodString>]>>;
+    required: z.ZodDefault<z.ZodBoolean>;
+    type: z.ZodLiteral<"text">;
+    maxLength: z.ZodDefault<z.ZodNumber>;
+    pattern: z.ZodOptional<z.ZodString>;
+    multiline: z.ZodDefault<z.ZodBoolean>;
+    customizesGoods: z.ZodDefault<z.ZodBoolean>;
+  }, z.core.$strip>, z.ZodObject<{
+    key: z.ZodString;
+    label: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodRecord<z.ZodString, z.ZodString>]>>;
+    required: z.ZodDefault<z.ZodBoolean>;
+    type: z.ZodLiteral<"select">;
+    options: z.ZodArray<z.ZodString>;
+    customizesGoods: z.ZodDefault<z.ZodBoolean>;
+  }, z.core.$strip>, z.ZodObject<{
+    key: z.ZodString;
+    label: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodRecord<z.ZodString, z.ZodString>]>>;
+    required: z.ZodDefault<z.ZodBoolean>;
+    type: z.ZodLiteral<"image">;
+    maxBytes: z.ZodOptional<z.ZodNumber>;
+    mime: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    customizesGoods: z.ZodDefault<z.ZodBoolean>;
+  }, z.core.$strip>, z.ZodObject<{
+    key: z.ZodString;
+    label: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodRecord<z.ZodString, z.ZodString>]>>;
+    required: z.ZodDefault<z.ZodBoolean>;
+    type: z.ZodLiteral<"boolean">;
+    customizesGoods: z.ZodDefault<z.ZodBoolean>;
+  }, z.core.$strip>], "type">>;
+  surcharge: z.ZodDefault<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
+    when: z.ZodString;
+    amount: z.ZodNumber;
+    currency: z.ZodString;
+  }, z.core.$strip>, z.ZodObject<{
+    when: z.ZodString;
+    amount: z.ZodRecord<z.ZodString, z.ZodNumber>;
+  }, z.core.$strip>, z.ZodObject<{
+    when: z.ZodString;
+    percent: z.ZodNumber;
+  }, z.core.$strip>]>>>;
+}, z.core.$strip>]>;
+```
+
+## Türler
+
+### AbandonedCartRow
+
+```ts
+type AbandonedCartRow = {
+  cartId: string;
+  /** The owner (null for a guest cart); lets the caller price the cart with the owner's groups. */
+  customer: {
+    id: number;
+    publicId: string;
+  } | null;
+  email: string | null;
+  itemCount: number;
+  currency: string;
+  updatedAt: number;
+  reminderSentAt: number | null;
+  /** Whether `remindCart` would write to the owner now. */
+  canRemind: boolean;
+};
+```
+
+### AddLineInput
+
+```ts
+type AddLineInput = {
+  cartPublicId: string;
+  variantPublicId: string;
+  quantity: number;
+  personalization?: unknown;
+  /** Not part of `line_key`; when merging into an existing line the new value wins. */
+  customFields?: Record<string, unknown>;
+  /** Cart version the caller saw; defaults to the one read. */
+  version?: number;
+  /** Most pieces of one variant the cart may hold. */
+  max?: number | null;
+};
+```
+
+### AddManyInput
+
+```ts
+type AddManyInput = {
+  cartPublicId: string;
+  channelId: number;
+  /** `sku` holds the variant's public id when `by` says so. */
+  rows: readonly QuickOrderRow[];
+  by?: "sku" | "public_id";
+  /** Cart version the caller saw; defaults to the one read. */
+  version?: number;
+  /** Most pieces of one variant the cart may hold. */
+  max?: number | null;
+};
+```
+
+### AddManyLine
+
+```ts
+type AddManyLine = {
+  sku: string;
+  quantity: number;
+  /** `rejected`: the sku resolved but the single-add rules refused it (`code` says why). */
+  status: AddManyStatus | "rejected";
+  code?: CartErrorCode;
+};
+```
+
+### AddManyStatus
+
+```ts
+type AddManyStatus = "added" | "not_found" | "not_in_channel" | "multiple_error";
+```
+
+### CalcConfig
+
+In-memory configuration (registries); `calculate` runs no queries.
+
+```ts
+type CalcConfig = {
+  channel: {
+    id: number;
+    defaultTaxZoneId: number | null;
+    pricesIncludeTax: boolean;
+  };
+  promotions: readonly CompiledPromotion[];
+  shippingMethods: readonly ShippingMethod[];
+  tax: TaxConfig;
+  customerGroupIds?: readonly number[];
+  /** Session price lists (`public_id`); all of the channel's when omitted. */
+  priceLists?: readonly string[];
+  now: number;
+};
+```
+
+### CartAddress
+
+Cart address.
+
+```ts
+type CartAddress = Record<string, unknown>;
+```
+
+### CartData
+
+`calculate`'s database input (at most two rounds, `loadCartData`).
+
+```ts
+type CartData = {
+  cart: CartRow;
+  lines: CartLineData[];
+  prices: CartPrice[];
+  stock: CartStock[];
+  /** Promotion `requires` values (`PromoCart.data`). */
+  promoData: Record<string, unknown>;
+  /** Channel minimum order amounts (currency -> minor units); `null`/absent means no minimum. */
+  minOrderAmounts?: Record<string, number> | null;
+  /** Channel default currency (promotion fixed amounts are in it); absent skips the currency check. */
+  defaultCurrency?: string;
+  /** Fee of the chosen payment method (cash on delivery); charged and taxed with the delivery. */
+  paymentFee?: number;
+  /** Package weight, delivery rules and estimates of the channel. */
+  shippingOptions?: ShippingOptions;
+  /** Channel default shipping zone id; used by shipping only while the cart has no address. */
+  defaultShippingZoneId?: number | null;
+};
+```
+
+### CartDraft
+
+What the shop agreed for an order it prepared; the cart's lines carry their agreed prices.
+
+```ts
+type CartDraft = {
+  /** `value` in basis points (percent) or minor units (amount). */
+  discount?: {
+    kind: "percent" | "amount";
+    value: number;
+    name: string | null;
+  } | null;
+  /** Agreed fee of the chosen shipping method. */
+  shippingAmount?: number | null;
+};
+```
+
+### CartErrorCode
+
+```ts
+type CartErrorCode = "INVALID_INPUT" | "NOT_FOUND"
+```
+
+### CartLineData
+
+```ts
+type CartLineData = {
+  id: number;
+  variantId: number;
+  variantPublicId: string;
+  /** Product name in the request language (channel default fallback), resolved in the line query. */
+  name: string;
+  sku: string;
+  productId: number;
+  /** Active collection memberships of the variant (promotion collection filters). */
+  collectionIds?: number[];
+  /** Public ids of the same collections. */
+  collections?: string[];
+  quantity: number;
+  /** Variant minimum order quantity (`min_order_qty`); `null`/absent means no minimum. */
+  minOrderQty?: number | null;
+  /** Variant order multiple (`order_multiple`); `null`/absent means any quantity. */
+  orderMultiple?: number | null;
+  lineKey: string;
+  personalization: PersonalizationValue | null;
+  customFields: Record<string, unknown> | null;
+  /** Raw definitions (`effectiveDefinition` input). */
+  productPersonalization: unknown;
+  variantPersonalization: unknown;
+  taxCategoryId: number;
+  physical: boolean;
+  trackInventory: boolean;
+  /** A bundle/pack sells from this variant's stock, `unitFactor` units per item. */
+  baseVariantId?: number | null;
+  unitFactor?: number;
+  /** Components when the variant is a set; they are reserved instead of the variant. */
+  parts?: SetPart[] | null;
+  /** Agreed unit price and name of a draft order's line. */
+  customPrice?: number | null;
+  customName?: string | null;
+  weight: number | null;
+  length: number | null;
+  width: number | null;
+  height: number | null;
+  /**
+   * `false`: the product is not active, deleted, or not in the cart's channel (`NOT_SELLABLE`).
+   * Absent counts as sellable.
+   */
+  sellable?: boolean;
+};
+```
+
+### CartPatch
+
+```ts
+type CartPatch = {
+  couponCodes?: string[];
+  shippingMethodId?: number | null;
+  shippingAddress?: CartAddress | null;
+  billingAddress?: CartAddress | null;
+  email?: string | null;
+  tip?: CartTip | null;
+};
+```
+
+### CartPrice
+
+```ts
+type CartPrice = PriceCandidate & {
+  variantId: number;
+  includesTax: boolean;
+};
+```
+
+### CartReminderSettings
+
+```ts
+type CartReminderSettings = {
+  enabled: boolean;
+  delayHours: number;
+};
+```
+
+### CartReminderSettingsPatch
+
+```ts
+type CartReminderSettingsPatch = z.infer<typeof cartReminderSettingsPatchSchema>;
+```
+
+### CartRow
+
+```ts
+type CartRow = {
+  id: number;
+  publicId: string;
+  channelId: number;
+  customerId: number | null;
+  companyId: number | null;
+  status: string;
+  currency: string;
+  shippingAddress: CartAddress | null;
+  billingAddress: CartAddress | null;
+  shippingMethodId: number | null;
+  couponCodes: string[];
+  email: string | null;
+  version: number;
+  tip?: CartTip | null;
+  /** Set on the cart of a draft order. */
+  draft?: CartDraft | null;
+};
+```
+
+### CartStock
+
+Sellable stock in the channel's locations; lower `priority` first.
+
+```ts
+type CartStock = {
+  variantId: number;
+  locationId: number;
+  /** May go below what is there when the variant is sold on backorder; `backorder` is that part. */
+  sellable: number;
+  backorder?: number;
+  priority: number;
+  /** Every channel linked to this warehouse (low-stock alerts on reserve). */
+  channels?: number[];
+};
+```
+
+### CartTaxSource
+
+```ts
+type CartTaxSource = "internal" | "external" | "fallback";
+```
+
+### CartTotals
+
+```ts
+type CartTotals = {
+  currency: string;
+  lines: TotalsLine[];
+  /** Lines without a price or no longer sellable (excluded from totals; checkout rejects). */
+  unavailable: {
+    lineId: number;
+    reason: "NO_PRICE" | "NOT_SELLABLE";
+  }[];
+  promotions: PromotionResult[];
+  adjustments: Adjustment[];
+  shipping: ShippingTotals;
+  /** Sum of line amounts before discounts. */
+  subtotal: number;
+  /** Line + shipping discount. */
+  discount: number;
+  net: number;
+  tax: number;
+  /** For the staff, untaxed: in `gross`, in none of the rows above. */
+  tip: number;
+  gross: number;
+};
+```
+
+### CreateCartInput
+
+```ts
+type CreateCartInput = {
+  channelId: number;
+  currency: string;
+  customerId?: number | null;
+};
+```
+
+### MediaInfo
+
+The image field's `media` row (ownership is checked by the caller); `undefined` if missing.
+
+```ts
+type MediaInfo = {
+  mime: string | null;
+  bytes: number | null;
+};
+```
+
+### MediaLookup
+
+```ts
+type MediaLookup = (publicId: string) => MediaInfo | undefined;
+```
+
+### PersonalizationDefinition
+
+```ts
+type PersonalizationDefinition = z.infer<typeof personalizationDefinition>;
+```
+
+### PersonalizationField
+
+```ts
+type PersonalizationField = z.infer<typeof personalizationField>;
+```
+
+### PersonalizationValue
+
+Validated, normalized value: no empty fields; image fields hold the `media` `public_id`.
+
+```ts
+type PersonalizationValue = Record<string, string | true>;
+```
+
+### PricedLine
+
+Priced line (step 1). Minor units; `amount = unitPrice × quantity`.
+
+```ts
+type PricedLine = {
+  key: string;
+  lineId: number;
+  variantId: number;
+  productId: number;
+  collectionIds?: readonly number[];
+  quantity: number;
+  priceList: string;
+  priceType: PriceListType;
+  includesTax: boolean;
+  /** Selected list price (per unit). */
+  baseUnitPrice: number;
+  /** Personalization surcharge (per unit); takes the line's tax category. */
+  surcharge: number;
+  unitPrice: number;
+  /** What `unitPrice` was reduced from; shown only, never counted. */
+  unitPriceBefore?: number;
+  amount: number;
+  taxCategoryId: number;
+  personalized: boolean;
+};
+```
+
+### PurgeExpiredCartsInput
+
+```ts
+type PurgeExpiredCartsInput = {
+  now: number;
+  limit?: number;
+};
+```
+
+### QuickOrderParse
+
+```ts
+type QuickOrderParse = {
+  rows: QuickOrderRow[];
+  errors: {
+    line: number;
+    message: string;
+  }[];
+};
+```
+
+### QuickOrderRow
+
+```ts
+type QuickOrderRow = {
+  sku: string;
+  quantity: number;
+};
+```
+
+### RemoveLineInput
+
+```ts
+type RemoveLineInput = {
+  cartPublicId: string;
+  variantPublicId: string;
+  lineKey: string;
+  version?: number;
+};
+```
+
+### ShippingTotals
+
+```ts
+type ShippingTotals = {
+  needsShipping: boolean;
+  options: ShippingOption[];
+  /** Method selected on the cart and still eligible; else `null` (fee 0, checkout rejects). */
+  methodId: number | null;
+  /** Only when a delivery rule gave the method another name. */
+  methodName?: string;
+  amount: number;
+  discount: number;
+  net: number;
+  tax: number;
+  gross: number;
+  /** The part of `gross` charged for the payment method; absent without a fee. */
+  paymentFee?: number;
+  /** Rate the tax was computed with; absent when shipping is not taxed. */
+  rateBp?: number;
+};
+```
+
+### SkuLookup
+
+```ts
+type SkuLookup = {
+  variantId: number;
+  inChannel: boolean;
+};
+```
+
+### TotalsLine
+
+```ts
+type TotalsLine = PricedLine & {
+  discount: number;
+  net: number;
+  tax: number;
+  gross: number;
+  taxRateIds: number[];
+  /** External tax rate the amount was quoted with; absent means the internal rate ids apply. */
+  rateBp?: number;
+};
+```
+
+### UpdateLineInput
+
+```ts
+type UpdateLineInput = {
+  cartPublicId: string;
+  variantPublicId: string;
+  lineKey: string;
+  quantity: number;
+  /** Omitted: personalization unchanged; given: validated again. */
+  personalization?: unknown;
+  version?: number;
+  /** Most pieces of one variant the cart may hold. */
+  max?: number | null;
+};
+```

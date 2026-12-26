@@ -1,0 +1,553 @@
+---
+title: "Çekirdek: Vergi"
+description: "Bölgeler, oranlar ve verginin fiyattan ayrılması."
+sidebar:
+  label: "Vergi"
+---
+
+```ts
+import { applyTaxPreset } from "@openmers/core"
+```
+
+## İşlevler
+
+### allocateOrderDiscount
+
+Distributes an order discount proportionally across lines. The remainder cent rule lives in one place: each line gets `floor(discount × amount / total)`; leftover cents are handed out one by one starting from the largest fractional remainder, ties go to the earlier line. So the total is preserved and the result is deterministic by input order. If the discount exceeds the total it is clipped to the total (no line goes negative); if the total is 0, all are 0.
+
+```ts
+function allocateOrderDiscount(discount: number, amounts: readonly number[]): number[];
+```
+
+### applyTaxPreset
+
+Statements that make the store's tax table match a country preset: find or create the zone whose only member is that country, ensure the preset categories exist and upsert their zone rates. Categories and rates outside the preset are left alone. Rates are compared before building, so `created`/`updated`/`unchanged` describe what the `atomic()` call will actually change.
+
+```ts
+function applyTaxPreset(p: Pick<Platform, "db">, country: string, now: number): Promise<ApplyTaxPresetResult>;
+```
+
+### createTaxRegistry
+
+Tax table in memory, same pattern as the channel registry: `load` is one round trip (`loadTaxConfig`), `version` is a cheap point read (e.g. `settings.version`). Clock is injected. Default `checkEveryMs = 0`: the version is read on every call and reloaded if it changed.
+
+```ts
+function createTaxRegistry(opts: {
+  load: () => Promise<TaxConfig>;
+  version: () => Promise<number>;
+  checkEveryMs?: number;
+}): TaxRegistry;
+```
+
+### externalTaxEnabled
+
+Channel → global → default; a stale or invalid row reads as off.
+
+```ts
+function externalTaxEnabled(db: Db, channelId: number): Promise<boolean>;
+```
+
+### loadTaxConfig
+
+Zones + members + categories + rates, in one round trip via `batch`.
+
+```ts
+function loadTaxConfig(p: Pick<Platform, "db" | "batch">): Promise<TaxConfig>;
+```
+
+### pricesIncludeTaxDefault
+
+Setup default for the channel's `prices_include_tax`; unknown country → `false`.
+
+```ts
+function pricesIncludeTaxDefault(country: string | undefined): boolean;
+```
+
+### quoteWithFallback
+
+Quotes tax through `port` and falls back to `internalCalc` on a timeout, a thrown error or an explicit `ok: false` or a malformed answer. The result records which path produced the numbers. Cart and checkout wiring stays with the caller; this function only guards one external call.
+
+```ts
+function quoteWithFallback(port: ExternalTaxPort, input: ExternalTaxInput, internalCalc: (input: ExternalTaxInput) => ExternalTaxAmount[], options?: QuoteWithFallbackOptions): Promise<TaxQuoteResult>;
+```
+
+### seedTaxPreset
+
+Statements for the setup tax step: a zone named after the country + its member, the preset categories and their rates. Returned (not written) so it can join the setup `atomic()`. Idempotent on category `code`: existing codes are skipped.
+
+```ts
+function seedTaxPreset(p: Pick<Platform, "db">, country: string, now: number): Promise<AtomicStatement[]>;
+```
+
+### setExternalTaxEnabled
+
+Writes the channel's opt-in flag (audited like other settings) and reads it back.
+
+```ts
+function setExternalTaxEnabled(ctx: ExternalTaxSettingCtx, enabled: boolean): Promise<boolean>;
+```
+
+### setTaxRate
+
+Statements that set or clear the customer-group-less rate of one zone and category. Unknown zone or category is a NOT&#95;FOUND; a rate outside 0..10000 basis points is INVALID&#95;INPUT. A `null` rate deletes the row, and a missing row with `null` is `unchanged`. A rate still used by a variant or a shipping method is not deleted (CONFLICT): they would silently sell untaxed; 0 says that on purpose.
+
+```ts
+function setTaxRate(p: Pick<Platform, "db">, input: SetTaxRateInput, now: number): Promise<SetTaxRateResult>;
+```
+
+### splitGrossNet
+
+Inclusive/exclusive conversion; the e-invoice app uses it too. Rounding happens &#42;&#42;at line level&#42;&#42; and once: if inclusive, net = round(gross × 10000 / (10000 + rate)), tax = gross − net; if exclusive, tax = round(net × rate / 10000), gross = net + tax. Half-up; the intermediate product is a `bigint` (no overflow). `net + tax = gross` holds exactly in both directions.
+
+```ts
+function splitGrossNet(input: SplitInput): Split;
+```
+
+### splitLines
+
+Splits lines individually; order totals are the sum of the lines (not re-rounded).
+
+```ts
+function splitLines(lines: readonly SplitInput[]): Split & {
+  lines: Split[];
+};
+```
+
+### taxLine
+
+Default `taxLine` strategy: zone + category rate. If one of the customer's groups has a specific rate, it replaces the general (`customer_group_id IS NULL`) rate (exemption: group rate 0). If several group rates match, the lowest wins, ties by smaller `id`. Without a rate an empty array (untaxed line). Returns an array: strategies like reverse charge add multiple lines.
+
+```ts
+function taxLine(input: TaxLineInput): TaxLineRate[];
+```
+
+### taxPreset
+
+Categories of a preset; unknown country → only `standard`, no zone/rate.
+
+```ts
+function taxPreset(country: string): readonly TaxPresetCategory[];
+```
+
+### taxPresetCountries
+
+Countries offered by the setup and admin preset pickers, sorted by ISO code.
+
+```ts
+function taxPresetCountries(): {
+  country: string;
+  pricesIncludeTax: boolean;
+}[];
+```
+
+### taxZone
+
+Default `taxZone` strategy. The most specific zone covering the address (subdivision &#62; country), ties by smaller `id`. If there is no address or no zone covers it, the channel's default zone; if that is missing too, `null` (no tax line is produced).
+
+```ts
+function taxZone(input: TaxZoneInput): number | null;
+```
+
+### zoneMatch
+
+How well a zone covers the address: 2 = subdivision matched, 1 = whole-country member, 0 = not covered. Shipping eligibility uses it too (zones are shared by tax and shipping).
+
+```ts
+function zoneMatch(zone: Zone, address: Address): 0 | 1 | 2;
+```
+
+## Hatalar ve sınıflar
+
+### TaxError
+
+```ts
+class TaxError extends DomainError<TaxErrorCode> {
+  readonly code: TaxErrorCode;
+  constructor(code: TaxErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### DEFAULT_EXTERNAL_TAX_TIMEOUT_MS
+
+```ts
+const DEFAULT_EXTERNAL_TAX_TIMEOUT_MS = 2000;
+```
+
+### TAX_EXTERNAL_ENABLED_KEY
+
+Opt-in: cart line taxes come from the registered external tax port (off by default).
+
+```ts
+const TAX_EXTERNAL_ENABLED_KEY = "tax.externalEnabled";
+```
+
+### TAX_PRESETS
+
+```ts
+const TAX_PRESETS: Record<string, TaxPreset>;
+```
+
+### TAX_PRESETS_REVIEWED
+
+Last review month of the starting values below (`YYYY-MM`).
+
+```ts
+const TAX_PRESETS_REVIEWED = "2026-12";
+```
+
+### TAX_PRESET_CATEGORY_NAMES
+
+```ts
+const TAX_PRESET_CATEGORY_NAMES: Record<TaxPresetCode, string>;
+```
+
+### TAX_PRESET_CODES
+
+Country tax presets shared by setup and the admin "Apply preset" action. Rates are starting values reviewed at `TAX_PRESETS_REVIEWED`; the merchant is responsible for checking them. Countries with regional sales tax (US, CA, IN, BR) are intentionally absent.
+
+Values are basis points (20% = 2000) for the four fixed category codes, in this order: standard, reduced, reduced&#95;low, super&#95;reduced. A missing code means the country has no rate for that category.
+
+```ts
+const TAX_PRESET_CODES: readonly ["standard", "reduced", "reduced_low", "super_reduced"];
+```
+
+### taxExempt
+
+One of the customer's groups pays no tax.
+
+```ts
+const taxExempt: (groups: readonly number[] | undefined, exempt: readonly number[] | undefined) => boolean;
+```
+
+## Türler
+
+### Address
+
+ISO 3166-1 alpha-2 country + optional ISO 3166-2 subdivision.
+
+```ts
+type Address = {
+  country: string;
+  region?: string | null;
+  postalCode?: string | null;
+};
+```
+
+### ApplyTaxPresetResult
+
+```ts
+type ApplyTaxPresetResult = {
+  /** Statements for one `atomic()` call. */
+  statements: AtomicStatement[];
+  zone: string;
+  created: number;
+  updated: number;
+  unchanged: number;
+  /** Rates the call will write, by category code; `before` is `null` for a new rate. */
+  changes: {
+    code: string;
+    before: number | null;
+    after: number;
+  }[];
+};
+```
+
+### ExternalTaxAmount
+
+A tax amount returned for one line; `tax` is in minor units.
+
+```ts
+type ExternalTaxAmount = {
+  /** Matches `ExternalTaxLine.id`. */
+  id: string;
+  /** Tax in minor units. */
+  tax: number;
+  /** Rate in basis points when the service reports one. */
+  rateBp?: number;
+};
+```
+
+### ExternalTaxInput
+
+Input shared by the external port and the built-in calculator.
+
+```ts
+type ExternalTaxInput = {
+  lines: readonly ExternalTaxLine[];
+  address: Address;
+  /** Currency code the caller is quoting in, when the service needs it. */
+  currency?: string;
+};
+```
+
+### ExternalTaxLine
+
+One line sent to an external tax service; amounts are in minor units.
+
+```ts
+type ExternalTaxLine = {
+  /** Caller-defined identifier echoed back in the result. */
+  id: string;
+  /** Line amount in minor units (gross or net per the caller's convention). */
+  amount: number;
+  /** Tax category code the caller resolved for this line. */
+  category: string;
+};
+```
+
+### ExternalTaxPort
+
+Port an external tax service implements; `quote` may also reject to signal failure.
+
+```ts
+type ExternalTaxPort = {
+  quote(input: ExternalTaxInput): Promise<ExternalTaxQuote>;
+};
+```
+
+### ExternalTaxQuote
+
+A synchronous quote: either taxes per line or an explicit refusal.
+
+```ts
+type ExternalTaxQuote = {
+  ok: true;
+  taxes: ExternalTaxAmount[];
+} | {
+  ok: false;
+  reason?: string;
+};
+```
+
+### ExternalTaxSettingCtx
+
+```ts
+type ExternalTaxSettingCtx = {
+  platform: Pick<Platform, "db" | "atomic">;
+  channelId: number;
+  now: number;
+  actor: Parameters<typeof setSetting>[3];
+};
+```
+
+### QuoteWithFallbackOptions
+
+```ts
+type QuoteWithFallbackOptions = {
+  /** Milliseconds before the external call is abandoned. */
+  timeoutMs?: number;
+  /** Injectable timer so tests and runtimes without global timers control the clock. */
+  setTimer?: (fn: () => void, ms: number) => () => void;
+  /** Called with the reason whenever the built-in calculator replaces the external quote. */
+  onFallback?: (err: unknown) => void;
+};
+```
+
+### SetTaxRateInput
+
+```ts
+type SetTaxRateInput = {
+  zonePublicId: string;
+  categoryCode: string;
+  /** Basis points (20% = 2000); `null` clears the rate. */
+  rateBp: number | null;
+};
+```
+
+### SetTaxRateResult
+
+```ts
+type SetTaxRateResult = {
+  /** Statements for one `atomic()` call. */
+  statements: AtomicStatement[];
+  change: "created" | "updated" | "deleted" | "unchanged";
+  /** Rate before the change; `null` when there was none. */
+  before: number | null;
+};
+```
+
+### Split
+
+```ts
+type Split = {
+  net: number;
+  tax: number;
+  gross: number;
+};
+```
+
+### SplitInput
+
+```ts
+type SplitInput = {
+  /** Line amount (minor units): gross if inclusive, net if exclusive. */
+  amount: number;
+  /** Total rate, basis points. */
+  rateBp: number;
+  includesTax: boolean;
+};
+```
+
+### TaxCategory
+
+```ts
+type TaxCategory = {
+  id: number;
+  code: string;
+  name: string;
+};
+```
+
+### TaxConfig
+
+In-memory tax table.
+
+```ts
+type TaxConfig = {
+  zones: Zone[];
+  categories: TaxCategory[];
+  rates: TaxRate[];
+  /** Customer groups whose members pay no tax. */
+  exemptGroupIds?: readonly number[];
+};
+```
+
+### TaxErrorCode
+
+Expected tax errors are typed errors carrying a `code` (same pattern as pricing).
+
+```ts
+type TaxErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT";
+```
+
+### TaxLineInput
+
+```ts
+type TaxLineInput = {
+  rates: readonly TaxRate[];
+  zoneId: number | null;
+  taxCategoryId: number;
+  /** The session's customer groups (a company is also placed in a group). */
+  customerGroupIds?: readonly number[];
+  exemptGroupIds?: readonly number[];
+};
+```
+
+### TaxLineRate
+
+```ts
+type TaxLineRate = {
+  taxRateId: number;
+  rateBp: number;
+};
+```
+
+### TaxPreset
+
+```ts
+type TaxPreset = {
+  pricesIncludeTax: boolean;
+  rates: Partial<Record<TaxPresetCode, number>>;
+};
+```
+
+### TaxPresetCategory
+
+One category of a country preset; `rateBp` is basis points (20% = 2000).
+
+```ts
+type TaxPresetCategory = {
+  code: string;
+  name: string;
+  /** `null` = no rate is written (unknown country fallback). */
+  rateBp: number | null;
+};
+```
+
+### TaxPresetCode
+
+```ts
+type TaxPresetCode = (typeof TAX_PRESET_CODES)[number];
+```
+
+### TaxQuoteResult
+
+```ts
+type TaxQuoteResult = {
+  source: TaxQuoteSource;
+  taxes: ExternalTaxAmount[];
+};
+```
+
+### TaxQuoteSource
+
+Where the taxes came from; `fallback` means the built-in calculator ran.
+
+```ts
+type TaxQuoteSource = "external" | "fallback";
+```
+
+### TaxRate
+
+```ts
+type TaxRate = {
+  id: number;
+  publicId: string;
+  zoneId: number;
+  taxCategoryId: number;
+  /** `null` = everyone. */
+  customerGroupId: number | null;
+  /** Basis points (20% = 2000). */
+  rateBp: number;
+};
+```
+
+### TaxRegistry
+
+```ts
+type TaxRegistry = {
+  /** In-memory table; reads the version once `checkEveryMs` has elapsed and reloads if it changed. */
+  get(now: number): Promise<TaxSnapshot>;
+};
+```
+
+### TaxSnapshot
+
+```ts
+type TaxSnapshot = TaxConfig & {
+  version: number;
+};
+```
+
+### TaxZoneInput
+
+```ts
+type TaxZoneInput = {
+  zones: readonly Zone[];
+  /** Shipping address; otherwise the channel's default. */
+  address?: Address | null;
+  channelDefaultZoneId: number | null;
+};
+```
+
+### Zone
+
+```ts
+type Zone = {
+  id: number;
+  publicId: string;
+  name: string;
+  members: ZoneMember[];
+};
+```
+
+### ZoneMember
+
+```ts
+type ZoneMember = {
+  country: string;
+  region: string | null;
+};
+```

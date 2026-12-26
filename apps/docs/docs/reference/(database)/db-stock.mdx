@@ -1,0 +1,83 @@
+---
+title: "Tables: Stock"
+description: "channel_stock_locations, stock_levels, stock_locations, stock_movements"
+sidebar:
+  label: "Stock"
+---
+
+## channel_stock_locations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `location_id` | integer | key, → `stock_locations.id` |  |
+| `priority` | integer |  | smallest first |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## stock_levels
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `variant_id` | integer | key, → `product_variants.id` |  |
+| `location_id` | integer | key, → `stock_locations.id` |  |
+| `on_hand` | integer | has a default |  |
+| `reserved` | integer | has a default |  |
+| `safety` | integer | has a default | every unit held back from sale; `damaged` and `quality` below are parts of it |
+| `damaged` | integer | has a default |  |
+| `quality` | integer | has a default |  |
+| `bin` | text | may be empty | shelf or bin the variant sits on in this warehouse |
+| `version` | integer | has a default |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## stock_locations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `address_line1` | text | may be empty |  |
+| `address_line2` | text | may be empty |  |
+| `city` | text | may be empty |  |
+| `region` | text | may be empty |  |
+| `district` | text | may be empty |  |
+| `postal_code` | text | may be empty |  |
+| `country_code` | text | may be empty | ISO 3166-1 alpha-2 |
+| `active` | integer | has a default |  |
+| `pickup_enabled` | integer | has a default |  |
+| `fulfillment_email` | text | may be empty | whoever packs here gets a mail when a paid order leaves from it, and when that order is cancelled |
+| `deleted_at` | integer | may be empty | the row stays for past orders and movements |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `stock_locations_public_id_uq`: `public_id` (unique)
+
+## stock_movements
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `variant_id` | integer | → `product_variants.id` | base variant |
+| `sold_variant_id` | integer | may be empty, → `product_variants.id` | sold bundle variant; empty when not a bundle |
+| `location_id` | integer | → `stock_locations.id` |  |
+| `kind` | text |  | `adjustment`, `reservation`, `release`, `sale`, `return`, `transfer`, `erp_sync` |
+| `quantity` | integer |  | signed, in the unit of the sold variant |
+| `units` | integer |  | signed base unit delta |
+| `ref_type` | text | may be empty | `reservation`, `order`, `fulfillment`, `return`, `import`, `manual` |
+| `ref_id` | integer | may be empty | internal id of the related table; no FK (polymorphic) |
+| `stock_order_id` | integer | may be empty | the transfer or purchase order that moved the units; no FK, like `ref_id` |
+| `held` | integer | may be empty | units moved into (+) or out of (-) the held back part |
+| `reason` | text | may be empty | manual changes only: why, a free note and who did it |
+| `note` | text | may be empty |  |
+| `actor_type` | text | may be empty |  |
+| `actor_id` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `stock_movements_level_idx`: `variant_id`, `location_id`, `created_at`
+- `stock_movements_ref_idx`: `ref_type`, `ref_id`

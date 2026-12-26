@@ -1,0 +1,286 @@
+---
+title: "Çekirdek: Özel alanlar"
+description: "Ürün, sipariş ve müşterilerde kendi alanlarınız."
+sidebar:
+  label: "Özel alanlar"
+---
+
+```ts
+import { checkedCustomFields } from "@openmers/core"
+```
+
+## İşlevler
+
+### checkedCustomFields
+
+The custom fields of one write, checked against the shop's definitions. A key without a definition is an integration's own data and passes as it is. Nothing is read when no field is given.
+
+```ts
+function checkedCustomFields<T extends Values | null | undefined>(db: Db, entity: FieldEntity, values: T): Promise<T>;
+```
+
+### createFieldDefinition
+
+```ts
+function createFieldDefinition(ctx: FieldsCtx, input: FieldDefinitionInput): Promise<FieldDefinition>;
+```
+
+### deleteFieldDefinition
+
+The stored values stay on the records, unnamed; a new field with the same key shows them again.
+
+```ts
+function deleteFieldDefinition(ctx: FieldsCtx, id: string): Promise<void>;
+```
+
+### fieldKeyOf
+
+`Garanti süresi` → `garanti_suresi`.
+
+```ts
+function fieldKeyOf(name: string): string;
+```
+
+### getRecordFields
+
+The filled-in custom fields of one record; what an integration stored beside them is left out.
+
+```ts
+function getRecordFields(db: Db, entity: RecordFieldEntity, id: string): Promise<Values>;
+```
+
+### listFieldDefinitions
+
+Definitions of the given kinds of records (all, content types too, when omitted) in the shop's order.
+
+```ts
+function listFieldDefinitions(db: Db, entities?: readonly FieldEntity[]): Promise<FieldDefinition[]>;
+```
+
+### orderFieldDefinitions
+
+Puts the fields of one kind of record in the given order; ids left out keep theirs, after these.
+
+```ts
+function orderFieldDefinitions(ctx: FieldsCtx, entity: FieldEntity, ids: readonly string[]): Promise<FieldDefinition[]>;
+```
+
+### parseFieldValue
+
+The value as it is stored, `null` for an empty one, or why it is refused.
+
+```ts
+function parseFieldValue(rule: Rule, raw: unknown): {
+  ok: true;
+  value: unknown;
+} | {
+  ok: false;
+  reason: string;
+};
+```
+
+### setRecordFields
+
+Writes the given fields of one record and leaves the rest; `null` empties one.
+
+```ts
+function setRecordFields(ctx: FieldsCtx, entity: RecordFieldEntity, id: string, values: Values): Promise<Values>;
+```
+
+### shownFields
+
+The public fields that have a value, in the shop's order, in one language.
+
+```ts
+function shownFields(definitions: readonly FieldDefinition[], values: Readonly<Record<string, unknown>> | null, lang: string, defaultLang: string): ShownField[];
+```
+
+### updateFieldDefinition
+
+```ts
+function updateFieldDefinition(ctx: FieldsCtx, id: string, patch: FieldDefinitionPatch): Promise<FieldDefinition>;
+```
+
+## Hatalar ve sınıflar
+
+### FieldError
+
+```ts
+class FieldError extends DomainError<FieldErrorCode> {
+  readonly code: FieldErrorCode;
+  constructor(code: FieldErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### FIELD_ENTITIES
+
+Records that can carry custom fields.
+
+```ts
+const FIELD_ENTITIES: readonly ["product", "variant", "collection", "customer", "order", "company", "page", "post"];
+```
+
+### FIELD_TYPES
+
+```ts
+const FIELD_TYPES: readonly ["text", "multiline", "richText", "integer", "decimal", "boolean", "date", "dateTime", "url", "color", "weight", "dimension", "volume", "rating", "reference"];
+```
+
+### FIELD_UNITS
+
+Units a measured value may be given in; it is stored and shown as entered.
+
+```ts
+const FIELD_UNITS: {
+  readonly weight: readonly ["g", "kg", "oz", "lb"];
+  readonly dimension: readonly ["mm", "cm", "m", "in", "ft"];
+  readonly volume: readonly ["ml", "l", "fl oz", "gal"];
+};
+```
+
+### MAX_FIELDS_PER_ENTITY
+
+```ts
+const MAX_FIELDS_PER_ENTITY = 100;
+```
+
+### REFERENCE_TARGETS
+
+What a reference can point at, besides an entry of a content type (its `cty_` id).
+
+```ts
+const REFERENCE_TARGETS: readonly ["product", "collection", "page", "post", "file"];
+```
+
+### SHOP_ENTITIES
+
+Records with a page in the shop, and the cache tag of the ones built when they are opened.
+
+```ts
+const SHOP_ENTITIES: Partial<Record<(typeof FIELD_ENTITIES)[number], string | null>>;
+```
+
+### TRANSLATED_TYPES
+
+Types whose value is written text, so it can differ per language.
+
+```ts
+const TRANSLATED_TYPES: ReadonlySet<FieldType>;
+```
+
+### referenceIds
+
+The ids a stored reference value holds.
+
+```ts
+const referenceIds: (value: unknown) => string[];
+```
+
+## Türler
+
+### FieldDefinition
+
+```ts
+type FieldDefinition = {
+  id: string;
+  entity: FieldEntity;
+  key: string;
+  name: string;
+  description: string | null;
+  type: FieldType;
+  list: boolean;
+  translated: boolean;
+  rules: FieldRules;
+  public: boolean;
+  labels: Record<string, string>;
+};
+```
+
+### FieldDefinitionInput
+
+```ts
+type FieldDefinitionInput = {
+  entity: FieldEntity;
+  name: string;
+  /** Missing means "make one from the name". */
+  key?: string;
+  type: FieldType;
+  description?: string | null;
+  list?: boolean;
+  translated?: boolean;
+  rules?: FieldRules;
+  public?: boolean;
+  labels?: Record<string, string>;
+};
+```
+
+### FieldDefinitionPatch
+
+Type, list, languages and key stay as created: stored values depend on them.
+
+```ts
+type FieldDefinitionPatch = Partial<Pick<FieldDefinitionInput, "name" | "description" | "rules" | "public" | "labels">>;
+```
+
+### FieldEntity
+
+A built-in kind of record, or a content type of the shop by its public id.
+
+```ts
+type FieldEntity = (typeof FIELD_ENTITIES)[number] | `cty_${string}`;
+```
+
+### FieldErrorCode
+
+```ts
+type FieldErrorCode = "FIELD_INVALID" | "FIELD_CONFLICT" | "FIELD_NOT_FOUND";
+```
+
+### FieldRules
+
+`min`/`max`: the value of a number, the length of a text. `choices`: the only texts allowed. `to`: what a reference points at; its value is the public id.
+
+```ts
+type FieldRules = {
+  min?: number;
+  max?: number;
+  choices?: string[];
+  to?: string;
+};
+```
+
+### FieldType
+
+```ts
+type FieldType = (typeof FIELD_TYPES)[number];
+```
+
+### FieldsCtx
+
+```ts
+type FieldsCtx = Pick<Ctx, "platform" | "actor" | "now" | "requestId">;
+```
+
+### RecordFieldEntity
+
+Products and variants save their values with the rest of the record, the others on their own.
+
+```ts
+type RecordFieldEntity = Exclude<(typeof FIELD_ENTITIES)[number], "product" | "variant">;
+```
+
+### ShownField
+
+A custom field as the shop shows it.
+
+```ts
+type ShownField = {
+  key: string;
+  name: string;
+  type: FieldType;
+  value: unknown;
+  to?: string;
+};
+```

@@ -1,0 +1,33 @@
+---
+title: "Switch"
+description: "Bir şeyi hemen açar veya kapatır."
+sidebar:
+  label: "Switch"
+---
+
+![Switch](/components/ui-switch.webp)
+
+## Örnek
+
+```tsx
+import { Label, Switch } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex items-center gap-2">
+      <Switch id="live" defaultChecked />
+      <Label htmlFor="live">Show in the shop</Label>
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Switch
+
+```ts
+function Switch(props: Omit<ComponentProps<typeof BaseSwitch>, "size"> & {
+  size?: "small" | "base";
+}): JSX.Element;
+```

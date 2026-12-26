@@ -1,0 +1,136 @@
+---
+title: "Tables: Security"
+description: "api_keys, audit_anchors, audit_log, channel_publishable_keys, idempotency_keys, secrets"
+sidebar:
+  label: "Security"
+---
+
+## api_keys
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `key_prefix` | text |  |  |
+| `key_hash` | text |  |  |
+| `permissions` | json |  |  |
+| `channel_ids` | json | may be empty | NULL = all channels |
+| `created_by_admin_id` | integer | → `admin_users.id` |  |
+| `last_used_at` | integer | may be empty |  |
+| `expires_at` | integer | may be empty | NULL = never expires |
+| `revoked_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `api_keys_public_id_uq`: `public_id` (unique)
+- `api_keys_key_hash_uq`: `key_hash` (unique)
+
+## audit_anchors
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `day` | integer |  | UTC day start, epoch ms |
+| `last_seq` | integer |  |  |
+| `last_hash` | text |  |  |
+| `signature` | text |  | HMAC with a key derived from the KEK |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `audit_anchors_day_uq`: `day` (unique)
+
+## audit_log
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `seq` | integer | key | INTEGER PRIMARY KEY = rowid; sealing order |
+| `public_id` | text |  |  |
+| `actor_type` | text |  | `admin`, `app`, `apiKey`, `agent`, `system` |
+| `actor_id` | integer | may be empty |  |
+| `via_app_installation_id` | integer | may be empty |  |
+| `on_behalf_customer_id` | integer | may be empty |  |
+| `action` | text |  |  |
+| `entity_type` | text | may be empty |  |
+| `entity_public_id` | text | may be empty |  |
+| `channel_id` | integer | may be empty |  |
+| `before` | json | may be empty |  |
+| `after` | json | may be empty |  |
+| `request_id` | text | may be empty |  |
+| `created_at` | integer |  |  |
+| `prev_hash` | text | may be empty |  |
+| `row_hash` | text | may be empty | SHA-256(prev&#95;hash ‖ canonical(row)); NULL = unsealed |
+
+**Indexes**
+
+- `audit_log_public_id_uq`: `public_id` (unique)
+- `audit_log_unsealed_idx`: `seq`
+- `audit_log_entity_idx`: `entity_type`, `entity_public_id`, `created_at`
+- `audit_log_actor_idx`: `actor_type`, `actor_id`, `created_at`
+- `audit_log_action_idx`: `action`, `created_at`
+- `audit_log_created_idx`: `created_at`
+
+## channel_publishable_keys
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text | may be empty |  |
+| `key_prefix` | text |  |  |
+| `key_hash` | text |  |  |
+| `last_used_at` | integer | may be empty |  |
+| `revoked_at` | integer | may be empty |  |
+| `expires_at` | integer | may be empty | end of the old key's grace on rotation; NULL = no expiry |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `channel_publishable_keys_public_id_uq`: `public_id` (unique)
+- `channel_publishable_keys_key_hash_uq`: `key_hash` (unique)
+- `channel_publishable_keys_channel_idx`: `channel_id`
+
+## idempotency_keys
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `actor_type` | text |  | `customer`, `admin`, `app`, `apiKey`, `anonymous` |
+| `actor_id` | integer | has a default | 0 for anonymous; no FK (polymorphic) |
+| `key` | text |  |  |
+| `request_hash` | text |  |  |
+| `status` | text |  | `in_progress`, `done` |
+| `response_status` | integer | may be empty |  |
+| `response` | json | may be empty |  |
+| `expires_at` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `idempotency_keys_actor_key_uq`: `actor_type`, `actor_id`, `key` (unique)
+- `idempotency_keys_expires_idx`: `expires_at`
+
+## secrets
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `scope` | text |  | `global`, `channel`, `built_in_app`, `app_installation` |
+| `scope_id` | integer | has a default | same rule as settings: global and built&#95;in&#95;app = 0; no FK (polymorphic) |
+| `key` | text |  |  |
+| `ciphertext` | blob |  |  |
+| `iv` | blob |  |  |
+| `kek_version` | integer |  |  |
+| `updated_by_admin_id` | integer | may be empty, → `admin_users.id` |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `secrets_scope_key_uq`: `scope`, `scope_id`, `key` (unique)

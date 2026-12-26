@@ -1,0 +1,291 @@
+---
+title: "Core: Channels"
+description: "Sales channels, domains and their settings."
+sidebar:
+  label: "Channels"
+---
+
+```ts
+import { createDefaultChannel } from "@openmers/core"
+```
+
+## Functions
+
+### assertChannelDeletable
+
+The default channel cannot be deleted. SQL also guards it with `is_default = 0`.
+
+```ts
+function assertChannelDeletable(channel: Pick<ChannelRow, "isDefault" | "code">): void;
+```
+
+### channelIdByPublicId
+
+To reference a channel newly inserted in the same `atomic()` (id not known yet).
+
+```ts
+function channelIdByPublicId(publicId: string): SQL;
+```
+
+### createChannelRegistry
+
+Channel + domain table in memory. `load` is one round trip (`loadChannels`), `version` is a cheap point read (e.g. the sum of the channels' `settings_version`). Clock is injected; no LRU. Default `checkEveryMs = 0`: the version is read on every call and reloaded if it changed.
+
+```ts
+function createChannelRegistry(opts: {
+  load: () => Promise<Channel[]>;
+  version: () => Promise<number>;
+  /** Read the version at this interval (05-onbellek: 30 s). 0 = on every call. */
+  checkEveryMs?: number;
+}): ChannelRegistry;
+```
+
+### createDefaultChannel
+
+Setup wizard step 2: default channel + primary domain in one `atomic()`. EN, USD.
+
+```ts
+function createDefaultChannel(p: Pick<Platform, "db" | "atomic">, input: DefaultChannelInput, now: number): Promise<string>;
+```
+
+### deleteChannel
+
+Deletes a non-default channel together with its domains in one `atomic()`. Returns the number of deleted channels (0/1). The `is_default = 0` condition is in SQL too: if the in-memory copy is stale the default is protected.
+
+```ts
+function deleteChannel(p: Pick<Platform, "db" | "atomic">, channel: Pick<ChannelRow, "id" | "isDefault" | "code">): Promise<number>;
+```
+
+### indexDomains
+
+Domain → channel; the in-memory table is built once (channelRegistry).
+
+```ts
+function indexDomains(channels: readonly Channel[]): DomainIndex;
+```
+
+### insertChannel
+
+Writes the channel; returns the generated/used `public_id`.
+
+```ts
+function insertChannel(p: Pick<Platform, "db" | "atomic">, input: NewChannel, now: number): Promise<string>;
+```
+
+### insertChannelDomain
+
+```ts
+function insertChannelDomain(p: Pick<Platform, "db" | "atomic">, input: NewChannelDomain, now: number, audit?: AuditEntry): Promise<void>;
+```
+
+### loadChannels
+
+All channels + domains, in one round trip via `batch`.
+
+```ts
+function loadChannels(p: Pick<Platform, "db" | "batch">): Promise<Channel[]>;
+```
+
+### normalizeHost
+
+Normalizes the `Host` header to lowercase, without port and trailing dot.
+
+```ts
+function normalizeHost(host: string): string;
+```
+
+### removeChannelDomain
+
+Removes one domain of a channel. Returns the deleted rows (0/1). The SQL keeps the last domain of the default channel even if the caller's in-memory copy is stale (the store would become unreachable).
+
+```ts
+function removeChannelDomain(p: Pick<Platform, "db" | "atomic">, channelId: number, domain: string, audit?: {
+  entry: AuditEntry;
+  now: number;
+}): Promise<number>;
+```
+
+### resolveChannel
+
+`Host` → channel + language. An unknown domain does not fall back to the default channel: `UNKNOWN_DOMAIN` (404).
+
+```ts
+function resolveChannel(host: string, index: DomainIndex): ResolvedChannel;
+```
+
+### setPrimaryChannelDomain
+
+Makes `domain` the channel's primary; the old primary becomes a `serve` secondary in the same `atomic()` (demote first: one primary per channel is a unique index). Returns 0 if the domain is not on this channel, and then nothing is changed.
+
+```ts
+function setPrimaryChannelDomain(p: Pick<Platform, "db" | "atomic">, channelId: number, domain: string, now: number, audit?: AuditEntry): Promise<number>;
+```
+
+### shopOrigin
+
+Where shoppers of this channel find the shop, for links that leave it: payment returns, account e-mails, the admin's preview. The domain they are on wins, then the configured address for the default channel, then the primary domain. A bare request header never decides (link poisoning).
+
+```ts
+function shopOrigin(channel: ShopChannel, input: ShopOriginInput): string | undefined;
+```
+
+### starterNames
+
+What a new shop's first price list, warehouse and menus are called, in the shop's language.
+
+```ts
+function starterNames(lang: string): {
+  prices: LocalizedString;
+  warehouse: LocalizedString;
+  mainMenu: LocalizedString;
+  footerMenu: LocalizedString;
+};
+```
+
+### updateChannel
+
+Updates fields; `settings_version + 1` and `updated_at` in the same statement. Affected rows (0 = none, or `expectedVersion` given and no longer current). Lists are validated when the patch carries all four. Currency changes that would strand existing data throw `IN_USE`; the same guard sits in the WHERE.
+
+```ts
+function updateChannel(p: Pick<Platform, "db" | "atomic">, id: number, patch: ChannelPatch, now: number, expectedVersion?: number, extraStatements?: readonly AtomicStatement[]): Promise<number>;
+```
+
+## Errors and classes
+
+### ChannelError
+
+```ts
+class ChannelError extends DomainError<ChannelErrorCode> {
+  readonly code: ChannelErrorCode;
+  constructor(code: ChannelErrorCode, message: string);
+}
+```
+
+## Types
+
+### Channel
+
+```ts
+type Channel = ChannelRow & {
+  domains: ChannelDomain[];
+};
+```
+
+### ChannelDomain
+
+```ts
+type ChannelDomain = typeof channelDomains.$inferSelect;
+```
+
+### ChannelErrorCode
+
+```ts
+type ChannelErrorCode = "UNKNOWN_DOMAIN" | "DEFAULT_CHANNEL" | "INVALID_CHANNEL" | "IN_USE";
+```
+
+### ChannelPatch
+
+Changeable fields; id, default flag and counter are excluded.
+
+```ts
+type ChannelPatch = Partial<Omit<typeof channels.$inferInsert, "id" | "publicId" | "isDefault" | "settingsVersion" | "createdAt" | "updatedAt">>;
+```
+
+### ChannelRegistry
+
+```ts
+type ChannelRegistry = {
+  /** In-memory table; reads the version once `checkEveryMs` has elapsed and reloads if it changed. */
+  get(now: number): Promise<ChannelSnapshot>;
+  /** Drops the cached table so the next `get` reloads (e.g. after the first channel is created). */
+  invalidate(): void;
+};
+```
+
+### ChannelRow
+
+```ts
+type ChannelRow = typeof channels.$inferSelect;
+```
+
+### ChannelSnapshot
+
+```ts
+type ChannelSnapshot = {
+  channels: Channel[];
+  byDomain: DomainIndex;
+  version: number;
+};
+```
+
+### DefaultChannelInput
+
+```ts
+type DefaultChannelInput = {
+  /** If not given, an id with the `chn_` prefix is generated (item 6.6). */
+  publicId?: string;
+  code?: string;
+  currency?: string;
+  lang?: string;
+  timezone?: string;
+  /** If given, becomes the primary domain. */
+  domain?: string;
+  /** Second address the channel answers on, e.g. the admin's own. */
+  secondDomain?: string;
+};
+```
+
+### DomainIndex
+
+```ts
+type DomainIndex = ReadonlyMap<string, {
+  channel: Channel;
+  domain: ChannelDomain;
+}>;
+```
+
+### NewChannel
+
+```ts
+type NewChannel = Omit<typeof channels.$inferInsert, "id" | "publicId" | "settingsVersion" | "createdAt" | "updatedAt"> & {
+  /** If not given, an id with the `chn_` prefix is generated and retried on collision (item 6.6). */
+  publicId?: string;
+};
+```
+
+### NewChannelDomain
+
+```ts
+type NewChannelDomain = {
+  /** Channel id, or `channelIdByPublicId` for a channel inserted in the same `atomic()`. */
+  channelId: number | SQL;
+  domain: string;
+  defaultLang?: string | null;
+  isPrimary?: boolean;
+  /** Only for secondaries; defaults to `serve`. Ignored for the primary (NULL). */
+  secondaryMode?: "redirect" | "serve";
+};
+```
+
+### ResolvedChannel
+
+```ts
+type ResolvedChannel = {
+  kind: "serve";
+  channel: Channel;
+  lang: string;
+}
+```
+
+### ShopOriginInput
+
+```ts
+type ShopOriginInput = {
+  /** Host the shopper is on; used only when it is one of the channel's own domains. */
+  host?: string | null;
+  /** `OPENMERS_STOREFRONT_URL`: set when the shop has another address than the API. */
+  storefrontUrl?: string;
+  /** `OPENMERS_PUBLIC_URL`: the API's address, and the shop's too when one process serves both. */
+  publicUrl?: string;
+};
+```

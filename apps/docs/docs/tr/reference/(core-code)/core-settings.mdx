@@ -1,0 +1,253 @@
+---
+title: "Çekirdek: Ayarlar"
+description: "Mağazanın ve kanalın ayarları."
+sidebar:
+  label: "Ayarlar"
+---
+
+```ts
+import { getCheckoutFields } from "@openmers/core"
+```
+
+## İşlevler
+
+### getCheckoutFields
+
+Channel → global → code default; a stale or missing row keeps today's all-optional behaviour.
+
+```ts
+function getCheckoutFields(db: Db, channelId: number): Promise<CheckoutFields>;
+```
+
+### getCheckoutOptions
+
+```ts
+function getCheckoutOptions(db: Db, channelId: number): Promise<CheckoutOptions>;
+```
+
+### getCustomerEvents
+
+```ts
+function getCustomerEvents(db: Db, channelId: number): Promise<CustomerEvents>;
+```
+
+### getSettingsVersion
+
+Global settings version; 0 if there is no row.
+
+```ts
+function getSettingsVersion(db: Db): Promise<number>;
+```
+
+### isStorePass
+
+```ts
+function isStorePass(db: Db, channelId: number, pass: string): Promise<boolean>;
+```
+
+### listShopTexts
+
+Every such text the shop shows right now, each once, with its translations.
+
+```ts
+function listShopTexts(db: Db, channelId: number): Promise<ShopText[]>;
+```
+
+### loadShopTexts
+
+Translations of the short texts that have no language of their own, such as a menu label.
+
+```ts
+function loadShopTexts(db: Db, channelId: number): Promise<ShopTexts>;
+```
+
+### loadStoreBrand
+
+Channel → global → empty; a deleted or non-image logo resolves to no logo.
+
+```ts
+function loadStoreBrand(p: Pick<Platform, "db" | "storage">, channelId: number): Promise<StoreBrand>;
+```
+
+### missingRequiredCheckoutFields
+
+Names of required checkout fields that are blank in a parsed address.
+
+```ts
+function missingRequiredCheckoutFields(address: Record<string, unknown>, fields: CheckoutFields): CheckoutFieldName[];
+```
+
+### openStoreLock
+
+The visitor's pass for the right password, else `null`.
+
+```ts
+function openStoreLock(db: Db, channelId: number, password: string): Promise<string | null>;
+```
+
+### saveShopTexts
+
+Writes translations into one language (audited); an empty one is taken away.
+
+```ts
+function saveShopTexts(p: Pick<Platform, "db" | "atomic">, channelId: number, input: {
+  lang: string;
+  items: {
+    text: string;
+    translation: string;
+  }[];
+}, now: number, actor: AuditActor): Promise<ShopText[]>;
+```
+
+### stripHiddenCheckoutFields
+
+Removes hidden fields from an address input before format validation.
+
+```ts
+function stripHiddenCheckoutFields<T extends Record<string, unknown>>(address: T, fields: CheckoutFields): T;
+```
+
+### updateCheckoutFields
+
+Applies a partial patch and writes the merged setting to the channel scope (audited).
+
+```ts
+function updateCheckoutFields(p: Pick<Platform, "db" | "atomic">, channelId: number, patch: Partial<CheckoutFields>, now: number, actor: AuditActor): Promise<CheckoutFields>;
+```
+
+### updateCheckoutOptions
+
+Applies a partial patch and writes the merged setting to the channel scope (audited).
+
+```ts
+function updateCheckoutOptions(p: Pick<Platform, "db" | "atomic">, channelId: number, patch: Partial<CheckoutOptions>, now: number, actor: AuditActor): Promise<CheckoutOptions>;
+```
+
+### updateCustomerEvents
+
+Replaces the channel's pixels (audited).
+
+```ts
+function updateCustomerEvents(p: Pick<Platform, "db" | "atomic">, channelId: number, value: CustomerEvents, now: number, actor: AuditActor): Promise<CustomerEvents>;
+```
+
+### updateStoreBrand
+
+Writes only the present keys to the channel scope (audited); the logo must be a library image.
+
+```ts
+function updateStoreBrand(p: Pick<Platform, "db" | "atomic" | "storage">, channelId: number, patch: StoreBrandPatch, now: number, actor: AuditActor): Promise<StoreBrand>;
+```
+
+### updateStoreLock
+
+Closes or opens the shop to visitors (audited). An empty `password` takes it away.
+
+```ts
+function updateStoreLock(p: Pick<Platform, "db" | "atomic">, channelId: number, patch: {
+  closed?: boolean;
+  message?: string;
+  password?: string;
+}, now: number, actor: AuditActor): Promise<StoreLock>;
+```
+
+## Değerler
+
+### CHECKOUT_FIELDS_KEY
+
+```ts
+const CHECKOUT_FIELDS_KEY = "checkout.fields";
+```
+
+### CHECKOUT_FIELD_NAMES
+
+```ts
+const CHECKOUT_FIELD_NAMES: readonly ["company", "addressLine2", "phone", "district", "state", "postalCode", "taxId"];
+```
+
+### DEFAULT_CHECKOUT_FIELDS
+
+Today all configurable fields are optional; required structure fields stay fixed in code.
+
+```ts
+const DEFAULT_CHECKOUT_FIELDS: CheckoutFields;
+```
+
+### checkoutFieldModes
+
+```ts
+const checkoutFieldModes: readonly ["required", "optional", "hidden"];
+```
+
+### getStoreLock
+
+```ts
+const getStoreLock: (db: Db, channelId: number) => Promise<StoreLock>;
+```
+
+### shopTextIn
+
+`text` in the shopper's language, else as the merchant wrote it.
+
+```ts
+const shopTextIn: (texts: ShopTexts, lang: string, text: string) => string;
+```
+
+## Türler
+
+### CheckoutFieldMode
+
+```ts
+type CheckoutFieldMode = (typeof checkoutFieldModes)[number];
+```
+
+### CheckoutFieldName
+
+```ts
+type CheckoutFieldName = (typeof CHECKOUT_FIELD_NAMES)[number];
+```
+
+### CheckoutFields
+
+```ts
+type CheckoutFields = Record<CheckoutFieldName, CheckoutFieldMode>;
+```
+
+### ShopText
+
+```ts
+type ShopText = {
+  kind: ShopTextKind;
+  text: string;
+  /** Language → translation, only the ones written so far. */
+  translations: Record<string, string>;
+};
+```
+
+### StoreBrand
+
+```ts
+type StoreBrand = {
+  /** Language code → text; a language without one is left out. */
+  description: Record<string, string>;
+  address: string;
+  contactEmail: string;
+  /** "" = the shop goes by its store name. */
+  legalName: string;
+  phone: string;
+  taxId: string;
+  logoMediaId: string | null;
+  /** Public URL of the logo; null when unset or no longer a usable library image. */
+  logoUrl: string | null;
+};
+```
+
+### StoreLock
+
+```ts
+type StoreLock = {
+  closed: boolean;
+  message: string;
+  hasPassword: boolean;
+};
+```

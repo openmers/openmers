@@ -5,5 +5,5 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "paths": { "@openmers/shop-ui/*": ["./src/*"] }
   },
-  "include": ["src"]
+  "include": ["src", "playground"]
 }

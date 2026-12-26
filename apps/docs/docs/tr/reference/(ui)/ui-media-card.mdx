@@ -1,0 +1,85 @@
+---
+title: "Media card"
+description: "Görsel, metin ve düğme içeren kart."
+sidebar:
+  label: "Media card"
+---
+
+![Media card](/components/ui-media-card.webp)
+
+## Örnek
+
+```tsx
+import {
+  Button,
+  MediaCard,
+  MediaCardActions,
+  MediaCardContent,
+  MediaCardDescription,
+  MediaCardMedia,
+  MediaCardTitle,
+} from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <MediaCard className="w-64">
+      <MediaCardMedia className="bg-linear-to-br from-green-200 to-sky-200" />
+      <MediaCardContent>
+        <MediaCardTitle>Spring theme</MediaCardTitle>
+        <MediaCardDescription>Fresh colors for the start page.</MediaCardDescription>
+      </MediaCardContent>
+      <MediaCardActions>
+        <Button size="small">Use it</Button>
+      </MediaCardActions>
+    </MediaCard>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### MediaCard
+
+```ts
+function MediaCard(props: ComponentProps<"article">): JSX.Element;
+```
+
+### MediaCardActions
+
+Stays at the bottom, so buttons line up across a row of cards.
+
+```ts
+function MediaCardActions(props: ComponentProps<"div">): JSX.Element;
+```
+
+### MediaCardBadge
+
+```ts
+function MediaCardBadge(props: ComponentProps<"div">): JSX.Element;
+```
+
+### MediaCardContent
+
+```ts
+function MediaCardContent(props: ComponentProps<"div">): JSX.Element;
+```
+
+### MediaCardDescription
+
+```ts
+function MediaCardDescription(props: ComponentProps<"p">): JSX.Element;
+```
+
+### MediaCardMedia
+
+The picture. Children fill it; a MediaCardBadge floats on top.
+
+```ts
+function MediaCardMedia(props: ComponentProps<"div">): JSX.Element;
+```
+
+### MediaCardTitle
+
+```ts
+function MediaCardTitle(props: ComponentProps<"h3">): JSX.Element;
+```

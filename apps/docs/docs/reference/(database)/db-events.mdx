@@ -1,0 +1,77 @@
+---
+title: "Tables: Events and jobs"
+description: "external_refs, outbox, scheduled_runs"
+sidebar:
+  label: "Events and jobs"
+---
+
+## external_refs
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `source` | text |  | e.g. legacy-store during migration; app&#95;installations.app&#95;key at runtime |
+| `connection_id` | text | has a default | empty string because NULL would break uniqueness |
+| `entity_type` | text |  |  |
+| `local_public_id` | text |  |  |
+| `external_id` | text |  |  |
+| `external_code` | text | may be empty |  |
+| `digest` | text | may be empty |  |
+| `state` | text | may be empty |  |
+| `last_matched_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `external_refs_external_uq`: `source`, `connection_id`, `entity_type`, `external_id` (unique)
+- `external_refs_local_idx`: `entity_type`, `local_public_id`
+
+## outbox
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `kind` | text |  | `event`, `notify`, `webhook`, `reindex`, `collection`, `import`, `invoice`, `fulfillment`, `scheduled` |
+| `event` | text | may be empty |  |
+| `payload` | json |  |  |
+| `app_installation_id` | integer | may be empty |  |
+| `webhook_url` | text | may be empty | address of a `webhook` row; empty on rows written before an app could have several |
+| `status` | text |  | `pending`, `sending`, `sent`, `failed`, `dead` |
+| `attempts` | integer | has a default |  |
+| `priority` | integer |  | smallest first |
+| `next_attempt_at` | integer |  |  |
+| `claimed_at` | integer | may be empty |  |
+| `dedupe_key` | text | may be empty |  |
+| `last_error` | text | may be empty |  |
+| `request_id` | text | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `outbox_public_id_uq`: `public_id` (unique)
+- `outbox_claim_idx`: `status`, `priority`, `next_attempt_at`
+- `outbox_dedupe_uq`: `kind`, `dedupe_key` (unique)
+- `outbox_status_created_idx`: `status`, `created_at`
+- `outbox_app_created_idx`: `app_installation_id`, `created_at`
+
+## scheduled_runs
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `task` | text |  | job name defined in code; built-in app jobs are prefixed `<app-id>.` |
+| `period` | integer |  | period start by cron, epoch ms |
+| `status` | text |  | `running`, `done`, `failed` |
+| `started_at` | integer |  |  |
+| `finished_at` | integer | may be empty |  |
+| `error` | text | may be empty |  |
+| `outbox_id` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `scheduled_runs_task_period_uq`: `task`, `period` (unique)

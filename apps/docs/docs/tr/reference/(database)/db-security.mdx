@@ -1,0 +1,136 @@
+---
+title: "Tablolar: Güvenlik"
+description: "api_keys, audit_anchors, audit_log, channel_publishable_keys, idempotency_keys, secrets"
+sidebar:
+  label: "Güvenlik"
+---
+
+## api_keys
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `name` | text |  |  |
+| `key_prefix` | text |  |  |
+| `key_hash` | text |  |  |
+| `permissions` | json |  |  |
+| `channel_ids` | json | boş olabilir | NULL = all channels |
+| `created_by_admin_id` | integer | → `admin_users.id` |  |
+| `last_used_at` | integer | boş olabilir |  |
+| `expires_at` | integer | boş olabilir | NULL = never expires |
+| `revoked_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `api_keys_public_id_uq`: `public_id` (tek)
+- `api_keys_key_hash_uq`: `key_hash` (tek)
+
+## audit_anchors
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `day` | integer |  | UTC day start, epoch ms |
+| `last_seq` | integer |  |  |
+| `last_hash` | text |  |  |
+| `signature` | text |  | HMAC with a key derived from the KEK |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `audit_anchors_day_uq`: `day` (tek)
+
+## audit_log
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `seq` | integer | anahtar | INTEGER PRIMARY KEY = rowid; sealing order |
+| `public_id` | text |  |  |
+| `actor_type` | text |  | `admin`, `app`, `apiKey`, `agent`, `system` |
+| `actor_id` | integer | boş olabilir |  |
+| `via_app_installation_id` | integer | boş olabilir |  |
+| `on_behalf_customer_id` | integer | boş olabilir |  |
+| `action` | text |  |  |
+| `entity_type` | text | boş olabilir |  |
+| `entity_public_id` | text | boş olabilir |  |
+| `channel_id` | integer | boş olabilir |  |
+| `before` | json | boş olabilir |  |
+| `after` | json | boş olabilir |  |
+| `request_id` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `prev_hash` | text | boş olabilir |  |
+| `row_hash` | text | boş olabilir | SHA-256(prev&#95;hash ‖ canonical(row)); NULL = unsealed |
+
+**Dizinler**
+
+- `audit_log_public_id_uq`: `public_id` (tek)
+- `audit_log_unsealed_idx`: `seq`
+- `audit_log_entity_idx`: `entity_type`, `entity_public_id`, `created_at`
+- `audit_log_actor_idx`: `actor_type`, `actor_id`, `created_at`
+- `audit_log_action_idx`: `action`, `created_at`
+- `audit_log_created_idx`: `created_at`
+
+## channel_publishable_keys
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text | boş olabilir |  |
+| `key_prefix` | text |  |  |
+| `key_hash` | text |  |  |
+| `last_used_at` | integer | boş olabilir |  |
+| `revoked_at` | integer | boş olabilir |  |
+| `expires_at` | integer | boş olabilir | end of the old key's grace on rotation; NULL = no expiry |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `channel_publishable_keys_public_id_uq`: `public_id` (tek)
+- `channel_publishable_keys_key_hash_uq`: `key_hash` (tek)
+- `channel_publishable_keys_channel_idx`: `channel_id`
+
+## idempotency_keys
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `actor_type` | text |  | `customer`, `admin`, `app`, `apiKey`, `anonymous` |
+| `actor_id` | integer | varsayılanı var | 0 for anonymous; no FK (polymorphic) |
+| `key` | text |  |  |
+| `request_hash` | text |  |  |
+| `status` | text |  | `in_progress`, `done` |
+| `response_status` | integer | boş olabilir |  |
+| `response` | json | boş olabilir |  |
+| `expires_at` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `idempotency_keys_actor_key_uq`: `actor_type`, `actor_id`, `key` (tek)
+- `idempotency_keys_expires_idx`: `expires_at`
+
+## secrets
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `scope` | text |  | `global`, `channel`, `built_in_app`, `app_installation` |
+| `scope_id` | integer | varsayılanı var | same rule as settings: global and built&#95;in&#95;app = 0; no FK (polymorphic) |
+| `key` | text |  |  |
+| `ciphertext` | blob |  |  |
+| `iv` | blob |  |  |
+| `kek_version` | integer |  |  |
+| `updated_by_admin_id` | integer | boş olabilir, → `admin_users.id` |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `secrets_scope_key_uq`: `scope`, `scope_id`, `key` (tek)

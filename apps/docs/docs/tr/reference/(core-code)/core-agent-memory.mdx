@@ -1,0 +1,103 @@
+---
+title: "Çekirdek: Asistan belleği"
+description: "Asistanın konuşmalar arasında sakladıkları."
+sidebar:
+  label: "Asistan belleği"
+---
+
+```ts
+import { createAgentMemory } from "@openmers/core"
+```
+
+## İşlevler
+
+### createAgentMemory
+
+```ts
+function createAgentMemory(ctx: AgentMemoryCtx, input: CreateAgentMemoryInput): Promise<AgentMemory>;
+```
+
+### deleteAgentMemory
+
+```ts
+function deleteAgentMemory(ctx: AgentMemoryCtx, publicId: string): Promise<{
+  publicId: string;
+}>;
+```
+
+### listAgentMemories
+
+```ts
+function listAgentMemories(ctx: Pick<AgentMemoryCtx, "platform" | "channel">): Promise<AgentMemory[]>;
+```
+
+### listAgentMemoriesByChannel
+
+Memory entries of one channel, oldest first (stable prompt order).
+
+```ts
+function listAgentMemoriesByChannel(platform: Pick<Platform, "batch">, channelId: number): Promise<AgentMemory[]>;
+```
+
+### updateAgentMemory
+
+```ts
+function updateAgentMemory(ctx: AgentMemoryCtx, input: UpdateAgentMemoryInput): Promise<AgentMemory>;
+```
+
+## Hatalar ve sınıflar
+
+### AgentMemoryError
+
+```ts
+class AgentMemoryError extends DomainError<AgentMemoryErrorCode> {
+  readonly code: AgentMemoryErrorCode;
+  constructor(code: AgentMemoryErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### AGENT_MEMORY_KINDS
+
+```ts
+const AGENT_MEMORY_KINDS: readonly ["fact", "rule", "note"];
+```
+
+### AGENT_MEMORY_MAX_CONTENT
+
+```ts
+const AGENT_MEMORY_MAX_CONTENT = 500;
+```
+
+### AGENT_MEMORY_MAX_PER_CHANNEL
+
+```ts
+const AGENT_MEMORY_MAX_PER_CHANNEL = 50;
+```
+
+## Türler
+
+### AgentMemory
+
+```ts
+type AgentMemory = {
+  publicId: string;
+  kind: AgentMemoryKind;
+  content: string;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### AgentMemoryCtx
+
+```ts
+type AgentMemoryCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now">;
+```
+
+### AgentMemoryKind
+
+```ts
+type AgentMemoryKind = (typeof AGENT_MEMORY_KINDS)[number];
+```

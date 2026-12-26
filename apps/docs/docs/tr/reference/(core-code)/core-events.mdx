@@ -1,0 +1,59 @@
+---
+title: "Çekirdek: Olaylar"
+description: "Mağazanın olayları ve her birinin taşıdığı veri."
+sidebar:
+  label: "Olaylar"
+---
+
+```ts
+import { defineEvent } from "@openmers/core"
+```
+
+## İşlevler
+
+### defineEvent
+
+Declares one event. The name is validated at module load; the payload type is compile-time only (the outbox stores the name plus a small JSON payload). Each feature keeps its definitions in its own `events.ts`:
+
+`export const ORDER_PLACED = defineEvent<"order.placed", { order: string }>("order.placed")`
+
+```ts
+function defineEvent<Name extends string, Payload = undefined>(name: Name): EventDefinition<Name, Payload>;
+```
+
+## Türler
+
+### EventDefinition
+
+Event name ↔ payload mapping. Events are born as outbox rows: the row carries the dotted name and a small payload (ids + changed field names), never the entity. The mapping is compile-time only; there is no runtime registry to keep in sync.
+
+```ts
+type EventDefinition<Name extends string = string, Payload = unknown> = {
+  /** Dotted event name, e.g. `order.placed`. */
+  readonly name: Name;
+  /** Type-only phantom field: carries `Payload` without a runtime value. */
+  readonly __payload?: Payload;
+};
+```
+
+### EventMap
+
+Name → payload map for a feature's event tuple: `EventMap<typeof catalogEvents>`.
+
+```ts
+type EventMap<Defs extends readonly EventDefinition[]> = {
+  [Def in Defs[number] as Def["name"]]: EventPayload<Def>;
+};
+```
+
+### EventName
+
+```ts
+type EventName<Def extends EventDefinition> = Def["name"];
+```
+
+### EventPayload
+
+```ts
+type EventPayload<Def extends EventDefinition> = Def extends EventDefinition<string, infer Payload> ? Payload : never;
+```

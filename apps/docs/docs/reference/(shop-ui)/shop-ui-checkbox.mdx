@@ -1,0 +1,31 @@
+---
+title: "Checkbox"
+description: "On or off."
+sidebar:
+  label: "Checkbox"
+---
+
+![Checkbox](/components/shop-ui-checkbox.webp)
+
+## Example
+
+```tsx
+import { Checkbox, Label } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <div className="flex items-center gap-2">
+      <Checkbox id="gift" defaultChecked />
+      <Label htmlFor="gift">Wrap it as a gift</Label>
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### Checkbox
+
+```ts
+function Checkbox(props: ComponentProps<typeof CheckboxPrimitive.Root>): JSX.Element;
+```

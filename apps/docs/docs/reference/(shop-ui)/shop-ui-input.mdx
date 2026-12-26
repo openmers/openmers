@@ -1,0 +1,26 @@
+---
+title: "Input"
+description: "A field for a line of text."
+sidebar:
+  label: "Input"
+---
+
+![Input](/components/shop-ui-input.webp)
+
+## Example
+
+```tsx
+import { Input } from "@openmers/shop-ui"
+
+export default function Example() {
+  return <Input aria-label="E-mail" type="email" placeholder="ada@example.com" />
+}
+```
+
+## Parts and props
+
+### Input
+
+```ts
+function Input(props: ComponentProps<"input">): JSX.Element;
+```

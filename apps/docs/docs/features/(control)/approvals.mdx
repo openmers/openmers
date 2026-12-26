@@ -1,0 +1,37 @@
+---
+title: "What waits for someone's approval?"
+description: "Which steps in the shop stop until a person says yes, and where you find them."
+sidebar:
+  label: "Approvals"
+---
+
+Some steps should not happen before a person has looked. These wait by themselves:
+
+| What waits | Where you decide |
+| --- | --- |
+| The assistant wants to delete, move money or send something | In the conversation |
+| A draft the assistant made | **Settings → Agent drafts** |
+| A new app | On its page under **Settings → Apps** |
+| A new version of an app that wants more rights | On its page under **Settings → Apps** |
+| A company that applied | **Customers → Companies** |
+| A return a customer asked for | On the order. Can be switched to automatic |
+| A review | **Products → Reviews** |
+| A comment on the blog | **Blog → Comments** |
+| A payment by bank transfer | On the order, when the money has arrived |
+
+## Can an outside AI agent approve itself?
+
+No. An agent connected over [MCP](/agent/mcp) can ask, and a person answers in the admin. Agents also cannot change roles, staff or keys.
+
+## Can you prepare changes for later?
+
+Yes. A [launch](/store/launches) collects price lists, promotions and a new look, and brings them out together at a set time. Products, pages and posts can have a publishing time of their own.
+
+## Who may approve?
+
+Whoever has the permission for the step, such as refunding or writing reviews. Set this with [roles](/settings/access#how-do-roles-work). The codes are in [Permissions](/reference/permissions).
+
+## What is missing?
+
+- The role *approver* of a company exists, but orders of a buyer do not wait for it yet. A buyer orders at once.
+- Changes by staff cannot be sent to a colleague for review.

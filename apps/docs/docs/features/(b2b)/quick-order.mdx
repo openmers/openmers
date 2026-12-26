@@ -1,0 +1,30 @@
+---
+title: "How can regular buyers order faster?"
+description: "Order again from an earlier order, add many SKUs at once, and what each needs to work."
+sidebar:
+  label: "Quick order and reorder"
+---
+
+Someone who buys the same things every month should not have to look for them. There are two short ways into the cart.
+
+## How do you order again?
+
+A signed-in customer opens an earlier order in their account and adds its items to the cart. Today's prices and stock apply. Items that are no longer sold are left out, and the page says how many.
+
+Staff can do the same for a customer: on the order in the admin, start a [draft order](/store/draft-orders) with the same items.
+
+## How do you add many SKUs at once?
+
+The quick order page takes one line for each product: the SKU, a comma and the quantity. A list can be pasted from a spreadsheet, with up to 500 lines.
+
+```csv
+sku,quantity
+MUG-BLUE,24
+TEAPOT-1L,6
+```
+
+The page answers line by line: added, SKU not found, or could not be added. Products that ask for a [personal text](/features/personalized-products) have to be added from their own page.
+
+## Where is the quick order page?
+
+At `/quick-order`, and only in channels of the kind `b2b` or `hybrid`. There is no field for this in the admin yet: a new channel is always `b2c`, and the page then answers "not found". A developer can change `type` in the table [`channels`](/reference/db-channels). The API call behind the page, [`cart.addMany`](/reference/shop-cart), works in every channel.

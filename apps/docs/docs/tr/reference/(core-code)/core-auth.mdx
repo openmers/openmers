@@ -1,0 +1,1275 @@
+---
+title: "Çekirdek: Giriş ve yetkiler"
+description: "Ekip, roller, API anahtarları ve erişim kuralları."
+sidebar:
+  label: "Giriş ve yetkiler"
+---
+
+```ts
+import { allowAllScope } from "@openmers/core"
+```
+
+## İşlevler
+
+### acceptAdminInvite
+
+Accepts an invite with a conditional `UPDATE ... WHERE accepted_at IS NULL AND expires_at > now` (and the admin still `invited`); the row count decides the winner, so two concurrent accepts cannot both succeed. Unknown, expired and already used tokens return the same result. The caller then sets the password through Better Auth; this function only proves the invite.
+
+```ts
+function acceptAdminInvite(p: Pick<Platform, "db" | "atomic">, token: string, now: number): Promise<AcceptAdminInviteResult>;
+```
+
+### allPermissions
+
+All registered permissions (core + apps); used to resolve `SuperAdmin`.
+
+```ts
+function allPermissions(): ReadonlySet<string>;
+```
+
+### allowAllScope
+
+Explicit allow-all for "no policy configured"; the only way to get an unrestricted scope.
+
+```ts
+function allowAllScope(): CompiledScope;
+```
+
+### assignRole
+
+Assigns a role in a channel (`null` = every channel); assigning an existing pair writes nothing.
+
+```ts
+function assignRole(ctx: AdminAccessCtx, input: AssignmentInput): Promise<void>;
+```
+
+### authenticateApiKey
+
+The active key matching a presented bearer value, found by its digest; the plain value is never stored or logged. `null` for a malformed, unknown, revoked or expired key, or one whose issuing admin is no longer active (a suspended admin's keys stop with them).
+
+```ts
+function authenticateApiKey(p: Pick<AdminAccessCtx["platform"], "db">, presented: string, now: number): Promise<ApiKeyPrincipal | null>;
+```
+
+### bumpAdminSessionVersion
+
+An `atomic()` statement that bumps `admin_users.session_version` of the affected admins: their open sessions are rejected on the next request (`loadAdminActor`), so a role, permission or status change takes effect at once. With `when` the bump runs only if the guard holds (same batch as the change).
+
+```ts
+function bumpAdminSessionVersion(db: Db, target: SessionBumpTarget, now: number, when?: SQL): AtomicStatement;
+```
+
+### canGrant
+
+Escalation rule: the actor may grant (or take away) `permissions` in `channelId` only if they hold every one of them there, plus `via` (`admins:write` / `roles:write`) in that same scope. A `null` scope needs them through `null`-channel assignments; a SuperAdmin held everywhere passes all.
+
+```ts
+function canGrant(assignments: readonly RoleAssignment[], permissions: Iterable<string>, channelId: number | null, via: string): boolean;
+```
+
+### canResendVerification
+
+Whether a new verification mail may be sent for `email`. The budget is counted from the outbox rows of the account, so it holds across processes and runtimes.
+
+```ts
+function canResendVerification(p: Pick<Platform, "db">, email: string, now: number): Promise<boolean>;
+```
+
+### compilePolicy
+
+Policy condition JSON → Drizzle `SQL`. Top-level keys are AND-ed; a key is either a shorthand (`value` = eq, array = in, null = is&#95;null) or `{ op, value }`. An empty object denies everything: a policy that constrains nothing is almost certainly a mistake, and the safe reading is "no rows".
+
+```ts
+function compilePolicy(resource: PolicyResource, condition: unknown): CompiledScope;
+```
+
+### consumeAdminPasswordReset
+
+Redeems a reset token with a conditional `UPDATE ... WHERE accepted_at IS NULL` (the row count decides the winner). The admin must still be `active`, and the row must carry the short reset lifetime, so a seven-day invite row is never accepted here. The caller sets the password and revokes the sessions; unknown, expired and used tokens return the same result.
+
+```ts
+function consumeAdminPasswordReset(p: Pick<Platform, "db" | "atomic">, token: string, now: number): Promise<ConsumeAdminPasswordResetResult>;
+```
+
+### consumePasswordResetToken
+
+Marks the token used with a conditional `UPDATE ... WHERE used_at IS NULL`; the row count decides the winner, so two concurrent consumers cannot both succeed. Returns the account the caller may then update the password for (password hashing stays outside core).
+
+```ts
+function consumePasswordResetToken(p: Pick<Platform, "db" | "atomic">, token: string, now: number): Promise<ConsumePasswordResetResult>;
+```
+
+### createAdminInvite
+
+Creates a single-use admin invite: the admin row is created with `status = 'invited'`, a new invite retires the previous unused one, the digest is inserted and one `notify` row is written to the outbox. The plain token never appears in a log or a result.
+
+```ts
+function createAdminInvite(p: Pick<Platform, "db" | "atomic">, input: CreateAdminInviteInput, now: number): Promise<CreateAdminInviteResult>;
+```
+
+### createApiKey
+
+Issues a machine key. The plain key is returned here once; only its digest and a short display prefix are stored; the key authenticates later through `authenticateApiKey`.
+
+```ts
+function createApiKey(ctx: AdminAccessCtx, input: CreateApiKeyInput, randomBytes?: (length: number) => Uint8Array): Promise<CreateApiKeyResult>;
+```
+
+### createFirstAdmin
+
+First admin of the setup wizard: in one `atomic()`, setup lock + `SuperAdmin` role + admin + password account + role assignment + audit. The lock is the first statement and has no `ON CONFLICT`: on the second (or race-losing) call the unique index rolls back the whole batch and the result is `SETUP_DONE` (exactly one winner).
+
+```ts
+function createFirstAdmin(p: Pick<Platform, "db" | "atomic">, input: CreateFirstAdminInput, now: number): Promise<CreateFirstAdminResult>;
+```
+
+### createInviteToken
+
+Generates one invite secret; only `tokenHash` may be persisted, never `token`.
+
+```ts
+function createInviteToken(now: number, ttlMs?: number): Promise<InviteToken>;
+```
+
+### createRole
+
+A new role with its permissions. An unassigned role grants nothing yet, so no escalation check here: assigning it later checks every permission of the role against the actor.
+
+```ts
+function createRole(ctx: AdminAccessCtx, input: CreateRoleInput): Promise<{
+  publicId: string;
+}>;
+```
+
+### deleteRole
+
+Deletes an unassigned, non-system role with its permissions and its record-level policies (they scope nobody once the role is gone). Refused with `CONFLICT` while any admin holds the role.
+
+```ts
+function deleteRole(ctx: AdminAccessCtx, input: {
+  publicId: string;
+}): Promise<{
+  publicId: string;
+}>;
+```
+
+### exchangeHandoff
+
+Exchanges a handoff code with a conditional `UPDATE ... WHERE used_at IS NULL AND expires_at > now`; the row count decides the winner, so a concurrent second exchange loses. Unknown, expired and already used codes return the same result.
+
+```ts
+function exchangeHandoff(p: Pick<Platform, "db" | "atomic">, token: string, now: number): Promise<ExchangeHandoffResult>;
+```
+
+### forgetTrustedDevicesStatement
+
+Browsers that were told not to ask for a code again are asked again.
+
+```ts
+function forgetTrustedDevicesStatement(db: Db, adminId: number): AtomicStatement;
+```
+
+### getAdmin
+
+One admin, or `null` when the public id is unknown.
+
+```ts
+function getAdmin(p: {
+  db: Db;
+}, publicId: string): Promise<AdminItem | null>;
+```
+
+### getAdminLanguage
+
+The panel language an admin chose, by id or address; `null` when they never did.
+
+```ts
+function getAdminLanguage(db: Platform["db"], admin: {
+  id: number;
+} | {
+  email: string;
+}): Promise<string | null>;
+```
+
+### getRole
+
+One role, or `null` when the public id is unknown.
+
+```ts
+function getRole(p: {
+  db: Db;
+}, publicId: string): Promise<RoleItem | null>;
+```
+
+### getSetupCompletedAt
+
+`settings (global, 0, 'setup.completed_at')`; `null` if there is no row (setup not done).
+
+```ts
+function getSetupCompletedAt(p: Pick<Platform, "db">): Promise<number | null>;
+```
+
+### heldIn
+
+Pure: what the actor holds in `channelId`. `null` asks "everywhere": only assignments with a `null` channel count, so a channel-bound role never grants anything in that scope.
+
+```ts
+function heldIn(assignments: readonly RoleAssignment[], channelId: number | null): Set<string>;
+```
+
+### isPermission
+
+```ts
+function isPermission(value: string): value is Permission;
+```
+
+### isRecentlyAuthenticated
+
+Pure: was the admin last verified inside the window? `lastAuthAt` is epoch ms; `null`/`undefined` (never verified) and a timestamp in the future (clock skew) count as not recent. `now` and `windowMs` are injected, so the decision is testable without faking global time.
+
+```ts
+function isRecentlyAuthenticated(lastAuthAt: number | null | undefined, now: number, windowMs?: number): boolean;
+```
+
+### issueHandoff
+
+Issues a checkout handoff code for the mobile app: in one `atomic()`, earlier unused codes of the same customer are retired and the digest of the new code is inserted. The plain code is returned to the caller and never stored.
+
+```ts
+function issueHandoff(p: Pick<Platform, "db" | "atomic">, input: IssueHandoffInput, now: number): Promise<IssueHandoffResult>;
+```
+
+### keyAssignments
+
+Per-channel intersection of a key's permissions with its issuer's assignments: in every channel the key acts with only what it carries and the issuer still holds there, so demoting the issuer shrinks the key. Pairs whose channels cannot overlap are dropped.
+
+```ts
+function keyAssignments(permissions: readonly string[], channelIds: readonly number[] | null, issuer: readonly RoleAssignment[]): RoleAssignment[];
+```
+
+### listAdmins
+
+Every admin (invited, active, suspended) with their role assignments.
+
+```ts
+function listAdmins(p: {
+  db: Db;
+}): Promise<AdminItem[]>;
+```
+
+### listApiKeys
+
+Keys whose every channel is one where the caller holds `apiKeys:read` (an all-channel key needs it everywhere), newest first; never the plain key or its digest.
+
+```ts
+function listApiKeys(p: Pick<AdminAccessCtx["platform"], "db">, assignments: readonly RoleAssignment[]): Promise<ApiKeyItem[]>;
+```
+
+### listRoles
+
+Every role (channel-agnostic definitions) with its permissions and assignment count.
+
+```ts
+function listRoles(p: {
+  db: Db;
+}): Promise<RoleItem[]>;
+```
+
+### loadAdminActor
+
+Loads the session's admin and their permissions in channel `channelId`. `null` (session rejected) if the admin is missing, not `active`, or the session's `session_version` copy is stale.
+
+```ts
+function loadAdminActor(p: Pick<Platform, "db">, input: {
+  adminUserId: number;
+  sessionVersion: number;
+  channelId: number;
+}): Promise<AdminActor | null>;
+```
+
+### loadCustomerActor
+
+Loads the session's customer for the Shop surface (mirror of `loadAdminActor`). `null` (session rejected) if the session row, the bound customer or the account is missing, or the customer is not `active`. When `users.session_version` moved (e.g. a commerce group change) the session's group set is recomputed and written back, so the next request carries the new segment without forcing a new sign-in.
+
+```ts
+function loadCustomerActor(p: Pick<Platform, "db" | "batch">, input: {
+  sessionId: number;
+  userId: number;
+}): Promise<CustomerActor | null>;
+```
+
+### loadScope
+
+Only "no policy at all" yields `allowAllScope`; a stored condition that does not compile fails closed (deny), never open.
+
+```ts
+function loadScope(db: Db, admin: ScopeAdmin, resource: PolicyResource): Promise<CompiledScope>;
+```
+
+### registerAppPermissions
+
+Adds built-in app permissions; format `<entity>:<action>`, a collision with core or another app is an error.
+
+```ts
+function registerAppPermissions(appId: string, permissions: readonly string[]): void;
+```
+
+### requestAdminPasswordReset
+
+Starts an admin password reset. The one-time secret lives in `admin_invites` (same digest-only, conditional-write storage): reset rows belong to `active` admins and invite rows to `invited` ones, and each consumer checks that status, so one kind can never be redeemed as the other. Unknown, invited and suspended accounts write nothing and get the same result; the token is generated and hashed before the lookup either way. An active admin that already received the hourly budget (three reset rows in the last hour) also gets that neutral result, with no new token or mail.
+
+```ts
+function requestAdminPasswordReset(p: Pick<Platform, "db" | "atomic">, input: RequestAdminPasswordResetInput, now: number): Promise<{
+  ok: true;
+}>;
+```
+
+### requestPasswordReset
+
+Starts a password reset: in one `atomic()`, earlier unused tokens are retired, a hashed single-use token is inserted and the e-mail row is written to the outbox. A missing account writes nothing and returns the same result; the token is generated and hashed before the lookup either way, so the obvious timing difference is not there. An account that already received the hourly budget also gets that result, with no new token or mail.
+
+```ts
+function requestPasswordReset(p: Pick<Platform, "db" | "atomic">, input: RequestPasswordResetInput, now: number): Promise<RequestPasswordResetResult>;
+```
+
+### resetTwoFactor
+
+Turns two-step sign-in off for another admin who lost their phone and recovery codes. Same rule as a suspension: the actor must be able to grant everything the target holds. Open sessions end.
+
+```ts
+function resetTwoFactor(ctx: AdminAccessCtx, input: {
+  adminId: string;
+}): Promise<void>;
+```
+
+### resolveGrants
+
+Resolves public ids and applies the escalation rule (`admins:write` + every permission of the role in the target scope). Used by `assignRole` and by invites that carry assignments.
+
+```ts
+function resolveGrants(ctx: AdminAccessCtx, refs: readonly AssignmentRef[]): Promise<ResolvedGrant[]>;
+```
+
+### resolvePermissions
+
+Pure: the admin's permissions in channel `channelId`. Roles are assigned per channel; an assignment with a `null` channel applies to every channel. `SuperAdmin` gets all registered permissions (no rows written). A permission not in the dictionary (old/removed app) is ignored.
+
+```ts
+function resolvePermissions(assignments: readonly RoleAssignment[], channelId: number, known?: ReadonlySet<string>): Set<string>;
+```
+
+### restoreAdminInviteToken
+
+Undoes a successful `consumeAdminPasswordReset` or `acceptAdminInvite` (both stamp `accepted_at` on the same table) when the writes that followed failed, so the link can be retried. Only the consumption stamped at `acceptedAt` is undone.
+
+```ts
+function restoreAdminInviteToken(p: Pick<Platform, "db" | "atomic">, token: string, acceptedAt: number): Promise<void>;
+```
+
+### restorePasswordResetToken
+
+Undoes a successful `consumePasswordResetToken` when the password write that followed it failed, so the customer can retry with the same link. Only the consumption stamped at `usedAt` is undone.
+
+```ts
+function restorePasswordResetToken(p: Pick<Platform, "db" | "atomic">, token: string, usedAt: number): Promise<void>;
+```
+
+### retireOpenResetTokens
+
+Marks every unused reset token of the account used. Run on a new reset request and after a password change, so a link mailed earlier cannot set the password afterwards.
+
+```ts
+function retireOpenResetTokens(db: Db, userId: number, now: number): AtomicStatement;
+```
+
+### revokeApiKey
+
+Revokes a key; a second call is a no-op that writes nothing. Needs only `apiKeys:write` in each of the key's channels: a leaked key must be stoppable by whoever manages keys there, even when it can do more than they can.
+
+```ts
+function revokeApiKey(ctx: AdminAccessCtx, input: {
+  publicId: string;
+}): Promise<void>;
+```
+
+### roleGrants
+
+What assigning a role grants: `SuperAdmin` is every registered permission; unknown codes grant nothing.
+
+```ts
+function roleGrants(role: {
+  code: string;
+  permissions: readonly string[];
+}): string[];
+```
+
+### sessionPayload
+
+Pure: the `sessions` row (+ customer public id) becomes the cached session payload. Arrays are copied, so a caller mutating the row cannot change a cached payload.
+
+```ts
+function sessionPayload(source: SessionSource): SessionPayload;
+```
+
+### sessionSegmentInput
+
+Pure: session price lists + channel/lang/currency = the segment input.
+
+```ts
+function sessionSegmentInput(payload: Pick<SessionPayload, "priceListIds">, request: SessionSegmentRequest): SegmentInput;
+```
+
+### setAdminLanguage
+
+A personal preference, so nothing goes into the audit log.
+
+```ts
+function setAdminLanguage(db: Platform["db"], admin: {
+  id: number;
+}, lang: string, now: number): Promise<void>;
+```
+
+### setAdminStatus
+
+Suspends or reactivates an admin (never an `invited` one, never yourself). The actor must be able to grant every assignment the target holds, so a weaker admin cannot lock out a stronger one. The target's `session_version` is bumped in the same batch: a suspended admin's sessions end at once. Suspending also retires the target's open one-time tokens (any outstanding password reset link) in that same batch, so reactivation never revives a token issued before the suspension.
+
+```ts
+function setAdminStatus(ctx: AdminAccessCtx, input: {
+  adminId: string;
+  status: "active" | "suspended";
+}): Promise<{
+  adminId: string;
+  status: "active" | "suspended";
+}>;
+```
+
+### setRolePermissions
+
+Replaces a role's permission set. Every added or removed permission must be held by the actor in every scope the role is assigned in (`canGrant`, via `roles:write`). The write holds only while the scopes and the old set are the checked ones, so an assignment made meanwhile is a `CONFLICT`. All admins holding the role get their `session_version` bumped in the same batch, so the new set applies on their next request.
+
+```ts
+function setRolePermissions(ctx: AdminAccessCtx, input: {
+  publicId: string;
+  permissions: readonly string[];
+}): Promise<{
+  publicId: string;
+  permissions: string[];
+}>;
+```
+
+### setupGate
+
+Pure decision; wiring into the API comes with the Admin endpoints.
+
+```ts
+function setupGate(input: SetupGateInput): SetupGateDecision;
+```
+
+### unassignRole
+
+Removes one assignment. Same escalation rule as assigning, so a weaker admin cannot strip a stronger one. Removing a SuperAdmin assignment needs another active SuperAdmin to remain (`LAST_SUPERADMIN`), checked in the same statements; the database trigger backs the last row.
+
+```ts
+function unassignRole(ctx: AdminAccessCtx, input: AssignmentInput): Promise<void>;
+```
+
+### updateRole
+
+Renames or re-describes a role; the `code` is an identifier and never changes.
+
+```ts
+function updateRole(ctx: AdminAccessCtx, input: {
+  publicId: string;
+  patch: RolePatch;
+}): Promise<{
+  publicId: string;
+}>;
+```
+
+### withScope
+
+The single entry point for scoped queries. Pass `allowAllScope()` when the admin has no policy for the resource; pass the result of `compilePolicy()` otherwise. A policy compiled for another resource — or any value that is not a compiled scope — is rejected rather than widened.
+
+```ts
+function withScope<TTable extends Table>(scope: CompiledScope | null | undefined, target: ScopeTarget<TTable>): ScopedQuery<TTable>;
+```
+
+## Hatalar ve sınıflar
+
+### AccessPolicyError
+
+```ts
+class AccessPolicyError extends DomainError<AccessPolicyErrorCode> {
+  readonly code: AccessPolicyErrorCode;
+  constructor(code: AccessPolicyErrorCode, message: string, data?: Record<string, unknown>);
+}
+```
+
+### AdminAccessError
+
+```ts
+class AdminAccessError extends DomainError<AdminAccessErrorCode> {
+  readonly code: AdminAccessErrorCode;
+  constructor(code: AdminAccessErrorCode, message: string);
+}
+```
+
+### PermissionError
+
+```ts
+class PermissionError extends DomainError<"INVALID_PERMISSION" | "DUPLICATE_PERMISSION"> {
+  readonly code: "INVALID_PERMISSION" | "DUPLICATE_PERMISSION";
+  constructor(code: "INVALID_PERMISSION" | "DUPLICATE_PERMISSION", message: string);
+}
+```
+
+## Değerler
+
+### ADMIN_INVITE_EMAIL_EVENT
+
+Outbox event the mailer consumes; no mail is sent inside the request.
+
+```ts
+const ADMIN_INVITE_EMAIL_EVENT = "admin.invite";
+```
+
+### ADMIN_INVITE_TOKEN_PREFIX
+
+One-time secret family; the plain token is shown once and only its digest is stored.
+
+```ts
+const ADMIN_INVITE_TOKEN_PREFIX = "otk_";
+```
+
+### ADMIN_INVITE_TTL_MS
+
+Company invites reuse the helpers below with their own seven day TTL.
+
+```ts
+const ADMIN_INVITE_TTL_MS: number;
+```
+
+### ADMIN_PASSWORD_RESET_EMAIL_EVENT
+
+Outbox event the mailer consumes; no mail is sent inside the request.
+
+```ts
+const ADMIN_PASSWORD_RESET_EMAIL_EVENT = "admin.password_reset";
+```
+
+### ADMIN_PASSWORD_RESET_TTL_MS
+
+Short lived by design.
+
+```ts
+const ADMIN_PASSWORD_RESET_TTL_MS: number;
+```
+
+### API_KEY_DISPLAY_PREFIX_LENGTH
+
+Characters of the plain key kept for display (`omk_live_ab1`); the rest exists only as a digest.
+
+```ts
+const API_KEY_DISPLAY_PREFIX_LENGTH = 12;
+```
+
+### API_KEY_LAST_USED_INTERVAL_MS
+
+`last_used_at` is rewritten at most this often, so authenticating does not write on every request.
+
+```ts
+const API_KEY_LAST_USED_INTERVAL_MS: number;
+```
+
+### CORE_PERMISSIONS
+
+```ts
+const CORE_PERMISSIONS: readonly ["orders:read", "orders:write", "orders:delete", "products:read", "products:write", "products:delete", "customers:read", "customers:write", "customers:delete", "customers:read_pii", "companies:read", "companies:write", "companies:approve", "quotes:read", "quotes:write", "quotes:offer", "approvals:decide", "prices:read", "prices:write", "promotions:read", "promotions:write", "stock:read", "stock:write", "pages:read", "pages:write", "media:read", "media:write", "channels:read", "channels:write", "settings:read", "settings:write", "secrets:write", "admins:read", "admins:write", "roles:read", "roles:write", "apiKeys:read", "apiKeys:write", "apps:read", "apps:write", "audit:read", "audit:export", "outbox:read", "outbox:write", "agent:use", "agent:publish", "themes:read", "themes:write", "reports:read"];
+```
+
+### DEFAULT_REAUTH_WINDOW_MS
+
+Sensitive admin actions require a verification no older than this.
+
+```ts
+const DEFAULT_REAUTH_WINDOW_MS: number;
+```
+
+### HANDOFF_TOKEN_PREFIX
+
+One-time secret family; the plain code is returned once and only its digest is stored.
+
+```ts
+const HANDOFF_TOKEN_PREFIX = "otk_";
+```
+
+### HANDOFF_TTL_MS
+
+60 seconds by design; the code travels out of band, not in the URL.
+
+```ts
+const HANDOFF_TTL_MS: number;
+```
+
+### MAX_LIST_VALUES
+
+Guard against absurd policies. D1 allows 100 bound parameters per statement (measured 2026-12-06), and every list value is one parameter next to the endpoint's own filters, so stay well below it.
+
+```ts
+const MAX_LIST_VALUES = 50;
+```
+
+### PASSWORD_RESET_EMAIL_EVENT
+
+Outbox event the mailer consumes; no mail is sent inside the request.
+
+```ts
+const PASSWORD_RESET_EMAIL_EVENT = "customer.password_reset";
+```
+
+### PASSWORD_RESET_TOKEN_PREFIX
+
+Same token family as the other one-time secrets; only the digest is ever stored.
+
+```ts
+const PASSWORD_RESET_TOKEN_PREFIX = "otk_";
+```
+
+### PASSWORD_RESET_TTL_MS
+
+Short lived by design.
+
+```ts
+const PASSWORD_RESET_TTL_MS: number;
+```
+
+### POLICY_OPERATORS
+
+```ts
+const POLICY_OPERATORS: readonly ["eq", "ne", "in", "not_in", "is_null", "is_not_null"];
+```
+
+### SCOPE_FIELDS
+
+Resource → table + bindable scope fields. Resources absent here cannot be scoped yet.
+
+```ts
+const SCOPE_FIELDS: Readonly<Partial<Record<PolicyResource, ResourceScope>>>;
+```
+
+### SETUP_PROCEDURE_PREFIX
+
+Path prefix of setup procedures in the Admin router (e.g. `setup.createOwner`).
+
+```ts
+const SETUP_PROCEDURE_PREFIX = "setup.";
+```
+
+### SUPER_ADMIN_ROLE
+
+```ts
+const SUPER_ADMIN_ROLE = "SuperAdmin";
+```
+
+### VERIFICATION_EMAIL_EVENT
+
+Outbox event the mailer consumes for a customer verification link; written by the auth instance.
+
+```ts
+const VERIFICATION_EMAIL_EVENT = "customer.verification_email";
+```
+
+### VERIFICATION_RESEND_DAILY_CAP
+
+```ts
+const VERIFICATION_RESEND_DAILY_CAP = 5;
+```
+
+### VERIFICATION_RESEND_INTERVAL_MS
+
+One verification mail per account per minute, at most five per day (sign-up mail included).
+
+```ts
+const VERIFICATION_RESEND_INTERVAL_MS = 60000;
+```
+
+## Türler
+
+### AcceptAdminInviteResult
+
+```ts
+type AcceptAdminInviteResult = {
+  ok: true;
+  adminUserId: number;
+  adminPublicId: string;
+  email: string;
+  name: string;
+} | {
+  ok: false;
+  code: "INVALID_OR_EXPIRED";
+};
+```
+
+### AccessPolicyErrorCode
+
+Codes a policy compile or a scoped query can fail with; both are programmer/admin mistakes.
+
+```ts
+type AccessPolicyErrorCode = "UNKNOWN_RESOURCE" | "UNKNOWN_FIELD" | "UNKNOWN_OPERATOR" | "INVALID_VALUE" | "SCOPE_REQUIRED" | "SCOPE_MISMATCH";
+```
+
+### AdminAccessCtx
+
+Role and admin writes: the signed-in admin's id and every assignment (escalation checks).
+
+```ts
+type AdminAccessCtx = {
+  platform: Pick<Platform, "db" | "atomic">;
+  actor: Pick<AdminActor, "id" | "assignments">;
+  now: number;
+  requestId?: string;
+};
+```
+
+### AdminAccessErrorCode
+
+Expected role/admin management errors; the two trigger codes come from migration 0026.
+
+```ts
+type AdminAccessErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT" | "FORBIDDEN" | "SYSTEM_ROLE" | "SUPERADMIN_PROTECTED" | "LAST_SUPERADMIN";
+```
+
+### AdminActor
+
+```ts
+type AdminActor = {
+  id: number;
+  publicId: string;
+  name: string;
+  email: string;
+  permissions: Set<string>;
+  /** Every role assignment, so a check can ask for a permission in a channel other than the request's. */
+  assignments: RoleAssignment[];
+};
+```
+
+### AdminAssignment
+
+```ts
+type AdminAssignment = AssignmentRef & {
+  roleCode: string;
+};
+```
+
+### AdminItem
+
+```ts
+type AdminItem = {
+  publicId: string;
+  name: string;
+  email: string;
+  status: "invited" | "active" | "suspended";
+  twoFactor: boolean;
+  assignments: AdminAssignment[];
+  createdAt: number;
+};
+```
+
+### ApiKeyItem
+
+```ts
+type ApiKeyItem = {
+  publicId: string;
+  name: string;
+  keyPrefix: string;
+  permissions: string[];
+  /** Channel `public_id`s; `null` = every channel. */
+  channelIds: string[] | null;
+  lastUsedAt: number | null;
+  expiresAt: number | null;
+  revokedAt: number | null;
+  createdAt: number;
+};
+```
+
+### ApiKeyPrincipal
+
+An authenticated machine key: what the admin guard needs to scope the request.
+
+```ts
+type ApiKeyPrincipal = {
+  id: number;
+  publicId: string;
+  name: string;
+  createdByAdminId: number;
+  /** The key's effective grants: its own permissions intersected with the issuer's current ones. */
+  assignments: RoleAssignment[];
+};
+```
+
+### AppPermissions
+
+Built-in app permissions are added at the type level via module augmentation: `declare module "@openmers/core" { interface AppPermissions { "reviews:moderate": true } }` and at runtime via `registerAppPermissions`.
+
+```ts
+interface AppPermissions {
+}
+```
+
+### AssignmentInput
+
+```ts
+type AssignmentInput = AssignmentRef & {
+  adminId: string;
+};
+```
+
+### AssignmentRef
+
+`channelId` is the channel `public_id`; `null` = every channel.
+
+```ts
+type AssignmentRef = {
+  roleId: string;
+  channelId: string | null;
+};
+```
+
+### CompiledScope
+
+A compiled scope. `allowAll` exists only when the admin has no policy for the resource (the documented behaviour); it is never produced by `compilePolicy`, so a stored policy cannot widen.
+
+```ts
+type CompiledScope = {
+  kind: "allowAll";
+} | {
+  kind: "deny";
+  resource: PolicyResource;
+  where: SQL;
+  reason: "empty_condition" | "invalid_condition";
+} | {
+  kind: "condition";
+  resource: PolicyResource;
+  where: SQL;
+  fields: readonly string[];
+};
+```
+
+### ConsumeAdminPasswordResetResult
+
+```ts
+type ConsumeAdminPasswordResetResult = {
+  ok: true;
+  adminUserId: number;
+  adminPublicId: string;
+} | {
+  ok: false;
+  code: "INVALID_OR_EXPIRED";
+};
+```
+
+### ConsumePasswordResetResult
+
+```ts
+type ConsumePasswordResetResult = {
+  ok: true;
+  userId: number;
+} | {
+  ok: false;
+  code: "INVALID_OR_EXPIRED";
+};
+```
+
+### CorePermission
+
+```ts
+type CorePermission = (typeof CORE_PERMISSIONS)[number];
+```
+
+### CreateAdminInviteInput
+
+```ts
+type CreateAdminInviteInput = {
+  email: string;
+  /** Display name of the invited admin; the e-mail local part when omitted. */
+  name?: string;
+  /** Public page that sets the first password; `#token=` is appended in the outbox payload. */
+  inviteUrl?: string;
+  ttlMs?: number;
+  requestId?: string;
+  /**
+   * Role assignments written with the invite (escalation already checked by `resolveGrants`); the
+   * invited row cannot sign in, so they take effect when the invite is accepted.
+   */
+  assignments?: readonly ResolvedGrant[];
+  /** Inviting admin; re-inviting an `invited` row replaces its assignments only if they may revoke. */
+  actor?: AdminAccessCtx["actor"];
+};
+```
+
+### CreateAdminInviteResult
+
+An existing active or suspended admin is never re-invited into an `invited` row.
+
+```ts
+type CreateAdminInviteResult = {
+  ok: true;
+  adminPublicId: string;
+} | {
+  ok: false;
+  code: "ALREADY_ADMIN";
+};
+```
+
+### CreateApiKeyInput
+
+```ts
+type CreateApiKeyInput = {
+  name: string;
+  permissions: readonly string[];
+  /** Channel `public_id`s; omitted or `null` = every channel. */
+  channelIds?: readonly string[] | null;
+  prefix?: "live" | "test";
+  /** Epoch ms after which the key is refused; omitted = never expires. */
+  expiresAt?: number;
+};
+```
+
+### CreateApiKeyResult
+
+```ts
+type CreateApiKeyResult = {
+  publicId: string;
+  key: string;
+  keyPrefix: string;
+};
+```
+
+### CreateFirstAdminInput
+
+```ts
+type CreateFirstAdminInput = {
+  name: string;
+  email: string;
+  /** Better Auth password hash (`better-auth/crypto` `hashPassword`); core does not compute hashes. */
+  passwordHash: string;
+  requestId?: string;
+};
+```
+
+### CreateFirstAdminResult
+
+```ts
+type CreateFirstAdminResult = {
+  ok: true;
+  adminId: string;
+} | {
+  ok: false;
+  code: "SETUP_DONE";
+};
+```
+
+### CreateRoleInput
+
+```ts
+type CreateRoleInput = {
+  code: string;
+  name: string;
+  description?: string | null;
+  permissions?: readonly string[];
+};
+```
+
+### CustomerActor
+
+```ts
+type CustomerActor = {
+  id: number;
+  publicId: string;
+  groupIds: number[];
+  priceListIds: number[];
+};
+```
+
+### ExchangeHandoffResult
+
+```ts
+type ExchangeHandoffResult = {
+  ok: true;
+  userId: number;
+} | {
+  ok: false;
+  code: "INVALID_OR_EXPIRED";
+};
+```
+
+### InviteToken
+
+```ts
+type InviteToken = {
+  token: string;
+  tokenHash: string;
+  expiresAt: number;
+};
+```
+
+### IssueHandoffInput
+
+```ts
+type IssueHandoffInput = {
+  /** Customer (`users.id`) the exchanged web session will belong to. */
+  userId: number;
+  ttlMs?: number;
+};
+```
+
+### IssueHandoffResult
+
+```ts
+type IssueHandoffResult = {
+  token: string;
+  expiresAt: number;
+};
+```
+
+### Permission
+
+```ts
+type Permission = CorePermission | Extract<keyof AppPermissions, string>;
+```
+
+### PolicyOperator
+
+```ts
+type PolicyOperator = (typeof POLICY_OPERATORS)[number];
+```
+
+### PolicyResource
+
+```ts
+type PolicyResource = (typeof policyResources)[number];
+```
+
+### RequestAdminPasswordResetInput
+
+```ts
+type RequestAdminPasswordResetInput = {
+  email: string;
+  /** Public reset page; `#token=` is appended in the outbox payload. */
+  resetUrl?: string;
+  requestId?: string;
+};
+```
+
+### RequestPasswordResetInput
+
+```ts
+type RequestPasswordResetInput = {
+  email: string;
+  /**
+   * Public reset page. When set, `?token=` is appended and written to the outbox payload, so the
+   * mailer needs nothing but the row. The plain token never leaves through the function result.
+   */
+  resetUrl?: string;
+  ttlMs?: number;
+  requestId?: string;
+};
+```
+
+### RequestPasswordResetResult
+
+The same value is returned for an existing and a missing account (no user enumeration).
+
+```ts
+type RequestPasswordResetResult = {
+  ok: true;
+};
+```
+
+### ResolvedGrant
+
+An assignment resolved to internal ids, ready to insert.
+
+```ts
+type ResolvedGrant = {
+  roleId: number;
+  channelId: number | null;
+  /** The role's permissions the escalation check saw; the write refuses a role that grew since. */
+  permissions?: readonly string[];
+};
+```
+
+### RoleAssignment
+
+One row of the `admin_role_assignments` + `roles.code` + `role_permissions` join.
+
+```ts
+type RoleAssignment = {
+  roleCode: string;
+  /** `null` = all channels, including ones opened later. */
+  channelId: number | null;
+  permissions: readonly string[];
+};
+```
+
+### RoleItem
+
+```ts
+type RoleItem = {
+  publicId: string;
+  code: string;
+  name: string;
+  description: string | null;
+  isSystem: boolean;
+  /** Stored rows; `SuperAdmin` stores none and resolves to every registered permission. */
+  permissions: string[];
+  assignmentCount: number;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### RolePatch
+
+```ts
+type RolePatch = {
+  name?: string;
+  description?: string | null;
+};
+```
+
+### ScopeAdmin
+
+The session admin a scope is loaded for; only the internal id is needed.
+
+```ts
+type ScopeAdmin = {
+  id: number;
+};
+```
+
+### ScopeField
+
+A scope field: a direct column, or a membership predicate over an indexed link table.
+
+```ts
+type ScopeField = {
+  kind: "column";
+  column: Column;
+} | {
+  kind: "membership";
+  /** `EXISTS (...)` with the value bound as a parameter. */
+  match: (value: unknown) => SQL;
+  /** `EXISTS (...)` without a value condition (for `is_null` / `is_not_null`). */
+  any: SQL;
+};
+```
+
+### ScopeTarget
+
+```ts
+type ScopeTarget<TTable extends Table> = {
+  table: TTable;
+  /** The endpoint's own filters (cursor, channel, search term). They are AND-ed with the scope. */
+  where?: SQL | undefined;
+};
+```
+
+### ScopedQuery
+
+```ts
+type ScopedQuery<TTable extends Table> = {
+  table: TTable;
+  /** Undefined only for an explicit allow-all scope with no endpoint filters. */
+  where?: SQL | undefined;
+};
+```
+
+### SessionBumpTarget
+
+One admin, or every admin assigned to a role.
+
+```ts
+type SessionBumpTarget = {
+  adminId: number;
+} | {
+  roleId: number;
+};
+```
+
+### SessionPayload
+
+What the session carries for one request.
+
+```ts
+type SessionPayload = {
+  sessionId: number;
+  customerId: number;
+  /** Customer public id (`cus_...`), never the internal id, once the payload leaves `core`. */
+  customerPublicId: string;
+  userId: number;
+  groupIds: number[];
+  activeCompanyId: number | null;
+  companyRole: CtxCompanyRole | null;
+  /** In priority order; the segment key does not depend on this order. */
+  priceListIds: number[];
+  /** Copy of `users.session_version` at sign-in; a mismatch rejects the session (item 12.5). */
+  version: number;
+  expiresAt: number;
+};
+```
+
+### SessionSegmentRequest
+
+Inputs the channel/request contributes to the segment (channel, language, currency).
+
+```ts
+type SessionSegmentRequest = {
+  /** `channel.publicId`, not the internal id. */
+  channel: string;
+  lang: string;
+  currency: string;
+};
+```
+
+### SessionSource
+
+The fields `sessionPayload` reads (a subset of the `sessions` row plus the customer's public id).
+
+```ts
+type SessionSource = {
+  id: number;
+  userId: number;
+  customerId: number;
+  customerPublicId: string;
+  groupIds: readonly number[];
+  activeCompanyId: number | null;
+  companyRole: CtxCompanyRole | null;
+  priceListIds: readonly number[];
+  sessionVersion: number;
+  expiresAt: number;
+};
+```
+
+### SetupGateDecision
+
+```ts
+type SetupGateDecision = {
+  allow: true;
+} | {
+  allow: false;
+  reason: "SETUP_REQUIRED" | "SETUP_DONE";
+};
+```
+
+### SetupGateInput
+
+```ts
+type SetupGateInput = {
+  surface: "shop" | "admin";
+  /** Dot-separated procedure path within the Admin router. */
+  procedure: string;
+  /** Value of `settings (global, 0, 'setup.completed_at')`; `null` if there is no row. */
+  setupCompletedAt: number | null;
+};
+```

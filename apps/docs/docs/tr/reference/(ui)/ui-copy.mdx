@@ -1,0 +1,34 @@
+---
+title: "Copy"
+description: "Tek basışla metin kopyalar."
+sidebar:
+  label: "Copy"
+---
+
+![Copy](/components/ui-copy.webp)
+
+## Örnek
+
+```tsx
+import { Code, Copy } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex items-center gap-2">
+      <Code>ord_4K2M9QX7TB</Code>
+      <Copy content="ord_4K2M9QX7TB" />
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Copy
+
+```ts
+function Copy(props: ComponentProps<"button"> & {
+  content: string;
+  variant?: "mini" | "default" | null;
+}): JSX.Element;
+```

@@ -1,0 +1,161 @@
+---
+title: "Çekirdek: Favoriler"
+description: "Müşterinin sonraya sakladığı ürünler."
+sidebar:
+  label: "Favoriler"
+---
+
+```ts
+import { addToWishlist } from "@openmers/core"
+```
+
+## İşlevler
+
+### addToWishlist
+
+Idempotent add; the cap is checked inside the insert so concurrent adds cannot pass it.
+
+```ts
+function addToWishlist(platform: Pick<Platform, "db" | "atomic">, owner: WishlistOwner, ref: WishlistItemRef, now: number): Promise<void>;
+```
+
+### assertWishlistEnabled
+
+A disabled app reads as missing, like any other unknown endpoint.
+
+```ts
+function assertWishlistEnabled(db: Db): Promise<void>;
+```
+
+### getWishlistSettings
+
+```ts
+function getWishlistSettings(db: Db): Promise<WishlistSettings>;
+```
+
+### listWishlist
+
+```ts
+function listWishlist(platform: Pick<Platform, "db">, owner: WishlistOwner & {
+  lang: string;
+}): Promise<WishlistItem[]>;
+```
+
+### removeFromWishlist
+
+Removes only the owner's row; a ref the owner never added is a no-op (`removed: false`).
+
+```ts
+function removeFromWishlist(platform: Pick<Platform, "db" | "atomic">, owner: WishlistOwner, ref: WishlistItemRef): Promise<{
+  removed: boolean;
+}>;
+```
+
+### setWishlistEnabled
+
+Turns the app on or off store-wide; the write is audited by `setSetting`.
+
+```ts
+function setWishlistEnabled(platform: Pick<Platform, "db" | "atomic">, enabled: boolean, now: number, actor: AuditActor): Promise<WishlistSettings>;
+```
+
+### wishlistMergeStatements
+
+Moves a merged customer's favourites to the keeper. The keeper's own rows always win the unique `(channel, customer, product, coalesce(variant, 0))` index, and only as many source rows as fit under the 200-per-customer-and-channel cap are moved, oldest first. The remaining source rows are deleted with the customer's list.
+
+```ts
+function wishlistMergeStatements(db: Db, ids: WishlistMergeIds, ok: SQL): AtomicStatement[];
+```
+
+## Hatalar ve sınıflar
+
+### WishlistError
+
+```ts
+class WishlistError extends DomainError<WishlistErrorCode> {
+  readonly code: WishlistErrorCode;
+  constructor(code: WishlistErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### WISHLIST_APP_ID
+
+Built-in app id; its tables use the `bia_wishlist_` prefix.
+
+```ts
+const WISHLIST_APP_ID = "wishlist";
+```
+
+### WISHLIST_ENABLED_KEY
+
+```ts
+const WISHLIST_ENABLED_KEY = "wishlist.enabled";
+```
+
+### WISHLIST_LIMIT
+
+At most 200 favourites per customer and channel.
+
+```ts
+const WISHLIST_LIMIT = 200;
+```
+
+## Türler
+
+### WishlistErrorCode
+
+```ts
+type WishlistErrorCode = "APP_DISABLED" | "NOT_FOUND" | "LIMIT_EXCEEDED";
+```
+
+### WishlistItem
+
+```ts
+type WishlistItem = {
+  productId: string;
+  variantId: string | null;
+  createdAt: number;
+  name: string;
+  /** Product page in the shop's `lang`; `null` once the product left the shop. */
+  slug: string | null;
+};
+```
+
+### WishlistItemRef
+
+```ts
+type WishlistItemRef = {
+  productId: string;
+  variantId?: string | null;
+};
+```
+
+### WishlistMergeIds
+
+```ts
+type WishlistMergeIds = {
+  keepId: number;
+  mergeId: number;
+};
+```
+
+### WishlistOwner
+
+The signed-in customer's list in one channel; the caller resolves both ids from the session.
+
+```ts
+type WishlistOwner = {
+  customerId: number;
+  channelId: number;
+};
+```
+
+### WishlistSettings
+
+```ts
+type WishlistSettings = {
+  enabled: boolean;
+};
+```

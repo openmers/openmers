@@ -1,0 +1,31 @@
+---
+title: "Hint"
+description: "A short help or error below a field."
+sidebar:
+  label: "Hint"
+---
+
+![Hint](/components/ui-hint.webp)
+
+## Example
+
+```tsx
+import { Hint } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-2">
+      <Hint>Shown to customers at checkout.</Hint>
+      <Hint variant="error">Enter a name.</Hint>
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### Hint
+
+```ts
+function Hint(props: ComponentProps<"span"> & HintVariants): JSX.Element;
+```

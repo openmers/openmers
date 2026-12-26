@@ -1,0 +1,278 @@
+---
+title: "Core: Gift cards"
+description: "Codes, balances and their use."
+sidebar:
+  label: "Gift cards"
+---
+
+```ts
+import { boughtGiftCards } from "@openmers/core"
+```
+
+## Functions
+
+### boughtGiftCards
+
+Creates the missing cards of a paid order, one per piece, then lists all of its cards. Called when the buyer opens the order, like downloads. A card is worth what was paid for the piece, so a discount never creates money. Idempotent: line and position are unique.
+
+```ts
+function boughtGiftCards(ctx: Ctx, codes: GiftCardCodes, order: DigitalOrderRef): Promise<BoughtGiftCard[]>;
+```
+
+### createGiftCard
+
+Creates one active gift card and returns its plain code once, together with the stored row fields. Only the SHA-256 hash of the normalized code is persisted; an audit row records the creation.
+
+```ts
+function createGiftCard(platform: Pick<Platform, "atomic" | "batch" | "db">, input: CreateGiftCardInput): Promise<CreateGiftCardResult>;
+```
+
+### createGiftCardCodes
+
+```ts
+function createGiftCardCodes(secret: string): GiftCardCodes;
+```
+
+### generateGiftCardCode
+
+Plain code for one new gift card, grouped `XXXX-XXXX-XXXX-XXXX`.
+
+```ts
+function generateGiftCardCode(): string;
+```
+
+### giftCardLast4
+
+```ts
+function giftCardLast4(normalized: string): string;
+```
+
+### hashGiftCardCode
+
+SHA-256 hex of the normalized code; only this digest is stored.
+
+```ts
+function hashGiftCardCode(normalized: string): Promise<string>;
+```
+
+### isGiftCardCode
+
+```ts
+function isGiftCardCode(value: string): boolean;
+```
+
+### listGiftCards
+
+Gift cards of one channel, newest first; code hashes never leave the database.
+
+```ts
+function listGiftCards(platform: Pick<Platform, "batch">, input: ListGiftCardsInput): Promise<GiftCardView[]>;
+```
+
+### normalizeGiftCardCode
+
+Uppercase, whitespace and dashes removed: the canonical form that gets hashed.
+
+```ts
+function normalizeGiftCardCode(code: string): string;
+```
+
+### redeemGiftCard
+
+Redeems a gift card into the customer's store credit ledger exactly once. The guarded ledger insert and the active → redeemed update run in one `atomic()`: a second or concurrent redeem writes nothing and gets the same generic `INVALID_INPUT` as a wrong, used, expired or void code.
+
+```ts
+function redeemGiftCard(platform: Pick<Platform, "atomic" | "batch">, input: RedeemGiftCardInput): Promise<RedeemGiftCardResult>;
+```
+
+### updateGiftCard
+
+Changes the note or the last day of a card that was not used yet; its amount and code stay.
+
+```ts
+function updateGiftCard(ctx: GiftCardCtx, input: {
+  publicId: string;
+  note?: string | null;
+  expiresAt?: number | null;
+}): Promise<GiftCardView>;
+```
+
+### voidGiftCard
+
+Voids an active gift card; redeemed or already-void cards answer `CONFLICT`.
+
+```ts
+function voidGiftCard(platform: Pick<Platform, "atomic" | "batch" | "db">, input: VoidGiftCardInput): Promise<GiftCardView>;
+```
+
+## Errors and classes
+
+### GiftCardError
+
+```ts
+class GiftCardError extends DomainError<GiftCardErrorCode> {
+  readonly code: GiftCardErrorCode;
+  constructor(code: GiftCardErrorCode, message: string);
+}
+```
+
+## Values
+
+### GIFT_CARD_ALPHABET
+
+```ts
+const GIFT_CARD_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+```
+
+### GIFT_CARD_CODE_LENGTH
+
+```ts
+const GIFT_CARD_CODE_LENGTH = 16;
+```
+
+### GIFT_CARD_NOTE_MAX
+
+```ts
+const GIFT_CARD_NOTE_MAX = 200;
+```
+
+## Types
+
+### BoughtGiftCard
+
+```ts
+type BoughtGiftCard = {
+  /** `null` when the server secret changed since: the code can no longer be shown, but it works. */
+  code: string | null;
+  last4: string;
+  amount: number;
+  currency: string;
+  status: GiftCardStatus;
+};
+```
+
+### CreateGiftCardInput
+
+```ts
+type CreateGiftCardInput = {
+  amount: number;
+  currency: string;
+  note?: string | null;
+  expiresAt?: number | null;
+  channelId: number;
+  /** Defaults to the actor's admin id; explicit for callers without an admin actor. */
+  createdBy?: number;
+  actor?: CtxActor;
+  now?: number;
+  requestId?: string;
+  /** Mails the code; the plain code leaves the shop only this way or by hand. */
+  sendTo?: {
+    email: string;
+    message?: string;
+    lang: string;
+    url?: string;
+  };
+};
+```
+
+### CreateGiftCardResult
+
+```ts
+type CreateGiftCardResult = {
+  code: string;
+  giftCard: GiftCardView;
+};
+```
+
+### GiftCardCodes
+
+Code of one bought card. Derived, so the buyer can read it again though only its hash is stored.
+
+```ts
+type GiftCardCodes = (orderLinePublicId: string, position: number) => Promise<string>;
+```
+
+### GiftCardCtx
+
+```ts
+type GiftCardCtx = {
+  platform: Pick<Platform, "atomic" | "batch" | "db">;
+  now: number;
+  actor: CtxActor;
+  requestId: string;
+  channelId: number;
+};
+```
+
+### GiftCardErrorCode
+
+```ts
+type GiftCardErrorCode = "INVALID_INPUT" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT";
+```
+
+### GiftCardStatus
+
+```ts
+type GiftCardStatus = "active" | "redeemed" | "void";
+```
+
+### GiftCardView
+
+```ts
+type GiftCardView = {
+  publicId: string;
+  amount: number;
+  currency: string;
+  note: string | null;
+  codeLast4: string;
+  status: GiftCardStatus;
+  expiresAt: number | null;
+  redeemedAt: number | null;
+  redeemedByCustomerId: string | null;
+  createdAt: number;
+};
+```
+
+### ListGiftCardsInput
+
+```ts
+type ListGiftCardsInput = {
+  channelId: number;
+  limit?: number;
+  q?: string;
+};
+```
+
+### RedeemGiftCardInput
+
+```ts
+type RedeemGiftCardInput = {
+  /** Internal customer id of the signed-in session customer. */
+  customerId: number;
+  code: string;
+  channelId: number;
+  now?: number;
+};
+```
+
+### RedeemGiftCardResult
+
+```ts
+type RedeemGiftCardResult = {
+  amount: number;
+  currency: string;
+  balance: number;
+};
+```
+
+### VoidGiftCardInput
+
+```ts
+type VoidGiftCardInput = {
+  publicId: string;
+  channelId: number;
+  actor?: CtxActor;
+  now?: number;
+  requestId?: string;
+};
+```

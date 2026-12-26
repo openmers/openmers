@@ -1,0 +1,91 @@
+---
+title: "Tablolar: Küçük uygulamalar"
+description: "store_app_drafts, store_app_files, store_app_records, store_app_versions, store_apps"
+sidebar:
+  label: "Küçük uygulamalar"
+---
+
+## store_app_drafts
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `app_id` | integer | → `store_apps.id` |  |
+| `base_version` | integer | boş olabilir |  |
+| `files` | json |  |  |
+| `revision` | integer | varsayılanı var |  |
+| `status` | text |  | `open`, `applied`, `discarded` |
+| `seen` | json | boş olabilir |  |
+| `source` | json | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `store_app_drafts_public_id_uq`: `public_id` (tek)
+- `store_app_drafts_app_idx`: `app_id`, `status`
+
+## store_app_files
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `hash` | text | anahtar |  |
+| `content` | text |  |  |
+| `created_at` | integer |  |  |
+
+## store_app_records
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `app_id` | integer | → `store_apps.id` |  |
+| `draft_id` | integer | varsayılanı var |  |
+| `type` | text |  |  |
+| `key` | text |  |  |
+| `data` | json |  |  |
+| `version` | integer | varsayılanı var |  |
+| `expires_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `store_app_records_key_uq`: `app_id`, `draft_id`, `type`, `key` (tek)
+
+## store_app_versions
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `app_id` | integer | → `store_apps.id` |  |
+| `number` | integer |  |  |
+| `files` | json |  |  |
+| `manifest` | json |  |  |
+| `applied_by_admin_id` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `store_app_versions_number_uq`: `app_id`, `number` (tek)
+
+## store_apps
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `key` | text |  |  |
+| `name` | text |  |  |
+| `current_version` | integer | boş olabilir |  |
+| `enabled` | integer | varsayılanı var |  |
+| `pass_on_failure` | integer | varsayılanı var |  |
+| `failures` | integer | varsayılanı var |  |
+| `last_error` | text | boş olabilir |  |
+| `alerted_at` | integer | boş olabilir |  |
+| `last_used_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `store_apps_key_uq`: `key` (tek)

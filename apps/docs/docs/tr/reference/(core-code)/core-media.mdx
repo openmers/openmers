@@ -1,0 +1,680 @@
+---
+title: "Çekirdek: Medya"
+description: "Yüklemeler, görseller ve gizli dosyalar."
+sidebar:
+  label: "Medya"
+---
+
+```ts
+import { deleteMedia } from "@openmers/core"
+```
+
+## İşlevler
+
+### cartImageLinks
+
+Signed read links for the personalization images of the caller's cart: line key → field key → URL. Only `ready` private uploads owned by this cart count, so a value that merely looks like another cart's media id never yields a link.
+
+```ts
+function cartImageLinks(ctx: {
+  platform: Pick<Platform, "batch" | "storage">;
+  now: number;
+}, cart: {
+  id: number;
+  lines: readonly Line[];
+}): Promise<Map<string, Record<string, string>>>;
+```
+
+### confirmUpload
+
+Step 2: HEAD for the real size, then the type and pixel size from the first bytes (`sniffMagic`); the declared type must match. A violation marks the row `rejected` and deletes the object. Public images get the WebP ladder when a processor exists; customer uploads are never re-encoded. Confirming twice returns the stored outcome.
+
+```ts
+function confirmUpload(ctx: MediaCtx, input: ConfirmUploadInput): Promise<ConfirmedUpload>;
+```
+
+### createUpload
+
+Step 1 of an upload: checks the declared type/size against the policy, writes a `pending` media row and returns a 15-minute signed `PUT` URL. The key is random, never reused, so objects are immutable and safe to cache for a year. The row joins `ctx.channel` and the default channel.
+
+```ts
+function createUpload(ctx: MediaCtx, input: CreateUploadInput): Promise<CreatedUpload>;
+```
+
+### deleteMedia
+
+Deletes a library media item: one conditional statement `DELETE … WHERE NOT EXISTS (usages)`, so a concurrent "attach" either lands first (delete refused) or hits the FK. Customer uploads (owned by a cart/order) are not library items. Objects are removed after the row. With `audit`, a `media:delete` row is written in the same transaction, only if the row is deleted.
+
+```ts
+function deleteMedia(ctx: MediaCtx & {
+  channel: {
+    id: number;
+  };
+}, input: {
+  id: string;
+}, audit?: Pick<AuditEntry, "actor" | "requestId">): Promise<void>;
+```
+
+### generateLadder
+
+Writes the WebP ladder for an image. An optimisation only: any failure or a missing processor yields `[]` and the original is served as the single size.
+
+```ts
+function generateLadder(processor: ImageProcessor | undefined, storage: Pick<Storage, "put" | "delete">, input: {
+  key: string;
+  width: number | null;
+  bytes: () => Promise<Uint8Array>;
+}, options?: {
+  onError?: (err: unknown) => void;
+}): Promise<number[]>;
+```
+
+### imageView
+
+```ts
+function imageView(storage: Pick<Storage, "url">, image: StoredImage): ImageView;
+```
+
+### listMedia
+
+```ts
+function listMedia(ctx: {
+  platform: Pick<Platform, "batch" | "storage">;
+  channel: {
+    id: number;
+  };
+}, input: {
+  cursor?: number;
+  limit?: number;
+  mime?: string;
+  q?: string;
+  folder?: string;
+}): Promise<{
+  items: MediaListItem[];
+  nextCursor: number | null;
+}>;
+```
+
+### mediaFolders
+
+The folder names in use in the channel, in order.
+
+```ts
+function mediaFolders(ctx: {
+  platform: Pick<Platform, "batch">;
+  channel: {
+    id: number;
+  };
+}): Promise<string[]>;
+```
+
+### mediaUsage
+
+Where a library file is shown: products, texts, fields, the logo, mails and the shop's own apps.
+
+```ts
+function mediaUsage(ctx: {
+  platform: Pick<Platform, "batch">;
+  channel: {
+    id: number;
+  };
+}, input: {
+  id: string;
+}): Promise<MediaUsage[]>;
+```
+
+### memoryStorage
+
+In-memory driver for tests and demos; `keys()` exposes what is stored.
+
+```ts
+function memoryStorage(opts?: {
+  baseUrl?: string;
+}): Storage & {
+  keys(): string[];
+};
+```
+
+### objectUrl
+
+Object URL without query: virtual-hosted or path style.
+
+```ts
+function objectUrl(c: S3Credentials, key: string): URL;
+```
+
+### orderImageLinks
+
+Signed read links for the personalization images of an order: line public id → field key → URL. Only `ready` private uploads of the cart this order was placed from count, so a value that merely looks like another cart's media id never yields a link.
+
+```ts
+function orderImageLinks(ctx: {
+  platform: Pick<Platform, "batch" | "storage">;
+  now: number;
+}, order: {
+  publicId: string;
+  lines: readonly Line[];
+}): Promise<Map<string, Record<string, string>>>;
+```
+
+### ownedMedia
+
+The `ready` media among `ids` (public ids) owned by `owner`, in one read. Another cart's or order's media is simply absent, so callers treat it like a missing file.
+
+```ts
+function ownedMedia(platform: Pick<Platform, "batch">, owner: MediaOwner, ids: readonly string[]): Promise<Map<string, OwnedMedia>>;
+```
+
+### presign
+
+A presigned URL (`X-Amz-*` query, `UNSIGNED-PAYLOAD`; signs `host`, plus `content-type` if given).
+
+```ts
+function presign(c: S3Credentials, input: PresignInput): Promise<string>;
+```
+
+### privateLink
+
+A short-lived read link for a `private` media item (invoices, exports, customer uploads): 15 minutes by default. Public media is served by URL, never signed.
+
+```ts
+function privateLink(ctx: {
+  platform: Pick<Platform, "batch" | "storage">;
+  now: number;
+}, input: {
+  id: string;
+  ttlSeconds?: number;
+}): Promise<{
+  url: string;
+  expiresAt: number;
+}>;
+```
+
+### publicImageId
+
+Row id of a library image a page may show: ready, public and in this channel.
+
+```ts
+function publicImageId(db: Db, channelId: number, publicId: string): Promise<number>;
+```
+
+### replaceMedia
+
+Puts the freshly uploaded file `withId` in the place of `id`: everything that showed the old one shows the new one, and the upload leaves the library as an item of its own. Name, text and folder stay. The old object stays in storage, so mails already sent and pages open right now keep their picture.
+
+```ts
+function replaceMedia(ctx: MediaCtx & {
+  channel: {
+    id: number;
+  };
+}, input: {
+  id: string;
+  withId: string;
+}, audit: Pick<AuditEntry, "actor" | "requestId">): Promise<void>;
+```
+
+### s3Storage
+
+```ts
+function s3Storage(opts: S3StorageOptions): Storage;
+```
+
+### sanitizeFileName
+
+The display name of an uploaded file: the last path segment only, without control characters and capped for the column. A name that reduces to nothing (or a dot segment) is stored as `null`.
+
+```ts
+function sanitizeFileName(value: string | null | undefined): string | null;
+```
+
+### sizeLadder
+
+Ladder steps strictly narrower than the original (no upscaling); unknown width → none.
+
+```ts
+function sizeLadder(width: number | null, ladder?: readonly number[]): number[];
+```
+
+### sizedKey
+
+Key of a generated size: `public/media/abc.jpg` → `public/media/abc_640.webp`.
+
+```ts
+function sizedKey(key: string, width: number): string;
+```
+
+### sniffFile
+
+`null` = not an accepted document/archive. An EPUB is a ZIP whose first entry names its type.
+
+```ts
+function sniffFile(b: Uint8Array): FileMime | null;
+```
+
+### sniffMagic
+
+`null` = not an accepted image (unknown, truncated, SVG/HTML, zero size).
+
+```ts
+function sniffMagic(b: Uint8Array): Sniffed | null;
+```
+
+### sniffVideo
+
+`null` = not an accepted video. A QuickTime file has the same box layout but browsers do not play it.
+
+```ts
+function sniffVideo(b: Uint8Array): VideoMime | null;
+```
+
+### srcset
+
+`url 320w, …, original Nw`; `null` when only the original exists (single size served).
+
+```ts
+function srcset(urlOf: (key: string) => string, key: string, sizes: readonly number[], width: number | null): string | null;
+```
+
+### sweepCartUploads
+
+Personalization images of carts that were never bought: the cart is gone or past `expires_at` and no order was placed or payment attempted from it. Images of purchased carts stay (order lines reference them); a pending payment may still become an order.
+
+```ts
+function sweepCartUploads(ctx: MediaCtx, input?: {
+  limit?: number;
+}): Promise<number>;
+```
+
+### sweepPending
+
+Uploads never confirmed within an hour (and rejected rows of the same age) are removed with their objects. Uses `media_status_created_idx`; one batch per call.
+
+```ts
+function sweepPending(ctx: MediaCtx, input?: {
+  limit?: number;
+}): Promise<number>;
+```
+
+### updateMedia
+
+Changes a library file's name, alternative text or folder; a new text reaches the products showing it.
+
+```ts
+function updateMedia(ctx: MediaCtx & {
+  channel: {
+    id: number;
+  };
+}, input: UpdateMediaInput, audit: Pick<AuditEntry, "actor" | "requestId">): Promise<void>;
+```
+
+## Hatalar ve sınıflar
+
+### MediaError
+
+```ts
+class MediaError extends DomainError<MediaErrorCode> {
+  readonly code: MediaErrorCode;
+  constructor(code: MediaErrorCode, message: string);
+}
+```
+
+## Değerler
+
+### ADMIN_UPLOADS
+
+Admin media: raster images including GIF, and videos the browser plays as they are.
+
+```ts
+const ADMIN_UPLOADS: UploadPolicy;
+```
+
+### CUSTOMER_UPLOADS
+
+Customer personalization images: PNG/JPEG/WebP, 10 MB, 8000 px.
+
+```ts
+const CUSTOMER_UPLOADS: UploadPolicy;
+```
+
+### LINK_TTL_SECONDS
+
+Signed upload and private read links live 15 minutes.
+
+```ts
+const LINK_TTL_SECONDS = 900;
+```
+
+### MEDIA_PAGE_MAX
+
+```ts
+const MEDIA_PAGE_MAX = 100;
+```
+
+### PENDING_TTL_MS
+
+Unconfirmed uploads are swept after one hour.
+
+```ts
+const PENDING_TTL_MS = 3600000;
+```
+
+### PRIVATE_ADMIN_UPLOADS
+
+Admin private files (digital product downloads): images plus PDF/ZIP/EPUB.
+
+```ts
+const PRIVATE_ADMIN_UPLOADS: UploadPolicy;
+```
+
+### PUBLIC_CACHE_CONTROL
+
+Immutable keys (random or content digest), so a year of caching is safe.
+
+```ts
+const PUBLIC_CACHE_CONTROL = "public, max-age=31536000, immutable";
+```
+
+### SIZE_LADDER
+
+```ts
+const SIZE_LADDER: readonly number[];
+```
+
+### SNIFF_BYTES
+
+Enough for JPEG headers behind a large EXIF/ICC block.
+
+```ts
+const SNIFF_BYTES = 65536;
+```
+
+### maxBytesOf
+
+Largest file of this type the policy takes.
+
+```ts
+const maxBytesOf: (policy: UploadPolicy, mime: string | null) => number;
+```
+
+### notUsed
+
+No usage row points at `media` (alias of the outer row), including a channel/global store logo. Every usage column is listed here; a new usage table must be added or deletes would orphan it (the FK would then refuse instead).
+
+```ts
+const notUsed: SQL;
+```
+
+## Türler
+
+### ConfirmUploadInput
+
+```ts
+type ConfirmUploadInput = {
+  id: string;
+  policy: UploadPolicy;
+  /** Policy for rows in the private bucket; defaults to `policy`. */
+  privatePolicy?: UploadPolicy;
+  /** Only this owner's media can be confirmed (customer uploads); admin passes none. */
+  owner?: {
+    kind: "cart" | "order";
+    id: number;
+  };
+};
+```
+
+### ConfirmedUpload
+
+```ts
+type ConfirmedUpload = {
+  id: string;
+  status: "ready" | "rejected";
+  mime: string | null;
+  bytes: number | null;
+  width: number | null;
+  height: number | null;
+  reason?: "too_large" | "type" | "dimensions";
+};
+```
+
+### CreateUploadInput
+
+```ts
+type CreateUploadInput = {
+  /** Declared by the client; verified from the bytes on confirm. */
+  mime: string;
+  bytes: number;
+  /** Original file name; stored as a sanitized basename for the library. */
+  fileName?: string;
+  policy: UploadPolicy;
+  bucket: "public" | "private";
+  /** Path inside the namespace, e.g. `personalization/<cart public id>` or `media`. */
+  prefix: string;
+  owner?: {
+    kind: "cart" | "order";
+    id: number;
+  };
+};
+```
+
+### CreatedUpload
+
+```ts
+type CreatedUpload = {
+  id: string;
+  /** Direct `PUT` to storage: the body never passes the API (Worker body limit does not apply). */
+  uploadUrl: string;
+  /** Must be sent with the `PUT`: S3-compatible storage signs `content-type`, so another type fails. */
+  headers: Record<string, string>;
+  expiresAt: number;
+};
+```
+
+### FileMime
+
+Non-image files accepted in the private bucket only (digital product downloads).
+
+```ts
+type FileMime = "application/pdf" | "application/zip" | "application/epub+zip";
+```
+
+### ImageProcessor
+
+Upload-time resizer (Cloudflare Images binding / `sharp` on Node); the platform `images` port.
+
+```ts
+type ImageProcessor = Images;
+```
+
+### ImageView
+
+What clients get: a ready URL and `srcset`; storage keys never leave the API.
+
+```ts
+type ImageView = {
+  url: string;
+  width: number | null;
+  height: number | null;
+  /** `null`: only the original exists (no processor or it failed). */
+  srcset: string | null;
+  alt?: string;
+};
+```
+
+### MediaCtx
+
+`channel`: the caller's channel; library rows are visible only in channels they are attached to.
+
+```ts
+type MediaCtx = {
+  platform: Platform;
+  now: number;
+  channel?: {
+    id: number;
+  };
+};
+```
+
+### MediaErrorCode
+
+```ts
+type MediaErrorCode = "INVALID_INPUT" | "NOT_FOUND"
+```
+
+### MediaListItem
+
+```ts
+type MediaListItem = {
+  id: string;
+  bucket: "public" | "private";
+  mime: string | null;
+  bytes: number | null;
+  /** Sanitized upload basename; null for files uploaded before the column existed. */
+  fileName: string | null;
+  alt: string | null;
+  folder: string | null;
+  /** Address of a public video. */
+  videoUrl: string | null;
+  /** Public pictures only; private files are reached through a signed link. */
+  image: ImageView | null;
+  createdAt: number;
+};
+```
+
+### MediaOwner
+
+```ts
+type MediaOwner = {
+  kind: "cart" | "order";
+  id: number;
+};
+```
+
+### MediaUsage
+
+`id` opens the record; for `variant` and `digital` it is the product's, for `email` the mail type.
+
+```ts
+type MediaUsage = {
+  kind: MediaUsageKind;
+  id: string;
+  label: string;
+};
+```
+
+### MediaUsageKind
+
+```ts
+type MediaUsageKind = "product" | "variant" | "collection" | "page" | "post" | "entry" | "digital" | "logo" | "email" | "app";
+```
+
+### OwnedMedia
+
+```ts
+type OwnedMedia = {
+  mime: string | null;
+  bytes: number | null;
+};
+```
+
+### PresignInput
+
+```ts
+type PresignInput = {
+  method: "GET" | "PUT" | "HEAD" | "DELETE";
+  key: string;
+  /** Seconds, 1..604800. */
+  expiresIn: number;
+  now: number;
+  /** Signed as a header: the request must send exactly this `Content-Type`. */
+  contentType?: string;
+};
+```
+
+### S3Credentials
+
+```ts
+type S3Credentials = {
+  accessKeyId: string;
+  secretAccessKey: string;
+  region: string;
+  /** e.g. `https://s3.amazonaws.com`, `https://<account>.r2.cloudflarestorage.com`. */
+  endpoint: string;
+  bucket: string;
+  /** `true`: `endpoint/bucket/key` (R2, MinIO); `false`: `bucket.endpoint/key` (AWS). */
+  pathStyle?: boolean;
+};
+```
+
+### S3StorageOptions
+
+```ts
+type S3StorageOptions = S3Credentials & {
+  /** CDN or bucket domain serving `public/` keys, e.g. `https://media.example.com`. */
+  publicBaseUrl: string;
+  fetch?: typeof fetch;
+  /** Per-request timeout in milliseconds; defaults to 30 seconds. */
+  timeoutMs?: number;
+};
+```
+
+### Sniffed
+
+```ts
+type Sniffed = {
+  mime: SniffedMime;
+  width: number;
+  height: number;
+};
+```
+
+### SniffedMime
+
+```ts
+type SniffedMime = "image/jpeg" | "image/png" | "image/webp" | "image/gif";
+```
+
+### StoredImage
+
+What the read model stores per image (`catalog_index.thumb`, `product_view` images).
+
+```ts
+type StoredImage = {
+  key: string;
+  width: number | null;
+  height: number | null;
+  sizes: number[];
+  /** Text for screen readers; missing = the caller's own (the product name). */
+  alt?: string | null;
+};
+```
+
+### UpdateMediaInput
+
+```ts
+type UpdateMediaInput = {
+  id: string;
+  fileName?: string;
+  alt?: string | null;
+  folder?: string | null;
+};
+```
+
+### UploadPolicy
+
+Server-side limits; the client-declared type and size are checked again on confirm.
+
+```ts
+type UploadPolicy = {
+  mimes: readonly (SniffedMime | FileMime | VideoMime)[];
+  maxBytes: number;
+  /** Limit for videos; `maxBytes` when missing. */
+  maxVideoBytes?: number;
+  maxPixels: number;
+};
+```
+
+### VideoMime
+
+```ts
+type VideoMime = "video/mp4" | "video/webm";
+```

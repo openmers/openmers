@@ -1,0 +1,31 @@
+---
+title: "Label"
+description: "Alanın adı."
+sidebar:
+  label: "Label"
+---
+
+![Label](/components/shop-ui-label.webp)
+
+## Örnek
+
+```tsx
+import { Input, Label } from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="phone">Phone</Label>
+      <Input id="phone" type="tel" />
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Label
+
+```ts
+function Label(props: ComponentProps<typeof LabelPrimitive.Root>): JSX.Element;
+```

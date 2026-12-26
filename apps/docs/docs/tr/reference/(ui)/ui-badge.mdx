@@ -1,0 +1,44 @@
+---
+title: "Badge"
+description: "Renkli kısa etiket."
+sidebar:
+  label: "Badge"
+---
+
+![Badge](/components/ui-badge.webp)
+
+## Örnek
+
+```tsx
+import { Badge } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex gap-2">
+      <Badge>Draft</Badge>
+      <Badge color="green">Active</Badge>
+      <Badge color="orange" progress="partial">
+        Partly shipped
+      </Badge>
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Badge
+
+```ts
+function Badge(props: Omit<ComponentProps<"span">, "color"> & {
+  color?: BadgeColor;
+  /** An empty, half or full mark before the label: how far along the thing is. */
+  progress?: ComponentProps<typeof BaseBadge>["progress"];
+}): JSX.Element;
+```
+
+### BadgeColor
+
+```ts
+type BadgeColor = "grey" | "green" | "yellow" | "orange" | "red" | "blue" | "purple";
+```

@@ -1,0 +1,32 @@
+---
+title: "Tablolar: Planlı yayınlar"
+description: "launches"
+sidebar:
+  label: "Planlı yayınlar"
+---
+
+## launches
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text |  |  |
+| `scheduled` | integer | varsayılanı var |  |
+| `starts_at` | integer | boş olabilir | empty in a draft: starts as soon as it is scheduled |
+| `ends_at` | integer | boş olabilir | empty: the changes stay |
+| `promotions` | json |  | public ids |
+| `price_lists` | json |  |  |
+| `theme` | json |  |  |
+| `theme_before` | json | boş olabilir |  |
+| `started_at` | integer | boş olabilir | when the job did the start and the end |
+| `ended_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `launches_public_id_uq`: `public_id` (tek)
+- `launches_channel_idx`: `channel_id`, `created_at`
+- `launches_due_idx`: `scheduled`, `ended_at`, `starts_at`

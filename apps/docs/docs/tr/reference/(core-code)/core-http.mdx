@@ -1,0 +1,73 @@
+---
+title: "Çekirdek: Güvenlik başlıkları"
+description: "API'nin her yanıtına eklediği başlıklar."
+sidebar:
+  label: "Güvenlik başlıkları"
+---
+
+```ts
+import { assertOrigin } from "@openmers/core"
+```
+
+## İşlevler
+
+### assertOrigin
+
+Validates a single origin; a trailing slash (common configuration) is trimmed.
+
+```ts
+function assertOrigin(value: string, field: string): string;
+```
+
+### securityHeaders
+
+Header set per surface. The same function applies to storefront, admin and API responses.
+
+```ts
+function securityHeaders(input: SecurityHeadersInput): Record<string, string>;
+```
+
+## Hatalar ve sınıflar
+
+### SecurityHeaderError
+
+```ts
+class SecurityHeaderError extends DomainError<SecurityHeaderErrorCode> {
+  readonly code: SecurityHeaderErrorCode;
+  constructor(code: SecurityHeaderErrorCode, message: string);
+}
+```
+
+## Türler
+
+### SecurityHeaderErrorCode
+
+```ts
+type SecurityHeaderErrorCode = "INVALID_ORIGIN" | "INVALID_NONCE";
+```
+
+### SecurityHeadersInput
+
+```ts
+type SecurityHeadersInput = {
+  surface: Surface;
+  /** HSTS is only written on HTTPS responses. */
+  https: boolean;
+  /** Storefront/admin `script-src` nonce; used inside CSP `'nonce-…'`. */
+  nonce?: string;
+  /** Origins of apps installed in admin; the admin CSP `frame-src` is only these. */
+  appOrigins?: readonly string[];
+  /** Origins of the active payment method; added to `script-src`/`frame-src`/`connect-src`. */
+  paymentOrigins?: readonly string[];
+  /** Origin of the channel CDN; added to `img-src`. */
+  cdnOrigin?: string;
+  /** The header name becomes `Content-Security-Policy-Report-Only` (observe mode first). */
+  reportOnly?: boolean;
+};
+```
+
+### Surface
+
+```ts
+type Surface = "shop" | "admin" | "api";
+```

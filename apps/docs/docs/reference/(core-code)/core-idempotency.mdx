@@ -1,0 +1,145 @@
+---
+title: "Core: Idempotency"
+description: "Makes sure a repeated request acts once."
+sidebar:
+  label: "Idempotency"
+---
+
+```ts
+import { getResponse } from "@openmers/core"
+```
+
+## Functions
+
+### getResponse
+
+Expired rows are ignored; the sweep deletes them separately.
+
+```ts
+function getResponse(p: Pick<Platform, "db">, input: GetResponseInput, now: number): Promise<StoredResponse | null>;
+```
+
+### purgeExpired
+
+Number of deleted rows.
+
+```ts
+function purgeExpired(p: Pick<Platform, "db" | "atomic">, now: number): Promise<number>;
+```
+
+### purgeExpiredStatement
+
+Deletes expired keys via the `(expires_at)` index.
+
+```ts
+function purgeExpiredStatement(db: Db, now: number): AtomicStatement;
+```
+
+### reserveInsertStatement
+
+First request: claims `in_progress`. Returns 0 rows if the key exists.
+
+```ts
+function reserveInsertStatement(db: Db, input: ReserveKeyInput, now: number): Query;
+```
+
+### reserveKey
+
+`true` = the key was claimed in this call (new, or reuse of an expired row). `false` = another request holds it as `in_progress`/`done`. Conditional: both statements are in one `atomic()`, the write makes the decision.
+
+```ts
+function reserveKey(p: Pick<Platform, "db" | "atomic">, input: ReserveKeyInput, now: number): Promise<boolean>;
+```
+
+### reserveReclaimStatement
+
+Reclaims an expired row with the same key/address (without waiting for the sweep).
+
+```ts
+function reserveReclaimStatement(db: Db, input: ReserveKeyInput, now: number): AtomicStatement;
+```
+
+### saveResponse
+
+`true` = the response was written; `false` = the key is missing or already `done`.
+
+```ts
+function saveResponse(p: Pick<Platform, "db" | "atomic">, input: SaveResponseInput, now: number): Promise<boolean>;
+```
+
+### saveResponseStatement
+
+Response write added to the command's `atomic()`; only turns an `in_progress` row into `done`.
+
+```ts
+function saveResponseStatement(db: Db, input: SaveResponseInput, now: number): AtomicStatement;
+```
+
+## Values
+
+### IDEMPOTENCY_TTL_MS
+
+```ts
+const IDEMPOTENCY_TTL_MS = 86400000;
+```
+
+## Types
+
+### GetResponseInput
+
+```ts
+type GetResponseInput = {
+  actorType: IdempotencyActorType;
+  actorId?: number;
+  key: string;
+};
+```
+
+### IdempotencyActorType
+
+```ts
+type IdempotencyActorType = (typeof idempotencyActorTypes)[number];
+```
+
+### IdempotencyRecord
+
+```ts
+type IdempotencyRecord = typeof idempotencyKeys.$inferSelect;
+```
+
+### ReserveKeyInput
+
+```ts
+type ReserveKeyInput = {
+  actorType: IdempotencyActorType;
+  /** 0 for anonymous (schema default). */
+  actorId?: number;
+  key: string;
+  /** Body + route hash; mapped to 422 when the same key is called with a different body. */
+  requestHash: string;
+  ttlMs?: number;
+};
+```
+
+### SaveResponseInput
+
+```ts
+type SaveResponseInput = {
+  actorType: IdempotencyActorType;
+  actorId?: number;
+  key: string;
+  responseStatus: number;
+  response: unknown;
+};
+```
+
+### StoredResponse
+
+```ts
+type StoredResponse = {
+  status: "in_progress" | "done";
+  requestHash: string;
+  responseStatus: number | null;
+  response: unknown;
+};
+```

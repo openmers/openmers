@@ -9,7 +9,10 @@ import { contract } from "../packages/contract/src"
 import { type AnyProcedure, isProcedure } from "../packages/contract/src/shared/procedure"
 import { allPermissions } from "../packages/core/src"
 import { apiPages } from "./docs-api"
+import { corePages, databasePages } from "./docs-code"
+import { withDeclarations } from "./docs-declarations"
 import { SKILL } from "./docs-skill"
+import { componentPages } from "./docs-ui"
 
 const site = join(import.meta.dirname, "../apps/docs")
 const check = process.argv.includes("--check")
@@ -107,6 +110,11 @@ put(
 )
 
 apiPages(put, page, problems)
+await databasePages(put, page, problems)
+await withDeclarations(["core", "ui", "shop-ui"], async (dir) => {
+  corePages(put, page, problems, dir)
+  componentPages(put, page, problems, dir)
+})
 
 put("public/skills.md", `${SKILL}\n\n${appReference(rpcAdminRoutes)}\n`)
 

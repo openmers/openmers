@@ -1,0 +1,39 @@
+---
+title: "Tablolar: Değerlendirmeler"
+description: "bia_reviews_reviews"
+sidebar:
+  label: "Değerlendirmeler"
+---
+
+## bia_reviews_reviews
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `product_id` | integer | → `products.id` |  |
+| `variant_id` | integer | boş olabilir, → `product_variants.id` |  |
+| `customer_id` | integer | boş olabilir, → `customers.id` | Null for imported reviews and after the author is anonymized. |
+| `order_line_id` | integer | boş olabilir, → `order_lines.id` | The delivered order line behind a verified purchase. |
+| `rating` | integer |  |  |
+| `title` | text | boş olabilir |  |
+| `body` | text |  |  |
+| `display_name` | text |  |  |
+| `status` | text | varsayılanı var | `pending`, `approved`, `flagged`, `rejected` |
+| `verified_purchase` | integer | varsayılanı var |  |
+| `locale` | text |  |  |
+| `source` | text | varsayılanı var | `storefront`, `import`, `invite` |
+| `helpful_count` | integer | varsayılanı var |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+| `edited_at` | integer | boş olabilir |  |
+| `reply_body` | text | boş olabilir | One editable store reply, kept on the review instead of a separate responses table. |
+| `replied_at` | integer | boş olabilir |  |
+| `reply_admin_id` | integer | boş olabilir, → `admin_users.id` | Null when an app, API key or the system replied. |
+
+**Dizinler**
+
+- `bia_reviews_reviews_public_id_uq`: `public_id` (tek)
+- `bia_reviews_reviews_customer_product_uq`: `customer_id`, `product_id` (tek)
+- `bia_reviews_reviews_product_idx`: `product_id`, `status`, `created_at`
+- `bia_reviews_reviews_queue_idx`: `status`, `created_at`

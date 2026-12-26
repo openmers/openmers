@@ -1,0 +1,379 @@
+---
+title: "Core: Outbox"
+description: "Events waiting to be delivered."
+sidebar:
+  label: "Outbox"
+---
+
+```ts
+import { isDead } from "@openmers/core"
+```
+
+## Functions
+
+### claimBatch
+
+Claims the next batch. The candidate list is one read round trip; a conditional `UPDATE` decides the winner, so two consumers cannot take the same row. The returned ids are only the ones this call won.
+
+```ts
+function claimBatch(p: Pick<Platform, "db" | "atomic" | "batch">, input: ClaimBatchInput): Promise<number[]>;
+```
+
+### claimStatement
+
+Claims a candidate conditionally: returns 0 rows if the row went to someone else in the meantime.
+
+```ts
+function claimStatement(db: Db, id: number, now: number): AtomicStatement;
+```
+
+### countByStatus
+
+Pending, failed and dead job counts for the shared outbox queue.
+
+```ts
+function countByStatus(p: Pick<Platform, "db">, statuses?: readonly OutboxListStatus[]): Promise<OutboxStatusCounts>;
+```
+
+### countByStatusQuery
+
+`count(*)` per list status; the `(status, created_at)` index leads with `status`, so the group uses it instead of scanning. The outbox is one system queue (no channel column), so counts are queue-wide and stay the same whichever channel reads them.
+
+```ts
+function countByStatusQuery(db: Db, statuses?: readonly OutboxListStatus[]): Omit<SQLiteSelectBase<"outbox", "async" | "sync", unknown, {
+  status: SQLiteColumn<{
+    name: "status";
+    tableName: "outbox";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: "dead" | "failed" | "pending" | "sending" | "sent";
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: ["pending", "sending", "sent", "failed", "dead"];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  count: SQL<number>;
+}, "partial", Record<"outbox", "not-null">, false, "groupBy" | "where", {
+  status: "dead" | "failed" | "pending" | "sending" | "sent";
+  count: number;
+}[], {
+  status: SQLiteColumn<{
+    name: "status";
+    tableName: "outbox";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: "dead" | "failed" | "pending" | "sending" | "sent";
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: ["pending", "sending", "sent", "failed", "dead"];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  count: DrizzleTypeError<"You cannot reference this field without assigning it an alias first - use `.as(<alias>)`">;
+}>, "groupBy" | "where">;
+```
+
+### dueCandidatesQuery
+
+Claim candidates: uses the `(status, priority, next_attempt_at)` index.
+
+```ts
+function dueCandidatesQuery(db: Db, input: ClaimBatchInput): Query;
+```
+
+### enqueueStatement
+
+An `INSERT outbox` statement to be added to another `atomic()`; it does not write on its own. If `dedupeKey` is set, `ON CONFLICT DO NOTHING` is used: a pending identical job is not added again (partial unique index `outbox_dedupe_uq`).
+
+If `when` is given the write is conditional (see `auditStatement`): if the condition fails, no job row is written.
+
+```ts
+function enqueueStatement(db: Db, job: OutboxJobInput, now: number, when?: SQL): AtomicStatement;
+```
+
+### fullReindexJob
+
+Outbox job of the next chunk; the cursor is in the payload, the key merges a duplicate start. With `when` the row is written only if the condition holds (see `enqueueStatement`).
+
+```ts
+function fullReindexJob(platform: Platform, cursor: number, now: number, when?: SQL): AtomicStatement;
+```
+
+### isDead
+
+If the new attempt count reaches the limit, the row becomes `dead`.
+
+```ts
+function isDead(attempts: number, limits?: Pick<OutboxLimits, "maxAttempts">): boolean;
+```
+
+### listDeadOutbox
+
+`dead` rows, newest first; no payload body (it may carry customer data).
+
+```ts
+function listDeadOutbox(p: Pick<Platform, "db">, input?: ListDeadOutboxInput): Promise<{
+  items: DeadOutboxItem[];
+  nextCursor: number | null;
+}>;
+```
+
+### listOutbox
+
+`pending` / `failed` / `dead` rows, newest first; no payload body (it may carry customer data).
+
+```ts
+function listOutbox(p: Pick<Platform, "db">, input: ListOutboxInput): Promise<{
+  items: OutboxListItem[];
+  nextCursor: number | null;
+}>;
+```
+
+### markFailed
+
+`true` = the row became `failed`/`dead` in this call. The notification row is written first (its condition is the UPDATE's precondition), then the row is marked `dead`/`failed`; both are one unit.
+
+```ts
+function markFailed(p: Pick<Platform, "db" | "atomic">, input: MarkFailedInput): Promise<boolean>;
+```
+
+### markFailedStatement
+
+Attempts +1, exponential backoff `next_attempt_at`; on reaching the limit `dead` and a notification row in the same `atomic()`. Conditional: only a `sending` row; no other consumer can interleave.
+
+```ts
+function markFailedStatement(db: Db, input: MarkFailedInput): AtomicStatement;
+```
+
+### markSent
+
+`true` = the transition happened in this call; `false` = the row is no longer `sending`.
+
+```ts
+function markSent(p: Pick<Platform, "db" | "atomic">, id: number, now: number): Promise<boolean>;
+```
+
+### markSentStatement
+
+Turns only the row claimed by this consumer (`sending`) into `sent`; sensitive payload keys are scrubbed.
+
+```ts
+function markSentStatement(db: Db, id: number, now: number): AtomicStatement;
+```
+
+### nextAttemptDelay
+
+Pure: the wait after attempt number `attempts`. Catalog 01: `min(2^attempts × 30 s, 1 h)`. `attempts` is the total number of attempts after this error (1 → 60 s).
+
+```ts
+function nextAttemptDelay(attempts: number, limits?: Pick<OutboxLimits, "baseBackoffMs" | "maxBackoffMs">): number;
+```
+
+### priorityFor
+
+```ts
+function priorityFor(kind: OutboxKind): number;
+```
+
+### purgeSent
+
+Number of deleted rows.
+
+```ts
+function purgeSent(p: Pick<Platform, "db" | "atomic">, input: PurgeSentInput): Promise<number>;
+```
+
+### purgeSentStatement
+
+```ts
+function purgeSentStatement(db: Db, input: PurgeSentInput): AtomicStatement;
+```
+
+### requeueDead
+
+`requeued` = the row moved to `pending` in this call; `payload_cleared` = it is dead but its secrets were scrubbed. `before` statements (e.g. a guarded audit row) run first in the same transaction.
+
+```ts
+function requeueDead(p: Pick<Platform, "db" | "atomic">, publicId: string, now: number, before?: readonly AtomicStatement[]): Promise<RequeueDeadResult>;
+```
+
+### requeueDeadStatement
+
+A `dead` row back to `pending`, attempts reset to 0 (`admin.outbox.requeue`). Conditional on `dead`, so a second click does not rewind a row already sent.
+
+```ts
+function requeueDeadStatement(db: Db, publicId: string, now: number): AtomicStatement;
+```
+
+### requeueStuck
+
+Number of requeued rows (including those that became `dead`).
+
+```ts
+function requeueStuck(p: Pick<Platform, "db" | "atomic">, input: RequeueStuckInput): Promise<number>;
+```
+
+### requeueStuckStatement
+
+Moves rows stuck in `sending` longer than the timeout back to `failed`. A stuck claim counts as an attempt (a message that crashes the worker would loop forever otherwise); on reaching the limit the row becomes `dead` with its secrets scrubbed, like `markFailed`.
+
+```ts
+function requeueStuckStatement(db: Db, input: RequeueStuckInput): AtomicStatement;
+```
+
+### requeueableDeadWhere
+
+A dead row that can still be delivered. Events in `SCRUBBED_EVENTS` lost their secrets when they died, so a resend would read an empty message.
+
+```ts
+function requeueableDeadWhere(publicId: string): SQL;
+```
+
+## Values
+
+### FULL_REINDEX_EVENT
+
+```ts
+const FULL_REINDEX_EVENT = "catalog.full_reindex";
+```
+
+### OUTBOX_LIMITS
+
+```ts
+const OUTBOX_LIMITS: OutboxLimits;
+```
+
+### OUTBOX_LIST_STATUSES
+
+```ts
+const OUTBOX_LIST_STATUSES: readonly ["pending", "failed", "dead"];
+```
+
+## Types
+
+### DeadOutboxItem
+
+```ts
+type DeadOutboxItem = {
+  /** Public id (`evt_…`); internal integer ids never leave the API. */
+  id: string;
+  kind: string;
+  topic: string;
+  attempts: number;
+  lastError: string | null;
+  updatedAt: number;
+};
+```
+
+### ListDeadOutboxInput
+
+```ts
+type ListDeadOutboxInput = {
+  cursor?: number;
+  limit?: number;
+};
+```
+
+### ListOutboxInput
+
+```ts
+type ListOutboxInput = {
+  cursor?: number;
+  limit?: number;
+  status: OutboxListStatus;
+};
+```
+
+### OutboxJobInput
+
+Job/event row to be added to the command's `atomic()`; `evt_` is generated if `publicId` is not given.
+
+```ts
+type OutboxJobInput = {
+  publicId?: string;
+  kind: OutboxKind;
+  payload: Record<string, unknown>;
+  event?: string;
+  appInstallationId?: number;
+  /** Address of a `webhook` row. */
+  webhookUrl?: string;
+  priority?: number;
+  /** `reindex` merging; if set, a pending row with the same key does not produce a new row. */
+  dedupeKey?: string;
+  requestId?: string;
+  /** Defaults to `now`; for jobs scheduled in the future. */
+  availableAt?: number;
+};
+```
+
+### OutboxKind
+
+```ts
+type OutboxKind = (typeof outboxKinds)[number];
+```
+
+### OutboxLimits
+
+```ts
+type OutboxLimits = {
+  /** An attempted row reaching this count becomes `dead` (default 10). */
+  maxAttempts: number;
+  /** Base wait after the first error (default 30 s). */
+  baseBackoffMs: number;
+  /** Upper bound of the exponential backoff (default 1 h). */
+  maxBackoffMs: number;
+  /** A `sending` row older than this is requeued (default 5 min). */
+  claimTimeoutMs: number;
+  /** Age of a `sent` row (default 7 days). */
+  sentRetentionMs: number;
+};
+```
+
+### OutboxListItem
+
+```ts
+type OutboxListItem = {
+  /** Public id (`evt_…`); internal integer ids never leave the API. */
+  id: string;
+  kind: string;
+  topic: string;
+  status: OutboxListStatus;
+  attempts: number;
+  lastError: string | null;
+  nextAttemptAt: number;
+  updatedAt: number;
+};
+```
+
+### OutboxListStatus
+
+```ts
+type OutboxListStatus = (typeof OUTBOX_LIST_STATUSES)[number];
+```
+
+### OutboxStatusCounts
+
+```ts
+type OutboxStatusCounts = Record<OutboxListStatus, number>;
+```
+
+### RequeueDeadResult
+
+```ts
+type RequeueDeadResult = "requeued" | "not_found" | "payload_cleared";
+```

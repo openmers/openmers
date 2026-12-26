@@ -1,0 +1,23 @@
+---
+title: "Tablolar: Giriş devri"
+description: "auth_handoffs"
+sidebar:
+  label: "Giriş devri"
+---
+
+## auth_handoffs
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `user_id` | integer | → `users.id` |  |
+| `token_hash` | text |  |  |
+| `expires_at` | integer |  |  |
+| `used_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `auth_handoffs_hash_uq`: `token_hash` (tek)
+- `auth_handoffs_user_idx`: `user_id`, `used_at`
+- `auth_handoffs_expires_idx`: `expires_at`

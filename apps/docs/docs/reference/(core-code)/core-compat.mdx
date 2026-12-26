@@ -1,0 +1,54 @@
+---
+title: "Core: Compatibility"
+description: "Checks that an app fits the installed version."
+sidebar:
+  label: "Compatibility"
+---
+
+```ts
+import { checkCompatibility } from "@openmers/core"
+```
+
+## Functions
+
+### checkCompatibility
+
+Pure upgrade pre-flight: Node version and each built-in app's core range; never throws.
+
+```ts
+function checkCompatibility(input: CompatibilityInput): CompatibilityResult;
+```
+
+### satisfies
+
+Returns null for a range it cannot read.
+
+```ts
+function satisfies(version: Version, range: string): boolean | null;
+```
+
+## Types
+
+### CompatibilityInput
+
+```ts
+type CompatibilityInput = {
+  coreVersion: string;
+  nodeVersion: string;
+  /** Minimum Node range of this release, e.g. ">=20.11". */
+  nodeRange: string;
+  apps: readonly {
+    name: string;
+    compatibility: string;
+  }[];
+};
+```
+
+### CompatibilityResult
+
+```ts
+type CompatibilityResult = {
+  ok: boolean;
+  problems: string[];
+};
+```

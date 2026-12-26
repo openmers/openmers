@@ -1,0 +1,99 @@
+---
+title: "Item"
+description: "Başlık, metin ve düğme içeren satır."
+sidebar:
+  label: "Item"
+---
+
+![Item](/components/shop-ui-item.webp)
+
+## Örnek
+
+```tsx
+import {
+  Button,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@openmers/shop-ui"
+
+export default function Example() {
+  return (
+    <Item variant="outline">
+      <ItemContent>
+        <ItemTitle>Tuesday, 14:00</ItemTitle>
+        <ItemDescription>Cup painting, 90 minutes</ItemDescription>
+      </ItemContent>
+      <ItemActions>
+        <Button size="sm">Book</Button>
+      </ItemActions>
+    </Item>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Item
+
+```ts
+function Item(props: ComponentProps<"div"> & VariantProps<typeof itemVariants> & {
+  asChild?: boolean;
+}): JSX.Element;
+```
+
+### ItemMedia
+
+```ts
+function ItemMedia(props: ComponentProps<"div"> & VariantProps<typeof itemMediaVariants>): JSX.Element;
+```
+
+### ItemContent
+
+```ts
+function ItemContent(props: ComponentProps<"div">): JSX.Element;
+```
+
+### ItemActions
+
+```ts
+function ItemActions(props: ComponentProps<"div">): JSX.Element;
+```
+
+### ItemGroup
+
+```ts
+function ItemGroup(props: ComponentProps<"div">): JSX.Element;
+```
+
+### ItemSeparator
+
+```ts
+function ItemSeparator(props: ComponentProps<typeof Separator>): JSX.Element;
+```
+
+### ItemTitle
+
+```ts
+function ItemTitle(props: ComponentProps<"div">): JSX.Element;
+```
+
+### ItemDescription
+
+```ts
+function ItemDescription(props: ComponentProps<"p">): JSX.Element;
+```
+
+### ItemHeader
+
+```ts
+function ItemHeader(props: ComponentProps<"div">): JSX.Element;
+```
+
+### ItemFooter
+
+```ts
+function ItemFooter(props: ComponentProps<"div">): JSX.Element;
+```

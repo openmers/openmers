@@ -1,0 +1,38 @@
+---
+title: "Icon badge"
+description: "A small colored field for an icon."
+sidebar:
+  label: "Icon badge"
+---
+
+![Icon badge](/components/ui-icon-badge.webp)
+
+## Example
+
+```tsx
+import { IconBadge } from "@openmers/ui"
+import { Bell, Check } from "@openmers/ui/icons"
+
+export default function Example() {
+  return (
+    <div className="flex gap-2">
+      <IconBadge color="green">
+        <Check />
+      </IconBadge>
+      <IconBadge color="orange" size="large">
+        <Bell />
+      </IconBadge>
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### IconBadge
+
+```ts
+function IconBadge(props: ComponentProps<typeof Badge> & {
+  size?: "base" | "large";
+}): JSX.Element;
+```

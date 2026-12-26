@@ -1,0 +1,102 @@
+---
+title: "Tablolar: Filtre özellikleri"
+description: "facet_channels, facet_translations, facet_value_channels, facet_value_translations, facet_values, facets, product_facet_values, variant_facet_values"
+sidebar:
+  label: "Filtre özellikleri"
+---
+
+## facet_channels
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `facet_id` | integer | anahtar, → `facets.id` |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `facet_channels_channel_idx`: `channel_id`, `facet_id`
+
+## facet_translations
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `facet_id` | integer | anahtar, → `facets.id` |  |
+| `lang` | text | anahtar |  |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## facet_value_channels
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `facet_value_id` | integer | anahtar, → `facet_values.id` |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `facet_value_channels_channel_idx`: `channel_id`, `facet_value_id`
+
+## facet_value_translations
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `facet_value_id` | integer | anahtar, → `facet_values.id` |  |
+| `lang` | text | anahtar |  |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## facet_values
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `facet_id` | integer | → `facets.id` |  |
+| `code` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `facet_values_code_uq`: `facet_id`, `code` (tek)
+
+## facets
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `code` | text |  |  |
+| `private` | integer | varsayılanı var | 1 = admin only; not written to the read model |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `facets_code_uq`: `code` (tek)
+
+## product_facet_values
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `product_id` | integer | anahtar, → `products.id` |  |
+| `facet_value_id` | integer | anahtar, → `facet_values.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `product_facet_values_value_idx`: `facet_value_id`, `product_id`
+
+## variant_facet_values
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `variant_id` | integer | anahtar, → `product_variants.id` |  |
+| `facet_value_id` | integer | anahtar, → `facet_values.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `variant_facet_values_value_idx`: `facet_value_id`, `variant_id`

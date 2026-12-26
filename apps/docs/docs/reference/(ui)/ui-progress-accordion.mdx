@@ -1,0 +1,70 @@
+---
+title: "Progress accordion"
+description: "Steps below one another, each with its state."
+sidebar:
+  label: "Progress accordion"
+---
+
+![Progress accordion](/components/ui-progress-accordion.webp)
+
+## Example
+
+```tsx
+import {
+  ProgressAccordion,
+  ProgressAccordionContent,
+  ProgressAccordionHeader,
+  ProgressAccordionItem,
+} from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <ProgressAccordion type="single" collapsible defaultValue="address">
+      <ProgressAccordionItem value="address">
+        <ProgressAccordionHeader status="completed">Address</ProgressAccordionHeader>
+        <ProgressAccordionContent>12 Mill Road, Cambridge</ProgressAccordionContent>
+      </ProgressAccordionItem>
+      <ProgressAccordionItem value="payment">
+        <ProgressAccordionHeader status="in-progress">Payment</ProgressAccordionHeader>
+        <ProgressAccordionContent>Card</ProgressAccordionContent>
+      </ProgressAccordionItem>
+    </ProgressAccordion>
+  )
+}
+```
+
+## Parts and props
+
+### ProgressAccordion
+
+```ts
+const ProgressAccordion: ForwardRefExoticComponent<(AccordionPrimitive.AccordionMultipleProps | AccordionPrimitive.AccordionSingleProps) & RefAttributes<HTMLDivElement>>;
+```
+
+### ProgressAccordionContent
+
+```ts
+function ProgressAccordionContent(props: ComponentProps<typeof AccordionPrimitive.Content>): JSX.Element;
+```
+
+### ProgressAccordionHeader
+
+```ts
+function ProgressAccordionHeader(props: ComponentProps<typeof AccordionPrimitive.Header> & {
+  status?: ProgressStatus;
+}): JSX.Element;
+```
+
+### ProgressAccordionIndicator
+
+```ts
+function ProgressAccordionIndicator(props: Omit<ComponentProps<"span">, "children"> & {
+  status: ProgressStatus;
+}): JSX.Element;
+```
+
+### ProgressAccordionItem
+
+```ts
+function ProgressAccordionItem(props: ComponentProps<typeof AccordionPrimitive.Item>): JSX.Element;
+```

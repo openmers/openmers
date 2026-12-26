@@ -1,0 +1,102 @@
+---
+title: "Rich text editor"
+description: "HTML olarak alınıp verilen biçimli metin."
+sidebar:
+  label: "Rich text editor"
+---
+
+![Rich text editor](/components/ui-rich-text-editor.webp)
+
+## Örnek
+
+```tsx
+import { RichTextEditor } from "@openmers/ui/rich-text-editor"
+import { useState } from "react"
+
+export default function Example() {
+  const [html, setHtml] = useState(
+    "<p>Made of <strong>stoneware</strong>, safe in the dishwasher.</p>",
+  )
+  return <RichTextEditor value={html} onChange={setHtml} aria-label="Description" />
+}
+```
+
+## Parçalar ve özellikler
+
+### RichTextEditor
+
+Formatted text, given and taken as HTML.
+
+```ts
+function RichTextEditor(props: RichTextEditorProps): JSX.Element;
+```
+
+### EditorImage
+
+```ts
+type EditorImage = {
+  src: string;
+  alt: string;
+};
+```
+
+### UploadImage
+
+Stores the file and gives its public address; `null` when it failed and the user was told.
+
+```ts
+type UploadImage = (file: File) => Promise<EditorImage | null>;
+```
+
+### RichTextEditorHandle
+
+```ts
+type RichTextEditorHandle = {
+  insertVariable: (name: string) => void;
+};
+```
+
+### RichTextEditorProps
+
+```ts
+type RichTextEditorProps = {
+  value: string;
+  /** Runs with HTML; an empty text gives an empty string. Clean that HTML on the server. */
+  onChange: (html: string) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  className?: string;
+  "aria-label"?: string;
+  /** `{{variables}}` the text may hold; they show as blocks and are offered on typing @. */
+  variables?: readonly TextVariable[];
+  /** Without it the text takes no images. */
+  onUploadImage?: UploadImage;
+  imageAccept?: string;
+  ref?: RefObject<RichTextEditorHandle | null>;
+};
+```
+
+### TextVariable
+
+```ts
+type TextVariable = {
+  name: string;
+  label: string;
+};
+```
+
+### withChips
+
+`{{email}}` → a block the editor moves and deletes as one; tags and unknown names stay as they are.
+
+```ts
+function withChips(html: string, variables: readonly TextVariable[]): string;
+```
+
+### withoutChips
+
+Back to what is stored.
+
+```ts
+function withoutChips(html: string): string;
+```

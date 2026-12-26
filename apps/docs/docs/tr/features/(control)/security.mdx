@@ -1,0 +1,39 @@
+---
+title: "Mağaza nasıl korunur?"
+description: "Giriş, anahtarlar, sınırlar ve uygulamalar: mağazayı koruyanlar ve sizin yapmanız gerekenler."
+sidebar:
+  label: "Güvenlik"
+---
+
+Korumanın çoğu her zaman açıktır. Birkaç iş ise size kalır.
+
+## Her zaman açık olanlar neler?
+
+| Alan | Ne korur |
+| --- | --- |
+| Parolalar | Yalnız özeti saklanır. Bir dakikada çok fazla deneme reddedilir |
+| Oturumlar | Veritabanında çerezin yalnız özeti durur. Ekip 8 saat sonra çıkarılır |
+| Yetkiler | Panelin her çağrısı gereken yetkiyi söyler. Yetki yoksa yanıt hayırdır |
+| Sağlayıcı anahtarları | Veritabanında şifrelidir, kaydedildikten sonra bir daha gösterilmez |
+| Kartlar | Ödeme sağlayıcısında yazılır. Mağaza numarayı görmez |
+| Ödemeler | Sağlayıcının imzası doğrulanmadan ödeme sayılmaz |
+| Formlar | Başka sitelerden gelen istekler reddedilir |
+| Sayfalar | İçerik güvenliği politikası yabancı betikleri dışarıda tutar |
+| Uygulamalar | Kapalı bir kutuda, yalnız kabul ettiğiniz haklarla çalışır |
+| Değişiklikler | [İşlem geçmişine](/features/audit-log) yazılır |
+
+## Siz ne yapmalısınız?
+
+1. Panele giren herkes için [iki adımlı girişi](/settings/access) açın.
+2. Herkese kendi hesabını ve yalnız gereken [rolü](/settings/access) verin.
+3. API anahtarlarına bitiş tarihi koyun, kullanmadıklarınızı silin.
+4. `OPENMERS_KEK` değerini sunucunun dışında güvenli bir yerde saklayın. O olmadan kayıtlı sağlayıcı anahtarları okunamaz.
+5. Yeni sürüm çıkınca [güncelleyin](/hosting/update) ve [yedeğinizi](/hosting/backup) deneyin.
+
+## Neler yapılmadı?
+
+Openmers'ın güvenliğini henüz dışarıdan bir firma test etmedi. Sürüm 0.1, ayrıntılar [Durum ve sınırlar](/start/status) sayfasında.
+
+## Ayrıntılar nerede?
+
+Geliştiriciler için [Oturum nasıl çalışır](/develop/auth-overview), [Kodda yetkiler](/develop/auth-permissions) ve [Çekirdekte güvenlik](/develop/core-security).

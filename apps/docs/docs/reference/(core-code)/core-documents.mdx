@@ -1,0 +1,360 @@
+---
+title: "Core: Documents"
+description: "Invoices, slips and their templates."
+sidebar:
+  label: "Documents"
+---
+
+```ts
+import { ensureAgreement } from "@openmers/core"
+```
+
+## Functions
+
+### buildDocument
+
+One complete standalone HTML document, regenerated from the order on every call.
+
+```ts
+function buildDocument(input: DocumentInput): DocumentResult;
+```
+
+### buildReturnLabel
+
+Return label; generated on demand and not versioned (the `documents` table is per order kind).
+
+```ts
+function buildReturnLabel(ret: ReturnLabelInput, order: OrderView, channelName: string, store?: DocumentStore, timezone?: string): DocumentResult;
+```
+
+### createDocumentTemplate
+
+A document of the shop's own, printed from an order next to the built-in ones.
+
+```ts
+function createDocumentTemplate(ctx: TemplateCtx, input: {
+  name: string;
+  html: string;
+}): Promise<DocumentTemplateView>;
+```
+
+### deleteDocumentTemplate
+
+Takes a built-in document back to its first form, or deletes one the shop added.
+
+```ts
+function deleteDocumentTemplate(ctx: TemplateCtx, id: string): Promise<void>;
+```
+
+### ensureAgreement
+
+The order's sales agreement: read back if it was written before, else written now from the order and the pre-contract information and sales agreement the buyer accepted. `null` when the shop had neither at that time.
+
+```ts
+function ensureAgreement(ctx: {
+  platform: Platform;
+  now: number;
+}, orderPublicId: string): Promise<Agreement | null>;
+```
+
+### generateDocument
+
+Storage is written first and the row second. Identical content is a no-op; changed content adds version `latest + 1`. Two concurrent calls for the same content write the same object key and one wins the unique index, so the loser re-reads instead of failing or duplicating. Old rows and objects are never deleted.
+
+```ts
+function generateDocument(ctx: Pick<Ctx, "platform" | "channel" | "now">, input: DocumentInput): Promise<GeneratedDocument>;
+```
+
+### generateOwnDocument
+
+Prints a document the shop added, for one order.
+
+```ts
+function generateOwnDocument(ctx: TemplateCtx, id: string, input: {
+  order: OrderView;
+  channelName: string;
+  store?: DocumentStore;
+}): Promise<DocumentResult>;
+```
+
+### generatePackingSlips
+
+A single printable document with one packing slip per order. Every slip is still rendered and versioned through `generateDocument`; only the pages are assembled here.
+
+```ts
+function generatePackingSlips(ctx: Pick<Ctx, "platform" | "channel" | "now">, input: {
+  orders: OrderView[];
+  channelName: string;
+  timezone?: string;
+  store?: DocumentStore;
+}): Promise<{
+  html: string;
+}>;
+```
+
+### generatePickList
+
+One list for the warehouse over several orders, in the order of the shelves.
+
+```ts
+function generatePickList(ctx: TemplateCtx, input: {
+  orders: OrderView[];
+  channelName: string;
+}): Promise<{
+  html: string;
+}>;
+```
+
+### getDocumentTemplate
+
+```ts
+function getDocumentTemplate(ctx: TemplateCtx, id: string): Promise<DocumentTemplateView>;
+```
+
+### labelsFor
+
+```ts
+function labelsFor(locale: DocumentLang): {
+  orderSummary: LocalizedString;
+  packingSlip: LocalizedString;
+  deliveryNote: LocalizedString;
+  shipTo: LocalizedString;
+  order: LocalizedString;
+  date: LocalizedString;
+  item: LocalizedString;
+  sku: LocalizedString;
+  shelf: LocalizedString;
+  qty: LocalizedString;
+  unitPrice: LocalizedString;
+  lineTotal: LocalizedString;
+  discount: LocalizedString;
+  shipping: LocalizedString;
+  paymentFee: LocalizedString;
+  tip: LocalizedString;
+  tax: LocalizedString;
+  personalized: LocalizedString;
+  total: LocalizedString;
+  signature: LocalizedString;
+  deliveryDate: LocalizedString;
+  returnLabel: LocalizedString;
+  returnNumber: LocalizedString;
+  customer: LocalizedString;
+  reason: LocalizedString;
+  status: LocalizedString;
+  returnTo: LocalizedString;
+  salesAgreement: LocalizedString;
+  seller: LocalizedString;
+  buyer: LocalizedString;
+  billTo: LocalizedString;
+  payment: LocalizedString;
+  pickList: LocalizedString;
+  nothingToPick: LocalizedString;
+  image: LocalizedString;
+  orders: LocalizedString;
+  tags: LocalizedString;
+};
+```
+
+### listDocumentTemplates
+
+The built-in documents, then the ones the shop added.
+
+```ts
+function listDocumentTemplates(ctx: TemplateCtx): Promise<DocumentTemplateSummary[]>;
+```
+
+### orderForBatch
+
+Personalized orders first; otherwise the caller's order is kept (stable partition).
+
+```ts
+function orderForBatch(orders: OrderView[]): OrderView[];
+```
+
+### previewDocument
+
+A document printed from a sample order, before it is saved.
+
+```ts
+function previewDocument(ctx: TemplateCtx, shop: Shop, content: {
+  html: string;
+} | {
+  fields: PickListField[];
+}): string;
+```
+
+### saveDocumentTemplate
+
+Changes a document; the first change of a built-in one makes the shop's own version of it.
+
+```ts
+function saveDocumentTemplate(ctx: TemplateCtx, id: string, { name, html, fields }: TemplateContent): Promise<DocumentTemplateView>;
+```
+
+## Errors and classes
+
+### DocumentTemplateError
+
+```ts
+class DocumentTemplateError extends DomainError<DocumentTemplateErrorCode> {
+  readonly code: DocumentTemplateErrorCode;
+  constructor(code: DocumentTemplateErrorCode, message: string);
+}
+```
+
+## Values
+
+### DEFAULT_PICK_LIST
+
+```ts
+const DEFAULT_PICK_LIST: PickListField[];
+```
+
+### PICK_LIST_FIELDS
+
+Columns a pick list can have.
+
+```ts
+const PICK_LIST_FIELDS: readonly ["shelf", "image", "name", "sku", "quantity", "orders", "tags"];
+```
+
+### documentLang
+
+Order language wins; one we have no texts in falls back to English.
+
+```ts
+const documentLang: (lang: string | null | undefined) => DocumentLang;
+```
+
+## Types
+
+### Agreement
+
+```ts
+type Agreement = {
+  html: string;
+  filename: string;
+};
+```
+
+### DocumentInput
+
+```ts
+type DocumentInput = {
+  kind: DocumentKind;
+  order: OrderView;
+  /** Customer-facing channel name printed in the header. */
+  channelName: string;
+  /** Channel IANA time zone for printed dates; empty or invalid falls back to UTC. */
+  timezone?: string;
+  /** Store address and logo from the settings; absent or empty prints nothing. */
+  store?: DocumentStore;
+  /** Order line id to its shelf names; printed on the packing slip. */
+  bins?: ReadonlyMap<string, string>;
+  /** The shop's own version of the document; absent prints the built-in one. */
+  template?: string;
+};
+```
+
+### DocumentKind
+
+```ts
+type DocumentKind = (typeof documentKinds)[number];
+```
+
+### DocumentLang
+
+```ts
+type DocumentLang = Locale;
+```
+
+### DocumentResult
+
+```ts
+type DocumentResult = {
+  html: string;
+  filename: string;
+};
+```
+
+### DocumentStore
+
+```ts
+type DocumentStore = {
+  address: string;
+  logoUrl: string | null;
+};
+```
+
+### DocumentTemplateErrorCode
+
+```ts
+type DocumentTemplateErrorCode = "INVALID_INPUT" | "NOT_FOUND";
+```
+
+### DocumentTemplateSummary
+
+```ts
+type DocumentTemplateSummary = {
+  /** The kind of a built-in document, or the id of one the shop added. */
+  id: string;
+  kind: BuiltInTemplate | "custom";
+  /** Only for one the shop added. */
+  name: string | null;
+  /** Whether a built-in one was changed. */
+  customized: boolean;
+  updatedAt: number | null;
+};
+```
+
+### DocumentTemplateView
+
+```ts
+type DocumentTemplateView = DocumentTemplateSummary & {
+  /** The body with its variables; `null` for the pick list. */
+  html: string | null;
+  /** Columns of the pick list, in order; `null` for the others. */
+  fields: PickListField[] | null;
+  variables: string[];
+};
+```
+
+### GeneratedDocument
+
+```ts
+type GeneratedDocument = {
+  html: string;
+  filename: string;
+  version: number;
+};
+```
+
+### Labels
+
+```ts
+type Labels = ReturnType<typeof labelsFor>;
+```
+
+### PickListField
+
+```ts
+type PickListField = (typeof PICK_LIST_FIELDS)[number];
+```
+
+### ReturnLabelInput
+
+The return fields the label prints; structurally a subset of the returns feature's view.
+
+```ts
+type ReturnLabelInput = {
+  publicId: string;
+  returnCode: string | null;
+  state: string;
+  reason: string | null;
+  createdAt: number;
+  lines: {
+    orderLinePublicId: string;
+    quantity: number;
+  }[];
+};
+```

@@ -1,0 +1,212 @@
+---
+title: "Çekirdek: Kayıtlar ve sağlık"
+description: "Günlükler, hata bildirimleri ve sağlık denetimi."
+sidebar:
+  label: "Kayıtlar ve sağlık"
+---
+
+```ts
+import { evaluateAlerts } from "@openmers/core"
+```
+
+## İşlevler
+
+### deadManHeartbeatKey
+
+Cache key of the last heartbeat for one channel (`null` = global).
+
+```ts
+function deadManHeartbeatKey(channelId?: number | null): string;
+```
+
+### evaluateAlerts
+
+Pure: the rules whose metric is present and strictly above its threshold.
+
+```ts
+function evaluateAlerts(metrics: AlertMetrics, rules?: readonly AlertRule[]): FiredAlert[];
+```
+
+### formatLogLine
+
+One JSON line; `fields` are spread last as the input shape documents. Never throws.
+
+```ts
+function formatLogLine(input: LogLineInput): string;
+```
+
+### logError
+
+The one place logging touches the console: format one structured line and write it to stderr. Callers pass a plain message and optional error/fields; personal data and secrets are masked.
+
+```ts
+function logError(message: string, error?: unknown, fields?: LogFields): void;
+```
+
+### redactPersonal
+
+Mask e-mail addresses, phone-like digit runs and bearer/sk&#95;/long tokens inside a free-text string.
+
+```ts
+function redactPersonal(text: string): string;
+```
+
+### redactUrlQuery
+
+Masks the values of the listed query parameters (case-insensitive) in a URL string.
+
+```ts
+function redactUrlQuery(url: string, keys: readonly string[]): string;
+```
+
+### runDeadManSwitch
+
+Timer job: record a heartbeat in the cache and, when a ping URL is configured, call it once. A missing URL is a no-op beyond the heartbeat; a failed or timed-out ping is logged and swallowed so a broken monitor never breaks the maintenance sweep.
+
+```ts
+function runDeadManSwitch(platform: Pick<Platform, "cache" | "db">, input: DeadManSwitchInput): Promise<DeadManSwitchResult>;
+```
+
+## Değerler
+
+### DEAD_MAN_HEARTBEAT_KEY
+
+Cache key prefix for the last-heartbeat value.
+
+```ts
+const DEAD_MAN_HEARTBEAT_KEY = "observability:dead_man_switch:heartbeat";
+```
+
+### DEAD_MAN_PING_TIMEOUT_MS
+
+Default request timeout for a single ping.
+
+```ts
+const DEAD_MAN_PING_TIMEOUT_MS = 5000;
+```
+
+### DEAD_MAN_PING_URL_KEY
+
+Setting that holds the external ping URL; an empty value keeps the switch silent.
+
+```ts
+const DEAD_MAN_PING_URL_KEY = "observability.deadManPingUrl";
+```
+
+### DEAD_MAN_SWITCH_TASK
+
+Maintenance task key used by `jobs/runMaintenanceOnce`.
+
+```ts
+const DEAD_MAN_SWITCH_TASK = "observability.dead_man_switch";
+```
+
+### DEFAULT_ALERT_RULES
+
+Default symptom rules and thresholds (observability doc, section 6).
+
+```ts
+const DEFAULT_ALERT_RULES: readonly AlertRule[];
+```
+
+## Türler
+
+### AlertMetrics
+
+Metric snapshot the evaluator reads; a missing metric never fires its rule.
+
+```ts
+type AlertMetrics = {
+  checkoutErrorRate5m?: number;
+  outboxOldestPendingMinutes?: number;
+  outboxDeadCount?: number;
+  reconciliationMissedOrders?: number;
+  ambiguousRefundOrStockExceptions?: number;
+  missedScheduledRuns?: number;
+  overdueInvoiceOrders?: number;
+  backupLagMinutes?: number;
+  catalogP95OverTargetRatio10m?: number;
+  /** Stock levels whose counters disagree with reservations or the movement ledger. */
+  stockCounterDrifts?: number;
+};
+```
+
+### AlertRule
+
+```ts
+type AlertRule = {
+  code: string;
+  metric: keyof AlertMetrics;
+  /** Fires when the metric is strictly greater than this value. */
+  above: number;
+  severity: AlertSeverity;
+};
+```
+
+### AlertSeverity
+
+```ts
+type AlertSeverity = "critical" | "warning" | "info";
+```
+
+### DeadManSwitchInput
+
+```ts
+type DeadManSwitchInput = {
+  now: number;
+  /** Channel whose settings override the global ones; global only when omitted. */
+  channelId?: number | null;
+  /** Ping request timeout in milliseconds. */
+  timeoutMs?: number;
+  /** Injected timer so tests can drive the timeout without waiting for the real clock. */
+  setTimer?: (fn: () => void, ms: number) => () => void;
+};
+```
+
+### DeadManSwitchResult
+
+```ts
+type DeadManSwitchResult = {
+  /** Epoch millis written as the last heartbeat. */
+  heartbeatAt: number;
+  /** `true` when a ping URL was configured and the request succeeded. */
+  pinged: boolean;
+  /** Present when a configured ping failed; the failure is logged and swallowed. */
+  error?: string;
+};
+```
+
+### FiredAlert
+
+```ts
+type FiredAlert = {
+  code: string;
+  severity: AlertSeverity;
+  value: number;
+  threshold: number;
+};
+```
+
+### LogFields
+
+```ts
+type LogFields = Record<string, unknown>;
+```
+
+### LogLevel
+
+```ts
+type LogLevel = "debug" | "info" | "warn" | "error";
+```
+
+### LogLineInput
+
+```ts
+type LogLineInput = {
+  level: LogLevel | (string & {});
+  message: string;
+  error?: unknown;
+  fields?: LogFields;
+  now?: number | Date;
+};
+```

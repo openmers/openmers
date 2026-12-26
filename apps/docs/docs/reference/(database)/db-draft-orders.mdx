@@ -1,0 +1,29 @@
+---
+title: "Tables: Draft orders"
+description: "draft_orders"
+sidebar:
+  label: "Draft orders"
+---
+
+## draft_orders
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `seq` | integer |  | counts up over all channels; shown as D-1 |
+| `cart_id` | integer | → `carts.id` |  |
+| `return_id` | integer | may be empty, → `returns.id` | the replacement for what this return brings back; such a return is not refunded |
+| `note` | text | may be empty | for the shop only |
+| `sent_at` | integer | may be empty | when the payment link was last e-mailed |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `draft_orders_public_id_uq`: `public_id` (unique)
+- `draft_orders_seq_uq`: `seq` (unique)
+- `draft_orders_cart_uq`: `cart_id` (unique)
+- `draft_orders_return_uq`: `return_id` (unique)
+- `draft_orders_channel_idx`: `channel_id`, `seq`

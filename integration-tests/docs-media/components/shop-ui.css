@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "../../../packages/shop-ui/src/theme.css";
+@source "../../../packages/shop-ui/src";
+@source "../../../packages/shop-ui/playground/docs";
+@source "./main.tsx";

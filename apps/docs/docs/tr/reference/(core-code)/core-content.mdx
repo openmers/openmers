@@ -1,0 +1,164 @@
+---
+title: "Çekirdek: İçerik türleri"
+description: "Kendi içerik türleriniz ve kayıtları."
+sidebar:
+  label: "İçerik türleri"
+---
+
+```ts
+import { createContentEntry } from "@openmers/core"
+```
+
+## İşlevler
+
+### createContentEntry
+
+```ts
+function createContentEntry(ctx: ContentCtx, input: EntryInput & {
+  typeId: string;
+}): Promise<ContentEntry>;
+```
+
+### createContentType
+
+```ts
+function createContentType(ctx: ContentCtx, input: {
+  name: string;
+  handle?: string;
+}): Promise<ContentType>;
+```
+
+### deleteContentEntry
+
+What still points at the entry simply stops showing it.
+
+```ts
+function deleteContentEntry(ctx: ContentCtx, id: string): Promise<void>;
+```
+
+### deleteContentType
+
+Only an empty type nothing points at can go; its own fields go with it.
+
+```ts
+function deleteContentType(ctx: ContentCtx, id: string): Promise<void>;
+```
+
+### getContentEntry
+
+```ts
+function getContentEntry(db: Db, id: string): Promise<ContentEntry>;
+```
+
+### getContentType
+
+```ts
+function getContentType(db: Db, id: string): Promise<ContentType>;
+```
+
+### listContentEntries
+
+Entries of one type, newest first; `q` matches the name or the handle.
+
+```ts
+function listContentEntries(db: Db, input: {
+  typeId: string;
+  q?: string;
+  cursor?: string;
+  limit: number;
+}): Promise<{
+  items: ContentEntry[];
+  nextCursor: string | null;
+}>;
+```
+
+### listContentTypes
+
+```ts
+function listContentTypes(db: Db): Promise<ContentType[]>;
+```
+
+### renameContentType
+
+```ts
+function renameContentType(ctx: ContentCtx, id: string, name: string): Promise<ContentType>;
+```
+
+### updateContentEntry
+
+```ts
+function updateContentEntry(ctx: ContentCtx, input: {
+  id: string;
+  version: number;
+  patch: Partial<EntryInput>;
+}): Promise<ContentEntry>;
+```
+
+## Hatalar ve sınıflar
+
+### ContentError
+
+```ts
+class ContentError extends DomainError<ContentErrorCode> {
+  readonly code: ContentErrorCode;
+  constructor(code: ContentErrorCode, message: string);
+}
+```
+
+## Türler
+
+### ContentCtx
+
+```ts
+type ContentCtx = Pick<Ctx, "platform" | "actor" | "now" | "requestId">;
+```
+
+### ContentEntry
+
+```ts
+type ContentEntry = {
+  id: string;
+  typeId: string;
+  handle: string;
+  name: string;
+  status: EntryStatus;
+  customFields: Record<string, unknown>;
+  version: number;
+  updatedAt: number;
+};
+```
+
+### ContentErrorCode
+
+```ts
+type ContentErrorCode = "CONTENT_NOT_FOUND" | "CONTENT_CONFLICT" | "CONTENT_IN_USE";
+```
+
+### ContentType
+
+```ts
+type ContentType = {
+  id: `cty_${string}`;
+  handle: string;
+  name: string;
+  entries: number;
+};
+```
+
+### EntryInput
+
+```ts
+type EntryInput = {
+  name: string;
+  /** Missing means "make one from the name". */
+  handle?: string;
+  status?: EntryStatus;
+  customFields?: Record<string, unknown>;
+};
+```
+
+### EntryStatus
+
+```ts
+type EntryStatus = "draft" | "active";
+```

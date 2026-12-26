@@ -1,0 +1,27 @@
+---
+title: "Tablolar: Mağaza kredisi"
+description: "store_credit_entries"
+sidebar:
+  label: "Mağaza kredisi"
+---
+
+## store_credit_entries
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `amount` | integer |  | minor units, signed |
+| `currency` | text |  |  |
+| `reason` | text |  |  |
+| `order_id` | integer | boş olabilir, → `orders.id` |  |
+| `app` | text | boş olabilir | the shop's own app that gave it; empty for people and orders |
+| `created_by` | integer | boş olabilir, → `admin_users.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `store_credit_entries_public_id_uq`: `public_id` (tek)
+- `store_credit_entries_customer_idx`: `customer_id`, `created_at`

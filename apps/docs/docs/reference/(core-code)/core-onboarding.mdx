@@ -1,0 +1,124 @@
+---
+title: "Core: First steps"
+description: "The list of tasks of a new shop."
+sidebar:
+  label: "First steps"
+---
+
+```ts
+import { readSetupChecklist } from "@openmers/core"
+```
+
+## Functions
+
+### pendingSteps
+
+Pending keys in checklist order; pure so the query, API and tests share one rule.
+
+```ts
+function pendingSteps(steps: readonly SetupStep[]): SetupStepKey[];
+```
+
+### readGoals
+
+Ways to grow a running shop, each a few tasks; done is read from what the shop has, never ticked.
+
+```ts
+function readGoals(p: Pick<Platform, "db">, channel: {
+  id: number;
+  langs: readonly string[];
+}): Promise<({
+  key: "conversion";
+  tasks: ({
+    key: "promotion";
+    done: boolean;
+  } | {
+    key: "cart_reminder";
+    done: boolean;
+  } | {
+    key: "welcome_mail";
+    done: boolean;
+  })[];
+} | {
+  key: "abroad";
+  tasks: ({
+    key: "language";
+    done: boolean;
+  } | {
+    key: "market";
+    done: boolean;
+  } | {
+    key: "currency";
+    done: boolean;
+  })[];
+} | {
+  key: "returning";
+  tasks: ({
+    key: "group";
+    done: boolean;
+  } | {
+    key: "campaign";
+    done: boolean;
+  } | {
+    key: "win_back_mail";
+    done: boolean;
+  })[];
+})[]>;
+```
+
+### readSetupChecklist
+
+Setup checklist for one channel: which first-run steps are done and which are still pending.
+
+```ts
+function readSetupChecklist(p: Pick<Platform, "db">, input: SetupChecklistInput): Promise<SetupChecklist>;
+```
+
+## Values
+
+### SETUP_STEP_KEYS
+
+Store setup checklist keys, in the order the dashboard lists them.
+
+```ts
+const SETUP_STEP_KEYS: readonly ["payment_method", "shipping_method", "product", "tax", "price_list", "domain", "email"];
+```
+
+## Types
+
+### SetupChecklist
+
+```ts
+type SetupChecklist = {
+  steps: SetupStep[];
+  pending: SetupStepKey[];
+};
+```
+
+### SetupChecklistInput
+
+```ts
+type SetupChecklistInput = {
+  /** Internal id of the request channel. */
+  channelId: number;
+  /** Whether the API has an e-mail provider (notification config is injected, not a DB row). */
+  emailConfigured: boolean;
+};
+```
+
+### SetupStep
+
+One checklist step and whether it is configured for the request channel.
+
+```ts
+type SetupStep = {
+  key: SetupStepKey;
+  done: boolean;
+};
+```
+
+### SetupStepKey
+
+```ts
+type SetupStepKey = (typeof SETUP_STEP_KEYS)[number];
+```

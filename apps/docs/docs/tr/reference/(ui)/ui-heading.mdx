@@ -1,0 +1,32 @@
+---
+title: "Heading"
+description: "Sayfanın veya bölümün başlığı."
+sidebar:
+  label: "Heading"
+---
+
+![Heading](/components/ui-heading.webp)
+
+## Örnek
+
+```tsx
+import { Heading } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-2">
+      <Heading level="h1">Orders</Heading>
+      <Heading level="h2">Shipping</Heading>
+      <Heading level="h3">Tracking number</Heading>
+    </div>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Heading
+
+```ts
+function Heading(props: ComponentProps<"h1"> & HeadingVariants): JSX.Element;
+```

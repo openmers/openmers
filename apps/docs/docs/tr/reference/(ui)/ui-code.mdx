@@ -1,0 +1,30 @@
+---
+title: "Code"
+description: "Cümle içinde kod sözcüğü."
+sidebar:
+  label: "Code"
+---
+
+![Code](/components/ui-code.webp)
+
+## Örnek
+
+```tsx
+import { Code, Text } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <Text>
+      Put the key into <Code>OPENMERS_KEK</Code>.
+    </Text>
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### Code
+
+```ts
+function Code(props: ComponentProps<"code">): JSX.Element;
+```

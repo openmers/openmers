@@ -1,0 +1,90 @@
+---
+title: "Tablolar: Seçenekler ve varyantlar"
+description: "option_value_translations, option_values, product_assets, product_option_translations, product_options, variant_option_values"
+sidebar:
+  label: "Seçenekler ve varyantlar"
+---
+
+## option_value_translations
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `option_value_id` | integer | anahtar, → `option_values.id` |  |
+| `lang` | text | anahtar |  |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## option_values
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `option_id` | integer | → `product_options.id` |  |
+| `code` | text |  |  |
+| `position` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `option_values_code_uq`: `option_id`, `code` (tek)
+- `option_values_position_idx`: `option_id`, `position`
+- `option_values_id_option_uq`: `id`, `option_id` (tek)
+
+## product_assets
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `product_id` | integer | → `products.id` |  |
+| `variant_id` | integer | boş olabilir, → `product_variants.id` |  |
+| `option_value_id` | integer | boş olabilir, → `option_values.id` |  |
+| `asset_id` | integer | → `media.id` |  |
+| `position` | integer |  |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `product_assets_product_idx`: `product_id`, `position`
+- `product_assets_asset_idx`: `asset_id`
+
+## product_option_translations
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `option_id` | integer | anahtar, → `product_options.id` |  |
+| `lang` | text | anahtar |  |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## product_options
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `product_id` | integer | → `products.id` |  |
+| `code` | text |  |  |
+| `position` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `product_options_code_uq`: `product_id`, `code` (tek)
+- `product_options_position_idx`: `product_id`, `position`
+
+## variant_option_values
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `variant_id` | integer | anahtar, → `product_variants.id` |  |
+| `option_id` | integer | → `option_values.option_id` |  |
+| `option_value_id` | integer | anahtar, → `option_values.id` |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `variant_option_values_option_uq`: `variant_id`, `option_id` (tek)
+- `variant_option_values_value_idx`: `option_value_id`, `variant_id`
