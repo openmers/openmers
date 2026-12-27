@@ -4,9 +4,11 @@ import type { MenuLink } from "../../../lib/menus"
 type Props = {
   items: MenuLink[]
   label: string
+  /** Sub-items open over the page, on hover or when the keyboard reaches them. */
+  dropdown?: boolean
   class?: string
 }
-const { items, label, class: className } = Astro.props
+const { items, label, dropdown = false, class: className } = Astro.props
 const trim = (path: string) => path.replace(/\/+$/, "") || "/"
 const currentPath = trim(Astro.originPathname)
 /** `aria-current="page"` for a same-origin link pointing at the current path. */
@@ -27,22 +29,49 @@ const ariaCurrent = (href: string) => {
     <nav aria-label={label} class={className}>
       <ul class="flex flex-wrap items-start gap-x-6 gap-y-2">
         {items.map((item) => (
-          <li>
+          <li class="group/item relative">
             <a
               href={item.href}
               aria-current={ariaCurrent(item.href)}
-              class="text-sm uppercase text-muted-foreground hover:text-foreground"
+              class="inline-flex items-center gap-1 text-sm uppercase text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground"
             >
               {Astro.locals.own(item.label)}
+              {dropdown && item.children.length > 0 && (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  class="size-3.5"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              )}
             </a>
             {item.children.length > 0 && (
-              <ul class="mt-2 flex flex-col gap-1">
+              <ul
+                class:list={
+                  dropdown
+                    ? // the see-through top edge keeps the list open on the way down to it
+                      "invisible absolute start-0 top-full z-20 -ms-3 min-w-44 border-t-8 border-transparent opacity-0 transition-opacity group-focus-within/item:visible group-focus-within/item:opacity-100 group-hover/item:visible group-hover/item:opacity-100"
+                    : "mt-2 flex flex-col gap-1"
+                }
+              >
                 {item.children.map((child) => (
-                  <li>
+                  <li
+                    class:list={
+                      dropdown &&
+                      "border-x border-border bg-popover first:rounded-t-md first:border-t first:pt-1 last:rounded-b-md last:border-b last:pb-1 last:shadow-md"
+                    }
+                  >
                     <a
                       href={child.href}
                       aria-current={ariaCurrent(child.href)}
-                      class="text-sm text-muted-foreground hover:text-foreground"
+                      class:list={[
+                        "text-sm text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground",
+                        dropdown && "mx-1 block rounded-sm px-2 py-1.5 hover:bg-accent",
+                      ]}
                     >
                       {Astro.locals.own(child.label)}
                     </a>

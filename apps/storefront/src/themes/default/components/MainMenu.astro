@@ -1,0 +1,29 @@
+---
+import type { MenuLink } from "../../../lib/menus"
+import { m } from "../../../paraglide/messages.js"
+import MenuNav from "./MenuNav.astro"
+
+type Props = { items: MenuLink[]; label: string }
+const { items, label } = Astro.props
+---
+
+<!-- Phones have no hover: the whole menu folds into one row there. -->
+<details class="group md:hidden">
+  <summary
+    class="flex w-fit cursor-pointer list-none items-center gap-2 text-sm uppercase text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden"
+  >
+    {m.menu()}
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      class="size-4 transition-transform group-open:rotate-180"
+    >
+      <path d="m6 9 6 6 6-6"></path>
+    </svg>
+  </summary>
+  <MenuNav items={items} label={label} class="pt-4" />
+</details>
+<MenuNav items={items} label={label} dropdown class="hidden md:block" />

@@ -111,7 +111,7 @@ export async function loadCollectionPage(
     collection,
     cards,
     filters,
-    facets: groupFacets(counts.items, filters.facets),
+    facets: groupFacets(counts.items, filters.facets, lang),
     nextPagePath: list.nextCursor
       ? withCatalogFilters(basePath, filters, list.nextCursor)
       : undefined,

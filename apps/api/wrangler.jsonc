@@ -67,7 +67,9 @@
     "consumers": [
       {
         "queue": "openmers-jobs",
-        "max_batch_size": 1
+        "max_batch_size": 1,
+        // More at once overload the database when many products change together.
+        "max_concurrency": 2
       }
     ]
   },

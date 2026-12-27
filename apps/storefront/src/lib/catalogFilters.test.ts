@@ -117,6 +117,25 @@ describe("facet grouping", () => {
     ])
   })
 
+  it("shows the written names and sorts them in the shop's language", () => {
+    const row = { facet: "kullanim", facetName: "Kullanım", count: 1 }
+    const [group] = groupFacets(
+      [
+        { ...row, value: "yun", valueName: "Yün" },
+        { ...row, value: "gunluk", valueName: "Günlük" },
+        { ...row, value: "canta", valueName: "Çanta" },
+      ],
+      ["kullanim:gunluk"],
+      "tr",
+    )
+    expect(group?.label).toBe("Kullanım")
+    expect(group?.options.map((option) => [option.label, option.checked])).toEqual([
+      ["Çanta", false],
+      ["Günlük", true],
+      ["Yün", false],
+    ])
+  })
+
   it("ignores malformed count rows", () => {
     const groups = groupFacets(
       [

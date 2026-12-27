@@ -134,7 +134,7 @@ export async function handleSearchPage(Astro: SearchPageContext): Promise<Search
       api.catalog.facets(countsInput),
     ])
     cards = await loadRatedCards(api, result.items, lang, defaultLang)
-    facets = groupFacets(counts.items, filters.facets)
+    facets = groupFacets(counts.items, filters.facets, lang)
     if (result.nextCursor) {
       nextPagePath = withCatalogFilters(
         searchResultsPath(lang, defaultLang, query),
@@ -144,7 +144,7 @@ export async function handleSearchPage(Astro: SearchPageContext): Promise<Search
     }
   } else if (hasCatalogFilters(filters)) {
     // Filter options are still useful before a term is typed, so the form can be filled in.
-    facets = groupFacets((await api.catalog.facets(countsInput)).items, filters.facets)
+    facets = groupFacets((await api.catalog.facets(countsInput)).items, filters.facets, lang)
   }
 
   return {

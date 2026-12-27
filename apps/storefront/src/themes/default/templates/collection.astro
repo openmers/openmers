@@ -98,21 +98,26 @@ const breadcrumbLd = jsonLdScript([
       </nav>
     )
   }
-  {
-    collection.image && (
-      <img
-        src={collection.image.url}
-        alt={collection.image.alt ?? collection.title}
-        class="mb-6 aspect-[3/1] w-full rounded-lg border border-border object-cover"
-      />
-    )
-  }
-  <h1 class="text-3xl font-semibold mb-3">{collection.title}</h1>
-  {
-    collection.description && (
-      <RichText html={collection.description} class="rich-text mb-6 text-muted-foreground" />
-    )
-  }
+  <div class="mb-6 flex flex-wrap items-center gap-6">
+    {
+      /* Never cut: a square picture stands beside the title, a wide one goes above it. */
+      collection.image && (
+        <img
+          src={collection.image.url}
+          alt={collection.image.alt ?? collection.title}
+          class="h-32 w-auto max-w-full rounded-lg border border-border object-contain md:h-56"
+        />
+      )
+    }
+    <div class="flex-1 basis-40 md:basis-80">
+      <h1 class="text-3xl font-semibold">{collection.title}</h1>
+      {
+        collection.description && (
+          <RichText html={collection.description} class="rich-text mt-3 text-muted-foreground" />
+        )
+      }
+    </div>
+  </div>
   <CustomFields fields={collection.fields} lang={lang} class="mb-6" />
   <Card as="form" size="sm" method="get" action={canonicalPath} class="mb-8">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto] md:items-end">

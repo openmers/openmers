@@ -10,6 +10,10 @@ Notable changes, newest first. Every commit is on [GitHub](https://github.com/op
 
 ## Not released yet
 
+- Sub-items of the shop's main [menu](/settings/menus) open on hover or with the keyboard instead of always standing under it. On a phone the menu folds into one row.
+- The [filters](/store/facets) of the shop show the names you wrote for facets and values. Before, they showed the codes. Developers find them as `facetName` and `valueName` in `catalog.facets`.
+- The picture of a collection is no longer enlarged and cut on its page.
+- On Cloudflare, at most two background jobs run at once, so adding many products no longer overloads the database as easily. Run the [deploy command](/hosting/cloudflare) again to get this.
 - Fields that look up products, variants, collections and other records open a list over the page, so nothing moves while you search. Products and variants show their pictures, the arrow keys and Enter work, and a red bin removes a choice. This covers [promotions](/store/promotions), menus, delivery rules, custom fields, orders, draft orders, stock orders and sets.
 - The [default currency](/settings/channels#how-do-you-change-the-default-currency) of a shop with orders can change. A page shows first what happens to prices, shipping fees and discounts, and which products have no price yet. The old currency can go too, and past orders keep theirs.
 - [Promotions](/store/promotions) say how buyers get them: with a code, with one-time codes or by themselves. The cart and the checkout list each discount with its code, or with its name if it applies by itself, so check the names of your automatic promotions. New are a link that puts a code in the cart, an amount that comes off once per order, a minimum that counts only the discounted products, discounts for some countries, tags, and turning several on or off at once.

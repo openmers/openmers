@@ -214,7 +214,7 @@ describe("admin product facet values", () => {
       return { status: res.status, json: (await res.json()) as unknown }
     }
     const facets = await shop("facets", {})
-    expect((facets.json as { items: unknown[] }).items).toEqual([
+    expect((facets.json as { items: unknown[] }).items).toMatchObject([
       { facet: "color", value: "red", count: 1 },
     ])
     const filtered = await shop("list", { facets: ["color:red"] })

@@ -102,7 +102,13 @@ export function facetLabel(code: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-export type FacetCount = { facet: string; value: string; count: number }
+export type FacetCount = {
+  facet: string
+  value: string
+  facetName?: string | null
+  valueName?: string | null
+  count: number
+}
 export type FacetOption = {
   /** `facetCode:valueCode`, the form value and the URL parameter. */
   ref: string
@@ -120,42 +126,38 @@ export type FacetGroup = { code: string; label: string; options: FacetOption[] }
 export function groupFacets(
   items: readonly FacetCount[],
   selected: readonly string[],
+  lang?: string,
 ): FacetGroup[] {
-  const groups = new Map<string, Map<string, number>>()
-  const add = (facet: string, value: string, count: number) => {
-    let values = groups.get(facet)
-    if (!values) {
-      values = new Map()
-      groups.set(facet, values)
-    }
-    values.set(value, (values.get(value) ?? 0) + count)
+  const groups = new Map<string, FacetGroup>()
+  const add = (item: FacetCount) => {
+    const { facet, value } = item
+    const label = item.facetName?.trim() || facetLabel(facet)
+    const group = groups.get(facet) ?? { code: facet, label, options: [] }
+    groups.set(facet, group)
+    const ref = `${facet}:${value}`
+    const known = group.options.find((option) => option.ref === ref)
+    if (known) known.count += item.count
+    else
+      group.options.push({
+        ref,
+        value,
+        label: item.valueName?.trim() || facetLabel(value),
+        count: item.count,
+        checked: selected.includes(ref),
+      })
   }
   for (const item of items) {
-    if (!/^[a-z0-9_-]{1,64}$/i.test(item.facet) || !/^[a-z0-9_-]{1,64}$/i.test(item.value)) continue
-    add(item.facet, item.value, Math.max(0, Math.trunc(item.count)))
+    if (!FACET_REF.test(`${item.facet}:${item.value}`)) continue
+    add({ ...item, count: Math.max(0, Math.trunc(item.count)) })
   }
-  const selectedSet = new Set(selected)
   for (const ref of selected) {
     const separator = ref.indexOf(":")
     if (separator <= 0) continue
-    add(ref.slice(0, separator), ref.slice(separator + 1), 0)
+    add({ facet: ref.slice(0, separator), value: ref.slice(separator + 1), count: 0 })
   }
-  return [...groups.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([code, values]) => ({
-      code,
-      label: facetLabel(code),
-      options: [...values.entries()]
-        .sort(([a], [b]) => facetLabel(a).localeCompare(facetLabel(b)) || a.localeCompare(b))
-        .map(([value, count]) => {
-          const ref = `${code}:${value}`
-          return {
-            ref,
-            value,
-            label: facetLabel(value),
-            count,
-            checked: selectedSet.has(ref),
-          }
-        }),
-    }))
+  const byLabel = <T extends { label: string }>(a: T, b: T) =>
+    a.label.localeCompare(b.label, lang, { numeric: true })
+  return [...groups.values()]
+    .sort(byLabel)
+    .map((group) => ({ ...group, options: group.options.sort(byLabel) }))
 }

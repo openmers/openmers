@@ -86,18 +86,28 @@ describe("shop catalog search facets and sort", () => {
   it("computes facet counts for the search hits", async () => {
     const { h } = await seedTwoProducts()
 
+    const red = { facetName: "Color", valueName: "Deep red" }
+    h.sqlite.write.exec(`
+      INSERT INTO facet_translations (facet_id, lang, name, created_at, updated_at)
+        VALUES (1, 'tr', 'Renk', 0, 0), (1, 'en', 'Color', 0, 0);
+      INSERT INTO facet_value_translations (facet_value_id, lang, name, created_at, updated_at)
+        VALUES (1, 'en', 'Deep red', 0, 0);`)
     const counts = await h.call("facets", { q: "lamp" })
     expect(counts.status).toBe(200)
     expect(counts.json.items).toEqual(
       expect.arrayContaining([
-        { facet: "color", value: "red", count: 1 },
-        { facet: "color", value: "blue", count: 1 },
+        { facet: "color", value: "red", ...red, count: 1 },
+        { facet: "color", value: "blue", facetName: "Color", valueName: null, count: 1 },
       ]),
     )
 
     // Counts follow the selected filters, like the collection page.
     const narrowed = await h.call("facets", { q: "lamp", facets: ["color:red"] })
-    expect(narrowed.json.items).toEqual([{ facet: "color", value: "red", count: 1 }])
+    expect(narrowed.json.items).toEqual([{ facet: "color", value: "red", ...red, count: 1 }])
+
+    // A chosen value stays, by name, when nothing is left.
+    const none = await h.call("facets", { q: "zzz", facets: ["color:red"] })
+    expect(none.json.items).toEqual([{ facet: "color", value: "red", ...red, count: 0 }])
 
     const miss = await h.call("facets", { q: "lamp", facets: ["color:green"] })
     expect(miss.json.items).toEqual([])

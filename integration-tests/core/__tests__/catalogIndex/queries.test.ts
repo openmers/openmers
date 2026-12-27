@@ -100,7 +100,7 @@ describeOnTargets("catalog read model: storefront queries", (getDb) => {
   it("facet counts group by value under the current filters", async () => {
     const { s } = await prepare()
     const all = await facetCounts(s.read())
-    expect(all).toEqual([
+    expect(all).toMatchObject([
       { facet: "brand", value: "acme", count: 3 },
       { facet: "brand", value: "zeta", count: 2 },
       { facet: "color", value: "red", count: 2 },

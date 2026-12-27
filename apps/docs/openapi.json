@@ -1645,6 +1645,18 @@
                 "value": {
                   "type": "string"
                 },
+                "facetName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "valueName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "count": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -1654,6 +1666,8 @@
               "required": [
                 "facet",
                 "value",
+                "facetName",
+                "valueName",
                 "count"
               ],
               "additionalProperties": false

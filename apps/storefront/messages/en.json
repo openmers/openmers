@@ -558,5 +558,6 @@
   "that_order_no_longer_waits": "That order no longer waits for an answer.",
   "waiting_for_approval": "Waiting for approval",
   "your_company_has_to_approve_first": "Your company has to approve this order first.",
-  "this_code_saves_nothing_on_this_cart": "{codes} takes nothing off this cart. Something it needs is missing, or you already have a better discount."
+  "this_code_saves_nothing_on_this_cart": "{codes} takes nothing off this cart. Something it needs is missing, or you already have a better discount.",
+  "menu": "Menu"
 }

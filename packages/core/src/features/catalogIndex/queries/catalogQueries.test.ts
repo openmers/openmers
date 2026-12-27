@@ -224,23 +224,24 @@ describeOnTargets("catalog index queries", (getDb) => {
   it("facetCounts: grouped counts, narrowed by filter, search term and channel", async () => {
     const { ctxFor, otherChannelId } = await prepare(getDb)
     const ctx = ctxFor(1)
+    const unnamed = { facetName: null, valueName: null }
     expect(await facetCounts(ctx)).toEqual([
-      { facet: "brand", value: "acme", count: 2 },
-      { facet: "brand", value: "zeta", count: 1 },
-      { facet: "color", value: "red", count: 1 },
+      { facet: "brand", value: "acme", ...unnamed, count: 2 },
+      { facet: "brand", value: "zeta", ...unnamed, count: 1 },
+      { facet: "color", value: "red", ...unnamed, count: 1 },
     ])
     expect(await facetCounts(ctx, { facets: ["color:red"] })).toEqual([
-      { facet: "brand", value: "acme", count: 1 },
-      { facet: "color", value: "red", count: 1 },
+      { facet: "brand", value: "acme", ...unnamed, count: 1 },
+      { facet: "color", value: "red", ...unnamed, count: 1 },
     ])
     expect(await facetCounts(ctx, { facets: ["brand:missing"] })).toEqual([])
     expect(await facetCounts(ctx, { q: "lamp" })).toEqual([
-      { facet: "brand", value: "acme", count: 1 },
-      { facet: "color", value: "red", count: 1 },
+      { facet: "brand", value: "acme", ...unnamed, count: 1 },
+      { facet: "color", value: "red", ...unnamed, count: 1 },
     ])
     expect(await facetCounts(ctx, { q: "   " })).toEqual([])
     expect(await facetCounts(ctxFor(otherChannelId))).toEqual([
-      { facet: "brand", value: "acme", count: 1 },
+      { facet: "brand", value: "acme", ...unnamed, count: 1 },
     ])
   })
 })

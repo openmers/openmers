@@ -143,7 +143,16 @@ export const shopCatalog = {
   /** Facet value counts; `q` narrows them to the product hits of a search query. */
   facets: procedure.input(z.object({ ...filters, q: searchTerm.optional() })).output(
     z.object({
-      items: z.array(z.object({ facet: z.string(), value: z.string(), count: z.number().int() })),
+      items: z.array(
+        z.object({
+          facet: z.string(),
+          value: z.string(),
+          /** Names in the language of the request; null when none is written. */
+          facetName: z.string().nullable(),
+          valueName: z.string().nullable(),
+          count: z.number().int(),
+        }),
+      ),
     }),
   ),
   search: procedure

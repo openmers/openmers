@@ -15,6 +15,7 @@ import { siteOrigin } from "../../lib/siteOrigin"
 import { themeVarsStyle as buildThemeVarsStyle } from "../../lib/themeVarsStyle"
 import AppParts from "./components/AppParts.astro"
 import CustomerEvents from "./components/CustomerEvents.astro"
+import MainMenu from "./components/MainMenu.astro"
 import MenuNav from "./components/MenuNav.astro"
 import Input from "./components/ui/Input.astro"
 import VisitBeacon from "./components/VisitBeacon.astro"
@@ -194,7 +195,7 @@ const others = languages
       </div>
       {menus.main.length > 0 && (
         <div class="mx-auto max-w-6xl px-4 pb-4">
-          <MenuNav items={menus.main} label={m.main()} />
+          <MainMenu items={menus.main} label={m.main()} />
         </div>
       )}
     </header>
