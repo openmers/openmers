@@ -13,3 +13,14 @@ onlyBuiltDependencies:
 
 # drizzle-orm tek örnekte çözülsün (better-auth + db aynı tipleri görsün).
 dedupePeerDependents: true
+
+# A version published less than seven days ago is not installed: most hijacked packages are found
+# and taken down before that. An urgent fix goes into `minimumReleaseAgeExclude` by name.
+minimumReleaseAge: 10080
+
+# Fixed versions their parents do not ask for yet; drop a line once `pnpm audit` is quiet without it.
+overrides:
+  "svgo>css-select": ^7.0.0
+  "svgo>css-what": ^8.1.0
+  "domutils": ^4.1.0
+  "@esbuild-kit/core-utils>esbuild": ^0.25.0

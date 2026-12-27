@@ -23,6 +23,7 @@
     "check:size": "sh scripts/check-file-size.sh",
     "check:migrations": "sh scripts/check-migrations.sh",
     "check:deploy": "node scripts/cloudflare-config.selftest.mjs && node scripts/backup.selftest.mjs",
+    "check:packages": "pnpm audit --audit-level=high --ignore-registry-errors && pnpm --dir apps/docs audit --audit-level=high --ignore-registry-errors",
     "check:deps": "node scripts/check-feature-deps.selftest.mjs && node scripts/check-feature-deps.mjs",
     "check:messages": "node scripts/check-messages.mjs",
     "docs:reference": "apps/api/node_modules/.bin/tsx scripts/docs-reference.ts",

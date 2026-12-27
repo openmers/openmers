@@ -46,6 +46,15 @@ Ardından alan adınızda `/admin` sayfasını hemen açıp sahip hesabını olu
 </Step>
 </Steps>
 
+## Hazır imaj nasıl kontrol edilir?
+
+`ghcr.io/openmers/openmers` imajları bir sonraki sürümden itibaren GitHub'da imzalanır ve içindeki paketlerin listesini taşır. İmajı çalıştırmadan önce bizim kodumuzdan üretildiğini kontrol edin:
+
+```bash
+gh attestation verify oci://ghcr.io/openmers/openmers:latest --repo openmers/openmers
+docker buildx imagetools inspect ghcr.io/openmers/openmers:latest --format '{{ json .SBOM }}'
+```
+
 ## Yedek hedefi yazılmazsa ne olur?
 
 Mağaza açılır ve kayıtlara bir uyarı yazar. Bilerek yedeksiz çalışmak için `OPENMERS_BACKUP=off` yazın.

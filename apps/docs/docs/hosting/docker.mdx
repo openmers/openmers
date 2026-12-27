@@ -46,6 +46,15 @@ Then open `/admin` on your domain and create the owner account right away. Whoev
 </Step>
 </Steps>
 
+## How do you check a ready-made image?
+
+Images from `ghcr.io/openmers/openmers` are signed on GitHub from the next release on and carry the list of packages inside them. Check that an image was built from our code before you run it:
+
+```bash
+gh attestation verify oci://ghcr.io/openmers/openmers:latest --repo openmers/openmers
+docker buildx imagetools inspect ghcr.io/openmers/openmers:latest --format '{{ json .SBOM }}'
+```
+
 ## What happens without a backup target?
 
 The shop starts and logs a warning. Set `OPENMERS_BACKUP=off` to run without backups on purpose.

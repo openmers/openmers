@@ -1,0 +1,16 @@
+version: 2
+# Requests only: nothing merges by itself. A version waits seven days here too; security fixes do not.
+updates:
+  - package-ecosystem: npm
+    directories: ["/", "/apps/docs"]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 5
+    groups:
+      small-steps: { update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ["*"] }

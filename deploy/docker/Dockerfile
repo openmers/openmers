@@ -9,27 +9,15 @@ RUN corepack enable
 WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile \
- && pnpm --filter @openmers/api-app --filter @openmers/storefront-app --filter @openmers/admin-app build
-
-# The server bundles leave these packages out; the runtime image installs them in the versions the apps
-# ask for. better-sqlite3 ships prebuilt binaries for linux; no compiler needed.
-FROM node:22-slim AS deps
-WORKDIR /deps
-COPY apps/api/package.json api.json
-COPY apps/storefront/package.json storefront.json
-RUN node -e ' \
-      const all = { ...require("./storefront.json").dependencies, ...require("./api.json").dependencies }; \
-      const kept = ["better-sqlite3", "@hono/node-server", "hono", "undici", "zod", "markdown-it"]; \
-      const dependencies = Object.fromEntries(kept.map((name) => [name, all[name]])); \
-      require("fs").writeFileSync("package.json", JSON.stringify({ private: true, dependencies }))' \
- && npm install --omit=dev --ignore-scripts --no-audit --no-fund
+ && pnpm --filter @openmers/api-app --filter @openmers/storefront-app --filter @openmers/admin-app build \
+ && node deploy/docker/runtime-deps.mjs /deps
 
 FROM node:22-slim
 COPY --from=litestream/litestream:0.3 /usr/local/bin/litestream /usr/local/bin/litestream
 WORKDIR /app
 # The ESM bundle needs `"type": "module"`; nothing else is required at runtime.
 RUN printf '{"type":"module","private":true}\n' > /app/package.json
-COPY --from=deps /deps/node_modules ./node_modules
+COPY --from=build /deps/node_modules ./node_modules
 COPY --from=build /repo/apps/api/dist ./dist
 COPY --from=build /repo/apps/storefront/dist ./storefront
 COPY --from=build /repo/apps/admin/dist ./admin
@@ -43,7 +31,7 @@ RUN if [ -n "$APPS" ]; then \
       apt-get update \
       && apt-get install -y --no-install-recommends bubblewrap \
       && rm -rf /var/lib/apt/lists/* \
-      && npm install --prefix /tmp/workerd --no-audit --no-fund "workerd@$WORKERD_VERSION" \
+      && npm install --prefix /tmp/workerd --ignore-scripts --no-audit --no-fund "workerd@$WORKERD_VERSION" \
       && mkdir /opt/workerd \
       && cp /tmp/workerd/node_modules/@cloudflare/workerd-linux-*/bin/workerd /opt/workerd/ \
       && rm -rf /tmp/workerd /root/.npm; \
