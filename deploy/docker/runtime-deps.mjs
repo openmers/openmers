@@ -1,19 +1,16 @@
 // Copies the packages the server bundles leave out, with everything they need, from the checked
 // install: the image runs the very files the lockfile names. Usage: runtime-deps.mjs <folder>
-import { cpSync, readFileSync, realpathSync } from "node:fs"
+import { cpSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs"
 import { join } from "node:path"
 
-const KEPT = {
-  "apps/api": ["better-sqlite3", "@hono/node-server", "hono", "undici", "zod"],
-  "apps/storefront": ["markdown-it"],
-}
+const SERVERS = { "apps/api": "dist/server.js", "apps/storefront": "dist/server" }
 const target = process.argv[2]
 const read = (folder) => JSON.parse(readFileSync(join(folder, "package.json"), "utf8"))
 const copied = new Map()
 
 function copy(name, modules) {
   const from = realpathSync(join(modules, name))
-  const { version, dependencies = {} } = read(from)
+  const { version, dependencies, peerDependencies = {}, peerDependenciesMeta = {} } = read(from)
   const known = copied.get(name)
   if (known === version) return
   if (known) throw new Error(`${name} is needed as ${known} and as ${version}`)
@@ -25,10 +22,29 @@ function copy(name, modules) {
   })
   // pnpm puts what a package needs beside it
   const beside = from.slice(0, -name.length)
-  for (const dependency of Object.keys(dependencies)) copy(dependency, beside)
+  const peers = Object.keys(peerDependencies).filter(
+    (peer) => !peerDependenciesMeta[peer]?.optional,
+  )
+  for (const needed of [...Object.keys(dependencies ?? {}), ...peers]) copy(needed, beside)
 }
 
-for (const [app, names] of Object.entries(KEPT)) {
-  for (const name of names) copy(name, join(app, "node_modules"))
+/** Text of a server bundle, one file or a folder of them. */
+function bundle(path) {
+  if (!statSync(path).isDirectory()) return readFileSync(path, "utf8")
+  const files = readdirSync(path, { recursive: true }).filter((file) => /\.m?js$/.test(file))
+  return files.map((file) => readFileSync(join(path, file), "utf8")).join("\n")
+}
+
+for (const [app, server] of Object.entries(SERVERS)) {
+  const code = bundle(join(app, server))
+  // import statements and `import("x")` only: a text that mentions a package is no use of it
+  const uses = code.matchAll(
+    /(?:^|[;}])\s*import\s*(?:[\w$*{][^"';]*?from\s*)?["']([^"'.][^"']*)["']|\bimport\(\s*["']([^"'.][^"']*)["']/gm,
+  )
+  const paths = [...uses].map((use) => `${use[1] ?? use[2]}/`)
+  const imported = (name) => paths.some((path) => path.startsWith(`${name}/`))
+  for (const name of Object.keys(read(app).dependencies).filter(imported)) {
+    copy(name, join(app, "node_modules"))
+  }
 }
 console.log([...copied].map(([name, version]) => `${name}@${version}`).join(" "))

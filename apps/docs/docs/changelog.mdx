@@ -10,6 +10,7 @@ Notable changes, newest first. Every commit is on [GitHub](https://github.com/op
 
 ## Not released yet
 
+- A shop run from a [Docker image](/hosting/docker) built in the last days shows its storefront again. Two packages were missing from the image.
 - [Docker images](/hosting/docker) are signed and list the packages inside them from the next release on. Every package in the image now comes from the versions our tests ran with.
 - A package version waits seven days before we install it, and a known serious hole in a package stops our releases.
 - A promotion with a **usage limit** leaves the cart the moment it runs out. On Node servers the cart could show it for up to 30 seconds more, and orders with it were refused.
