@@ -102,6 +102,7 @@ describe("shop cart sign-in adoption", () => {
 
   it("keeps the customer's cart when the two are in different currencies", async () => {
     const h = await commerceHarness(closers)
+    h.run("UPDATE channels SET currencies = ?", JSON.stringify(["USD", "EUR"]))
     const customer = await signedIn(h, "buyer@example.com")
     await customer.call("shop/cart/addLine", { variant: h.variant, quantity: 3 })
     h.run("UPDATE carts SET currency = 'EUR'")

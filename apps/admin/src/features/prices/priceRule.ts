@@ -31,7 +31,7 @@ export function toRuleValues(rule: Rule | null | undefined, source = NO_SOURCE):
   }
 }
 
-const decimal = (text: string) => Number(text.trim().replace(",", ".") || Number.NaN)
+export const decimal = (text: string) => Number(text.trim().replace(",", ".") || Number.NaN)
 
 /**
  * The rule to send, or what is wrong with it; `source` is the chosen list. `daily` is the bank's rate:

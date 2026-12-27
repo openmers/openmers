@@ -10,6 +10,7 @@ Notable changes, newest first. Every commit is on [GitHub](https://github.com/op
 
 ## Not released yet
 
+- The [default currency](/settings/channels#how-do-you-change-the-default-currency) of a shop with orders can change. A page shows first what happens to prices, shipping fees and discounts, and which products have no price yet. The old currency can go too, and past orders keep theirs.
 - [Promotions](/store/promotions) say how buyers get them: with a code, with one-time codes or by themselves. The cart and the checkout list each discount with its code, or with its name if it applies by itself, so check the names of your automatic promotions. New are a link that puts a code in the cart, an amount that comes off once per order, a minimum that counts only the discounted products, discounts for some countries, tags, and turning several on or off at once.
 - If promotions of the same priority do not go together, the buyer now gets the ones that save the most. Before, the oldest won.
 - Parts of apps in the shop, such as **Share cart** in the cart, are now in the page from the start instead of appearing later in a frame. The server draws them with the parts of the theme, and their code [runs apart from the page](/develop/storefront-apps#how-do-the-pieces-connect). Apps need no change, except those that use `window`, `document` or a chart library in the shop.

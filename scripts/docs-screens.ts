@@ -44,6 +44,7 @@ const SCREENS: Record<string, string> = {
   "settings/back-in-stock": "store/(customers)/engagement",
   "settings/cart-reminder": "store/(grow)/abandoned-carts",
   "settings/channels": "settings/(places)/channels",
+  "settings/channels/currency": "settings/(places)/channels",
   "settings/checkout-fields": "settings/(selling)/checkout",
   "settings/custom-fields": "store/(products)/custom-fields",
   "settings/customer-events": "settings/(shop)/customer-events",

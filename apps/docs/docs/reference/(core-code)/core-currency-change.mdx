@@ -1,0 +1,123 @@
+---
+title: "Core: Currency change"
+description: "Another default currency, with every amount converted."
+sidebar:
+  label: "Currency change"
+---
+
+```ts
+import { changeCurrency } from "@openmers/core"
+```
+
+## Functions
+
+### changeCurrency
+
+Makes another currency the channel's default and turns every amount written in the old one, in one `atomic()`. Orders keep the currency they were placed in. `false`: the channel changed meanwhile.
+
+```ts
+function changeCurrency(ctx: CurrencyChangeCtx, input: ChangeCurrencyInput): Promise<boolean>;
+```
+
+## Values
+
+### planCurrencyChange
+
+```ts
+const planCurrencyChange: (ctx: CurrencyChangeCtx, input: {
+  currency: string;
+  rate?: number;
+}) => Promise<CurrencyChangePlan>;
+```
+
+## Types
+
+### ChangeCurrencyInput
+
+```ts
+type ChangeCurrencyInput = {
+  currency: string;
+  /** The `settings_version` the caller saw. */
+  version: number;
+  /** One unit of the old currency in the new one; needed when the plan says `needsRate`. */
+  rate?: number;
+  /** Gives variants without a price in the new currency their old one times the rate. */
+  fillPrices?: boolean;
+  /** Buyers cannot pay in the old currency any more; its markets are turned off. */
+  removeOld?: boolean;
+};
+```
+
+### CurrencyChangeCtx
+
+`ctx.channel` is the channel whose currency changes.
+
+```ts
+type CurrencyChangeCtx = PricingCtx;
+```
+
+### CurrencyChangePlan
+
+```ts
+type CurrencyChangePlan = {
+  from: string;
+  to: string;
+  /** One unit of `from` in `to`: the one given, or else the daily rate. */
+  rate: number | null;
+  /** Day of the daily rate; `null` when the rate was given. */
+  rateDay: string | null;
+  /** An amount has to be converted, or prices can be filled in. */
+  needsRate: boolean;
+  version: number;
+  /** Base price list in the new currency; `null`: one is made. */
+  priceList: {
+    id: string;
+    name: string;
+    follows: boolean;
+  } | null;
+  /** Variants that have a price today but none in the new currency; the first ones by name. */
+  missing: {
+    count: number;
+    items: {
+      productId: string;
+      name: string;
+      sku: string;
+    }[];
+  };
+  items: CurrencyItem[];
+  /** Sale and agreed lists in the old currency: buyers in the new one do not get them. */
+  otherLists: string[];
+  /** What taking the old currency out of the shop touches. */
+  removal: {
+    markets: string[];
+    giftCards: number;
+    storeCredits: number;
+  };
+};
+```
+
+### CurrencyItem
+
+Something that holds amounts in the channel's default currency.
+
+```ts
+type CurrencyItem = {
+  kind: CurrencyItemKind;
+  id: string;
+  name: string;
+  /** Minor units of the old currency. */
+  before: number[];
+  /** Minor units of the new one; `null` while a rate is missing. */
+  after: number[] | null;
+  /** The amounts in the new currency had been typed in already, so no rate is used. */
+  typed: boolean;
+  /** Another channel uses it too, so its amounts cannot change with this one. */
+  shared: boolean;
+};
+```
+
+### CurrencyItemKind
+
+```ts
+type CurrencyItemKind = "shipping" | "payment" | "promotion" | "deliveryRule" | "returns" | "collection" | "minOrder";
+```

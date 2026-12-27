@@ -44,6 +44,8 @@ export const CORE: Record<string, string> = {
     "Compatibility | Uyumluluk | Checks that an app fits the installed version. | Uygulamanın kurulu sürüme uyduğunu denetler.",
   content:
     "Content types | İçerik türleri | Own content types and their entries. | Kendi içerik türleriniz ve kayıtları.",
+  currencyChange:
+    "Currency change | Para birimi değişikliği | Another default currency, with every amount converted. | Varsayılan para birimini, bütün tutarları çevirerek değiştirme.",
   customers:
     "Customers | Müşteriler | Accounts, addresses, groups, consent and deletion. | Hesaplar, adresler, gruplar, izinler ve silme.",
   digital:

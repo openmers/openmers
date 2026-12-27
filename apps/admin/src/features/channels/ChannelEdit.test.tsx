@@ -32,14 +32,6 @@ const channel = (version = 3) => ({
 
 const WRITE = ["channels:read", "channels:write"]
 
-/** Euros can become the default once the store sells in them. */
-async function makeEuroDefault(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole("combobox", { name: "Currencies" }))
-  await user.click(await screen.findByRole("option", { name: "Euro (EUR)" }))
-  await user.click(screen.getByRole("combobox", { name: "Default currency" }))
-  await user.click(await screen.findByRole("option", { name: "Euro (EUR)" }))
-}
-
 describe("Channels settings", () => {
   it("lists channels in Settings and opens one", async () => {
     mockApi({
@@ -66,7 +58,7 @@ describe("Channels settings", () => {
     expect(await screen.findByLabelText("Timezone")).toHaveValue("UTC")
   })
 
-  it("saves settings with the loaded version, and a default out of the currencies", async () => {
+  it("saves settings with the loaded version, and links to the page that changes the default", async () => {
     const api = mockApi({
       "admin.me": me(WRITE),
       "admin.channels.get": () => channel(),
@@ -77,8 +69,12 @@ describe("Channels settings", () => {
 
     await user.type(await screen.findByLabelText("Store name"), "Acme Store")
     expect(await screen.findByRole("button", { name: "Remove USD" })).toBeDisabled()
-    await makeEuroDefault(user)
-    expect(screen.getByRole("button", { name: "Remove USD" })).toBeEnabled()
+    expect(screen.getByRole("link", { name: "Change the default currency" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/settings/channels/chn_main/currency"),
+    )
+    await user.click(screen.getByRole("combobox", { name: "Currencies" }))
+    await user.click(await screen.findByRole("option", { name: "Euro (EUR)" }))
     await user.click(screen.getByRole("button", { name: "Save" }))
     expect(await screen.findByText("Channel saved")).toBeInTheDocument()
     expect(api.callsTo("admin.channels.update")[0]?.input).toEqual({
@@ -87,7 +83,7 @@ describe("Channels settings", () => {
       statementName: "Acme Store",
       type: "b2c",
       syncPrices: false,
-      defaultCurrency: "EUR",
+      defaultCurrency: "USD",
       currencies: ["USD", "EUR"],
       defaultLang: "en",
       langs: ["en"],
@@ -95,10 +91,10 @@ describe("Channels settings", () => {
     })
   })
 
-  it("says why a currency change is refused, but not for a stale form", async () => {
+  it("says why a currency cannot be removed, but not for a stale form", async () => {
     mockApi({
       "admin.me": me(WRITE),
-      "admin.channels.get": () => channel(),
+      "admin.channels.get": () => ({ ...channel(), currencies: ["USD", "EUR"] }),
       "admin.channels.update": () => {
         throw new ApiFail("CONFLICT", 409)
       },
@@ -109,9 +105,9 @@ describe("Channels settings", () => {
     const save = await screen.findByRole("button", { name: "Save" })
     await user.click(save)
     expect(await screen.findByText(/changed by someone else/)).toBeInTheDocument()
-    await makeEuroDefault(user)
+    await user.click(screen.getByRole("button", { name: "Remove EUR" }))
     await user.click(save)
-    expect(await screen.findByText(/default currency cannot change/)).toBeInTheDocument()
+    expect(await screen.findByText(/a market sells in it/)).toBeInTheDocument()
   })
 
   it("adds, makes primary and shows the lock-out refusal on remove", async () => {

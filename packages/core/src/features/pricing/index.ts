@@ -13,7 +13,12 @@ export { updateRates } from "./jobs/updateRates"
 export { type CreatePriceListInput, createPriceList } from "./priceLists/createPriceList"
 export { deletePriceList } from "./priceLists/deletePriceList"
 export { duplicatePriceList } from "./priceLists/duplicatePriceList"
-export { type FollowInput, followPriceList } from "./priceLists/followList"
+export {
+  digitsOf,
+  type FollowInput,
+  followPriceList,
+  followStatements,
+} from "./priceLists/followList"
 export { type PriceListPatch, updatePriceList } from "./priceLists/updatePriceList"
 export { clearPrices } from "./prices/clearPrices"
 export { importPrices, type PriceImportResult } from "./prices/importPrices"
@@ -54,7 +59,7 @@ export {
 export { previewPrices } from "./queries/previewPrices"
 export { BULLETIN_URL } from "./rates/bulletin"
 export { convertAmount, type MinorDigits, RATE_SCALE } from "./rates/convertAmount"
-export { type DailyRates, dailyRates } from "./rates/dailyRates"
+export { type DailyRates, dailyRates, rateBetween } from "./rates/dailyRates"
 export { type CurrencyRateInput, getRate, setRate } from "./rates/rates"
 export { priceBefore, reducedFrom } from "./resolve/reducedFrom"
 export {

@@ -131,17 +131,21 @@ export async function withPaymentFee(
   return (await loadCart(context, cart.data.cart.publicId, opts)) ?? cart
 }
 
-async function syncEmptyCartCurrency(
+/** An empty cart follows the visitor's currency; one with items only when the shop no longer sells in its own. */
+async function syncCartCurrency(
   context: Ctx,
   loaded: LoadedCart,
   opts: LoadCartOptions,
 ): Promise<LoadedCart> {
-  if (loaded.data.lines.length > 0 || loaded.data.cart.currency === context.ctx.currency) {
+  const { currency } = loaded.data.cart
+  const withLines = !context.ctx.channel.currencies.includes(currency)
+  if (currency === context.ctx.currency || (loaded.data.lines.length > 0 && !withLines)) {
     return loaded
   }
   const changed = await setCartCurrency(context.ctx, {
     cartPublicId: loaded.data.cart.publicId,
     currency: context.ctx.currency,
+    withLines,
   })
   if (!changed) return loaded
   return (await loadCart(context, loaded.data.cart.publicId, opts)) ?? loaded
@@ -185,7 +189,7 @@ export async function currentCart(
       if (!opts.create) return forPayer(context, cookieCart)
       return ownCart(context, null, null, opts)
     }
-    return syncEmptyCartCurrency(context, cookieCart, opts)
+    return syncCartCurrency(context, cookieCart, opts)
   }
 
   return ownCart(context, cookieCart, fromCookie, opts)
@@ -239,5 +243,5 @@ async function ownCart(
   if (!publicId) return null
   if (publicId !== fromCookie) await setCartCookie(context, publicId)
   const loaded = await loadCart(context, publicId, opts)
-  return loaded ? syncEmptyCartCurrency(context, loaded, opts) : null
+  return loaded ? syncCartCurrency(context, loaded, opts) : null
 }

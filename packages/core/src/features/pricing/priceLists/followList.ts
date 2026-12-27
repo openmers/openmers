@@ -9,7 +9,7 @@ import { dailyRates, rateBetween } from "../rates/dailyRates"
 import { type PricingCtx, PricingError } from "../types"
 
 /** ISO minor-unit digits of a currency (JPY 0, USD 2, KWD 3). */
-function digitsOf(currency: string): number {
+export function digitsOf(currency: string): number {
   const format = new Intl.NumberFormat("en-US", { style: "currency", currency })
   return format.resolvedOptions().maximumFractionDigits ?? 2
 }

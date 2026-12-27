@@ -108,6 +108,16 @@ describe("cart market currency", () => {
     expect(kept.json.cart).toMatchObject({ currency: "USD", lines: [{ available: true }] })
   })
 
+  it("moves a cart with lines out of a currency the shop no longer sells in", async () => {
+    const h = await commerceHarness(closers)
+    await seedEur(h, 1500)
+    const c = h.client()
+    await c.call("shop/cart/addLine", { variant: h.variant, quantity: 2 })
+    h.run("UPDATE carts SET currency = 'GBP'")
+    const moved = await c.call("shop/cart/get", {}, { "x-openmers-currency": "EUR" })
+    expect(moved.json.cart).toMatchObject({ currency: "EUR", totals: { subtotal: 3000 } })
+  })
+
   it("does nothing without a cart", async () => {
     const h = await commerceHarness(closers)
     const c = h.client()

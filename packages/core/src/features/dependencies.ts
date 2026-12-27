@@ -33,6 +33,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   companies: ["audit", "ids", "outbox"],
   compat: [],
   content: ["audit", "cache", "fieldDefinitions", "ids"],
+  currencyChange: ["audit", "catalog", "channels", "outbox", "pricing", "settings", "shipping"],
   customers: ["audit", "backInStock", "companies", "emailConfirm", "ids", "reviews", "wishlist"],
   digital: ["ids", "media"],
   documents: ["audit", "catalog", "ids", "orders", "pages", "settings"],

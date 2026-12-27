@@ -13,6 +13,17 @@ export const features: Scene[] = [
     },
   },
   {
+    id: "default-currency",
+    from: "/settings/channels",
+    film: async ({ page, cam, id }) => {
+      await cam.click(page.locator('main a[href*="/settings/channels/"], main tbody tr').first())
+      await cam.click(page.locator('main a[href$="/currency"]'))
+      await cam.type(id("currency-rate"), "0.92")
+      await page.waitForTimeout(1200)
+      await cam.click(page.getByRole("switch").last())
+    },
+  },
+  {
     id: "set",
     from: "/products",
     film: async ({ page, cam, button, say }) => {

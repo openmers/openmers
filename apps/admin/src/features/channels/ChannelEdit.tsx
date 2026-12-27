@@ -13,7 +13,6 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { CurrencyListField } from "../../components/CurrencyListField"
-import { CurrencySelect } from "../../components/CurrencySelect"
 import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
@@ -31,6 +30,7 @@ import {
   type UpdateInput,
   validate,
 } from "./channelForm"
+import { DefaultCurrencyField } from "./DefaultCurrencyField"
 
 type TextField = "statementName" | "timezone"
 
@@ -43,8 +43,8 @@ const fields: { name: TextField; label: string; hint?: string }[] = [
   { name: "timezone", label: m.timezone() },
 ]
 
-// The API answers a refused currency change as CONFLICT, like a stale form.
-const CURRENCY_IN_USE = m.the_default_currency_cannot_change_once_the_store()
+// The API answers a refused removal as CONFLICT, like a stale form.
+const CURRENCY_IN_USE = m.currency_cannot_be_removed()
 
 export function ChannelEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.channels.get.queryOptions({ input: { id } }))
@@ -79,10 +79,8 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
       void refresh()
     },
     onError: (error, input) => {
-      const currencyChanged =
-        input.defaultCurrency !== channel.defaultCurrency ||
-        channel.currencies.some((currency) => !input.currencies?.includes(currency))
-      const refused = apiErrorCode(error) === "CONFLICT" && currencyChanged
+      const removed = channel.currencies.some((currency) => !input.currencies.includes(currency))
+      const refused = apiErrorCode(error) === "CONFLICT" && removed
       setErrors({ form: refused ? CURRENCY_IN_USE : toApiError(error).message })
       // A newer copy exists: reload it so the next save carries the current version.
       if (apiErrorCode(error) === "CONFLICT") void refresh()
@@ -129,23 +127,13 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
             value={values.type}
             onChange={(type) => setValues({ ...values, type })}
           />
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="defaultCurrency">{m.default_currency()}</Label>
-            <CurrencySelect
-              id="defaultCurrency"
-              value={values.defaultCurrency}
-              only={values.currencies}
-              aria-invalid={errors.defaultCurrency ? true : undefined}
-              onChange={(defaultCurrency) => setValues({ ...values, defaultCurrency })}
-            />
-            {errors.defaultCurrency ? <Hint variant="error">{errors.defaultCurrency}</Hint> : null}
-          </div>
+          <DefaultCurrencyField channel={channel} canChange={canSave} />
           <CurrencyListField
             id="currencies"
             label={m.currencies()}
             error={errors.currencies}
             value={values.currencies}
-            fixed={values.defaultCurrency}
+            fixed={channel.defaultCurrency}
             onChange={(currencies) => setValues({ ...values, currencies })}
           />
           <div className="flex items-center gap-2">

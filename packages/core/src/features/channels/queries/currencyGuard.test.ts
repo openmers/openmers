@@ -36,6 +36,16 @@ function fixtures(db: Database.Database) {
         NOW,
         NOW,
       ),
+    market: (channelId: number, currency: string) =>
+      run(
+        `INSERT INTO markets (public_id, channel_id, name, currency, lang, created_at, updated_at)
+         VALUES (?, ?, 'M', ?, 'en', ?, ?)`,
+        `mkt_${++n}`,
+        channelId,
+        currency,
+        NOW,
+        NOW,
+      ),
     price: (channelId: number, currency: string) => {
       const list = run(
         `INSERT INTO price_lists (public_id, name, channel_id, currency, type, priority, includes_tax,
@@ -81,24 +91,18 @@ describeOnTargets("channel currency guard", (getDb) => {
     ).toBe(1)
   })
 
-  it("refuses removing a currency that orders or prices use; adding is allowed", async () => {
+  it("refuses removing a currency buyers can still use; past orders and prices do not hold it", async () => {
     const { p, f } = setup()
     const ch = f.channel()
     f.order(ch, "EUR")
-    await expect(updateChannel(p, ch, { currencies: ["TRY"] }, NOW)).rejects.toMatchObject({
-      code: "IN_USE",
-    })
+    f.price(ch, "EUR")
+    const market = f.market(ch, "EUR")
+    const remove = () => updateChannel(p, ch, { currencies: ["TRY"] }, NOW)
+    await expect(remove()).rejects.toMatchObject({ code: "IN_USE" })
+    // adding is allowed, and the same list again passes
     expect(await updateChannel(p, ch, { currencies: ["TRY", "EUR", "USD"] }, NOW)).toBe(1)
-
-    const other = f.channel()
-    f.price(other, "EUR")
-    await expect(updateChannel(p, other, { currencies: ["TRY"] }, NOW)).rejects.toMatchObject({
-      code: "IN_USE",
-    })
-    // the same list again passes, or nothing else of this channel could be saved
-    getDb().exec(`UPDATE channels SET currencies = '["TRY"]' WHERE id = ${other}`)
-    expect(await updateChannel(p, other, { currencies: ["TRY"], langs: ["tr"] }, NOW)).toBe(1)
-    // unused currency on another channel does not block
-    expect(await updateChannel(p, ch, { currencies: ["TRY", "EUR"] }, NOW)).toBe(1)
+    expect(await updateChannel(p, ch, { currencies: ["TRY", "EUR", "USD"] }, NOW)).toBe(1)
+    getDb().prepare("UPDATE markets SET enabled = 0 WHERE id = ?").run(market)
+    expect(await remove()).toBe(1)
   })
 })

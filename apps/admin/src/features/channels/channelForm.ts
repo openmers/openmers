@@ -9,7 +9,6 @@ export type ChannelFormValues = {
   statementName: string
   type: ChannelDetail["type"]
   syncPrices: boolean
-  defaultCurrency: string
   currencies: string[]
   timezone: string
 }
@@ -21,7 +20,6 @@ export function toValues(channel: ChannelDetail): ChannelFormValues {
     statementName: channel.statementName ?? "",
     type: channel.type,
     syncPrices: channel.syncPrices,
-    defaultCurrency: channel.defaultCurrency,
     currencies: channel.currencies,
     timezone: channel.timezone,
   }
@@ -34,7 +32,7 @@ export function toUpdateInput(channel: ChannelDetail, values: ChannelFormValues)
     statementName: values.statementName.trim() || null,
     type: values.type,
     syncPrices: values.syncPrices,
-    defaultCurrency: values.defaultCurrency,
+    defaultCurrency: channel.defaultCurrency,
     currencies: values.currencies,
     defaultLang: channel.defaultLang,
     langs: channel.langs,
@@ -42,7 +40,7 @@ export function toUpdateInput(channel: ChannelDetail, values: ChannelFormValues)
   }
 }
 
-/** Contract rules plus the cross-field rule the API enforces: the default currency must be in the list. */
+/** The contract's own rules, told at the field they are about. */
 export function validate(input: UpdateInput): FieldErrors {
   const errors: FieldErrors = {}
   const parsed = channelUpdateInputSchema.safeParse(input)
@@ -51,9 +49,6 @@ export function validate(input: UpdateInput): FieldErrors {
     if (typeof field === "string" && field in input) {
       errors[field as ChannelField] ??= m.this_value_is_invalid()
     }
-  }
-  if (!errors.defaultCurrency && !input.currencies.includes(input.defaultCurrency)) {
-    errors.defaultCurrency = m.must_be_one_of_the_currencies()
   }
   return errors
 }

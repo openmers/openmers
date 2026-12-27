@@ -14,7 +14,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   campaigns_preview campaigns_queue campaigns_stop campaigns_testSend campaigns_update
   carts_abandonedList carts_remind carts_reminder_get carts_reminder_update
   channels_domains_add channels_domains_remove channels_domains_setPrimary channels_get
-  channels_list channels_update checkout_fields_get checkout_fields_update checkout_options_get checkout_options_update
+  channels_list channels_changeCurrency channels_previewCurrency channels_update checkout_fields_get checkout_fields_update checkout_options_get checkout_options_update
   collections_add_products collections_create
   collections_delete collections_duplicate collections_get collections_list
   collections_move collections_remove_products collections_reorder_products collections_set_channels

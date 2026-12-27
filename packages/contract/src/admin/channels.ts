@@ -98,6 +98,103 @@ export const adminChannelsUpdate = adminProcedure("channels:write")
   .input(channelUpdateInputSchema)
   .output(z.object({ ok: z.literal(true), id: z.string(), version: z.number().int() }))
 
+const currencyItemSchema = z.object({
+  kind: z.enum([
+    "shipping",
+    "payment",
+    "promotion",
+    "deliveryRule",
+    "returns",
+    "collection",
+    "minOrder",
+  ]),
+  id: z.string(),
+  name: z.string(),
+  before: z.array(z.number().int()).describe("Minor units of the old currency."),
+  after: z
+    .array(z.number().int())
+    .nullable()
+    .describe("Minor units of the new one; null = no rate."),
+  typed: z.boolean().describe("The new amounts had been typed in, so no rate is used."),
+  shared: z.boolean().describe("Used by another channel too; stands in the way of the change."),
+})
+
+const rateSchema = z
+  .number()
+  .positive()
+  .max(1_000_000)
+  .optional()
+  .describe("One unit of the old currency in the new one; unset = the daily rate.")
+
+/** `admin.channels.previewCurrency`: what another default currency would change; writes nothing. */
+export const adminChannelsPreviewCurrency = adminProcedure("channels:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "Show what making another currency a channel's default would do: amounts before and after, products without a price in it, and what stands in the way.",
+    }),
+  )
+  .input(z.object({ id: channelIdSchema, currency: currencySchema, rate: rateSchema }))
+  .output(
+    z.object({
+      from: z.string(),
+      to: z.string(),
+      rate: z.number().nullable(),
+      rateDay: z.string().nullable(),
+      needsRate: z.boolean(),
+      version: z.number().int(),
+      priceList: z
+        .object({ id: z.string(), name: z.string(), follows: z.boolean() })
+        .nullable()
+        .describe("Main price list in the new currency; null = one is made."),
+      missing: z.object({
+        count: z.number().int(),
+        items: z.array(z.object({ productId: z.string(), name: z.string(), sku: z.string() })),
+      }),
+      items: z.array(currencyItemSchema),
+      otherLists: z
+        .array(z.string())
+        .describe("Sale and agreed price lists that buyers in the new currency do not get."),
+      removal: z
+        .object({
+          markets: z.array(z.string()),
+          giftCards: z.number().int(),
+          storeCredits: z.number().int(),
+        })
+        .describe("Markets that removing the old currency turns off, and what prevents it."),
+    }),
+  )
+
+/** `admin.channels.changeCurrency`: conditional on `version`; 409 when it changed or something is in the way. */
+export const adminChannelsChangeCurrency = adminProcedure("channels:write")
+  .meta(
+    agentTool({
+      risk: "destructive",
+      summary:
+        "Make another currency a channel's default and convert its shipping fees, discounts and other amounts. Call channels_previewCurrency first and show the result; orders keep their currency.",
+    }),
+  )
+  .input(
+    z.object({
+      id: channelIdSchema,
+      version: z.number().int().min(0),
+      currency: currencySchema,
+      rate: rateSchema,
+      fillPrices: z
+        .boolean()
+        .optional()
+        .describe(
+          "Give products without a price in the new currency their old one times the rate.",
+        ),
+      removeOld: z
+        .boolean()
+        .optional()
+        .describe("Stop selling in the old currency; its markets are turned off."),
+    }),
+  )
+  .output(z.object({ ok: z.literal(true), id: z.string(), version: z.number().int() }))
+
 const domainInputSchema = z.object({ id: channelIdSchema, domain: domainSchema })
 const okSchema = z.object({ ok: z.literal(true) })
 
@@ -131,6 +228,8 @@ export const adminChannels = {
   list: adminChannelsList,
   get: adminChannelsGet,
   update: adminChannelsUpdate,
+  previewCurrency: adminChannelsPreviewCurrency,
+  changeCurrency: adminChannelsChangeCurrency,
   domains: {
     add: adminChannelDomainsAdd,
     remove: adminChannelDomainsRemove,

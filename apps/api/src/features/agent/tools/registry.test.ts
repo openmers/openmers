@@ -24,6 +24,7 @@ describe("agent tool registry", () => {
         "automations_update",
         "campaigns_delete",
         "campaigns_queue",
+        "channels_changeCurrency",
         "channels_domains_remove",
         "collections_delete",
         "collections_remove_products",

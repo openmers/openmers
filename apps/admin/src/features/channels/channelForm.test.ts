@@ -44,16 +44,11 @@ describe("validate", () => {
     expect(validate(base)).toEqual({})
   })
 
-  it("requires the default currency to be in the list", () => {
-    expect(validate({ ...base, defaultCurrency: "EUR" })).toEqual({
-      defaultCurrency: "Must be one of the currencies.",
-    })
-  })
-
-  it("reports schema errors per field and skips the list rule for an invalid default", () => {
+  it("reports schema errors per field", () => {
     const errors = validate({ ...base, currencies: [], timezone: "" })
-    expect(errors.currencies).toBe("This value is invalid.")
-    expect(errors.timezone).toBe("This value is invalid.")
-    expect(errors.defaultCurrency).toBe("Must be one of the currencies.")
+    expect(errors).toEqual({
+      currencies: "This value is invalid.",
+      timezone: "This value is invalid.",
+    })
   })
 })

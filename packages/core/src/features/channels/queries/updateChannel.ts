@@ -30,7 +30,7 @@ export async function updateChannel(
     assertChannelLists({ defaultCurrency, currencies, defaultLang, langs })
   }
   // shortcut: a row landing between this read and the write makes the WHERE guard return 0 (a conflict), but extra statements still run; fold the guard into them if that matters.
-  await assertCurrencyPatchAllowed(p.db, id, patch)
+  await assertCurrencyPatchAllowed(p.db, id, patch, now)
   const stmt = p.db
     .update(channels)
     .set({ ...patch, settingsVersion: sql`${channels.settingsVersion} + 1`, updatedAt: now })
@@ -38,7 +38,7 @@ export async function updateChannel(
       and(
         eq(channels.id, id),
         expectedVersion === undefined ? undefined : eq(channels.settingsVersion, expectedVersion),
-        currencyGuardCondition(id, patch),
+        currencyGuardCondition(id, patch, now),
       ),
     )
     .toSQL()

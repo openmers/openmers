@@ -3,7 +3,6 @@ import { client, procedure } from "./apiRpcShared"
 const customers = client.admin.customers
 const companies = client.admin.companies
 const media = client.admin.media
-const channels = client.admin.channels
 const outbox = client.admin.outbox
 const audit = client.admin.audit
 const system = client.admin.system
@@ -121,20 +120,6 @@ export const newRpc = {
     replace: procedure(["admin", "media", "replace"], media.replace),
     usage: procedure(["admin", "media", "usage"], media.usage),
     folders: procedure(["admin", "media", "folders"], media.folders),
-  },
-  channels: {
-    key: () => [["admin", "channels"]],
-    list: procedure(["admin", "channels", "list"], channels.list),
-    get: procedure(["admin", "channels", "get"], channels.get),
-    update: procedure(["admin", "channels", "update"], channels.update),
-    domains: {
-      add: procedure(["admin", "channels", "domains", "add"], channels.domains.add),
-      remove: procedure(["admin", "channels", "domains", "remove"], channels.domains.remove),
-      setPrimary: procedure(
-        ["admin", "channels", "domains", "setPrimary"],
-        channels.domains.setPrimary,
-      ),
-    },
   },
   outbox: {
     key: () => [["admin", "outbox"]],

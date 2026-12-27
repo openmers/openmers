@@ -8,6 +8,7 @@ import type { RpcEnv } from "../../rpc/context"
 import { purgeShell } from "../../rpc/purgeShell"
 import { channelPermission } from "../accessScope"
 import { auditActorOf } from "../auditActor"
+import { currencyRoutes } from "./currency"
 import { domainsRoutes } from "./domains"
 import { rethrowChannel, targetChannelOr404 } from "./lookup"
 
@@ -118,4 +119,5 @@ export const channelsRoutes = new Hono<RpcEnv>()
     c.var.rpc.invalidateChannels()
     return c.json({ ok: true as const, id, version: version + 1 }, 200)
   })
+  .route("/", currencyRoutes)
   .route("/domains", domainsRoutes)

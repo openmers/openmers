@@ -5,7 +5,7 @@ sidebar:
   label: "Agent tools"
 ---
 
-The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 465 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
+The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 467 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
 
 ## Admins
 
@@ -133,6 +133,8 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | `channels_list` | read | `channels:read` | List sales channels with currency and language. |
 | `channels_get` | read | `channels:read` | Read one channel's settings and domains. |
 | `channels_update` | write | `channels:write` | Update a channel's store name, buyers (shoppers, companies or both), default currency, timezone and languages: add, publish, hide or remove one. |
+| `channels_previewCurrency` | read | `channels:read` | Show what making another currency a channel's default would do: amounts before and after, products without a price in it, and what stands in the way. |
+| `channels_changeCurrency` | destructive | `channels:write` | Make another currency a channel's default and convert its shipping fees, discounts and other amounts. Call channels_previewCurrency first and show the result; orders keep their currency. |
 | `channels_domains_add` | write | `channels:write` | Add a domain to a channel. |
 | `channels_domains_remove` | destructive | `channels:write` | Remove a domain from a channel. |
 | `channels_domains_setPrimary` | write | `channels:write` | Make one of a channel's domains its primary address. |

@@ -101,6 +101,92 @@ Update a channel's store name, buyers (shoppers, companies or both), default cur
 }
 ```
 
+## channels.previewCurrency
+
+Show what making another currency a channel's default would do: amounts before and after, products without a price in it, and what stands in the way.
+
+`POST /rpc/admin/channels/previewCurrency` Permission: `channels:read`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  currency: string
+  rate?: number
+}
+```
+
+**Answer**
+
+```ts
+{
+  from: string
+  to: string
+  rate: number | null
+  rateDay: string | null
+  needsRate: boolean
+  version: number
+  priceList: {
+    id: string
+    name: string
+    follows: boolean
+  } | null
+  missing: {
+    count: number
+    items: {
+      productId: string
+      name: string
+      sku: string
+    }[]
+  }
+  items: {
+    kind: "shipping" | "payment" | "promotion" | "deliveryRule" | "returns" | "collection" | "minOrder"
+    id: string
+    name: string
+    before: number[]
+    after: number[] | null
+    typed: boolean
+    shared: boolean
+  }[]
+  otherLists: string[]
+  removal: {
+    markets: string[]
+    giftCards: number
+    storeCredits: number
+  }
+}
+```
+
+## channels.changeCurrency
+
+Make another currency a channel's default and convert its shipping fees, discounts and other amounts. Call channels_previewCurrency first and show the result; orders keep their currency.
+
+`POST /rpc/admin/channels/changeCurrency` Permission: `channels:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  version: number // 0 or more
+  currency: string
+  rate?: number
+  fillPrices?: boolean
+  removeOld?: boolean
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+  id: string
+  version: number
+}
+```
+
 ## channels.domains.add
 
 Add a domain to a channel.
