@@ -9,6 +9,8 @@ const orderVariantSearchItemSchema = z.object({
   variantName: z.string(),
   price: z.number().int().nullable(),
   currency: z.string(),
+  /** The first picture of its product. */
+  thumbnailUrl: z.string().nullable(),
 })
 
 /** Search variants sold in the channel by SKU or product name; stock is not required. */

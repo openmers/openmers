@@ -101,6 +101,7 @@ describe("searchOrderVariants", () => {
         variantName: "PDF",
         price: 500,
         currency: "USD",
+        thumbnailUrl: null,
       },
     ])
     const byName = await search("digital guide")

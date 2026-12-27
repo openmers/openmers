@@ -30,6 +30,7 @@ describe("admin order variant search", () => {
         variantName: "",
         price: null,
         currency: "USD",
+        thumbnailUrl: null,
       },
     ])
     const byName = await a.call("admin/orders/searchVariants", { q: "digital guide" })

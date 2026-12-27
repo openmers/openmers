@@ -191,8 +191,8 @@ describe("EditItemsPanel", () => {
     renderApp("/orders/ord_1?embedded=1")
     const { user, dialog } = await openPanel()
 
-    await user.type(dialog.getByRole("searchbox", { name: "Search variants" }), "mug")
-    await user.click(await dialog.findByRole("button", { name: "Mug · MUG-1" }))
+    await user.type(dialog.getByRole("combobox", { name: "Search variants" }), "mug")
+    await user.click(await screen.findByRole("option", { name: "Mug · MUG-1" }))
     fireEvent.change(dialog.getByRole("spinbutton", { name: "Add quantity for Mug" }), {
       target: { value: "3" },
     })

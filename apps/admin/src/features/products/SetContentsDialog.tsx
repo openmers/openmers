@@ -15,6 +15,7 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { RemoveButton } from "../../components/RemoveButton"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
@@ -91,17 +92,12 @@ export function SetContentsDialog({ variant }: { variant: Variant }) {
                   value={item.quantity || ""}
                   onChange={(event) => update(item.variantId, Number(event.currentTarget.value))}
                 />
-                <Button
-                  type="button"
-                  size="small"
-                  variant="secondary"
-                  aria-label={m.remove_8({ sku: item.sku })}
+                <RemoveButton
+                  name={item.sku}
                   onClick={() =>
                     setItems((list) => list.filter((row) => row.variantId !== item.variantId))
                   }
-                >
-                  {m.remove_2()}
-                </Button>
+                />
               </div>
             ))}
             <VariantSearchPicker

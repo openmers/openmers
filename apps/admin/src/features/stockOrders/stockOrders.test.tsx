@@ -66,7 +66,7 @@ describe("stock orders", () => {
     const save = await screen.findByRole("button", { name: "Save draft" })
     expect(save).toBeDisabled()
     await user.type(screen.getByLabelText("Search variants"), "mug")
-    await user.click(await screen.findByRole("button", { name: "Mug · MUG-1" }))
+    await user.click(await screen.findByRole("option", { name: "Mug · MUG-1" }))
     const quantity = screen.getByLabelText("Quantity of MUG-1")
     await user.clear(quantity)
     await user.type(quantity, "6")

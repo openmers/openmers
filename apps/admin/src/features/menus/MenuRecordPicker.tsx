@@ -1,9 +1,9 @@
-import { Button, Hint, Input, Text } from "@openmers/ui"
+import { Button, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
-import { useState } from "react"
-import { toApiError } from "../../lib/apiError"
+import { RecordImage } from "../../components/RecordImage"
+import { RecordSearch } from "../../components/RecordSearch"
 import { useShopLanguages } from "../../lib/languages"
-import { type NamedRecord, recordName, searchRecords } from "../../lib/recordLookup"
+import { type NamedRecord, readRecord, searchRecords } from "../../lib/recordLookup"
 import { m } from "../../paraglide/messages.js"
 import type { MenuTargetType } from "./menuTypes"
 
@@ -31,26 +31,21 @@ export function MenuRecordPicker({
   /** An empty id clears the choice. */
   onPick: (record: NamedRecord) => void
 }) {
-  const [q, setQ] = useState("")
   const languages = useShopLanguages()
   const chosen = useQuery({
-    queryKey: ["record-name", type, target, languages],
-    queryFn: async () => (await recordName(type, target, languages)) ?? target,
+    queryKey: ["record", type, target, languages],
+    queryFn: () => readRecord(type, target, languages),
     enabled: target !== "",
     retry: false,
-  })
-  const found = useQuery({
-    queryKey: ["record-search", type, q.trim()],
-    queryFn: () => searchRecords(type, q),
-    enabled: target === "" && !disabled,
   })
 
   if (target !== "") {
     return (
       <div className="flex items-center justify-between gap-2">
+        {type === "product" ? <RecordImage url={chosen.data?.image ?? null} /> : null}
         {/* a deleted or unreadable record still shows what the item points to */}
-        <Text size="small" className="min-w-0 break-words">
-          {chosen.data ?? target}
+        <Text size="small" className="min-w-0 flex-1 break-words">
+          {chosen.data?.name ?? target}
         </Text>
         {disabled ? null : (
           <Button
@@ -66,30 +61,14 @@ export function MenuRecordPicker({
     )
   }
   return (
-    <div className="flex flex-col gap-1">
-      <Input
-        id={id}
-        type="search"
-        value={q}
-        placeholder={SEARCH[type]}
-        disabled={disabled}
-        aria-invalid={invalid}
-        onChange={(event) => setQ(event.target.value)}
-      />
-      {found.error ? <Hint variant="error">{toApiError(found.error).message}</Hint> : null}
-      {found.data?.map((record) => (
-        <Button
-          key={record.id}
-          type="button"
-          size="small"
-          variant="transparent"
-          className="justify-start"
-          onClick={() => onPick(record)}
-        >
-          {record.name || record.id}
-        </Button>
-      ))}
-      {found.data?.length === 0 ? <Hint>{m.nothing_found()}</Hint> : null}
-    </div>
+    <RecordSearch
+      id={id}
+      kind={type}
+      search={(text) => searchRecords(type, text)}
+      placeholder={SEARCH[type]}
+      disabled={disabled}
+      aria-invalid={invalid}
+      onPick={onPick}
+    />
   )
 }

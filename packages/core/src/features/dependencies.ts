@@ -89,6 +89,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
     "apps",
     "audit",
     "auth",
+    "catalog",
     "companies",
     "customers",
     "ids",

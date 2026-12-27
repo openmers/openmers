@@ -84,6 +84,7 @@ export {
   Tag,
   Tags,
   Ticket,
+  Trash2,
   Truck,
   Undo2,
   UserCog,

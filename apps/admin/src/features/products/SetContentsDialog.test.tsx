@@ -36,7 +36,7 @@ it("adds a product, changes a quantity, shows a refusal and saves", async () => 
   const user = userEvent.setup()
   await user.click(screen.getByRole("button", { name: "Set contents" }))
   await user.type(screen.getByLabelText("Search variants"), "mug")
-  await user.click(await screen.findByRole("button", { name: "Mug · MUG" }))
+  await user.click(await screen.findByRole("option", { name: "Mug · MUG" }))
   await user.clear(screen.getByLabelText("Quantity of TEA"))
   expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()
   await user.type(screen.getByLabelText("Quantity of TEA"), "3")

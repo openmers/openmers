@@ -404,7 +404,7 @@ Admin order picker search: every channel variant, priced from the default list w
 
 ```ts
 function searchOrderVariants(ctx: {
-  platform: Pick<Platform, "db">;
+  platform: Pick<Platform, "db" | "storage">;
   lang: string;
 }, input: SearchOrderVariantsInput): Promise<{
   items: OrderVariantSearchItem[];
@@ -1406,6 +1406,7 @@ type OrderVariantSearchItem = {
   variantName: string;
   price: number | null;
   currency: string;
+  thumbnailUrl: string | null;
 };
 ```
 

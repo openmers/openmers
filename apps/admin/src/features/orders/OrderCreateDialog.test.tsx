@@ -64,7 +64,7 @@ describe("New order", () => {
     await user.type(screen.getByLabelText("Search customers"), "ada")
     await user.click(await screen.findByRole("button", { name: /ada@example.com/ }))
     await user.type(screen.getByLabelText("Search variants"), "pen")
-    await user.click(await screen.findByRole("button", { name: "Pen · PEN-1" }))
+    await user.click(await screen.findByRole("option", { name: "Pen · PEN-1" }))
     await user.type(screen.getByLabelText("Address"), "1 Main St")
     await user.type(screen.getByLabelText("City"), "Springfield")
     await user.type(screen.getByLabelText("Country (2 letters)"), "us")
@@ -181,7 +181,7 @@ describe("New order", () => {
     await user.type(screen.getByLabelText("Search customers"), "ada")
     await user.click(await screen.findByRole("button", { name: /ada@example.com/ }))
     await user.type(screen.getByLabelText("Search variants"), "pen")
-    await user.click(await screen.findByRole("button", { name: "Pen · PEN-1" }))
+    await user.click(await screen.findByRole("option", { name: "Pen · PEN-1" }))
 
     expect(
       await screen.findByText("This customer's company cannot place orders (status or role)."),

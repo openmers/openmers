@@ -10,6 +10,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
+import { RemoveButton } from "../../components/RemoveButton"
 import { m } from "../../paraglide/messages.js"
 import { VariantSearchPicker } from "../prices/VariantSearchPicker"
 import type { Line } from "./draftOrderForm"
@@ -132,15 +133,10 @@ export function DraftLines({
                     />
                   </TableCell>
                   <TableCell>
-                    <Button
-                      type="button"
-                      size="small"
-                      variant="transparent"
-                      aria-label={m.remove_6({ label })}
+                    <RemoveButton
+                      name={label}
                       onClick={() => onChange(lines.filter((item) => item.key !== line.key))}
-                    >
-                      {m.remove_2()}
-                    </Button>
+                    />
                   </TableCell>
                 </TableRow>
               )

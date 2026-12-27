@@ -1,5 +1,4 @@
 import {
-  Button,
   Input,
   Table,
   TableBody,
@@ -8,6 +7,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
+import { RemoveButton } from "../../components/RemoveButton"
 import { m } from "../../paraglide/messages.js"
 import { VariantSearchPicker } from "../prices/VariantSearchPicker"
 import type { Line } from "./stockOrderForm"
@@ -76,19 +76,14 @@ export function StockOrderLines({
                   </TableCell>
                 ) : null}
                 <TableCell>
-                  <Button
-                    type="button"
-                    size="small"
-                    variant="transparent"
-                    aria-label={m.remove_8({ sku: line.sku })}
+                  <RemoveButton
+                    name={line.sku}
                     onClick={() =>
                       onChange(
                         lines.filter((item) => item.variantPublicId !== line.variantPublicId),
                       )
                     }
-                  >
-                    {m.remove_2()}
-                  </Button>
+                  />
                 </TableCell>
               </TableRow>
             ))}

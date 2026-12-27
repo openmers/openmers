@@ -1,19 +1,9 @@
-import { Alert, Button, Hint, Input, Text } from "@openmers/ui"
-import { useQuery } from "@tanstack/react-query"
-import { useState } from "react"
-import { rpc } from "../../lib/api"
-import { toApiError } from "../../lib/apiError"
+import { Input, Text } from "@openmers/ui"
+import { RecordSearch } from "../../components/RecordSearch"
+import { RemoveButton } from "../../components/RemoveButton"
+import { searchVariants } from "../../lib/recordLookup"
 import { m } from "../../paraglide/messages.js"
 import type { AmendmentAddition } from "./amendment"
-
-type VariantRow = {
-  publicId: string
-  sku: string
-  productName: string
-  variantName: string
-}
-
-const SEARCH_LIMIT = 8
 
 /**
  * Variant search for the order panels. It searches every variant sold in the channel by SKU or
@@ -28,28 +18,6 @@ export function AddLinePicker({
   disabled: boolean
   onChange: (next: AmendmentAddition[]) => void
 }) {
-  const [q, setQ] = useState("")
-  const query = useQuery({
-    ...rpc.admin.orders.searchVariants.queryOptions({
-      input: { limit: SEARCH_LIMIT, q: q.trim() },
-    }),
-    enabled: q.trim().length > 0,
-  })
-  const chosen = new Set(additions.map((addition) => addition.variantId))
-  const results = (query.data?.items ?? []).filter((row) => !chosen.has(row.publicId))
-  const select = (row: VariantRow) => {
-    if (chosen.has(row.publicId)) return
-    onChange([
-      ...additions,
-      {
-        variantId: row.publicId,
-        name: row.variantName ? `${row.productName} · ${row.variantName}` : row.productName,
-        sku: row.sku,
-        quantity: 1,
-      },
-    ])
-    setQ("")
-  }
   const setQuantity = (variantId: string, value: number) => {
     onChange(
       additions.map((addition) =>
@@ -66,38 +34,19 @@ export function AddLinePicker({
       <Text size="small" weight="plus">
         {m.add_a_line()}
       </Text>
-      <Input
-        type="search"
+      <RecordSearch
+        kind="variant"
+        search={searchVariants}
+        chosen={additions.map((addition) => addition.variantId)}
         size="small"
-        value={q}
         placeholder={m.search_variant_by_sku_or_product()}
         aria-label={m.search_variants()}
         disabled={disabled}
-        onChange={(event) => setQ(event.currentTarget.value)}
+        empty={m.no_matching_variants()}
+        onPick={({ id, title, sku }) =>
+          onChange([...additions, { variantId: id, name: title, sku, quantity: 1 }])
+        }
       />
-      {q.trim().length > 0 && results.length > 0 ? (
-        <div className="flex flex-col gap-1">
-          {results.map((row) => (
-            <Button
-              key={row.publicId}
-              type="button"
-              size="small"
-              variant="secondary"
-              className="justify-start"
-              disabled={disabled}
-              onClick={() => select(row)}
-            >
-              {`${row.productName}${row.variantName ? ` · ${row.variantName}` : ""} · ${row.sku}`}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-      {q.trim().length > 0 && query.error ? (
-        <Alert variant="error">{toApiError(query.error).message}</Alert>
-      ) : null}
-      {q.trim().length > 0 && !query.error && !query.isPending && results.length === 0 ? (
-        <Hint>{m.no_matching_variants()}</Hint>
-      ) : null}
       {additions.map((addition) => (
         <div key={addition.variantId} className="flex flex-wrap items-center justify-between gap-2">
           <Text size="small">
@@ -114,15 +63,11 @@ export function AddLinePicker({
               value={addition.quantity}
               onChange={(event) => setQuantity(addition.variantId, Number(event.target.value))}
             />
-            <Button
-              type="button"
-              size="small"
-              variant="secondary"
+            <RemoveButton
+              name={addition.name}
               disabled={disabled}
               onClick={() => remove(addition.variantId)}
-            >
-              {m.cancel()}
-            </Button>
+            />
           </div>
         </div>
       ))}
