@@ -579,5 +579,6 @@
   "waiting_for_approval": "بانتظار الموافقة",
   "your_company_has_to_approve_first": "يجب أن توافق شركتك على هذا الطلب أولًا.",
   "this_code_saves_nothing_on_this_cart": "لا يمنح {codes} أي خصم على هذه السلة. إما أن شرطه غير مستوفى أو أن لديك خصمًا أفضل.",
-  "menu": "القائمة"
+  "menu": "القائمة",
+  "image_attached": "تم إرفاق صورة"
 }

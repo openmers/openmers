@@ -4,8 +4,8 @@
 
 import { z } from "zod"
 import { inEveryLanguage } from "../../../lib/locale"
+import type { PersonalizationRow } from "../../../lib/personalization"
 import { m } from "../../../paraglide/messages.js"
-import { personalizationRows } from "./personalization"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const orderDeliveredDataSchema = z.object({
@@ -32,7 +32,7 @@ export type OrderDeliveredSource = {
   lines: readonly {
     name: string
     quantity: number
-    personalization?: Record<string, unknown> | null
+    personalization?: PersonalizationRow[]
   }[]
 }
 
@@ -43,7 +43,7 @@ export function buildOrderDeliveredData(source: OrderDeliveredSource): OrderDeli
     lines: source.lines.map((line) => ({
       name: line.name,
       quantity: line.quantity,
-      personalization: personalizationRows(line.personalization),
+      personalization: line.personalization ?? [],
     })),
   }
 }

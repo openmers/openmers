@@ -76,24 +76,12 @@ function FieldRow({
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <Label id={`${id}-key-label`} htmlFor={`${id}-key`}>
-            {m.key()}
-          </Label>
-          <Input
-            id={`${id}-key`}
-            maxLength={40}
-            value={field.key}
-            placeholder="engraving"
-            onChange={(event) => update({ key: event.target.value })}
-          />
-          <Hint id={`${id}-key-hint`}>{m.lowercase_letters_digits_and_underscores()}</Hint>
-        </div>
-        <div className="flex flex-col gap-1">
           <Label id={`${id}-label-label`} htmlFor={`${id}-label`}>
             {m.label()}
           </Label>
           <Input
             id={`${id}-label`}
+            maxLength={200}
             value={field.label}
             placeholder={m.engraving_text()}
             onChange={(event) => update({ label: event.target.value })}
@@ -202,7 +190,11 @@ export function PersonalizationFields({
         />
         <Label htmlFor="personalization-enabled">{m.enable_personalization()}</Label>
       </div>
-      {error ? <Hint variant="error">{error}</Hint> : null}
+      {error ? (
+        <Hint variant="error" data-error="">
+          {error}
+        </Hint>
+      ) : null}
       {value.enabled ? (
         <div className="flex flex-col gap-3">
           {value.fields.map((field, index) => (

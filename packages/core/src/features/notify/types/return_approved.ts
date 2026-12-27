@@ -4,8 +4,8 @@
 
 import { z } from "zod"
 import { inEveryLanguage } from "../../../lib/locale"
+import type { PersonalizationRow } from "../../../lib/personalization"
 import { m } from "../../../paraglide/messages.js"
-import { personalizationRows } from "./personalization"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const returnApprovedDataSchema = z.object({
@@ -36,7 +36,7 @@ export type ReturnApprovedSource = {
   lines: readonly {
     name: string
     quantity: number
-    personalization?: Record<string, unknown> | null
+    personalization?: PersonalizationRow[]
   }[]
   returnCode?: string | null
   carrier?: string | null
@@ -61,7 +61,7 @@ export function buildReturnApprovedData(source: ReturnApprovedSource): ReturnApp
     lines: source.lines.map((line) => ({
       name: line.name,
       quantity: line.quantity,
-      personalization: personalizationRows(line.personalization),
+      personalization: line.personalization ?? [],
     })),
     ...(returnCode ? { returnCode } : {}),
     ...(carrier ? { carrier } : {}),

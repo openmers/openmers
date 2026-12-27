@@ -96,6 +96,20 @@ describe("toPersonalizationPatch", () => {
     expect(fields[3]).toMatchObject({ type: "boolean", customizesGoods: false })
   })
 
+  it("names new fields after their labels and never twice the same", () => {
+    const labels = ["Kazıma metni", "Kazıma metni", "Engraving", "نص", "2. satır"]
+    const fields = labels.map((label) => ({ ...emptyPersonalizationField(), label }))
+    const value = { enabled: true, fields: [...toPersonalizationValues(stored).fields, ...fields] }
+    const patch = toPersonalizationPatch(value, stored, "tr").fields as { key: string }[]
+    expect(patch.slice(4).map(({ key }) => key)).toEqual([
+      "kazima_metni",
+      "kazima_metni_2",
+      "engraving_2",
+      expect.stringMatching(/^[a-z][a-z0-9_]*$/),
+      "field",
+    ])
+  })
+
   it("clears the definition when disabled", () => {
     const value = toPersonalizationValues(stored, "en")
     value.enabled = false
@@ -131,15 +145,8 @@ describe("personalizationError", () => {
     expect(personalizationError(value)).toBeNull()
   })
 
-  it("rejects bad keys, duplicates, empty selects and out-of-range lengths", () => {
-    const invalidKey = base()
-    edit(invalidKey, 0, { key: "Bad Key" })
-    expect(personalizationError(invalidKey)).toMatch(/key must match/)
-
-    const duplicate = base()
-    edit(duplicate, 0, { key: "same" })
-    duplicate.fields.push({ ...emptyPersonalizationField(), key: "same" })
-    expect(personalizationError(duplicate)).toMatch(/unique/)
+  it("rejects a missing label, empty selects and out-of-range lengths", () => {
+    expect(personalizationError(base())).toMatch(/write a label/)
 
     const noOptions = base()
     edit(noOptions, 0, { key: "size", type: "select" })

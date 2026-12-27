@@ -4,10 +4,12 @@
 import { fulfillmentLines, fulfillments, orderLines } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
+import { personalizationLabelsSql } from "../../../lib/personalization"
 import { trackingUrl } from "../../../lib/tracking"
 import { orderPickup } from "../../orders/queries/orderPickup"
 import { loadShopTexts, shopTextIn } from "../../settings"
 import { buildOrderShippedData } from "../types"
+import { readableLines } from "./readableLines"
 import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
 export const orderShippedHandler: JobHandler = async (job, ctx) => {
@@ -41,6 +43,7 @@ export const orderShippedHandler: JobHandler = async (job, ctx) => {
       name: orderLines.name,
       quantity: fulfillmentLines.quantity,
       personalization: orderLines.personalization,
+      personalizationLabels: personalizationLabelsSql(orderLines.variantId),
     })
     .from(fulfillmentLines)
     .innerJoin(orderLines, eq(orderLines.id, fulfillmentLines.orderLineId))
@@ -49,11 +52,12 @@ export const orderShippedHandler: JobHandler = async (job, ctx) => {
 
   const pickup = await orderPickup(p, order.id)
   const texts = pickup ? await loadShopTexts(p.db, order.channelId) : {}
+  const readable = await readableLines(p, order, lines)
   const shipped = () =>
     buildOrderShippedData({
       number: order.number,
       customerName: customerName(customer),
-      lines,
+      lines: readable,
       carrier: fulfillment.carrier,
       trackingNumber: fulfillment.trackingNumber,
       trackingUrl: trackingUrl(fulfillment.trackingUrlTemplate, fulfillment.trackingNumber),

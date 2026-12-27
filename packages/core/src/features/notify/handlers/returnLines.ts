@@ -2,11 +2,13 @@
 // return notification handlers. `null` when the return is missing or has no lines.
 import { orderLines, returns } from "@openmers/db"
 import { and, eq, inArray } from "drizzle-orm"
+import { personalizationLabelsSql } from "../../../lib/personalization"
 import type { Platform } from "../../../platform"
+import { readableLines } from "./readableLines"
 
 export async function loadReturnLines(
   p: Pick<Platform, "db">,
-  orderId: number,
+  order: { id: number; channelId: number; lang: string },
   returnPublicId: string,
 ) {
   const [ret] = await p.db
@@ -19,7 +21,7 @@ export async function loadReturnLines(
       noticeChannel: returns.noticeChannel,
     })
     .from(returns)
-    .where(and(eq(returns.publicId, returnPublicId), eq(returns.orderId, orderId)))
+    .where(and(eq(returns.publicId, returnPublicId), eq(returns.orderId, order.id)))
     .limit(1)
   if (!ret) return null
 
@@ -31,16 +33,17 @@ export async function loadReturnLines(
       id: orderLines.id,
       name: orderLines.name,
       personalization: orderLines.personalization,
+      personalizationLabels: personalizationLabelsSql(orderLines.variantId),
     })
     .from(orderLines)
     .where(inArray(orderLines.id, ids))
-  const byId = new Map(rows.map((row) => [row.id, row]))
+  const byId = new Map((await readableLines(p, order, rows)).map((row) => [row.id, row]))
   const lines = stored.map((line) => {
     const row = byId.get(line.order_line_id)
     return {
       name: row?.name ?? "",
       quantity: line.quantity,
-      personalization: row?.personalization ?? null,
+      personalization: row?.personalization ?? [],
     }
   })
   return {

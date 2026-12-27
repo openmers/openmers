@@ -23,13 +23,13 @@ describe("PersonalizationFields", () => {
     const user = userEvent.setup()
     render(<Harness initial={{ enabled: false, fields: [] }} />)
 
-    expect(screen.queryByLabelText("Key")).not.toBeInTheDocument()
+    expect(screen.queryByLabelText("Label")).not.toBeInTheDocument()
     await user.click(screen.getByLabelText("Enable personalization"))
     await user.click(screen.getByRole("button", { name: "Add field" }))
 
-    expect(screen.getByLabelText("Key")).toHaveAttribute("maxLength", "40")
+    expect(screen.getByLabelText("Label")).toHaveAttribute("maxLength", "200")
     await user.click(screen.getByRole("button", { name: "Remove field" }))
-    expect(screen.queryByLabelText("Key")).not.toBeInTheDocument()
+    expect(screen.queryByLabelText("Label")).not.toBeInTheDocument()
   })
 
   it("shows text controls and swaps them for options on select", async () => {
@@ -41,7 +41,7 @@ describe("PersonalizationFields", () => {
     expect(screen.queryByLabelText("Options")).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("combobox", { name: "Type" }))
-    await user.click(await screen.findByRole("option", { name: "Select" }))
+    await user.click(await screen.findByRole("option", { name: "Choices" }))
 
     expect(screen.getByLabelText("Options")).toBeInTheDocument()
     expect(screen.queryByLabelText("Max length")).not.toBeInTheDocument()
@@ -51,6 +51,6 @@ describe("PersonalizationFields", () => {
     render(<Harness initial={enabledEmpty} disabled />)
 
     expect(screen.getByLabelText("Enable personalization")).toBeDisabled()
-    expect(screen.getByLabelText("Key")).toBeDisabled()
+    expect(screen.getByLabelText("Label")).toBeDisabled()
   })
 })

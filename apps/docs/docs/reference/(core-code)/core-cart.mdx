@@ -119,6 +119,14 @@ function effectiveDefinition(product: unknown, variant: unknown): Extract<Person
 }> | null;
 ```
 
+### fieldLabels
+
+What the product of a line calls its fields: key → label, for the ones that have a label.
+
+```ts
+function fieldLabels(line: Pick<CartLineData, "productPersonalization" | "variantPersonalization">, lang: string): Record<string, string>;
+```
+
 ### findCustomerCart
 
 The customer's newest `active` cart in the channel (`carts_customer_status_idx`).

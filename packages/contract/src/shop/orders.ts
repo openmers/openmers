@@ -57,6 +57,8 @@ export const orderViewSchema = orderSummarySchema.extend({
       unitPriceNet: money,
       unitPriceGross: money,
       personalization: z.record(z.string(), z.unknown()).nullable(),
+      /** Field key → what the product calls the field; a field it no longer has is missing. */
+      labels: z.record(z.string(), z.string()),
       /** Field key → short-lived signed link of an uploaded personalization image. */
       images: z.record(z.string(), z.string()),
     }),

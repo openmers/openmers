@@ -65,7 +65,6 @@ export const shop: Scene[] = [
       if ((await page.getByLabel(t("label"), { exact: true }).count()) === 0) {
         await cam.click(button("add_field"))
       }
-      await cam.type(page.locator('input[id$="-key"]').last(), "name")
       await cam.type(
         page.locator('input[id$="-label"]').last(),
         say("Name on the mug", "Kupadaki isim"),

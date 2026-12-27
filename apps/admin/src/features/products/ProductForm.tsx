@@ -102,8 +102,12 @@ export function ProductForm({
         <>
           {header}
           <Container>
-            <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
-              {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
+            <form id="product-form" className="flex flex-col gap-3" onSubmit={submit} noValidate>
+              {errors.form ? (
+                <Alert variant="error" data-error="">
+                  {errors.form}
+                </Alert>
+              ) : null}
               <fieldset className="flex flex-col gap-3" disabled={!canSave}>
                 <ProductTranslationFields
                   values={values}
@@ -124,15 +128,28 @@ export function ProductForm({
               </fieldset>
               <div className="flex items-center justify-end gap-2">
                 {children}
-                {canSave ? (
+                {canSave && mode === "create" ? (
                   <Button type="submit" isLoading={pending}>
-                    {mode === "create" ? m.create() : m.save()}
+                    {m.create()}
                   </Button>
                 ) : null}
               </div>
             </form>
           </Container>
           {mainExtra}
+          {/* Saves every card of a long page, so it stays in view. */}
+          {canSave && mode === "edit" ? (
+            <div className="pointer-events-none sticky bottom-4 z-10 flex justify-end">
+              <Button
+                type="submit"
+                form="product-form"
+                className="pointer-events-auto shadow-lg"
+                isLoading={pending}
+              >
+                {m.save()}
+              </Button>
+            </div>
+          ) : null}
         </>
       }
       aside={

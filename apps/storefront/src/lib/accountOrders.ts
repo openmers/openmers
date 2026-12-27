@@ -193,7 +193,7 @@ export function toOrderDetailModel(
       name: line.name,
       sku: line.sku,
       quantity: line.quantity,
-      personalization: personalizationLines(line.personalization, line.images),
+      personalization: personalizationLines(line.personalization, line.images, line.labels),
       contents: line.contents.map((part) => `${part.quantity * line.quantity} × ${part.name}`),
       returnableQuantity: line.returnableQuantity,
       unitText: money(line.unitPriceGross),

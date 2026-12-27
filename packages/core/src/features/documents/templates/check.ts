@@ -58,7 +58,7 @@ export function previewDocument(
     return buildOwnDocument({ name: "", html: checkHtml(ctx, content.html) }, input).html
   }
   return pickListHtml({
-    picks: collectPicks([input.order], SAMPLE_BINS, new Map()),
+    picks: collectPicks([input.order], SAMPLE_BINS, new Map(), documentLang(ctx.lang)),
     fields: checkFields(content.fields),
     channelName: shop.channelName,
     lang: documentLang(ctx.lang),

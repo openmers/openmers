@@ -2070,7 +2070,6 @@
   "not_offered_in_this_channel": "Bu kanalda sunulmuyor",
   "field_2": "Alan {index}",
   "remove_field": "Alanı kaldır",
-  "lowercase_letters_digits_and_underscores": "Küçük harf, rakam ve alt çizgi.",
   "engraving_text": "Kazıma metni",
   "max_length": "En fazla uzunluk",
   "multiline": "Çok satırlı",
@@ -2240,8 +2239,6 @@
   "checkbox": "Onay kutusu",
   "add_at_least_one_field": "En az bir alan ekleyin.",
   "at_most_fields_are_allowed": "En fazla {max} alan olabilir.",
-  "field_key_must_match": "Alan {position}: anahtar {source} biçimine uymalı.",
-  "field_keys_must_be_unique": "Alan {position}: anahtarlar benzersiz olmalı.",
   "field_add_at_least_one_option": "Alan {position}: en az bir seçenek ekleyin.",
   "field_at_most_options": "Alan {position}: en fazla {max} seçenek.",
   "field_max_length_must_be_between_1_and": "Alan {position}: uzunluk 1 ile 1000 arasında olmalı.",
@@ -4108,5 +4105,7 @@
   "default_currency_changed": "Varsayılan para birimi artık {currency}",
   "currency_cannot_be_removed": "Bir pazar bu para biriminde satıyorsa veya müşterilerde bu birimde hediye kartı ya da mağaza kredisi varsa para birimi kaldırılamaz. Önce pazarı kapatın.",
   "used_up": "Hakkı doldu",
-  "percent_off_the_order": "Siparişte yüzde indirim"
+  "percent_off_the_order": "Siparişte yüzde indirim",
+  "a_list_of_choices": "Seçim listesi",
+  "field_write_a_label": "Alan {position}: etiket yazın."
 }

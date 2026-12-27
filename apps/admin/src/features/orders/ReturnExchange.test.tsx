@@ -34,6 +34,7 @@ const order = {
       unitPriceNet: 5_000,
       unitPriceGross: 6_000,
       personalization: null,
+      labels: {},
     },
   ],
   payments: [],

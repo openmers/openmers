@@ -28,6 +28,7 @@ function cart(gross: number) {
           gross,
           available: true,
           personalization: {},
+          labels: {},
           images: [],
         },
       ],

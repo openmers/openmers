@@ -1,4 +1,5 @@
 import { addressTextLines } from "../../../lib/address"
+import { personalizationRows } from "../../../lib/personalization"
 import type { OrderView } from "../../orders"
 import { documentLang, labelsFor } from "../labels"
 import { isoDate, money } from "../render/helpers"
@@ -6,15 +7,6 @@ import type { DocumentInput } from "../types"
 
 const asLines = (lines: string[]) =>
   lines.map((line) => ({ line: line.trim() })).filter(({ line }) => line.length > 0)
-
-export function personalizationRows(value: Record<string, unknown> | null) {
-  return Object.entries(value ?? {})
-    .filter(([, field]) => field !== null && field !== undefined && field !== "")
-    .map(([label, field]) => ({
-      label,
-      value: typeof field === "object" ? JSON.stringify(field) : String(field),
-    }))
-}
 
 /** What to pick for a set: the pieces of the whole line, so nobody multiplies by hand. */
 export const contentRows = (contents: OrderView["lines"][number]["contents"], quantity: number) =>
@@ -54,7 +46,7 @@ export function documentData(input: Omit<DocumentInput, "kind" | "template">) {
       quantity: line.quantity,
       unitPrice: price(line.unitPriceGross),
       total: price(line.unitPriceGross * line.quantity),
-      personalization: personalizationRows(line.personalization),
+      personalization: personalizationRows(line.personalization, line.labels, lang),
       contents: contentRows(line.contents, line.quantity),
     })),
     discount: price(order.discountTotal),

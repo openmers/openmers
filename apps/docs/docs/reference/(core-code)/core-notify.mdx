@@ -1999,7 +1999,7 @@ type OrderDeliveredSource = {
   lines: readonly {
     name: string;
     quantity: number;
-    personalization?: Record<string, unknown> | null;
+    personalization?: PersonalizationRow[];
   }[];
 };
 ```
@@ -2032,7 +2032,7 @@ type OrderPlacedSource = {
     name: string;
     quantity: number;
     unitPriceGross: number;
-    personalization?: Record<string, unknown> | null;
+    personalization?: PersonalizationRow[];
     /** What one piece of a set holds. */
     setParts?: readonly {
       name: string;
@@ -2057,7 +2057,7 @@ type OrderShippedSource = {
   lines: readonly {
     name: string;
     quantity: number;
-    personalization?: Record<string, unknown> | null;
+    personalization?: PersonalizationRow[];
   }[];
   carrier?: string | null;
   trackingNumber?: string | null;
@@ -2109,7 +2109,7 @@ type ReturnApprovedSource = {
   lines: readonly {
     name: string;
     quantity: number;
-    personalization?: Record<string, unknown> | null;
+    personalization?: PersonalizationRow[];
   }[];
   returnCode?: string | null;
   carrier?: string | null;

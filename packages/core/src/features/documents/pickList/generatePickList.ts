@@ -45,7 +45,12 @@ export async function generatePickList(
   ])
   return {
     html: pickListHtml({
-      picks: collectPicks(input.orders, new Map(bins.flatMap((map) => [...map])), images),
+      picks: collectPicks(
+        input.orders,
+        new Map(bins.flatMap((map) => [...map])),
+        images,
+        documentLang(ctx.lang),
+      ),
       fields,
       channelName: input.channelName,
       lang: documentLang(ctx.lang),

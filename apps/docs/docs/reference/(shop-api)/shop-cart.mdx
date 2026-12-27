@@ -48,6 +48,7 @@ No input.
       } | null
       quantity: number
       personalization: Record<string, unknown> | null
+      labels: Record<string, string>
       images: Record<string, string>
       available: boolean
       reason?: "NO_PRICE" | "NOT_SELLABLE" | null
@@ -183,6 +184,7 @@ Adds lines of `sku,quantity`, for quick orders.
       } | null
       quantity: number
       personalization: Record<string, unknown> | null
+      labels: Record<string, string>
       images: Record<string, string>
       available: boolean
       reason?: "NO_PRICE" | "NOT_SELLABLE" | null
@@ -295,6 +297,7 @@ Adds several variants at once.
       } | null
       quantity: number
       personalization: Record<string, unknown> | null
+      labels: Record<string, string>
       images: Record<string, string>
       available: boolean
       reason?: "NO_PRICE" | "NOT_SELLABLE" | null

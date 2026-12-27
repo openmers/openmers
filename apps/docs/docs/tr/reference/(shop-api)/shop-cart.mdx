@@ -48,6 +48,7 @@ Girdi yok.
       } | null
       quantity: number
       personalization: Record<string, unknown> | null
+      labels: Record<string, string>
       images: Record<string, string>
       available: boolean
       reason?: "NO_PRICE" | "NOT_SELLABLE" | null
@@ -183,6 +184,7 @@ Hızlı sipariş için `sku,adet` satırlarını ekler.
       } | null
       quantity: number
       personalization: Record<string, unknown> | null
+      labels: Record<string, string>
       images: Record<string, string>
       available: boolean
       reason?: "NO_PRICE" | "NOT_SELLABLE" | null
@@ -295,6 +297,7 @@ Birden çok varyantı birlikte ekler.
       } | null
       quantity: number
       personalization: Record<string, unknown> | null
+      labels: Record<string, string>
       images: Record<string, string>
       available: boolean
       reason?: "NO_PRICE" | "NOT_SELLABLE" | null

@@ -2,6 +2,7 @@ import { z } from "zod"
 import { procedure } from "../shared/procedure"
 import { customerEmailSchema, shopAddressInput } from "./account"
 import { shopImage } from "./image"
+import { personalizationInput } from "./personalizationInput"
 
 // Shop cart (05-sepet §1-2): RPC only (POST), `no-store`. The cart comes from the signed `om_c`
 // cookie (guest) or the `om_s` session; amounts are never stored, every response is recalculated.
@@ -11,11 +12,6 @@ const version = z.number().int().min(0).optional()
 /** `false` answers `cart: null` at once, for a caller that asks for the cart afterwards anyway. */
 const view = z.boolean().optional()
 const publicId = z.string().min(1).max(64)
-// Core checks the real limits (at most 10 fields, text up to 1000 code points after trimming); the
-// string bound leaves room for surrogate pairs and stripped whitespace so a valid value never fails here.
-const personalizationInput = z
-  .record(z.string().max(64), z.union([z.string().max(4000), z.boolean()]).nullable())
-  .refine((value) => Object.keys(value).length <= 10, { message: "at most 10 fields" })
 
 export const shopCartView = z.object({
   cart: z
@@ -52,8 +48,9 @@ export const shopCartView = z.object({
           slug: z.string().nullable(),
           thumb: shopImage.nullable(),
           quantity: z.number().int(),
-          /** Submitted personalization values; `null` when the line has none. */
+          /** Submitted values; `null` when the line has none. `labels`: field key → label. */
           personalization: z.record(z.string(), z.unknown()).nullable(),
+          labels: z.record(z.string(), z.string()),
           /** Field key → short-lived signed link of an uploaded personalization image. */
           images: z.record(z.string(), z.string()),
           /** `false`: no price in this currency; checkout rejects the cart. */

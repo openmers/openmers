@@ -32,6 +32,7 @@ const order = {
       unitPriceNet: 5_000,
       unitPriceGross: 6_025,
       personalization: null,
+      labels: {},
       images: {},
     },
   ],
@@ -84,6 +85,7 @@ describe("OrderDetail", () => {
       {
         ...order.lines[0],
         personalization: { engraving: "Ada", gift: true, photo: "med_1" },
+        labels: { engraving: "Engraving text" },
         images: { photo: "https://media.test/signed" },
       },
     ]
@@ -93,7 +95,7 @@ describe("OrderDetail", () => {
     })
     renderApp("/orders/ord_1?embedded=1")
 
-    expect(await screen.findByText("engraving: Ada")).toBeInTheDocument()
+    expect(await screen.findByText("Engraving text: Ada")).toBeInTheDocument()
     expect(screen.getByText("gift: yes")).toBeInTheDocument()
     expect(screen.getByRole("img", { name: "Sneaker photo" })).toHaveAttribute(
       "src",

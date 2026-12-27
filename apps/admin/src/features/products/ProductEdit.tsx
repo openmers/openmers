@@ -59,6 +59,14 @@ export function ProductEdit({ id }: { id: string }) {
 const formFields = (item: ProductDetail) =>
   JSON.stringify([toValues(item), item.facetValues, item.personalization, item.customFields])
 
+/** The page is long: the button may be far from what has to be corrected. */
+const showProblem = () =>
+  requestAnimationFrame(() =>
+    document
+      .querySelector('[aria-invalid="true"], [data-error]')
+      ?.scrollIntoView?.({ block: "center" }),
+  )
+
 /** Edits against `base` (its `version` is sent); a 409 loads the server copy for comparison. */
 function EditForm({ product, children }: { product: ProductDetail; children?: ReactNode }) {
   const queryClient = useQueryClient()
@@ -101,9 +109,10 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
     onError: async (error) => {
       if (!isStaleWrite(error)) {
         setErrors({ form: toApiError(error).message })
-        return
+        return showProblem()
       }
       setConflict(await rpc.admin.products.get({ publicId: product.publicId }))
+      showProblem()
     },
   })
 
@@ -111,7 +120,8 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
     const input = toUpdateInput(against, values, facetValues, personalization, customFields)
     const found = validate(input, "edit", personalizationError(personalization))
     setErrors(found)
-    if (Object.keys(found).length === 0) save.mutate(input)
+    if (Object.keys(found).length === 0) return save.mutate(input)
+    showProblem()
   }
 
   return (
@@ -132,7 +142,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
             {canSave ? <DuplicateProductButton publicId={product.publicId} /> : null}
           </Container>
           {conflict ? (
-            <Container>
+            <Container data-error="">
               <ConflictPanel
                 mine={values}
                 server={toValues(conflict, languages)}

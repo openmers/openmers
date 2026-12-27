@@ -252,5 +252,7 @@
   "mail_your_order_was_not_approved": "لم تتم الموافقة على طلبك",
   "mail_your_order_for_company_was_approved": "تمت الموافقة على طلبك بمبلغ {total} لشركة {company}. لم يُرسل الطلب بعد: افتحه لاختيار طريقة الدفع.",
   "mail_your_order_for_company_was_not_approved": "لم تتم الموافقة على طلبك بمبلغ {total} لشركة {company}. يمكنك تعديله وطلب الموافقة مجددًا.",
-  "mail_place_the_order": "إتمام الطلب"
+  "mail_place_the_order": "إتمام الطلب",
+  "yes": "نعم",
+  "image_attached": "تم إرفاق صورة"
 }

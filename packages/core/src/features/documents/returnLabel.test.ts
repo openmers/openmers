@@ -13,6 +13,7 @@ const pen = {
   unitPriceNet: 500,
   unitPriceGross: 600,
   personalization: null,
+  labels: {},
   contents: [],
   warehouses: [],
 }

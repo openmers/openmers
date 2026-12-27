@@ -2110,7 +2110,6 @@
   "not_offered_in_this_channel": "غير معروض في هذه القناة",
   "field_2": "الحقل {index}",
   "remove_field": "إزالة الحقل",
-  "lowercase_letters_digits_and_underscores": "أحرف صغيرة وأرقام وشرطات سفلية.",
   "engraving_text": "نص النقش",
   "max_length": "أقصى طول",
   "multiline": "متعدد الأسطر",
@@ -2284,8 +2283,6 @@
   "checkbox": "خانة اختيار",
   "add_at_least_one_field": "أضف حقلاً واحدًا على الأقل.",
   "at_most_fields_are_allowed": "يُسمح بحد أقصى {max} من الحقول.",
-  "field_key_must_match": "الحقل {position}: يجب أن يطابق المفتاح {source}.",
-  "field_keys_must_be_unique": "الحقل {position}: يجب أن تكون المفاتيح فريدة.",
   "field_add_at_least_one_option": "الحقل {position}: أضف خيارًا واحدًا على الأقل.",
   "field_at_most_options": "الحقل {position}: {max} خيارًا كحد أقصى.",
   "field_max_length_must_be_between_1_and": "الحقل {position}: يجب أن يكون أقصى طول بين 1 و1000.",
@@ -4168,5 +4165,7 @@
   "default_currency_changed": "العملة الافتراضية الآن {currency}",
   "currency_cannot_be_removed": "لا يمكن إزالة عملة ما دامت سوق تبيع بها أو لدى العملاء بطاقات هدايا أو رصيد متجر بها. أوقف السوق أولًا.",
   "used_up": "استُنفد",
-  "percent_off_the_order": "نسبة خصم على الطلب"
+  "percent_off_the_order": "نسبة خصم على الطلب",
+  "a_list_of_choices": "قائمة خيارات",
+  "field_write_a_label": "الحقل {position}: اكتب تسمية."
 }

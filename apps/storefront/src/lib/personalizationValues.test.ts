@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest"
 import { personalizationLines } from "./personalizationValues"
 
 describe("personalizationLines", () => {
-  it("prints key/value rows with yes for true booleans", () => {
+  it("prints label/value rows with yes for true booleans", () => {
     expect(personalizationLines({ engraving: "Ada", gift: true, copies: 2 })).toEqual([
-      { key: "engraving", text: "Ada", imageUrl: null },
-      { key: "gift", text: "yes", imageUrl: null },
-      { key: "copies", text: "2", imageUrl: null },
+      { label: "engraving", text: "Ada", imageUrl: null },
+      { label: "gift", text: "Yes", imageUrl: null },
+      { label: "copies", text: "2", imageUrl: null },
     ])
   })
 
   it("hides the media id of an uploaded image", () => {
     expect(personalizationLines({ photo: "med_0123456789AB" })).toEqual([
-      { key: "photo", text: "image attached", imageUrl: null },
+      { label: "photo", text: "Image attached", imageUrl: null },
     ])
   })
 
@@ -21,10 +21,11 @@ describe("personalizationLines", () => {
       personalizationLines(
         { photo: "med_0123456789AB", engraving: "Ada" },
         { photo: "https://media.test/signed" },
+        { photo: "Your logo" },
       ),
     ).toEqual([
-      { key: "photo", text: "image attached", imageUrl: "https://media.test/signed" },
-      { key: "engraving", text: "Ada", imageUrl: null },
+      { label: "Your logo", text: "Image attached", imageUrl: "https://media.test/signed" },
+      { label: "engraving", text: "Ada", imageUrl: null },
     ])
   })
 

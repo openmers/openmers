@@ -97,6 +97,7 @@ One order of the customer.
       unitPriceNet: number
       unitPriceGross: number
       personalization: Record<string, unknown> | null
+      labels: Record<string, string>
       images: Record<string, string>
     }[]
     payments: {
@@ -175,6 +176,7 @@ An order by the token in its link, without signing in.
       unitPriceNet: number
       unitPriceGross: number
       personalization: Record<string, unknown> | null
+      labels: Record<string, string>
       images: Record<string, string>
     }[]
     payments: {

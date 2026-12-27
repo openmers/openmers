@@ -1,5 +1,6 @@
+import { personalizationRows } from "../../../lib/personalization"
 import type { OrderView } from "../../orders"
-import { contentRows, personalizationRows } from "../templates/data"
+import { contentRows } from "../templates/data"
 
 export type Pick = {
   name: string
@@ -21,6 +22,7 @@ export function collectPicks(
   orders: readonly OrderView[],
   bins: ReadonlyMap<string, string>,
   images: ReadonlyMap<string, string>,
+  lang: string,
 ): Pick[] {
   const picks = new Map<string, Pick & { line: OrderView["lines"][number] }>()
   for (const order of orders) {
@@ -39,7 +41,7 @@ export function collectPicks(
           quantity: line.shippableQuantity,
           orders: [order.number],
           tags: [...order.tags],
-          personalization: personalizationRows(line.personalization),
+          personalization: personalizationRows(line.personalization, line.labels, lang),
           contents: [],
         })
         continue

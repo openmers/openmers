@@ -17,7 +17,7 @@ export const returnRejectedHandler: JobHandler = async (job, ctx) => {
   if (!loaded) return
   const { order, customer, email } = loaded
 
-  const ret = await loadReturnLines(p, order.id, returnPublicId)
+  const ret = await loadReturnLines(p, order, returnPublicId)
   if (!ret) return
 
   const data = buildReturnRejectedData({

@@ -3,8 +3,8 @@
 
 import { z } from "zod"
 import { inEveryLanguage } from "../../../lib/locale"
+import type { PersonalizationRow } from "../../../lib/personalization"
 import { m } from "../../../paraglide/messages.js"
-import { personalizationRows } from "./personalization"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const returnRejectedDataSchema = z.object({
@@ -28,7 +28,7 @@ export type ReturnRejectedSource = {
   lines: readonly {
     name: string
     quantity: number
-    personalization?: Record<string, unknown> | null
+    personalization?: PersonalizationRow[]
   }[]
   rejectionReason?: string | null
 }
@@ -41,7 +41,7 @@ export function buildReturnRejectedData(source: ReturnRejectedSource): ReturnRej
     lines: source.lines.map((line) => ({
       name: line.name,
       quantity: line.quantity,
-      personalization: personalizationRows(line.personalization),
+      personalization: line.personalization ?? [],
     })),
     ...(rejectionReason ? { rejectionReason } : {}),
   }

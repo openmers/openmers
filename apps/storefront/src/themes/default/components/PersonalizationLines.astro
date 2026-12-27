@@ -2,7 +2,7 @@
 import type { PersonalizationLine } from "../../../lib/personalizationValues"
 
 // Personalization rows of one cart or order line: an uploaded image renders as a small thumbnail
-// that opens the full signed image, plain text values print as `key: value`.
+// that opens the full signed image, other values print as `label: value`.
 type Props = { name: string; entries: PersonalizationLine[] }
 const { name, entries } = Astro.props
 ---
@@ -11,15 +11,16 @@ const { name, entries } = Astro.props
   entries.map((entry) =>
     entry.imageUrl ? (
       <a href={entry.imageUrl} target="_blank" rel="noopener" class="mt-1 block w-fit">
+        <span class="text-sm text-muted-foreground">{Astro.locals.own(entry.label)}</span>
         <img
           src={entry.imageUrl}
-          alt={`${name} ${entry.key}`}
+          alt={`${name} ${Astro.locals.own(entry.label)}`}
           class="size-16 rounded-md border border-border object-cover"
         />
       </a>
     ) : (
       <span class="text-sm text-muted-foreground">
-        {entry.key}: {entry.text}
+        {Astro.locals.own(entry.label)}: {Astro.locals.own(entry.text)}
       </span>
     ),
   )

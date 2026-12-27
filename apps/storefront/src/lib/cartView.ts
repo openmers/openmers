@@ -76,7 +76,7 @@ export function toCartModel(
         : null,
       image: line.thumb ? { src: line.thumb.url, srcset: line.thumb.srcset, alt: line.name } : null,
       quantity: line.quantity,
-      personalization: personalizationLines(line.personalization, line.images),
+      personalization: personalizationLines(line.personalization, line.images, line.labels),
       unitPriceText: line.available && line.unitPrice !== null ? money(line.unitPrice) : "—",
       ...wasText(line.unitPriceBefore, data.currency, lang),
       lineTotalText: line.available && line.amount !== null ? money(line.amount) : "—",

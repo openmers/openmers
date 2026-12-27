@@ -4,11 +4,15 @@ import { orders } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { addressTextLines } from "../../../lib/address"
+import {
+  personalizationLabels,
+  personalizationLabelsSql,
+  personalizationRows,
+} from "../../../lib/personalization"
 import { lineStock } from "../../../lib/setParts"
 import { type Platform, sqlStatement } from "../../../platform"
 import { fulfillablePaymentSql } from "../../payments/fulfillablePayment"
 import { toNotificationLang } from "../types"
-import { personalizationRows } from "../types/personalization"
 import type { WarehouseOrderData } from "../types/warehouse_order"
 import { resolveChannel } from "./message"
 import { buildNotifyStatements } from "./shared"
@@ -16,13 +20,14 @@ import { buildNotifyStatements } from "./shared"
 type Load = { name: string; email: string; lines: WarehouseOrderData["lines"] }
 
 /** What the order takes from each location that has an address to write to. */
-async function loadsOf(p: Pick<Platform, "batch">, orderId: number): Promise<Load[]> {
+async function loadsOf(p: Pick<Platform, "batch">, orderId: number, lang: string): Promise<Load[]> {
   const part = sql`CASE WHEN l."set_parts" IS NULL THEN NULL ELSE (SELECT json_extract(x."value", '$.name')
     FROM json_each(l."set_parts") x WHERE json_extract(x."value", '$.variantId') = ${lineStock.variantId}
     LIMIT 1) END`
   const [rows = []] = await p.batch([
     sqlStatement(sql`SELECT w."id" AS "location", w."name" AS "location_name", w."fulfillment_email" AS "email",
-        l."name", ${part} AS "part", l."personalization", s."bin",
+        l."name", ${part} AS "part", l."personalization",
+        ${personalizationLabelsSql(sql`l."variant_id"`)} AS "personalization_labels", s."bin",
         CASE WHEN sp."value" IS NULL THEN l."sku" ELSE (SELECT "sku" FROM "product_variants"
           WHERE "id" = ${lineStock.variantId}) END AS "sku",
         CASE WHEN sp."value" IS NULL THEN l."quantity" ELSE ${lineStock.units} END AS "quantity"
@@ -43,6 +48,8 @@ async function loadsOf(p: Pick<Platform, "batch">, orderId: number): Promise<Loa
     }
     const personalization = personalizationRows(
       typeof row.personalization === "string" ? JSON.parse(row.personalization) : null,
+      personalizationLabels(row.personalization_labels, lang),
+      lang,
     )
     load.lines.push({
       name: row.part ? `${row.name}: ${row.part}` : String(row.name),
@@ -81,9 +88,9 @@ export const warehouseOrderHandler =
       .limit(1)
     if (!order) return
     if (type === "warehouse_order" && !order.ships) return
-    const loads = await loadsOf(p, order.id)
-    if (loads.length === 0) return
     const lang = toNotificationLang((await resolveChannel(p, order.channelId))?.lang)
+    const loads = await loadsOf(p, order.id, lang)
+    if (loads.length === 0) return
     const address = addressTextLines(order.address ?? null, lang).map((line) => ({ line }))
     const statements = await Promise.all(
       loads.map((load) =>

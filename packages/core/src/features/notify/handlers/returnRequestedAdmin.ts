@@ -15,7 +15,7 @@ export const createReturnRequestedAdminHandler =
     const loaded = await loadOrderRecipient(p, orderPublicId)
     if (!loaded) return
     const { order, customer } = loaded
-    const ret = await loadReturnLines(p, order.id, returnPublicId)
+    const ret = await loadReturnLines(p, order, returnPublicId)
     if (ret?.noticeChannel !== "form") return
 
     await notifyOwners(ctx, {

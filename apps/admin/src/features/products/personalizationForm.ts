@@ -2,6 +2,7 @@
 // definition as JSON; this module maps it to flat form rows and merges edits back without dropping
 // server-only properties (pattern, per-language labels, image limits, ...).
 
+import { toSlug } from "@openmers/contract/slug"
 import { m } from "../../paraglide/messages.js"
 import { patternProblem } from "./personalizationPattern"
 import {
@@ -16,7 +17,7 @@ export type PersonalizationFieldType = (typeof PERSONALIZATION_TYPES)[number]
 
 export const personalizationTypeLabel: Record<PersonalizationFieldType, string> = {
   text: m.text(),
-  select: m.select_2(),
+  select: m.a_list_of_choices(),
   image: m.image(),
   boolean: m.checkbox(),
 }
@@ -31,6 +32,7 @@ function newId(): string {
 export type PersonalizationFieldValues = {
   /** Stable React key for this editor row; never sent to the server. */
   id: string
+  /** Names the field in carts and orders; a new row gets one from its label when saved. */
   key: string
   label: string
   type: PersonalizationFieldType
@@ -50,7 +52,6 @@ export type PersonalizationValues = {
   fields: PersonalizationFieldValues[]
 }
 
-const KEY_PATTERN = /^[a-z][a-z0-9_]{0,39}$/
 const MAX_FIELDS = 10
 const MAX_OPTIONS = 50
 
@@ -116,11 +117,25 @@ export function splitOptions(value: string): string[] {
     .filter((option) => option !== "")
 }
 
+/** A key for every row: the stored one, else the label as `engraving_text`, with a number when taken. */
+function withKeys(fields: readonly PersonalizationFieldValues[], lang: string) {
+  const taken = new Set(fields.map((row) => row.key))
+  return fields.map((row) => {
+    if (row.key) return row
+    const slug = toSlug(row.label, lang).replaceAll("-", "_").slice(0, 36)
+    const name = /^[a-z]/.test(slug) ? slug : "field"
+    let key = name
+    for (let n = 2; taken.has(key); n++) key = `${name}_${n}`
+    taken.add(key)
+    return { ...row, key }
+  })
+}
+
 function buildField(row: PersonalizationFieldValues, lang: string): Record<string, unknown> {
   const original = isRecord(row.source) ? row.source : {}
   const field: Record<string, unknown> = {
     ...original,
-    key: row.key.trim(),
+    key: row.key,
     required: row.required,
     type: row.type,
   }
@@ -172,11 +187,12 @@ export function toPersonalizationPatch(
 ): Record<string, unknown> {
   if (!value.enabled) return { enabled: false }
   const definition = isRecord(base) ? base : {}
+  const rows = withKeys(value.fields, lang)
   return {
     ...definition,
     enabled: true,
-    fields: value.fields.map((row) => buildField(row, lang)),
-    surcharge: value.fields.flatMap((row) => toSurchargeRules(row.surcharge, row.key.trim())),
+    fields: rows.map((row) => buildField(row, lang)),
+    surcharge: rows.flatMap((row) => toSurchargeRules(row.surcharge, row.key)),
   }
 }
 
@@ -192,15 +208,9 @@ export function personalizationError(value: PersonalizationValues): string | nul
   if (value.fields.length === 0) return m.add_at_least_one_field()
   if (value.fields.length > MAX_FIELDS) return m.at_most_fields_are_allowed({ max: MAX_FIELDS })
 
-  const keys = new Set<string>()
   for (const [index, row] of value.fields.entries()) {
     const position = index + 1
-    const key = row.key.trim()
-    if (!KEY_PATTERN.test(key)) {
-      return m.field_key_must_match({ position, source: KEY_PATTERN.source })
-    }
-    if (keys.has(key)) return m.field_keys_must_be_unique({ position })
-    keys.add(key)
+    if (!row.key && !row.label.trim()) return m.field_write_a_label({ position })
     const extra = surchargeProblem(row.surcharge, position)
     if (extra) return extra
 

@@ -2070,7 +2070,6 @@
   "not_offered_in_this_channel": "Not offered in this channel",
   "field_2": "Field {index}",
   "remove_field": "Remove field",
-  "lowercase_letters_digits_and_underscores": "Lowercase letters, digits and underscores.",
   "engraving_text": "Engraving text",
   "max_length": "Max length",
   "multiline": "Multiline",
@@ -2240,8 +2239,6 @@
   "checkbox": "Checkbox",
   "add_at_least_one_field": "Add at least one field.",
   "at_most_fields_are_allowed": "At most {max} fields are allowed.",
-  "field_key_must_match": "Field {position}: key must match {source}.",
-  "field_keys_must_be_unique": "Field {position}: keys must be unique.",
   "field_add_at_least_one_option": "Field {position}: add at least one option.",
   "field_at_most_options": "Field {position}: at most {max} options.",
   "field_max_length_must_be_between_1_and": "Field {position}: max length must be between 1 and 1000.",
@@ -4108,5 +4105,7 @@
   "default_currency_changed": "The default currency is now {currency}",
   "currency_cannot_be_removed": "A currency cannot be removed while a market sells in it, or while customers hold gift cards or store credit in it. Turn the market off first.",
   "used_up": "Used up",
-  "percent_off_the_order": "Percent off the order"
+  "percent_off_the_order": "Percent off the order",
+  "a_list_of_choices": "Choices",
+  "field_write_a_label": "Field {position}: write a label."
 }

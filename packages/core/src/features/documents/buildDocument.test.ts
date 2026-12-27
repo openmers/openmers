@@ -13,6 +13,7 @@ const line = (over: Partial<OrderLineView> = {}): OrderLineView => ({
   unitPriceNet: 500,
   unitPriceGross: 600,
   personalization: null,
+  labels: {},
   contents: [],
   warehouses: [],
   ...over,
@@ -174,6 +175,7 @@ describe("collectPicks", () => {
         ["orl_c", "A-10"],
       ]),
       new Map(),
+      "en",
     )
 
   it("sums the same goods of several orders and follows the shelves", () => {

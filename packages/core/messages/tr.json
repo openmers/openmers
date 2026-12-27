@@ -252,5 +252,7 @@
   "mail_your_order_was_not_approved": "Siparişiniz onaylanmadı",
   "mail_your_order_for_company_was_approved": "{company} için {total} tutarındaki siparişiniz onaylandı. Sipariş henüz verilmedi. Ödeme yöntemini seçmek için açın.",
   "mail_your_order_for_company_was_not_approved": "{company} için {total} tutarındaki siparişiniz onaylanmadı. Siparişi değiştirip yeniden onay isteyebilirsiniz.",
-  "mail_place_the_order": "Siparişi ver"
+  "mail_place_the_order": "Siparişi ver",
+  "yes": "evet",
+  "image_attached": "görsel eklendi"
 }

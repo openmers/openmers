@@ -252,5 +252,7 @@
   "mail_your_order_was_not_approved": "Your order was not approved",
   "mail_your_order_for_company_was_approved": "Your order of {total} for {company} was approved. It is not placed yet: open it to choose how to pay.",
   "mail_your_order_for_company_was_not_approved": "Your order of {total} for {company} was not approved. You can change it and ask again.",
-  "mail_place_the_order": "Place the order"
+  "mail_place_the_order": "Place the order",
+  "yes": "yes",
+  "image_attached": "image attached"
 }

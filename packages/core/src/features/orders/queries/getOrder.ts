@@ -1,6 +1,7 @@
 import { orders } from "@openmers/db"
 import { sql } from "drizzle-orm"
 import { parseJsonOr } from "../../../lib/json"
+import { personalizationLabels, personalizationLabelsSql } from "../../../lib/personalization"
 import { trackingUrl } from "../../../lib/tracking"
 import { type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
@@ -25,6 +26,8 @@ export type OrderLineView = {
   unitPriceNet: number
   unitPriceGross: number
   personalization: Record<string, unknown> | null
+  /** Field key → what the product calls the field. */
+  labels: Record<string, string>
   /** What a set was made of when it was sold; empty for an ordinary line. */
   contents: OrderLineContent[]
 }
@@ -125,6 +128,7 @@ export async function getOrder(
       WHERE ${where ?? sql`1 = 1`}`),
     sqlStatement(sql`SELECT l."public_id", l."name", l."sku", l."quantity",
         l."unit_price_net", l."unit_price_gross", l."personalization", l."set_parts",
+        ${personalizationLabelsSql(sql`l."variant_id"`)} AS "labels",
         (SELECT json_group_array(json_object('name', w."name", 'sku', v."sku",
             'units', json_extract(s."value", '$.units')))
           FROM json_each(l."stock_sources") s
@@ -187,6 +191,7 @@ export async function getOrder(
       unitPriceNet: Number(l.unit_price_net),
       unitPriceGross: Number(l.unit_price_gross),
       personalization: jsonRecord(l.personalization),
+      labels: personalizationLabels(l.labels, String(o.lang)),
       contents: contentsOf(l.set_parts),
       warehouses: parseJsonOr<OrderLineWarehouse[]>(String(l.warehouses), []),
     })),

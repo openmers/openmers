@@ -48,6 +48,7 @@ function orderView() {
         unitPriceNet: 2000,
         unitPriceGross: 2500,
         personalization: null,
+        labels: {},
         contents: [{ sku: "C-1", name: "Cup", quantity: 3 }],
         images: {},
       },

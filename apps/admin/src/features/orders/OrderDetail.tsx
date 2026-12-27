@@ -146,13 +146,14 @@ export function OrderDetail({ id }: { id: string }) {
                             <a key={key} href={line.images[key]} target="_blank" rel="noreferrer">
                               <img
                                 src={line.images[key]}
-                                alt={`${line.name} ${key}`}
+                                alt={`${line.name} ${line.labels[key] ?? key}`}
                                 className="mt-1 size-24 rounded-md border border-border object-cover"
                               />
                             </a>
                           ) : (
                             <Text key={key} size="small" className="text-muted-foreground">
-                              {key}: {value === true ? m.yes_2() : String(value)}
+                              {line.labels[key] ?? key}:{" "}
+                              {value === true ? m.yes_2() : String(value)}
                             </Text>
                           ),
                         )}

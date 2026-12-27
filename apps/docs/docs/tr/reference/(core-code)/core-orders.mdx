@@ -1244,6 +1244,8 @@ type OrderLineView = {
   unitPriceNet: number;
   unitPriceGross: number;
   personalization: Record<string, unknown> | null;
+  /** Field key → what the product calls the field. */
+  labels: Record<string, string>;
   /** What a set was made of when it was sold; empty for an ordinary line. */
   contents: OrderLineContent[];
 };

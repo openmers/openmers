@@ -3,8 +3,10 @@
 import { fulfillmentLines, fulfillments, orderLines } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
+import { personalizationLabelsSql } from "../../../lib/personalization"
 import { orderPickup } from "../../orders/queries/orderPickup"
 import { buildOrderDeliveredData } from "../types"
+import { readableLines } from "./readableLines"
 import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
 export const orderDeliveredHandler: JobHandler = async (job, ctx) => {
@@ -30,6 +32,7 @@ export const orderDeliveredHandler: JobHandler = async (job, ctx) => {
       name: orderLines.name,
       quantity: fulfillmentLines.quantity,
       personalization: orderLines.personalization,
+      personalizationLabels: personalizationLabelsSql(orderLines.variantId),
     })
     .from(fulfillmentLines)
     .innerJoin(orderLines, eq(orderLines.id, fulfillmentLines.orderLineId))
@@ -40,7 +43,7 @@ export const orderDeliveredHandler: JobHandler = async (job, ctx) => {
     ...buildOrderDeliveredData({
       number: order.number,
       customerName: customerName(customer),
-      lines,
+      lines: await readableLines(p, order, lines),
     }),
     ...orderLinkData(customer, orderPublicId),
   }

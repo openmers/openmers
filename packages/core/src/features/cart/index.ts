@@ -29,6 +29,7 @@ export { type AddLineInput, addLine } from "./lines/addLine"
 export { type RemoveLineInput, removeLine } from "./lines/removeLine"
 export { MAX_LINE_QUANTITY } from "./lines/shared"
 export { type UpdateLineInput, updateLine } from "./lines/updateLine"
+export { fieldLabels } from "./personalization/fieldLabels"
 export { lineKey } from "./personalization/lineKey"
 export { canonicalJson, normalizeText } from "./personalization/normalize"
 export {

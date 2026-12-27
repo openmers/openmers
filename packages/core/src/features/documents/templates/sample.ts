@@ -10,6 +10,7 @@ const line = (publicId: string, over: Partial<OrderLineView>): OrderLineView => 
   unitPriceNet: 1_667,
   unitPriceGross: 2_000,
   personalization: null,
+  labels: {},
   contents: [],
   warehouses: [],
   ...over,

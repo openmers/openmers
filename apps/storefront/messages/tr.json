@@ -514,5 +514,6 @@
   "waiting_for_approval": "Onay bekliyor",
   "your_company_has_to_approve_first": "Bu siparişi önce şirketinizin onaylaması gerekiyor.",
   "this_code_saves_nothing_on_this_cart": "{codes} bu sepette indirim yapmıyor. Koşulu sağlanmamış ya da sepette daha iyi bir indirim var.",
-  "menu": "Menü"
+  "menu": "Menü",
+  "image_attached": "Görsel eklendi"
 }

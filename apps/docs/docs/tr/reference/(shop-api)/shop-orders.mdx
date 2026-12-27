@@ -97,6 +97,7 @@ Müşterinin bir siparişi.
       unitPriceNet: number
       unitPriceGross: number
       personalization: Record<string, unknown> | null
+      labels: Record<string, string>
       images: Record<string, string>
     }[]
     payments: {
@@ -175,6 +176,7 @@ Bağlantıdaki kodla, oturum açmadan sipariş.
       unitPriceNet: number
       unitPriceGross: number
       personalization: Record<string, unknown> | null
+      labels: Record<string, string>
       images: Record<string, string>
     }[]
     payments: {

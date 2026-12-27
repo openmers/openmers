@@ -6,9 +6,9 @@ import { z } from "zod"
 import { addressTextLines } from "../../../lib/address"
 import { inEveryLanguage } from "../../../lib/locale"
 import { formatPrice } from "../../../lib/money"
+import type { PersonalizationRow } from "../../../lib/personalization"
 import { m } from "../../../paraglide/messages.js"
 import { orderSummaryTemplates } from "./orderSummary"
-import { personalizationRows } from "./personalization"
 import type { NotificationLang, NotificationTypeDefinition } from "./registry"
 
 export const orderPlacedDataSchema = z.object({
@@ -71,7 +71,7 @@ export type OrderPlacedSource = {
     name: string
     quantity: number
     unitPriceGross: number
-    personalization?: Record<string, unknown> | null
+    personalization?: PersonalizationRow[]
     /** What one piece of a set holds. */
     setParts?: readonly { name: string; quantity: number }[] | null
   }[]
@@ -108,7 +108,7 @@ export function buildOrderPlacedData(
       name: line.name,
       quantity: line.quantity,
       total: money(lineGross[index] ?? 0),
-      personalization: personalizationRows(line.personalization),
+      personalization: line.personalization ?? [],
       contents: (line.setParts ?? []).map(({ name, quantity }) => ({
         name,
         quantity: quantity * line.quantity,

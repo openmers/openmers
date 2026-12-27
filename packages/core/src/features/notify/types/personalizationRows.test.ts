@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { personalizationLabels, personalizationRows } from "../../../lib/personalization"
 import { renderTemplate } from "../../../lib/template"
 import { buildOrderDeliveredData, orderDeliveredType } from "./order_delivered"
 import { buildOrderPlacedData, orderPlacedType } from "./order_placed"
 import { buildOrderShippedData, orderShippedType } from "./order_shipped"
-import { personalizationRows } from "./personalization"
 import { buildReturnApprovedData, returnApprovedType } from "./return_approved"
 
 const VALUES = { engraving: "<b>Ada</b>", gift: true, photo: "med_0123456789AB" }
@@ -11,7 +11,7 @@ const VALUES = { engraving: "<b>Ada</b>", gift: true, photo: "med_0123456789AB" 
 /** Every order e-mail that lists lines must print the rows under its line. */
 const ORDER_TYPES = [orderPlacedType, orderDeliveredType, orderShippedType, returnApprovedType]
 
-const line = { name: "Pen", quantity: 1, personalization: VALUES }
+const line = { name: "Pen", quantity: 1, personalization: personalizationRows(VALUES, {}, "en") }
 
 const DATA = {
   order_placed: buildOrderPlacedData(
@@ -32,7 +32,7 @@ const DATA = {
 
 describe("personalizationRows", () => {
   it("prints key/value rows with yes for a checked boolean", () => {
-    expect(personalizationRows({ engraving: "Ada", gift: true, copies: 2 })).toEqual([
+    expect(personalizationRows({ engraving: "Ada", gift: true, copies: 2 }, {}, "en")).toEqual([
       { label: "engraving", value: "Ada" },
       { label: "gift", value: "yes" },
       { label: "copies", value: "2" },
@@ -40,15 +40,27 @@ describe("personalizationRows", () => {
   })
 
   it("hides an uploaded image's media id", () => {
-    expect(personalizationRows({ photo: "med_0123456789AB" })).toEqual([
+    expect(personalizationRows({ photo: "med_0123456789AB" }, {}, "en")).toEqual([
       { label: "photo", value: "image attached" },
     ])
   })
 
+  it("uses the labels of the product, in the language of the order", () => {
+    const labels = personalizationLabels(
+      '{"engraving":{"en":"Engraving","tr":"Kazıma"},"gift":"Hediye paketi"}',
+      "tr",
+    )
+    expect(personalizationRows({ engraving: "Ada", gift: true, old: "x" }, labels, "tr")).toEqual([
+      { label: "Kazıma", value: "Ada" },
+      { label: "Hediye paketi", value: "evet" },
+      { label: "old", value: "x" },
+    ])
+  })
+
   it("returns no rows for null or an empty object", () => {
-    expect(personalizationRows(null)).toEqual([])
-    expect(personalizationRows(undefined)).toEqual([])
-    expect(personalizationRows({})).toEqual([])
+    expect(personalizationRows(null, {}, "en")).toEqual([])
+    expect(personalizationRows(undefined, {}, "en")).toEqual([])
+    expect(personalizationRows({}, {}, "en")).toEqual([])
   })
 })
 

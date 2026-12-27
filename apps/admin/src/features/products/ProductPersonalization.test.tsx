@@ -138,10 +138,9 @@ describe("product personalization", () => {
     await screen.findByLabelText("Title")
     await user.click(screen.getByLabelText("Enable personalization"))
     await user.click(screen.getByRole("button", { name: "Add field" }))
-    await user.type(screen.getByLabelText("Key"), "size")
     await user.type(screen.getByLabelText("Label"), "Size")
     await user.click(screen.getByRole("combobox", { name: "Type" }))
-    await user.click(await screen.findByRole("option", { name: "Select" }))
+    await user.click(await screen.findByRole("option", { name: "Choices" }))
 
     await user.click(screen.getByRole("button", { name: "Save" }))
     expect(await screen.findByText(/at least one option/)).toBeInTheDocument()
