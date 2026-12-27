@@ -8,6 +8,10 @@ updates:
     open-pull-requests-limit: 5
     groups:
       small-steps: { update-types: [minor, patch] }
+  - package-ecosystem: docker
+    directory: /deploy/docker
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

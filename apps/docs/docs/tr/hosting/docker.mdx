@@ -61,7 +61,7 @@ Mağaza açılır ve kayıtlara bir uyarı yazar. Bilerek yedeksiz çalışmak i
 
 ## Geri yükleme nasıl çalışır?
 
-Başlangıçta veritabanı dosyası yoksa konteyner en yeni kopyayı `LITESTREAM_REPLICA_URL` adresinden geri yükler. Kopyalar 7 gün geriye gider. Litestream yalnız veritabanını yedekler. Bu yüzden `openmers-data` biriminde duran dosyaları ayrıca yedekleyin veya [S3'te tutun](/hosting/node).
+Başlangıçta veritabanı dosyası yoksa konteyner en yeni kopyayı `LITESTREAM_REPLICA_URL` adresinden geri yükler. Kopyalar 7 gün geriye gider. Litestream 0.5 öncesi imajla alınan yedekler de geri yüklenir ama eski imaj yeni yedekleri okuyamaz. Litestream yalnız veritabanını yedekler. Bu yüzden `openmers-data` biriminde duran dosyaları ayrıca yedekleyin veya [S3'te tutun](/hosting/node).
 
 ## Küçük uygulamalar nasıl açılır?
 

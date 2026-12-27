@@ -1,0 +1,5 @@
+# Known holes the image test does not stop for. Each needs a reason, and goes once its package is updated.
+ignore:
+  # Slow on a crafted key someone sends in; the backup program takes no keys from anyone.
+  - vulnerability: GHSA-mgcc-cww5-fp2q
+    package: { name: github.com/go-jose/go-jose/v4 }

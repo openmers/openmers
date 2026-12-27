@@ -10,6 +10,7 @@ Notable changes, newest first. Every commit is on [GitHub](https://github.com/op
 
 ## Not released yet
 
+- The [Docker image](/hosting/docker) is checked for known holes on every change and once a week. It has a newer Litestream, which also restores your earlier backups, and no longer carries npm.
 - A shop run from a [Docker image](/hosting/docker) built in the last days shows its storefront again. Two packages were missing from the image.
 - [Docker images](/hosting/docker) are signed and list the packages inside them from the next release on. Every package in the image now comes from the versions our tests ran with.
 - A package version waits seven days before we install it, and a known serious hole in a package stops our releases.

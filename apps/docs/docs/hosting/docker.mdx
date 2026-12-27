@@ -61,7 +61,7 @@ The shop starts and logs a warning. Set `OPENMERS_BACKUP=off` to run without bac
 
 ## How does a restore work?
 
-If the database file is missing at start, the container restores the newest copy from `LITESTREAM_REPLICA_URL`. Copies go back 7 days. Litestream covers only the database, so back up the uploads in the `openmers-data` volume as well, or [keep them in S3](/hosting/node).
+If the database file is missing at start, the container restores the newest copy from `LITESTREAM_REPLICA_URL`. Copies go back 7 days. Backups made with an image from before Litestream 0.5 are restored too, but such an older image cannot read the new ones. Litestream covers only the database, so back up the uploads in the `openmers-data` volume as well, or [keep them in S3](/hosting/node).
 
 ## How do you turn on small apps?
 

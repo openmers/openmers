@@ -13,7 +13,7 @@ RUN pnpm install --frozen-lockfile \
  && node deploy/docker/runtime-deps.mjs /deps
 
 FROM node:22-slim
-COPY --from=litestream/litestream:0.3 /usr/local/bin/litestream /usr/local/bin/litestream
+COPY --from=litestream/litestream:0.5.21 /usr/local/bin/litestream /usr/local/bin/litestream
 WORKDIR /app
 # The ESM bundle needs `"type": "module"`; nothing else is required at runtime.
 RUN printf '{"type":"module","private":true}\n' > /app/package.json
@@ -36,6 +36,8 @@ RUN if [ -n "$APPS" ]; then \
       && cp /tmp/workerd/node_modules/@cloudflare/workerd-linux-*/bin/workerd /opt/workerd/ \
       && rm -rf /tmp/workerd /root/.npm; \
     fi
+# Nothing installs packages in a running shop, and npm brings a hundred of its own.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-*
 RUN chmod +x /entrypoint.sh && mkdir -p /data /data/uploads
 ENV NODE_ENV=production \
     OPENMERS_DB=/data/openmers.sqlite \

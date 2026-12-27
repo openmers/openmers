@@ -1,6 +1,8 @@
 # The target and its keys come from the environment (LITESTREAM_ACCESS_KEY_ID / LITESTREAM_SECRET_ACCESS_KEY).
+snapshot:
+  interval: 24h
+  retention: 168h # can go back 7 days
 dbs:
   - path: ${OPENMERS_DB}
-    replicas:
-      - url: ${LITESTREAM_REPLICA_URL}
-        retention: 168h # can go back 7 days
+    replica:
+      url: ${LITESTREAM_REPLICA_URL}

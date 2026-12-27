@@ -1,6 +1,9 @@
 name: image
 on:
   workflow_dispatch:
+  # new holes are found in old packages too
+  schedule:
+    - cron: "0 4 * * 1"
   push:
     branches: [main]
     paths:
@@ -36,5 +39,12 @@ jobs:
             --security-opt apparmor=openmers-apps --entrypoint bwrap \
             openmers-apps --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind /opt /opt \
             --proc /proc --dev /dev --unshare-all --clearenv /opt/workerd/workerd --version
+      - name: A shop whose database is gone comes back from its backup
+        run: sh deploy/docker/backup-check.sh openmers
+      # the image with the runner has all the plain one has
+      - name: Look for known holes in the image
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          { image: openmers-apps, severity-cutoff: high, only-fixed: true, output-format: table }
       - if: failure()
         run: docker logs shop
