@@ -4,7 +4,7 @@ Openmers is an open-source, self-hostable B2C + B2B commerce platform that runs 
 
 ## Prerequisites
 
-- Node.js 22 (`engines` in `package.json`, `.nvmrc`)
+- Node.js 26 (`.nvmrc`); 22 is the oldest that works (`engines` in `package.json`)
 - pnpm 10 (`packageManager` in `package.json`)
 
 ## Setup and run

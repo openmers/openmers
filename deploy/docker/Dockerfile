@@ -1,18 +1,19 @@
 # syntax=docker/dockerfile:1
 # Node + Litestream image: `docker build -f deploy/docker/Dockerfile -t openmers .`
-FROM node:22-slim AS build
+FROM node:26-slim AS build
 # Build tools for the better-sqlite3 install step; the runtime image does not need them.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 make g++ \
  && rm -rf /var/lib/apt/lists/*
-RUN corepack enable
 WORKDIR /repo
 COPY . .
+# Node.js no longer comes with corepack: the same pnpm as everywhere, from npm.
+RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 RUN pnpm install --frozen-lockfile \
  && pnpm --filter @openmers/api-app --filter @openmers/storefront-app --filter @openmers/admin-app build \
  && node deploy/docker/runtime-deps.mjs /deps
 
-FROM node:22-slim
+FROM node:26-slim
 COPY --from=litestream/litestream:0.5.21 /usr/local/bin/litestream /usr/local/bin/litestream
 WORKDIR /app
 # The ESM bundle needs `"type": "module"`; nothing else is required at runtime.
@@ -37,7 +38,7 @@ RUN if [ -n "$APPS" ]; then \
       && rm -rf /tmp/workerd /root/.npm; \
     fi
 # Nothing installs packages in a running shop, and npm brings a hundred of its own.
-RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-*
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /opt/yarn-*
 RUN chmod +x /entrypoint.sh && mkdir -p /data /data/uploads
 ENV NODE_ENV=production \
     OPENMERS_DB=/data/openmers.sqlite \
