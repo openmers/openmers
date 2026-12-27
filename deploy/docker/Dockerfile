@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Node + Litestream image: `docker build -f deploy/docker/Dockerfile -t openmers .`
-FROM node:22-slim AS build
+FROM node:26-slim AS build
 # Build tools for the better-sqlite3 install step; the runtime image does not need them.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 make g++ \
@@ -12,7 +12,7 @@ RUN pnpm install --frozen-lockfile \
  && pnpm --filter @openmers/api-app --filter @openmers/storefront-app --filter @openmers/admin-app build \
  && node deploy/docker/runtime-deps.mjs /deps
 
-FROM node:22-slim
+FROM node:26-slim
 COPY --from=litestream/litestream:0.5.21 /usr/local/bin/litestream /usr/local/bin/litestream
 WORKDIR /app
 # The ESM bundle needs `"type": "module"`; nothing else is required at runtime.
