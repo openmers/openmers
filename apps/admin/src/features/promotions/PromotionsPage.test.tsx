@@ -25,6 +25,7 @@ const promotion = (n: number) => ({
   tags: [],
   actionCodes: ["linePercent"],
   conditionCodes: ["customerGroup"],
+  discountClasses: ["product"],
   createdAt: 0,
   updatedAt: 1_700_000_000_000,
 })
@@ -53,6 +54,18 @@ function handlers(permissions: string[], listHandler = list) {
 }
 
 describe("PromotionsPage", () => {
+  it("names a discount on the order as one and shows that a limited one ran out", async () => {
+    mockApi(
+      handlers(["promotions:read"], () => ({
+        items: [{ ...promotion(1), usageLimit: 1, used: 1, discountClasses: ["order"] }],
+        nextCursor: null,
+      })),
+    )
+    renderApp("/promotions?embedded=1")
+    expect(await screen.findByText("Percent off the order")).toBeInTheDocument()
+    expect(screen.getByText("Used up")).toBeInTheDocument()
+  })
+
   it("renders rows, the channel assignment and pages with the returned cursor", async () => {
     const api = mockApi(handlers(["promotions:read"]))
     const user = userEvent.setup()

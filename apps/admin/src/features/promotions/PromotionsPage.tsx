@@ -122,7 +122,7 @@ export function PromotionsPage() {
             refilter()
           }}
         >
-          <SelectTrigger aria-label={m.enabled_filter()} className="w-36">
+          <SelectTrigger aria-label={m.enabled_filter()} className="w-48">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

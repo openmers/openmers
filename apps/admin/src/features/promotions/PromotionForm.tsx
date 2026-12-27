@@ -1,5 +1,5 @@
 import { Alert, Button, Container, Heading, Hint, Label, Switch } from "@openmers/ui"
-import type { FormEvent } from "react"
+import { type FormEvent, useRef } from "react"
 import { TagsField } from "../../components/TagsField"
 import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
@@ -48,6 +48,9 @@ const toggles: { name: "enabled" | "applyToContract"; label: string; hint?: stri
   },
 ]
 
+/** An answer of the server comes after the button at the end was pressed. */
+const reveal = (node: HTMLElement | null) => node?.scrollIntoView?.({ block: "center" })
+
 /** Controlled promotion fields; the caller validates with the contract schemas. */
 export function PromotionForm({
   mode,
@@ -79,16 +82,27 @@ export function PromotionForm({
 }) {
   const disabled = !canSave
   const fields = { values, errors, onChange }
+  const form = useRef<HTMLFormElement>(null)
   const rules = { values, disabled, onChange }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     onSubmit()
+    // The button is at the end of a long form: show the first thing to correct.
+    requestAnimationFrame(() => {
+      const first = form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-error]')
+      first?.scrollIntoView?.({ block: "center" })
+      first?.focus({ preventScroll: true })
+    })
   }
 
   const main = (
     <>
-      {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
+      {errors.form ? (
+        <div ref={reveal}>
+          <Alert variant="error">{errors.form}</Alert>
+        </div>
+      ) : null}
       <PromotionMethodCard {...fields} mode={mode} savedCode={savedCode} disabled={disabled} />
       {kind === "custom" ? (
         <Container className="flex flex-col gap-4">
@@ -176,7 +190,7 @@ export function PromotionForm({
   )
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form ref={form} onSubmit={submit} noValidate>
       <PageColumns
         main={main}
         aside={<PromotionSummary kind={kind} values={values} used={used} />}

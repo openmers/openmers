@@ -104,3 +104,58 @@ describe("checkout total with two companies on different price lists", () => {
     expect(r.status).toBe(403)
   })
 })
+
+/** 10% off for the buyers of one company, on its contract prices too. */
+function companyPromotion(h: Harness, company: string) {
+  const companyId = h.one<number>("SELECT id FROM companies WHERE public_id = ?", company)
+  h.run(
+    `INSERT INTO promotions (public_id, name, enabled, priority, conditions, actions, stackable,
+       apply_to_contract, created_at, updated_at)
+     VALUES ('prm_company', 'Partner', 1, 0, ?, '[{"code":"linePercent","args":{"bp":1000}}]', 0,
+       1, ?, ?)`,
+    JSON.stringify([{ code: "company", args: { companyIds: [companyId] } }]),
+    h.clock.now,
+    h.clock.now,
+  )
+  h.run(
+    `INSERT INTO promotion_channels (promotion_id, channel_id, created_at)
+     SELECT p.id, c.id, ? FROM promotions p, channels c`,
+    h.clock.now,
+  )
+}
+
+describe("promotion for a company", () => {
+  it("shows in the cart of its member and is what the order pays", async () => {
+    const h = await commerceHarness(closers)
+    const email = "partner@example.com"
+    const c = await signedIn(h, email)
+    const customerId = h.one<number>("SELECT id FROM customers WHERE email = ?", email)
+    companyPromotion(h, pricedCompany(h, customerId, "p", 900))
+    await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+    const { totals } = (await c.call("shop/cart/get")).json.cart
+    expect(totals.discount).toBe(90)
+    const r = await c.call(
+      "shop/checkout/reserve",
+      { paymentMethod: "cod", total: totals.gross },
+      { "idempotency-key": "partner-0001" },
+    )
+    expect(r.status).toBe(200)
+    expect(h.one<number>("SELECT total_gross FROM orders")).toBe(totals.gross)
+  })
+
+  it("follows the company chosen by a member of two", async () => {
+    const h = await commerceHarness(closers)
+    const email = "two-lists@example.com"
+    const c = await signedIn(h, email)
+    const customerId = h.one<number>("SELECT id FROM customers WHERE email = ?", email)
+    const a = pricedCompany(h, customerId, "a", 900)
+    const b = pricedCompany(h, customerId, "b", 1100)
+    companyPromotion(h, a)
+    await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+    const discount = async (company: string) =>
+      (await c.call("shop/checkout/cart", { company })).json.cart.totals.discount
+    expect(await discount(a)).toBe(90)
+    expect(await discount(b)).toBe(0)
+    expect((await c.call("shop/cart/get")).json.cart.totals.discount).toBe(0)
+  })
+})

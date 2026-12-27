@@ -11,8 +11,10 @@ const column = createDataTableColumnHelper<PromotionListItem>()
 type Status = { color: "green" | "orange" | "grey"; label: string }
 
 /** What buyers see of it right now; enabled alone does not say that its dates are over. */
-function statusOf({ enabled, startsAt, endsAt }: PromotionListItem): Status {
+function statusOf(promotion: PromotionListItem): Status {
+  const { enabled, startsAt, endsAt, used, usageLimit } = promotion
   if (!enabled) return { color: "grey", label: m.disabled() }
+  if (usageLimit !== null && used >= usageLimit) return { color: "grey", label: m.used_up() }
   if (endsAt !== null && endsAt <= Date.now()) return { color: "grey", label: m.expired() }
   if (startsAt !== null && startsAt > Date.now()) return { color: "orange", label: m.scheduled() }
   return { color: "green", label: m.active() }
@@ -29,6 +31,10 @@ const ICONS: Record<string, LucideIcon> = {
 const labels = (defs: typeof ACTION_DEFS, codes: string[]) =>
   codes.map((code) => findDef(defs, code)?.label ?? code).join(", ")
 
+/** A percentage without chosen products comes off the order, though the rule is the same. */
+const offOrder = ({ actionCodes, discountClasses }: PromotionListItem) =>
+  actionCodes.join() === "linePercent" && discountClasses.includes("order")
+
 const COMBINES = { product: m.products(), order: m.orders(), shipping: m.shipping() }
 export const promotionColumns = [
   column.accessor("name", { header: m.name() }),
@@ -41,11 +47,12 @@ export const promotionColumns = [
   column.accessor("actionCodes", {
     header: m.type(),
     cell: ({ row }) => {
-      const Icon = ICONS[row.original.actionCodes[0] ?? ""]
+      const order = offOrder(row.original)
+      const Icon = ICONS[order ? "orderAmount" : (row.original.actionCodes[0] ?? "")]
       return (
         <span className="flex items-center gap-2">
           {Icon ? <Icon aria-hidden className="size-4 shrink-0" /> : null}
-          {labels(ACTION_DEFS, row.original.actionCodes) || "—"}
+          {order ? m.percent_off_the_order() : labels(ACTION_DEFS, row.original.actionCodes) || "—"}
         </span>
       )
     },

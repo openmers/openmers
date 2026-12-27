@@ -7,6 +7,7 @@ export {
   getOwnCompany,
   listOwnCompanies,
   type OwnCompany,
+  resolveBuyingCompany,
   resolveCompanyPriceListId,
 } from "./own"
 export {

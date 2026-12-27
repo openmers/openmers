@@ -149,6 +149,8 @@ export const adminPromotionsList = adminProcedure("promotions:read")
       promotionBaseSchema.extend({
         actionCodes: z.array(z.string()),
         conditionCodes: z.array(z.string()),
+        /** What it takes the money off; a percentage off every product counts as the order. */
+        discountClasses: z.array(z.enum(["product", "order", "shipping"])),
       }),
     ),
   )

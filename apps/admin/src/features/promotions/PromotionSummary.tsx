@@ -1,5 +1,6 @@
 import { Container, Heading, Text } from "@openmers/ui"
 import { formatDate, formatMoney } from "../../lib/format"
+import { countryName } from "../../lib/recordLookup"
 import { lower } from "../../lib/text"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { m } from "../../paraglide/messages.js"
@@ -26,7 +27,7 @@ function saving({ code, args }: RuleForm, money: Money): string | null {
     return m.when_they_they_get({
       buy,
       getQuantity: text(args.getQuantity),
-      off: percent === 100 ? "free" : m.at({ off }),
+      off: percent === 100 ? lower(m.free()) : m.at({ off }),
     })
   }
   if (!off) return null
@@ -48,9 +49,16 @@ function condition(rule: RuleForm, money: Money): string | null {
     return args.minQuantity ? m.at_least_items({ minQuantity: text(args.minQuantity) }) : null
   }
   if (code === "shipsTo")
-    return args.countries ? m.delivered_to({ countries: text(args.countries) }) : null
+    return args.countries ? m.delivered_to({ countries: countryList(text(args.countries)) }) : null
   return findDef(CONDITION_DEFS, code)?.description ?? null
 }
+
+/** Names of comma separated country codes. */
+const countryList = (codes: string) =>
+  codes
+    .split(",")
+    .map((code) => countryName(code.trim()))
+    .join(", ")
 
 const day = (value: string) => formatDate(new Date(value).getTime())
 const isDate = (value: string) => !Number.isNaN(new Date(value).getTime())

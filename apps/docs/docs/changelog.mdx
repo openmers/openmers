@@ -10,6 +10,9 @@ Notable changes, newest first. Every commit is on [GitHub](https://github.com/op
 
 ## Not released yet
 
+- A promotion with a **usage limit** leaves the cart the moment it runs out. On Node servers the cart could show it for up to 30 seconds more, and orders with it were refused.
+- A [promotion](/store/promotions) for a company now reaches the buyers of that company. Before, it never applied.
+- The list of [promotions](/store/promotions) names a percentage off the order as such and marks one that reached its limit as **Used up**. If something is missing when you create a promotion, the page goes to that field.
 - Sub-items of the shop's main [menu](/settings/menus) open on hover or with the keyboard instead of always standing under it. On a phone the menu folds into one row.
 - The [filters](/store/facets) of the shop show the names you wrote for facets and values. Before, they showed the codes. Developers find them as `facetName` and `valueName` in `catalog.facets`.
 - The picture of a collection is no longer enlarged and cut on its page.

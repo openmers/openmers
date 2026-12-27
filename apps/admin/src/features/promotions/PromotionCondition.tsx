@@ -87,7 +87,7 @@ export function PromotionCondition({
         <Hint>{m.applies_once_the_delivery_address_is_known()}</Hint>
       ) : null}
       {error ? (
-        <Hint variant="error" aria-live="polite">
+        <Hint variant="error" aria-live="polite" data-error>
           {error}
         </Hint>
       ) : null}

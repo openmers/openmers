@@ -98,6 +98,8 @@ export type PromotionListItem = Omit<PromotionDetail, "conditions" | "actions" |
   /** Codes of what it does and of whom or what it needs. */
   actionCodes: string[]
   conditionCodes: string[]
+  /** What it takes the money off. */
+  discountClasses: DiscountClass[]
 }
 
 /** `audit_log` actor types; anonymous/customer cannot write promotions, recorded as system. */

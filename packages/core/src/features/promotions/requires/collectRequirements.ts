@@ -21,6 +21,9 @@ export type RequirementCtx = {
 /** Usage rows per promotion id for this buyer; read by `applyPromotions` for `perCustomerLimit`. */
 export const CUSTOMER_PROMOTION_USES = "customerPromotionUses"
 
+/** Uses of every limited promotion right now: promotion id → count. The compiled rows are kept for a while. */
+export const PROMOTION_USED = "promotionUsed"
+
 /** Unspent one-time codes in the cart: promotion id → its `promotion_codes` row. */
 export const PROMOTION_CODES = "promotionCodes"
 export type OneTimeCode = { id: number; code: string }
@@ -59,6 +62,16 @@ const REQUIREMENTS: Record<string, Requirement> = {
         WHERE "customer_id" = ${ctx.customerId} OR "email" = ${email} GROUP BY "promotion_id"`)
     },
     read: (rows) => Object.fromEntries(rows.map((r) => [Number(r.promotion_id), Number(r.n)])),
+  },
+  // What the cart's own open checkout holds does not count, or the discount would leave the page.
+  [PROMOTION_USED]: {
+    query: (_p, ctx) =>
+      sqlStatement(sql`SELECT p."id", p."used" - (SELECT count(*) FROM "promotion_usage" u
+          JOIN "checkout_reservations" r ON r."id" = u."reservation_id"
+          WHERE u."promotion_id" = p."id" AND u."order_id" IS NULL
+            AND r."cart_id" = ${ctx.cartId ?? null}) AS n
+        FROM "promotions" p WHERE p."usage_limit" IS NOT NULL AND p."enabled" = 1`),
+    read: (rows) => Object.fromEntries(rows.map((r) => [Number(r.id), Number(r.n)])),
   },
   // A code held by the cart's own open checkout still counts, or the discount would leave the page.
   [PROMOTION_CODES]: {
@@ -102,6 +115,7 @@ export function collectRequirements(
       promotions.flatMap((pr) => [
         ...pr.requires,
         ...(pr.perCustomerLimit != null ? [CUSTOMER_PROMOTION_USES] : []),
+        ...(pr.usageLimit != null ? [PROMOTION_USED] : []),
         ...(pr.uniqueCodes ? [PROMOTION_CODES] : []),
       ]),
     ),

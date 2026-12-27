@@ -111,7 +111,7 @@ export function PromotionValue({
         </>
       ) : null}
       {error ? (
-        <Hint variant="error" aria-live="polite">
+        <Hint variant="error" aria-live="polite" data-error>
           {error}
         </Hint>
       ) : null}

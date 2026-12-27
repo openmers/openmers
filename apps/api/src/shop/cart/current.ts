@@ -8,7 +8,7 @@ import {
   findCustomerCart,
   loadCartData,
   mergeIntoGuestCart,
-  resolveCompanyPriceListId,
+  resolveBuyingCompany,
   selectPriceLists,
   setCartCurrency,
 } from "@openmers/core"
@@ -58,7 +58,7 @@ export async function setCartCookie(context: Ctx, publicId: string): Promise<voi
 }
 
 export type LoadCartOptions = {
-  /** Chosen order company (`resolveOrderCompany`); its price list overrides the cart default. */
+  /** Chosen order company (`resolveOrderCompany`); its prices and promotions count. */
   companyId?: number | null
   /** Fee of the payment method being used (`paymentFee`). */
   paymentFee?: number
@@ -85,21 +85,22 @@ export async function loadCart(
       ? config.externalTax
       : undefined
   const customerId = context.customer?.id ?? data.cart.customerId
-  const companyPriceListId =
+  const company =
     customerId === null
       ? null
-      : await resolveCompanyPriceListId(context.platform, {
-          customerId,
-          companyId: opts.companyId,
-        })
+      : await resolveBuyingCompany(context.platform, { customerId, companyId: opts.companyId })
   // Company list first, then customer-group lists; `sessionPriceLists` preserves this order and
   // `resolvePrice` breaks same-type/priority ties by it, so the company list wins equal priority.
   const ownPriceLists = selectPriceLists({
-    companyPriceListId,
+    companyPriceListId: company?.priceListId,
     groupPriceListIds: context.customer?.priceListIds ?? [],
   })
   const totals = await calculateWithExternalTax(
-    opts.paymentFee ? { ...data, paymentFee: opts.paymentFee } : data,
+    {
+      ...data,
+      cart: { ...data.cart, companyId: company?.companyId ?? null },
+      ...(opts.paymentFee ? { paymentFee: opts.paymentFee } : {}),
+    },
     {
       channel: {
         id: channel.id,

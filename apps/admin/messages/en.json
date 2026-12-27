@@ -4106,5 +4106,7 @@
   "change_currency_to": "Change to {currency}",
   "change_currency_confirm": "Buyers see {currency} from now on, and the amounts on this page change. Past orders stay as they are.",
   "default_currency_changed": "The default currency is now {currency}",
-  "currency_cannot_be_removed": "A currency cannot be removed while a market sells in it, or while customers hold gift cards or store credit in it. Turn the market off first."
+  "currency_cannot_be_removed": "A currency cannot be removed while a market sells in it, or while customers hold gift cards or store credit in it. Turn the market off first.",
+  "used_up": "Used up",
+  "percent_off_the_order": "Percent off the order"
 }

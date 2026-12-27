@@ -22,6 +22,7 @@ export type VariantRecord = NamedRecord & { sku: string; title: string }
 
 const LIMIT = 8
 const countryNames = new Intl.DisplayNames([getLocale()], { type: "region" })
+export const countryName = (code: string) => countryNames.of(code) ?? code
 const isContentType = (type: RecordType): type is `cty_${string}` => type.startsWith("cty_")
 
 async function customerGroups(): Promise<NamedRecord[]> {
@@ -45,7 +46,7 @@ export async function searchVariants(q: string): Promise<VariantRecord[]> {
 }
 
 const countries = (): NamedRecord[] =>
-  COUNTRY_CODES.map((code) => ({ id: code, name: countryNames.of(code) ?? code }))
+  COUNTRY_CODES.map((code) => ({ id: code, name: countryName(code) }))
 
 function customerName(row: { firstName: string | null; lastName: string | null; email: string }) {
   const name = [row.firstName, row.lastName].filter(Boolean).join(" ")
@@ -103,7 +104,7 @@ async function recordName(
   if (type === "customer group") {
     return (await customerGroups()).find((row) => row.id === publicId)?.name
   }
-  if (type === "country") return countryNames.of(publicId)
+  if (type === "country") return countryName(publicId)
   if (type === "customer") {
     return customerName((await rpc.admin.customers.get({ id: publicId })).customer)
   }

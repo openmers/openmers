@@ -66,7 +66,11 @@ function seed() {
   run("INSERT INTO promotion_channels (promotion_id, channel_id, created_at) VALUES (1, 1, ?)", NOW)
 }
 
-async function checkout(owner: { customerId: number | null; email: string | null }) {
+async function checkout(
+  owner: { customerId: number | null; email: string | null },
+  /** Promotions read earlier, as a running server keeps them. */
+  kept?: Awaited<ReturnType<typeof loadPromotions>>,
+) {
   const publicId = `cart_${++carts}`
   run(
     `INSERT INTO carts (public_id, channel_id, currency, coupon_codes, customer_id, email,
@@ -80,7 +84,7 @@ async function checkout(owner: { customerId: number | null; email: string | null
   )
   const ctx = { platform: sqlitePlatform(db), now: NOW }
   await addLine(ctx, { cartPublicId: publicId, variantPublicId: "var_1", quantity: 1 })
-  const { rows, links } = await loadPromotions(ctx.platform)
+  const { rows, links } = kept ?? (await loadPromotions(ctx.platform))
   const promotions = compilePromotions(rows, links).byChannel.get(1) ?? []
   const config: CalcConfig = {
     channel: { id: 1, defaultTaxZoneId: null, pricesIncludeTax: false },
@@ -114,6 +118,13 @@ describe("per-customer promotion limit at checkout", () => {
     expect(await checkout({ customerId, email: null })).toBe(0)
     // Another buyer still gets it.
     expect(await checkout({ customerId: null, email: "b@example.com" })).toBe(500)
+  })
+
+  it("a promotion that ran out drops from the cart although the kept rows still count it as free", async () => {
+    run("UPDATE promotions SET per_customer_limit = NULL, usage_limit = 1")
+    const kept = await loadPromotions(sqlitePlatform(db))
+    expect(await checkout({ customerId: null, email: "a@example.com" }, kept)).toBe(500)
+    expect(await checkout({ customerId: null, email: "b@example.com" }, kept)).toBe(0)
   })
 
   it("a guest is counted by e-mail, normalized like the reserve guard", async () => {

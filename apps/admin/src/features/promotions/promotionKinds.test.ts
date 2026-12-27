@@ -69,7 +69,8 @@ it("swaps, adds and takes out the one rule of a choice", () => {
 it("asks for what the kind cannot do without", () => {
   const start = (kind: "products" | "buyXGetY" | "shipping") =>
     kindErrors(kind, { ...emptyPromotion, actions: startActions(kind) })
-  expect(start("products").actions).toMatch("at least one product")
+  expect(start("products").actions).toMatch("what the customer saves")
+  expect(kindErrors("products", stored([off])).actions).toMatch("at least one product")
   expect(start("buyXGetY").actions).toMatch("has to buy")
   expect(start("shipping")).toEqual({})
   expect(kindErrors("buyXGetY", stored([bxgy]))).toEqual({})

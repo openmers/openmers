@@ -146,7 +146,9 @@ export function kindErrors(kind: PromotionKind, values: PromotionFormValues) {
   const errors: Partial<Record<"actions" | "conditions", string>> = {}
   const [action] = values.actions
   const has = (...names: string[]) => action && names.some((name) => filled(action, name))
-  if (kind === "products" && !has(...FILTERS)) {
+  if (kind !== "custom" && kind !== "buyXGetY" && !has("bp", "amount")) {
+    errors.actions = m.enter_what_the_customer_saves()
+  } else if (kind === "products" && !has(...FILTERS)) {
     errors.actions = m.choose_at_least_one_product_or_collection()
   }
   if (kind === "buyXGetY") {

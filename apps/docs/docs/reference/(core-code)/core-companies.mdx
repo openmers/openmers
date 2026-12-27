@@ -127,9 +127,20 @@ function removeCompanyMember(ctx: CompanyAdminCtx, input: RemoveCompanyMemberInp
 }>;
 ```
 
+### resolveBuyingCompany
+
+Company that counts for the prices and promotions of a cart. With an explicit `companyId` (the order's chosen company) that company is used after membership + approval checks; otherwise only an unambiguous answer counts: the customer must belong to exactly one approved company with a role that can order (checkout binds the order to it then, so the cart price is the charged price).
+
+```ts
+function resolveBuyingCompany(p: Pick<Platform, "batch">, input: {
+  customerId: number;
+  companyId?: number | null;
+}): Promise<BuyingCompany | null>;
+```
+
 ### resolveCompanyPriceListId
 
-Price list assigned to the customer's company for cart/checkout pricing. With an explicit `companyId` (the order's chosen company) that company is used after membership + approval checks; otherwise only an unambiguous answer counts: the customer must belong to exactly one approved company with a role that can order (checkout binds the order to it then, so the cart price is the charged price), and that company must have a price list. Returns the internal price list id or `null`.
+Internal id of the price list of `resolveBuyingCompany`, or `null`.
 
 ```ts
 function resolveCompanyPriceListId(p: Pick<Platform, "batch">, input: {

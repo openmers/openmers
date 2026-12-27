@@ -4106,5 +4106,7 @@
   "change_currency_to": "{currency} birimine geç",
   "change_currency_confirm": "Alıcılar bundan sonra {currency} görür ve bu sayfadaki tutarlar değişir. Eski siparişler olduğu gibi kalır.",
   "default_currency_changed": "Varsayılan para birimi artık {currency}",
-  "currency_cannot_be_removed": "Bir pazar bu para biriminde satıyorsa veya müşterilerde bu birimde hediye kartı ya da mağaza kredisi varsa para birimi kaldırılamaz. Önce pazarı kapatın."
+  "currency_cannot_be_removed": "Bir pazar bu para biriminde satıyorsa veya müşterilerde bu birimde hediye kartı ya da mağaza kredisi varsa para birimi kaldırılamaz. Önce pazarı kapatın.",
+  "used_up": "Hakkı doldu",
+  "percent_off_the_order": "Siparişte yüzde indirim"
 }

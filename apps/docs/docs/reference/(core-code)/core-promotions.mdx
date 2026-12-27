@@ -566,6 +566,8 @@ type PromotionListItem = Omit<PromotionDetail, "conditions" | "actions" | "chann
   /** Codes of what it does and of whom or what it needs. */
   actionCodes: string[];
   conditionCodes: string[];
+  /** What it takes the money off. */
+  discountClasses: DiscountClass[];
 };
 ```
 

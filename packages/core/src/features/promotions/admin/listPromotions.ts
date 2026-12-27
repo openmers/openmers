@@ -1,6 +1,7 @@
 import { promotionChannels, promotionCodes, promotions } from "@openmers/db"
 import { and, desc, eq, lt, or, type SQL, sql } from "drizzle-orm"
 import { escapeLike } from "../../../lib/like"
+import { discountClasses } from "../registry/compilePromotions"
 import { decodePromotionCursor, encodePromotionCursor } from "./cursor"
 import type { PromotionAdminCtx, PromotionListItem } from "./types"
 
@@ -108,6 +109,7 @@ export async function listPromotions(
       tags: row.tags ?? [],
       actionCodes: row.actions.map((rule) => rule.code),
       conditionCodes: row.conditions.map((rule) => rule.code),
+      discountClasses: discountClasses(row.actions),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     })),

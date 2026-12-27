@@ -3,6 +3,7 @@ import {
   CUSTOMER_PROMOTION_USES,
   type OneTimeCode,
   PROMOTION_CODES,
+  PROMOTION_USED,
 } from "../requires/collectRequirements"
 import type { Adjustment, CompiledPromotion, Discount, PromoCart, PromoLine } from "../types"
 
@@ -41,7 +42,8 @@ function isLive(p: CompiledPromotion, cart: PromoCart, now: number, coupons: Set
   const shared = p.couponCode !== null && coupons.has(p.couponCode.toUpperCase())
   if ((p.couponCode !== null || p.uniqueCodes) && !shared && !codeOf(p, cart)) return false
   // for display; correctness comes from the conditional increment at reservation
-  if (p.usageLimit !== null && p.used >= p.usageLimit) return false
+  const used = cart.data[PROMOTION_USED] as Record<number, number> | undefined
+  if (p.usageLimit !== null && (used?.[p.id] ?? p.used) >= p.usageLimit) return false
   // Unknown buyer: no counts, the reserve guard decides.
   const uses = cart.data[CUSTOMER_PROMOTION_USES] as Record<number, number> | undefined
   if (p.perCustomerLimit !== null && uses && (uses[p.id] ?? 0) >= p.perCustomerLimit) return false
