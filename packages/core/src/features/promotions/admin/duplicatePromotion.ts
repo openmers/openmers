@@ -71,6 +71,7 @@ export async function duplicatePromotion(
         stackable: source.stackable,
         combinesWith: source.combinesWith,
         applyToContract: source.applyToContract,
+        tags: source.tags,
         version: 0,
         createdAt: ctx.now,
         updatedAt: ctx.now,

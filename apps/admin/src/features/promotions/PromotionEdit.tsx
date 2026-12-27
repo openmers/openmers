@@ -11,7 +11,7 @@ import { DuplicatePromotionButton } from "./DuplicatePromotionButton"
 import { PromotionCodes } from "./PromotionCodes"
 import { PromotionDelete } from "./PromotionDelete"
 import { PromotionForm } from "./PromotionForm"
-import { kindErrors, kindOf } from "./promotionKinds"
+import { kindErrors, kindOf, withMinimum } from "./promotionKinds"
 import {
   buildUpdate,
   type FieldErrors,
@@ -38,7 +38,11 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
   const canSave = can("promotions:write")
   const [base, setBase] = useState(promotion)
   usePageTitle(promotion.name)
-  const [values, setValues] = useState<PromotionFormValues>(() => toValues(promotion))
+  const [entered, setValues] = useState<PromotionFormValues>(() => toValues(promotion))
+  // one-time codes made on this page end the other methods
+  const values: PromotionFormValues = promotion.uniqueCodes
+    ? { ...entered, method: "codes" }
+    : entered
   // fixed while editing: an emptied field must not switch the form
   const [kind, setKind] = useState(() => kindOf(values))
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -93,7 +97,7 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
   }
 
   function submit() {
-    const { input, errors: found } = buildUpdate(base, values)
+    const { input, errors: found } = buildUpdate(base, withMinimum(kind, values))
     Object.assign(found, kindErrors(kind, values))
     setErrors(found)
     if (Object.keys(found).length > 0) return
@@ -111,7 +115,14 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
         {canSave ? (
           <div className="flex items-center gap-2">
             {kind === "custom" ? null : (
-              <Button size="small" variant="secondary" onClick={() => setKind("custom")}>
+              <Button
+                size="small"
+                variant="secondary"
+                onClick={() => {
+                  setValues(withMinimum(kind, values))
+                  setKind("custom")
+                }}
+              >
                 {m.edit_as_rules()}
               </Button>
             )}
@@ -133,7 +144,7 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
         mode="edit"
         kind={kind}
         used={promotion.used}
-        uniqueCodes={promotion.uniqueCodes}
+        savedCode={promotion.couponCode}
         values={values}
         errors={errors}
         canSave={canSave}

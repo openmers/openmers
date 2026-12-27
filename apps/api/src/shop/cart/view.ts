@@ -10,6 +10,7 @@ import {
   withoutTerms,
 } from "@openmers/core"
 import type { LoadedCart } from "./current"
+import { cartDiscounts } from "./discounts"
 import { pickupPlaces } from "./pickup"
 
 /** Public cart shape (`shopCartView`): public ids only, amounts in minor units. */
@@ -46,6 +47,7 @@ export async function cartView(
       currency: data.cart.currency,
       email: data.cart.email,
       couponCodes: data.cart.couponCodes,
+      discounts: cartDiscounts(totals, config.promotions.get(channelId) ?? []),
       tipPercent: data.cart.tip && "percent" in data.cart.tip ? data.cart.tip.percent : null,
       prepared: Boolean(data.cart.draft),
       shippingAddress: data.cart.shippingAddress,

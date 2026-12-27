@@ -19,6 +19,7 @@ describe("cartView helpers", () => {
       currency: "USD",
       email: null,
       couponCodes: [],
+      discounts: [],
       prepared: false,
       tipPercent: null,
       shippingAddress: null,
@@ -98,6 +99,7 @@ describe("cartView helpers", () => {
         {
           currency: "USD",
           couponCodes: [],
+          discounts: [],
           tipPercent: null,
           lines: [],
           totals: { subtotal: 600, discount: 0, shipping: 0, tip: 0, net: 500, ...t },
@@ -138,6 +140,7 @@ describe("cartView helpers", () => {
       currency: "USD",
       shippingMethod: null,
       couponCodes: [],
+      discounts: [],
       tipPercent: null,
       lines: [{ slug: null, thumb: null, images: {}, quantity: 1, available: false }],
       totals: {

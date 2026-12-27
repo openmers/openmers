@@ -80,6 +80,12 @@ export function normalizeCouponCode(value: string | null | undefined): string | 
   return trimmed.length === 0 ? null : trimmed
 }
 
+/** Trimmed, without blanks and repeats; `null` for none. */
+export function tagList(tags: readonly string[] | undefined): string[] | null {
+  const list = [...new Set(tags?.flatMap((tag) => tag.trim() || []))]
+  return list.length > 0 ? list : null
+}
+
 export function promotionIdByPublicId(publicId: string): SQL {
   return sql`(SELECT ${promotions.id} FROM ${promotions} WHERE ${promotions.publicId} = ${publicId})`
 }

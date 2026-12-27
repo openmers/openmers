@@ -28,6 +28,7 @@ const promotion = {
   stackable: false,
   combinesWith: null,
   applyToContract: false,
+  tags: [],
   channelIds: ["chn_main"],
   createdAt: 0,
   updatedAt: 0,

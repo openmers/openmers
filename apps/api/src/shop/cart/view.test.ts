@@ -20,6 +20,7 @@ const ctx = { platform: {} as never, now: 0 }
 function loaded(methodId: number | null): LoadedCart {
   return {
     config: {
+      promotions: new Map(),
       shippingMethods: [{ id: 5, publicId: "shp_5" }],
       payments: { forChannel: () => [] },
     },
@@ -37,6 +38,7 @@ function loaded(methodId: number | null): LoadedCart {
         { lineId: 11, reason: "NO_PRICE" },
         { lineId: 12, reason: "NOT_SELLABLE" },
       ],
+      promotions: [],
       shipping: { methodId, options: [], gross: 0 },
     },
   } as unknown as LoadedCart
@@ -103,6 +105,7 @@ describe("cartView", () => {
       ctx,
       {
         config: {
+          promotions: new Map(),
           shippingMethods: [{ id: 5, publicId: "shp_5", zoneId: 1, channelIds: [1] }],
           payments: { forChannel: () => [] },
           tax: { zones: [{ id: 1, members: [{ country: "TR", region: null }] }] },

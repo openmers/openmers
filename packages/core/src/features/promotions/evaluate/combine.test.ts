@@ -26,6 +26,7 @@ const row = (
   stackable: false,
   combinesWith,
   applyToContract: false,
+  tags: null,
   version: 0,
   createdAt: 1,
   updatedAt: 1,
@@ -77,6 +78,63 @@ describe("which promotions go together", () => {
     expect(run([row(1, product, null, { stackable: true }), row(2, free, null)])).toEqual([1, 2])
     expect(run([row(1, product, null), row(2, free, null)])).toEqual([1])
   })
+})
+
+describe("the best of those with the same priority", () => {
+  const same = (rows: PromotionRow[]) => rows.map((one) => ({ ...one, priority: 0 }))
+  const off = (amount: number) => [{ code: "orderAmount", args: { amount } }]
+
+  it("keeps the one that saves the most, a typed code or not", () => {
+    const rows = same([row(1, off(100), []), row(2, off(300), []), row(3, off(200), [])])
+    expect(run(rows)).toEqual([2])
+    const typed = { couponCodes: ["CODE"] }
+    expect(
+      run([...rows, row(4, off(250), [], { couponCode: "code", priority: 0 })], typed),
+    ).toEqual([2])
+    expect(
+      run([...rows, row(4, off(400), [], { couponCode: "code", priority: 0 })], typed),
+    ).toEqual([4])
+  })
+
+  it("prefers two that go together over a bigger one that stands alone", () => {
+    const rows = same([
+      row(1, off(300), []),
+      row(2, off(200), ["order"]),
+      row(3, off(150), ["order"]),
+    ])
+    expect(run(rows)).toEqual([2, 3])
+  })
+
+  it("does not give up a discount on products for free shipping", () => {
+    expect(run(same([row(1, free, []), row(2, off(100), [])]))).toEqual([2])
+  })
+
+  it("leaves the choice to a higher priority", () => {
+    expect(run([row(1, off(100), []), row(2, off(300), [])])).toEqual([1])
+  })
+})
+
+it("counts only the chosen products for a minimum, and takes an amount off once", () => {
+  const lines = [
+    { key: "a", variantId: 1, productId: 1, quantity: 3, amount: 900, priceType: "base" as const },
+    { key: "b", variantId: 2, productId: 2, quantity: 1, amount: 300, priceType: "base" as const },
+  ]
+  const once = { code: "lineAmount", args: { amount: 100, productIds: [1], oncePerOrder: true } }
+  const min = (amount: number) => [{ code: "minAmount", args: { amount, productIds: [1] } }]
+  const saved = (conditions: PromotionRow["conditions"]) => {
+    const { byChannel } = compilePromotions(
+      [row(1, [once], null, { conditions })],
+      [{ promotionId: 1, channelId: 1 }],
+    )
+    const cart = { channelId: 1, lines, shipping: 0, customerId: null, customerGroupIds: [] }
+    return applyPromotions({
+      promotions: byChannel.get(1) ?? [],
+      cart: { ...cart, companyId: null, couponCodes: [], data: {} },
+      now: 1,
+    }).lineDiscounts
+  }
+  expect(saved(min(900))).toEqual({ a: 100, b: 0 })
+  expect(saved(min(901))).toEqual({ a: 0, b: 0 })
 })
 
 describe("who gets it", () => {

@@ -23,6 +23,11 @@ No input.
     currency: string
     email: string | null
     couponCodes: string[]
+    discounts: {
+      name: string | null
+      code: string | null
+      amount: number
+    }[]
     prepared: boolean
     tipPercent: number | null
     shippingAddress: Record<string, unknown> | null
@@ -153,6 +158,11 @@ Adds lines of `sku,quantity`, for quick orders.
     currency: string
     email: string | null
     couponCodes: string[]
+    discounts: {
+      name: string | null
+      code: string | null
+      amount: number
+    }[]
     prepared: boolean
     tipPercent: number | null
     shippingAddress: Record<string, unknown> | null
@@ -260,6 +270,11 @@ Adds several variants at once.
     currency: string
     email: string | null
     couponCodes: string[]
+    discounts: {
+      name: string | null
+      code: string | null
+      amount: number
+    }[]
     prepared: boolean
     tipPercent: number | null
     shippingAddress: Record<string, unknown> | null
@@ -386,6 +401,7 @@ Adds a coupon code.
 {
   code: string // up to 64 characters
   version?: number // 0 or more
+  create?: boolean
 }
 ```
 

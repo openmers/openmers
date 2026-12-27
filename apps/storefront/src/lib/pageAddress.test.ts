@@ -13,7 +13,13 @@ describe("page address", () => {
   })
 
   it("leaves files and pages without a language where they are", () => {
-    for (const path of ["/sitemap.xml", "/ar/blog/feed.xml", "/unsubscribe", "/visit"]) {
+    for (const path of [
+      "/sitemap.xml",
+      "/ar/blog/feed.xml",
+      "/unsubscribe",
+      "/visit",
+      "/discount/SAVE",
+    ]) {
       expect(pageOf(path, info)).toBeNull()
     }
   })

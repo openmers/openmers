@@ -28,7 +28,9 @@ export type CartLineModel = {
   lineTotalText: string
   available: boolean
 }
-export type CartCouponModel = { code: string }
+/** `used`: it takes something off this cart. */
+export type CartCouponModel = { code: string; used: boolean }
+export type CartDiscountModel = { label: string; amountText: string }
 export type CartTotalsModel = {
   subtotalText: string
   discountText: string
@@ -47,6 +49,8 @@ export type CartTotalsModel = {
 export type CartModel = {
   lines: CartLineModel[]
   coupons: CartCouponModel[]
+  /** What makes up the discount, one row each. */
+  discounts: CartDiscountModel[]
   totals: CartTotalsModel
   /** An order the shop prepared; its items and prices are fixed. */
   prepared: boolean
@@ -80,7 +84,14 @@ export function toCartModel(
     })),
     prepared: data.prepared,
     event: cartEvent(data, "cart_viewed"),
-    coupons: data.couponCodes.map((code) => ({ code })),
+    coupons: data.couponCodes.map((code) => ({
+      code,
+      used: data.discounts.some((one) => one.code === code.toUpperCase()),
+    })),
+    discounts: data.discounts.flatMap(({ name, code, amount }) => {
+      const label = code ?? name
+      return label ? [{ label, amountText: money(amount) }] : []
+    }),
     totals: {
       subtotalText: money(data.totals.subtotal),
       discountText: money(data.totals.discount),

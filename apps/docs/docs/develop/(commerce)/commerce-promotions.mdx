@@ -20,7 +20,7 @@ This gives 10 % from 50.00 on. `bp` counts hundredths of a percent.
 
 | Condition | Holds if |
 | --- | --- |
-| `minAmount` | The cart is worth at least that much |
+| `minAmount` | The cart, or the products named, are worth at least that much |
 | `containsProducts` | Certain products, variants or collections are in it |
 | `customerGroup`, `customers`, `company` | The buyer belongs to them |
 | `firstOrder` | They have not ordered before |
@@ -29,14 +29,16 @@ This gives 10 % from 50.00 on. `bp` counts hundredths of a percent.
 
 | Action | Gives |
 | --- | --- |
-| `linePercent`, `lineAmount` | Something off certain lines, or all |
+| `linePercent`, `lineAmount` | Something off certain lines, or all. With `oncePerOrder`, `lineAmount` spreads one amount over them |
 | `orderAmount` | An amount off the order, spread over the lines |
 | `shippingPercent` | Cheaper or free shipping |
 | `buyXGetY` | Pieces for free or cheaper when others are bought |
 
 ## Which promotions apply together?
 
-They run by `priority`, higher first. `combinesWith` says with which kinds of discount one goes together: `product`, `order` or `shipping`. Both have to allow the other. A promotion that gives nothing does not block the others and uses up no coupon.
+They run by `priority`, higher first, then products before the order and the order before shipping. `combinesWith` says with which kinds of discount one goes together: `product`, `order` or `shipping`. Both have to allow the other. A promotion that gives nothing does not block the others and uses up no coupon.
+
+Of promotions with the same priority that do not go together, `applyPromotions` keeps the ones that save the most. It tries each of them with everything that fits it, and compares what comes off the lines first and the shipping fee second.
 
 Limits on use are counted when the order is reserved, in the same step. Ten people cannot use the last coupon at once.
 

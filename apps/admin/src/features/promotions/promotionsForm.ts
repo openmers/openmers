@@ -7,6 +7,7 @@ import {
   type RuleForm,
   ruleToForm,
 } from "./promotionsRules"
+import { FILTERS, MINIMUM } from "./ruleGroups"
 
 type Client = ContractClient<typeof contract>
 export type PromotionDetail = Awaited<ReturnType<Client["admin"]["promotions"]["get"]>>
@@ -18,7 +19,11 @@ export type UpdateInput = Parameters<Client["admin"]["promotions"]["update"]>[0]
 
 export type DiscountKind = NonNullable<PromotionDetail["combinesWith"]>[number]
 
+/** With one code, with one-time codes, or by itself. */
+export type PromotionMethod = "code" | "codes" | "automatic"
+
 export type PromotionFormValues = {
+  method: PromotionMethod
   name: string
   couponCode: string
   startsAt: string
@@ -31,6 +36,9 @@ export type PromotionFormValues = {
   combinesWith: DiscountKind[] | null
   stackable: boolean
   applyToContract: boolean
+  tags: string[]
+  /** What the minimum of a discount on products counts (`withMinimum`). */
+  minimumOf: "chosen" | "cart"
   conditions: RuleForm[]
   actions: RuleForm[]
   channelIds: string[]
@@ -39,6 +47,7 @@ export type PromotionField = keyof PromotionFormValues
 export type FieldErrors = Partial<Record<PromotionField | "form", string>>
 
 export const emptyPromotion: PromotionFormValues = {
+  method: "code",
   name: "",
   couponCode: "",
   startsAt: "",
@@ -50,6 +59,8 @@ export const emptyPromotion: PromotionFormValues = {
   combinesWith: [],
   stackable: false,
   applyToContract: false,
+  tags: [],
+  minimumOf: "chosen",
   conditions: [],
   actions: [],
   channelIds: [],
@@ -87,7 +98,12 @@ function nullableInt(value: string): number | null {
 }
 
 export function toValues(promotion: PromotionDetail): PromotionFormValues {
+  const minimum = promotion.conditions.find(({ code }) => MINIMUM.includes(code))
+  const wholeCart = minimum && !FILTERS.some((name) => minimum.args[name])
   return {
+    method: promotion.uniqueCodes ? "codes" : promotion.couponCode ? "code" : "automatic",
+    minimumOf: wholeCart ? "cart" : "chosen",
+    tags: [...promotion.tags],
     name: promotion.name,
     couponCode: promotion.couponCode ?? "",
     startsAt: toLocalInput(promotion.startsAt),
@@ -121,7 +137,12 @@ type Patch = {
   combinesWith: DiscountKind[] | null
   stackable: boolean
   applyToContract: boolean
+  tags: string[]
 }
+
+/** A code is enough of a name; only the shop sees the name of a promotion with one. */
+const nameOf = ({ method, name, couponCode }: PromotionFormValues) =>
+  name.trim() || (method === "code" ? couponCode.trim() : "")
 
 function checkLimit(raw: string, key: "usageLimit" | "perCustomerLimit", errors: FieldErrors) {
   if (raw.trim() === "") return
@@ -146,7 +167,8 @@ function validateValues(
   actions: ReturnType<typeof parseRules>,
   errors: FieldErrors,
 ) {
-  const name = values.name.trim()
+  const name = nameOf(values)
+  if (values.method === "code" && !values.couponCode.trim()) errors.couponCode = m.enter_a_code()
   if (name === "") errors.name = m.name_is_required()
   else if (name.length > 200) errors.name = m.name_must_be_at_most_200_characters()
   if (values.couponCode.trim().length > 100) {
@@ -174,12 +196,12 @@ function toPatch(
 ): Patch {
   const priority = parsePriority(values.priority)
   return {
-    name: values.name.trim(),
+    name: nameOf(values),
     startsAt: fromLocalInput(values.startsAt),
     endsAt: fromLocalInput(values.endsAt),
     enabled: values.enabled,
     priority: Number.isNaN(priority) ? 0 : priority,
-    couponCode: orNull(values.couponCode),
+    couponCode: values.method === "automatic" ? null : orNull(values.couponCode),
     usageLimit: nullableInt(values.usageLimit),
     perCustomerLimit: nullableInt(values.perCustomerLimit),
     conditions,
@@ -187,6 +209,7 @@ function toPatch(
     combinesWith: values.combinesWith,
     stackable: values.stackable,
     applyToContract: values.applyToContract,
+    tags: values.tags,
   }
 }
 
@@ -201,7 +224,8 @@ export function buildCreate(values: PromotionFormValues): {
   validateValues(values, conditions, actions, errors)
   const input: CreateInput = {
     ...toPatch(values, conditions.rules, actions.rules),
-    name: values.name.trim(),
+    name: nameOf(values),
+    ...(values.method === "codes" ? { uniqueCodes: true } : {}),
   }
   return { input, errors }
 }

@@ -204,6 +204,13 @@ const empty = !cart || cart.lines.length === 0
               </ul>
             )
           }
+          {cart.coupons.some((coupon) => !coupon.used) && (
+            <p class="text-sm text-muted-foreground">
+              {m.this_code_saves_nothing_on_this_cart({
+                codes: cart.coupons.filter((coupon) => !coupon.used).map(({ code }) => code).join(", "),
+              })}
+            </p>
+          )}
         </div>
 
         <CartSummary cart={cart} lang={lang} defaultLang={defaultLang} />

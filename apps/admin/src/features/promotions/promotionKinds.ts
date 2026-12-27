@@ -1,33 +1,52 @@
+import {
+  Gift,
+  type LucideIcon,
+  ShoppingCart,
+  SlidersHorizontal,
+  Tag,
+  Truck,
+} from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import type { PromotionFormValues } from "./promotionsForm"
 import { ACTION_DEFS, CONDITION_DEFS, emptyRule, findDef, type RuleForm } from "./promotionsRules"
+import { FILTERS, MINIMUM } from "./ruleGroups"
 
 /** The forms a promotion can be edited in; `custom` shows its rules as they are stored. */
 export type PromotionKind = "products" | "buyXGetY" | "order" | "shipping" | "custom"
 
-export const PROMOTION_KINDS: { kind: PromotionKind; title: string; description: string }[] = [
+export const PROMOTION_KINDS: {
+  kind: PromotionKind
+  icon: LucideIcon
+  title: string
+  description: string
+}[] = [
   {
     kind: "products",
+    icon: Tag,
     title: m.amount_off_products(),
     description: m.a_percentage_or_an_amount_off_chosen_products(),
   },
   {
     kind: "buyXGetY",
+    icon: Gift,
     title: m.buy_x_get_y(),
     description: m.buying_some_products_makes_others_free_or_cheaper(),
   },
   {
     kind: "order",
+    icon: ShoppingCart,
     title: m.amount_off_order(),
     description: m.a_percentage_or_an_amount_off_everything_in(),
   },
   {
     kind: "shipping",
+    icon: Truck,
     title: m.free_shipping(),
     description: m.free_or_cheaper_shipping_everywhere_or_to_chosen(),
   },
   {
     kind: "custom",
+    icon: SlidersHorizontal,
     title: m.custom_rules(),
     description: m.put_your_own_conditions_and_savings_together(),
   },
@@ -37,12 +56,27 @@ export const isPromotionKind = (value: unknown): value is PromotionKind =>
   PROMOTION_KINDS.some(({ kind }) => kind === value)
 
 /** Who can get it: at most one of these conditions. */
-export const AUDIENCE = ["customerGroup", "customers", "company", "firstOrder"]
-/** What has to be in the cart: at most one of these. */
-export const MINIMUM = ["minAmount", "containsProducts"]
-export const FILTERS = ["productIds", "collectionIds", "variantIds"]
+export const AUDIENCE = ["customerGroup", "customers", "company", "firstOrder", "shipsTo"]
+/** Free shipping asks for its countries on their own, next to who can use it. */
+export const audienceOf = (kind: PromotionKind) =>
+  AUDIENCE.filter((code) => kind !== "shipping" || code !== "shipsTo")
 
 const filled = (rule: RuleForm, name: string) => Boolean(rule.args[name])
+const filters = (rule: RuleForm | undefined) => FILTERS.map((name) => rule?.args[name] || "")
+const isMinimum = ({ code }: RuleForm) => MINIMUM.includes(code)
+
+/** The minimum of a discount on products counts the products it is for, or the whole cart. */
+export function withMinimum(kind: PromotionKind, values: PromotionFormValues): PromotionFormValues {
+  if (kind !== "products") return values
+  const chosen = values.minimumOf === "chosen" ? filters(values.actions[0]) : FILTERS.map(() => "")
+  const args = Object.fromEntries(FILTERS.map((name, index) => [name, chosen[index] ?? ""]))
+  return {
+    ...values,
+    conditions: values.conditions.map((rule) =>
+      isMinimum(rule) ? { ...rule, args: { ...rule.args, ...args } } : rule,
+    ),
+  }
+}
 
 function newRule(code: string): RuleForm[] {
   const def = findDef([...ACTION_DEFS, ...CONDITION_DEFS], code)
@@ -81,18 +115,21 @@ export function kindOf(values: PromotionFormValues): PromotionKind {
   const kind = actionKind(values.actions)
   const count = (codes: string[]) =>
     values.conditions.filter(({ code }) => codes.includes(code)).length
-  const known = [...AUDIENCE, ...(kind === "buyXGetY" ? [] : MINIMUM)]
+  const audience = audienceOf(kind)
+  const known = [...audience, ...(kind === "buyXGetY" ? [] : MINIMUM)]
   if (kind === "shipping") known.push("shipsTo")
   const fits =
     count(known) === values.conditions.length &&
-    count(AUDIENCE) <= 1 &&
+    count(audience) <= 1 &&
     count(MINIMUM) <= 1 &&
     count(["shipsTo"]) <= 1 &&
-    !values.conditions.some(
-      (rule) =>
-        rule.code === "containsProducts" &&
-        (FILTERS.some((name) => filled(rule, name)) || !filled(rule, "minQuantity")),
-    )
+    values.conditions.every((rule) => {
+      if (!isMinimum(rule)) return true
+      if (rule.code === "containsProducts" && !filled(rule, "minQuantity")) return false
+      const own = filters(rule).join("|")
+      const chosen = filters(kind === "products" ? values.actions[0] : undefined).join("|")
+      return own === "||" || own === chosen
+    })
   return fits ? kind : "custom"
 }
 

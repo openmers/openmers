@@ -31,7 +31,9 @@ function saving({ code, args }: RuleForm, money: Money): string | null {
   }
   if (!off) return null
   if (code === "shippingPercent") return percent === 100 ? m.free_shipping() : m.shipping_2({ off })
-  if (code === "lineAmount") return m.each_chosen_product({ off })
+  if (code === "lineAmount") {
+    return args.oncePerOrder ? m.once_per_order({ off }) : m.each_chosen_product({ off })
+  }
   return args.productIds || args.collectionIds || args.variantIds
     ? m.chosen_products({ off })
     : m.the_order({ off })
@@ -58,12 +60,10 @@ export function PromotionSummary({
   kind,
   values,
   used,
-  uniqueCodes,
 }: {
   kind: PromotionKind
   values: PromotionFormValues
   used?: number
-  uniqueCodes: boolean
 }) {
   const currency = useChannelCurrency()
   const money: Money = (minor) => {
@@ -73,7 +73,7 @@ export function PromotionSummary({
   }
   const together = DISCOUNT_KINDS.filter((item) => combinedKinds(values).includes(item.kind))
   const lines = [
-    values.couponCode.trim() || uniqueCodes ? m.needs_a_code() : m.applies_by_itself(),
+    values.method !== "automatic" ? m.needs_a_code() : m.applies_by_itself(),
     ...values.actions.map((rule) => saving(rule, money)),
     ...values.conditions.map((rule) => condition(rule, money)),
     values.usageLimit ? m.uses_in_total({ usageLimit: values.usageLimit }) : null,
@@ -86,11 +86,16 @@ export function PromotionSummary({
     used === undefined ? null : m.used_times({ used }),
   ].filter((line) => line !== null)
 
+  const code = values.method === "automatic" ? "" : values.couponCode.trim()
+  const title = code || values.name.trim() || m.summary()
+  const shown = PROMOTION_KINDS.find((item) => item.kind === kind)
+
   return (
     <Container className="flex flex-col gap-2">
-      <Heading level="h2">{values.couponCode.trim() || values.name.trim() || m.summary()}</Heading>
-      <Text size="small" className="text-muted-foreground">
-        {PROMOTION_KINDS.find((item) => item.kind === kind)?.title}
+      <Heading level="h2">{title}</Heading>
+      <Text size="small" className="flex items-center gap-2 text-muted-foreground">
+        {shown ? <shown.icon aria-hidden className="size-4 shrink-0" /> : null}
+        {shown?.title}
         {values.enabled ? "" : m.disabled_2()}
       </Text>
       <ul className="flex list-disc flex-col gap-1 ps-4">

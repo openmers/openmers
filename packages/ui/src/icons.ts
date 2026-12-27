@@ -77,6 +77,7 @@ export {
   ShieldCheck,
   ShoppingCart,
   Shuffle,
+  SlidersHorizontal,
   Sparkles,
   Star,
   Store,

@@ -1,5 +1,9 @@
 import { byPriority } from "../registry/compilePromotions"
-import { CUSTOMER_PROMOTION_USES, PROMOTION_CODES } from "../requires/collectRequirements"
+import {
+  CUSTOMER_PROMOTION_USES,
+  type OneTimeCode,
+  PROMOTION_CODES,
+} from "../requires/collectRequirements"
 import type { Adjustment, CompiledPromotion, Discount, PromoCart, PromoLine } from "../types"
 
 export type PromotionResult = {
@@ -9,6 +13,8 @@ export type PromotionResult = {
   discount: number
   /** The one-time code (`promotion_codes.id`) it was unlocked with; spent with the usage. */
   codeId?: number
+  /** The code of the cart that unlocked it; absent for one that applies by itself. */
+  code?: string
 }
 
 export type ApplyPromotionsResult = {
@@ -43,16 +49,27 @@ function isLive(p: CompiledPromotion, cart: PromoCart, now: number, coupons: Set
 }
 
 /** The unspent one-time code of this promotion in the cart. */
-const codeOf = (p: CompiledPromotion, cart: PromoCart): number | undefined =>
-  (cart.data[PROMOTION_CODES] as Record<number, number> | undefined)?.[p.id]
+const codeOf = (p: CompiledPromotion, cart: PromoCart): OneTimeCode | undefined =>
+  (cart.data[PROMOTION_CODES] as Record<number, OneTimeCode> | undefined)?.[p.id]
+
+/** What a promotion sees: a `contract`-priced line is invisible without `applyToContract`. */
+const linesFor = (promo: CompiledPromotion, cart: PromoCart) =>
+  cart.lines.filter((l) => l.priceType !== "contract" || promo.applyToContract)
+
+function holds(promo: CompiledPromotion, cart: PromoCart): boolean {
+  const lines = linesFor(promo, cart)
+  // Original line amounts, not what earlier promotions left: a stacked minAmount still sees the full cart.
+  const subtotal = lines.reduce((n, l) => n + l.amount, 0)
+  return promo.conditions.every((check) => check({ cart, lines, subtotal }))
+}
+
+// shortcut: more rivals than this are not all tried; raise it when shops run that many at once
+const MAX_TRIED = 25
 
 /**
- * Applies promotions to the cart (08-promosyon §2, pure). Date/channel/coupon filter, priority order
- * (higher first), actions if all conditions are true. Actions work on the amount **remaining** from
- * earlier promotions (overlapping discounts never push a line negative). A `contract`-priced line
- * is invisible to a promotion without `applyToContract`. A promotion that does not go together with an
- * effective earlier one is skipped; an ineffective (0 discount) one neither blocks others nor consumes
- * the counter.
+ * Applies promotions to the cart (08-promosyon §2, pure). Date/channel/coupon filter, all conditions
+ * true, then the order of `byPriority`. Of promotions with the same priority that do not go together, a
+ * typed code included, the ones that save the buyer the most are kept.
  */
 export function applyPromotions(input: {
   promotions: readonly CompiledPromotion[]
@@ -61,6 +78,45 @@ export function applyPromotions(input: {
 }): ApplyPromotionsResult {
   const { cart, now } = input
   const coupons = new Set(cart.couponCodes.map((c) => c.trim().toUpperCase()))
+  let kept = input.promotions
+    .filter((p) => isLive(p, cart, now, coupons) && holds(p, cart))
+    .sort(byPriority)
+  const fits = (a: CompiledPromotion, b: CompiledPromotion) =>
+    a === b || (byPriority(a, b) < 0 ? goTogether(a, b) : goTogether(b, a))
+  let best = applyInOrder(kept, cart, coupons)
+  for (const priority of new Set(kept.map((p) => p.priority))) {
+    const all = kept
+    const equal = all.filter((p) => p.priority === priority)
+    const rivals = equal.filter((p) => !equal.every((other) => fits(p, other)))
+    for (const one of rivals.slice(0, MAX_TRIED)) {
+      const without = all.filter((p) => p.priority !== priority || fits(one, p))
+      const result = applyInOrder(without, cart, coupons)
+      if (!savesMore(result, best)) continue
+      best = result
+      kept = without
+    }
+  }
+  return best
+}
+
+const linesSaved = (result: ApplyPromotionsResult) =>
+  Object.values(result.lineDiscounts).reduce((n, amount) => n + amount, 0)
+
+/** Products and order before shipping: its fee is not known until an address and a method are chosen. */
+function savesMore(one: ApplyPromotionsResult, other: ApplyPromotionsResult): boolean {
+  return (linesSaved(one) - linesSaved(other) || one.shippingDiscount - other.shippingDiscount) > 0
+}
+
+/**
+ * Actions work on the amount **remaining** from earlier promotions (overlapping discounts never push a
+ * line negative). A promotion that does not go together with an effective earlier one is skipped; an
+ * ineffective (0 discount) one neither blocks others nor consumes the counter.
+ */
+function applyInOrder(
+  promotions: readonly CompiledPromotion[],
+  cart: PromoCart,
+  coupons: ReadonlySet<string>,
+): ApplyPromotionsResult {
   const remaining = new Map(cart.lines.map((l) => [l.key, l.amount]))
   let shipping = cart.shipping
   const out: ApplyPromotionsResult = {
@@ -69,16 +125,10 @@ export function applyPromotions(input: {
     lineDiscounts: Object.fromEntries(cart.lines.map((l) => [l.key, 0])),
     shippingDiscount: 0,
   }
-  const live = input.promotions.filter((p) => isLive(p, cart, now, coupons)).sort(byPriority)
-
   const applied: CompiledPromotion[] = []
-  for (const promo of live) {
+  for (const promo of promotions) {
     if (!applied.every((earlier) => goTogether(earlier, promo))) continue
-    const lines = cart.lines.filter((l) => l.priceType !== "contract" || promo.applyToContract)
-    // Original line amounts, not what earlier promotions left: a stacked minAmount still sees the full cart.
-    const subtotal = lines.reduce((n, l) => n + l.amount, 0)
-    if (!promo.conditions.every((check) => check({ cart, lines, subtotal }))) continue
-
+    const lines = linesFor(promo, cart)
     let discount = 0
     const eligible = new Set(lines.map((l) => l.key))
     const take = (line: PromoLine["key"], amount: number): number => {
@@ -107,9 +157,15 @@ export function applyPromotions(input: {
     }
     // the shared code is not spent, so it goes first
     const shared = promo.couponCode !== null && coupons.has(promo.couponCode.toUpperCase())
-    const codeId = shared ? undefined : codeOf(promo, cart)
-    const result = { promotionId: promo.id, effective: discount > 0, discount }
-    out.results.push(codeId ? { ...result, codeId } : result)
+    const oneTime = shared ? undefined : codeOf(promo, cart)
+    const code = shared ? promo.couponCode?.toUpperCase() : oneTime?.code
+    out.results.push({
+      promotionId: promo.id,
+      effective: discount > 0,
+      discount,
+      ...(oneTime ? { codeId: oneTime.id } : {}),
+      ...(code ? { code } : {}),
+    })
     if (discount > 0) applied.push(promo)
   }
   return out

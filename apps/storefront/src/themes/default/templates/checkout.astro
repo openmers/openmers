@@ -5,6 +5,7 @@ import { loadLegalPages } from "../../../lib/legalPages"
 import { buildPath } from "../../../lib/routes"
 import { savedAddressLines } from "../../../lib/savedAddress"
 import { m } from "../../../paraglide/messages.js"
+import DiscountRows from "../components/DiscountRows.astro"
 import PersonalizationLines from "../components/PersonalizationLines.astro"
 import Button from "../components/ui/Button.astro"
 import Card from "../components/ui/Card.astro"
@@ -188,12 +189,7 @@ const agreementLinks = legalLinks.filter(({ role }) =>
               <dt class="text-muted-foreground">{m.subtotal()}</dt>
               <dd>{checkout.summary.totals.subtotalText}</dd>
             </div>
-            {checkout.summary.totals.discountMinor > 0 && (
-              <div class="flex justify-between">
-                <dt class="text-muted-foreground">{m.discount()}</dt>
-                <dd>−{checkout.summary.totals.discountText}</dd>
-              </div>
-            )}
+            <DiscountRows cart={checkout.summary} />
             <div class="flex justify-between">
               <dt class="text-muted-foreground">{m.shipping()}</dt>
               <dd>{t(checkout.summary.totals.shippingText)}</dd>

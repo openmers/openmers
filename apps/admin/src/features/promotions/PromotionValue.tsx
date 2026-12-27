@@ -1,12 +1,13 @@
-import { Container, Heading, Hint } from "@openmers/ui"
+import { Checkbox, Container, Heading, Hint, Label } from "@openmers/ui"
 import { ChoiceField } from "../../components/ChoiceField"
 import { RecordListField } from "../../components/RecordListField"
 import { m } from "../../paraglide/messages.js"
 import { BuyXGetYFields } from "./BuyXGetYFields"
-import { chooseRule, FILTERS, type PromotionKind } from "./promotionKinds"
+import { chooseRule, type PromotionKind } from "./promotionKinds"
 import type { PromotionFormValues } from "./promotionsForm"
 import { ACTION_DEFS, findDef, type RuleForm } from "./promotionsRules"
 import { RuleFields } from "./RuleFields"
+import { FILTERS } from "./ruleGroups"
 
 const VALUE = [
   { value: "linePercent", label: m.percentage() },
@@ -69,7 +70,22 @@ export function PromotionValue({
             onChange={chooseValue}
           />
           <RuleFields {...shared} only={[rule.code === "linePercent" ? "bp" : "amount"]} />
-          {rule.code === "lineAmount" ? <Hint>{m.taken_off_each_unit()}</Hint> : null}
+          {rule.code === "lineAmount" ? (
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="once-per-order"
+                  checked={rule.args.oncePerOrder === true}
+                  disabled={disabled}
+                  onCheckedChange={(checked) =>
+                    change({ ...rule, args: { ...rule.args, oncePerOrder: checked === true } })
+                  }
+                />
+                <Label htmlFor="once-per-order">{m.only_once_per_order()}</Label>
+              </div>
+              <Hint>{m.if_not_ticked_it_comes_off_each_unit()}</Hint>
+            </div>
+          ) : null}
         </>
       ) : null}
       {kind === "products" ? (

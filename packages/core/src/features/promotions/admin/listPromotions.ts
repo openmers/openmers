@@ -44,6 +44,7 @@ export async function listPromotions(
     const pattern = `%${escapeLike(term)}%`
     filters.push(sql`(${promotions.name} LIKE ${pattern} ESCAPE '\\'
       OR ${promotions.couponCode} LIKE ${pattern} ESCAPE '\\'
+      OR EXISTS (SELECT 1 FROM json_each(${promotions.tags}) t WHERE t."value" LIKE ${pattern} ESCAPE '\\')
       OR ${promotions.id} = (SELECT ${promotionCodes.promotionId} FROM ${promotionCodes}
         WHERE ${promotionCodes.code} = ${term.toUpperCase()}))`)
   }
@@ -74,6 +75,7 @@ export async function listPromotions(
       stackable: promotions.stackable,
       combinesWith: promotions.combinesWith,
       applyToContract: promotions.applyToContract,
+      tags: promotions.tags,
       actions: promotions.actions,
       conditions: promotions.conditions,
       createdAt: promotions.createdAt,
@@ -103,6 +105,7 @@ export async function listPromotions(
       stackable: row.stackable,
       combinesWith: row.combinesWith,
       applyToContract: row.applyToContract,
+      tags: row.tags ?? [],
       actionCodes: row.actions.map((rule) => rule.code),
       conditionCodes: row.conditions.map((rule) => rule.code),
       createdAt: row.createdAt,

@@ -1,4 +1,5 @@
 import { Container, Heading, Text } from "@openmers/ui"
+import { ChevronRight } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
@@ -11,17 +12,24 @@ export function PromotionKindPicker({ group }: { group?: string }) {
       <Container className="flex flex-col gap-3">
         <Heading level="h1">{m.new_promotion()}</Heading>
         <ul className="flex flex-col divide-y">
-          {PROMOTION_KINDS.map(({ kind, title, description }) => (
+          {PROMOTION_KINDS.map(({ kind, icon: Icon, title, description }) => (
             <li key={kind}>
               <Link
                 to="/promotions/new"
                 search={{ kind, group }}
-                className="flex flex-col gap-1 rounded-md p-3 outline-none hover:bg-accent focus-visible:bg-accent"
+                className="flex items-start gap-3 rounded-md p-3 outline-none hover:bg-accent focus-visible:bg-accent"
               >
-                <Text weight="plus">{title}</Text>
-                <Text size="small" className="text-muted-foreground">
-                  {description}
-                </Text>
+                <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <Text weight="plus">{title}</Text>
+                  <Text size="small" className="text-muted-foreground">
+                    {description}
+                  </Text>
+                </span>
+                <ChevronRight
+                  aria-hidden
+                  className="size-4 shrink-0 self-center text-muted-foreground"
+                />
               </Link>
             </li>
           ))}

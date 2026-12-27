@@ -3,6 +3,7 @@ import { promotionOfCode, updateCart } from "@openmers/core"
 import { Hono } from "hono"
 import type { RpcEnv } from "../../rpc/context"
 import { shopInput } from "../../rpc/shopRoute"
+import type { LoadedCart } from "./current"
 import { mutate } from "./mutate"
 
 const shape = contract.shop.cart
@@ -12,7 +13,7 @@ export const couponRoutes = new Hono<RpcEnv>()
   .post("/applyCoupon", shopInput(shape.applyCoupon), async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")
-    const view = await mutate(context, async (cart) => {
+    const apply = async (cart: LoadedCart) => {
       // Counted on entry (atomic, parallel guesses cannot all pass); see the `coupon:` platform bucket.
       const keys = [`coupon:cart:${cart.data.cart.publicId}`, `coupon:ip:${c.get("client")}`]
       const limits = await Promise.all(keys.map((key) => context.platform.rateLimit(key)))
@@ -39,7 +40,8 @@ export const couponRoutes = new Hono<RpcEnv>()
         version: input.version ?? cart.data.cart.version,
         patch: { couponCodes: [...codes, code] },
       })
-    })
+    }
+    const view = await mutate(context, apply, input.create)
     return c.json(view, 200)
   })
   .post("/removeCoupon", shopInput(shape.removeCoupon), async (c) => {

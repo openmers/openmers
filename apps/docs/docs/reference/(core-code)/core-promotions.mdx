@@ -13,7 +13,7 @@ import { createPromotion } from "@openmers/core"
 
 ### applyPromotions
 
-Applies promotions to the cart. Date/channel/coupon filter, priority order (higher first), actions if all conditions are true. Actions work on the amount &#42;&#42;remaining&#42;&#42; from earlier promotions (overlapping discounts never push a line negative). A `contract`-priced line is invisible to a promotion without `applyToContract`. A promotion that does not go together with an effective earlier one is skipped; an ineffective (0 discount) one neither blocks others nor consumes the counter.
+Applies promotions to the cart. Date/channel/coupon filter, all conditions true, then the order of `byPriority`. Of promotions with the same priority that do not go together, a typed code included, the ones that save the buyer the most are kept.
 
 ```ts
 function applyPromotions(input: {
@@ -380,7 +380,7 @@ type CompiledPromotion = {
 
 ```ts
 type CompiledPromotions = {
-  /** Channel → enabled promotions, in priority order (higher first, ties by smaller `id`). */
+  /** Channel → enabled promotions, in the order of `byPriority`. */
   byChannel: Map<number, CompiledPromotion[]>;
   /** Promotions that failed to compile (unknown code, invalid argument); not applied. */
   invalid: {
@@ -412,6 +412,8 @@ type CreatePromotionInput = PromotionPatch & {
   name: string;
   /** Generated with the `prm_` prefix when omitted. */
   publicId?: string;
+  /** Needs a code from the start; its one-time codes follow (`createPromotionCodes`). */
+  uniqueCodes?: boolean;
 };
 ```
 
@@ -550,6 +552,7 @@ type PromotionDetail = {
   stackable: boolean;
   combinesWith: DiscountClass[] | null;
   applyToContract: boolean;
+  tags: string[];
   channelIds: string[];
   createdAt: number;
   updatedAt: number;
@@ -583,6 +586,7 @@ type PromotionPatch = {
   stackable?: boolean;
   combinesWith?: DiscountClass[] | null;
   applyToContract?: boolean;
+  tags?: readonly string[];
 };
 ```
 
@@ -596,6 +600,8 @@ type PromotionResult = {
   discount: number;
   /** The one-time code (`promotion_codes.id`) it was unlocked with; spent with the usage. */
   codeId?: number;
+  /** The code of the cart that unlocked it; absent for one that applies by itself. */
+  code?: string;
 };
 ```
 

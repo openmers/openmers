@@ -20,7 +20,7 @@ Bu örnek 50,00 ve üzeri sepete yüzde 10 indirim verir. `bp`, yüzdenin yüzde
 
 | Koşul | Ne zaman sağlanır? |
 | --- | --- |
-| `minAmount` | Sepet en az bu tutardaysa |
+| `minAmount` | Sepet veya adı verilen ürünler en az bu tutardaysa |
 | `containsProducts` | Belirli ürün, varyant veya koleksiyonlar sepetteyse |
 | `customerGroup`, `customers`, `company` | Alıcı bunlara dahilse |
 | `firstOrder` | Daha önce sipariş vermediyse |
@@ -29,14 +29,16 @@ Bu örnek 50,00 ve üzeri sepete yüzde 10 indirim verir. `bp`, yüzdenin yüzde
 
 | Eylem | Ne verir? |
 | --- | --- |
-| `linePercent`, `lineAmount` | Belirli satırlarda veya hepsinde indirim |
+| `linePercent`, `lineAmount` | Belirli satırlarda veya hepsinde indirim. `oncePerOrder` ile `lineAmount` tek bir tutarı satırlara dağıtır |
 | `orderAmount` | Siparişten düşülen ve satırlara dağıtılan tutar |
 | `shippingPercent` | Ucuz veya ücretsiz kargo |
 | `buyXGetY` | Başka ürünler alınınca bedava veya ucuz ürün |
 
 ## Hangi promosyonlar birlikte uygulanır?
 
-`priority` değeri yüksek olan önce çalışır. `combinesWith`, promosyonun hangi indirim türleriyle birlikte olabildiğini söyler: `product`, `order` veya `shipping`. İkisi de diğerine izin vermelidir. İndirim vermeyen promosyon diğerlerini engellemez ve kupon hakkı harcamaz.
+`priority` değeri yüksek olan önce çalışır. Eşitlikte önce ürün, sonra sipariş, en son kargo indirimi gelir. `combinesWith`, promosyonun hangi indirim türleriyle birlikte olabildiğini söyler: `product`, `order` veya `shipping`. İkisi de diğerine izin vermelidir. İndirim vermeyen promosyon diğerlerini engellemez ve kupon hakkı harcamaz.
+
+Önceliği aynı olup birleşmeyen promosyonlardan en çok kazandıranı `applyPromotions` seçer. Her birini kendisine uyan diğerleriyle dener, önce satırlardan düşen tutarı, sonra kargo indirimini karşılaştırır.
 
 Kullanım sınırları sipariş ayrılırken aynı adımda sayılır. Son kuponu on kişi aynı anda kullanamaz.
 

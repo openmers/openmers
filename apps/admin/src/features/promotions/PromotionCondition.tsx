@@ -1,23 +1,27 @@
 import { Container, Heading, Hint } from "@openmers/ui"
+import type { ReactNode } from "react"
 import { ChoiceField } from "../../components/ChoiceField"
 import { m } from "../../paraglide/messages.js"
-import { AUDIENCE, chooseRule, MINIMUM } from "./promotionKinds"
+import { audienceOf, chooseRule, type PromotionKind } from "./promotionKinds"
 import type { PromotionFormValues } from "./promotionsForm"
 import { CONDITION_DEFS, findDef } from "./promotionsRules"
 import { RuleFields } from "./RuleFields"
+import { MINIMUM } from "./ruleGroups"
 
 const NONE = "none"
 
-export const audienceChoice = {
-  title: m.who_can_use_it(),
-  codes: AUDIENCE,
-  options: [
-    { value: NONE, label: m.everyone() },
-    { value: "customerGroup", label: m.customer_groups() },
-    { value: "customers", label: m.specific_customers() },
-    { value: "company", label: m.companies() },
-    { value: "firstOrder", label: m.first_order_only() },
-  ],
+const EVERYBODY = [
+  { value: NONE, label: m.everyone() },
+  { value: "customerGroup", label: m.customer_groups() },
+  { value: "customers", label: m.specific_customers() },
+  { value: "company", label: m.companies() },
+  { value: "firstOrder", label: m.first_order_only() },
+  { value: "shipsTo", label: m.buyers_in_some_countries() },
+]
+export function audienceChoice(kind: PromotionKind) {
+  const codes = audienceOf(kind)
+  const options = EVERYBODY.filter(({ value }) => value === NONE || codes.includes(value))
+  return { title: m.who_can_use_it(), codes, options }
 }
 export const minimumChoice = {
   title: m.minimum_purchase(),
@@ -35,12 +39,15 @@ export function PromotionCondition({
   values,
   disabled,
   error,
+  children,
   onChange,
 }: {
-  choice: typeof audienceChoice
+  choice: typeof minimumChoice
   values: PromotionFormValues
   disabled: boolean
   error?: string
+  /** More to say about the chosen condition. */
+  children?: ReactNode
   onChange: (values: PromotionFormValues) => void
 }) {
   const rule = values.conditions.find(({ code }) => codes.includes(code))
@@ -74,6 +81,10 @@ export function PromotionCondition({
             })
           }
         />
+      ) : null}
+      {rule ? children : null}
+      {rule?.code === "shipsTo" ? (
+        <Hint>{m.applies_once_the_delivery_address_is_known()}</Hint>
       ) : null}
       {error ? (
         <Hint variant="error" aria-live="polite">

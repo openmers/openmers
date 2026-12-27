@@ -1,0 +1,21 @@
+---
+import type { CartModel } from "../../../lib/cartView"
+import { m } from "../../../paraglide/messages.js"
+
+/** The discount in a list of totals, and below it what it is made of. */
+type Props = { cart: Pick<CartModel, "discounts" | "totals"> }
+const { discounts, totals } = Astro.props.cart
+---
+
+{totals.discountMinor > 0 && (
+  <div class="flex justify-between">
+    <dt class="text-muted-foreground">{m.discount()}</dt>
+    <dd>−{totals.discountText}</dd>
+  </div>
+)}
+{discounts.map(({ label, amountText }) => (
+  <div class="flex justify-between gap-4 ps-3 text-xs text-muted-foreground">
+    <dt class="min-w-0 break-words">{label}</dt>
+    <dd>−{amountText}</dd>
+  </div>
+))}

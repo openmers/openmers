@@ -25,6 +25,15 @@ export const shopCartView = z.object({
       currency: z.string(),
       email: z.string().nullable(),
       couponCodes: z.array(z.string()),
+      /** The promotions that make up `totals.discount`. A code of `couponCodes` that is not here saves nothing. */
+      discounts: z.array(
+        z.object({
+          /** The name of one that applies by itself; `null` for a code. */
+          name: z.string().nullable(),
+          code: z.string().nullable(),
+          amount: money,
+        }),
+      ),
       /** An order the shop prepared: it can be paid, but its items and prices cannot be changed. */
       prepared: z.boolean(),
       /** Set when the tip follows the cart as a share of it. */
@@ -185,7 +194,14 @@ export const shopCart = {
     .input(z.object({ variant: publicId, lineKey: z.string().max(128), version, view }))
     .output(shopCartView),
   applyCoupon: procedure
-    .input(z.object({ code: z.string().trim().min(1).max(64), version }))
+    .input(
+      z.object({
+        code: z.string().trim().min(1).max(64),
+        version,
+        /** Starts a cart for a visitor without one, so that a shared link keeps its code. */
+        create: z.boolean().optional(),
+      }),
+    )
     .output(shopCartView),
   removeCoupon: procedure
     .input(z.object({ code: z.string().trim().min(1).max(64), version }))

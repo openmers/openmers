@@ -24,6 +24,7 @@ const row = (id: number, over: Partial<PromotionRow> = {}): PromotionRow => ({
   stackable: true,
   combinesWith: null,
   applyToContract: false,
+  tags: null,
   version: 0,
   createdAt: NOW,
   updatedAt: NOW,
@@ -231,7 +232,7 @@ describe("applyPromotions", () => {
     ]
     const ids = (c: PromoCart) => run(rows, c).results.map((x) => x.promotionId)
     expect(ids(cart({ currency: "EUR", defaultCurrency: "TRY" }))).toEqual([4])
-    expect(ids(cart({ currency: "TRY", defaultCurrency: "TRY" }))).toEqual([1, 2, 3, 4])
-    expect(ids(cart())).toEqual([1, 2, 3, 4])
+    expect(ids(cart({ currency: "TRY", defaultCurrency: "TRY" }))).toEqual([2, 1, 3, 4])
+    expect(ids(cart())).toEqual([2, 1, 3, 4])
   })
 })

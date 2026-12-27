@@ -512,5 +512,6 @@
   "you_refused_the_order": "Siparişi reddettiniz. Alıcıya e-posta gider.",
   "that_order_no_longer_waits": "Bu sipariş artık yanıt beklemiyor.",
   "waiting_for_approval": "Onay bekliyor",
-  "your_company_has_to_approve_first": "Bu siparişi önce şirketinizin onaylaması gerekiyor."
+  "your_company_has_to_approve_first": "Bu siparişi önce şirketinizin onaylaması gerekiyor.",
+  "this_code_saves_nothing_on_this_cart": "{codes} bu sepette indirim yapmıyor. Koşulu sağlanmamış ya da sepette daha iyi bir indirim var."
 }

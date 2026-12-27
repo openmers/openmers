@@ -30,6 +30,7 @@ const promotion = (version = 3) => ({
   stackable: false,
   combinesWith: null,
   applyToContract: false,
+  tags: [],
   channelIds: ["chn_main"],
   createdAt: 0,
   updatedAt: 0,
@@ -71,6 +72,7 @@ function openEdit(permissions: string[], handlers: Record<string, (input: unknow
 }
 
 async function addSaving(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("radio", { name: /Automatic/ }))
   await user.click(screen.getByRole("combobox", { name: "Add action" }))
   await user.click(await screen.findByRole("option", { name: "Percent off shipping" }))
   await user.type(await screen.findByLabelText("Percent"), "10")
@@ -90,7 +92,7 @@ describe("PromotionCreate", () => {
     await user.type(await screen.findByLabelText("Amount (USD)"), "50")
     expect(screen.getByLabelText("Amount (USD)")).toHaveAttribute("maxLength", "16")
     expect(screen.getByLabelText("Name")).toHaveAttribute("maxLength", "200")
-    expect(screen.getByLabelText("Coupon code")).toHaveAttribute("maxLength", "100")
+    expect(screen.getByLabelText("Coupon code")).toHaveAttribute("maxLength", "64")
     const main = await screen.findByRole("checkbox", { name: "main" })
     await waitFor(() => expect(main).toBeChecked())
     await user.click(screen.getByRole("checkbox", { name: "other" }))
@@ -208,24 +210,8 @@ describe("PromotionEdit", () => {
 
 describe("promotionsForm priority", () => {
   it("rejects an empty priority and never sends NaN", async () => {
-    const { buildCreate } = await import("./promotionsForm")
-    const base = {
-      name: "Sale",
-      couponCode: "",
-      startsAt: "",
-      endsAt: "",
-      priority: "",
-      usageLimit: "",
-      perCustomerLimit: "",
-      enabled: false,
-      stackable: false,
-      combinesWith: null,
-      applyToContract: false,
-      conditions: [],
-      actions: [],
-      channelIds: [],
-    }
-    const built = buildCreate(base)
+    const { buildCreate, emptyPromotion } = await import("./promotionsForm")
+    const built = buildCreate({ ...emptyPromotion, name: "Sale", priority: "" })
     expect(built.errors.priority).toBe("Priority is required.")
     expect(Number.isNaN(built.input.priority)).toBe(false)
     expect(built.input.priority).toBe(0)

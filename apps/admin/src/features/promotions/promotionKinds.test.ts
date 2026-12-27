@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { chooseRule, kindErrors, kindOf, MINIMUM, startActions } from "./promotionKinds"
+import { chooseRule, kindErrors, kindOf, startActions, withMinimum } from "./promotionKinds"
 import { emptyPromotion, type PromotionFormValues } from "./promotionsForm"
 import { ACTION_DEFS, CONDITION_DEFS, type RuleInput, ruleToForm } from "./promotionsRules"
+import { MINIMUM } from "./ruleGroups"
 
 const stored = (actions: RuleInput[], conditions: RuleInput[] = []): PromotionFormValues => ({
   ...emptyPromotion,
@@ -35,7 +36,8 @@ describe("kindOf", () => {
   it("leaves what a form would hide to the custom editor", () => {
     expect(kindOf(stored([]))).toBe("custom")
     expect(kindOf(stored([off, free]))).toBe("custom")
-    expect(kindOf(stored([off], [toTurkey]))).toBe("custom")
+    expect(kindOf(stored([off], [toTurkey]))).toBe("order")
+    expect(kindOf(stored([off], [toTurkey, { code: "firstOrder", args: {} }]))).toBe("custom")
     expect(kindOf(stored([bxgy], [minimum]))).toBe("custom")
     expect(kindOf(stored([off], [minimum, minimum]))).toBe("custom")
     const contains = { code: "containsProducts", args: { productIds: ["prd_1"], minQuantity: 2 } }
@@ -44,6 +46,16 @@ describe("kindOf", () => {
       "custom",
     )
   })
+})
+
+it("lets a minimum count the products of the discount, or the whole cart", () => {
+  const values = stored([mug], [minimum])
+  const own = withMinimum("products", values)
+  expect(own.conditions[0]?.args).toMatchObject({ amount: "1", productIds: "prd_1" })
+  expect(kindOf(own)).toBe("products")
+  const cart = withMinimum("products", { ...own, minimumOf: "cart" })
+  expect(cart.conditions[0]?.args.productIds).toBe("")
+  expect(kindOf({ ...own, actions: stored([bxgy]).actions })).toBe("custom")
 })
 
 it("swaps, adds and takes out the one rule of a choice", () => {

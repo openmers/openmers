@@ -15,9 +15,9 @@ sidebar:
 
    ![Promosyonlar sayfasını açın, Yeni promosyon düğmesine basın ve türünü seçin](../../../media/tr/promotion-1.webp)
 
-2. Adı ve kodu yazın. Yandaki kart ayarladıklarınızı özetler.
+2. **İndirim kodu** seçeneğini seçin ve kodu yazın. Yandaki kart ayarladıklarınızı özetler.
 
-   ![Adı ve kodu yazın](../../../media/tr/promotion-2.webp)
+   ![İndirim kodu seçeneğini seçin ve kodu yazın](../../../media/tr/promotion-2.webp)
 
 3. Yüzdeyi girin ve **Oluştur** düğmesine basın.
 
@@ -31,18 +31,43 @@ sidebar:
 | Ücretsiz kargo | Seçili ülkelere ücretsiz teslimat |
 | Özel kurallar | Kendi koşul ve indirimlerinizin birleşimi |
 
+## Kod ile otomatik indirim arasındaki fark nedir?
+
+Formdaki ilk seçim **Alıcı indirimi nasıl alır** bölümüdür.
+
+| Seçim | Ne olur |
+| --- | --- |
+| İndirim kodu | Herkes için tek kod. Alıcı sepette yazar. Ad isteğe bağlıdır ve yalnız ekibiniz görür |
+| Tek kullanımlık kodlar | Her alıcıya bir kez geçen ayrı kod. Önce kaydedin, sonra aynı sayfada kodları üretin |
+| Otomatik | Sepet koşulu sağlayınca kendiliğinden düşer. Alıcı adı sepette ve ödeme sayfasında görür, bu yüzden "Bahar indirimi" gibi ona hitap eden bir ad yazın |
+
+Sepet her indirimi adı veya koduyla ve tutarıyla ayrı gösterir. *X al Y kazan* türünde alıcı ücretsiz ürünü de sepete kendisi ekler, ürün kendiliğinden eklenmez.
+
+## Birden çok indirim uyuyorsa alıcı hangisini alır?
+
+İndirimler [birleşiyorsa](/store/promotions) alıcı hepsini alır. Birleşmiyorsa en çok kazandıranı ya da birlikte en çok kazandıran ikiliyi alır. İndirimin kodlu veya otomatik olması fark etmez. Zayıf bir kod daha iyi bir otomatik indirimin yerine geçmez ve sepet bunu kodun altında yazar.
+
+- Ürün ve sipariş indirimleri ücretsiz kargodan önce gelir, çünkü kargo ücreti başta belli değildir.
+- **Öncelik** bu sırayı değiştirir. Sayısı büyük olan promosyon, başkası daha çok kazandırsa bile önce uygulanır.
+
+## Kod bağlantı olarak nasıl paylaşılır?
+
+Promosyonu açın ve **Bağlantıyı kopyala** düğmesine basın. Bağlantı `https://magazaniz.com/discount/YAZ15` biçimindedir. Açan kişi kodu sepetinde hazır bulur, sepeti boş olsa da kod kalır. Ziyaretçiyi belli bir sayfaya götürmek için sonuna ekleyin: `/discount/YAZ15?redirect=/collections/gomlekler`.
+
 ## Alanlar ne anlama gelir?
 
 | Alan | Ne yapar |
 | --- | --- |
 | İndirim değeri | Yüzde veya tutar |
 | Uygulandığı yer | İndirimin geçerli olduğu ürünler veya koleksiyonlar |
-| Her birimden düşülür | Tutar indiriminde her gömlekten ayrı ayrı 50 TL düşer |
-| Kupon kodu | Alıcının yazdığı kod. Boşsa indirim kendiliğinden uygulanır |
+| Siparişte yalnız bir kez | Tutar indiriminde seçili gömleklerin toplamından 50 TL düşer. İşaretli değilse her gömlekten ayrı ayrı 50 TL düşer |
+| En az alışveriş | Tutar veya ürün adedi. Ürün indiriminde **Ne sayılır** alanı yalnız o ürünleri mi yoksa sepetteki her şeyi mi sayacağınızı belirler |
+| Kupon kodu | Alıcının yazdığı kod |
 | Kullanım sınırı | Toplam kaç siparişte kullanılabileceği. Boşsa sınırsızdır |
 | Müşteri başına sınır | Bir müşterinin kaç kez kullanabileceği |
 | Başlangıç, bitiş | Geçerli olduğu tarihler. Bitiş yoksa siz kapatana kadar sürer |
-| Öncelik | Birden çok promosyonda büyük sayı önce uygulanır |
+| Öncelik | Büyük sayı önce uygulanır. Sayılar eşitse alıcıya en çok kazandıran indirim geçerli olur |
+| Etiketler | `kara-cuma` gibi kendi etiketleriniz. Listedeki arama bunları bulur |
 | Sözleşmeli fiyatlara da uygula | [Şirketle anlaşılan fiyatlarda](/features/contract-prices) da indirim yapar |
 | Açık | Kapalıysa kimse yararlanamaz |
 
@@ -55,7 +80,7 @@ sidebar:
 
 ## Promosyondan kimler yararlanır?
 
-Herkese, bir müşteri grubuna, seçtiğiniz müşterilere, bir şirkete veya yalnız ilk siparişlere verebilirsiniz. En az sepet tutarı veya sepette belli ürünler de isteyebilirsiniz. Tarihleri, toplam kullanımı ve müşteri başına kullanımı sınırlayabilirsiniz.
+Herkese, bir müşteri grubuna, seçtiğiniz müşterilere, bir şirkete, yalnız ilk siparişlere veya belirli ülkelerdeki alıcılara verebilirsiniz. Ülke, alıcı teslimat adresini girince belli olur. En az sepet tutarı veya sepette belli ürünler de isteyebilirsiniz. Tarihleri, toplam kullanımı ve müşteri başına kullanımı sınırlayabilirsiniz.
 
 ## Kodlar nasıl çalışır?
 
@@ -74,9 +99,13 @@ Her promosyonda hangi türlerle birleşeceğini seçersiniz. Türler ürün, sip
 2. Sepet en az tutara ulaşmıyor veya seçili ürünlerden hiçbiri sepette yok.
 3. Yalnız bir gruba verilmiş ve müşteri giriş yapmamış.
 4. Toplam veya müşteri başına sınırı dolmuş.
-5. Sepette başka bir indirim var ve ikisinden biri diğerine izin vermiyor.
+5. Başka bir indirim daha çok kazandırıyor ve ikisinden biri diğerine izin vermiyor.
 6. Ürünlerin sözleşmeli fiyatı var ve **Sözleşmeli fiyatlara da uygula** kapalı.
 7. Bu kanalda sunulmuyor.
+
+## Birden çok promosyon birlikte nasıl açılır veya kapatılır?
+
+Listede işaretleyin ve alttaki çubukta **Aç** veya **Kapat** düğmesine basın.
 
 ## Promosyon neden silinemiyor?
 

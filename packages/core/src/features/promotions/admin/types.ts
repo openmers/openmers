@@ -42,12 +42,15 @@ export type PromotionPatch = {
   stackable?: boolean
   combinesWith?: DiscountClass[] | null
   applyToContract?: boolean
+  tags?: readonly string[]
 }
 
 export type CreatePromotionInput = PromotionPatch & {
   name: string
   /** Generated with the `prm_` prefix when omitted. */
   publicId?: string
+  /** Needs a code from the start; its one-time codes follow (`createPromotionCodes`). */
+  uniqueCodes?: boolean
 }
 
 export type UpdatePromotionInput = {
@@ -85,6 +88,7 @@ export type PromotionDetail = {
   stackable: boolean
   combinesWith: DiscountClass[] | null
   applyToContract: boolean
+  tags: string[]
   channelIds: string[]
   createdAt: number
   updatedAt: number

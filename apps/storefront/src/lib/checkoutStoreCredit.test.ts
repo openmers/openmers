@@ -51,6 +51,7 @@ describe("checkout store credit", () => {
       currency: "USD",
       email: null,
       couponCodes: [],
+      discounts: [],
       tipPercent: null,
       prepared: false,
       shippingAddress: null,

@@ -15,6 +15,7 @@ import {
   PROMOTION_KINDS,
   type PromotionKind,
   startActions,
+  withMinimum,
 } from "./promotionKinds"
 import {
   buildCreate,
@@ -66,7 +67,7 @@ export function PromotionCreate({ kind, group }: { kind: PromotionKind; group?: 
   }
 
   function submit() {
-    const { input, errors: found } = buildCreate(values)
+    const { input, errors: found } = buildCreate(withMinimum(kind, values))
     Object.assign(found, kindErrors(kind, values))
     setErrors(found)
     if (Object.keys(found).length > 0) return

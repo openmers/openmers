@@ -60,7 +60,6 @@ export const sales: Scene[] = [
       await cam.click(link("new_promotion"))
       await cam.still()
       await cam.click(page.getByRole("link", { name: t("amount_off_order") }).first())
-      await cam.type(id("name"), say("Welcome 10%", "Hoş geldin %10"))
       await cam.type(id("couponCode"), say("WELCOME10", "HOSGELDIN10"))
       await cam.type(page.getByLabel(t("percent"), { exact: true }), "10")
       await cam.still(id("couponCode"))

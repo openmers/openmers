@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { allocateOrderDiscount } from "../../../tax/calc/allocateOrderDiscount"
 import type { ActionDef, Discount } from "../../types"
 import {
   matchesFilter,
@@ -6,19 +7,27 @@ import {
   productFilterArgs,
 } from "../conditions/containsProducts"
 
-/** A per-unit `amount` discount on lines matching the filter; clipped to the line's remainder. */
-export const lineAmount: ActionDef<ProductFilter & { amount: number }> = {
+/**
+ * `amount` off each unit of the lines matching the filter, or `oncePerOrder` spread across them; clipped
+ * to what is left of a line.
+ */
+export const lineAmount: ActionDef<ProductFilter & { amount: number; oncePerOrder?: boolean }> = {
   code: "lineAmount",
   fixedAmount: true,
-  args: productFilterArgs.extend({ amount: z.number().int().min(1) }),
-  run: (args, state) =>
-    state.lines
-      .filter((s) => matchesFilter(s.line, args))
-      .map(
-        (s): Discount => ({
-          target: "line",
-          lineKey: s.line.key,
-          amount: Math.min(s.remaining, args.amount * s.line.quantity),
-        }),
-      ),
+  args: productFilterArgs.extend({
+    amount: z.number().int().min(1),
+    oncePerOrder: z.boolean().optional(),
+  }),
+  run: (args, state) => {
+    const lines = state.lines.filter((s) => matchesFilter(s.line, args))
+    const shares = args.oncePerOrder
+      ? allocateOrderDiscount(
+          args.amount,
+          lines.map((s) => s.remaining),
+        )
+      : lines.map((s) => Math.min(s.remaining, args.amount * s.line.quantity))
+    return lines.map(
+      (s, i): Discount => ({ target: "line", lineKey: s.line.key, amount: shares[i] ?? 0 }),
+    )
+  },
 }

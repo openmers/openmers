@@ -15,6 +15,7 @@ import {
   normalizeCouponCode,
   promotionChangedJob,
   promotionIdByPublicId,
+  tagList,
   validateRules,
 } from "./statements"
 import {
@@ -66,7 +67,9 @@ export async function createPromotion(
         actions,
         stackable: input.stackable ?? false,
         combinesWith: input.combinesWith ?? null,
+        uniqueCodes: input.uniqueCodes ?? false,
         applyToContract: input.applyToContract ?? false,
+        tags: tagList(input.tags),
         version: 0,
         createdAt: ctx.now,
         updatedAt: ctx.now,

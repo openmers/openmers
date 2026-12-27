@@ -1,26 +1,21 @@
 import { Alert, Button, Container, Heading, Hint, Label, Switch } from "@openmers/ui"
 import type { FormEvent } from "react"
+import { TagsField } from "../../components/TagsField"
 import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
 import { PromotionCombinations } from "./PromotionCombinations"
-import { audienceChoice, minimumChoice, PromotionCondition } from "./PromotionCondition"
+import { audienceChoice, PromotionCondition } from "./PromotionCondition"
+import { PromotionMethodCard } from "./PromotionMethodCard"
+import { PromotionMinimum } from "./PromotionMinimum"
 import { PromotionSummary } from "./PromotionSummary"
 import { PromotionTextField, type TextField } from "./PromotionTextField"
 import { PromotionValue } from "./PromotionValue"
-import { randomCode } from "./promotionCode"
 import type { PromotionKind } from "./promotionKinds"
 import type { FieldErrors, PromotionFormValues } from "./promotionsForm"
 import { ACTION_DEFS, CONDITION_DEFS } from "./promotionsRules"
 import { RuleEditor } from "./RuleEditor"
 
-const nameField: TextField = { name: "name", label: m.name(), maxLength: 200 }
-const codeField: TextField = {
-  name: "couponCode",
-  label: m.coupon_code(),
-  maxLength: 100,
-  hint: m.empty_means_the_discount_applies_by_itself_without(),
-}
 const useFields: TextField[] = [
   {
     name: "usageLimit",
@@ -41,7 +36,7 @@ const priorityField: TextField = {
   name: "priority",
   label: m.priority(),
   type: "number",
-  hint: m.with_several_promotions_the_higher_number_is_applied(),
+  hint: m.of_the_same_priority_the_best_one_wins(),
 }
 
 const toggles: { name: "enabled" | "applyToContract"; label: string; hint?: string }[] = [
@@ -58,7 +53,7 @@ export function PromotionForm({
   mode,
   kind,
   used,
-  uniqueCodes = false,
+  savedCode,
   values,
   errors,
   canSave,
@@ -71,8 +66,8 @@ export function PromotionForm({
   /** Which form asks for the rules; `custom` edits them as they are. */
   kind: PromotionKind
   used?: number
-  /** Has one-time codes, so it never applies by itself. */
-  uniqueCodes?: boolean
+  /** The code buyers can use already. */
+  savedCode?: string | null
   values: PromotionFormValues
   errors: FieldErrors
   canSave: boolean
@@ -94,23 +89,7 @@ export function PromotionForm({
   const main = (
     <>
       {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
-      <Container>
-        <fieldset className="flex flex-col gap-3" disabled={disabled}>
-          <PromotionTextField {...fields} field={nameField} />
-          <PromotionTextField {...fields} field={codeField} />
-          {canSave ? (
-            <Button
-              type="button"
-              size="small"
-              variant="secondary"
-              className="self-start"
-              onClick={() => onChange({ ...values, couponCode: randomCode() })}
-            >
-              {m.generate_a_random_code()}
-            </Button>
-          ) : null}
-        </fieldset>
-      </Container>
+      <PromotionMethodCard {...fields} mode={mode} savedCode={savedCode} disabled={disabled} />
       {kind === "custom" ? (
         <Container className="flex flex-col gap-4">
           <RuleEditor
@@ -137,8 +116,8 @@ export function PromotionForm({
       ) : (
         <>
           <PromotionValue {...rules} kind={kind} error={errors.actions} />
-          {kind === "buyXGetY" ? null : <PromotionCondition {...rules} choice={minimumChoice} />}
-          <PromotionCondition {...rules} choice={audienceChoice} error={errors.conditions} />
+          {kind === "buyXGetY" ? null : <PromotionMinimum {...rules} kind={kind} />}
+          <PromotionCondition {...rules} choice={audienceChoice(kind)} error={errors.conditions} />
         </>
       )}
       <Container>
@@ -168,6 +147,12 @@ export function PromotionForm({
             </div>
           ))}
           <PromotionTextField {...fields} field={priorityField} />
+          <TagsField
+            id="promotion-tag"
+            value={values.tags}
+            hint={m.only_your_team_sees_them_the_search_finds()}
+            onChange={(tags) => onChange({ ...values, tags })}
+          />
           {channels ? (
             <ChannelsField
               channels={channels}
@@ -194,9 +179,7 @@ export function PromotionForm({
     <form onSubmit={submit} noValidate>
       <PageColumns
         main={main}
-        aside={
-          <PromotionSummary kind={kind} values={values} used={used} uniqueCodes={uniqueCodes} />
-        }
+        aside={<PromotionSummary kind={kind} values={values} used={used} />}
       />
     </form>
   )

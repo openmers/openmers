@@ -116,6 +116,7 @@ const promo = (collectionId: number): PromotionRow => ({
   stackable: true,
   combinesWith: null,
   applyToContract: false,
+  tags: null,
   version: 0,
   createdAt: NOW,
   updatedAt: NOW,

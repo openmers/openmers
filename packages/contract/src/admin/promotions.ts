@@ -15,8 +15,8 @@ const publicIdSchema = z.string().min(1).max(64)
 const timestamp = z.number().int().min(0).nullish()
 /** The codes and arguments of the registries in `core`, for callers that cannot see the admin form. */
 const RULES =
-  "Condition codes: minAmount {amount}, containsProducts {productIds?, variantIds?, collectionIds?, minQuantity?}, customerGroup {groupIds}, company {companyIds}, personalized {required}, firstOrder {}, customers {customerIds}, shipsTo {countries: two-letter codes}. " +
-  "Action codes: linePercent {bp, productIds?, variantIds?, collectionIds?} (percent off products, all when none is named), lineAmount {amount, productIds?, variantIds?, collectionIds?} (off each unit), orderAmount {amount}, shippingPercent {bp, maxFee?} (bp 10000 = free shipping; not when it costs more than maxFee), buyXGetY {buyQuantity | buyAmount, buyProductIds?, buyVariantIds?, buyCollectionIds?, getQuantity, getProductIds?, getVariantIds?, getCollectionIds?, bp | amount, maxUses?} (bp 10000 = free; amount off each unit got; maxUses per order). " +
+  "Condition codes: minAmount {amount, productIds?, variantIds?, collectionIds?} (counts only the products named, else the whole cart), containsProducts {productIds?, variantIds?, collectionIds?, minQuantity?}, customerGroup {groupIds}, company {companyIds}, personalized {required}, firstOrder {}, customers {customerIds}, shipsTo {countries: two-letter codes}. " +
+  "Action codes: linePercent {bp, productIds?, variantIds?, collectionIds?} (percent off products, all when none is named), lineAmount {amount, productIds?, variantIds?, collectionIds?, oncePerOrder?} (off each unit, or once per order), orderAmount {amount}, shippingPercent {bp, maxFee?} (bp 10000 = free shipping; not when it costs more than maxFee), buyXGetY {buyQuantity | buyAmount, buyProductIds?, buyVariantIds?, buyCollectionIds?, getQuantity, getProductIds?, getVariantIds?, getCollectionIds?, bp | amount, maxUses?} (bp 10000 = free; amount off each unit got; maxUses per order). " +
   "bp is basis points (10% = 1000); amount is in minor units."
 const ruleSchema = z.object({
   code: z.string().trim().min(1).max(100).describe(RULES),
@@ -33,8 +33,21 @@ const promotionPatchSchema = z.object({
   startsAt: timestamp,
   endsAt: timestamp,
   enabled: z.boolean().optional(),
-  priority: z.number().int().optional(),
-  couponCode: z.string().trim().max(100).nullish(),
+  priority: z
+    .number()
+    .int()
+    .optional()
+    .describe(
+      "Higher goes first. Of those with the same priority that do not go together, the buyer gets the ones that save the most.",
+    ),
+  couponCode: z
+    .string()
+    .trim()
+    .max(100)
+    .nullish()
+    .describe(
+      "Null: applies by itself, and buyers see `name` in the cart. The page /discount/<code> of the shop puts a code in the cart of whoever opens it, `?redirect=/path` says where they land.",
+    ),
   usageLimit: z.number().int().min(0).nullish(),
   perCustomerLimit: z.number().int().min(0).nullish(),
   conditions: z.array(ruleSchema).max(50).optional(),
@@ -48,12 +61,21 @@ const promotionPatchSchema = z.object({
       "Kinds of discounts it goes together with; both promotions have to allow it. Null: `stackable` decides.",
     ),
   applyToContract: z.boolean().optional(),
+  tags: z
+    .array(z.string().trim().min(1).max(100))
+    .max(50)
+    .optional()
+    .describe("The shop's own labels; buyers never see them."),
 })
 
 /** Input of `admin.promotions.create`; exported so clients validate forms with the same rules. */
 export const promotionCreateInputSchema = promotionPatchSchema.extend({
   publicId: publicIdSchema.optional(),
   name: z.string().trim().min(1).max(200),
+  uniqueCodes: z
+    .boolean()
+    .optional()
+    .describe("Works only with one-time codes, which `createCodes` adds afterwards."),
 })
 
 /** Input of `admin.promotions.update`; the patch is conditional on `version`. */
@@ -85,6 +107,7 @@ const promotionBaseSchema = z.object({
   stackable: z.boolean(),
   combinesWith: z.array(z.enum(["product", "order", "shipping"])).nullable(),
   applyToContract: z.boolean(),
+  tags: z.array(z.string()),
   createdAt: z.number().int(),
   updatedAt: z.number().int(),
 })
@@ -112,7 +135,7 @@ export const adminPromotionsList = adminProcedure("promotions:read")
     agentTool({
       risk: "read",
       summary:
-        "List promotions of the current channel and promotions with no channel; filter by text in the name or coupon code.",
+        "List promotions of the current channel and promotions with no channel; filter by text in the name, coupon code or tags.",
     }),
   )
   .input(

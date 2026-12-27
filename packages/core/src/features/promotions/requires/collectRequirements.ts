@@ -21,8 +21,9 @@ export type RequirementCtx = {
 /** Usage rows per promotion id for this buyer; read by `applyPromotions` for `perCustomerLimit`. */
 export const CUSTOMER_PROMOTION_USES = "customerPromotionUses"
 
-/** Unspent one-time codes in the cart: promotion id → `promotion_codes.id`. */
+/** Unspent one-time codes in the cart: promotion id → its `promotion_codes` row. */
 export const PROMOTION_CODES = "promotionCodes"
+export type OneTimeCode = { id: number; code: string }
 
 type Requirement = {
   /** `null`: no query needed, no value (e.g. guest). */
@@ -64,7 +65,7 @@ const REQUIREMENTS: Record<string, Requirement> = {
     query: (_p, ctx) => {
       const codes = ctx.couponCodes?.map(oneTimeCode) ?? []
       if (codes.length === 0) return null
-      return sqlStatement(sql`SELECT c."promotion_id", min(c."id") AS "id" FROM "promotion_codes" c
+      return sqlStatement(sql`SELECT c."promotion_id", min(c."id") AS "id", c."code" FROM "promotion_codes" c
         WHERE c."code" IN (SELECT "value" FROM json_each(${JSON.stringify(codes)}))
           AND NOT EXISTS (SELECT 1 FROM "promotion_usage" u
             JOIN "checkout_reservations" r ON r."id" = u."reservation_id"
@@ -72,7 +73,11 @@ const REQUIREMENTS: Record<string, Requirement> = {
               AND (u."order_id" IS NOT NULL OR r."cart_id" IS NOT ${ctx.cartId ?? null}))
         GROUP BY c."promotion_id"`)
     },
-    read: (rows) => Object.fromEntries(rows.map((r) => [Number(r.promotion_id), Number(r.id)])),
+    // SQLite takes `code` from the row that `min` picked
+    read: (rows) =>
+      Object.fromEntries(
+        rows.map((r) => [Number(r.promotion_id), { id: Number(r.id), code: String(r.code) }]),
+      ),
   },
 }
 

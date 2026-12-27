@@ -36,6 +36,8 @@ export const promotions = sqliteTable(
     >(),
     // needs one of its `promotion_codes` (or `coupon_code`); stays set, so it never turns automatic
     uniqueCodes: integer("unique_codes", { mode: "boolean" }).notNull().default(false),
+    // the shop's own labels, to find it again
+    tags: text("tags", { mode: "json" }).$type<string[]>(),
     applyToContract: integer("apply_to_contract", { mode: "boolean" }).notNull().default(false),
     version: integer("version").notNull().default(0),
     createdAt: createdAt(),

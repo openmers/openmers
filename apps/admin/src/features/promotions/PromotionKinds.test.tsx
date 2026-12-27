@@ -28,6 +28,7 @@ const saved = {
   stackable: true,
   combinesWith: null,
   applyToContract: false,
+  tags: [],
   channelIds: [],
   createdAt: 0,
   updatedAt: 0,
@@ -117,7 +118,8 @@ it("opens a stored order discount in its form and keeps the old combination swit
 
 it("limits free shipping to a country found by name", async () => {
   const { api, user } = open("/promotions/new?embedded=1&kind=shipping")
-  await user.type(await screen.findByLabelText("Name"), "Free to Germany")
+  await user.click(await screen.findByRole("radio", { name: /Automatic/ }))
+  await user.type(screen.getByLabelText("Name"), "Free to Germany")
   await user.type(screen.getByLabelText("Countries"), "german")
   await user.click(await screen.findByRole("button", { name: "Germany" }))
   await user.click(screen.getByRole("button", { name: "Create" }))
@@ -125,5 +127,30 @@ it("limits free shipping to a country found by name", async () => {
   expect(api.callsTo("admin.promotions.create")[0]?.input).toMatchObject({
     conditions: [{ code: "shipsTo", args: { countries: ["DE"] } }],
     actions: [{ code: "shippingPercent", args: { bp: 10_000 } }],
+  })
+})
+
+it("takes an amount off the chosen products once, from a minimum of them", async () => {
+  const { api, user } = open("/promotions/new?embedded=1&kind=products")
+  await user.type(await screen.findByLabelText("Coupon code"), "SHIRT5")
+  await user.click(screen.getByRole("combobox", { name: "Type" }))
+  await user.click(await screen.findByRole("option", { name: "Fixed amount" }))
+  await user.type(screen.getByLabelText(/^Amount/), "5")
+  await user.click(screen.getByRole("checkbox", { name: "Only once per order" }))
+  await user.type(screen.getByLabelText("Products"), "s")
+  await user.click(await screen.findByRole("button", { name: "Shirt" }))
+  await user.click(screen.getByRole("combobox", { name: "Minimum purchase" }))
+  await user.click(await screen.findByRole("option", { name: "Minimum number of items" }))
+  await user.type(screen.getByLabelText("Minimum quantity"), "2")
+  expect(screen.getByRole("combobox", { name: "What counts" })).toHaveTextContent(/^Only/)
+  await user.type(screen.getByLabelText("Tags"), "summer{Enter}")
+  await user.click(screen.getByRole("button", { name: "Create" }))
+  await waitFor(() => expect(api.callsTo("admin.promotions.create")).toHaveLength(1))
+  expect(api.callsTo("admin.promotions.create")[0]?.input).toMatchObject({
+    name: "SHIRT5",
+    couponCode: "SHIRT5",
+    tags: ["summer"],
+    conditions: [{ code: "containsProducts", args: { productIds: ["prd_shirt"], minQuantity: 2 } }],
+    actions: [{ code: "lineAmount", args: { productIds: ["prd_shirt"], oncePerOrder: true } }],
   })
 })

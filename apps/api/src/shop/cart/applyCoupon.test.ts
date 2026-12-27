@@ -35,6 +35,32 @@ describe("shop cart applyCoupon", () => {
     expect(ok.json.cart.couponCodes).toEqual(["SAVE10"])
   })
 
+  it("starts a cart for a shared code, and says which discount the buyer gets", async () => {
+    const h = await commerceHarness(closers)
+    const adm = await admin(h)
+    const off = (bp: number) => [{ code: "linePercent", args: { bp } }]
+    for (const promo of [
+      { name: "Ten", couponCode: "TEN", actions: off(1000) },
+      { name: "Thirty", couponCode: "THIRTY", actions: off(3000) },
+      { name: "Spring sale", tags: [" spring ", "spring"], actions: off(2000) },
+    ]) {
+      expect((await adm.call("admin/promotions/create", promo)).status).toBe(200)
+    }
+    const found = await adm.call("admin/promotions/list", { q: "sprin" })
+    expect(found.json.items).toMatchObject([{ name: "Spring sale", tags: ["spring"] }])
+
+    const c = h.client()
+    expect((await c.call("shop/cart/applyCoupon", { code: "ten" })).status).toBe(404)
+    expect((await c.call("shop/cart/applyCoupon", { code: "ten", create: true })).status).toBe(200)
+    const added = await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+    expect(added.json.cart).toMatchObject({
+      couponCodes: ["TEN"],
+      discounts: [{ name: "Spring sale", code: null, amount: added.json.cart.totals.discount }],
+    })
+    const better = await c.call("shop/cart/applyCoupon", { code: "thirty" })
+    expect(better.json.cart.discounts).toMatchObject([{ name: null, code: "THIRTY" }])
+  })
+
   it("caps tries per cart, so a valid code is refused once the budget is spent", async () => {
     const h = await commerceHarness(closers)
     const c = await setup(h)

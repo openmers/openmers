@@ -25,6 +25,7 @@ const detail: PromotionDetail = {
   stackable: false,
   combinesWith: null,
   applyToContract: true,
+  tags: [],
   createdAt: 0,
   updatedAt: 0,
   conditions: [{ code: "minAmount", args: { amount: 500 } }],
@@ -34,6 +35,7 @@ const detail: PromotionDetail = {
 
 const values = (patch: Partial<PromotionFormValues> = {}): PromotionFormValues => ({
   ...emptyPromotion,
+  method: "automatic",
   name: "Summer",
   actions: [{ id: "a1", code: "shippingPercent", args: { bp: "1000" } }],
   ...patch,
@@ -69,7 +71,11 @@ describe("toValues", () => {
       channelIds: ["ch_1"],
     })
     expect(form.conditions).toEqual([
-      { id: expect.any(String), code: "minAmount", args: { amount: "500" } },
+      {
+        id: expect.any(String),
+        code: "minAmount",
+        args: expect.objectContaining({ amount: "500" }),
+      },
     ])
     expect(form.channelIds).not.toBe(detail.channelIds)
   })
@@ -85,6 +91,7 @@ describe("buildCreate", () => {
     const { input, errors } = buildCreate(
       values({
         name: "  Summer ",
+        method: "code",
         couponCode: " SUN ",
         priority: " 2 ",
         usageLimit: "10",
@@ -103,6 +110,16 @@ describe("buildCreate", () => {
       conditions: [{ code: "minAmount", args: { amount: 500 } }],
       actions: [{ code: "shippingPercent", args: { bp: 1000 } }],
     })
+  })
+
+  it("asks for the code of a code, and names the promotion after it", () => {
+    expect(buildCreate(values({ method: "code" })).errors.couponCode).toBe("Enter a code.")
+    const { input } = buildCreate(values({ method: "code", name: "", couponCode: "SUN" }))
+    expect(input).toMatchObject({ name: "SUN", couponCode: "SUN" })
+    const left = buildCreate(values({ couponCode: "SUN" })).input
+    expect(left.couponCode).toBeNull()
+    expect(left.uniqueCodes).toBeUndefined()
+    expect(buildCreate(values({ method: "codes" })).input.uniqueCodes).toBe(true)
   })
 
   it("needs an action, or the promotion would save the buyer nothing", () => {

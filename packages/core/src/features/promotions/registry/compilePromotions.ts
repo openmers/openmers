@@ -1,13 +1,19 @@
 import type { promotions } from "@openmers/db"
 import { BUILT_IN_ACTIONS } from "../operations/actions"
 import { BUILT_IN_CONDITIONS } from "../operations/conditions"
-import type { ActionDef, CompiledPromotion, ConditionDef, DiscountClass } from "../types"
+import {
+  type ActionDef,
+  type CompiledPromotion,
+  type ConditionDef,
+  DISCOUNT_CLASSES,
+  type DiscountClass,
+} from "../types"
 
 export type PromotionRow = typeof promotions.$inferSelect
 export type PromotionChannelLink = { promotionId: number; channelId: number }
 
 export type CompiledPromotions = {
-  /** Channel → enabled promotions, in priority order (higher first, ties by smaller `id`). */
+  /** Channel → enabled promotions, in the order of `byPriority`. */
   byChannel: Map<number, CompiledPromotion[]>
   /** Promotions that failed to compile (unknown code, invalid argument); not applied. */
   invalid: { id: number; reason: string }[]
@@ -118,6 +124,10 @@ export function discountClasses(actions: readonly Rule[]): DiscountClass[] {
   return [...new Set(actions.map(classOf))]
 }
 
+const classRank = (p: CompiledPromotion) =>
+  Math.min(...p.classes.map((one) => DISCOUNT_CLASSES.indexOf(one)))
+
+/** Higher priority first; then products, the order and shipping, and the older one first. */
 export function byPriority(a: CompiledPromotion, b: CompiledPromotion): number {
-  return b.priority - a.priority || a.id - b.id
+  return b.priority - a.priority || classRank(a) - classRank(b) || a.id - b.id
 }

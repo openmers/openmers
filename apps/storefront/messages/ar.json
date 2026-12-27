@@ -577,5 +577,6 @@
   "you_refused_the_order": "رفضت الطلب. ستصل رسالة إلى المشتري.",
   "that_order_no_longer_waits": "لم يعد هذا الطلب بانتظار رد.",
   "waiting_for_approval": "بانتظار الموافقة",
-  "your_company_has_to_approve_first": "يجب أن توافق شركتك على هذا الطلب أولًا."
+  "your_company_has_to_approve_first": "يجب أن توافق شركتك على هذا الطلب أولًا.",
+  "this_code_saves_nothing_on_this_cart": "لا يمنح {codes} أي خصم على هذه السلة. إما أن شرطه غير مستوفى أو أن لديك خصمًا أفضل."
 }

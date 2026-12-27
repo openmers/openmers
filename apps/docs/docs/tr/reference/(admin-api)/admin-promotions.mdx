@@ -7,7 +7,7 @@ sidebar:
 
 ## promotions.list
 
-List promotions of the current channel and promotions with no channel; filter by text in the name or coupon code.
+List promotions of the current channel and promotions with no channel; filter by text in the name, coupon code or tags.
 
 `POST /rpc/admin/promotions/list` Yetki: `promotions:read`
 
@@ -42,6 +42,7 @@ List promotions of the current channel and promotions with no channel; filter by
     stackable: boolean
     combinesWith: ("product" | "order" | "shipping")[] | null
     applyToContract: boolean
+    tags: string[]
     createdAt: number
     updatedAt: number
     actionCodes: string[]
@@ -84,6 +85,7 @@ Read one promotion with its rules and channels.
   stackable: boolean
   combinesWith: ("product" | "order" | "shipping")[] | null
   applyToContract: boolean
+  tags: string[]
   createdAt: number
   updatedAt: number
   conditions: {
@@ -127,7 +129,9 @@ Create a promotion; the agent creates it disabled.
   stackable?: boolean
   combinesWith?: ("product" | "order" | "shipping")[] | null
   applyToContract?: boolean
+  tags?: string[] // up to 50
   publicId?: string // up to 64 characters
+  uniqueCodes?: boolean
 }
 ```
 
@@ -173,6 +177,7 @@ Update a promotion's rules, dates or limits.
     stackable?: boolean
     combinesWith?: ("product" | "order" | "shipping")[] | null
     applyToContract?: boolean
+    tags?: string[] // up to 50
   }
 }
 ```

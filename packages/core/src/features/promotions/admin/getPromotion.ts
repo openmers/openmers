@@ -37,6 +37,7 @@ export async function getPromotion(
     stackable: row.stackable,
     combinesWith: row.combinesWith,
     applyToContract: row.applyToContract,
+    tags: row.tags ?? [],
     channelIds: channelRows.map((channel) => channel.publicId),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

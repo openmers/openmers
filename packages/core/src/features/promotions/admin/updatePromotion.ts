@@ -15,6 +15,7 @@ import {
   normalizeCouponCode,
   promotionChangedJob,
   promotionVersionGuard,
+  tagList,
   validateRules,
 } from "./statements"
 import {
@@ -49,6 +50,7 @@ function promotionPatch(
   if (input.stackable !== undefined) patch.stackable = input.stackable
   if (input.combinesWith !== undefined) patch.combinesWith = input.combinesWith
   if (input.applyToContract !== undefined) patch.applyToContract = input.applyToContract
+  if (input.tags !== undefined) patch.tags = tagList(input.tags)
   return patch
 }
 

@@ -23,6 +23,11 @@ Girdi yok.
     currency: string
     email: string | null
     couponCodes: string[]
+    discounts: {
+      name: string | null
+      code: string | null
+      amount: number
+    }[]
     prepared: boolean
     tipPercent: number | null
     shippingAddress: Record<string, unknown> | null
@@ -153,6 +158,11 @@ Hızlı sipariş için `sku,adet` satırlarını ekler.
     currency: string
     email: string | null
     couponCodes: string[]
+    discounts: {
+      name: string | null
+      code: string | null
+      amount: number
+    }[]
     prepared: boolean
     tipPercent: number | null
     shippingAddress: Record<string, unknown> | null
@@ -260,6 +270,11 @@ Birden çok varyantı birlikte ekler.
     currency: string
     email: string | null
     couponCodes: string[]
+    discounts: {
+      name: string | null
+      code: string | null
+      amount: number
+    }[]
     prepared: boolean
     tipPercent: number | null
     shippingAddress: Record<string, unknown> | null
@@ -386,6 +401,7 @@ Kupon kodu ekler.
 {
   code: string // up to 64 characters
   version?: number // 0 or more
+  create?: boolean
 }
 ```
 

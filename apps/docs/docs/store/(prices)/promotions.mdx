@@ -15,9 +15,9 @@ Create discounts under **Promotions**. A promotion applies by itself, or only wi
 
    ![Open Promotions, choose New promotion and pick a kind](../../media/en/promotion-1.webp)
 
-2. Write a name and the code. The card on the side sums up what you set.
+2. Choose **Discount code** and write the code. The card on the side sums up what you set.
 
-   ![Write a name and the code](../../media/en/promotion-2.webp)
+   ![Choose Discount code and write the code](../../media/en/promotion-2.webp)
 
 3. Enter the percentage and choose **Create**.
 
@@ -31,18 +31,43 @@ Create discounts under **Promotions**. A promotion applies by itself, or only wi
 | Free shipping | Free delivery to chosen countries |
 | Custom rules | Your own conditions and savings together |
 
+## What is the difference between a code and an automatic discount?
+
+**How buyers get it** is the first choice in the form.
+
+| Choice | What happens |
+| --- | --- |
+| Discount code | One code for everybody. The buyer enters it in the cart. The name is optional and only your team sees it |
+| One-time codes | A code for each buyer that works once. Save first, then create the codes on the same page |
+| Automatic | Comes off by itself as soon as the cart meets the conditions. Buyers see the name in the cart and at checkout, so write it for them, such as "Spring sale" |
+
+The cart lists each discount with its name or code and its amount. With *Buy X get Y*, the buyer puts the free product in the cart too. It is not added for them.
+
+## Which discount does the buyer get when several fit?
+
+If the discounts [go together](#can-discounts-be-combined), the buyer gets all of them. If they do not, the buyer gets the one that saves the most, or the pair that saves the most together. It makes no difference whether it is a code or automatic: a weak code does not replace a better automatic discount, and the cart says so below the code.
+
+- Discounts on products and on the order come before free shipping, because the shipping fee is not known at first.
+- **Priority** overrules this. A promotion with a higher number is applied first, even if another one would save more.
+
+## How do you share a code as a link?
+
+Open the promotion and choose **Copy link**. The link looks like `https://your-shop.com/discount/SUMMER15`. Whoever opens it finds the code in the cart already, also when the cart is still empty. To lead visitors to a certain page, add it at the end: `/discount/SUMMER15?redirect=/collections/shirts`.
+
 ## What does each field mean?
 
 | Field | What it does |
 | --- | --- |
 | Discount value | A percentage or an amount |
 | Applies to | The products or collections it is for |
-| Taken off each unit | With an amount: 5 off each shirt, and not 5 off all shirts together |
-| Coupon code | What buyers type in. Empty means that the discount applies by itself |
+| Only once per order | With an amount: 5 off all chosen shirts together. If not ticked, 5 off each shirt |
+| Minimum purchase | An amount or a number of items. For a discount on products, **What counts** decides between only those products and everything in the cart |
+| Coupon code | What buyers type in |
 | Usage limit | How many orders can use it in total. Empty means unlimited |
 | Per-customer limit | How often one customer can use it |
 | Starts at, ends at | When it runs. Without an end, it runs until you turn it off |
-| Priority | With several promotions, the higher number is applied first |
+| Priority | The higher number is applied first. With the same number, the best discount for the buyer wins |
+| Tags | Your own labels, such as `black-friday`. The search in the list finds them |
 | Apply to contract prices | Also discounts [prices agreed with a company](/features/contract-prices) |
 | Enabled | Off means that nobody gets it |
 
@@ -55,7 +80,7 @@ Create discounts under **Promotions**. A promotion applies by itself, or only wi
 
 ## Who can get a promotion?
 
-Everyone, a customer group, chosen customers, a company, or only first orders. You can also ask for a minimum amount or for certain products in the cart, and limit the dates, the total uses and the uses per customer.
+Everyone, a customer group, chosen customers, a company, only first orders, or buyers in some countries. A country counts once the buyer has given a delivery address. You can also ask for a minimum amount or for certain products in the cart, and limit the dates, the total uses and the uses per customer.
 
 ## How do codes work?
 
@@ -74,9 +99,13 @@ You choose per promotion which kinds it goes together with: product, order or sh
 2. The cart does not reach the minimum, or holds none of the chosen products.
 3. It is only for a group, and the customer is not signed in.
 4. Its total or per-customer limit is used up.
-5. Another discount is in the cart, and one of the two does not allow the other.
+5. Another discount saves more, and one of the two does not allow the other.
 6. The products have a contract price, and **Apply to contract prices** is off.
 7. It is not offered on this channel.
+
+## How do you turn several on or off at once?
+
+Tick them in the list and choose **Turn on** or **Turn off** in the bar at the bottom.
 
 ## Why can a promotion not be deleted?
 

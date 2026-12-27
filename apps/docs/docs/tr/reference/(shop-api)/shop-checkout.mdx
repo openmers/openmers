@@ -103,6 +103,11 @@ Müşterinin bir şirketinin fiyatlarıyla sepet.
     currency: string
     email: string | null
     couponCodes: string[]
+    discounts: {
+      name: string | null
+      code: string | null
+      amount: number
+    }[]
     prepared: boolean
     tipPercent: number | null
     shippingAddress: Record<string, unknown> | null

@@ -3,6 +3,7 @@ import type { CartModel } from "../../../lib/cartView"
 import { checkoutPath } from "../../../lib/checkoutRoutes"
 import { m } from "../../../paraglide/messages.js"
 import AppParts from "./AppParts.astro"
+import DiscountRows from "./DiscountRows.astro"
 import Button from "./ui/Button.astro"
 import Card from "./ui/Card.astro"
 
@@ -25,12 +26,7 @@ const lines = cart.lines.map(({ variant, name, quantity, personalization }) => (
       <dt class="text-muted-foreground">{m.subtotal()}</dt>
       <dd>{cart.totals.subtotalText}</dd>
     </div>
-    {cart.totals.discountMinor > 0 && (
-      <div class="flex justify-between">
-        <dt class="text-muted-foreground">{m.discount()}</dt>
-        <dd>−{cart.totals.discountText}</dd>
-      </div>
-    )}
+    <DiscountRows cart={cart} />
     <div class="flex justify-between">
       <dt class="text-muted-foreground">{m.shipping()}</dt>
       <dd>{t(cart.totals.shippingText)}</dd>

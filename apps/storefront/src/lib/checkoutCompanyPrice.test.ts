@@ -32,6 +32,7 @@ function cart(gross: number) {
         },
       ],
       couponCodes: [],
+      discounts: [],
       tipPercent: null,
       totals: { subtotal: gross, discount: 0, shipping: 0, tax: 0, gross },
       shippingAddress: null,

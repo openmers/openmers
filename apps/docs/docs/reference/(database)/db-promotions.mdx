@@ -59,6 +59,7 @@ sidebar:
 | `stackable` | integer |  |  |
 | `combines_with` | json | may be empty | kinds of discounts it goes together with ("product", "order", "shipping"); NULL = `stackable` |
 | `unique_codes` | integer | has a default | needs one of its `promotion_codes` (or `coupon_code`); stays set, so it never turns automatic |
+| `tags` | json | may be empty | the shop's own labels, to find it again |
 | `apply_to_contract` | integer | has a default |  |
 | `version` | integer | has a default |  |
 | `created_at` | integer |  |  |

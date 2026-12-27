@@ -1,6 +1,6 @@
-import { Badge, Button, Container, Heading, Hint, Input, Label } from "@openmers/ui"
+import { Container, Heading, Hint, Input, Label } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
-import { useState } from "react"
+import { TagsField } from "../../components/TagsField"
 import { rpc } from "../../lib/api"
 import { m } from "../../paraglide/messages.js"
 import type { ProductFormValues } from "./productFormState"
@@ -15,14 +15,7 @@ export function ProductLabelsCard({
   disabled: boolean
   onChange: (values: ProductFormValues) => void
 }) {
-  const [tag, setTag] = useState("")
   const used = useQuery(rpc.admin.products.labels.queryOptions()).data
-
-  function addTag() {
-    const next = tag.split(",").flatMap((item) => item.trim() || [])
-    onChange({ ...values, tags: [...new Set([...values.tags, ...next])] })
-    setTag("")
-  }
 
   const offers = (id: string, items: string[] = []) => (
     <datalist id={id}>
@@ -70,47 +63,12 @@ export function ProductLabelsCard({
           />
           <Hint>{m.sent_to_shopping_sites_with_the_product_feed()}</Hint>
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="product-tag">{m.tags()}</Label>
-          <div className="flex gap-2">
-            <Input
-              id="product-tag"
-              list="used-tags"
-              maxLength={100}
-              value={tag}
-              onChange={(event) => setTag(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter") return
-                event.preventDefault()
-                addTag()
-              }}
-            />
-            {offers("used-tags", used?.tags)}
-            <Button type="button" variant="secondary" disabled={!tag.trim()} onClick={addTag}>
-              {m.add_2()}
-            </Button>
-          </div>
-          {values.tags.length > 0 ? (
-            <ul className="flex flex-wrap gap-2">
-              {values.tags.map((item) => (
-                <li key={item} className="flex items-center gap-1">
-                  <Badge>{item}</Badge>
-                  <Button
-                    type="button"
-                    size="small"
-                    variant="transparent"
-                    aria-label={m.remove_tag_3({ item })}
-                    onClick={() =>
-                      onChange({ ...values, tags: values.tags.filter((other) => other !== item) })
-                    }
-                  >
-                    ×
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
+        <TagsField
+          id="product-tag"
+          value={values.tags}
+          offers={used?.tags}
+          onChange={(tags) => onChange({ ...values, tags })}
+        />
       </fieldset>
     </Container>
   )

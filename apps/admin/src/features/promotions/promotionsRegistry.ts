@@ -83,7 +83,7 @@ export const CONDITION_DEFS: RuleDef[] = [
     code: "minAmount",
     label: m.minimum_amount(),
     description: m.the_products_in_the_cart_cost_at_least(),
-    fields: [{ ...amountField, min: 0 }],
+    fields: [{ ...amountField, min: 0 }, ...productFilters],
   },
   {
     code: "containsProducts",
@@ -164,7 +164,11 @@ export const ACTION_DEFS: RuleDef[] = [
     code: "lineAmount",
     label: m.amount_off_products(),
     description: m.amount_off_each_unit_of_the_chosen_products(),
-    fields: [...productFilters, { ...amountField }],
+    fields: [
+      ...productFilters,
+      { ...amountField },
+      { name: "oncePerOrder", label: m.only_once_per_order(), kind: "bool" },
+    ],
   },
   {
     code: "orderAmount",

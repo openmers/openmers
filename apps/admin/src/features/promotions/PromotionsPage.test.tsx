@@ -22,6 +22,7 @@ const promotion = (n: number) => ({
   stackable: false,
   combinesWith: null,
   applyToContract: false,
+  tags: [],
   actionCodes: ["linePercent"],
   conditionCodes: ["customerGroup"],
   createdAt: 0,
@@ -102,7 +103,7 @@ describe("PromotionsPage", () => {
     renderApp("/promotions?embedded=1")
     await screen.findByRole("cell", { name: "Promotion 1" })
 
-    await user.click(screen.getByPlaceholderText("Search name or code"))
+    await user.click(screen.getByPlaceholderText("Search name, code or tag"))
     // Paste in one event: typing key by key races the search debounce on a loaded machine.
     await user.paste("summer")
 
@@ -112,6 +113,25 @@ describe("PromotionsPage", () => {
         q: "summer",
       }),
     )
+  })
+
+  it("turns the chosen ones off with the version of each", async () => {
+    const api = mockApi({
+      ...handlers(["promotions:read", "promotions:write"]),
+      "admin.promotions.update": () => ({ ok: true, publicId: "prm_1", version: 2 }),
+    })
+    const user = userEvent.setup()
+    renderApp("/promotions?embedded=1")
+    await screen.findByRole("cell", { name: "Promotion 1" })
+    const boxes = screen.getAllByRole("checkbox")
+    await user.click(boxes[1] as HTMLElement)
+    await user.click(boxes[2] as HTMLElement)
+    await user.click(await screen.findByRole("button", { name: /Turn off/ }))
+    await waitFor(() => expect(api.callsTo("admin.promotions.update")).toHaveLength(2))
+    expect(api.callsTo("admin.promotions.update").map(({ input }) => input)).toEqual([
+      { publicId: "prm_1", version: 1, patch: { enabled: false } },
+      { publicId: "prm_2", version: 1, patch: { enabled: false } },
+    ])
   })
 
   it("hides the create action without promotions:write", async () => {
