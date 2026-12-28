@@ -14,6 +14,7 @@ export {
   startFullReindex,
 } from "./jobs/fullReindex"
 export { PRODUCT_VIEW_MAX_BYTES, reindexProduct } from "./jobs/reindexProduct"
+export { findPlace, loadShopAddresses, type Place } from "./queries/addresses"
 export {
   getShopCollection,
   resolveCollectionSlug,

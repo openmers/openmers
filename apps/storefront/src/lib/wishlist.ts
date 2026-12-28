@@ -3,7 +3,7 @@ import { accountPath } from "./accountRoutes"
 import { createShopApi, getChannelInfo, type ShopClient } from "./api"
 import { signInTo } from "./nextPath"
 import { visiblePath } from "./pageAddress"
-import { buildPath, parsePath } from "./routes"
+import { buildPath, isProductPath, parsePath } from "./routes"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
 // JS-free favourites (09-built-in-apps/03-favori-listesi): the product page toggles the
@@ -128,7 +128,7 @@ export async function handleWishlistPost(
     defaultLang: info.defaultLang,
     langs: info.langs,
   })
-  if (!parsed || "redirect" in parsed || parsed.section !== "products" || !parsed.slug) return null
+  if (!parsed || "redirect" in parsed || !isProductPath(parsed) || !parsed.slug) return null
 
   const visitor = visitorFrom(context)
   const api = createShopApi(parsed.lang, visitor)

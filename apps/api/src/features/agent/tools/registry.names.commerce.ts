@@ -194,6 +194,8 @@ export const COMMERCE_TOOL_NAMES = [
   "stockOrders_receive",
   "stockOrders_send",
   "stockOrders_update",
+  "store_addresses_get",
+  "store_addresses_update",
   "store_lock_get",
   "store_lock_update",
   "store_settings_get",

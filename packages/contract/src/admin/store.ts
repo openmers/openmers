@@ -88,6 +88,28 @@ export const adminStoreLockUpdate = adminProcedure("settings:write")
   )
   .output(storeLockSchema)
 
+const addressSettings = z.object({ short: z.boolean() })
+
+export const adminStoreAddressesGet = adminProcedure("settings:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary: "Read whether products and collections have short addresses (/red-mug).",
+    }),
+  )
+  .output(addressSettings)
+
+export const adminStoreAddressesUpdate = adminProcedure("settings:write")
+  .meta(
+    agentTool({
+      risk: "destructive",
+      summary:
+        "Choose the addresses of all products and collections: short (/red-mug) or with their section (/products/red-mug). It is live at once, and the other form leads to the chosen one with a 301. Search engines need weeks to follow, so change it once.",
+    }),
+  )
+  .input(addressSettings)
+  .output(addressSettings)
+
 const shopTexts = z.object({
   items: z.array(
     z.object({
@@ -136,6 +158,7 @@ export const adminStoreTextsSave = adminProcedure("settings:write")
 
 export const adminStore = {
   texts: { list: adminStoreTextsList, save: adminStoreTextsSave },
+  addresses: { get: adminStoreAddressesGet, update: adminStoreAddressesUpdate },
   lock: { get: adminStoreLockGet, update: adminStoreLockUpdate },
   settings: { get: adminStoreSettingsGet, update: adminStoreSettingsUpdate },
 }

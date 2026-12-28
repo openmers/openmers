@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks"
+import type { ShopAddresses } from "@openmers/contract/shortAddress"
 import type { ShopVisitor } from "./api"
 
 // The API call is server to server, so its Host is the API's own address; the visitor's domain
@@ -14,3 +15,6 @@ export const requestMarket = new AsyncLocalStorage<{ currency: string; lang: str
 
 /** The shop's IANA time zone; every date on a page is shown in it. */
 export const requestTimezone = new AsyncLocalStorage<string>()
+
+/** Whether products and collections of the shop stand right behind its domain. */
+export const requestAddresses = new AsyncLocalStorage<ShopAddresses | undefined>()

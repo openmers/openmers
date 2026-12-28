@@ -45,6 +45,38 @@ Translate short shop texts into one of the shop's languages. `text` is the origi
 
 **Yanıt**: Şununla aynı: [`store.texts.list`](#storetextslist)
 
+## store.addresses.get
+
+Read whether products and collections have short addresses (/red-mug).
+
+`POST /rpc/admin/store/addresses/get` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  short: boolean
+}
+```
+
+## store.addresses.update
+
+Choose the addresses of all products and collections: short (/red-mug) or with their section (/products/red-mug). It is live at once, and the other form leads to the chosen one with a 301. Search engines need weeks to follow, so change it once.
+
+`POST /rpc/admin/store/addresses/update` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  short: boolean
+}
+```
+
+**Yanıt**: Şununla aynı: [`store.addresses.get`](#storeaddressesget)
+
 ## store.lock.get
 
 Read whether the storefront is closed to visitors.

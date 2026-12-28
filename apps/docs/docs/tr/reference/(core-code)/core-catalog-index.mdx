@@ -66,6 +66,17 @@ function facetCountsQuery(input: {
 }): AtomicStatement;
 ```
 
+### findPlace
+
+What a slug names in this channel and language: a product before a collection, a current slug before an earlier one, whose current one is given then. `kind` asks for one of the two only.
+
+```ts
+function findPlace(ctx: CatalogIndexCtx, { slug, kind }: {
+  slug: string;
+  kind?: Place["kind"];
+}): Promise<Place | null>;
+```
+
 ### foldText
 
 Lowercase, strip combining marks, apply the language's letter folds.
@@ -191,6 +202,14 @@ function listShopPosts(ctx: CatalogIndexCtx, input?: {
   cursor?: string;
   limit?: number;
 }, now?: number): Promise<ShopPostList>;
+```
+
+### loadShopAddresses
+
+The shop's kind of addresses, with the collections whose short one belongs to a product.
+
+```ts
+function loadShopAddresses({ platform: { db }, channel, }: Pick<CatalogIndexCtx, "platform" | "channel">): Promise<ShopAddresses>;
 ```
 
 ### productFeed
@@ -703,6 +722,15 @@ type MatchFilter = {
   kind: "facet" | "collection";
   id: number;
   count: number;
+};
+```
+
+### Place
+
+```ts
+type Place = {
+  kind: "product" | "collection";
+  slug: string;
 };
 ```
 

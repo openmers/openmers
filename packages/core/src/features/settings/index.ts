@@ -38,6 +38,11 @@ export {
 } from "./registry"
 export { resolveSetting, type SettingRow } from "./resolveSetting"
 export {
+  type AddressSettings,
+  getAddressSettings,
+  updateAddressSettings,
+} from "./shopAddresses"
+export {
   listShopTexts,
   loadShopTexts,
   type ShopText,

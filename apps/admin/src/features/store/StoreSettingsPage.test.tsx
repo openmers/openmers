@@ -25,6 +25,7 @@ const api = (permissions: string[], more: Parameters<typeof mockApi>[0] = {}) =>
     "admin.me": me(["settings:read", ...permissions]),
     "admin.store.settings.get": () => saved,
     "admin.store.lock.get": () => lock,
+    "admin.store.addresses.get": () => ({ short: false }),
     "admin.store.settings.update": (input) => {
       saved = { ...saved, ...(input as object) }
       return saved
@@ -151,6 +152,25 @@ describe("Store details", () => {
       message: "",
     })
     expect(screen.getByText("Closed to visitors")).toBeInTheDocument()
+  })
+
+  it("switches products and collections to short addresses", async () => {
+    let saved: unknown = { short: false }
+    const calls = api(["settings:write"], {
+      "admin.store.addresses.get": () => saved,
+      "admin.store.addresses.update": (input) => {
+        saved = input
+        return saved
+      },
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/store")
+    expect(await screen.findByText("With their section")).toBeInTheDocument()
+    await user.click(screen.getByRole("link", { name: "Page addresses" }))
+    await user.click(await screen.findByRole("switch", { name: "Short addresses" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    expect(await screen.findByText("Short addresses")).toBeInTheDocument()
+    expect(calls.callsTo("admin.store.addresses.update")[0]?.input).toEqual({ short: true })
   })
 
   it("hides Save without settings:write", async () => {

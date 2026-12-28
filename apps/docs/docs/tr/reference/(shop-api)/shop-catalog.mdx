@@ -141,6 +141,10 @@ Girdi yok.
   defaultLang: string
   texts: Record<string, Record<string, string>>
   langs: string[]
+  addresses: {
+    short: boolean
+    clashes: Record<string, string[]>
+  }
   markets: {
     id: string
     name: string
@@ -475,6 +479,30 @@ Girdi yok.
     title: string
     slug: string
   }[]
+}
+```
+
+## catalog.place
+
+Kısa bir adresin gösterdiği ürün veya koleksiyon.
+
+`GET /api/catalog/place`
+
+**Girdi**
+
+```ts
+{
+  slug: string // up to 200 characters
+  kind?: "product" | "collection"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  kind: "product" | "collection"
+  slug: string
 }
 ```
 

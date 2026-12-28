@@ -11,6 +11,12 @@ import { getCheckoutFields } from "@openmers/core"
 
 ## İşlevler
 
+### getAddressSettings
+
+```ts
+function getAddressSettings(db: Db, channelId: number): Promise<AddressSettings>;
+```
+
 ### getCheckoutFields
 
 Channel → global → code default; a stale or missing row keeps today's all-optional behaviour.
@@ -107,6 +113,14 @@ Removes hidden fields from an address input before format validation.
 function stripHiddenCheckoutFields<T extends Record<string, unknown>>(address: T, fields: CheckoutFields): T;
 ```
 
+### updateAddressSettings
+
+Audited. The addresses of the other kind lead to the new ones by themselves.
+
+```ts
+function updateAddressSettings(p: Pick<Platform, "db" | "atomic">, channelId: number, value: AddressSettings, now: number, actor: AuditActor): Promise<AddressSettings>;
+```
+
 ### updateCheckoutFields
 
 Applies a partial patch and writes the merged setting to the channel scope (audited).
@@ -194,6 +208,12 @@ const shopTextIn: (texts: ShopTexts, lang: string, text: string) => string;
 ```
 
 ## Türler
+
+### AddressSettings
+
+```ts
+type AddressSettings = z.infer<typeof schema>;
+```
 
 ### CheckoutFieldMode
 

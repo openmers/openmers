@@ -141,6 +141,10 @@ No input.
   defaultLang: string
   texts: Record<string, Record<string, string>>
   langs: string[]
+  addresses: {
+    short: boolean
+    clashes: Record<string, string[]>
+  }
   markets: {
     id: string
     name: string
@@ -475,6 +479,30 @@ No input.
     title: string
     slug: string
   }[]
+}
+```
+
+## catalog.place
+
+What a short address shows: a product or a collection.
+
+`GET /api/catalog/place`
+
+**Input**
+
+```ts
+{
+  slug: string // up to 200 characters
+  kind?: "product" | "collection"
+}
+```
+
+**Answer**
+
+```ts
+{
+  kind: "product" | "collection"
+  slug: string
 }
 ```
 

@@ -96,6 +96,17 @@ function filterInheritedMemberships(rows: readonly {
 }[];
 ```
 
+### filterValuesOf
+
+Facet value ids that turn the parent collection into this child, or `null`: only a child that takes over its parent's products, asks for all its values and nothing else is such a page of a filter.
+
+```ts
+function filterValuesOf(child: {
+  inheritFilters: boolean;
+  filters: readonly CollectionFilterOp[] | null;
+}): number[] | null;
+```
+
 ### getCollection
 
 Normalized admin read: collection, translations, channels, parent and effective member products.
@@ -129,6 +140,14 @@ function listCollections(ctx: Pick<CollectionAdminCtx, "platform" | "channel" | 
   items: CollectionListItem[];
   nextCursor: string | null;
 }>;
+```
+
+### listFilterPages
+
+Every filter value of the products a collection shows, with the page it has. `null` = no such one.
+
+```ts
+function listFilterPages(ctx: Pick<CollectionAdminCtx, "platform" | "channel" | "lang">, publicId: string): Promise<FilterPages | null>;
 ```
 
 ### loadFilterNodes
@@ -177,14 +196,6 @@ Effective filter set: the collection's own filters followed by those of every an
 
 ```ts
 function resolveFilters(collection: FilterNode, byId: ReadonlyMap<number, FilterNode>): CollectionFilterOp[];
-```
-
-### ruleOf
-
-The facet rule of stored `filters`, or `null` for a manual collection.
-
-```ts
-function ruleOf(filters: readonly CollectionFilterOp[] | null | undefined): StoredRule | null;
 ```
 
 ### setCollectionChannels
@@ -467,6 +478,35 @@ type FilterNode = {
   parentId: number | null;
   inheritFilters: boolean;
   filters: readonly CollectionFilterOp[] | null;
+};
+```
+
+### FilterPage
+
+```ts
+type FilterPage = {
+  facetCode: string;
+  facetName: string;
+  code: string;
+  /** Language → name of the value. */
+  names: Record<string, string>;
+  /** Products a shopper sees with this filter in this collection. */
+  productCount: number;
+  /** The collection below this one that stands for the filter. */
+  page: {
+    publicId: string;
+    name: string;
+  } | null;
+};
+```
+
+### FilterPages
+
+```ts
+type FilterPages = {
+  /** Collections nest three levels deep; the lowest takes no more. */
+  canAdd: boolean;
+  items: FilterPage[];
 };
 ```
 

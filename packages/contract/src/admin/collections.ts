@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
+import { adminCollectionsFilterPages } from "./collectionFilterPages"
 import { collectionListItemSchema, collectionLook, collectionLookOutput } from "./collectionLook"
 import { adminCollectionsReorderProducts } from "./collectionOrder"
 import {
@@ -226,6 +227,7 @@ export const adminCollectionsRemoveProducts = adminProcedure("products:write")
 export const adminCollections = {
   list: adminCollectionsList,
   get: adminCollectionsGet,
+  filterPages: adminCollectionsFilterPages,
   create: adminCollectionsCreate,
   update: adminCollectionsUpdate,
   duplicate: adminCollectionsDuplicate,

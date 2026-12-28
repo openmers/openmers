@@ -8,6 +8,7 @@ import { legalPagesRoute } from "./legalPages"
 import { listRoute } from "./list"
 import { menuRoute } from "./menu"
 import { pageRoute } from "./page"
+import { placeRoute } from "./place"
 import { postRoute } from "./post"
 import { postsRoute } from "./posts"
 import { postTagRoute } from "./postTag"
@@ -37,6 +38,7 @@ export const catalogRoutes = new Hono<RpcEnv>()
   .route("/", postRoute)
   .route("/", postsRoute)
   .route("/", postTagRoute)
+  .route("/", placeRoute)
   .route("/", resolveSlugRoute)
   .route("/", redirectRoute)
   .route("/", feedRoute)

@@ -10,7 +10,13 @@ import { errorAnswer } from "./lib/errorAnswer"
 import { localeOf, pageLang, requestLocale, t } from "./lib/i18n"
 import { localPath, marketCookieHeader, moveCart, pathInMarket, resolveMarket } from "./lib/market"
 import { pageOf } from "./lib/pageAddress"
-import { requestClient, requestHost, requestMarket, requestTimezone } from "./lib/requestHost"
+import {
+  requestAddresses,
+  requestClient,
+  requestHost,
+  requestMarket,
+  requestTimezone,
+} from "./lib/requestHost"
 import { applyBaseSecurityHeaders } from "./lib/securityHeader"
 import { visitorFrom } from "./lib/visitor"
 
@@ -41,38 +47,40 @@ export const onRequest = defineMiddleware(async (context, next) => {
     .run(client, () =>
       requestHost.run(host, async () => {
         const { info, market } = await resolveMarket(request)
-        const url = new URL(request.url)
-        const pickedId = url.searchParams.get("om_market")
-        const picked = (info?.markets ?? []).find((item) => item.id === pickedId) ?? null
-        if (info && picked) {
-          await requestMarket.run(picked, () => moveCart(request))
-          const location = localPath(pathInMarket(url, info, picked) ?? url.pathname)
-          return new Response(null, {
-            status: 303,
-            headers: { location, "set-cookie": marketCookieHeader(picked.id) },
-          })
-        }
-        return requestMarket.run(
-          market ? { currency: market.currency, lang: market.lang } : undefined,
-          () => {
-            const lang = pageLang(url.pathname, info)
-            context.locals.lang = lang
-            context.locals.defaultLang = info?.defaultLang ?? lang
-            context.locals.t = t
-            const own = info?.texts?.[lang]
-            context.locals.own = (text) => own?.[text] ?? text
-            return requestTimezone.run(info?.timezone ?? "UTC", () =>
-              requestLocale.run(localeOf(lang), async () => {
-                const closed = await closedAnswer(context, info, () => next(CLOSED_PATH))
-                const answer =
-                  closed ?? (await next(pageOf(url.pathname, info)?.concat(url.search)))
-                // whoever got in must not leave a page behind for the others
-                if (info?.closed) answer.headers.set("cache-control", "private, no-store")
-                return answer
-              }),
-            )
-          },
-        )
+        return requestAddresses.run(info?.addresses, async () => {
+          const url = new URL(request.url)
+          const pickedId = url.searchParams.get("om_market")
+          const picked = (info?.markets ?? []).find((item) => item.id === pickedId) ?? null
+          if (info && picked) {
+            await requestMarket.run(picked, () => moveCart(request))
+            const location = localPath(pathInMarket(url, info, picked) ?? url.pathname)
+            return new Response(null, {
+              status: 303,
+              headers: { location, "set-cookie": marketCookieHeader(picked.id) },
+            })
+          }
+          return requestMarket.run(
+            market ? { currency: market.currency, lang: market.lang } : undefined,
+            () => {
+              const lang = pageLang(url.pathname, info)
+              context.locals.lang = lang
+              context.locals.defaultLang = info?.defaultLang ?? lang
+              context.locals.t = t
+              const own = info?.texts?.[lang]
+              context.locals.own = (text) => own?.[text] ?? text
+              return requestTimezone.run(info?.timezone ?? "UTC", () =>
+                requestLocale.run(localeOf(lang), async () => {
+                  const closed = await closedAnswer(context, info, () => next(CLOSED_PATH))
+                  const answer =
+                    closed ?? (await next(pageOf(url.pathname, info)?.concat(url.search)))
+                  // whoever got in must not leave a page behind for the others
+                  if (info?.closed) answer.headers.set("cache-control", "private, no-store")
+                  return answer
+                }),
+              )
+            },
+          )
+        })
       }),
     )
     .catch(errorAnswer)

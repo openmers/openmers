@@ -6,6 +6,7 @@ import {
   getCustomerEvents,
   getStoreLock,
   listStorefrontApps,
+  loadShopAddresses,
   loadShopTexts,
   loadStoreBrand,
   type Platform,
@@ -37,14 +38,16 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
   shopQuery(shape),
   async (c) => {
     const { channel, platform } = c.var.rpc.ctx
-    const [theme, { logoMediaId: _, ...brand }, options, events, lock, texts] = await Promise.all([
-      themeState(platform, channel.id),
-      loadStoreBrand(platform, channel.id),
-      getCheckoutOptions(platform.db, channel.id),
-      getCustomerEvents(platform.db, channel.id),
-      getStoreLock(platform.db, channel.id),
-      loadShopTexts(platform.db, channel.id),
-    ])
+    const [theme, { logoMediaId: _, ...brand }, options, events, lock, texts, addresses] =
+      await Promise.all([
+        themeState(platform, channel.id),
+        loadStoreBrand(platform, channel.id),
+        getCheckoutOptions(platform.db, channel.id),
+        getCustomerEvents(platform.db, channel.id),
+        getStoreLock(platform.db, channel.id),
+        loadShopTexts(platform.db, channel.id),
+        loadShopAddresses({ platform, channel }),
+      ])
     const [warehouse] = await platform.db
       .select({ country: stockLocations.countryCode })
       .from(channelStockLocations)
@@ -70,6 +73,7 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
         type: channel.type,
         defaultLang: channel.defaultLang,
         langs: [...channel.langs],
+        addresses,
         texts,
         // a market may still name a language the shop took out; its pages do not exist
         markets: shopMarkets.map((market) => ({

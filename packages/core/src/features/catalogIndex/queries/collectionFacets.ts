@@ -1,7 +1,7 @@
 import { facets, facetValues } from "@openmers/db"
 import { and, eq, inArray } from "drizzle-orm"
 import { type Db, inChunks } from "../../../platform"
-import { type CollectionFilterOp, ruleOf } from "../../collections"
+import { type CollectionFilterOp, filterValuesOf } from "../../collections"
 
 type Child = {
   id: number
@@ -12,8 +12,7 @@ type Child = {
 
 /**
  * The facet values (`facet:value`) that turn the parent collection into each of its children, by
- * child id. Only a child that is exactly that has any: it takes over its parent's products, asks for
- * all its values, nothing else, and may be found by search engines.
+ * child id. Only a child that is exactly that has any, and only if search engines may find it.
  */
 export async function childFacets(
   db: Db,
@@ -21,12 +20,8 @@ export async function childFacets(
 ): Promise<Map<number, string[]>> {
   const wanted = new Map<number, number[]>()
   for (const child of children) {
-    const rule = ruleOf(child.filters)
-    if (!rule || !child.inheritFilters || /noindex|none/i.test(child.robots ?? "")) continue
-    const ids = rule.facetValueIds
-    if (ids.length === 0 || rule.conditions.length > 0) continue
-    if (rule.match === "any" && ids.length > 1) continue
-    wanted.set(child.id, ids)
+    const ids = filterValuesOf(child)
+    if (ids && !/noindex|none/i.test(child.robots ?? "")) wanted.set(child.id, ids)
   }
   const rows = await inChunks([...new Set([...wanted.values()].flat())], (ids) =>
     db

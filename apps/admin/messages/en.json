@@ -4109,5 +4109,22 @@
   "used_up": "Used up",
   "percent_off_the_order": "Percent off the order",
   "a_list_of_choices": "Choices",
-  "field_write_a_label": "Field {position}: write a label."
+  "field_write_a_label": "Field {position}: write a label.",
+  "page_addresses": "Page addresses",
+  "addresses_with_their_section": "With their section",
+  "short_addresses": "Short addresses",
+  "short_addresses_example": "/red-mug instead of /products/red-mug, for products and collections.",
+  "short_addresses_hint": "The other address leads to the chosen one by itself, so no link breaks. Search engines need a few weeks to follow, so change this once.",
+  "short_addresses_clash": "If a product and a collection have the same address, the product gets the short one and the collection keeps the long one.",
+  "the_page_addresses_are_saved": "The page addresses are saved.",
+  "filter_pages": "Filter pages",
+  "filter_pages_hint": "Give a filter that people search for, such as wood stoves, a page of its own in search engines.",
+  "filter_pages_too_deep": "This collection is on the lowest of three levels, so no page fits below it.",
+  "no_filters_here_yet": "No filters here yet",
+  "give_the_products_facet_values_first": "Give the products of this collection facet values first.",
+  "few_products": "Few products",
+  "create_page": "Create page",
+  "name_of_the_page_for": "Name of the page for {value}",
+  "edit_name": "Edit {name}",
+  "the_filter_page_is_ready": "The page is ready. Write its description next."
 }

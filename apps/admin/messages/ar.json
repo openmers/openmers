@@ -4169,5 +4169,22 @@
   "used_up": "استُنفد",
   "percent_off_the_order": "نسبة خصم على الطلب",
   "a_list_of_choices": "قائمة خيارات",
-  "field_write_a_label": "الحقل {position}: اكتب تسمية."
+  "field_write_a_label": "الحقل {position}: اكتب تسمية.",
+  "page_addresses": "عناوين الصفحات",
+  "addresses_with_their_section": "مع اسم القسم",
+  "short_addresses": "عناوين قصيرة",
+  "short_addresses_example": "للمنتجات والمجموعات: ‎/red-mug بدلاً من ‎/products/red-mug.",
+  "short_addresses_hint": "يقود العنوان الآخر إلى المختار تلقائياً، فلا يتعطل أي رابط. تحتاج محركات البحث إلى بضعة أسابيع لتتبعه، لذا غيّر هذا مرة واحدة.",
+  "short_addresses_clash": "إذا كان لمنتج ومجموعة العنوان نفسه، يحصل المنتج على العنوان القصير وتبقى المجموعة على الطويل.",
+  "the_page_addresses_are_saved": "تم حفظ عناوين الصفحات.",
+  "filter_pages": "صفحات الفلاتر",
+  "filter_pages_hint": "امنح الفلتر الذي يبحث عنه الناس، مثل مواقد الحطب، صفحة خاصة به في محركات البحث.",
+  "filter_pages_too_deep": "هذه المجموعة في أدنى المستويات الثلاثة، فلا يمكن إضافة صفحة تحتها.",
+  "no_filters_here_yet": "لا توجد فلاتر هنا بعد",
+  "give_the_products_facet_values_first": "امنح منتجات هذه المجموعة قيم خصائص أولاً.",
+  "few_products": "منتجات قليلة",
+  "create_page": "إنشاء صفحة",
+  "name_of_the_page_for": "اسم الصفحة لـ {value}",
+  "edit_name": "تعديل {name}",
+  "the_filter_page_is_ready": "الصفحة جاهزة. اكتب وصفها الآن."
 }

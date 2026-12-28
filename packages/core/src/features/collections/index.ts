@@ -6,7 +6,9 @@ export {
   effectiveVariantIds,
   filterInheritedMemberships,
 } from "./admin/effectiveMembership"
+export { filterValuesOf } from "./admin/filterChild"
 export { loadFilterNodes } from "./admin/filterNodes"
+export { type FilterPage, type FilterPages, listFilterPages } from "./admin/filterPages"
 export { getCollection } from "./admin/getCollection"
 export {
   COLLECTION_PAGE_DEFAULT,
@@ -43,7 +45,6 @@ export {
   type CollectionRuleMatch,
   type CollectionRuleValue,
   MAX_RULE_VALUES,
-  ruleOf,
 } from "./admin/rules"
 export { setCollectionChannels } from "./admin/setCollectionChannels"
 export {

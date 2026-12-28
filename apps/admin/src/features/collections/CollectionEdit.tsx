@@ -1,6 +1,8 @@
 import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
+import { ListFilter } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { filledTranslations, mainTranslation, useShopLanguages } from "../../lib/languages"
@@ -164,6 +166,17 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
       }
       mainExtra={
         <>
+          <LinkRows label={m.filter_pages()}>
+            <LinkRow
+              link={{
+                to: "/collections/$collectionId/filter-pages",
+                params: { collectionId: base.publicId },
+              }}
+              icon={ListFilter}
+              title={m.filter_pages()}
+              hint={m.filter_pages_hint()}
+            />
+          </LinkRows>
           <RecordFieldsCard entity="collection" id={base.publicId} canWrite={canSave} />
           <Container>
             <CollectionRuleEditor

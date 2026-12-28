@@ -10,6 +10,7 @@ export const STORE_SECTIONS = {
   company: m.company(),
   logo: m.logo(),
   description: m.store_description(),
+  addresses: m.page_addresses(),
   access: m.close_the_store(),
 }
 

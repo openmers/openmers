@@ -103,6 +103,39 @@ Read one collection with its translations and members.
 }
 ```
 
+## collections.filterPages
+
+List the filter values shoppers can choose in a collection, how many products each has and the page (child collection) that stands for it in search engines. To give one a page, call collections_create with parentId = this collection, rule &#123; match: 'all', values: [&#123; facetCode, code &#125;] &#125; and the name people search for. Do it only for values with several products.
+
+`POST /rpc/admin/collections/filterPages` Yetki: `products:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  canAdd: boolean
+  items: {
+    facetCode: string
+    facetName: string
+    code: string
+    names: Record<string, string>
+    productCount: number
+    page: {
+      publicId: string
+      name: string
+    } | null
+  }[]
+}
+```
+
 ## collections.create
 
 Create a manual or facet-rule collection.

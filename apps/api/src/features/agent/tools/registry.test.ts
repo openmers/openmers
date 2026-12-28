@@ -93,6 +93,7 @@ describe("agent tool registry", () => {
         "stock_locations_delete",
         "stockOrders_cancel",
         "stockOrders_close",
+        "store_addresses_update",
         "store_lock_update",
         "storeApps_setEnabled",
         "suppliers_delete",

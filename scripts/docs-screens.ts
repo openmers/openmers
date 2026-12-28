@@ -13,6 +13,7 @@ const SCREENS: Record<string, string> = {
   campaigns: "store/(grow)/tracking",
   "carts/abandoned": "store/(grow)/abandoned-carts",
   collections: "store/(products)/collections",
+  "collections/filter-pages": "store/(products)/collections",
   companies: "store/(customers)/companies",
   content: "store/(grow)/content-types",
   customers: "store/(customers)/customers",

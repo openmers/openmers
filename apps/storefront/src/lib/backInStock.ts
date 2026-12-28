@@ -2,7 +2,7 @@ import { RpcError } from "@openmers/contract/client"
 import { createShopApi, getChannelInfo, type ShopClient } from "./api"
 import { ownValue } from "./ownValue"
 import { visiblePath } from "./pageAddress"
-import { buildPath, parsePath } from "./routes"
+import { buildPath, isProductPath, parsePath } from "./routes"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
 // JS-free "notify me when back in stock": an out-of-stock variant row on the product page carries a
@@ -92,7 +92,7 @@ export async function handleBackInStockPost(
     defaultLang: info.defaultLang,
     langs: info.langs,
   })
-  if (!parsed || "redirect" in parsed || parsed.section !== "products" || !parsed.slug) return null
+  if (!parsed || "redirect" in parsed || !isProductPath(parsed) || !parsed.slug) return null
 
   const visitor = visitorFrom(context)
   const productPath = buildPath(

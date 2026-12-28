@@ -72,6 +72,7 @@ export const EXPECTED_TOOL_NAMES = [
   "collections_create",
   "collections_delete",
   "collections_duplicate",
+  "collections_filter_pages",
   "collections_get",
   "collections_list",
   "collections_move",

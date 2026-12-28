@@ -81,6 +81,7 @@ import { Route as HostSSessionIdRouteImport } from './routes/_host/s/$sessionId'
 import { Route as AppBlogTagsIndexRouteImport } from './routes/_app/blog/tags/index'
 import { Route as AppBlogTagsTagIdRouteImport } from './routes/_app/blog/tags/$tagId'
 import { Route as AppBlogTagsNewRouteImport } from './routes/_app/blog/tags/new'
+import { Route as AppCollectionsCollectionIdFilterPagesRouteImport } from './routes/_app/collections/$collectionId_/filter-pages'
 import { Route as AppContentTypeIdIndexRouteImport } from './routes/_app/content/$typeId/index'
 import { Route as AppContentTypeIdFieldRouteImport } from './routes/_app/content/$typeId/$field'
 import { Route as AppOrdersDraftsIndexRouteImport } from './routes/_app/orders/drafts/index'
@@ -514,6 +515,12 @@ const AppBlogTagsNewRoute = AppBlogTagsNewRouteImport.update({
   path: '/blog/tags/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCollectionsCollectionIdFilterPagesRoute =
+  AppCollectionsCollectionIdFilterPagesRouteImport.update({
+    id: '/collections/$collectionId_/filter-pages',
+    path: '/collections/$collectionId/filter-pages',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppContentTypeIdIndexRoute = AppContentTypeIdIndexRouteImport.update({
   id: '/content/$typeId/',
   path: '/content/$typeId/',
@@ -980,6 +987,7 @@ export interface FileRoutesByFullPath {
   '/stock/': typeof AppStockIndexRoute
   '/blog/tags/$tagId': typeof AppBlogTagsTagIdRoute
   '/blog/tags/new': typeof AppBlogTagsNewRoute
+  '/collections/$collectionId/filter-pages': typeof AppCollectionsCollectionIdFilterPagesRoute
   '/content/$typeId/$field': typeof AppContentTypeIdFieldRoute
   '/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
   '/orders/drafts/new': typeof AppOrdersDraftsNewRoute
@@ -1123,6 +1131,7 @@ export interface FileRoutesByTo {
   '/stock': typeof AppStockIndexRoute
   '/blog/tags/$tagId': typeof AppBlogTagsTagIdRoute
   '/blog/tags/new': typeof AppBlogTagsNewRoute
+  '/collections/$collectionId/filter-pages': typeof AppCollectionsCollectionIdFilterPagesRoute
   '/content/$typeId/$field': typeof AppContentTypeIdFieldRoute
   '/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
   '/orders/drafts/new': typeof AppOrdersDraftsNewRoute
@@ -1269,6 +1278,7 @@ export interface FileRoutesById {
   '/_app/stock/': typeof AppStockIndexRoute
   '/_app/blog/tags/$tagId': typeof AppBlogTagsTagIdRoute
   '/_app/blog/tags/new': typeof AppBlogTagsNewRoute
+  '/_app/collections/$collectionId_/filter-pages': typeof AppCollectionsCollectionIdFilterPagesRoute
   '/_app/content/$typeId/$field': typeof AppContentTypeIdFieldRoute
   '/_app/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
   '/_app/orders/drafts/new': typeof AppOrdersDraftsNewRoute
@@ -1414,6 +1424,7 @@ export interface FileRouteTypes {
     | '/stock/'
     | '/blog/tags/$tagId'
     | '/blog/tags/new'
+    | '/collections/$collectionId/filter-pages'
     | '/content/$typeId/$field'
     | '/orders/drafts/$draftId'
     | '/orders/drafts/new'
@@ -1557,6 +1568,7 @@ export interface FileRouteTypes {
     | '/stock'
     | '/blog/tags/$tagId'
     | '/blog/tags/new'
+    | '/collections/$collectionId/filter-pages'
     | '/content/$typeId/$field'
     | '/orders/drafts/$draftId'
     | '/orders/drafts/new'
@@ -1702,6 +1714,7 @@ export interface FileRouteTypes {
     | '/_app/stock/'
     | '/_app/blog/tags/$tagId'
     | '/_app/blog/tags/new'
+    | '/_app/collections/$collectionId_/filter-pages'
     | '/_app/content/$typeId/$field'
     | '/_app/orders/drafts/$draftId'
     | '/_app/orders/drafts/new'
@@ -2292,6 +2305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBlogTagsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/collections/$collectionId_/filter-pages': {
+      id: '/_app/collections/$collectionId_/filter-pages'
+      path: '/collections/$collectionId/filter-pages'
+      fullPath: '/collections/$collectionId/filter-pages'
+      preLoaderRoute: typeof AppCollectionsCollectionIdFilterPagesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/content/$typeId/': {
       id: '/_app/content/$typeId/'
       path: '/content/$typeId'
@@ -2855,6 +2875,7 @@ interface AppRouteChildren {
   AppStockIndexRoute: typeof AppStockIndexRoute
   AppBlogTagsTagIdRoute: typeof AppBlogTagsTagIdRoute
   AppBlogTagsNewRoute: typeof AppBlogTagsNewRoute
+  AppCollectionsCollectionIdFilterPagesRoute: typeof AppCollectionsCollectionIdFilterPagesRoute
   AppContentTypeIdFieldRoute: typeof AppContentTypeIdFieldRoute
   AppOrdersDraftsDraftIdRoute: typeof AppOrdersDraftsDraftIdRoute
   AppOrdersDraftsNewRoute: typeof AppOrdersDraftsNewRoute
@@ -2992,6 +3013,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppStockIndexRoute: AppStockIndexRoute,
   AppBlogTagsTagIdRoute: AppBlogTagsTagIdRoute,
   AppBlogTagsNewRoute: AppBlogTagsNewRoute,
+  AppCollectionsCollectionIdFilterPagesRoute:
+    AppCollectionsCollectionIdFilterPagesRoute,
   AppContentTypeIdFieldRoute: AppContentTypeIdFieldRoute,
   AppOrdersDraftsDraftIdRoute: AppOrdersDraftsDraftIdRoute,
   AppOrdersDraftsNewRoute: AppOrdersDraftsNewRoute,

@@ -63,6 +63,7 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
   "/settings/store": () => [
     read(admin.store.settings.get.queryOptions()),
     read(admin.store.lock.get.queryOptions()),
+    read(admin.store.addresses.get.queryOptions()),
   ],
   "/settings/channels": () => [read(admin.channels.list.queryOptions())],
   "/settings/custom-fields": () => [read(admin.fieldDefinitions.list.queryOptions({ input: {} }))],

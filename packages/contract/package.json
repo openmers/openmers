@@ -15,6 +15,7 @@
     "./appLibraries": "./src/shared/appLibraries.ts",
     "./client": "./src/client/index.ts",
     "./countries": "./src/shared/countries.ts",
+    "./shortAddress": "./src/shared/shortAddress.ts",
     "./slug": "./src/shared/slug.ts",
     "./unitMeasure": "./src/shared/unitMeasure.ts"
   },

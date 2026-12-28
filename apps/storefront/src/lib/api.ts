@@ -1,6 +1,7 @@
 import type { CheckoutFields, CustomerEvents } from "@openmers/contract"
 import type { AppPlace } from "@openmers/contract/appPlaces"
 import { createShopClient, type ShopClient } from "@openmers/contract/client"
+import type { ShopAddresses } from "@openmers/contract/shortAddress"
 import { apiFetch } from "./apiFetch"
 import { requestClient, requestHost, requestMarket } from "./requestHost"
 
@@ -16,6 +17,7 @@ export type ChannelInfo = {
   defaultLang: string
   texts?: Record<string, Record<string, string>>
   langs: string[]
+  addresses?: ShopAddresses
   markets?: { id: string; name: string; currency: string; lang: string }[]
   checkoutFields?: CheckoutFields
   customerEvents?: CustomerEvents

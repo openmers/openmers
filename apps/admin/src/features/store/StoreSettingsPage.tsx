@@ -1,5 +1,14 @@
 import { Alert, Skeleton, StatusBadge } from "@openmers/ui"
-import { Building2, FileText, Image, Lock, MapPin, Settings, Store } from "@openmers/ui/icons"
+import {
+  Building2,
+  FileText,
+  Globe,
+  Image,
+  Lock,
+  MapPin,
+  Settings,
+  Store,
+} from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import type { ReactNode } from "react"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -11,6 +20,7 @@ import { usePermissions } from "../../lib/permissions"
 import { useActiveChannel } from "../../lib/useChannelCurrency"
 import { m } from "../../paraglide/messages.js"
 import { NotFound } from "../shell/NotFound"
+import { StoreAddresses } from "./StoreAddresses"
 import { StoreDetailsForm } from "./StoreDetailsForm"
 import { StoreLock } from "./StoreLock"
 import { isStoreSection, STORE_SECTIONS, type StoreSection } from "./storeSections"
@@ -26,16 +36,18 @@ export function StoreSettingsPage({ section }: { section?: string }) {
   const [main = "en"] = useShopLanguages()
   const query = useQuery(rpc.admin.store.settings.get.queryOptions())
   const lock = useQuery(rpc.admin.store.lock.get.queryOptions())
+  const addresses = useQuery(rpc.admin.store.addresses.get.queryOptions())
   // The name, the currency and the language live on the channel.
   const channel = useActiveChannel()
 
   if (section !== undefined && !isStoreSection(section)) return <NotFound />
-  const error = query.error ?? lock.error
+  const error = query.error ?? lock.error ?? addresses.error
   if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
-  if (!query.data || !lock.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data || !lock.data || !addresses.data) return <Skeleton className="h-96 w-full" />
   const settings = query.data
   const name = channel?.statementName ?? channel?.code
 
+  if (section === "addresses") return <StoreAddresses saved={addresses.data} />
   if (section === "access") return <StoreLock saved={lock.data} />
   if (section) return <StoreDetailsForm key={section} section={section} settings={settings} />
 
@@ -82,16 +94,22 @@ export function StoreSettingsPage({ section }: { section?: string }) {
           hint={settings.description[main] || m.not_set()}
         />
       </Section>
-      {channel ? (
-        <Section title={m.store_defaults()}>
+      <Section title={m.store_defaults()}>
+        {channel ? (
           <LinkRow
             link={{ to: "/settings/channels/$channelId", params: { channelId: channel.id } }}
             icon={Settings}
             title={m.name_currency_and_language()}
             hint={[name, channel.defaultCurrency, languageName(channel.defaultLang)].join(" · ")}
           />
-        </Section>
-      ) : null}
+        ) : null}
+        <LinkRow
+          link={linkTo("addresses")}
+          icon={Globe}
+          title={STORE_SECTIONS.addresses}
+          hint={addresses.data.short ? m.short_addresses() : m.addresses_with_their_section()}
+        />
+      </Section>
       <Section title={m.store_access()}>
         <LinkRow
           link={linkTo("access")}

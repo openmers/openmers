@@ -1,5 +1,6 @@
 import { menuItems, menus } from "@openmers/db"
 import { and, asc, eq } from "drizzle-orm"
+import { loadShopAddresses } from "../addresses"
 import type { CatalogIndexCtx } from "../shared"
 import { hrefOf, type Section } from "./path"
 import { collectIds, type MenuTargetType, resolveTargets } from "./targets"
@@ -85,6 +86,7 @@ export async function getShopMenu(
     else roots.push(node)
   }
 
+  const addresses = await loadShopAddresses(ctx)
   const resolved = await resolveTargets(
     db,
     collectIds(nodes),
@@ -102,7 +104,7 @@ export async function getShopMenu(
     } else {
       const row = resolved[node.targetType].get(node.target)
       if (!row) return null
-      href = hrefOf(row.lang, SECTION_OF[node.targetType], row.slug, defaultLang)
+      href = hrefOf(row.lang, SECTION_OF[node.targetType], row.slug, defaultLang, addresses)
     }
     const children = node.children
       .sort((a, b) => a.position - b.position)

@@ -98,6 +98,8 @@ const filters = {
   facets: z.array(z.string().max(129)).max(10).optional(),
 }
 
+const placeKind = z.enum(["product", "collection"])
+
 export const shopCatalog = {
   ...shopBlog,
   /** Resolved channel basics for building language-aware storefront URLs. */
@@ -112,6 +114,11 @@ export const shopCatalog = {
       /** Language → short merchant text, such as a menu label → its translation. */
       texts: z.record(z.string(), z.record(z.string(), z.string())),
       langs: z.array(z.string()),
+      /** `short`: products and collections stand right behind the domain; `clashes` lists, per language, the collections that do not. */
+      addresses: z.object({
+        short: z.boolean(),
+        clashes: z.record(z.string(), z.array(z.string())),
+      }),
       markets: z.array(
         z.object({ id: z.string(), name: z.string(), currency: z.string(), lang: z.string() }),
       ),
@@ -186,6 +193,10 @@ export const shopCatalog = {
       items: z.array(z.object({ role: legalPageRoleSchema, title: z.string(), slug: z.string() })),
     }),
   ),
+  /** The product or collection a slug names, for addresses without a section; an old slug gives the current one. */
+  place: procedure
+    .input(z.object({ slug: z.string().min(1).max(200), kind: placeKind.optional() }))
+    .output(z.object({ kind: placeKind, slug: z.string() })),
   /** An old slug of a published product/collection/page/post/tag: the current slug (301) or 404. */
   resolveSlug: procedure
     .input(

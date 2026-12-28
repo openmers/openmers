@@ -187,6 +187,10 @@ export const newRpc = {
       list: procedure(["admin", "store", "texts", "list"], store.texts.list),
       save: procedure(["admin", "store", "texts", "save"], store.texts.save),
     },
+    addresses: {
+      get: procedure(["admin", "store", "addresses", "get"], store.addresses.get),
+      update: procedure(["admin", "store", "addresses", "update"], store.addresses.update),
+    },
     lock: {
       get: procedure(["admin", "store", "lock", "get"], store.lock.get),
       update: procedure(["admin", "store", "lock", "update"], store.lock.update),

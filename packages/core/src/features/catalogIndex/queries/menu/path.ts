@@ -1,3 +1,5 @@
+import { isShortAddress, type ShopAddresses } from "@openmers/contract/shortAddress"
+
 export type Section = "products" | "collections" | "pages" | "blog"
 
 // Mirrors `apps/storefront/src/lib/routes.ts`: the channel default language is prefix-less; other
@@ -16,7 +18,14 @@ function sectionName(lang: string, section: Section): string {
 }
 
 /** Storefront path for a resolved (lang, slug); the slug is always URI-encoded. */
-export function hrefOf(lang: string, section: Section, slug: string, defaultLang: string): string {
+export function hrefOf(
+  lang: string,
+  section: Section,
+  slug: string,
+  defaultLang: string,
+  addresses?: ShopAddresses,
+): string {
   const prefix = lang.toLowerCase() === defaultLang.toLowerCase() ? "" : `/${lang}`
+  if (isShortAddress(addresses, section, lang, slug)) return `${prefix}/${encodeURIComponent(slug)}`
   return `${prefix}/${sectionName(lang, section)}/${encodeURIComponent(slug)}`
 }

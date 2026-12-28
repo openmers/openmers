@@ -6,6 +6,7 @@ import {
   duplicateCollection,
   getCollection,
   listCollections,
+  listFilterPages,
   moveCollection,
   removeCollectionProducts,
   reorderCollectionProducts,
@@ -24,6 +25,7 @@ import { assertProductAccess, productScope } from "../products/access"
 
 const list = fromContract(contract.admin.collections.list)
 const get = fromContract(contract.admin.collections.get)
+const filterPages = fromContract(contract.admin.collections.filterPages)
 const create = fromContract(contract.admin.collections.create)
 const update = fromContract(contract.admin.collections.update)
 const duplicate = fromContract(contract.admin.collections.duplicate)
@@ -85,6 +87,14 @@ export const collectionsRoutes = new Hono<RpcEnv>()
     const collection = await getCollection(c.var.rpc.ctx, publicId)
     if (!collection) throw new RpcError("NOT_FOUND", { message: "collection not found" })
     return c.json(collection, 200)
+  })
+  .post("/filterPages", filterPages.guard, filterPages.input, async (c) => {
+    const { publicId } = c.req.valid("json")
+    const procedure = contract.admin.collections.filterPages
+    await assertRecordAccess(c.var.rpc, procedure, "collections", publicId)
+    const pages = await listFilterPages(c.var.rpc.ctx, publicId)
+    if (!pages) throw new RpcError("NOT_FOUND", { message: "collection not found" })
+    return c.json(pages, 200)
   })
   .post("/create", create.guard, create.input, async (c) => {
     const input = c.req.valid("json")

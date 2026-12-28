@@ -1,5 +1,9 @@
-// Language-aware storefront URLs. Channel default language is prefix-less; other channel
-// languages live under `/{lang}/`. Pure functions only (no Astro, no I/O).
+import { isShortAddress, isTakenAddress } from "@openmers/contract/shortAddress"
+import { requestAddresses } from "./requestHost"
+
+// Language-aware storefront URLs. Channel default language is prefix-less; other channel languages
+// live under `/{lang}/`. No Astro and no I/O; whether the shop has short product and collection
+// addresses comes from the request (`requestAddresses`).
 
 export type Section = "products" | "collections" | "pages" | "blog" | "cart"
 
@@ -60,6 +64,7 @@ export type Alternate = { lang: string; path: string }
 
 export type PathOptions = { defaultLang: string; langs: readonly string[] }
 
+/** Without a section, a slug is a short address: a product or a collection. */
 export type ParsedPath =
   | { lang: string; section?: Section; slug?: string; tag?: string }
   | { redirect: string }
@@ -139,7 +144,11 @@ export function parsePath(pathname: string, options: PathOptions): ParsedPath {
   if (!section) {
     // A section name from another language: 301 to the localized path.
     const other = sectionAcrossLanguages(rest[0] as string)
-    if (!other) return null
+    if (!other) {
+      // A short address; what it names is for the catalog to say (`findPage`).
+      const slug = rest.length === 1 ? decode(rest[0] as string) : null
+      return slug === null || isTakenAddress(slug) ? null : { lang, slug }
+    }
     if (rest.length === 1)
       return { redirect: buildPath({ lang, section: other }, options.defaultLang) }
     const slug = decode(rest.slice(1).join("/"))
@@ -165,16 +174,31 @@ export function parsePath(pathname: string, options: PathOptions): ParsedPath {
   return { lang, section, slug }
 }
 
+/** Only product pages have forms among the pages of a short address. */
+export const isProductPath = ({ section, slug }: PathTarget) =>
+  section === "products" || (section === undefined && slug !== undefined)
+
 export type PathTarget = { lang: string; section?: Section; slug?: string; tag?: string }
 
 /** Build a storefront path; slugs are always `encodeURIComponent`-encoded. */
 export function buildPath(target: PathTarget, defaultLang: string): string {
   const prefix = sameLang(target.lang, defaultLang) ? "" : `/${target.lang}`
-  if (!target.section) return prefix || "/"
+  if (!target.section) {
+    return target.slug === undefined
+      ? prefix || "/"
+      : `${prefix}/${encodeURIComponent(target.slug)}`
+  }
   const name = table(target.lang)[target.section]
   if (target.tag !== undefined) {
     const word = tagNameFor(target.lang)
     return `${prefix}/${name}/${word}/${encodeURIComponent(target.tag)}`
+  }
+  const addresses = requestAddresses.getStore()
+  if (
+    target.slug !== undefined &&
+    isShortAddress(addresses, target.section, target.lang, target.slug)
+  ) {
+    return `${prefix}/${encodeURIComponent(target.slug)}`
   }
   const slug = target.slug === undefined ? "" : `/${encodeURIComponent(target.slug)}`
   return `${prefix}/${name}${slug}`

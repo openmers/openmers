@@ -4,7 +4,7 @@ import { createShopApi, getChannelInfo, type ShopClient } from "./api"
 import { visiblePath } from "./pageAddress"
 import { requestClient } from "./requestHost"
 import { type ReviewsModel, toItem } from "./reviewsModel"
-import { buildPath, parsePath } from "./routes"
+import { buildPath, isProductPath, parsePath } from "./routes"
 
 export type { ReviewsModel } from "./reviewsModel"
 export { formatReviewDate } from "./reviewsModel"
@@ -220,7 +220,7 @@ export async function handleReviewPost(
     defaultLang: info.defaultLang,
     langs: info.langs,
   })
-  if (!parsed || "redirect" in parsed || parsed.section !== "products" || !parsed.slug) return null
+  if (!parsed || "redirect" in parsed || !isProductPath(parsed) || !parsed.slug) return null
 
   const data = formData ?? (await context.request.formData())
   if (field(data, "action") !== "review") return null

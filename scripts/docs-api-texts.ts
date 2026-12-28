@@ -108,6 +108,10 @@ export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
     "Languages, currencies, brand and settings of the shop. Read it first.",
     "Mağazanın dilleri, para birimleri, markası ve ayarları. Önce bunu okuyun.",
   ],
+  "catalog.place": [
+    "What a short address shows: a product or a collection.",
+    "Kısa bir adresin gösterdiği ürün veya koleksiyon.",
+  ],
   "catalog.list": [
     "Products of the shop or a collection, page by page.",
     "Mağazanın veya bir koleksiyonun ürünleri, sayfa sayfa.",

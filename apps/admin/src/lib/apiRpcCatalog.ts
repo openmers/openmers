@@ -74,6 +74,7 @@ export const catalogRpc = {
     key: () => [["admin", "collections"]],
     list: procedure(["admin", "collections", "list"], collections.list),
     get: procedure(["admin", "collections", "get"], collections.get),
+    filterPages: procedure(["admin", "collections", "filterPages"], collections.filterPages),
     create: procedure(["admin", "collections", "create"], collections.create),
     update: procedure(["admin", "collections", "update"], collections.update),
     duplicate: procedure(["admin", "collections", "duplicate"], collections.duplicate),

@@ -5,7 +5,7 @@ sidebar:
   label: "Agent tools"
 ---
 
-The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 467 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
+The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 470 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
 
 ## Admins
 
@@ -154,6 +154,7 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | --- | --- | --- | --- |
 | `collections_list` | read | `products:read` | List or search collections of the current channel. |
 | `collections_get` | read | `products:read` | Read one collection with its translations and members. |
+| `collections_filter_pages` | read | `products:read` | List the filter values shoppers can choose in a collection, how many products each has and the page (child collection) that stands for it in search engines. To give one a page, call collections_create with parentId = this collection, rule &#123; match: 'all', values: [&#123; facetCode, code &#125;] &#125; and the name people search for. Do it only for values with several products. |
 | `collections_create` | write | `products:write` | Create a manual or facet-rule collection. |
 | `collections_update` | write | `products:write` | Update a collection's fields, translations or rule. |
 | `collections_duplicate` | write | `products:write` | Copy a collection with its products as a new hidden one (no channels). |
@@ -713,6 +714,8 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | --- | --- | --- | --- |
 | `store_texts_list` | read | `settings:read` | List the short shop texts that have no language of their own (menu labels, shipping and payment method names and notes, pickup places, market names, questions a product asks its buyer, the closed shop message) with their translations. |
 | `store_texts_save` | write | `settings:write` | Translate short shop texts into one of the shop's languages. `text` is the original as listed; an empty translation removes it. Renaming the original later needs a new translation. |
+| `store_addresses_get` | read | `settings:read` | Read whether products and collections have short addresses (/red-mug). |
+| `store_addresses_update` | destructive | `settings:write` | Choose the addresses of all products and collections: short (/red-mug) or with their section (/products/red-mug). It is live at once, and the other form leads to the chosen one with a 301. Search engines need weeks to follow, so change it once. |
 | `store_lock_get` | read | `settings:read` | Read whether the storefront is closed to visitors. |
 | `store_lock_update` | destructive | `settings:write` | Close the storefront to visitors or open it. A closed shop shows the message; whoever types the password still gets in, and without one nobody does. An empty password removes it. |
 | `store_settings_get` | read | `settings:read` | Read the store description, address, contact e-mail, company name, phone, tax and register numbers and logo. |

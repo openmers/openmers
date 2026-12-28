@@ -734,6 +734,61 @@
         "summary": "Post tag"
       }
     },
+    "/catalog/place": {
+      "get": {
+        "operationId": "catalogPlace",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "product",
+                "collection"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalogPlaceOutput"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Endpoints"
+        ],
+        "summary": "Place"
+      }
+    },
     "/catalog/resolve-slug": {
       "get": {
         "operationId": "catalogResolveSlug",
@@ -1033,6 +1088,31 @@
             "items": {
               "type": "string"
             }
+          },
+          "addresses": {
+            "type": "object",
+            "properties": {
+              "short": {
+                "type": "boolean"
+              },
+              "clashes": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "required": [
+              "short",
+              "clashes"
+            ],
+            "additionalProperties": false
           },
           "markets": {
             "type": "array",
@@ -1454,6 +1534,7 @@
           "defaultLang",
           "texts",
           "langs",
+          "addresses",
           "markets",
           "checkoutFields",
           "customerEvents",
@@ -2319,6 +2400,26 @@
           "name",
           "slug",
           "alternates"
+        ],
+        "additionalProperties": false
+      },
+      "catalogPlaceOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "collection"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "slug"
         ],
         "additionalProperties": false
       },

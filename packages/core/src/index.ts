@@ -70,6 +70,7 @@ export * from "./features/secrets"
 export * from "./features/seo"
 export * from "./features/serviceKeys"
 export {
+  type AddressSettings,
   CHECKOUT_FIELD_NAMES,
   CHECKOUT_FIELDS_KEY,
   type CheckoutFieldMode,
@@ -77,6 +78,7 @@ export {
   type CheckoutFields,
   checkoutFieldModes,
   DEFAULT_CHECKOUT_FIELDS,
+  getAddressSettings,
   getCheckoutFields,
   getCheckoutOptions,
   getCustomerEvents,
@@ -94,6 +96,7 @@ export {
   saveShopTexts,
   shopTextIn,
   stripHiddenCheckoutFields,
+  updateAddressSettings,
   updateCheckoutFields,
   updateCheckoutOptions,
   updateCustomerEvents,
