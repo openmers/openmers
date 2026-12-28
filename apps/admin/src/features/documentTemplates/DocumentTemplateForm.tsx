@@ -1,10 +1,10 @@
 import { Alert, Button, Input, Label, Tabs, TabsContent, TabsList, TabsTrigger } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
+import { HtmlEditor } from "../../components/HtmlEditor"
 import { SettingsPage } from "../../components/SettingsPage"
 import { useUnsavedGuard } from "../../lib/useUnsavedGuard"
 import { m } from "../../paraglide/messages.js"
 import { DocumentPreview } from "./DocumentPreview"
-import { HtmlFields } from "./HtmlFields"
 import { PickListFields } from "./PickListFields"
 import type { DocumentTemplate, PickListField } from "./templateNames"
 
@@ -57,7 +57,7 @@ export function DocumentTemplateForm({
     <DocumentPreview content={isList ? { fields: draft.fields } : { html: draft.html }} />
   )
   return (
-    <SettingsPage title={title} hint={hint} action={action}>
+    <SettingsPage wide title={title} hint={hint} action={action}>
       <form className="flex flex-col gap-4" onSubmit={submit}>
         {named ? (
           <div className="flex max-w-lg flex-col gap-1">
@@ -89,12 +89,16 @@ export function DocumentTemplateForm({
             </TabsList>
             <TabsContent value="preview">{preview}</TabsContent>
             <TabsContent value="code">
-              <HtmlFields
-                html={draft.html}
-                variables={variables}
-                disabled={readOnly}
-                onChange={(html) => change({ html })}
-              />
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="document-html">HTML</Label>
+                <HtmlEditor
+                  id="document-html"
+                  value={draft.html}
+                  variables={variables}
+                  disabled={readOnly}
+                  onChange={(html) => change({ html })}
+                />
+              </div>
             </TabsContent>
           </Tabs>
         )}

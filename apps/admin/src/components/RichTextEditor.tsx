@@ -1,19 +1,16 @@
-import {
-  RichTextEditor as Editor,
-  type RichTextEditorHandle,
-  type TextVariable,
-} from "@openmers/ui/rich-text-editor"
+import { RichTextEditor as Editor, type RichTextEditorHandle } from "@openmers/ui/rich-text-editor"
 import { useRef } from "react"
 import { IMAGE_ACCEPT, uploadEditorImage } from "../lib/richTextImageUpload"
-import { VariableList } from "./VariableList"
+import { m } from "../paraglide/messages.js"
+import { type Variable, VariableList } from "./VariableList"
 
 export type RichTextEditorProps = {
   value: string
   onChange: (html: string) => void
   placeholder?: string
   disabled?: boolean
-  /** `{{variables}}` the text may hold; they show as blocks and are offered on typing @. */
-  variables?: readonly TextVariable[]
+  /** `{{variables}}` the text may hold; they show as blocks, stand beside the text and are offered on typing @. */
+  variables?: readonly Variable[]
 }
 
 /** The kit's editor with images going to the media library. */
@@ -22,6 +19,7 @@ export function RichTextEditor({ variables, ...rest }: RichTextEditorProps) {
   const field = (
     <Editor
       ref={editor}
+      className={variables && "min-w-0 flex-1 [&_.tiptap]:min-h-96"}
       variables={variables}
       imageAccept={IMAGE_ACCEPT}
       onUploadImage={uploadEditorImage}
@@ -30,9 +28,15 @@ export function RichTextEditor({ variables, ...rest }: RichTextEditorProps) {
   )
   if (!variables || rest.disabled) return field
   return (
-    <div className="flex flex-col gap-2">
-      <VariableList variables={variables} onPick={(name) => editor.current?.insertVariable(name)} />
-      {field}
+    <div className="@container">
+      <div className="flex flex-col gap-3 @2xl:flex-row @2xl:items-start">
+        {field}
+        <VariableList
+          variables={variables}
+          hint={m.click_one_or_type_in_the_text_customers()}
+          onPick={(name) => editor.current?.insertVariable(name)}
+        />
+      </div>
     </div>
   )
 }

@@ -28,7 +28,7 @@ import { ExistingPageField } from "./ExistingPageField"
 import { PolicyDisclaimer } from "./PolicyDisclaimer"
 import { PolicyPreview } from "./PolicyPreview"
 import { type Draft, PolicyText } from "./PolicyText"
-import { type POLICIES, policyBlanks, type Template, unsetInStore } from "./policyRoles"
+import { type POLICIES, policyBlanks, sectionOf, type Template, unsetInStore } from "./policyRoles"
 
 type Props = {
   kind: (typeof POLICIES)[number]
@@ -52,7 +52,10 @@ export function PolicyForm(props: Props) {
     placeholderData: keepPreviousData,
   })
   const variables = useMemo(
-    () => all.data?.items.filter((item) => item.group === "shop" || kind.perOrder),
+    () =>
+      all.data?.items
+        .filter((item) => item.group === "shop" || kind.perOrder)
+        .map((item) => ({ ...item, label: serverLabel(item.label), section: sectionOf(item) })),
     [all.data, kind.perOrder],
   )
 
@@ -178,7 +181,7 @@ export function PolicyForm(props: Props) {
         <div className="flex flex-col gap-1">
           <Hint variant="error">
             {m.not_set_in_your_store_yet({
-              unset: unset.map((item) => serverLabel(item.label)).join(", "),
+              unset: unset.map((item) => item.label).join(", "),
             })}
           </Hint>
           <Link to="/settings/store" target="_blank" className="text-link text-sm">

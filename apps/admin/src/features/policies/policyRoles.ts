@@ -96,6 +96,13 @@ export function openBlanks(html: string): string[] {
   return [...new Set(text.match(/\[[^[\]\n]{2,}\](?!\()/g) ?? [])]
 }
 
+/** The title a variable stands under beside the text. */
+export function sectionOf({ name, group, source }: PolicyVariable): string {
+  if (/^(buyer_|billing_|shipping_address)/.test(name)) return m.customer()
+  if (group === "order") return m.order()
+  return source === "returns" || source === "shipping" ? m.returns_and_delivery() : m.store()
+}
+
 /** Store details a text speaks of that nobody has filled in. */
 export function unsetInStore(text: string, variables: readonly PolicyVariable[]) {
   return variables.filter(

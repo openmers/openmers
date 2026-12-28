@@ -31,7 +31,7 @@ function Mail({ type }: { type: NotificationType }) {
   const languages = query.data.items.flatMap((item) => (item.type === type ? [item.lang] : []))
   const sms = query.data.sms.find((item) => item.type === type)
   return (
-    <PageContainer className="gap-8">
+    <PageContainer wide className="gap-8">
       <div className="flex flex-col gap-1">
         <Heading level="h1">{NOTIFICATION_LABELS[type]}</Heading>
         <Text size="small" className="text-muted-foreground">

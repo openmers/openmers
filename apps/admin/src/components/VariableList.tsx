@@ -1,34 +1,82 @@
-import { Button, Text } from "@openmers/ui"
-import type { TextVariable } from "@openmers/ui/rich-text-editor"
+import { Badge, Button, Input, Text } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
+import { useId, useState } from "react"
 import { m } from "../paraglide/messages.js"
 
-/** Above the editor: a click puts the variable where the cursor is. */
+/** One value the text may hold; `section` is the title it stands under. */
+export type Variable = { name: string; label: string; section?: string }
+
+/** Beside an editor: finds a variable, and a click puts it where the cursor is. */
 export function VariableList({
   variables,
+  hint,
   onPick,
 }: {
-  variables: readonly TextVariable[]
+  variables: readonly Variable[]
+  hint: string
   onPick: (name: string) => void
 }) {
+  const id = useId()
+  const [search, setSearch] = useState("")
+  const wanted = search.trim().toLocaleLowerCase()
+  const found = variables.filter(({ name, label }) =>
+    `${label}\n${name}`.toLocaleLowerCase().includes(wanted),
+  )
+  const sections = [...new Set(found.map((item) => item.section))]
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="sr-only">{m.variables()}</legend>
-      <div className="flex flex-wrap gap-1">
-        {variables.map(({ name, label }) => (
-          <Button
-            key={name}
-            type="button"
-            size="small"
-            variant="secondary"
-            onClick={() => onPick(name)}
-          >
-            {label}
-          </Button>
+    <section
+      aria-labelledby={id}
+      className="flex w-full shrink-0 flex-col gap-3 rounded-lg border bg-muted p-3 @2xl:w-72"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <Text id={id} size="small" weight="plus">
+          {m.add_a_dynamic_field()}
+        </Text>
+        <Badge>{variables.length}</Badge>
+      </div>
+      <Input
+        type="search"
+        aria-label={m.search_fields()}
+        placeholder={m.search_fields()}
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        // the form around the editor must not be sent from here
+        onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
+      />
+      <div className="-m-1 flex max-h-96 flex-col gap-3 overflow-y-auto p-1">
+        {sections.map((section) => (
+          <fieldset key={section} className="flex flex-col gap-1.5">
+            <legend className="mb-1.5 text-xs text-muted-foreground">{section}</legend>
+            <div className="flex flex-wrap gap-1.5">
+              {found.flatMap(({ name, label, section: own }) =>
+                own !== section ? (
+                  []
+                ) : (
+                  <Button
+                    key={name}
+                    type="button"
+                    size="small"
+                    variant="secondary"
+                    className="max-w-full"
+                    onClick={() => onPick(name)}
+                  >
+                    <Plus aria-hidden />
+                    <span className="truncate">{label}</span>
+                  </Button>
+                ),
+              )}
+            </div>
+          </fieldset>
         ))}
+        {found.length === 0 ? (
+          <Text size="small" className="text-muted-foreground">
+            {m.nothing_found()}
+          </Text>
+        ) : null}
       </div>
       <Text size="small" className="text-muted-foreground">
-        {m.click_one_or_type_in_the_text_customers()}
+        {hint}
       </Text>
-    </fieldset>
+    </section>
   )
 }

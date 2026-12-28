@@ -27,10 +27,10 @@ function Title({ level, title, icon, hint, action }: Block & { level: "h1" | "h2
   )
 }
 
-/** A settings page: its name on top, then titled sections of cards. */
-export function SettingsPage({ children, ...title }: Block) {
+/** A settings page: its name on top, then titled sections of cards. `wide` = an editor with a list beside it. */
+export function SettingsPage({ children, wide, ...title }: Block & { wide?: boolean }) {
   return (
-    <PageContainer className="gap-8">
+    <PageContainer wide={wide} className="gap-8">
       <Title level="h1" {...title} />
       {children}
     </PageContainer>

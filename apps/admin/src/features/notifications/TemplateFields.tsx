@@ -1,4 +1,5 @@
-import { CodeEditor, Input, Label, Text } from "@openmers/ui"
+import { Input, Label } from "@openmers/ui"
+import { HtmlEditor } from "../../components/HtmlEditor"
 import { m } from "../../paraglide/messages.js"
 import type { TemplateDraft } from "./notificationTypes"
 
@@ -33,23 +34,13 @@ export function TemplateFields({
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="template-html">{m.html({ value: code })}</Label>
-        <CodeEditor
+        <HtmlEditor
           id="template-html"
-          language="html"
-          maxLength={100_000}
-          className="min-h-96"
           value={html}
+          variables={variables}
           disabled={disabled}
           onChange={(next) => onChange({ subject, html: next })}
         />
-      </div>
-      <div className="flex flex-col gap-1">
-        <Text size="small" weight="plus">
-          {m.available_variables()}
-        </Text>
-        <Text size="small" className="font-mono" dir="ltr">
-          {variables.map((name) => `{{${name}}}`).join(" ")}
-        </Text>
       </div>
     </div>
   )

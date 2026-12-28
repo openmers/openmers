@@ -13,7 +13,7 @@ type Props = { kind: (typeof POLICIES)[number] }
 export function PolicyPage({ kind }: Props) {
   usePageTitle(kind.label)
   return (
-    <SettingsPage title={kind.label} hint={kind.hint}>
+    <SettingsPage wide title={kind.label} hint={kind.hint}>
       <Container>
         <PolicyLoader kind={kind} />
       </Container>
