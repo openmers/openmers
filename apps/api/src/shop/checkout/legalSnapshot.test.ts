@@ -8,7 +8,7 @@ afterEach(() => {
 })
 
 /** Published, channel-linked terms page with one English translation. */
-function publishTerms(h: Awaited<ReturnType<typeof commerceHarness>>, role = "terms") {
+function publishTerms(h: Awaited<ReturnType<typeof commerceHarness>>, role = "privacy") {
   const pageId = h.run(
     "INSERT INTO pages (public_id, status, published_at, version, created_at, updated_at) VALUES ('pg_0000000001', 'published', ?, 3, ?, ?)",
     NOW,
@@ -49,7 +49,7 @@ describe("checkout legal snapshot", () => {
     )
     expect(r.status).toBe(200)
     const snapshot = JSON.parse(h.one<string>("SELECT legal_snapshot FROM orders"))
-    expect(snapshot.legalPages).toEqual({ terms: { pageId: "pg_0000000001", version: 3 } })
+    expect(snapshot.legalPages).toEqual({ privacy: { pageId: "pg_0000000001", version: 3 } })
     expect(snapshot.consents).toEqual({ [TERMS_CONSENT]: NOW })
   })
 
@@ -81,5 +81,18 @@ describe("checkout legal snapshot", () => {
       )
     expect((await reserve([], "legal-key-0003")).json.code).toBe("TERMS_REQUIRED")
     expect((await reserve([TERMS_CONSENT], "legal-key-0004")).status).toBe(200)
+  })
+
+  it("asks for nothing when only the terms of use are published", async () => {
+    const h = await commerceHarness(closers)
+    publishTerms(h, "terms")
+    const c = h.client()
+    await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+    const r = await c.call(
+      "shop/checkout/reserve",
+      { paymentMethod: "cod", email: "guest@example.com" },
+      { "idempotency-key": "legal-key-0005" },
+    )
+    expect(r.status).toBe(200)
   })
 })

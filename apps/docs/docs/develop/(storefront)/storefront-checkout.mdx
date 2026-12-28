@@ -30,7 +30,7 @@ const answer = await shop.call(
 
 - **`idempotency-key`**: make one with `crypto.randomUUID()` when you show the form, and keep it in the form. If the visitor presses twice or the connection breaks, the second call answers with the same order.
 - **`total`**: what the visitor saw. If a price changed meanwhile, the answer is `CART_CHANGED`, and nobody pays an amount they did not agree to.
-- **`consents`**: `terms` is needed when the shop has published terms. `catalog/legal-pages` gives you the link.
+- **`consents`**: `terms` is needed when the shop has published a privacy policy, a distance sales agreement or pre-contract information. `catalog/legal-pages` gives you the link.
 
 ## What if a company has to approve the order?
 

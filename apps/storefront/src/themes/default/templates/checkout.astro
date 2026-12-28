@@ -1,4 +1,5 @@
 ---
+import { checkoutLegalRoles } from "@openmers/contract/client"
 import { checkoutStep } from "../../../lib/checkoutStep"
 import type { CheckoutProps } from "../../../lib/checkoutView"
 import { loadLegalPages } from "../../../lib/legalPages"
@@ -61,8 +62,8 @@ const NO_STREET = {
   postalCode: "",
 }
 const legalLinks = await loadLegalPages(Astro.request, lang, defaultLang)
-const agreementLinks = legalLinks.filter(({ role }) =>
-  ["terms", "distance-sales", "pre-information"].includes(role),
+const agreementLinks = checkoutLegalRoles.flatMap((role) =>
+  legalLinks.filter((link) => link.role === role),
 )
 ---
 <Layout

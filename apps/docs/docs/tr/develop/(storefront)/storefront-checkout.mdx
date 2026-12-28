@@ -30,7 +30,7 @@ const answer = await shop.call(
 
 - **`idempotency-key`**: formu gösterirken `crypto.randomUUID()` ile üretin ve formda saklayın. Ziyaretçi iki kez basarsa veya bağlantı koparsa ikinci çağrı aynı siparişi döndürür.
 - **`total`**: ziyaretçinin gördüğü tutar. Fiyat bu arada değiştiyse `CART_CHANGED` döner ve kimse onaylamadığı bir tutarı ödemez.
-- **`consents`**: mağazanın yayında satış koşulları varsa `terms` gerekir. Bağlantısını `catalog/legal-pages` verir.
+- **`consents`**: mağazada gizlilik politikası, mesafeli satış sözleşmesi veya ön bilgilendirme formu yayındaysa `terms` gerekir. Bağlantılarını `catalog/legal-pages` verir.
 
 ## Şirketin siparişi onaylaması gerekiyorsa ne yapılır?
 

@@ -14,6 +14,13 @@ export const legalPageRoles = [
   "legal-notice",
 ] as const
 
+/** Texts the shopper agrees to with one box at the checkout, in the order the box names them. */
+export const checkoutLegalRoles: readonly string[] = [
+  "privacy",
+  "distance-sales",
+  "pre-information",
+]
+
 export const legalPageRoleSchema = z.enum(legalPageRoles)
 
 const publicId = z.string().trim().min(1).max(64)

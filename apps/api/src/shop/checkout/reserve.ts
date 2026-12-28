@@ -1,4 +1,4 @@
-import { RpcError, TERMS_CONSENT } from "@openmers/contract"
+import { checkoutLegalRoles, RpcError, TERMS_CONSENT } from "@openmers/contract"
 import {
   agreeToMarketing,
   availableCredit,
@@ -148,13 +148,11 @@ async function place(context: Context, input: Input, client: string) {
   const expiresAt = now + holdMs(method)
   const legalPages = await legalSnapshot(context.ctx)
   const legalPolicyVersion = legalPolicyVersionFrom(legalPages)
-  // Only a published, channel-linked terms, distance sales or pre-contract information page makes the
+  // Only a published, channel-linked privacy, distance sales or pre-contract information page makes the
   // consent mandatory; shops without one keep checking out without the box, which covers them all.
   const legalLinks = await getShopLegalPages(context.ctx)
   if (
-    legalLinks.some(({ role }) =>
-      [TERMS_CONSENT, "distance-sales", "pre-information"].includes(role),
-    ) &&
+    legalLinks.some(({ role }) => checkoutLegalRoles.includes(role)) &&
     !input.consents?.includes(TERMS_CONSENT)
   ) {
     throw new RpcError("TERMS_REQUIRED", { message: "terms consent required" })

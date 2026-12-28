@@ -5,7 +5,7 @@ export type LegalLink = { role: string; label: string; href: string }
 
 const LABELS: Record<string, string> = {
   terms: "Terms",
-  privacy: "Privacy",
+  privacy: "Privacy policy",
   returns: "Returns",
   shipping: "Shipping",
   "distance-sales": "Distance sales agreement",

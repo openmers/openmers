@@ -1,3 +1,4 @@
+export { checkoutLegalRoles } from "../shared/legalPages"
 export { RpcError } from "../shared/rpcError"
 export { TERMS_CONSENT } from "../shop/checkout"
 export { createShopClient, type ShopClient } from "./createClient"
