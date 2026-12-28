@@ -552,6 +552,30 @@ Eski bir adresin nereye gittiği.
 }
 ```
 
+## catalog.pageRedirect
+
+Sayfa gösteren bir adresin ziyaretçilerinin mağaza tarafından nereye yönlendirildiği.
+
+`GET /api/catalog/page-redirect`
+
+**Girdi**
+
+```ts
+{
+  path: string // up to 500 characters
+  also?: string // up to 500 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  to: string | null
+  status: 301 | 302
+}
+```
+
 ## catalog.feed
 
 Alışveriş akışları için ürünler.

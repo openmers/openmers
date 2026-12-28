@@ -38,9 +38,31 @@ List the current channel's URL redirects.
 }
 ```
 
+## redirects.check
+
+Say what a path shows in the shop now. A redirect hides the product, collection, page or post there; 'shop' = the shop's own page such as the cart, where a redirect does nothing; null = nothing. Call it before redirects_create and tell the user what would be hidden.
+
+`POST /rpc/admin/redirects/check` Yetki: `settings:read`
+
+**Girdi**
+
+```ts
+{
+  path: string // up to 500 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  shows: "product" | "collection" | "page" | "post" | "shop" | null
+}
+```
+
 ## redirects.create
 
-Create a 301/302 redirect for the current channel.
+Create a 301/302 redirect for the current channel. It also takes the place of a page that is live at the old path.
 
 `POST /rpc/admin/redirects/create` Yetki: `settings:write`
 

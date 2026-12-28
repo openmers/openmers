@@ -99,6 +99,7 @@ export {
   sitemap,
 } from "./queries/sitemap"
 export { type VariantCard, variantCards } from "./queries/variantCards"
+export { whatShows } from "./queries/whatShows"
 export type { SearchProvider } from "./search/port"
 export { foldText, LANGUAGE_FOLDS, toMatchQuery } from "./text/fold"
 

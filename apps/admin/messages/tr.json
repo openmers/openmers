@@ -4133,5 +4133,7 @@
   "redirected_address": "Yönlendirilen adres",
   "redirected_address_hint": "Bunu açan kişi yukarıdaki ürün adresine gider. Paylaştığınız bağlantılar ve arama sonuçları çalışmaya devam eder.",
   "sample_product_slug": "kirmizi-kupa",
-  "sample_collection_slug": "kupalar"
+  "sample_collection_slug": "kupalar",
+  "redirect_hides_a_page": "Bu yolda mağazanızın yayında bir sayfası var. Yönlendirme eklenince ziyaretçiler yeni yola gider ve bu sayfayı artık açamaz.",
+  "redirect_from_a_shop_page": "Bu yol mağazanın kendisine ait, örneğin sepet. Yönlendirme burada çalışmaz."
 }

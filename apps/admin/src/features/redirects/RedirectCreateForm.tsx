@@ -12,6 +12,7 @@ import {
 } from "@openmers/ui"
 import { SettingsSection } from "../../components/SettingsPage"
 import { m } from "../../paraglide/messages.js"
+import { RedirectWarning } from "./RedirectWarning"
 import type { RedirectFormValues, RedirectStatus } from "./redirectsForm"
 
 /** Add-redirect fields; the caller validates and submits. */
@@ -89,6 +90,7 @@ export function RedirectCreateForm({
               </Button>
             ) : null}
           </div>
+          <RedirectWarning fromPath={values.fromPath} />
         </form>
       </Container>
     </SettingsSection>

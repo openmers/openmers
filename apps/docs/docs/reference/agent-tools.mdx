@@ -5,7 +5,7 @@ sidebar:
   label: "Agent tools"
 ---
 
-The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 470 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
+The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 471 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
 
 ## Admins
 
@@ -596,7 +596,8 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | Tool | Risk | Permission | What it does |
 | --- | --- | --- | --- |
 | `redirects_list` | read | `settings:read` | List the current channel's URL redirects. |
-| `redirects_create` | write | `settings:write` | Create a 301/302 redirect for the current channel. |
+| `redirects_check` | read | `settings:read` | Say what a path shows in the shop now. A redirect hides the product, collection, page or post there; 'shop' = the shop's own page such as the cart, where a redirect does nothing; null = nothing. Call it before redirects_create and tell the user what would be hidden. |
+| `redirects_create` | write | `settings:write` | Create a 301/302 redirect for the current channel. It also takes the place of a page that is live at the old path. |
 | `redirects_update` | write | `settings:write` | Update a redirect's target path and/or status code; chains are collapsed. |
 | `redirects_delete` | destructive | `settings:write` | Delete a redirect by its source path. |
 | `redirects_import` | write | `settings:write` | Import up to 250 redirects; per-row results. |

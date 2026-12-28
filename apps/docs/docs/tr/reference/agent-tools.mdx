@@ -5,7 +5,7 @@ sidebar:
   label: "Ajan araçları"
 ---
 
-[Asistan](/agent) ve [MCP ile bağlanan ajanlar](/agent/mcp) bu 470 araçla çalışır. `read` ve `write` türündekiler hemen çalışır. `destructive`, `money` ve `external` türündekiler bir kişinin onayını bekler. Açıklamalar modelin okuduğu metnin aynısıdır, bu yüzden İngilizcedir.
+[Asistan](/agent) ve [MCP ile bağlanan ajanlar](/agent/mcp) bu 471 araçla çalışır. `read` ve `write` türündekiler hemen çalışır. `destructive`, `money` ve `external` türündekiler bir kişinin onayını bekler. Açıklamalar modelin okuduğu metnin aynısıdır, bu yüzden İngilizcedir.
 
 ## Admins
 
@@ -596,7 +596,8 @@ sidebar:
 | Araç | Risk | Yetki | Ne yapar |
 | --- | --- | --- | --- |
 | `redirects_list` | read | `settings:read` | List the current channel's URL redirects. |
-| `redirects_create` | write | `settings:write` | Create a 301/302 redirect for the current channel. |
+| `redirects_check` | read | `settings:read` | Say what a path shows in the shop now. A redirect hides the product, collection, page or post there; 'shop' = the shop's own page such as the cart, where a redirect does nothing; null = nothing. Call it before redirects_create and tell the user what would be hidden. |
+| `redirects_create` | write | `settings:write` | Create a 301/302 redirect for the current channel. It also takes the place of a page that is live at the old path. |
 | `redirects_update` | write | `settings:write` | Update a redirect's target path and/or status code; chains are collapsed. |
 | `redirects_delete` | destructive | `settings:write` | Delete a redirect by its source path. |
 | `redirects_import` | write | `settings:write` | Import up to 250 redirects; per-row results. |

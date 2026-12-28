@@ -4,7 +4,9 @@ import {
   deleteRedirect,
   importRedirects,
   listRedirects,
+  normalizePath,
   updateRedirect,
+  whatShows,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
@@ -12,6 +14,7 @@ import type { RpcEnv } from "../../rpc/context"
 import { assertRecordAccess, redirectKey } from "../accessScope"
 
 const list = fromContract(contract.admin.redirects.list)
+const check = fromContract(contract.admin.redirects.check)
 const create = fromContract(contract.admin.redirects.create)
 const update = fromContract(contract.admin.redirects.update)
 const remove = fromContract(contract.admin.redirects.delete)
@@ -22,6 +25,10 @@ export const redirectsRoutes = new Hono<RpcEnv>()
   .post("/list", list.guard, list.input, async (c) =>
     c.json(await listRedirects(c.var.rpc.ctx, c.req.valid("json")), 200),
   )
+  .post("/check", check.guard, check.input, async (c) => {
+    const path = normalizePath(c.req.valid("json").path)
+    return c.json({ shows: await whatShows(c.var.rpc.ctx, path) }, 200)
+  })
   .post("/create", create.guard, create.input, async (c) => {
     const created = await createRedirect(c.var.rpc.ctx, {
       ...c.req.valid("json"),

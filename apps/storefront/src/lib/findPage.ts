@@ -3,7 +3,7 @@ import { isShortAddress } from "@openmers/contract/shortAddress"
 import { type ChannelInfo, createShopApi } from "./api"
 import { buildPath, parsePath, type Section } from "./routes"
 
-type Page = { lang: string; section?: Section; slug?: string; tag?: string }
+export type Page = { lang: string; section?: Section; slug?: string; tag?: string }
 
 const KIND = { products: "product", collections: "collection" } as const
 const SECTION = { product: "products", collection: "collections" } as const
@@ -39,8 +39,8 @@ export async function findPage(
 }
 
 /** Browsers must not keep it: when the shop goes back to the other form, two kept ones would loop. */
-export const movedTo = (location: string) =>
+export const movedTo = (location: string, status: 301 | 302 = 301) =>
   new Response(null, {
-    status: 301,
+    status,
     headers: { location, "cache-control": "no-cache" },
   })

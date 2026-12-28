@@ -4193,5 +4193,7 @@
   "redirected_address": "العنوان المُعاد توجيهه",
   "redirected_address_hint": "من يفتح هذا العنوان ينتقل إلى عنوان المنتج أعلاه. تبقى الروابط التي شاركتها ونتائج البحث تعمل.",
   "sample_product_slug": "red-mug",
-  "sample_collection_slug": "mugs"
+  "sample_collection_slug": "mugs",
+  "redirect_hides_a_page": "توجد صفحة منشورة من متجرك على هذا المسار. مع إعادة التوجيه ينتقل الزوار إلى المسار الجديد ولا يمكنهم فتحها بعد ذلك.",
+  "redirect_from_a_shop_page": "هذا المسار يخص المتجر نفسه، مثل السلة. لا تعمل إعادة التوجيه هنا."
 }

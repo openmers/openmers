@@ -9,6 +9,7 @@ import { storefrontAppSchema } from "./apps"
 import { shopBlog, shopCover } from "./blog"
 import { shopFeedItem } from "./feedItem"
 import { shopImage } from "./image"
+import { shopPageRedirect, shopRedirect } from "./redirects"
 
 // Storefront catalog (02-katalog §4): reads only the read model (`catalog_index`, `product_view`).
 // Public, no internal id; cursors are opaque strings.
@@ -206,10 +207,8 @@ export const shopCatalog = {
       }),
     )
     .output(z.object({ slug: z.string() })),
-  /** A manual/imported redirect for this storefront path: `{ to, status }` or 404. */
-  redirect: procedure
-    .input(z.object({ path: z.string().min(1).max(500) }))
-    .output(z.object({ to: z.string(), status: z.union([z.literal(301), z.literal(302)]) })),
+  redirect: shopRedirect,
+  pageRedirect: shopPageRedirect,
   /** Products for shopping sites: one item per variant, `limit` counts products. */
   feed: procedure.input(z.object({ cursor: z.string().max(64).optional(), limit })).output(
     z.object({

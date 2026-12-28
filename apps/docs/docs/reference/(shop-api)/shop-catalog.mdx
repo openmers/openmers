@@ -552,6 +552,30 @@ Where an old address leads.
 }
 ```
 
+## catalog.pageRedirect
+
+Where the merchant sends visitors of an address that shows a page.
+
+`GET /api/catalog/page-redirect`
+
+**Input**
+
+```ts
+{
+  path: string // up to 500 characters
+  also?: string // up to 500 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  to: string | null
+  status: 301 | 302
+}
+```
+
 ## catalog.feed
 
 Products for shopping feeds.

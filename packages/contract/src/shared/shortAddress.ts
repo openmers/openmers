@@ -32,6 +32,20 @@ const TAKEN = new Set(
   feed sitemap robots llms index 404 500`.split(/\s+/),
 )
 
+/** Whether an address begins with a word that belongs to the shop itself, such as its cart. */
+export const isShopWord = (word: string) => TAKEN.has(word.toLowerCase())
+
+/** The section a first word stands for, in the words of any language. */
+export function sectionOf(word: string): AddressSection | undefined {
+  const wanted = word.toLowerCase()
+  for (const names of Object.values(SECTION_NAMES)) {
+    for (const [section, name] of Object.entries(names)) {
+      if (name === wanted) return section as AddressSection
+    }
+  }
+  return undefined
+}
+
 /** Whether the shop's own pages, a file or a language stand at `/slug` (or could one day). */
 export function isTakenAddress(slug: string): boolean {
   return TAKEN.has(slug.toLowerCase()) || /[./]|^_|^[a-z]{2}(-[a-z]{2})?$/i.test(slug)

@@ -141,6 +141,10 @@ export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
     "Adı değişen ürün veya koleksiyonun güncel adresi.",
   ],
   "catalog.redirect": ["Where an old address leads.", "Eski bir adresin nereye gittiği."],
+  "catalog.pageRedirect": [
+    "Where the merchant sends visitors of an address that shows a page.",
+    "Sayfa gösteren bir adresin ziyaretçilerinin mağaza tarafından nereye yönlendirildiği.",
+  ],
   "catalog.feed": ["Products for shopping feeds.", "Alışveriş akışları için ürünler."],
   "catalog.sitemap": ["Addresses for the sitemap.", "Site haritası için adresler."],
   "cart.get": [

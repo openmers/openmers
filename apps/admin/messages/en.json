@@ -4133,5 +4133,7 @@
   "redirected_address": "Redirected address",
   "redirected_address_hint": "Whoever opens this one lands on the product address above. Links you have shared and search results keep working.",
   "sample_product_slug": "red-mug",
-  "sample_collection_slug": "mugs"
+  "sample_collection_slug": "mugs",
+  "redirect_hides_a_page": "A page of your shop is live at this path. With the redirect, visitors go to the new path and can no longer open it.",
+  "redirect_from_a_shop_page": "This path belongs to the shop itself, such as the cart. A redirect does nothing here."
 }

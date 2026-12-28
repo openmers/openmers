@@ -41,7 +41,13 @@ export const adminRedirectsList = adminProcedure("settings:read")
 
 /** `admin.redirects.create`: a manual redirect on the caller's channel; chains are collapsed. */
 export const adminRedirectsCreate = adminProcedure("settings:write")
-  .meta(agentTool({ risk: "write", summary: "Create a 301/302 redirect for the current channel." }))
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Create a 301/302 redirect for the current channel. It also takes the place of a page that is live at the old path.",
+    }),
+  )
   .input(
     z.object({
       fromPath: pathSchema,
@@ -55,6 +61,22 @@ export const adminRedirectsCreate = adminProcedure("settings:write")
       fromPath: z.string(),
       toPath: z.string(),
       status: statusSchema,
+    }),
+  )
+
+/** `admin.redirects.check`: what an address shows now, before a redirect takes its place. */
+export const adminRedirectsCheck = adminProcedure("settings:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "Say what a path shows in the shop now. A redirect hides the product, collection, page or post there; 'shop' = the shop's own page such as the cart, where a redirect does nothing; null = nothing. Call it before redirects_create and tell the user what would be hidden.",
+    }),
+  )
+  .input(z.object({ path: pathSchema }))
+  .output(
+    z.object({
+      shows: z.enum(["product", "collection", "page", "post", "shop"]).nullable(),
     }),
   )
 
@@ -96,6 +118,7 @@ export const adminRedirectsImport = adminProcedure("settings:write")
 
 export const adminRedirects = {
   list: adminRedirectsList,
+  check: adminRedirectsCheck,
   create: adminRedirectsCreate,
   update: adminRedirectsUpdate,
   delete: adminRedirectsDelete,

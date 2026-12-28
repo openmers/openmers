@@ -10,6 +10,7 @@ import { loadListing } from "../../lib/collectionPage"
 import { findPage, movedTo } from "../../lib/findPage"
 import type { ListingSeo } from "../../lib/listingSeo"
 import { handlePagePost } from "../../lib/pagePost"
+import { missingRedirect, redirectAnswer } from "../../lib/pageRedirect"
 import type { CardModel, ProductModel } from "../../lib/present"
 import type { PostCardModel, PostModel } from "../../lib/presentBlog"
 import { type CollectionModel, type PageModel, toPage } from "../../lib/presentContent"
@@ -30,8 +31,14 @@ if (postResponse) return postResponse
 
 const info = await getChannelInfo()
 const found = await findPage({ pathname: Astro.originPathname, search: Astro.url.search }, info)
-if ("redirect" in found) return movedTo(found.redirect)
+const { search } = Astro.url
+if ("redirect" in found) {
+  const written = await redirectAnswer({ path: Astro.originPathname }, info, search)
+  return written ?? movedTo(found.redirect)
+}
 const parsed = found.page
+// What the merchant wrote comes before the page; asked meanwhile, so that no page waits for it.
+const written = parsed?.slug ? redirectAnswer({ page: parsed }, info, search) : null
 
 let view: StoreViewName = "missing"
 let cards: CardModel[] = []
@@ -200,14 +207,11 @@ if (parsed) {
   }
 }
 
+const moved = await written
+if (moved) return moved
+
 if (view === "missing") {
-  const lang = parsed?.lang ?? info.defaultLang
-  const redirect = await createShopApi(lang)
-    .catalog.redirect({ path: Astro.originPathname })
-    .catch((error: unknown) => {
-      if (error instanceof RpcError && error.code === "NOT_FOUND") return null
-      throw error
-    })
+  const redirect = await missingRedirect(Astro.originPathname, parsed?.lang ?? info.defaultLang)
   if (redirect) return Astro.redirect(redirect.to, redirect.status)
   Astro.response.status = 404
 }

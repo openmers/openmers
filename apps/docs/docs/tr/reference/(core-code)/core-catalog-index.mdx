@@ -446,6 +446,14 @@ function variantCards(p: Pick<Platform, "batch">, input: {
 }): Promise<Map<string, VariantCard>>;
 ```
 
+### whatShows
+
+What a visitor of this path sees now: a record that is live, one of the shop's own pages, or nothing. An earlier slug counts as nothing, since it only leads elsewhere.
+
+```ts
+function whatShows(ctx: CatalogIndexCtx, path: string): Promise<Shown | null>;
+```
+
 ### withReferences
 
 The product page's own fields and those of its variants, with their references resolved.

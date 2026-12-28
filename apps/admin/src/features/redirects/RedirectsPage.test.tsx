@@ -174,4 +174,22 @@ describe("RedirectsPage", () => {
       }),
     )
   })
+
+  it("warns that a redirect hides the page at the old path", async () => {
+    mockApi({
+      "admin.me": me(["settings:read", "settings:write"]),
+      "admin.redirects.list": () => ({ items: [], nextCursor: null }),
+      "admin.redirects.check": (input: unknown) => ({
+        shows: (input as { path: string }).path === "/mug" ? "product" : null,
+      }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/redirects?embedded=1")
+    const from = await screen.findByLabelText("Old path")
+    await user.click(from)
+    await user.paste("/mug")
+    expect(await screen.findByText(/A page of your shop is live/)).toBeInTheDocument()
+    await user.type(from, "s")
+    expect(screen.queryByText(/A page of your shop is live/)).not.toBeInTheDocument()
+  })
 })

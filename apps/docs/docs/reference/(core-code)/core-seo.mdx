@@ -81,7 +81,7 @@ function listRedirects(ctx: Pick<SeoAdminCtx, "platform" | "channel">, input?: L
 One indexed lookup on `(channel_id, from_path)` for the storefront: `{ to, status }` or null. `hits` is deliberately not updated here; the shop read path is read-only.
 
 ```ts
-function lookupRedirect(ctx: Pick<SeoAdminCtx, "platform" | "channel">, path: string): Promise<{
+function lookupRedirect(ctx: Pick<SeoAdminCtx, "platform" | "channel">, ...paths: string[]): Promise<{
   to: string;
   status: RedirectStatus;
 } | null>;

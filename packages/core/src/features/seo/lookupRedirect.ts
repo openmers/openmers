@@ -9,11 +9,11 @@ import type { RedirectStatus, SeoAdminCtx } from "./types"
  */
 export async function lookupRedirect(
   ctx: Pick<SeoAdminCtx, "platform" | "channel">,
-  path: string,
+  ...paths: string[]
 ): Promise<{ to: string; status: RedirectStatus } | null> {
   let forms: string[]
   try {
-    forms = pathForms(path)
+    forms = paths.flatMap(pathForms)
   } catch {
     return null
   }
