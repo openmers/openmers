@@ -87,7 +87,8 @@ A function is a .ts file whose default export is an AppFunction<Input, Output> o
 => output. At most 10 seconds, no npm packages, no files or variables, no network but fetch below. await store(call, input)
 is the only way out; it throws what went wrong. store<Note>("records.get", ...) types a record's data; calls of the shop
 are typed by their name. AppStore, AppRecord, AppEvent, CheckoutInput and CheckoutVerdict are types there too.
-- An event or schedule passes { id, event, data }; data holds public ids, e.g. { order: "ord_..." }. A run can come
+- An event or schedule passes { id, event, data }; data holds public ids, e.g. { order: "ord_..." }, or
+  { product, variant } for stock.low. A run can come
   twice: use data's id as the record key, so the second one changes nothing.
 - records.get { type, key }, records.list { type, prefix?, after?, limit? }, records.put { type, key, data, expiresAt? },
   records.remove { type, key }. get answers null or { key, data, version, expiresAt }; list an array of those.
@@ -104,7 +105,7 @@ are typed by their name. AppStore, AppRecord, AppEvent, CheckoutInput and Checko
 - storefront shows views to everyone who visits the shop: pages at /apps/<key> (or /apps/<key>/<path>), and
   one part each at: ${APP_PLACES.join(", ")}. checkout is below the steps
   of the checkout, checkoutSummary below its totals; order is the page of an order, also right after buying; footer is the bottom
-  of every page. Only the functions listed there can be run by visitors, sixty times a minute each, five seconds at
+  of every page but the checkout. The cart part is not on an order the shop prepared. Only the functions listed there can be run by visitors, sixty times a minute each, five seconds at
   most. Anyone can call them with any input: check it, answer only what is public, never list records or other people's
   data. customer answers { id } of the signed-in customer or null; take who asks from there, never from the input. To try
   that in a draft give storeApps_drafts_try a customer. Look with view "page:" or a place, e.g. "cart". Offer a menu link to the page.

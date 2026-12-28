@@ -84,8 +84,11 @@ export async function createFieldDefinition(
     throw new FieldError("FIELD_INVALID", `at most ${MAX_FIELDS_PER_ENTITY} custom fields`)
   }
   const key = input.key ?? fieldKeyOf(name)
-  // the checkout keeps the buyer's own answers under this key
-  if (!/^[a-z][a-z0-9_]{0,39}$/.test(key) || (entity === "order" && key === "checkout")) {
+  // an order keeps the buyer's own answers and what apps tell the buyer under these keys
+  if (
+    !/^[a-z][a-z0-9_]{0,39}$/.test(key) ||
+    (entity === "order" && ["checkout", "info"].includes(key))
+  ) {
     throw new FieldError("FIELD_INVALID", `"${key}" cannot be a key`)
   }
   if (existing.some((field) => field.key === key)) {

@@ -11,6 +11,7 @@ import {
   updateRecord,
 } from "@openmers/core"
 import { z } from "zod"
+import { ignoredKeys } from "../../features/agent/tools/ignoredKeys"
 import type { Invoke } from "../../features/agent/tools/invoke"
 import { withIssues } from "../../features/agent/tools/registry"
 import type { AdminRouteMeta } from "../../rpc/adminRoute"
@@ -129,6 +130,9 @@ export function shopGate(input: {
         `${path} changes the shop; a draft and a checkout rule can only read it; rehearse the draft instead`,
       )
     }
+    // while it is written and tried only: a live app goes on as it did
+    const ignored = app.draftId === 0 ? null : await ignoredKeys(route.input, value ?? {})
+    if (ignored) throw new Error(`${path}: ${ignored}`)
     try {
       return await invoke(["admin", ...segments], value ?? {})
     } catch (error) {

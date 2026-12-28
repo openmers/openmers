@@ -26,7 +26,7 @@ Two rules hold for every app. What visitors see uses `@openmers/shop-ui` and [fo
 | `checkout` | Checkout, below the steps | `cart.lines`, as in the cart |
 | `checkoutSummary` | Checkout, below the totals | `cart.lines`, as in the cart |
 | `order` | Page of an order, also right after buying | `order.number` |
-| `footer` | Bottom of every page | |
+| `footer` | Bottom of every page but the checkout | |
 | `pages` | A page of its own at `/apps/<name>` | `query` |
 
 Every component also gets `lang`. Parts get `path`, the address of the app's own page. Questions on the order form are not a component: list them under [`checkout.fields`](/develop/app-files).

@@ -60,6 +60,22 @@ describeOnTargets("store app triggers", (getDb) => {
     expect(jobs()).toHaveLength(2)
   })
 
+  it("tells which product runs low by the ids the shop is asked with", async () => {
+    const { platform, jobs } = await setup({ events: [{ on: "stock.low", run: "run" }] })
+    getDb().exec(`INSERT INTO tax_categories (id, code, name, created_at, updated_at) VALUES (72, 'low', 'Low', 1, 1);
+      INSERT INTO products (id, public_id, created_at, updated_at) VALUES (70, 'prd_low', 1, 1);
+      INSERT INTO product_variants (id, public_id, product_id, sku, tax_category_id, created_at, updated_at)
+      VALUES (71, 'var_low', 70, 'LOW-1', 72, 1, 1)`)
+    const low = { topic: "stock.low", publicId: "evt_0000000003" }
+    await queueEventRuns(
+      platform,
+      { ...low, payload: { variant: 71, channel: 1 } },
+      { channelId: 1 },
+      NINE,
+    )
+    expect(jobs()[0].input.data).toEqual({ product: "prd_low", variant: "var_low" })
+  })
+
   it("does not run an app that is switched off", async () => {
     const { platform } = await setup({ events: [{ on: "order.placed", run: "run" }] })
     getDb().prepare("UPDATE store_apps SET enabled = 0").run()

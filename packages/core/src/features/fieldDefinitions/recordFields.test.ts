@@ -60,7 +60,7 @@ describe("custom fields of other records", () => {
     }
   })
 
-  it("keeps team records out of the shop and the checkout's key free", async () => {
+  it("keeps team records out of the shop and the keys an order uses itself free", async () => {
     const { ctx } = await prepare()
     const field = await createFieldDefinition(ctx, {
       entity: "customer",
@@ -69,8 +69,10 @@ describe("custom fields of other records", () => {
       public: true,
     })
     expect(field.public).toBe(false)
-    await expect(
-      createFieldDefinition(ctx, { entity: "order", name: "Checkout", type: "text" }),
-    ).rejects.toMatchObject({ code: "FIELD_INVALID" })
+    for (const name of ["Checkout", "Info"]) {
+      await expect(
+        createFieldDefinition(ctx, { entity: "order", name, type: "text" }),
+      ).rejects.toMatchObject({ code: "FIELD_INVALID" })
+    }
   })
 })

@@ -6,8 +6,9 @@ export function reviewView(
   review: DraftReview,
   problems: string[],
   services: Awaited<ReturnType<typeof serviceStates>>,
-  currency: string,
+  { defaultCurrency: currency, defaultLang }: { defaultCurrency: string; defaultLang: string },
 ) {
+  const langs = [defaultLang, "en"]
   const { draft, manifest } = review
   return {
     id: draft.publicId,
@@ -42,7 +43,7 @@ export function reviewView(
       ? {
           pages: manifest.storefront.pages.map(({ path, title }) => ({
             path,
-            title: textIn(title, ["en"]),
+            title: textIn(title, langs),
           })),
           places: placesOf(manifest),
           product: manifest.storefront.product !== undefined,
@@ -52,7 +53,7 @@ export function reviewView(
     checkout: manifest?.checkout
       ? {
           fields: manifest.checkout.fields.map(({ label, required, place }) => ({
-            label: textIn(label, ["en"]),
+            label: textIn(label, langs),
             required,
             place: place ?? "payment",
           })),

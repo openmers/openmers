@@ -1,4 +1,11 @@
-import { orders, storeAppDrafts, storeApps, storeAppVersions } from "@openmers/db"
+import {
+  orders,
+  products,
+  productVariants,
+  storeAppDrafts,
+  storeApps,
+  storeAppVersions,
+} from "@openmers/db"
 import { and, asc, eq, sql } from "drizzle-orm"
 import { matchesCron, utcMinuteKey, wallClock } from "../../lib/cron"
 import type { AtomicStatement, Platform } from "../../platform"
@@ -99,6 +106,18 @@ export const publicData = (payload: Record<string, unknown>) =>
     }),
   )
 
+/** `stock.low` carries the variant by its internal number; an app needs the ids it can ask the shop with. */
+async function variantIds(p: P, { variant }: Record<string, unknown>) {
+  if (typeof variant !== "number") return {}
+  const [row] = await p.db
+    .select({ product: products.publicId, variant: productVariants.publicId })
+    .from(productVariants)
+    .innerJoin(products, eq(products.id, productVariants.productId))
+    .where(eq(productVariants.id, variant))
+    .limit(1)
+  return row ?? {}
+}
+
 async function channelOf(p: P, payload: Record<string, unknown>, fallback: number) {
   if (typeof payload.channel === "number") return payload.channel
   if (typeof payload.order !== "string") return fallback
@@ -125,7 +144,8 @@ export async function queueEventRuns(
   )
   if (runs.length === 0) return 0
   const channelId = await channelOf(p, event.payload, shop.channelId)
-  const input = { event: event.topic, data: publicData(event.payload) }
+  const ids = event.topic === "stock.low" ? await variantIds(p, event.payload) : {}
+  const input = { event: event.topic, data: { ...publicData(event.payload), ...ids } }
   await p.atomic(
     await Promise.all(
       runs.map((run) => runStatement(p, event.publicId, { ...run, channelId, input }, now)),

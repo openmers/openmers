@@ -25,7 +25,7 @@ sidebar:
 | `return.requested`, `return.approved`, `return.rejected` | A return moved on | `order`, `return` |
 | `refund.settled`, `refund.failed` | Money went back, or did not | `order`, `payment`, `refund` |
 | `review.pending` | A review waits for approval | `review` |
-| `stock.low` | A product fell to its limit | Nothing. Read the stock yourself |
+| `stock.low` | A product fell to its limit | `product`, `variant` |
 
 `data` holds ids. Read the rest from the shop, so you always see its newest state:
 

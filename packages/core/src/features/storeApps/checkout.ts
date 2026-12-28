@@ -13,7 +13,14 @@ export type CheckoutApp = {
 }
 
 /** A field the buyer filled in, as the order keeps it. */
-export type CheckoutAnswer = { app: string; key: string; label: string; value: string }
+export type CheckoutAnswer = {
+  app: string
+  key: string
+  label: string
+  value: string
+  /** What people read instead of `value`: the name of a choice, a tick for a box. */
+  text?: string
+}
 
 /** Live apps that add something to the checkout, oldest first. */
 export async function listCheckoutApps(p: Pick<Platform, "db">): Promise<CheckoutApp[]> {
@@ -72,12 +79,14 @@ export function readCheckoutAnswers(
     for (const field of app.fields) {
       const id = `${app.key}.${field.key}`
       const value = Object.hasOwn(sent, id) ? (sent[id] ?? "").trim() : ""
-      const unknown =
-        field.type === "choice" && !field.options.some((option) => option.value === value)
+      const option = field.options.find((option) => option.value === value)
+      const unknown = field.type === "choice" && !option
       const wrong = value === "" ? field.required : unknown || value.length > MAX_FIELD_LENGTH
       if (wrong) return { answers, refused: id }
       if (value === "") continue
-      answers.push({ app: app.key, key: field.key, label: textIn(field.label, langs), value })
+      const text = option ? textIn(option.label, langs) : field.type === "checkbox" ? "✓" : null
+      const label = textIn(field.label, langs)
+      answers.push({ app: app.key, key: field.key, label, value, ...(text ? { text } : {}) })
     }
   }
   return { answers, refused: null }

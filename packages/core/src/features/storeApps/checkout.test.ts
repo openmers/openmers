@@ -49,6 +49,13 @@ describe("what an app adds to the checkout", () => {
       answers: [{ app: "invoice", key: "idNo", label: "TC kimlik no", value: "1" }],
       refused: null,
     })
+    expect(read({ "invoice.idNo": "1", "invoice.kind": "firm" }).answers[0]).toEqual({
+      app: "invoice",
+      key: "kind",
+      label: "Kind",
+      value: "firm",
+      text: "Firm",
+    })
     expect(read({}).refused).toBe("invoice.idNo")
     expect(read({ "invoice.idNo": "1", "invoice.kind": "other" }).refused).toBe("invoice.kind")
     expect(read({ "invoice.idNo": "1".repeat(201) }).refused).toBe("invoice.idNo")

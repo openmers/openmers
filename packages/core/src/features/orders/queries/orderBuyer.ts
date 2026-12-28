@@ -13,7 +13,7 @@ export type OrderBuyer = {
   billingAddress: Record<string, unknown> | null
   shippingMethod: string | null
   /** What the buyer filled in for the shop's own apps; empty for a reader without personal data. */
-  checkoutFields: { app: string; key: string; label: string; value: string }[]
+  checkoutFields: { app: string; key: string; label: string; value: string; text?: string }[]
 }
 
 const text = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v : null)

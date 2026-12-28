@@ -4013,7 +4013,7 @@
   "on_the_home_page": "On the home page",
   "on_every_collection_page": "On every collection page",
   "on_the_page_of_an_order": "On the page of an order, after buying too",
-  "at_the_bottom_of_every_page": "At the bottom of every page",
+  "at_the_bottom_of_every_page": "At the bottom of every page but the checkout",
   "this_is_only_a_preview_visitors_see_it": "This is a preview. Once you apply the app, visitors see it in the shop, in the places named below.",
   "paused_app_hint": "Paused: it is not in the menu or in the shop, and its data is kept. Choose Resume to open it again.",
   "app_was_updated": "Updated to version {version}",

@@ -162,10 +162,9 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
   })
   .post("/drafts/review", review.guard, review.input, async (c) => {
     const { platform, ctx } = c.var.rpc
-    const currency = ctx.channel.defaultCurrency
     const draft = await reviewDraft(ctxOf(c.var.rpc), c.req.valid("json").id)
     const services = await serviceStates(platform, draft.manifest?.services ?? [])
-    return c.json(reviewView(draft, await problemsOf(platform, draft), services, currency), 200)
+    return c.json(reviewView(draft, await problemsOf(platform, draft), services, ctx.channel), 200)
   })
   .post("/drafts/files/get", getFile.guard, getFile.input, async (c) => {
     const { id, name } = c.req.valid("json")

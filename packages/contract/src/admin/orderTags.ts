@@ -51,7 +51,14 @@ export const adminOrderViewSchema = orderViewSchema.extend({
       shippingMethod: z.string().nullable(),
       /** Checkout fields of the shop's own apps; empty without `customers:read_pii`. */
       checkoutFields: z.array(
-        z.object({ app: z.string(), key: z.string(), label: z.string(), value: z.string() }),
+        z.object({
+          app: z.string(),
+          key: z.string(),
+          label: z.string(),
+          value: z.string(),
+          /** What people read instead of `value`: the name of a choice, a tick for a box. */
+          text: z.string().optional(),
+        }),
       ),
     })
     .nullable(),

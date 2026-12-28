@@ -4073,7 +4073,7 @@
   "on_the_home_page": "في الصفحة الرئيسية",
   "on_every_collection_page": "في كل صفحة مجموعة",
   "on_the_page_of_an_order": "في صفحة الطلب، وبعد الشراء أيضًا",
-  "at_the_bottom_of_every_page": "في أسفل كل صفحة",
+  "at_the_bottom_of_every_page": "في أسفل كل صفحة ما عدا صفحة الدفع",
   "this_is_only_a_preview_visitors_see_it": "هذه معاينة. بعد تطبيق التطبيق يراه الزوار في المتجر، في الأماكن المذكورة أدناه.",
   "paused_app_hint": "متوقف مؤقتًا: لا يظهر في القائمة ولا في المتجر، وتبقى بياناته محفوظة. اختر استئناف لفتحه مجددًا.",
   "app_was_updated": "تم التحديث إلى الإصدار {version}",

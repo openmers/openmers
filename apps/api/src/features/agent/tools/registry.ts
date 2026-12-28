@@ -3,6 +3,7 @@ import { maskContacts, redactSecrets } from "@openmers/core"
 import { z } from "zod"
 import type { ToolDef } from "../providers/types"
 import { enforceDraft } from "./draft"
+import { ignoredKeys } from "./ignoredKeys"
 import type { Invoke } from "./invoke"
 import { CUT_MARK, toolParameters, truncate } from "./schema"
 import { captureUndo, readBefore, type UndoRecord } from "./undo"
@@ -147,8 +148,11 @@ export async function invalidCall(tool: AgentTool, args: string): Promise<ToolRe
   }
   if (!(tool.input instanceof z.ZodType)) return null
   const parsed = await tool.input.safeParseAsync(input)
-  if (parsed.success) return null
-  return fail("INVALID_INPUT", withIssues({ message: "invalid input", data: parsed.error }))
+  if (!parsed.success) {
+    return fail("INVALID_INPUT", withIssues({ message: "invalid input", data: parsed.error }))
+  }
+  const ignored = await ignoredKeys(tool.input, input)
+  return ignored ? fail("INVALID_INPUT", ignored) : null
 }
 
 /** Parses and executes one tool call; the caller has already decided whether the risk allows it. */
@@ -170,6 +174,8 @@ async function executeTool(
       "the text is shortened; read the full record with its get tool first",
     )
   }
+  const ignored = await ignoredKeys(tool.input, input)
+  if (ignored) return fail("INVALID_INPUT", ignored)
   if (tool.risk === "write") {
     const guarded = enforceDraft(tool.name, input, canPublish)
     if ("error" in guarded)
