@@ -1,7 +1,7 @@
 import { defineMiddleware } from "astro:middleware"
 import { adminOrigin } from "./lib/adminOrigin"
 import { forwardToApi } from "./lib/apiFetch"
-import { isApiPath } from "./lib/apiPath"
+import { isApiPath, withoutMissingFile } from "./lib/apiPath"
 import { needsNoStore } from "./lib/cacheHeader"
 import { CLOSED_PATH, closedAnswer } from "./lib/closedShop"
 import { isCrossSiteRequest } from "./lib/csrfGuard"
@@ -23,7 +23,10 @@ import { visitorFrom } from "./lib/visitor"
 export const onRequest = defineMiddleware(async (context, next) => {
   const { request } = context
   // Before the guard below: the API has its own, which lets payment providers post back.
-  if (forwardToApi && isApiPath(new URL(request.url).pathname)) return forwardToApi(request)
+  const { pathname } = new URL(request.url)
+  if (forwardToApi && isApiPath(pathname)) {
+    return withoutMissingFile(pathname, await forwardToApi(request))
+  }
   if (isCrossSiteRequest(request)) {
     return new Response("Forbidden", {
       status: 403,
