@@ -168,7 +168,7 @@ describe("Store details", () => {
     expect(await screen.findByText("With their section")).toBeInTheDocument()
     await user.click(screen.getByRole("link", { name: "Page addresses" }))
     const short = await screen.findByRole("switch", { name: "Short addresses" })
-    const example = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value
+    const example = (label: string) => screen.getByText(label).nextElementSibling?.textContent
     expect(example("Product address")).toMatch(/\/products\/red-mug$/)
     expect(example("Redirected address")).toMatch(/[^s]\/red-mug$/)
     await user.click(short)

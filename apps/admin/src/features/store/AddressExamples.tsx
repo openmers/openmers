@@ -1,5 +1,5 @@
 import { sectionName } from "@openmers/contract/shortAddress"
-import { Hint, Input, Label, Text } from "@openmers/ui"
+import { Hint, Text } from "@openmers/ui"
 import { useShopLanguages } from "../../lib/languages"
 import { useShopUrl } from "../../lib/useShopUrl"
 import { m } from "../../paraglide/messages.js"
@@ -26,22 +26,25 @@ export function AddressExamples({ short }: { short: boolean }) {
     },
   ]
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <Text size="small" className="text-muted-foreground">
         {m.addresses_look_like_this()}
       </Text>
-      {examples.map(({ id, label, value, hint }) => (
-        <div key={id} className="flex flex-col gap-1">
-          <Label htmlFor={`address-${id}`}>{label}</Label>
-          <Input
-            id={`address-${id}`}
-            disabled
-            value={value}
-            aria-describedby={hint ? `address-${id}-hint` : undefined}
-          />
-          {hint ? <Hint id={`address-${id}-hint`}>{hint}</Hint> : null}
-        </div>
-      ))}
+      <dl className="flex flex-col gap-3">
+        {examples.map(({ id, label, value, hint }) => (
+          <div key={id} className="flex flex-col">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="text-sm font-medium break-all" dir="ltr">
+              {value}
+            </dd>
+            {hint ? (
+              <dd>
+                <Hint>{hint}</Hint>
+              </dd>
+            ) : null}
+          </div>
+        ))}
+      </dl>
     </div>
   )
 }
