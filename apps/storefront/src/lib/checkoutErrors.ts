@@ -22,6 +22,7 @@ export type CheckoutErrorCode =
   | "phone_code_limit"
   | "quantity_rule"
   | "app_refused"
+  | "coupon_failed"
   | "checkout_failed"
 
 /** Refusals of the address step: the page shows the submitted form again with its fields marked. */
@@ -92,6 +93,7 @@ const CHECKOUT_ERROR_MESSAGES: Record<CheckoutErrorCode, string> = {
   phone_code_limit: "Too many tries. Choose another payment method, or try again tomorrow.",
   quantity_rule: "An item cannot be ordered in this quantity. Check the quantities in your cart.",
   app_refused: "Something is missing in your order. Check the marked fields and try again.",
+  coupon_failed: "That coupon code was not accepted.",
   checkout_failed: "Your order could not be placed. Please try again.",
 }
 

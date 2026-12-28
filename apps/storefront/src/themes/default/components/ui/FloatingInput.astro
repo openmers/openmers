@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from "astro/types"
+import { cn } from "cn"
+import { fieldErrorAria, fieldErrorId } from "../../../../lib/addressFormErrors"
+import Input from "./Input.astro"
+
+/** A field whose name stands inside it and moves up once there is something in it. */
+type Props = Omit<HTMLAttributes<"input">, "class" | "placeholder" | "id" | "name"> & {
+  id: string
+  name: string
+  label: string
+  error?: string
+  class?: string
+}
+const { id, name, label, error, class: own, ...rest } = Astro.props
+---
+
+<div class={cn("min-w-0", own)}>
+  <div class="relative">
+    <Input
+      id={id}
+      name={name}
+      placeholder=" "
+      class="peer h-14 px-3.5 pt-5 pb-1 shadow-none md:text-base"
+      {...fieldErrorAria(name, error)}
+      {...rest}
+    />
+    <label
+      for={id}
+      class="pointer-events-none absolute inset-x-3.5 top-2 truncate text-xs text-muted-foreground transition-all peer-placeholder-shown:top-4.5 peer-placeholder-shown:text-sm peer-autofill:top-2 peer-autofill:text-xs peer-focus:top-2 peer-focus:text-xs"
+    >
+      {label}
+    </label>
+  </div>
+  {error && <p id={fieldErrorId(name)} class="mt-1.5 text-sm text-destructive">{Astro.locals.t(error)}</p>}
+</div>

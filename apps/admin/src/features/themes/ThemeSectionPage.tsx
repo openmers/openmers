@@ -73,6 +73,7 @@ function SectionForm({ section, state }: { section: ThemeSection; state: ThemeSt
       onSave={() => save.mutate()}
     >
       <ThemePreview
+        page={section === "checkout" ? THEME_SECTIONS.checkout.page : undefined}
         // the dark one stands with its colors further down
         settings={appearance === "auto" ? { ...shown, appearance: "light" } : shown}
       />

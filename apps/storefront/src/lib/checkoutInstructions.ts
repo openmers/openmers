@@ -1,3 +1,4 @@
+import type { CheckoutProps } from "./checkoutView"
 import { formatPrice } from "./present"
 import { formatShopDate } from "./shopDate"
 
@@ -29,3 +30,30 @@ export function toInstructionsModel(raw: Record<string, unknown>, lang: string):
         : null,
   }
 }
+
+/** The page after an order that still waits for its money: how to pay, and no form. */
+export const pendingProps = (
+  result: { instructions: Record<string, unknown>; emailed: boolean },
+  lang: string,
+) =>
+  ({
+    idempotencyKey: "",
+    errorMessage: null,
+    fieldErrors: {},
+    checkout: null,
+    edit: null,
+    savedAddresses: [],
+    signInPath: null,
+    state: "pending",
+    instructions: toInstructionsModel(result.instructions, lang),
+    emailed: result.emailed,
+    appFields: [],
+    approval: "none",
+    kept: null,
+    phoneCode: null,
+    refusedField: null,
+    marketingEmail: null,
+    wantsNews: false,
+    billingSaved: false,
+    tip: null,
+  }) satisfies Partial<CheckoutProps>

@@ -1,24 +1,21 @@
 ---
 import { m } from "../../paraglide/messages.js"
 import "./theme.css"
-import { accountPath } from "../../lib/accountRoutes"
 import { adminOrigin } from "../../lib/adminOrigin"
 import { getChannelInfo } from "../../lib/api"
 import { directionOf } from "../../lib/i18n"
-import { marketCookie, marketSwitchHref, pageMarket } from "../../lib/market"
+import { marketCookie, pageMarket } from "../../lib/market"
 import { previewLook } from "../../lib/previewLook"
 import { type Alternate, buildPath } from "../../lib/routes"
-import { searchPath } from "../../lib/searchPage"
 import { loadShell } from "../../lib/shell"
 import type { ShopEvent } from "../../lib/shopEvents"
 import { siteOrigin } from "../../lib/siteOrigin"
 import { absoluteUrl } from "../../lib/structuredData"
 import AppParts from "./components/AppParts.astro"
 import CustomerEvents from "./components/CustomerEvents.astro"
-import MainMenu from "./components/MainMenu.astro"
-import MenuNav from "./components/MenuNav.astro"
+import ShopFooter from "./components/ShopFooter.astro"
+import ShopHeader from "./components/ShopHeader.astro"
 import ThemeLook from "./components/ThemeLook.astro"
-import Input from "./components/ui/Input.astro"
 import VisitBeacon from "./components/VisitBeacon.astro"
 
 type Props = {
@@ -42,6 +39,8 @@ type Props = {
   feedPath?: string
   /** What this page tells the shop's pixels, besides being seen. */
   event?: ShopEvent | null
+  /** Without the top and the bottom of the shop: nothing leads away from a checkout. */
+  bare?: boolean
 }
 const pickEnabled =
   Astro.url.searchParams.get("om_pick") === "1" &&
@@ -60,6 +59,7 @@ const {
   siteName: siteNameProp,
   feedPath,
   event = null,
+  bare = false,
 } = Astro.props
 const { t } = Astro.locals
 
@@ -124,115 +124,27 @@ const others = languages
     >
       {m.skip_to_content()}
     </a>
-    <header class="border-b border-border">
-      <div class="mx-auto flex max-w-(--page-width) flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
-        <a href={buildPath({ lang }, defaultLang)} class="text-base font-medium">
-          {logo ? (
-            <img src={logo} alt={siteName ?? m.store()} class="h-10 w-auto max-w-48 object-contain" />
-          ) : (
-            siteName ?? m.store()
-          )}
-        </a>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <form
-            method="get"
-            action={searchPath(lang, defaultLang)}
-            role="search"
-            class="hidden items-center gap-2 sm:flex"
-          >
-            <Input
-              type="search"
-              name="q"
-              placeholder={m.search()}
-              aria-label={m.search_products()}
-              class="w-36"
-            />
-          </form>
-          <a
-            href={searchPath(lang, defaultLang)}
-            class="text-sm uppercase text-muted-foreground hover:text-foreground sm:hidden"
-          >
-            {m.search()}
-          </a>
-          <a
-            href={buildPath({ lang, section: "cart" }, defaultLang)}
-            class="text-sm uppercase text-muted-foreground hover:text-foreground"
-          >
-            {m.cart()}
-          </a>
-          <a
-            href={accountPath(lang, defaultLang)}
-            class="text-sm uppercase text-muted-foreground hover:text-foreground"
-          >
-            {m.account()}
-          </a>
-          {markets.length > 1 && (
-            <nav aria-label={m.market()} class="flex flex-wrap items-center gap-x-3 gap-y-2">
-              {markets.map((market) => (
-                <a
-                  href={marketSwitchHref(Astro.originPathname, alternates, market)}
-                  aria-current={market.id === activeMarketId ? "true" : undefined}
-                  lang={market.lang}
-                  class="text-sm uppercase text-muted-foreground hover:text-foreground aria-[current=true]:text-foreground aria-[current=true]:underline"
-                >
-                  {Astro.locals.own(market.name)} ({market.currency})
-                </a>
-              ))}
-            </nav>
-          )}
-          {others.length > 0 && (
-            <nav aria-label={m.language()} class="flex items-center gap-3">
-              {others.map((alternate) => (
-                <a
-                  href={alternate.path}
-                  hreflang={alternate.lang}
-                  class="text-sm uppercase text-muted-foreground hover:text-foreground"
-                >
-                  {alternate.lang}
-                </a>
-              ))}
-            </nav>
-          )}
-        </div>
-      </div>
-      {menus.main.length > 0 && (
-        <div class="mx-auto max-w-(--page-width) px-4 pb-4">
-          <MainMenu items={menus.main} label={m.main()} />
-        </div>
-      )}
-    </header>
-    <main id="main" tabindex="-1" class="mx-auto max-w-(--page-width) px-4 py-8 focus:outline-none">
-      <slot />
-      <AppParts place="footer" lang={lang} defaultLang={defaultLang} />
-    </main>
-    {(menus.footer.length > 0 || legalLinks.length > 0 || address || contactEmail) && (
-      <footer class="border-t border-border">
-        <div class="mx-auto flex max-w-(--page-width) flex-col gap-6 px-4 py-8">
-          {menus.footer.length > 0 && <MenuNav items={menus.footer} label={m.footer()} />}
-          {legalLinks.length > 0 && (
-            <nav aria-label={m.legal()} class="flex flex-wrap gap-4">
-              {legalLinks.map((link) => (
-                <a
-                  href={link.href}
-                  class="text-sm text-muted-foreground hover:text-foreground"
-                >
-                  {t(link.label)}
-                </a>
-              ))}
-            </nav>
-          )}
-          {(address || contactEmail) && (
-            <address class="flex flex-col gap-1 text-sm whitespace-pre-line text-muted-foreground not-italic">
-              {address && <span>{address}</span>}
-              {contactEmail && (
-                <a href={`mailto:${contactEmail}`} class="self-start hover:text-foreground">
-                  {contactEmail}
-                </a>
-              )}
-            </address>
-          )}
-        </div>
-      </footer>
+    {bare ? (
+      <main id="main" tabindex="-1" class="focus:outline-none"><slot /></main>
+    ) : (
+      <>
+      <ShopHeader
+        lang={lang}
+        defaultLang={defaultLang}
+        logo={logo}
+        siteName={siteName}
+        menu={menus.main}
+        markets={markets}
+        activeMarketId={activeMarketId}
+        alternates={alternates}
+        others={others}
+      />
+      <main id="main" tabindex="-1" class="mx-auto max-w-(--page-width) px-4 py-8 focus:outline-none">
+        <slot />
+        <AppParts place="footer" lang={lang} defaultLang={defaultLang} />
+      </main>
+      <ShopFooter menu={menus.footer} legalLinks={legalLinks} address={address} contactEmail={contactEmail} />
+      </>
     )}
     {!pickEnabled && <VisitBeacon event={event} />}
     {(info?.customerEvents?.pixels.length ?? 0) > 0 && !pickEnabled && (

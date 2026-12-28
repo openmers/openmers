@@ -4221,5 +4221,17 @@
   "search_fields": "Search fields",
   "click_to_add_at_the_cursor": "Click one to add it where the cursor is.",
   "lists_in_the_text": "Lists that repeat",
-  "returns_and_delivery": "Returns and delivery"
+  "returns_and_delivery": "Returns and delivery",
+  "at_the_start": "At the start",
+  "in_the_middle": "In the middle",
+  "at_the_end": "At the end",
+  "place_of_the_logo": "Place of the logo",
+  "checkout_logo_hint": "The logo comes from Settings → Store details. Without one the shop's name stands there.",
+  "height_of_the_logo": "Height of the logo",
+  "color_of_the_order_summary": "Color of the order summary",
+  "color_of_the_buttons": "Color of the buttons",
+  "on_the_checkout_page": "On the checkout page",
+  "below_the_totals_of_the_checkout": "Below the totals of the checkout",
+  "look_of_the_checkout": "Look of the checkout",
+  "look_of_the_checkout_hint": "Logo, background, order summary and buttons"
 }

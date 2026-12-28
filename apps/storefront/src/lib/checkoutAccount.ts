@@ -37,7 +37,17 @@ export async function fillFromAccount(
     const options = items.map((item) => ({ id: item.id, text: optionText(item) }))
     const picked = items.find((item) => item.id === wanted)
     const fresh = !checkout.address.addressLine1
-    if (!picked && !fresh) return { filled: false, options }
+    const billing = items.find((item) => item.isDefaultBilling)
+    // the billing address is asked last, when the cart has the other one already
+    if (!picked && !fresh) {
+      const { addressLine1, city } = checkout.address
+      const same = billing?.addressLine1 === addressLine1 && billing.city === city
+      if (billing && !same && !checkout.hasBillingAddress) {
+        checkout.billing = toModel(billing, checkout.billing)
+        checkout.hasBillingAddress = true
+      }
+      return { filled: false, options }
+    }
     const shipping = picked ?? items.find((item) => item.isDefaultShipping)
     checkout.email ||= customer.email
     if (shipping) {
@@ -46,7 +56,6 @@ export async function fillFromAccount(
       checkout.address.firstName ||= customer.firstName ?? ""
       checkout.address.lastName ||= customer.lastName ?? ""
     }
-    const billing = items.find((item) => item.isDefaultBilling)
     if (fresh && billing && billing.id !== shipping?.id && !checkout.hasBillingAddress) {
       checkout.billing = toModel(billing, checkout.billing)
       checkout.hasBillingAddress = true

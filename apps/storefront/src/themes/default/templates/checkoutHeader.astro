@@ -1,0 +1,26 @@
+---
+import { getChannelInfo } from "../../../lib/api"
+import { buildPath } from "../../../lib/routes"
+import { m } from "../../../paraglide/messages.js"
+
+/** The logo, where and as big as the shop wants it, and the way into the account or back to the cart. */
+type Props = { lang: string; defaultLang: string; cartPath: string; signInPath: string | null }
+const { lang, defaultLang, cartPath, signInPath } = Astro.props
+const info = await getChannelInfo().catch(() => null)
+const name = info?.name?.trim() || m.store()
+const logo = info?.brand?.logoUrl
+---
+
+<header class="mx-auto flex w-full max-w-xl flex-wrap items-center gap-x-6 gap-y-3 px-4 pt-8 pb-4 lg:me-0 lg:px-8 xl:max-w-2xl xl:px-16">
+  <a href={buildPath({ lang }, defaultLang)} class="ms-(--checkout-logo-before) me-(--checkout-logo-after) text-lg font-medium">
+    {logo ? <img src={logo} alt={name} class="h-(--checkout-logo-height) w-auto max-w-full object-contain" /> : name}
+  </a>
+  {signInPath ? (
+    <p class="text-sm text-muted-foreground">
+      {m.sign_in_question()}
+      <a href={signInPath} class="ms-1 font-medium text-foreground hover:underline">{m.sign_in()}</a>
+    </p>
+  ) : (
+    <a href={cartPath} class="text-sm text-muted-foreground hover:text-foreground">{m.back_to_cart()}</a>
+  )}
+</header>

@@ -1,56 +1,32 @@
 ---
-import type { CheckoutStep } from "../../../lib/checkoutStep"
 import type { CheckoutShippingModel } from "../../../lib/checkoutView"
 import { m } from "../../../paraglide/messages.js"
 import Button from "../components/ui/Button.astro"
-import Card from "../components/ui/Card.astro"
-import Label from "../components/ui/Label.astro"
-import Radio from "../components/ui/Radio.astro"
-import CheckoutSaved from "./checkoutSaved.astro"
+import CheckoutOption from "./checkoutOption.astro"
 
-type Props = { checkoutPath: string; options: CheckoutShippingModel[]; step: CheckoutStep | null }
-const { checkoutPath, options, step } = Astro.props
-const chosen = options.find((option) => option.selected)
+/** The second step: how it is sent. */
+type Props = { checkoutPath: string; options: CheckoutShippingModel[] }
+const { checkoutPath, options } = Astro.props
+const { own } = Astro.locals
 ---
 
-{step === "payment" && chosen ? (
-  <CheckoutSaved
-    title={m.shipping()}
-    lines={[`${chosen.name} · ${chosen.amountText}`, ...(chosen.description ? [chosen.description] : []), ...(chosen.arrivesText ? [chosen.arrivesText] : [])]}
-    editHref={options.length > 1 ? `${checkoutPath}?edit=shipping` : null}
-  />
+{options.length === 0 ? (
+  <p class="text-sm text-muted-foreground">{m.no_shipping_options_are_available()}</p>
 ) : (
-<Card as="section" size="sm" id="shipping">
-  <h2 class="text-base font-medium mb-4">{m.shipping()}</h2>
-  {
-    step === "address" ? (
-      <p class="text-sm text-muted-foreground">{m.save_your_address_first()}</p>
-    ) : options.length === 0 ? (
-      <p class="text-sm text-muted-foreground">{m.no_shipping_options_are_available()}</p>
-    ) : (
-      <form method="post" action={checkoutPath} class="flex flex-col gap-3">
-        <input type="hidden" name="action" value="shipping" />
-        {options.map((option) => (
-          <Label class="leading-snug font-normal">
-            <Radio
-              name="method"
-              value={option.id}
-              checked={option.selected}
-              required
-            />
-            <span class="flex flex-col">
-              <span>{Astro.locals.own(option.name)}</span>
-              {option.description && <span class="text-muted-foreground">{Astro.locals.own(option.description)}</span>}
-              {option.arrivesText && <span class="text-muted-foreground">{option.arrivesText}</span>}
-            </span>
-            <span class="text-muted-foreground">{option.amountText}</span>
-          </Label>
-        ))}
-        <Button type="submit" class="mt-2">
-          {m.save_shipping()}
-        </Button>
-      </form>
-    )
-  }
-</Card>
+  <form method="post" action={checkoutPath} class="flex flex-col gap-8">
+    <input type="hidden" name="action" value="shipping" />
+    <div class="divide-y divide-border overflow-hidden rounded-md border border-input">
+      {options.map((option) => (
+        <CheckoutOption
+          name="method"
+          value={option.id}
+          checked={option.selected}
+          title={own(option.name)}
+          lines={[option.description && own(option.description), option.arrivesText]}
+          end={option.amountText}
+        />
+      ))}
+    </div>
+    <Button type="submit" class="h-14 w-full text-base">{m.continue_to_payment()}</Button>
+  </form>
 )}

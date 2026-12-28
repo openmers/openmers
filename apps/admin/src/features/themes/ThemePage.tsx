@@ -1,6 +1,6 @@
 import { THEME_COLORS } from "@openmers/contract/themeSettings"
 import { Alert, Container, Skeleton } from "@openmers/ui"
-import { Image, Layers, Palette, Type } from "@openmers/ui/icons"
+import { CreditCard, Image, Layers, Palette, Type } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
@@ -10,21 +10,22 @@ import { m } from "../../paraglide/messages.js"
 import { ThemeBuilds } from "./ThemeBuilds"
 import { ThemeDraft } from "./ThemeDraft"
 import { ThemePreview } from "./ThemePreview"
-import { serverErrorMessage } from "./themeForm"
+import { ALL_COLOR_KEYS, serverErrorMessage } from "./themeForm"
 import { THEME_SECTIONS, type ThemeSection } from "./themeSections"
 
-const ICONS = { colors: Palette, text: Type, shape: Layers, layout: Image }
+const ICONS = { colors: Palette, text: Type, shape: Layers, layout: Image, checkout: CreditCard }
 
 /** What a part is set to now, in a few words. */
 function summary(section: ThemeSection, settings: Record<string, unknown>): string {
   const set = THEME_SECTIONS[section].fields.flatMap((field) => {
     const value = settings[field.key]
     if (value === undefined) return []
+    if (field.kind === "color") return `${field.label}: ${value}`
     if (field.kind === "number") return `${field.label}: ${value}${field.unit ?? ""}`
     return `${field.label}: ${field.options.find((one) => one.value === value)?.label ?? value}`
   })
   if (section === "colors") {
-    const own = Object.keys(settings).filter((key) => key.endsWith("Color")).length
+    const own = ALL_COLOR_KEYS.filter((key) => key in settings).length
     if (own > 0) set.push(m.own_colors({ count: own, all: THEME_COLORS.length * 2 }))
   }
   return set.join(" · ") || m.as_the_theme_has_it()

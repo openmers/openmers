@@ -97,7 +97,12 @@ export async function cartView(
       paymentMethods: offeredIn(methods, {
         currency: data.cart.currency,
         defaultCurrency: data.defaultCurrency,
-      }).map((m) => ({ code: m.code, name: m.name, fee: paymentFee(m) })),
+      }).map((m) => ({
+        code: m.code,
+        name: m.name,
+        fee: paymentFee(m),
+        online: m.handler.kind === "hosted",
+      })),
       totals: {
         subtotal: totals.subtotal,
         discount: totals.discount,

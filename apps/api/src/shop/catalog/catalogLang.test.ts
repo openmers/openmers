@@ -12,6 +12,7 @@ describe("shop catalog language", () => {
     expect(await info.json()).toEqual({
       code: "main",
       name: null,
+      currency: "USD",
       country: null,
       type: "b2c",
       defaultLang: "en",

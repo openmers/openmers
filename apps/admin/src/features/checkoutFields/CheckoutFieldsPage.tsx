@@ -11,8 +11,10 @@ import {
   Skeleton,
   toast,
 } from "@openmers/ui"
+import { Palette } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -46,6 +48,14 @@ const MODES: { value: Mode; label: string }[] = [
 export function CheckoutFieldsPage() {
   return (
     <SettingsPage title={m.checkout()}>
+      <LinkRows label={m.look_of_the_checkout()}>
+        <LinkRow
+          link={{ to: "/settings/theme/$section", params: { section: "checkout" } }}
+          icon={Palette}
+          title={m.look_of_the_checkout()}
+          hint={m.look_of_the_checkout_hint()}
+        />
+      </LinkRows>
       <SettingsSection
         title={m.checkout_fields()}
         hint={m.choose_which_optional_address_fields_shoppers_see_at()}

@@ -1,8 +1,11 @@
 import { RpcError } from "@openmers/contract/client"
 import { blamesBillingAddress } from "./addressFormErrors"
 import type { ShopClient } from "./api"
+import { runCartAction } from "./cartActions"
+import { addressInput, billingAddressInput, field } from "./checkoutAddressInput"
 import { readAppFields } from "./checkoutAppFields"
 import { askApproval } from "./checkoutApproval"
+import { saveBilling } from "./checkoutBilling"
 import { appRefusal, type CheckoutErrorCode, mapError } from "./checkoutErrors"
 import { setPickup } from "./checkoutPickup"
 import type { PlacedOrder } from "./checkoutRoutes"
@@ -32,71 +35,9 @@ export type CheckoutActionContext = {
   headers: Record<string, string>
 }
 
-type AddressInput = {
-  firstName?: string
-  lastName?: string
-  company?: string
-  addressLine1: string
-  addressLine2?: string
-  city: string
-  region?: string
-  district?: string
-  postalCode?: string
-  country: string
-  phone?: string
-  taxId?: string
-  taxIdType?: string
-}
-
-/** Optional address fields are omitted when blank, never sent as `""`. */
-const OPTIONAL_ADDRESS_FIELDS = [
-  "firstName",
-  "lastName",
-  "company",
-  "addressLine2",
-  "region",
-  "district",
-  "postalCode",
-  "phone",
-  "taxId",
-  "taxIdType",
-] as const
-
-/** Every billing field, used to tell an untouched section apart from a partially filled one. */
-const BILLING_FIELDS = ["addressLine1", "city", "country", ...OPTIONAL_ADDRESS_FIELDS] as const
-
-function field(formData: FormData, name: string): string {
-  const value = formData.get(name)
-  return typeof value === "string" ? value.trim() : ""
-}
-
 function intField(formData: FormData, name: string): number | undefined {
   const raw = field(formData, name)
   return /^\d+$/.test(raw) ? Number(raw) : undefined
-}
-
-function addressInput(formData: FormData, prefix = ""): AddressInput | null {
-  const read = (name: string) => field(formData, `${prefix}${name}`)
-  const addressLine1 = read("addressLine1")
-  const city = read("city")
-  const country = read("country").toUpperCase()
-  if (!addressLine1 || !city || !/^[A-Z]{2}$/.test(country)) return null
-  const address: AddressInput = { addressLine1, city, country }
-  for (const key of OPTIONAL_ADDRESS_FIELDS) {
-    const value = read(key)
-    if (value) address[key] = value
-  }
-  return address
-}
-
-/**
- * `null`: the section is empty, so billing stays equal to shipping.
- * `"invalid"`: some billing fields are filled but the required address is incomplete.
- */
-function billingAddressInput(formData: FormData): AddressInput | null | "invalid" {
-  const touched = BILLING_FIELDS.some((key) => field(formData, `billing_${key}`) !== "")
-  if (!touched) return null
-  return addressInput(formData, "billing_") ?? "invalid"
 }
 
 /** Only `https:` or localhost `http:` provider URLs are followed (no open redirect to other schemes). */
@@ -193,13 +134,15 @@ async function placeOrder(
     .filter((value): value is string => typeof value === "string")
     .map((value) => value.trim())
     .filter(Boolean)
+  const billing = await saveBilling(formData, api)
+  if (billing.error) return fail(context, billing.error)
   try {
     const result = await api.checkout.reserve({
       paymentMethod,
       ...(company ? { company } : {}),
       ...(note ? { note } : {}),
       ...(consents.length > 0 ? { consents } : {}),
-      ...(version === undefined ? {} : { version }),
+      ...(version === undefined || billing.moved ? {} : { version }),
       ...(total === undefined ? {} : { total }),
       ...(useStoreCredit ? { useStoreCredit: true } : {}),
       ...(phoneCode ? { phoneCode } : {}),
@@ -243,6 +186,10 @@ export async function runCheckoutAction(
     } catch (error) {
       return fail(context, mapError(error, "tip_invalid"))
     }
+  }
+  if (action === "coupon-apply" || action === "coupon-remove") {
+    const location = await runCartAction(formData, api, context.checkoutPath)
+    return { kind: "redirect", location }
   }
   if (action === "requestApproval") return askApproval(formData, api, context)
   if (action === "place") return placeOrder(formData, api, context)

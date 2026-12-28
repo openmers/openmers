@@ -4221,5 +4221,17 @@
   "search_fields": "Alan ara",
   "click_to_add_at_the_cursor": "Tıkladığınız alan imlecin olduğu yere eklenir.",
   "lists_in_the_text": "Tekrarlanan listeler",
-  "returns_and_delivery": "İade ve teslimat"
+  "returns_and_delivery": "İade ve teslimat",
+  "at_the_start": "Başta",
+  "in_the_middle": "Ortada",
+  "at_the_end": "Sonda",
+  "place_of_the_logo": "Logonun yeri",
+  "checkout_logo_hint": "Logo, Ayarlar → Mağaza bilgileri sayfasından gelir. Logo yoksa mağazanın adı yazar.",
+  "height_of_the_logo": "Logonun yüksekliği",
+  "color_of_the_order_summary": "Sipariş özetinin rengi",
+  "color_of_the_buttons": "Düğmelerin rengi",
+  "on_the_checkout_page": "Ödeme sayfasında",
+  "below_the_totals_of_the_checkout": "Ödeme sayfasında toplamların altında",
+  "look_of_the_checkout": "Ödeme sayfasının görünümü",
+  "look_of_the_checkout_hint": "Logo, arka plan, sipariş özeti ve düğmeler"
 }

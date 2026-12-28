@@ -7,43 +7,43 @@ type Props = {
   agreementLinks: { href: string; label: string }[]
   /** What the shopper ticked before the order needed one more answer. */
   ticked: string[]
-  /** Already granted: nothing to ask. `null` for a guest, who agrees with a link in a mail. */
-  marketingEmail: boolean | null
+  /** Asks for news here, because no earlier step did. */
+  askNews: boolean
+  /** The shopper ticked it in the first step. */
+  wantsNews: boolean
+  /** A guest agrees with a link in a mail. */
+  confirmsNews: boolean
 }
-const { agreementLinks, ticked, marketingEmail } = Astro.props
-const { t } = Astro.locals
-// The link sits inside the sentence, at a different place in each language.
+const { agreementLinks, ticked, askNews, wantsNews, confirmsNews } = Astro.props
+const { t, lang } = Astro.locals
+// The links sit inside the sentence, at a different place in each language.
 const [termsBefore, termsAfter] = m.i_agree_to_the({ terms: "{terms}" }).split("{terms}")
+const parts = new Intl.ListFormat(lang).formatToParts(agreementLinks.map(({ label }) => t(label)))
+let index = 0
+const terms = parts.map(({ type, value }) => ({
+  value,
+  href: type === "element" ? agreementLinks[index++]?.href : undefined,
+}))
 ---
-{
-  agreementLinks.length > 0 && (
-    <Label class="items-start leading-snug font-normal">
-      <Checkbox name="consents" value="terms" checked={ticked.includes("terms")} required />
-      <span>
-        {termsBefore}
-        {agreementLinks.map((link, index) => (
-          <>{index > 0 && ", "}<a
-            href={link.href}
-            target="_blank"
-            class="underline underline-offset-4"
-          >{t(link.label)}</a></>
-        ))}{termsAfter}
-      </span>
-    </Label>
-  )
-}
-{
-  marketingEmail !== true && (
-    <Label class="items-start leading-snug font-normal">
-      <Checkbox name="consents" value="marketing_email" checked={ticked.includes("marketing_email")} />
-      <span class="flex flex-col">
-        {m.send_me_marketing_e_mails()}
-        {marketingEmail === null && (
-          <span class="text-muted-foreground">
-            {m.we_will_send_you_a_link_to_confirm()}
-          </span>
-        )}
-      </span>
-    </Label>
-  )
-}
+
+{agreementLinks.length > 0 && (
+  <Label class="items-start leading-snug font-normal">
+    <Checkbox name="consents" value="terms" checked={ticked.includes("terms")} required />
+    <span class="text-muted-foreground">
+      {termsBefore}{terms.map(({ value, href }) =>
+        href ? <a href={href} target="_blank" class="font-medium text-foreground underline underline-offset-4">{value}</a> : value,
+      )}{termsAfter}
+    </span>
+  </Label>
+)}
+{askNews ? (
+  <Label class="items-start leading-snug font-normal">
+    <Checkbox name="consents" value="marketing_email" checked={ticked.includes("marketing_email")} />
+    <span class="flex flex-col text-muted-foreground">
+      {m.email_me_news_and_offers()}
+      {confirmsNews && <span class="text-xs">{m.we_will_send_you_a_link_to_confirm()}</span>}
+    </span>
+  </Label>
+) : (
+  wantsNews && <input type="hidden" name="consents" value="marketing_email" />
+)}

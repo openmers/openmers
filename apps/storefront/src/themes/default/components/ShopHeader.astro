@@ -1,0 +1,105 @@
+---
+import { accountPath } from "../../../lib/accountRoutes"
+import type { getChannelInfo } from "../../../lib/api"
+import { marketSwitchHref } from "../../../lib/market"
+import type { Menus } from "../../../lib/menus"
+import { type Alternate, buildPath } from "../../../lib/routes"
+import { searchPath } from "../../../lib/searchPage"
+import { m } from "../../../paraglide/messages.js"
+import MainMenu from "./MainMenu.astro"
+import Input from "./ui/Input.astro"
+
+/** The top of every page but the checkout. */
+type Props = {
+  lang: string
+  defaultLang: string
+  logo: string | null
+  siteName: string | null
+  menu: Menus["main"]
+  markets: NonNullable<Awaited<ReturnType<typeof getChannelInfo>>["markets"]>
+  activeMarketId: string | undefined
+  alternates: Alternate[]
+  /** The page in the shop's other languages. */
+  others: Alternate[]
+}
+const { lang, defaultLang, logo, siteName, menu, markets, activeMarketId, alternates, others } =
+  Astro.props
+---
+
+<header class="border-b border-border">
+  <div class="mx-auto flex max-w-(--page-width) flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
+    <a href={buildPath({ lang }, defaultLang)} class="text-base font-medium">
+      {logo ? (
+        <img src={logo} alt={siteName ?? m.store()} class="h-10 w-auto max-w-48 object-contain" />
+      ) : (
+        siteName ?? m.store()
+      )}
+    </a>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <form
+        method="get"
+        action={searchPath(lang, defaultLang)}
+        role="search"
+        class="hidden items-center gap-2 sm:flex"
+      >
+        <Input
+          type="search"
+          name="q"
+          placeholder={m.search()}
+          aria-label={m.search_products()}
+          class="w-36"
+        />
+      </form>
+      <a
+        href={searchPath(lang, defaultLang)}
+        class="text-sm uppercase text-muted-foreground hover:text-foreground sm:hidden"
+      >
+        {m.search()}
+      </a>
+      <a
+        href={buildPath({ lang, section: "cart" }, defaultLang)}
+        class="text-sm uppercase text-muted-foreground hover:text-foreground"
+      >
+        {m.cart()}
+      </a>
+      <a
+        href={accountPath(lang, defaultLang)}
+        class="text-sm uppercase text-muted-foreground hover:text-foreground"
+      >
+        {m.account()}
+      </a>
+      {markets.length > 1 && (
+        <nav aria-label={m.market()} class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {markets.map((market) => (
+            <a
+              href={marketSwitchHref(Astro.originPathname, alternates, market)}
+              aria-current={market.id === activeMarketId ? "true" : undefined}
+              lang={market.lang}
+              class="text-sm uppercase text-muted-foreground hover:text-foreground aria-[current=true]:text-foreground aria-[current=true]:underline"
+            >
+              {Astro.locals.own(market.name)} ({market.currency})
+            </a>
+          ))}
+        </nav>
+      )}
+      {others.length > 0 && (
+        <nav aria-label={m.language()} class="flex items-center gap-3">
+          {others.map((alternate) => (
+            <a
+              href={alternate.path}
+              hreflang={alternate.lang}
+              class="text-sm uppercase text-muted-foreground hover:text-foreground"
+            >
+              {alternate.lang}
+            </a>
+          ))}
+        </nav>
+      )}
+    </div>
+  </div>
+  {menu.length > 0 && (
+    <div class="mx-auto max-w-(--page-width) px-4 pb-4">
+      <MainMenu items={menu} label={m.main()} />
+    </div>
+  )}
+</header>

@@ -1,0 +1,48 @@
+---
+import { ChevronDown } from "@openmers/shop-ui/icons"
+import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
+import { countryOptions } from "../../../lib/countries"
+import { m } from "../../../paraglide/messages.js"
+
+/** The country of an address. Where only one is possible there is nothing to ask. */
+type Props = {
+  id: string
+  name: string
+  value: string
+  lang: string
+  required?: boolean
+  only?: readonly string[] | null
+  error?: string
+}
+const { id, name, value, lang, required = false, only = null, error } = Astro.props
+const options = countryOptions(lang, only)
+const selected = value.trim().toUpperCase()
+const [single, ...others] = options
+---
+
+{single && others.length === 0 ? (
+  <input type="hidden" name={name} value={single.code} />
+) : (
+  <div class="min-w-0 sm:col-span-2">
+    <div class="relative">
+      <select
+        id={id}
+        name={name}
+        autocomplete="country"
+        required={required}
+        class="h-14 w-full appearance-none rounded-md border border-input bg-transparent ps-3.5 pe-10 pt-5 pb-1 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+        {...fieldErrorAria(name, error)}
+      >
+        <option value="">{m.select_a_country()}</option>
+        {options.map((option) => (
+          <option value={option.code} selected={option.code === selected}>{option.name}</option>
+        ))}
+      </select>
+      <label for={id} class="pointer-events-none absolute start-3.5 top-2 text-xs text-muted-foreground">
+        {m.country()}
+      </label>
+      <ChevronDown aria-hidden="true" className="pointer-events-none absolute end-3.5 top-5 size-4 text-muted-foreground" />
+    </div>
+    {error && <p id={fieldErrorId(name)} class="mt-1.5 text-sm text-destructive">{Astro.locals.t(error)}</p>}
+  </div>
+)}

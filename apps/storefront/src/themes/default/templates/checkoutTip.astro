@@ -12,8 +12,8 @@ const { checkoutPath, tip } = Astro.props
 const { t } = Astro.locals
 ---
 
-<Card as="section" size="sm" id="tip">
-  <h2 class="text-base font-medium mb-1">{m.add_a_tip()}</h2>
+<Card as="section" size="sm" id="tip" class="shadow-none">
+  <h3 class="text-base font-medium mb-1">{m.add_a_tip()}</h3>
   <p class="mb-4 text-sm text-muted-foreground">{m.show_your_support_for_the_team_it_is()}</p>
   <form method="post" action={checkoutPath} class="flex flex-col gap-3">
     <input type="hidden" name="action" value="tip" />

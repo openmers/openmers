@@ -154,7 +154,7 @@
   "go_to_cart": "Go to cart",
   "good_news_this_item_is_available_now": "Good news: this item is available now.",
   "home": "Home",
-  "i_agree_to_the": "I agree to the {terms}.",
+  "i_agree_to_the": "I have read and agree to the {terms}.",
   "includes_tax": "Includes tax",
   "incorrect_email_or_password": "Incorrect email or password.",
   "invalid_value": "Invalid value.",
@@ -563,5 +563,18 @@
   "image_attached": "Image attached",
   "order_or_more_in_steps_of": "Order {min} or more, in steps of {step}.",
   "order_or_more": "Order {min} or more.",
-  "an_item_cannot_be_ordered_in_this_quantity": "An item cannot be ordered in this quantity. Check the quantities in your cart."
+  "an_item_cannot_be_ordered_in_this_quantity": "An item cannot be ordered in this quantity. Check the quantities in your cart.",
+  "contact_details": "Contact details",
+  "sign_in_question": "Already have an account?",
+  "discount_code": "Discount code",
+  "add_a_discount_code": "Add a discount code",
+  "continue_to_shipping": "Continue to shipping",
+  "continue_to_payment": "Continue to payment",
+  "billing_same_as_shipping": "My billing address is the same as my delivery address",
+  "billing_address_heading": "Billing address",
+  "email_me_news_and_offers": "E-mail me news and offers",
+  "payments_are_secure_and_encrypted": "Payments are secure and encrypted",
+  "card_details_follow_on_a_secure_page": "You enter your card on a secure page after this step.",
+  "add_an_order_note": "Add an order note",
+  "sample_product": "Sample product"
 }

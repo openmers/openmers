@@ -1,0 +1,91 @@
+---
+import { ChevronDown } from "@openmers/shop-ui/icons"
+import type { CheckoutModel } from "../../../lib/checkoutView"
+import { m } from "../../../paraglide/messages.js"
+import AppParts from "../components/AppParts.astro"
+import DiscountRows from "../components/DiscountRows.astro"
+import PersonalizationLines from "../components/PersonalizationLines.astro"
+
+/** What is bought and what it costs. On a phone it opens from a bar that shows the total. */
+type Props = {
+  checkout: CheckoutModel
+  lang: string
+  defaultLang: string
+  parts: { lines: unknown[] }
+}
+const { checkout, lang, defaultLang, parts } = Astro.props
+const { t } = Astro.locals
+const { lines, totals } = checkout.summary
+const rows = [
+  { label: m.shipping(), text: t(totals.shippingText), shown: checkout.needsShipping },
+  { label: m.tax(), text: totals.taxAddedText, shown: totals.taxAddedText !== null },
+  { label: m.tip(), text: totals.tipText, shown: totals.tipText !== null },
+].filter(({ shown }) => shown)
+---
+
+<div class="mx-auto w-full max-w-xl px-4 lg:sticky lg:top-0 lg:mx-0 lg:px-8 lg:py-16 xl:px-16">
+  <h2 class="sr-only">{m.order_summary()}</h2>
+  <input type="checkbox" id="checkout-summary" class="peer sr-only lg:hidden" />
+  <label
+    for="checkout-summary"
+    class="flex cursor-pointer items-center gap-2 py-4 text-sm peer-focus-visible:underline peer-checked:[&_svg]:rotate-180 lg:hidden"
+  >
+    {m.order_summary()}
+    <ChevronDown size={16} aria-hidden="true" />
+    <span class="ms-auto text-base font-semibold">{totals.totalText}</span>
+  </label>
+  <div class="hidden pb-6 peer-checked:block lg:block lg:pb-0">
+    <ul class="flex flex-col gap-5">
+      {lines.map((line) => (
+        <li class="flex items-start gap-4 text-sm">
+          <div class="relative size-16 shrink-0">
+            {line.image ? (
+              <img src={line.image.src} srcset={line.image.srcset} sizes="64px" alt="" class="size-full rounded-md border border-border object-cover" />
+            ) : (
+              <div class="size-full rounded-md border border-border bg-muted" />
+            )}
+            <span class="absolute -end-2 -top-2 grid h-5 min-w-5 place-content-center rounded-full bg-primary px-1 text-xs font-medium text-primary-foreground">
+              <span class="sr-only">{m.quantity()}: </span>{line.quantity}
+            </span>
+          </div>
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="font-medium break-words">{line.name}</span>
+            <PersonalizationLines name={line.name} entries={line.personalization} />
+          </div>
+          <div class="flex shrink-0 flex-col items-end">
+            {line.wasText && line.quantity === 1 && <s class="text-muted-foreground">{line.wasText}</s>}
+            <span>{line.lineTotalText}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <dl class="mt-8 flex flex-col gap-2 border-t border-border pt-6">
+      <div class="flex justify-between gap-4">
+        <dt class="text-muted-foreground">{m.subtotal()}</dt>
+        <dd>{totals.subtotalText}</dd>
+      </div>
+      <DiscountRows cart={checkout.summary} />
+      {rows.map(({ label, text }) => (
+        <div class="flex justify-between gap-4">
+          <dt class="text-muted-foreground">{label}</dt>
+          <dd>{text}</dd>
+        </div>
+      ))}
+      <div class="hidden justify-between" data-checkout-credit-row>
+        <dt class="text-muted-foreground">{m.store_credit()}</dt>
+        <dd data-checkout-credit></dd>
+      </div>
+      <div class="mt-4 flex justify-between gap-4 border-t border-border pt-4 text-xl font-semibold">
+        <dt>{m.total()}</dt>
+        <dd data-checkout-total data-total-minor={totals.totalMinor}>{totals.totalText}</dd>
+      </div>
+      {totals.taxIncludedText && (
+        <div class="flex justify-between gap-4 text-sm text-muted-foreground">
+          <dt>{m.includes_tax()}</dt>
+          <dd>{totals.taxIncludedText}</dd>
+        </div>
+      )}
+    </dl>
+    <AppParts place="checkoutSummary" lang={lang} defaultLang={defaultLang} data={{ cart: parts }} />
+  </div>
+</div>

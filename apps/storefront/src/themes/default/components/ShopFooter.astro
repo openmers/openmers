@@ -1,0 +1,46 @@
+---
+import type { LegalLink } from "../../../lib/legalPages"
+import type { Menus } from "../../../lib/menus"
+import { m } from "../../../paraglide/messages.js"
+import MenuNav from "./MenuNav.astro"
+
+/** The bottom of every page but the checkout. */
+type Props = {
+  menu: Menus["footer"]
+  legalLinks: LegalLink[]
+  address: string | null
+  contactEmail: string | null
+}
+const { menu, legalLinks, address, contactEmail } = Astro.props
+const { t } = Astro.locals
+---
+
+{(menu.length > 0 || legalLinks.length > 0 || address || contactEmail) && (
+  <footer class="border-t border-border">
+    <div class="mx-auto flex max-w-(--page-width) flex-col gap-6 px-4 py-8">
+      {menu.length > 0 && <MenuNav items={menu} label={m.footer()} />}
+      {legalLinks.length > 0 && (
+        <nav aria-label={m.legal()} class="flex flex-wrap gap-4">
+          {legalLinks.map((link) => (
+            <a
+              href={link.href}
+              class="text-sm text-muted-foreground hover:text-foreground"
+            >
+              {t(link.label)}
+            </a>
+          ))}
+        </nav>
+      )}
+      {(address || contactEmail) && (
+        <address class="flex flex-col gap-1 text-sm whitespace-pre-line text-muted-foreground not-italic">
+          {address && <span>{address}</span>}
+          {contactEmail && (
+            <a href={`mailto:${contactEmail}`} class="self-start hover:text-foreground">
+              {contactEmail}
+            </a>
+          )}
+        </address>
+      )}
+    </div>
+  </footer>
+)}

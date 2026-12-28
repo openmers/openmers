@@ -23,6 +23,8 @@ Two rules hold for every app. What visitors see uses `@openmers/shop-ui` and [fo
 | `collection` | Every collection page, below the products | `collection.slug`, `collection.title` |
 | `product` | Every product page, below the cart button | `product.id`, `product.title` |
 | `cart` | Cart page, below the checkout button | `cart.lines` with `variant`, `name`, `quantity`, `personalized` |
+| `checkout` | Checkout, below the steps | `cart.lines`, as in the cart |
+| `checkoutSummary` | Checkout, below the totals | `cart.lines`, as in the cart |
 | `order` | Page of an order, also right after buying | `order.number` |
 | `footer` | Bottom of every page | |
 | `pages` | A page of its own at `/apps/<name>` | `query` |
@@ -36,7 +38,7 @@ Every component also gets `lang`. Parts get `path`, the address of the app's own
 3. The server draws the component once, with the answer as `loaded`. The result is in the page it sends, as plain HTML made of the theme's own parts. The visitor sees your part together with the rest of the page.
 4. In the browser the same component starts again and brings the part to life. It calls `shop.run` to do more, for example after a press.
 
-There is no frame. In the browser your code runs in a [worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API), apart from the page, and tells the page what to show. The page draws it with the parts of the theme. This keeps an app away from cookies, the checkout and the rest of the page.
+There is no frame. In the browser your code runs in a [worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API), apart from the page, and tells the page what to show. The page draws it with the parts of the theme. This keeps an app away from cookies, from what a buyer types into the checkout and from the rest of the page.
 
 ## What is different from a normal web page?
 

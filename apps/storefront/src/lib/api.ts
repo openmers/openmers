@@ -15,6 +15,7 @@ export type ChannelInfo = {
   country?: string | null
   type: "b2c" | "b2b" | "hybrid"
   defaultLang: string
+  currency?: string
   texts?: Record<string, Record<string, string>>
   langs: string[]
   addresses?: ShopAddresses

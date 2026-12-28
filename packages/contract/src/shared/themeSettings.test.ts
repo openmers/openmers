@@ -64,3 +64,19 @@ it("refuses unknown names and wrong values when settings are changed", () => {
     false,
   ])
 })
+
+it("gives the checkout colors and a logo of its own", () => {
+  const { vars } = themeLook({
+    checkoutBackgroundColor: "#0b2239",
+    checkoutButtonColor: "red",
+    checkoutLogoPosition: "center",
+    checkoutLogoHeight: 60,
+  })
+  expect(vars).toEqual({
+    "--checkout-background": "#0b2239",
+    "--checkout-background-foreground": "#fafafa",
+    "--checkout-logo-before": "auto",
+    "--checkout-logo-after": "auto",
+    "--checkout-logo-height": "60px",
+  })
+})

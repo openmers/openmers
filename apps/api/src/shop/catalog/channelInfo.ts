@@ -73,6 +73,7 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
         country: warehouse?.country ?? null,
         type: channel.type,
         defaultLang: channel.defaultLang,
+        currency: channel.defaultCurrency,
         langs: [...channel.langs],
         addresses,
         texts,

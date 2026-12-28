@@ -25,6 +25,14 @@ const COLORS = {
   destructive: ["#e7000b", "#ff6467", "Errors and deleting"],
 } as const
 
+/** Colors of the checkout alone; without one it has those of the shop. */
+export const CHECKOUT_COLORS = {
+  checkoutBackgroundColor: ["--checkout-background", "Behind the steps of the checkout"],
+  checkoutSummaryColor: ["--checkout-summary", "Behind the order summary of the checkout"],
+  checkoutButtonColor: ["--checkout-button", "Buttons, step numbers and ticks of the checkout"],
+} as const
+export const CHECKOUT_LOGO_POSITIONS = ["start", "center", "end"] as const
+
 export type ThemeColor = keyof typeof COLORS
 export const THEME_COLORS = Object.keys(COLORS) as ThemeColor[]
 
@@ -73,6 +81,7 @@ export const THEME_NUMBERS = {
   spacing: [75, 150, 100, "Space around and between things, in percent"],
   pageWidth: [800, 2400, 1152, "Widest the page gets, in pixels"],
   productColumns: [2, 6, 4, "Products side by side on a wide screen"],
+  checkoutLogoHeight: [16, 160, 40, "Height of the logo at the top of the checkout, in pixels"],
 } as const satisfies Record<string, readonly [number, number, number, string]>
 export type ThemeNumber = keyof typeof THEME_NUMBERS
 
@@ -110,6 +119,16 @@ const shape: Record<string, z.ZodType> = {
   imageFit: z
     .enum(THEME_IMAGE_FITS)
     .describe("cover (default) = cut to the shape; contain = the whole picture is shown."),
+  checkoutLogoPosition: z
+    .enum(CHECKOUT_LOGO_POSITIONS)
+    .describe("Where the logo stands at the top of the checkout. Default start."),
+  checkoutLogoHeight: number("checkoutLogoHeight"),
+  ...Object.fromEntries(
+    Object.entries(CHECKOUT_COLORS).map(([key, [, text]]) => [
+      key,
+      hex.describe(`${text}. Its text color follows by itself.`),
+    ]),
+  ),
 }
 export const THEME_SETTING_KEYS = Object.keys(shape)
 
@@ -192,6 +211,18 @@ export function themeLook(stored: unknown): ThemeLook {
   set("--product-columns-tablet", "productColumns", (count: number) => `${Math.min(count, 3)}`)
   set("--product-image", "imageShape", (value: keyof typeof SHAPE) => SHAPE[value])
   set("--product-image-fit", "imageFit", String)
+  set("--checkout-logo-height", "checkoutLogoHeight", (px: number) => `${px}px`)
+  const logo = valid("checkoutLogoPosition")
+  if (logo !== undefined) {
+    vars["--checkout-logo-before"] = logo === "start" ? "0px" : "auto"
+    vars["--checkout-logo-after"] = logo === "end" ? "0px" : "auto"
+  }
+  for (const [key, [name]] of Object.entries(CHECKOUT_COLORS)) {
+    const value = valid(key)
+    if (typeof value !== "string") continue
+    vars[name] = value
+    vars[`${name}-foreground`] = readableOn(value)
+  }
   return {
     appearance: (valid("appearance") as ThemeLook["appearance"] | undefined) ?? "light",
     vars,

@@ -3,241 +3,153 @@ import { checkoutLegalRoles } from "@openmers/contract/client"
 import { checkoutStep } from "../../../lib/checkoutStep"
 import type { CheckoutProps } from "../../../lib/checkoutView"
 import { loadLegalPages } from "../../../lib/legalPages"
-import { buildPath } from "../../../lib/routes"
 import { savedAddressLines } from "../../../lib/savedAddress"
 import { m } from "../../../paraglide/messages.js"
-import DiscountRows from "../components/DiscountRows.astro"
-import PersonalizationLines from "../components/PersonalizationLines.astro"
-import Button from "../components/ui/Button.astro"
-import Card from "../components/ui/Card.astro"
-import Label from "../components/ui/Label.astro"
-import Radio from "../components/ui/Radio.astro"
+import AppParts from "../components/AppParts.astro"
 import Layout from "../Layout.astro"
 import CheckoutAddress from "./checkoutAddress.astro"
-import CheckoutAppFields from "./checkoutAppFields.astro"
 import CheckoutApproval from "./checkoutApproval.astro"
-import CheckoutCompany from "./checkoutCompany.astro"
-import CheckoutConsents from "./checkoutConsents.astro"
+import CheckoutDiscount from "./checkoutDiscount.astro"
+import CheckoutHeader from "./checkoutHeader.astro"
 import CheckoutInstructions from "./checkoutInstructions.astro"
-import CheckoutNote from "./checkoutNote.astro"
-import CheckoutPhoneCode from "./checkoutPhoneCode.astro"
+import CheckoutPayment from "./checkoutPayment.astro"
 import CheckoutPickup from "./checkoutPickup.astro"
-import CheckoutSaved from "./checkoutSaved.astro"
+import CheckoutSection from "./checkoutSection.astro"
 import CheckoutShipping from "./checkoutShipping.astro"
-import CheckoutStoreCredit from "./checkoutStoreCredit.astro"
+import CheckoutSummary from "./checkoutSummary.astro"
 import CheckoutTip from "./checkoutTip.astro"
+import TurkishPlaces from "./turkishPlaces.astro"
 
 type Props = CheckoutProps
-const {
-  lang,
-  defaultLang,
-  canonicalPath,
-  title,
-  description,
-  checkoutPath,
-  cartPath,
-  idempotencyKey,
-  errorMessage,
-  checkout,
-  state,
-  instructions,
-  emailed,
-  appFields,
-  approval,
-  kept,
-  phoneCode,
-  refusedField,
-  marketingEmail,
-} = Astro.props
-const { t } = Astro.locals
-const step = checkout && checkoutStep(checkout, Astro.props.fieldErrors, Astro.props.edit)
-const collected = checkout?.pickup.some((place) => place.chosen) ?? false
-// the street on the cart is the place's, not the shopper's
-const NO_STREET = {
-  addressLine1: "",
-  addressLine2: "",
-  city: "",
-  region: "",
-  district: "",
-  postalCode: "",
+const props = Astro.props
+const { lang, defaultLang, checkoutPath, checkout, errorMessage, phoneCode, tip } = props
+const { t, own } = Astro.locals
+
+const step = checkout && checkoutStep(checkout, props.fieldErrors, props.edit)
+const ORDER = ["address", "shipping", "payment"]
+const stateOf = (name: string) => {
+  const away = ORDER.indexOf(name) - ORDER.indexOf(step ?? "address")
+  return away === 0 ? "now" : away < 0 ? "done" : "later"
 }
+// A collected order holds the address of the place, which is nothing the buyer typed.
+const collected = checkout?.pickup.some((place) => place.chosen) === true
+const shipping = checkout?.shippingOptions.find((option) => option.selected)
+const steps = checkout?.needsShipping ? 3 : 2
 const legalLinks = await loadLegalPages(Astro.request, lang, defaultLang)
 const agreementLinks = checkoutLegalRoles.flatMap((role) =>
   legalLinks.filter((link) => link.role === role),
 )
+// what a buyer wrote on an item is theirs; an app only learns that there is something
+const parts = {
+  lines: (checkout?.summary.lines ?? []).map(({ variant, name, quantity, personalization }) => ({
+    variant,
+    name,
+    quantity,
+    personalized: personalization.length > 0,
+  })),
+}
+/** Each half is a page of its own color: the theme's quiet tones are mixed anew from its two colors. */
+const MAIN =
+  "bg-background text-foreground [--background:var(--checkout-background)] [--foreground:var(--checkout-background-foreground)]"
+const SIDE =
+  "bg-background text-foreground [--background:var(--checkout-summary)] [--foreground:var(--checkout-summary-foreground)]"
+const TONES =
+  "[--card-foreground:var(--foreground)] [--card:var(--background)] [--border:color-mix(in_oklab,var(--foreground)_13%,var(--background))] [--input:color-mix(in_oklab,var(--foreground)_18%,var(--background))] [--muted-foreground:color-mix(in_oklab,var(--foreground)_62%,var(--background))] [--muted:color-mix(in_oklab,var(--foreground)_5%,var(--background))] [--primary-foreground:var(--checkout-button-foreground)] [--primary:var(--checkout-button)]"
 ---
+
 <Layout
-  title={t(title)}
+  title={t(props.title)}
   lang={lang}
   defaultLang={defaultLang}
-  canonicalPath={canonicalPath}
-  description={description}
+  canonicalPath={props.canonicalPath}
+  description={props.description}
   robots="noindex"
   event={checkout?.event}
+  bare
 >
-  <h1 class="text-3xl font-semibold mb-6">{m.checkout()}</h1>
-  {
-    errorMessage && (
-      <p
-        role={phoneCode?.sent ? "status" : "alert"}
-        class:list={[
-          "mb-6 rounded-lg border bg-muted px-4 py-3 text-sm",
-          phoneCode?.sent ? "border-border" : "border-destructive text-destructive",
-        ]}
-      >
-        {t(errorMessage)}
-      </p>
-    )
-  }
-  {
-    state === "pending" && instructions ? (
-      <CheckoutInstructions instructions={instructions} emailed={emailed} />
-    ) : checkout ? (
-      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_20rem]">
-        <div class="flex flex-col gap-8">
-          {step === "address" && checkout.pickup.length > 0 && (
-            <CheckoutPickup
-              checkoutPath={checkoutPath}
-              places={checkout.pickup}
-              email={checkout.email}
-              address={checkout.address}
-              phone={checkout.fields.phone}
-            />
-          )}
-          {step === "address" ? (
-          <CheckoutAddress
-            checkoutPath={checkoutPath}
-            email={checkout.email}
-            address={collected ? { ...checkout.address, ...NO_STREET } : checkout.address}
-            billing={checkout.billing}
-            hasBillingAddress={checkout.hasBillingAddress}
-            fields={checkout.fields} deliveryCountries={checkout.deliveryCountries}
-            lang={lang} errors={Astro.props.fieldErrors} saved={Astro.props.savedAddresses} signInPath={Astro.props.signInPath}
-          />
-          ) : (
-            <CheckoutSaved
-              title={collected ? m.collected_by() : m.contact_and_shipping_address()}
-              lines={[
-                checkout.email,
-                ...savedAddressLines(checkout.address, lang),
-                ...(checkout.hasBillingAddress
-                  ? [`${m.billing_address()}: ${savedAddressLines(checkout.billing, lang).join(", ")}`]
-                  : []),
-              ]}
-              editHref={`${checkoutPath}?edit=address`}
-            />
-          )}
-          <CheckoutShipping checkoutPath={checkoutPath} options={checkout.shippingOptions} step={step} />
-          {step === "payment" && Astro.props.tip && <CheckoutTip checkoutPath={checkoutPath} tip={Astro.props.tip} />}
-          <Card as="section" size="sm" id="payment">
-            <h2 class="text-base font-medium mb-4">{m.payment()}</h2>
-            {
-              step !== "payment" ? (
-                <p class="text-sm text-muted-foreground">
-                  {step === "address" ? m.save_your_address_first() : m.save_your_shipping_choice_first()}
-                </p>
-              ) : approval === "needed" ? (
-                <CheckoutApproval checkoutPath={checkoutPath} companies={checkout.companyOptions} />
-              ) : checkout.paymentMethods.length === 0 ? (
-                <p class="text-sm text-muted-foreground">{m.no_payment_methods_are_available()}</p>
-              ) : (
-                <form method="post" action={checkoutPath} class="flex flex-col gap-3">
-                  <input type="hidden" name="action" value="place" />
-                  <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
-                  <input type="hidden" name="version" value={checkout.version} />
-                  <input type="hidden" name="total" value={checkout.summary.totals.totalMinor} />
-                  {approval === "approved" && <p class="text-sm text-muted-foreground">{m.your_company_approved_this_order()}</p>}
-                  {checkout.companyOptions.length > 0 && <CheckoutCompany options={checkout.companyOptions} />}
-                  {checkout.paymentMethods.map((method) => (
-                    <Label class="leading-snug font-normal">
-                      <Radio name="paymentMethod" value={method.code} checked={kept ? kept.paymentMethod === method.code : checkout.paymentMethods.length === 1} required />
-                      <span>{Astro.locals.own(method.name)}</span>
-                      {method.feeText && (
-                        <span class="text-muted-foreground">{m.service_fee({ amount: method.feeText })}</span>
-                      )}
-                    </Label>
-                  ))}
-                  <CheckoutAppFields fields={appFields} values={kept?.appFields ?? {}} refused={refusedField} />
-                  <CheckoutNote value={kept?.note} />
-                  {checkout.storeCredit && (
-                    <CheckoutStoreCredit available={checkout.storeCredit.available} availableText={checkout.storeCredit.availableText} currency={checkout.currency} lang={lang} />
-                  )}
-                  <CheckoutConsents agreementLinks={agreementLinks} ticked={kept?.consents ?? []} marketingEmail={marketingEmail} />
-                  {phoneCode && <CheckoutPhoneCode />}
-                  <Button type="submit" class="mt-2">
-                    {m.place_order()}
-                  </Button>
-                </form>
-              )
-            }
-          </Card>
-        </div>
-        <Card as="aside" size="sm" class="h-fit">
-          <h2 class="text-base font-medium mb-3">{m.order_summary()}</h2>
-          <ul class="flex flex-col gap-2 text-sm">
-            {checkout.summary.lines.map((line) => (
-              <li class="flex justify-between gap-4">
-                <span class="flex flex-col gap-0.5">
-                  <span>{line.name} × {line.quantity}</span>
-                  <PersonalizationLines name={line.name} entries={line.personalization} />
-                </span>
-                <span>{line.lineTotalText}</span>
-              </li>
+  <div class:list={["flex min-h-screen flex-col lg:grid lg:grid-rows-[auto_1fr]", checkout && "lg:grid-cols-2"]}>
+    <div class:list={[MAIN, TONES]}>
+      <CheckoutHeader lang={lang} defaultLang={defaultLang} cartPath={props.cartPath} signInPath={step === "address" ? props.signInPath : null} />
+    </div>
+    {checkout && (
+      <aside class:list={[SIDE, TONES, "border-y border-border lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-y-0 lg:border-s"]}>
+        <CheckoutSummary checkout={checkout} lang={lang} defaultLang={defaultLang} parts={parts} />
+      </aside>
+    )}
+    <div class:list={[MAIN, TONES, "flex-1"]}>
+      <div class="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-6 pb-10 lg:me-0 lg:px-8 xl:px-16 xl:max-w-2xl">
+        <h1 class="sr-only">{m.checkout()}</h1>
+        {errorMessage && (
+          <p
+            role={phoneCode?.sent ? "status" : "alert"}
+            class:list={[
+              "rounded-md border px-4 py-3 text-sm",
+              phoneCode?.sent ? "border-border" : "border-destructive text-destructive",
+            ]}
+          >
+            {t(errorMessage)}
+          </p>
+        )}
+        {props.state === "pending" && props.instructions ? (
+          <CheckoutInstructions instructions={props.instructions} emailed={props.emailed} />
+        ) : checkout ? (
+          <>
+            {!checkout.summary.prepared && <CheckoutDiscount checkoutPath={checkoutPath} coupons={checkout.summary.coupons} />}
+            <div>
+              <CheckoutSection
+                id="address"
+                number={1}
+                title={m.address()}
+                state={stateOf("address")}
+                editHref={`${checkoutPath}?edit=address`}
+                lines={[checkout.email, ...savedAddressLines(checkout.address, lang)]}
+              >
+                {checkout.pickup.length > 0 && (
+                  <CheckoutPickup
+                    checkoutPath={checkoutPath}
+                    places={checkout.pickup}
+                    email={checkout.email}
+                    address={checkout.address}
+                    phone={checkout.fields.phone}
+                  />
+                )}
+                <CheckoutAddress {...props} checkout={checkout} errors={props.fieldErrors} />
+              </CheckoutSection>
+              {checkout.needsShipping && (
+                <CheckoutSection
+                  id="shipping"
+                  number={2}
+                  title={m.shipping()}
+                  state={stateOf("shipping")}
+                  editHref={checkout.shippingOptions.length > 1 ? `${checkoutPath}?edit=shipping` : null}
+                  lines={shipping ? [`${own(shipping.name)} · ${shipping.amountText}`, shipping.arrivesText ?? ""].filter(Boolean) : []}
+                >
+                  <CheckoutShipping checkoutPath={checkoutPath} options={checkout.shippingOptions} />
+                </CheckoutSection>
+              )}
+              <CheckoutSection id="payment" number={steps} title={m.payment()} state={stateOf("payment")}>
+                {props.approval === "needed" ? (
+                  <CheckoutApproval checkoutPath={checkoutPath} companies={checkout.companyOptions} />
+                ) : (
+                  <>
+                    {tip && <CheckoutTip checkoutPath={checkoutPath} tip={tip} />}
+                    <CheckoutPayment {...props} checkout={checkout} agreementLinks={agreementLinks} collected={collected} />
+                  </>
+                )}
+              </CheckoutSection>
+            </div>
+            {[checkout.address.country, checkout.billing.country].includes("TR") && <TurkishPlaces />}
+            <AppParts place="checkout" lang={lang} defaultLang={defaultLang} data={{ cart: parts }} />
+          </>
+        ) : null}
+        {legalLinks.length > 0 && (
+          <nav aria-label={m.legal()} class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2">
+            {legalLinks.map((link) => (
+              <a href={link.href} class="text-sm text-muted-foreground hover:text-foreground">{t(link.label)}</a>
             ))}
-          </ul>
-          <dl class="mt-4 flex flex-col gap-2 border-t border-border pt-3 text-sm">
-            <div class="flex justify-between">
-              <dt class="text-muted-foreground">{m.subtotal()}</dt>
-              <dd>{checkout.summary.totals.subtotalText}</dd>
-            </div>
-            <DiscountRows cart={checkout.summary} />
-            <div class="flex justify-between">
-              <dt class="text-muted-foreground">{m.shipping()}</dt>
-              <dd>{t(checkout.summary.totals.shippingText)}</dd>
-            </div>
-            {checkout.summary.totals.taxAddedText && (
-              <div class="flex justify-between">
-                <dt class="text-muted-foreground">{m.tax()}</dt>
-                <dd>{checkout.summary.totals.taxAddedText}</dd>
-              </div>
-            )}
-            {checkout.summary.totals.tipText && (
-              <div class="flex justify-between">
-                <dt class="text-muted-foreground">{m.tip()}</dt>
-                <dd>{checkout.summary.totals.tipText}</dd>
-              </div>
-            )}
-            <div class="hidden justify-between" data-checkout-credit-row>
-              <dt class="text-muted-foreground">{m.store_credit()}</dt>
-              <dd data-checkout-credit></dd>
-            </div>
-            <div class="mt-2 flex justify-between border-t border-border pt-2 font-medium">
-              <dt>{m.total()}</dt>
-              <dd data-checkout-total data-total-minor={checkout.summary.totals.totalMinor}>{checkout.summary.totals.totalText}</dd>
-            </div>
-            {checkout.summary.totals.taxIncludedText && (
-              <div class="flex justify-between text-muted-foreground">
-                <dt>{m.includes_tax()}</dt>
-                <dd>{checkout.summary.totals.taxIncludedText}</dd>
-              </div>
-            )}
-          </dl>
-          <a href={cartPath} class="mt-4 inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80">
-            {m.back_to_cart()}
-          </a>
-        </Card>
+          </nav>
+        )}
       </div>
-    ) : null
-  }
-  {
-    legalLinks.length > 0 && (
-      <nav aria-label={m.legal()} class="mt-8 flex flex-wrap gap-4 border-t border-border pt-4">
-        {legalLinks.map((link) => (
-          <a href={link.href} class="text-sm text-muted-foreground hover:text-foreground">
-            {t(link.label)}
-          </a>
-        ))}
-      </nav>
-    )
-  }
+    </div>
+  </div>
 </Layout>

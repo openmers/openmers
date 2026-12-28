@@ -154,7 +154,7 @@
   "go_to_cart": "اذهب إلى السلة",
   "good_news_this_item_is_available_now": "خبر سار: هذا المنتج متوفر الآن.",
   "home": "الرئيسية",
-  "i_agree_to_the": "أوافق على {terms}.",
+  "i_agree_to_the": "قرأت {terms} وأوافق عليها.",
   "includes_tax": "يشمل الضريبة",
   "incorrect_email_or_password": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   "invalid_value": "قيمة غير صالحة.",
@@ -583,5 +583,18 @@
   "image_attached": "تم إرفاق صورة",
   "order_or_more_in_steps_of": "اطلب {min} أو أكثر، بمضاعفات {step}.",
   "order_or_more": "اطلب {min} أو أكثر.",
-  "an_item_cannot_be_ordered_in_this_quantity": "لا يمكن طلب أحد المنتجات بهذه الكمية. تحقق من الكميات في سلتك."
+  "an_item_cannot_be_ordered_in_this_quantity": "لا يمكن طلب أحد المنتجات بهذه الكمية. تحقق من الكميات في سلتك.",
+  "contact_details": "بيانات الاتصال",
+  "sign_in_question": "لديك حساب بالفعل؟",
+  "discount_code": "رمز الخصم",
+  "add_a_discount_code": "أضف رمز خصم",
+  "continue_to_shipping": "المتابعة إلى الشحن",
+  "continue_to_payment": "المتابعة إلى الدفع",
+  "billing_same_as_shipping": "عنوان الفاتورة مطابق لعنوان التوصيل",
+  "billing_address_heading": "عنوان الفاتورة",
+  "email_me_news_and_offers": "أرسل لي الأخبار والعروض بالبريد الإلكتروني",
+  "payments_are_secure_and_encrypted": "المدفوعات آمنة ومشفّرة",
+  "card_details_follow_on_a_secure_page": "تُدخل بيانات بطاقتك في صفحة آمنة بعد هذه الخطوة.",
+  "add_an_order_note": "أضف ملاحظة للطلب",
+  "sample_product": "منتج تجريبي"
 }

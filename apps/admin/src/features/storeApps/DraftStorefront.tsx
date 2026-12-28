@@ -9,6 +9,8 @@ const PLACE_NAMES: Record<AppPlace, () => string> = {
   collection: m.on_every_collection_page,
   product: m.on_every_product_page,
   cart: m.on_the_cart_page,
+  checkout: m.on_the_checkout_page,
+  checkoutSummary: m.below_the_totals_of_the_checkout,
   order: m.on_the_page_of_an_order,
   footer: m.at_the_bottom_of_every_page,
 }

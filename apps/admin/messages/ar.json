@@ -4281,5 +4281,17 @@
   "search_fields": "البحث في الحقول",
   "click_to_add_at_the_cursor": "انقر على حقل لإضافته عند المؤشر.",
   "lists_in_the_text": "قوائم متكررة",
-  "returns_and_delivery": "الإرجاع والتوصيل"
+  "returns_and_delivery": "الإرجاع والتوصيل",
+  "at_the_start": "في البداية",
+  "in_the_middle": "في الوسط",
+  "at_the_end": "في النهاية",
+  "place_of_the_logo": "مكان الشعار",
+  "checkout_logo_hint": "يأتي الشعار من الإعدادات ← تفاصيل المتجر. وبدونه يظهر اسم المتجر.",
+  "height_of_the_logo": "ارتفاع الشعار",
+  "color_of_the_order_summary": "لون ملخص الطلب",
+  "color_of_the_buttons": "لون الأزرار",
+  "on_the_checkout_page": "في صفحة الدفع",
+  "below_the_totals_of_the_checkout": "أسفل المجاميع في صفحة الدفع",
+  "look_of_the_checkout": "مظهر صفحة الدفع",
+  "look_of_the_checkout_hint": "الشعار والخلفية وملخص الطلب والأزرار"
 }

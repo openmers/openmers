@@ -53,7 +53,7 @@ Read a channel's published theme build, rollback target and theme settings.
 
 ## themes.changeSettings
 
-Change the look of the shop in the draft: light and dark colors, fonts, text size, roundness, shadows, spacing, page width, products per row and picture shape. Give only what changes; null brings a default back. Keep text readable on its color. Then give the user the preview link (the shop's address with ?om_theme= and the returned settings as URL-encoded JSON) and, when they agree, call themes_publishSettings with the returned themeId and version.
+Change the look of the shop in the draft: light and dark colors, fonts, text size, roundness, shadows, spacing, page width, products per row, picture shape, and the logo and colors of the checkout. Give only what changes; null brings a default back. Keep text readable on its color. Then give the user the preview link (the shop's address with ?om_theme= and the returned settings as URL-encoded JSON) and, when they agree, call themes_publishSettings with the returned themeId and version.
 
 `POST /rpc/admin/themes/changeSettings` Yetki: `themes:write`
 
@@ -111,6 +111,11 @@ Change the look of the shop in the draft: light and dark colors, fonts, text siz
     productColumns?: number | null
     imageShape?: "square" | "portrait" | "tall" | "landscape" | "original" | null
     imageFit?: "cover" | "contain" | null
+    checkoutLogoPosition?: "start" | "center" | "end" | null
+    checkoutLogoHeight?: number | null
+    checkoutBackgroundColor?: string | null
+    checkoutSummaryColor?: string | null
+    checkoutButtonColor?: string | null
   }
 }
 ```

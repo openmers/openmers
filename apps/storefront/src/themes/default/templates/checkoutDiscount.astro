@@ -1,0 +1,33 @@
+---
+import type { CartModel } from "../../../lib/cartView"
+import { m } from "../../../paraglide/messages.js"
+import Button from "../components/ui/Button.astro"
+import FloatingInput from "../components/ui/FloatingInput.astro"
+
+type Props = { checkoutPath: string; coupons: CartModel["coupons"] }
+const { checkoutPath, coupons } = Astro.props
+---
+
+<section class="flex flex-col gap-3" data-checkout-discount>
+  <h2 class="text-lg">{m.discount_code()}</h2>
+  <form method="post" action={checkoutPath} class="flex gap-3">
+    <input type="hidden" name="action" value="coupon-apply" />
+    <FloatingInput id="checkout-coupon" name="code" label={m.add_a_discount_code()} autocomplete="off" maxlength="64" required class="flex-1" />
+    <Button type="submit" class="h-14 px-8 text-base">{m.apply()}</Button>
+  </form>
+  {coupons.map(({ code }) => (
+    <form method="post" action={checkoutPath} class="flex items-center gap-3 text-sm">
+      <input type="hidden" name="action" value="coupon-remove" />
+      <input type="hidden" name="code" value={code} />
+      <span class="rounded-md bg-muted px-2 py-1 font-medium">{code}</span>
+      <button type="submit" class="cursor-pointer text-muted-foreground underline underline-offset-4" aria-label={`${m.remove()}: ${code}`}>
+        {m.remove()}
+      </button>
+    </form>
+  ))}
+</section>
+<script>
+  // A code reloads the page: what is typed into the address meanwhile must not be lost.
+  import { keepTypedAddress } from "../../../lib/keepTypedAddress"
+  keepTypedAddress()
+</script>

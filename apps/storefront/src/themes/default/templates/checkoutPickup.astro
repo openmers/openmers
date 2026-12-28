@@ -3,7 +3,7 @@ import type { CheckoutAddressModel, CheckoutPickupModel } from "../../../lib/che
 import { m } from "../../../paraglide/messages.js"
 import Button from "../components/ui/Button.astro"
 import Card from "../components/ui/Card.astro"
-import Input from "../components/ui/Input.astro"
+import FloatingInput from "../components/ui/FloatingInput.astro"
 import Label from "../components/ui/Label.astro"
 import Radio from "../components/ui/Radio.astro"
 
@@ -51,7 +51,7 @@ const inputs = [
 ]
 ---
 
-<Card as="details" size="sm" open={places.some((place) => place.chosen)}>
+<Card as="details" size="sm" class="shadow-none" open={places.some((place) => place.chosen)}>
   <summary class="text-base font-medium cursor-pointer">{m.collect_it_yourself()}</summary>
   <form method="post" action={checkoutPath} class="mt-4 flex flex-col gap-3">
     <input type="hidden" name="action" value="pickup" />
@@ -69,23 +69,19 @@ const inputs = [
     {inputs.map((input) => {
       const required = input.name !== "phone" || phone === "required"
       return (
-        <div class="flex flex-col gap-2">
-          <Label for={`pickup-${input.name}`}>
-            {required ? t(input.label) : m.optional({ label: t(input.label) })}
-          </Label>
-          <Input
-            id={`pickup-${input.name}`}
-            name={input.name}
-            type={input.type}
-            autocomplete={input.autocomplete}
-            maxlength={input.max}
-            required={required}
-            value={input.value}
-          />
-        </div>
+        <FloatingInput
+          id={`pickup-${input.name}`}
+          name={input.name}
+          label={required ? t(input.label) : m.optional({ label: t(input.label) })}
+          type={input.type}
+          autocomplete={input.autocomplete}
+          maxlength={input.max}
+          required={required}
+          value={input.value}
+        />
       )
     })}
-    <Button type="submit" class="mt-2">
+    <Button type="submit" class="h-14 w-full text-base">
       {m.collect_it_here()}
     </Button>
   </form>

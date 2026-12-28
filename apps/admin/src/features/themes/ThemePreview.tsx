@@ -4,10 +4,16 @@ import { useShopUrl } from "../../lib/useShopUrl"
 import { m } from "../../paraglide/messages.js"
 
 /** The shop with these settings, which nobody else sees; `om_pick` keeps the visit out of the reports. */
-export function ThemePreview({ settings }: { settings: Record<string, unknown> }) {
+export function ThemePreview({
+  settings,
+  page = "/",
+}: {
+  settings: Record<string, unknown>
+  page?: string
+}) {
   const shop = useShopUrl()
   const look = useDebouncedValue(JSON.stringify(settings), 500)
-  const url = new URL("/", shop)
+  const url = new URL(page, shop)
   url.searchParams.set("om_theme", look)
   const framed = new URL(url)
   framed.searchParams.set("om_pick", "1")

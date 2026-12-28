@@ -57,7 +57,7 @@ export const adminThemesChangeSettings = adminProcedure("themes:write")
     agentTool({
       risk: "write",
       summary:
-        "Change the look of the shop in the draft: light and dark colors, fonts, text size, roundness, shadows, spacing, page width, products per row and picture shape. Give only what changes; null brings a default back. Keep text readable on its color. Then give the user the preview link (the shop's address with ?om_theme= and the returned settings as URL-encoded JSON) and, when they agree, call themes_publishSettings with the returned themeId and version.",
+        "Change the look of the shop in the draft: light and dark colors, fonts, text size, roundness, shadows, spacing, page width, products per row, picture shape, and the logo and colors of the checkout. Give only what changes; null brings a default back. Keep text readable on its color. Then give the user the preview link (the shop's address with ?om_theme= and the returned settings as URL-encoded JSON) and, when they agree, call themes_publishSettings with the returned themeId and version.",
     }),
   )
   .input(z.object({ channelId: channelIdSchema, changes: themeChangesSchema }))

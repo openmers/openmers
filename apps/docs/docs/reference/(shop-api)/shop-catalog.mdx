@@ -139,6 +139,7 @@ No input.
   country: string | null
   type: "b2c" | "b2b" | "hybrid"
   defaultLang: string
+  currency: string
   texts: Record<string, Record<string, string>>
   langs: string[]
   addresses: {
@@ -202,7 +203,7 @@ No input.
       path: string
       title: Record<string, string>
     }[]
-    places: ("home" | "collection" | "product" | "cart" | "order" | "footer")[]
+    places: ("home" | "collection" | "product" | "cart" | "checkout" | "checkoutSummary" | "order" | "footer")[]
     product: boolean
     version: number
     loads: Record<string, string>

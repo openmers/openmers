@@ -14,18 +14,20 @@ import {
   PHONE_CODE_ERRORS,
 } from "./checkoutErrors"
 import { readSubmittedForm } from "./checkoutForm"
-import { toInstructionsModel } from "./checkoutInstructions"
+import { pendingProps } from "./checkoutInstructions"
+import { newsCookie, wantsNews } from "./checkoutNews"
 import { handleReturn } from "./checkoutReturnPage"
+import type { CheckoutReturnProps } from "./checkoutReturnView"
 import {
   type CheckoutKind,
   type CheckoutRoute,
   placedOrderPath,
   resolveCheckoutRoute,
 } from "./checkoutRoutes"
+import { sampleCart } from "./checkoutSample"
 import { toTipModel } from "./checkoutTip"
 import {
   type CheckoutProps,
-  type CheckoutReturnProps,
   companyOptions,
   DEFAULT_CHECKOUT_FIELDS,
   toCheckoutModel,
@@ -105,10 +107,14 @@ async function handleCheckout(
     const formData = await Astro.request.formData()
     const result = await runCheckoutAction(formData, api, context)
     if (result.kind === "redirect") {
-      if (formData.get("action") === "address") await rememberFirstAddress(api, formData)
+      if (formData.get("action") === "address") {
+        await rememberFirstAddress(api, formData)
+        visitor.responseCookies?.push(newsCookie(formData.get("news") === "1"))
+      }
       return { response: redirectWithCookies(visitor, result.location, 303) }
     }
     if (result.kind === "placed") {
+      visitor.responseCookies?.push(newsCookie(false))
       const location = placedOrderPath(route.lang, info.defaultLang, result)
       return { response: redirectWithCookies(visitor, location, 303) }
     }
@@ -123,23 +129,7 @@ async function handleCheckout(
         view: "checkout",
         props: {
           ...base,
-          idempotencyKey: "",
-          errorMessage: null,
-          fieldErrors: {},
-          checkout: null,
-          edit: null,
-          savedAddresses: [],
-          signInPath: null,
-          state: result.kind,
-          instructions: toInstructionsModel(result.instructions, route.lang),
-          emailed: result.emailed,
-          appFields: [],
-          approval: "none",
-          kept: null,
-          phoneCode: null,
-          refusedField: null,
-          marketingEmail: null,
-          tip: null,
+          ...pendingProps(result, route.lang),
         },
       }
     }
@@ -162,6 +152,10 @@ async function handleCheckout(
     companies.length > 0
       ? await api.checkout.cart(company ? { company } : {})
       : { ...(await api.cart.get()), approval: "none" as const }
+  // the admin shows its own look on a cart nobody filled
+  if (!data.cart?.lines.length && Astro.url.searchParams.has("om_theme")) {
+    data.cart = sampleCart(info)
+  }
   try {
     if (data.cart) {
       const credit = await api.account.credit.get({ currency: data.cart.currency })
@@ -186,14 +180,16 @@ async function handleCheckout(
       ? await fillFromAccount(api, checkout, Astro.url.searchParams.get("address"))
       : { filled: false, options: [] }
   if (checkout && !checkout.address.country) checkout.address.country = info.country ?? ""
-  // Only the address form carries the email/address fields; a failed place/shipping step re-renders
-  // the values already saved on the cart instead of blanking them with an order form's fields.
+  // Only the address form carries these; a failed later step shows what is saved on the cart.
   if (checkout && formError && formError.formData.get("action") === "address") {
     const submitted = readSubmittedForm(formError.formData)
     checkout.email = submitted.email
     checkout.address = submitted.address
     checkout.billing = submitted.billing
     checkout.hasBillingAddress = submitted.hasBillingAddress
+  } else if (checkout && formError?.formData.has("billing_city")) {
+    checkout.billing = readSubmittedForm(formError.formData).billing
+    checkout.hasBillingAddress = formError.formData.get("billingSame") !== "1"
   }
   return {
     view: "checkout",
@@ -219,15 +215,15 @@ async function handleCheckout(
       appFields,
       approval: data.approval,
       kept:
-        formError && ORDER_FORM_ERRORS.has(formError.code)
-          ? keepOrderForm(formError.formData)
-          : null,
+        formError?.formData.get("action") === "place" ? keepOrderForm(formError.formData) : null,
       phoneCode:
         formError && PHONE_CODE_ERRORS.has(formError.code)
           ? { sent: formError.code === "phone_code_sent" }
           : null,
       refusedField: formError?.refusal?.field ?? null,
       marketingEmail,
+      billingSaved: Boolean(data.cart.billingAddress),
+      wantsNews: wantsNews(Astro.request.headers, formError?.formData),
       tip: toTipModel(data.cart, info.tipPercents, route.lang),
     },
   }

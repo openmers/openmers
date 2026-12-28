@@ -1,0 +1,36 @@
+---
+import type { CheckoutModel } from "../../../lib/checkoutView"
+import { m } from "../../../paraglide/messages.js"
+import Checkbox from "../components/ui/Checkbox.astro"
+import Label from "../components/ui/Label.astro"
+import CheckoutFieldList from "./checkoutFields.astro"
+
+/** Asks for another address for the invoice once the buyer says that it is not the same. */
+type Props = {
+  checkout: CheckoutModel
+  lang: string
+  errors: Record<string, string>
+  saved: boolean
+}
+const { checkout, lang, errors, saved } = Astro.props
+const { billing, address } = checkout
+---
+
+<div class="group/billing flex flex-col gap-4">
+  {saved && <input type="hidden" name="billingSaved" value="1" />}
+  <Label class="items-start leading-snug font-normal">
+    <Checkbox name="billingSame" value="1" checked={!checkout.hasBillingAddress} />
+    <span>{m.billing_same_as_shipping()}</span>
+  </Label>
+  <div class="flex flex-col gap-4 group-has-[[name=billingSame]:checked]/billing:hidden">
+    <h3 class="text-lg">{m.billing_address_heading()}</h3>
+    <CheckoutFieldList
+      kind="billing"
+      address={{ ...billing, country: billing.country || address.country }}
+      fields={checkout.fields}
+      deliveryCountries={checkout.deliveryCountries}
+      lang={lang}
+      errors={errors}
+    />
+  </div>
+</div>

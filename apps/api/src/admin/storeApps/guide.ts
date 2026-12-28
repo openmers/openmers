@@ -100,7 +100,8 @@ are typed by their name. AppStore, AppRecord, AppEvent, CheckoutInput and Checko
   (a harmless fetch), compares the fields it needs and throws a plain sentence when they changed. The owners are told
   after two failures in a row; after ten the app's events and schedules stop until someone resumes it.
 - storefront shows views to everyone who visits the shop: pages at /apps/<key> (or /apps/<key>/<path>), and
-  one part each at: ${APP_PLACES.join(", ")}. order is the page of an order, also right after buying; footer is the bottom
+  one part each at: ${APP_PLACES.join(", ")}. checkout is below the steps
+  of the checkout, checkoutSummary below its totals; order is the page of an order, also right after buying; footer is the bottom
   of every page. Only the functions listed there can be run by visitors, sixty times a minute each, five seconds at
   most. Anyone can call them with any input: check it, answer only what is public, never list records or other people's
   data. customer answers { id } of the signed-in customer or null; take who asks from there, never from the input. To try

@@ -1,0 +1,26 @@
+---
+import Label from "../components/ui/Label.astro"
+import Radio from "../components/ui/Radio.astro"
+
+/** One choice of a list, such as a way to pay; the list draws the frame around all of them. */
+type Props = {
+  name: string
+  value: string
+  checked: boolean
+  title: string
+  lines?: (string | null | undefined)[]
+  /** Stands at the end, such as a price. */
+  end?: string | null
+}
+const { name, value, checked, title, lines = [], end } = Astro.props
+---
+
+<Label class="items-start gap-3 p-4 leading-snug font-normal has-checked:bg-muted">
+  <Radio name={name} value={value} checked={checked} required />
+  <span class="flex min-w-0 flex-col gap-0.5">
+    <span class="font-medium">{title}</span>
+    {lines.map((line) => line && <span class="text-muted-foreground">{line}</span>)}
+    <slot />
+  </span>
+  {end && <span class="ms-auto shrink-0">{end}</span>}
+</Label>

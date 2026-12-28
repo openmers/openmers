@@ -1,245 +1,78 @@
 ---
-import type { CheckoutFields } from "@openmers/contract"
-import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
-import type { SavedAddressOption } from "../../../lib/checkoutAccount"
-import type { CheckoutAddressModel } from "../../../lib/checkoutView"
-import { COUNTRIES_WITH_REGIONS } from "../../../lib/countries"
-import { placeList } from "../../../lib/turkishDistricts"
+import type { CheckoutProps } from "../../../lib/checkoutView"
 import { m } from "../../../paraglide/messages.js"
 import Button from "../components/ui/Button.astro"
-import Card from "../components/ui/Card.astro"
-import Input from "../components/ui/Input.astro"
+import Checkbox from "../components/ui/Checkbox.astro"
+import FloatingInput from "../components/ui/FloatingInput.astro"
 import Label from "../components/ui/Label.astro"
-import CountrySelect from "./countrySelect.astro"
-import TurkishPlaces from "./turkishPlaces.astro"
+import CheckoutFieldList from "./checkoutFields.astro"
 
-type Props = {
-  checkoutPath: string
-  email: string
-  address: CheckoutAddressModel
-  billing: CheckoutAddressModel
-  hasBillingAddress: boolean
-  fields: CheckoutFields
-  lang: string
-  errors?: Record<string, string>
-  saved: SavedAddressOption[]
-  signInPath: string | null
-  deliveryCountries: string[] | null
+/** The first step: who buys, and where it goes. */
+type Props = Pick<
+  CheckoutProps,
+  "checkoutPath" | "lang" | "savedAddresses" | "marketingEmail" | "wantsNews"
+> & {
+  checkout: NonNullable<CheckoutProps["checkout"]>
+  errors: Record<string, string>
 }
-const {
-  checkoutPath,
-  email,
-  address,
-  billing,
-  hasBillingAddress,
-  fields: checkoutFields,
-  lang,
-  errors = {},
-  saved,
-  signInPath,
-  deliveryCountries,
-} = Astro.props
-const { t } = Astro.locals
-
-// Invoices there carry the buyer's identity or tax number, so it is asked with the address.
-const turkeyOnly = deliveryCountries?.length === 1 && deliveryCountries[0] === "TR"
-const turkey = turkeyOnly || address.country === "TR"
-const turkishPlaces = turkey || billing.country === "TR"
-const allFields: {
-  name: keyof CheckoutAddressModel
-  label: string
-  autocomplete: string
-  required?: boolean
-  maxLength?: number
-  pattern?: string
-}[] = [
-  { name: "firstName", label: "First name", autocomplete: "given-name", required: true },
-  { name: "lastName", label: "Last name", autocomplete: "family-name", required: true },
-  { name: "company", label: "Company", autocomplete: "organization" },
-  { name: "addressLine1", label: "Address", autocomplete: "address-line1", required: true },
-  { name: "addressLine2", label: "Address line 2", autocomplete: "address-line2" },
-  { name: "city", label: "City", autocomplete: "address-level2", required: true },
-  { name: "region", label: "State or region", autocomplete: "address-level1" },
-  { name: "district", label: "District", autocomplete: "address-level3" },
-  { name: "postalCode", label: "Postal code", autocomplete: "postal-code", maxLength: 12 },
-  { name: "phone", label: "Phone", autocomplete: "tel", maxLength: 32 },
-  {
-    name: "taxId",
-    label: turkey ? "Identity or tax number" : "Tax number",
-    autocomplete: "off",
-    maxLength: 50,
-  },
-  { name: "taxIdType", label: "Tax number type", autocomplete: "off", maxLength: 30 },
-]
-
-const CONFIGURABLE: Partial<Record<keyof CheckoutAddressModel, keyof CheckoutFields>> = {
-  company: "company",
-  addressLine2: "addressLine2",
-  region: "state",
-  district: "district",
-  postalCode: "postalCode",
-  phone: "phone",
-  taxId: "taxId",
-  taxIdType: "taxId",
-}
-const modeOf = (name: keyof CheckoutAddressModel) => {
-  const key = CONFIGURABLE[name]
-  return key ? checkoutFields[key] : "optional"
-}
-const visibleFields = allFields.filter(
-  (field) => modeOf(field.name) !== "hidden" && !(turkeyOnly && field.name === "taxIdType"),
-)
-const askTaxId = turkey || checkoutFields.taxId === "required"
-// A shop that delivers to one country without states asks for none, unless the merchant requires it.
-const noRegion =
-  deliveryCountries?.length === 1 && !COUNTRIES_WITH_REGIONS.has(deliveryCountries[0] ?? "")
-const shippingFields = visibleFields
-  .filter((field) => field.name !== "taxIdType" && (field.name !== "taxId" || askTaxId))
-  .map((field) => ({ ...field, required: field.required || modeOf(field.name) === "required" }))
-  .filter((field) => field.name !== "region" || field.required || address.region || !noRegion)
+const { checkoutPath, lang, checkout, errors, savedAddresses, marketingEmail, wantsNews } =
+  Astro.props
+const { address, billing } = checkout
+// the billing address is asked with the payment; until then this form must not lose it
+const kept = checkout.hasBillingAddress ? Object.entries(billing).filter(([, value]) => value) : []
 ---
 
-<Card as="section" size="sm">
-  <h2 class="text-base font-medium mb-4">{m.contact_and_shipping_address()}</h2>
-  {
-    signInPath && (
-      <a
-        href={signInPath}
-        class="mb-4 inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80"
-      >
-        {m.already_have_an_account_sign_in()}
-      </a>
-    )
-  }
-  {
-    saved.length > 1 && (
-      <nav aria-label={m.your_addresses()} class="mb-4 flex flex-wrap gap-2">
-        {saved.map((option) => (
-          <Button variant="outline" size="sm"
+<form method="post" action={checkoutPath} class="flex flex-col gap-8" data-checkout-address>
+  <input type="hidden" name="action" value="address" />
+  {kept.map(([name, value]) => <input type="hidden" name={`billing_${name}`} value={value} />)}
+  <div class="flex flex-col gap-3">
+    <h3 class="mb-1 text-lg">{m.contact_details()}</h3>
+    <FloatingInput
+      id="checkout-email"
+      name="email"
+      type="email"
+      label={m.email()}
+      autocomplete="email"
+      maxlength="254"
+      required
+      value={checkout.email}
+      error={errors.email}
+    />
+    {marketingEmail !== true && (
+      <Label class="items-start leading-snug font-normal text-muted-foreground">
+        <Checkbox name="news" value="1" checked={wantsNews} />
+        <span class="flex flex-col">
+          {m.email_me_news_and_offers()}
+          {marketingEmail === null && <span class="text-xs">{m.we_will_send_you_a_link_to_confirm()}</span>}
+        </span>
+      </Label>
+    )}
+  </div>
+  <div class="flex flex-col gap-4">
+    <h3 class="text-lg">{checkout.needsShipping ? m.delivery_address() : m.billing_address_heading()}</h3>
+    {savedAddresses.length > 1 && (
+      <nav aria-label={m.your_addresses()} class="flex flex-wrap gap-2">
+        {savedAddresses.map((option) => (
+          <Button
+            variant="outline"
+            size="sm"
             href={`${checkoutPath}?edit=address&address=${encodeURIComponent(option.id)}`}
           >
             {option.text}
           </Button>
         ))}
       </nav>
-    )
-  }
-  {turkishPlaces && <TurkishPlaces />}
-  <form method="post" action={checkoutPath} class="flex flex-col gap-3">
-    <input type="hidden" name="action" value="address" />
-    <div class="flex flex-col gap-2">
-      <Label for="checkout-email">{m.email()}</Label>
-      <Input
-        id="checkout-email"
-        name="email"
-        type="email"
-        autocomplete="email"
-        maxlength="254"
-        required
-        value={email}
-       
-        {...fieldErrorAria("email", errors.email)}
-      />
-      {
-        errors.email && (
-          <p id={fieldErrorId("email")} class="text-sm text-destructive">
-            {t(errors.email)}
-          </p>
-        )
-      }
-    </div>
-    {
-      shippingFields.map((field) => (
-        <div class="flex flex-col gap-2">
-          <Label for={`checkout-${field.name}`}>
-            {field.required ? t(field.label) : m.optional({ label: t(field.label) })}
-          </Label>
-          <Input
-            id={`checkout-${field.name}`}
-            name={field.name}
-            type={field.name === "phone" ? "tel" : "text"}
-            autocomplete={field.autocomplete}
-            list={turkishPlaces ? placeList(field.name) : undefined}
-            required={field.required}
-            maxlength={field.maxLength}
-            pattern={field.pattern}
-            value={address[field.name]}
-           
-            {...fieldErrorAria(field.name, errors[field.name])}
-          />
-          {
-            errors[field.name] && (
-              <p id={fieldErrorId(field.name)} class="text-sm text-destructive">
-                {t(errors[field.name])}
-              </p>
-            )
-          }
-        </div>
-      ))
-    }
-    <CountrySelect
-      id="checkout-country"
-      name="country"
-      label={m.country()}
-      value={address.country}
+    )}
+    <CheckoutFieldList
+      kind="shipping"
+      address={address}
+      fields={checkout.fields}
+      deliveryCountries={checkout.deliveryCountries}
       lang={lang}
-      required
-      only={deliveryCountries}
-      error={errors.country}
+      errors={errors}
     />
-    <Card as="details" size="sm"
-     
-      open={hasBillingAddress}
-    >
-      <summary class="cursor-pointer text-sm font-medium">{m.billing_address_is_different()}</summary>
-      <p class="mt-2 text-sm text-muted-foreground">
-        {m.leave_these_fields_empty_to_use_the_shipping()}
-      </p>
-      <div class="mt-3 flex flex-col gap-3">
-        {
-          visibleFields.map((field) => (
-            <div class="flex flex-col gap-2">
-              <Label
-                for={`checkout-billing-${field.name}`}
-              >
-                {t(field.label)}
-              </Label>
-              <Input
-                id={`checkout-billing-${field.name}`}
-                name={`billing_${field.name}`}
-                type={field.name === "phone" ? "tel" : "text"}
-                autocomplete={field.autocomplete}
-                list={turkishPlaces ? placeList(field.name) : undefined}
-                maxlength={field.maxLength}
-                pattern={field.pattern}
-                value={billing[field.name]}
-                {...fieldErrorAria(`billing_${field.name}`, errors[`billing_${field.name}`])}
-              />
-              {
-                errors[`billing_${field.name}`] && (
-                  <p id={fieldErrorId(`billing_${field.name}`)} class="text-sm text-destructive">
-                    {t(errors[`billing_${field.name}`])}
-                  </p>
-                )
-              }
-            </div>
-          ))
-        }
-        <CountrySelect
-          id="checkout-billing-country"
-          name="billing_country"
-          label={m.country()}
-          value={billing.country}
-          lang={lang}
-              error={errors.billing_country}
-        />
-      </div>
-    </Card>
-    <Button
-      type="submit"
-      class="mt-2"
-    >
-      {m.save_address()}
-    </Button>
-  </form>
-</Card>
+  </div>
+  <Button type="submit" class="h-14 w-full text-base">
+    {checkout.needsShipping ? m.continue_to_shipping() : m.continue_to_payment()}
+  </Button>
+</form>

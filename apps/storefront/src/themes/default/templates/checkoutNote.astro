@@ -1,6 +1,5 @@
 ---
 import { m } from "../../../paraglide/messages.js"
-import Label from "../components/ui/Label.astro"
 import Textarea from "../components/ui/Textarea.astro"
 
 type Props = { value?: string }
@@ -8,16 +7,15 @@ const { value = "" } = Astro.props
 // Optional plain-text order note. No JS: it submits with the same "place" form post.
 ---
 
-<div class="flex flex-col gap-2">
-  <Label for="checkout-note">
-    {m.order_note_optional()}
-  </Label>
+<details open={value !== ""}>
+  <summary class="cursor-pointer text-sm underline underline-offset-4">{m.add_an_order_note()}</summary>
   <Textarea
     id="checkout-note"
     name="note"
     rows="3"
     maxlength="5000"
+    class="mt-3"
+    aria-label={m.order_note_optional()}
     placeholder={m.delivery_instructions_gift_message_or_anything_we_should()}
   >{value}</Textarea>
-  <p class="text-sm text-muted-foreground">{m.up_to_5000_characters()}</p>
-</div>
+</details>

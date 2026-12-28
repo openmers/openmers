@@ -23,6 +23,8 @@ Her uygulama için iki kural geçerlidir. Ziyaretçinin gördüğü bölümler `
 | `collection` | Her koleksiyon sayfası, ürünlerin altı | `collection.slug`, `collection.title` |
 | `product` | Her ürün sayfası, sepete ekle düğmesinin altı | `product.id`, `product.title` |
 | `cart` | Sepet sayfası, ödeme düğmesinin altı | `cart.lines` içinde `variant`, `name`, `quantity`, `personalized` |
+| `checkout` | Ödeme sayfası, adımların altı | Sepetteki gibi `cart.lines` |
+| `checkoutSummary` | Ödeme sayfası, toplamların altı | Sepetteki gibi `cart.lines` |
 | `order` | Sipariş sayfası, satın aldıktan hemen sonra da | `order.number` |
 | `footer` | Her sayfanın altı | |
 | `pages` | `/apps/<ad>` adresinde kendi sayfası | `query` |

@@ -102,6 +102,7 @@ export const shopCartView = z.object({
           name: z.string(),
           /** Added to the total when this method is chosen. */
           fee: z.number().int(),
+          online: z.boolean(), // paid on the provider's own page
         }),
       ),
       totals: z.object({

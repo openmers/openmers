@@ -1,5 +1,5 @@
-import { THEME_NUMBERS } from "@openmers/contract/themeSettings"
-import { Hint, Label, NumberInput } from "@openmers/ui"
+import { colorKey, defaultColor, THEME_NUMBERS } from "@openmers/contract/themeSettings"
+import { ColorInput, Hint, Label, NumberInput } from "@openmers/ui"
 import { ChoiceField } from "../../components/ChoiceField"
 import { m } from "../../paraglide/messages.js"
 import type { ThemeField } from "./themeSections"
@@ -41,6 +41,29 @@ export function ThemeFields({
             }}
           />
           {field.hint ? <Hint>{field.hint}</Hint> : null}
+        </div>
+      )
+    }
+    if (field.kind === "color") {
+      const value = settings[field.key]
+      const bad = invalid.includes(field.key)
+      return (
+        <div key={field.key} className="flex flex-col gap-1 sm:w-72">
+          <Label htmlFor={id}>{field.label}</Label>
+          <ColorInput
+            id={id}
+            value={typeof value === "string" ? value : ""}
+            fallback={String(settings[colorKey(field.like)] ?? defaultColor(field.like))}
+            disabled={!canWrite}
+            aria-invalid={bad || undefined}
+            aria-describedby={bad ? `${id}-error` : undefined}
+            onValueChange={(next) => onChange(field.key, next)}
+          />
+          {bad ? (
+            <Hint id={`${id}-error`} variant="error">
+              {m.use_a_hex_color_such_as_rgb_or()}
+            </Hint>
+          ) : null}
         </div>
       )
     }

@@ -1,0 +1,75 @@
+---
+import { Lock } from "@openmers/shop-ui/icons"
+import type { CheckoutProps } from "../../../lib/checkoutView"
+import { m } from "../../../paraglide/messages.js"
+import Button from "../components/ui/Button.astro"
+import CheckoutAppFields from "./checkoutAppFields.astro"
+import CheckoutBilling from "./checkoutBilling.astro"
+import CheckoutCompany from "./checkoutCompany.astro"
+import CheckoutConsents from "./checkoutConsents.astro"
+import CheckoutNote from "./checkoutNote.astro"
+import CheckoutOption from "./checkoutOption.astro"
+import CheckoutPhoneCode from "./checkoutPhoneCode.astro"
+import CheckoutStoreCredit from "./checkoutStoreCredit.astro"
+
+/** The last step: how it is paid, what has to be agreed to, and the button that places the order. */
+type Props = Omit<CheckoutProps, "checkout"> & {
+  checkout: NonNullable<CheckoutProps["checkout"]>
+  agreementLinks: { href: string; label: string }[]
+  /** The order is collected, so there is no delivery address to compare with. */
+  collected: boolean
+}
+const { checkout, checkoutPath, kept, agreementLinks, collected, lang } = Astro.props
+const { own } = Astro.locals
+const methods = checkout.paymentMethods
+const chosen = kept?.paymentMethod ?? (methods.length === 1 ? methods[0]?.code : undefined)
+---
+
+{methods.length === 0 ? (
+  <p class="text-sm text-muted-foreground">{m.no_payment_methods_are_available()}</p>
+) : (
+  <form method="post" action={checkoutPath} class="flex flex-col gap-6">
+    <input type="hidden" name="action" value="place" />
+    <input type="hidden" name="idempotencyKey" value={Astro.props.idempotencyKey} />
+    <input type="hidden" name="version" value={checkout.version} />
+    <input type="hidden" name="total" value={checkout.summary.totals.totalMinor} />
+    {Astro.props.approval === "approved" && <p class="text-sm text-muted-foreground">{m.your_company_approved_this_order()}</p>}
+    {checkout.companyOptions.length > 0 && <CheckoutCompany options={checkout.companyOptions} />}
+    <div class="divide-y divide-border overflow-hidden rounded-md border border-input">
+      {methods.map((method) => (
+        <CheckoutOption
+          name="paymentMethod"
+          value={method.code}
+          checked={chosen === method.code}
+          title={own(method.name)}
+          lines={[method.feeText && m.service_fee({ amount: method.feeText })]}
+        >
+          {method.online && (
+            <span class="hidden text-muted-foreground in-has-checked:inline">{m.card_details_follow_on_a_secure_page()}</span>
+          )}
+        </CheckoutOption>
+      ))}
+    </div>
+    <CheckoutAppFields fields={Astro.props.appFields} values={kept?.appFields ?? {}} refused={Astro.props.refusedField} />
+    {checkout.storeCredit && (
+      <CheckoutStoreCredit available={checkout.storeCredit.available} availableText={checkout.storeCredit.availableText} currency={checkout.currency} lang={lang} />
+    )}
+    <CheckoutNote value={kept?.note} />
+    {!collected && checkout.needsShipping && (
+      <CheckoutBilling checkout={checkout} lang={lang} errors={Astro.props.fieldErrors} saved={Astro.props.billingSaved} />
+    )}
+    <CheckoutConsents
+      agreementLinks={agreementLinks}
+      ticked={kept?.consents ?? []}
+      askNews={collected && Astro.props.marketingEmail !== true}
+      wantsNews={Astro.props.wantsNews && Astro.props.marketingEmail !== true}
+      confirmsNews={Astro.props.marketingEmail === null}
+    />
+    {Astro.props.phoneCode && <CheckoutPhoneCode />}
+    <Button type="submit" class="h-14 w-full text-base">{m.place_order()}</Button>
+    <p class="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+      <Lock size={16} aria-hidden="true" />
+      {m.payments_are_secure_and_encrypted()}
+    </p>
+  </form>
+)}

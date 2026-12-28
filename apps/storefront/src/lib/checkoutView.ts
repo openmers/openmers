@@ -34,7 +34,13 @@ export type CheckoutPickupModel = {
   chosen: boolean
 }
 /** `feeText`: what choosing it adds to the total; `null` for nothing. */
-export type CheckoutPaymentModel = { code: string; name: string; feeText: string | null }
+export type CheckoutPaymentModel = {
+  code: string
+  name: string
+  feeText: string | null
+  /** Paid on the provider's own page. */
+  online: boolean
+}
 
 export type CheckoutCompanyModel = {
   id: string
@@ -75,6 +81,8 @@ export type CheckoutModel = {
   /** Shown only when the signed-in customer has two or more company memberships. */
   companyOptions: CheckoutCompanyModel[]
   version: number
+  /** `false` for a cart of files or gift cards only. */
+  needsShipping: boolean
   fields: CheckoutFields
   event: ShopEvent
 }
@@ -113,21 +121,10 @@ export type CheckoutProps = {
   tip: CheckoutTipModel | null
   /** The signed-in shopper's consent; `null` for a guest. */
   marketingEmail: boolean | null
-}
-
-export type CheckoutReturnStatus = "pending" | "failed" | "not_found"
-
-export type CheckoutReturnProps = {
-  lang: string
-  defaultLang: string
-  canonicalPath: string
-  title: string
-  description: string
-  status: CheckoutReturnStatus
-  reservation: string
-  returnPath: string
-  checkoutPath: string
-  cartPath: string
+  /** Ticked beside the e-mail address in the first step; sent along with the order. */
+  wantsNews: boolean
+  /** The cart holds a billing address of its own. */
+  billingSaved: boolean
 }
 
 const ADDRESS_KEYS = [
@@ -230,9 +227,11 @@ export function toCheckoutModel(
       code: method.code,
       name: method.name,
       feeText: method.fee > 0 ? formatPrice(method.fee, data.currency, lang) : null,
+      online: method.online === true,
     })),
     companyOptions: companyOptions(companies, company),
     version: data.version,
+    needsShipping: data.needsShipping !== false,
     event: cartEvent(data, "checkout_started"),
     fields,
   }

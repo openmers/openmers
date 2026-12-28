@@ -1,0 +1,48 @@
+---
+import { Check } from "@openmers/shop-ui/icons"
+import { cn } from "cn"
+import { m } from "../../../paraglide/messages.js"
+
+/** One numbered step. What stands in it is shown once its turn has come. */
+type Props = {
+  id: string
+  number: number
+  title: string
+  state: "done" | "now" | "later"
+  /** Reopens a finished step; `null` when there is nothing to choose. */
+  editHref?: string | null
+  /** What a finished step holds. */
+  lines?: string[]
+}
+const { id, number, title, state, editHref = null, lines = [] } = Astro.props
+---
+
+<section id={id} class="border-b border-border py-6 last-of-type:border-b-0" aria-current={state === "now" ? "step" : undefined}>
+  <div class="flex items-center gap-4">
+    <span
+      aria-hidden="true"
+      class={cn(
+        "grid size-8 shrink-0 place-content-center rounded-full border border-primary",
+        state === "later" ? "text-foreground" : "bg-primary text-primary-foreground",
+      )}
+    >
+      {state === "done" ? <Check size={16} /> : number}
+    </span>
+    <h2 class={cn("text-xl font-semibold", state === "later" && "text-muted-foreground")}>{title}</h2>
+    {state === "done" && editHref && (
+      <a
+        href={editHref}
+        aria-label={`${m.change()}: ${title}`}
+        class="ms-auto text-sm underline underline-offset-4"
+      >
+        {m.change()}
+      </a>
+    )}
+  </div>
+  {state === "done" && lines.length > 0 && (
+    <div class="mt-3 text-sm text-muted-foreground sm:ps-12">
+      {lines.map((line) => <p class="break-words">{line}</p>)}
+    </div>
+  )}
+  {state === "now" && <div class="mt-6 flex flex-col gap-8 sm:ps-12"><slot /></div>}
+</section>

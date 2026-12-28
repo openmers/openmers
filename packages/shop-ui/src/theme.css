@@ -68,6 +68,15 @@
   --text-root: 1;
   --tracking-body: 0em;
   --shadow-strength: 1;
+  --checkout-background: var(--background);
+  --checkout-background-foreground: var(--foreground);
+  --checkout-summary: var(--muted);
+  --checkout-summary-foreground: var(--foreground);
+  --checkout-button: var(--primary);
+  --checkout-button-foreground: var(--primary-foreground);
+  --checkout-logo-height: 40px;
+  --checkout-logo-before: 0px;
+  --checkout-logo-after: auto;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);

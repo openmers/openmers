@@ -17,7 +17,7 @@ export type ThemeBuild = NonNullable<ThemeState["publishedBuild"]>
 
 /** The colors most shops set; a launch can change these for its time. */
 export const MAIN_COLORS = ["primary", "accent", "background", "foreground"] as const
-const ALL_COLOR_KEYS = [false, true].flatMap((dark) =>
+export const ALL_COLOR_KEYS = [false, true].flatMap((dark) =>
   THEME_COLORS.map((color) => colorKey(color, dark)),
 )
 const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
