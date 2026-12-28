@@ -596,5 +596,6 @@
   "payments_are_secure_and_encrypted": "المدفوعات آمنة ومشفّرة",
   "card_details_follow_on_a_secure_page": "تُدخل بيانات بطاقتك في صفحة آمنة بعد هذه الخطوة.",
   "add_an_order_note": "أضف ملاحظة للطلب",
-  "sample_product": "منتج تجريبي"
+  "sample_product": "منتج تجريبي",
+  "country_of_the_phone_number": "بلد رقم الهاتف"
 }

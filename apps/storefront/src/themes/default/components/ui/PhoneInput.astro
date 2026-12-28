@@ -1,0 +1,53 @@
+---
+import { ChevronDown } from "@openmers/shop-ui/icons"
+import type { HTMLAttributes } from "astro/types"
+import { cn } from "cn"
+import { fieldErrorAria, fieldErrorId } from "../../../../lib/addressFormErrors"
+import { flagUrl } from "../../../../lib/flags"
+import { m } from "../../../../paraglide/messages.js"
+import Input from "./Input.astro"
+
+/** A phone number with the flag of its country, grouped while it is typed. Without scripts it is a plain field. */
+type Props = Omit<HTMLAttributes<"input">, "class" | "placeholder" | "type" | "id" | "name"> & {
+  id: string
+  name: string
+  /** Stands inside the field; without one the form has a label of its own above it. */
+  label?: string
+  /** Where a number without a country code is from. */
+  country: string
+  error?: string
+  class?: string
+}
+const { id, name, label, country, error, class: own, ...rest } = Astro.props
+const code = country.toUpperCase()
+---
+
+<div class={cn("min-w-0", own)}>
+  <div class="relative" data-phone data-invalid={m.enter_a_valid_phone_number()}>
+    {label && <label for={id} class="pointer-events-none absolute inset-x-3.5 top-2 truncate text-xs text-muted-foreground">{label}</label>}
+    <Input
+      id={id}
+      name={name}
+      type="tel"
+      dir="ltr"
+      class={cn("pl-16 rtl:text-right", label && "h-14 pt-5 pr-3.5 pb-1 shadow-none md:text-base")}
+      {...fieldErrorAria(name, error)}
+      {...rest}
+    />
+    <div class={cn("absolute left-3.5 flex h-5 items-center gap-1", label ? "bottom-2" : "top-2")}>
+      <img src={flagUrl(code)} hidden={!flagUrl(code)} alt="" width="24" height="16" class="h-4 w-6 rounded-xs object-cover" />
+      <ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
+      <select aria-label={m.country_of_the_phone_number()} class="absolute -inset-1 cursor-pointer opacity-0 [&:focus-visible+span]:ring-3">
+        <option value={code} selected>{code}</option>
+      </select>
+      <span aria-hidden="true" class="pointer-events-none absolute -inset-1 rounded-sm ring-ring/50"></span>
+    </div>
+  </div>
+  {error && label && <p id={fieldErrorId(name)} class="mt-1.5 text-sm text-destructive">{Astro.locals.t(error)}</p>}
+</div>
+<script>
+  // the rules of every country are big: the page does not wait for them
+  if (document.querySelector("[data-phone]")) {
+    import("../../../../lib/phoneFields").then(({ installPhoneFields }) => installPhoneFields())
+  }
+</script>

@@ -5,6 +5,7 @@ import Button from "../components/ui/Button.astro"
 import Card from "../components/ui/Card.astro"
 import FloatingInput from "../components/ui/FloatingInput.astro"
 import Label from "../components/ui/Label.astro"
+import PhoneInput from "../components/ui/PhoneInput.astro"
 import Radio from "../components/ui/Radio.astro"
 
 // Collecting the order asks for a name only; the address form below is for what is sent.
@@ -68,17 +69,19 @@ const inputs = [
     ))}
     {inputs.map((input) => {
       const required = input.name !== "phone" || phone === "required"
-      return (
-        <FloatingInput
-          id={`pickup-${input.name}`}
-          name={input.name}
-          label={required ? t(input.label) : m.optional({ label: t(input.label) })}
-          type={input.type}
-          autocomplete={input.autocomplete}
-          maxlength={input.max}
-          required={required}
-          value={input.value}
-        />
+      const shown = {
+        id: `pickup-${input.name}`,
+        name: input.name,
+        label: required ? t(input.label) : m.optional({ label: t(input.label) }),
+        autocomplete: input.autocomplete,
+        maxlength: input.max,
+        required,
+        value: input.value,
+      }
+      return input.name === "phone" ? (
+        <PhoneInput {...shown} country={address.country} />
+      ) : (
+        <FloatingInput {...shown} type={input.type} />
       )
     })}
     <Button type="submit" class="h-14 w-full text-base">

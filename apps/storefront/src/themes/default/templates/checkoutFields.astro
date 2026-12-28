@@ -5,6 +5,7 @@ import type { CheckoutAddressModel } from "../../../lib/checkoutView"
 import { placeList } from "../../../lib/turkishDistricts"
 import { m } from "../../../paraglide/messages.js"
 import FloatingInput from "../components/ui/FloatingInput.astro"
+import PhoneInput from "../components/ui/PhoneInput.astro"
 import CheckoutCountry from "./checkoutCountry.astro"
 
 /** The fields of the delivery or of the billing address, two beside each other where they are short. */
@@ -22,6 +23,7 @@ const billing = kind === "billing"
 const prefix = billing ? "billing_" : ""
 const idPrefix = billing ? "checkout-billing-" : "checkout-"
 const turkish = address.country === "TR"
+const only = deliveryCountries?.length === 1 ? deliveryCountries[0] : undefined
 ---
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -34,19 +36,22 @@ const turkish = address.country === "TR"
     only={billing ? null : deliveryCountries}
     error={errors[`${prefix}country`]}
   />
-  {addressFields({ kind, address, fields, deliveryCountries }).map((field) => (
-    <FloatingInput
-      id={`${idPrefix}${field.name}`}
-      name={`${prefix}${field.name}`}
-      label={field.required ? t(field.label) : m.optional({ label: t(field.label) })}
-      class={field.wide ? "sm:col-span-2" : undefined}
-      type={field.name === "phone" ? "tel" : "text"}
-      autocomplete={field.autocomplete === "off" ? "off" : `${kind} ${field.autocomplete}`}
-      list={turkish ? placeList(field.name) : undefined}
-      required={field.required && !billing}
-      maxlength={field.maxLength}
-      value={address[field.name]}
-      error={errors[`${prefix}${field.name}`]}
-    />
-  ))}
+  {addressFields({ kind, address, fields, deliveryCountries }).map((field) => {
+    const shown = {
+      id: `${idPrefix}${field.name}`,
+      name: `${prefix}${field.name}`,
+      label: field.required ? t(field.label) : m.optional({ label: t(field.label) }),
+      class: field.wide ? "sm:col-span-2" : undefined,
+      autocomplete: field.autocomplete === "off" ? "off" : `${kind} ${field.autocomplete}`,
+      required: field.required && !billing,
+      maxlength: field.maxLength,
+      value: address[field.name],
+      error: errors[`${prefix}${field.name}`],
+    }
+    return field.name === "phone" ? (
+      <PhoneInput {...shown} country={address.country || only || ""} />
+    ) : (
+      <FloatingInput {...shown} list={turkish ? placeList(field.name) : undefined} />
+    )
+  })}
 </div>

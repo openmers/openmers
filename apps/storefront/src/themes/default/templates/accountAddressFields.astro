@@ -5,6 +5,7 @@ import { placeList } from "../../../lib/turkishDistricts"
 import { m } from "../../../paraglide/messages.js"
 import Input from "../components/ui/Input.astro"
 import Label from "../components/ui/Label.astro"
+import PhoneInput from "../components/ui/PhoneInput.astro"
 import CountrySelect from "./countrySelect.astro"
 import TurkishPlaces from "./turkishPlaces.astro"
 
@@ -48,19 +49,29 @@ const fields: {
       <Label for={`${idPrefix}-${field.name}`}>
         {t(field.label)}
       </Label>
-      <Input
-        id={`${idPrefix}-${field.name}`}
-        name={field.name}
-        type={field.name === "phone" ? "tel" : "text"}
-        autocomplete={field.autocomplete}
-        list={form.country === "TR" ? placeList(field.name) : undefined}
-        required={field.required}
-        maxlength={field.maxLength}
-        pattern={field.pattern}
-        value={form[field.name]}
-       
-        {...fieldErrorAria(field.name, errors[field.name])}
-      />
+      {field.name === "phone" ? (
+        <PhoneInput
+          id={`${idPrefix}-phone`}
+          name="phone"
+          country={form.country}
+          autocomplete="tel"
+          maxlength={field.maxLength}
+          value={form.phone}
+          error={errors.phone}
+        />
+      ) : (
+        <Input
+          id={`${idPrefix}-${field.name}`}
+          name={field.name}
+          autocomplete={field.autocomplete}
+          list={form.country === "TR" ? placeList(field.name) : undefined}
+          required={field.required}
+          maxlength={field.maxLength}
+          pattern={field.pattern}
+          value={form[field.name]}
+          {...fieldErrorAria(field.name, errors[field.name])}
+        />
+      )}
       {
         errors[field.name] && (
           <p id={fieldErrorId(field.name)} class="text-sm text-destructive">

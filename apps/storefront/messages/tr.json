@@ -531,5 +531,6 @@
   "payments_are_secure_and_encrypted": "Ödemeler güvenli ve şifrelidir",
   "card_details_follow_on_a_secure_page": "Kart bilgilerini bu adımdan sonra güvenli sayfada girersin.",
   "add_an_order_note": "Sipariş notu ekle",
-  "sample_product": "Örnek ürün"
+  "sample_product": "Örnek ürün",
+  "country_of_the_phone_number": "Telefon numarasının ülkesi"
 }

@@ -576,5 +576,6 @@
   "payments_are_secure_and_encrypted": "Payments are secure and encrypted",
   "card_details_follow_on_a_secure_page": "You enter your card on a secure page after this step.",
   "add_an_order_note": "Add an order note",
-  "sample_product": "Sample product"
+  "sample_product": "Sample product",
+  "country_of_the_phone_number": "Country of the phone number"
 }

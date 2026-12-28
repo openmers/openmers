@@ -6,7 +6,8 @@ export function keepTypedAddress(): void {
   const fields = [...(form?.elements ?? [])].filter(
     (field): field is HTMLInputElement | HTMLSelectElement =>
       (field instanceof HTMLInputElement && field.type !== "hidden") ||
-      field instanceof HTMLSelectElement,
+      // the one without a name only helps with the phone number
+      (field instanceof HTMLSelectElement && field.name !== ""),
   )
   const saved = sessionStorage.getItem(KEY)
   sessionStorage.removeItem(KEY)
