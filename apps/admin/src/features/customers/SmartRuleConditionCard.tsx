@@ -24,7 +24,7 @@ import {
 const OPERATOR_LABELS: Record<string, string> = {
   ">=": m.at_least(),
   "<=": m.at_most(),
-  "=": "exactly",
+  "=": m.exactly(),
   within_days: m.in_the_last_days(),
   older_than_days: m.more_than_days_ago(),
   in: m.is_one_of(),

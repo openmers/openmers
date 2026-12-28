@@ -1116,6 +1116,7 @@
   "add_a_condition_to_this_group": "Add a condition to this group.",
   "at_least": "at least",
   "at_most": "at most",
+  "exactly": "exactly",
   "in_the_last_days": "in the last (days)",
   "more_than_days_ago": "more than (days) ago",
   "is_one_of": "is one of",
