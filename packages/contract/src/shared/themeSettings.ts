@@ -36,8 +36,9 @@ export const defaultColor = (color: ThemeColor, dark = false): string => COLORS[
 
 /** Font families that every device has some of; only Inter is sent along. Nothing is asked of other sites. */
 const FONTS = {
+  system:
+    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue"',
   inter: "InterVariable, Inter",
-  system: "system-ui",
   humanist: 'Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans"',
   geometric: 'Avenir, Montserrat, Corbel, "URW Gothic"',
   rounded: 'ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, "Arial Rounded MT Bold"',
@@ -96,7 +97,7 @@ const shape: Record<string, z.ZodType> = {
   ...colorShape(true),
   font: z
     .enum(THEME_FONTS)
-    .describe("Font of the text. Default inter. The others use what the visitor's device has."),
+    .describe("Font of the text. Default system. All but inter use what the visitor's device has."),
   headingFont: z.enum(THEME_FONTS).describe("Font of the headings; without it, that of the text."),
   fontSize: number("fontSize"),
   letterSpacing: number("letterSpacing"),
@@ -174,8 +175,11 @@ export function themeLook(stored: unknown): ThemeLook {
     const value = valid(key)
     if (value !== undefined) vars[name] = css(value as never)
   }
-  const family = (font: keyof typeof FONTS) =>
-    `${FONTS[font]}, "Noto Sans Arabic Variable", ${font === "mono" ? "monospace" : SERIFS.includes(font) ? "serif" : "sans-serif"}`
+  const family = (font: keyof typeof FONTS) => {
+    // the theme's own font, to the letter as in theme.css
+    if (font === "system") return `${FONTS.system}, sans-serif`
+    return `${FONTS[font]}, "Noto Sans Arabic Variable", ${font === "mono" ? "monospace" : SERIFS.includes(font) ? "serif" : "sans-serif"}`
+  }
   set("--font-body", "font", family)
   set("--font-heading", "headingFont", family)
   set("--text-root", "fontSize", (px: number) => `${px / 16}`)

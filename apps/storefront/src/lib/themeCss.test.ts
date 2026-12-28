@@ -57,4 +57,6 @@ it("has a setting for every color the shop's parts use, and only for those", () 
   const own = THEME_COLORS.map((color) => color.replace(/[A-Z]/g, (l) => `-${l.toLowerCase()}`))
   expect(own.sort()).toEqual(names.sort())
   expect(THEME_SETTING_KEYS).toContain(colorKey("primaryForeground", true))
+  // the default font and the choice of it are the same
+  expect(root).toContain(`--font-body:\n    ${themeLook({ font: "system" }).vars["--font-body"]};`)
 })

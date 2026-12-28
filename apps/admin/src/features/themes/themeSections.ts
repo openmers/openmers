@@ -68,7 +68,7 @@ const text: ThemeField[] = [
     kind: "choice",
     key: "font",
     label: m.font_of_the_text(),
-    usual: "inter",
+    usual: "system",
     options: fonts,
     hint: m.font_hint(),
   },
