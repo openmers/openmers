@@ -19,7 +19,10 @@ export function RichTextEditor({ variables, ...rest }: RichTextEditorProps) {
   const field = (
     <Editor
       ref={editor}
-      className={variables && "min-w-0 flex-1 [&_.tiptap]:min-h-96"}
+      className={
+        variables &&
+        "min-w-0 @2xl:h-136 @2xl:max-h-none @2xl:flex-1 [&_.tiptap]:min-h-96 @2xl:[&_.tiptap]:min-h-full"
+      }
       variables={variables}
       imageAccept={IMAGE_ACCEPT}
       onUploadImage={uploadEditorImage}
@@ -29,7 +32,7 @@ export function RichTextEditor({ variables, ...rest }: RichTextEditorProps) {
   if (!variables || rest.disabled) return field
   return (
     <div className="@container">
-      <div className="flex flex-col gap-3 @2xl:flex-row @2xl:items-start">
+      <div className="flex flex-col gap-3 @2xl:flex-row">
         {field}
         <VariableList
           variables={variables}

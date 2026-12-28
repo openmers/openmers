@@ -37,7 +37,7 @@ export type RichTextEditorProps = {
 const NO_VARIABLES: readonly TextVariable[] = []
 
 const TEXT_CLASS = [
-  "max-h-[60svh] overflow-y-auto [scrollbar-width:thin] *:min-h-40 *:px-4 *:pt-1 *:pb-4 *:outline-none",
+  "min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin] *:min-h-40 *:px-4 *:pt-1 *:pb-4 *:outline-none",
   "[&_.is-editor-empty:first-child]:before:pointer-events-none [&_.is-editor-empty:first-child]:before:float-start [&_.is-editor-empty:first-child]:before:h-0 [&_.is-editor-empty:first-child]:before:text-placeholder [&_.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
   "[&_p]:my-1 [&_h1]:mt-3 [&_h1]:text-xl [&_h1]:font-medium [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-medium [&_h3]:mt-2 [&_h3]:text-base [&_h3]:font-medium [&_h4]:mt-2 [&_h4]:font-medium",
   "[&_a]:text-link [&_a]:underline [&_ol]:list-decimal [&_ol]:ps-5 [&_ul]:list-disc [&_ul]:ps-5",
@@ -137,16 +137,16 @@ export function RichTextEditor({
   )
 
   return (
-    <div ref={box} className={cn("relative", className)}>
+    <div ref={box} className={cn("relative flex max-h-[70svh] flex-col", className)}>
       <div
         data-slot="rich-text-editor"
         data-disabled={disabled || undefined}
-        className="squircle w-full overflow-hidden rounded-(--radius-card) bg-card text-sm shadow-(--elevation-card) transition-shadow duration-100 has-[.tiptap:focus]:shadow-(--elevation-input-focus) data-disabled:bg-muted data-disabled:text-muted-foreground"
+        className="squircle flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-(--radius-card) bg-card text-sm shadow-(--elevation-card) transition-shadow duration-100 has-[.tiptap:focus]:shadow-(--elevation-input-focus) data-disabled:bg-muted data-disabled:text-muted-foreground"
       >
         <div
           role="toolbar"
           aria-label={m.formatting()}
-          className="flex min-h-11 flex-wrap items-center gap-0.5 px-3 py-1.5 text-muted-foreground"
+          className="flex min-h-11 shrink-0 flex-wrap items-center gap-0.5 px-3 py-1.5 text-muted-foreground"
         >
           {source ? null : (
             <Tools
@@ -173,7 +173,7 @@ export function RichTextEditor({
             disabled={disabled}
             value={value}
             onChange={onChange}
-            className="rounded-none focus-within:shadow-none"
+            className="flex-1 rounded-none focus-within:shadow-none"
           />
         ) : (
           <EditorContent editor={editor} className={TEXT_CLASS} />

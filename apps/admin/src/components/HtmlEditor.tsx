@@ -46,13 +46,13 @@ export function HtmlEditor({
   }
   return (
     <div className="@container">
-      <div className="flex flex-col gap-3 @2xl:flex-row @2xl:items-start">
+      <div className="flex flex-col gap-3 @2xl:flex-row">
         <CodeEditor
           ref={field}
           id={id}
           language="html"
           maxLength={100_000}
-          className="min-h-128 flex-1"
+          className="min-h-128 @2xl:h-136 @2xl:flex-1"
           value={value}
           disabled={disabled}
           onChange={onChange}
