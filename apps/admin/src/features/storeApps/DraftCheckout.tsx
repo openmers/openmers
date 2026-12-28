@@ -12,6 +12,12 @@ import {
 import { m } from "../../paraglide/messages.js"
 import type { DraftReview } from "./types"
 
+const PLACES = {
+  contact: m.below_the_e_mail_address(),
+  address: m.at_the_end_of_the_address(),
+  payment: m.below_the_payment_methods(),
+}
+
 const CHOICES = { stop: m.stop_the_order(), pass: m.let_the_order_through() }
 
 /** What the app adds to the checkout, and what happens to orders when its rule gives no answer. */
@@ -30,8 +36,11 @@ export function DraftCheckout(props: {
         <Text size="small">
           {m.buyers_are_asked_for({
             fields: checkout.fields
-              .map(({ label, required }) => (required ? m.required_2({ label }) : label))
-              .join(", "),
+              .map(({ label, required, place }) => {
+                const name = required ? m.required_2({ label }) : label
+                return `${name}: ${PLACES[place]}`
+              })
+              .join(" · "),
           })}
         </Text>
       ) : null}

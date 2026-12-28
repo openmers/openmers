@@ -131,13 +131,12 @@ describe("the shop's own apps", () => {
   })
 
   it("asks what happens to orders when a checkout rule gives no answer", async () => {
-    const checkout = {
-      fields: [{ label: "ID number", required: true }],
-      rule: "check",
-      passOnFailure: false,
-    }
+    const field = { label: "ID number", required: true, place: "address" as const }
+    const checkout = { fields: [field], rule: "check", passOnFailure: false }
     const { callsTo } = draftPage({ checkout })
-    expect(await screen.findByText(/ID number \(required\)/)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/ID number \(required\): at the end of the address/),
+    ).toBeInTheDocument()
     await userEvent.click(screen.getByRole("combobox", { name: /does not answer/ }))
     await userEvent.click(await screen.findByRole("option", { name: "Let the order through" }))
     await userEvent.click(screen.getByRole("button", { name: "Apply" }))

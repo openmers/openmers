@@ -5,12 +5,12 @@ sidebar:
   label: "Checkout"
 ---
 
-An app can add up to ten fields to the order form and check every order right before it is placed. This one asks for a licence number and refuses an unknown one.
+An app can add up to ten fields to the checkout and check every order right before it is placed. This one asks for a licence number and refuses an unknown one.
 
 ```json title="app.json"
 "checkout": {
   "fields": [
-    { "key": "licence", "label": { "en": "Licence number", "tr": "Lisans numarası" }, "required": true }
+    { "key": "licence", "label": { "en": "Licence number", "tr": "Lisans numarası" }, "required": true, "place": "address" }
   ],
   "rule": "check"
 }
@@ -35,6 +35,16 @@ const licence = order.buyer?.checkoutFields.find(({ key }) => key === "licence")
 ```
 
 This needs `orders:read` and `customers:read_pii`.
+
+## Where does a field stand?
+
+| `place` | Where it is asked |
+| --- | --- |
+| `contact` | Below the e-mail address |
+| `address` | At the end of the address |
+| `payment` (default) | Below the payment methods |
+
+There is no other place. An order that is collected has no address, so all its fields are asked with the payment. So is a required field that has no answer yet, and a field your rule refuses. A hidden field has no place.
 
 ## How do you refuse an order?
 

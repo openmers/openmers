@@ -51,9 +51,10 @@ export function reviewView(
       : null,
     checkout: manifest?.checkout
       ? {
-          fields: manifest.checkout.fields.map(({ label, required }) => ({
+          fields: manifest.checkout.fields.map(({ label, required, place }) => ({
             label: textIn(label, ["en"]),
             required,
+            place: place ?? "payment",
           })),
           rule: manifest.checkout.rule ?? null,
           passOnFailure: draft.app.passOnFailure,

@@ -1,5 +1,6 @@
 ---
 import { checkoutLegalRoles } from "@openmers/contract/client"
+import { answerLines } from "../../../lib/checkoutAppFields"
 import { checkoutStep } from "../../../lib/checkoutStep"
 import type { CheckoutProps } from "../../../lib/checkoutView"
 import { loadLegalPages } from "../../../lib/legalPages"
@@ -102,7 +103,11 @@ const TONES =
                 title={m.address()}
                 state={stateOf("address")}
                 editHref={`${checkoutPath}?edit=address`}
-                lines={[checkout.email, ...savedAddressLines(checkout.address, lang)]}
+                lines={[
+                  checkout.email,
+                  ...savedAddressLines(checkout.address, lang),
+                  ...(collected ? [] : answerLines(props.appFields, props.appAnswers)),
+                ]}
               >
                 {checkout.pickup.length > 0 && (
                   <CheckoutPickup

@@ -52,6 +52,8 @@ export const checkoutFormFields = (apps: readonly CheckoutApp[], langs: readonly
       label: textIn(field.label, langs),
       type: field.type,
       required: field.required,
+      // versions applied before there were places do not have one
+      place: field.place ?? "payment",
       options: field.options.map(({ value, label }) => ({ value, label: textIn(label, langs) })),
     })),
   )

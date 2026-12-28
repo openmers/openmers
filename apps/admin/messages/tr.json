@@ -4233,5 +4233,8 @@
   "on_the_checkout_page": "Ödeme sayfasında",
   "below_the_totals_of_the_checkout": "Ödeme sayfasında toplamların altında",
   "look_of_the_checkout": "Ödeme sayfasının görünümü",
-  "look_of_the_checkout_hint": "Logo, arka plan, sipariş özeti ve düğmeler"
+  "look_of_the_checkout_hint": "Logo, arka plan, sipariş özeti ve düğmeler",
+  "below_the_e_mail_address": "e-posta adresinin altında",
+  "at_the_end_of_the_address": "adresin sonunda",
+  "below_the_payment_methods": "ödeme yöntemlerinin altında"
 }

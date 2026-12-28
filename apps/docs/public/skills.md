@@ -44,7 +44,7 @@ storefront/ (what visitors see), lib/ (types and code they share), tests/ (never
 app.json: { "name", "description", "icon": { "glyph": "package", "color": "orange" }, "permissions": [], "records": [], "functions": { "add": { "file": "functions/add.ts" } },
   "page": { "file": "admin/page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }],
   "schedules": [{ "cron": "0 9 * * *", "run": "add" }],
-  "checkout": { "fields": [{ "key": "idNo", "label": { "en": "ID number", "tr": "TC kimlik no" }, "required": true }],
+  "checkout": { "fields": [{ "key": "idNo", "label": { "en": "ID number", "tr": "TC kimlik no" }, "required": true, "place": "address" }],
     "rule": "check" },
   "storefront": { "pages": [{ "path": "", "title": { "en": "Check a licence", "tr": "Lisans sorgula" }, "file": "storefront/page.tsx" }],
     "product": { "file": "storefront/tester.tsx" }, "cart": { "file": "storefront/cart.tsx", "load": "verify" }, "functions": ["verify"] },
@@ -90,7 +90,8 @@ are typed by their name. AppStore, AppRecord, AppEvent, CheckoutInput and Checko
   Rewards are money: unless the admin names a rate, give back 1 to 5 percent of an order, and say the rate.
 - shop answers { currency, lang, timeZone }. Code runs in UTC: use timeZone for anything about days and hours.
 - me answers { id, name } of the person using the page, null for an event or schedule.
-- checkout.fields are asked on the order form: type "text" (default), "checkbox" (value "yes"), "choice" with
+- checkout.fields are asked in the checkout, where "place" says: "contact" (below the e-mail address), "address" (last field of the
+  address) or "payment" (default, below the payment methods). There is no other place. type "text" (default), "checkbox" (value "yes"), "choice" with
   options [{ value, label }], or "hidden", which your view in the shop fills with shop.answer("idNo", value). The order keeps them: orders.get → order.buyer.checkoutFields, with customers:read_pii.
 - checkout.rule names a function asked right before a buyer's order is placed; nothing goes around it. It gets { cart,
   lang, currency, total, paymentMethod, holdUntil, email, shippingAddress, billingAddress, lines: [{ variant, sku, name,

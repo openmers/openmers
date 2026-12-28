@@ -109,6 +109,8 @@ export type CheckoutProps = {
   emailed: boolean
   /** Fields the shop's own apps add to the order form. */
   appFields: CheckoutAppField[]
+  /** What the buyer answered so far, by field id. */
+  appAnswers: Record<string, string>
   /** `needed`: the form asks an approver of the company instead of placing the order. */
   approval: "none" | "needed" | "approved"
   /** Set when the order needs one more answer: what the buyer had filled in. */

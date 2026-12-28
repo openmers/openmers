@@ -10,6 +10,9 @@ export const localText = z.union([
 
 export const MAX_FIELD_LENGTH = 200
 
+/** Where a field is asked: beside the e-mail address, at the end of the address, or with the payment. */
+export const CHECKOUT_FIELD_PLACES = ["contact", "address", "payment"] as const
+
 /** What an app adds to the checkout: fields the buyer fills in, and a rule that may refuse the order. */
 export const checkoutSchema = z.strictObject({
   fields: z
@@ -21,6 +24,7 @@ export const checkoutSchema = z.strictObject({
           /** `hidden` is filled by the app's own view in the shop (`shop.answer`). */
           type: z.enum(["text", "checkbox", "choice", "hidden"]).default("text"),
           required: z.boolean().default(false),
+          place: z.enum(CHECKOUT_FIELD_PLACES).default("payment"),
           options: z
             .array(z.strictObject({ value: z.string().min(1).max(60), label: localText }))
             .max(30)
@@ -28,6 +32,9 @@ export const checkoutSchema = z.strictObject({
         })
         .refine((field) => (field.type === "choice") === field.options.length > 0, {
           message: "a choice needs options, and only a choice has them",
+        })
+        .refine((field) => field.type !== "hidden" || field.place === "payment", {
+          message: "a hidden field is not seen, so it has no place",
         })
         .refine((field) => field.type !== "hidden" || !field.required, {
           message: "nobody can fill in a hidden field; let the rule ask for it",

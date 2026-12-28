@@ -1,5 +1,6 @@
 ---
 import { Lock } from "@openmers/shop-ui/icons"
+import { appFieldName, paymentFields } from "../../../lib/checkoutAppFields"
 import type { CheckoutProps } from "../../../lib/checkoutView"
 import { m } from "../../../paraglide/messages.js"
 import Button from "../components/ui/Button.astro"
@@ -22,6 +23,10 @@ type Props = Omit<CheckoutProps, "checkout"> & {
 const { checkout, checkoutPath, kept, agreementLinks, collected, lang } = Astro.props
 const { own } = Astro.locals
 const methods = checkout.paymentMethods
+const { asked, carried } = paymentFields(Astro.props.appFields, Astro.props.appAnswers, {
+  collected,
+  refused: Astro.props.refusedField,
+})
 const chosen = kept?.paymentMethod ?? (methods.length === 1 ? methods[0]?.code : undefined)
 ---
 
@@ -50,7 +55,8 @@ const chosen = kept?.paymentMethod ?? (methods.length === 1 ? methods[0]?.code :
         </CheckoutOption>
       ))}
     </div>
-    <CheckoutAppFields fields={Astro.props.appFields} values={kept?.appFields ?? {}} refused={Astro.props.refusedField} />
+    <CheckoutAppFields fields={asked} values={Astro.props.appAnswers} refused={Astro.props.refusedField} />
+    {carried.map(({ id }) => <input type="hidden" name={appFieldName(id)} value={Astro.props.appAnswers[id]} />)}
     {checkout.storeCredit && (
       <CheckoutStoreCredit available={checkout.storeCredit.available} availableText={checkout.storeCredit.availableText} currency={checkout.currency} lang={lang} />
     )}

@@ -11,7 +11,12 @@ afterEach(() => {
   for (const close of closers.splice(0)) close()
 })
 
-const FIELD = { key: "idNo", label: { en: "ID number", tr: "TC kimlik no" }, required: true }
+const FIELD = {
+  key: "idNo",
+  label: { en: "ID number", tr: "TC kimlik no" },
+  required: true,
+  place: "address",
+}
 
 /** A cart ready to order, in a shop with one app whose checkout rule has this body. */
 async function setup(rule: string, options: { passOnFailure?: boolean } = {}) {
@@ -75,7 +80,9 @@ describe("checkout rules of the shop's own apps", () => {
       await store("records.put", { type: "seen", key: order.cart, data: order })
       return order.fields.idNo === "11111111110" ? null : { message: "Not valid", field: "idNo" }`)
     const { json } = await t.c.call("shop/checkout/fields")
-    expect(json.items).toMatchObject([{ id: "invoice.idNo", label: "ID number", required: true }])
+    expect(json.items).toMatchObject([
+      { id: "invoice.idNo", label: "ID number", required: true, place: "address" },
+    ])
 
     expect((await t.place()).json.data).toEqual({
       refused: { field: "invoice.idNo", message: null },

@@ -48,6 +48,7 @@ export const pendingProps = (
     instructions: toInstructionsModel(result.instructions, lang),
     emailed: result.emailed,
     appFields: [],
+    appAnswers: {},
     approval: "none",
     kept: null,
     phoneCode: null,

@@ -76,6 +76,8 @@ export const shopCheckout = {
           label: z.string(),
           type: z.enum(["text", "checkbox", "choice", "hidden"]),
           required: z.boolean(),
+          /** Where to ask: beside the e-mail address, at the end of the address, or with the payment. */
+          place: z.enum(["contact", "address", "payment"]),
           options: z.array(z.object({ value: z.string(), label: z.string() })),
         }),
       ),

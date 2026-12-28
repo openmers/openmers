@@ -32,7 +32,8 @@ Only `name` is required. This is the `app.json` of a complete [example](https://
       {
         "key": "licence",
         "label": { "en": "Licence number", "tr": "Lisans numarası" },
-        "required": true
+        "required": true,
+        "place": "address"
       }
     ],
     "rule": "check"
@@ -51,7 +52,7 @@ Only `name` is required. This is the `app.json` of a complete [example](https://
 | `page` | The page in the admin: `file`, and `load`, the function for its first data |
 | `events` | What to run after something happened |
 | `schedules` | What to run when, as a five-field cron expression in the shop's time zone |
-| `checkout` | Extra fields of the order form, and a function that may refuse the order |
+| `checkout` | Extra [fields of the checkout](/develop/app-checkout), and a function that may refuse the order |
 | `storefront` | Pages at `/apps/<name>`, parts on [pages of the shop](/develop/storefront-apps) (`home`, `collection`, `product`, `cart`, `order`, `footer`), each with `file` and `load`, and the `functions` visitors may run |
 | `buyers` | `orderInfo`, `mail`, or `credit` with a `dailyMax` |
 | `services` | Outside addresses and the name of the key each one needs |

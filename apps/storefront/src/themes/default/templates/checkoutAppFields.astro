@@ -2,7 +2,7 @@
 import { appFieldName, type CheckoutAppField } from "../../../lib/checkoutAppFields"
 import { m } from "../../../paraglide/messages.js"
 import Checkbox from "../components/ui/Checkbox.astro"
-import Input from "../components/ui/Input.astro"
+import FloatingInput from "../components/ui/FloatingInput.astro"
 import Label from "../components/ui/Label.astro"
 import NativeSelect from "../components/ui/NativeSelect.astro"
 
@@ -10,9 +10,9 @@ type Props = {
   fields: CheckoutAppField[]
   values: Record<string, string>
   /** Id of the field that stopped the order. */
-  refused: string | null
+  refused?: string | null
 }
-const { fields, values, refused } = Astro.props
+const { fields, values, refused = null } = Astro.props
 const invalid = (id: string) => (id === refused ? "true" : undefined)
 ---
 
@@ -37,37 +37,38 @@ const invalid = (id: string) => (id === refused ? "true" : undefined)
         </Label>
       )
     }
+    const shown = required ? label : m.optional({ label })
+    if (type === "text") {
+      return (
+        <FloatingInput
+          id={name}
+          name={name}
+          label={shown}
+          value={values[id] ?? ""}
+          required={required}
+          maxlength="200"
+          autofocus={id === refused}
+          aria-invalid={invalid(id)}
+        />
+      )
+    }
     return (
       <div class="flex flex-col gap-2">
-        <Label for={name}>
-          {required ? label : m.optional({ label })}
-        </Label>
-        {type === "choice" ? (
-          <NativeSelect
-            id={name}
-            name={name}
-            required={required}
-            autofocus={id === refused}
-            aria-invalid={invalid(id)}
-          >
-            <option value="">{m.choose()}</option>
-            {options.map((option) => (
-              <option value={option.value} selected={values[id] === option.value}>
-                {option.label}
-              </option>
-            ))}
-          </NativeSelect>
-        ) : (
-          <Input
-            id={name}
-            name={name}
-            value={values[id] ?? ""}
-            required={required}
-            maxlength="200"
-            autofocus={id === refused}
-            aria-invalid={invalid(id)}
-          />
-        )}
+        <Label for={name}>{shown}</Label>
+        <NativeSelect
+          id={name}
+          name={name}
+          required={required}
+          autofocus={id === refused}
+          aria-invalid={invalid(id)}
+        >
+          <option value="">{m.choose()}</option>
+          {options.map((option) => (
+            <option value={option.value} selected={values[id] === option.value}>
+              {option.label}
+            </option>
+          ))}
+        </NativeSelect>
       </div>
     )
   })

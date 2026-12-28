@@ -76,6 +76,6 @@ Treat the token like a password. The same link is in the confirmation mail.
 
 ## Which fields can the form have?
 
-`checkoutFields` in `channel-info` says for each field whether it is `required`, `optional` or `hidden`. [Apps](/develop/app-checkout) can add questions. `checkout/fields` lists them, and the answers go into `appFields`. If one is refused, `data.refused` has the field and the text to show.
+`checkoutFields` in `channel-info` says for each field whether it is `required`, `optional` or `hidden`. [Apps](/develop/app-checkout) can add questions. `checkout/fields` lists them with the `place` where to ask each (`contact`, `address` or `payment`), and the answers go into `appFields`. If one is refused, `data.refused` has the field and the text to show.
 
 All calls are under [Shop API: Checkout](/reference/shop-checkout).

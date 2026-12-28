@@ -5,12 +5,12 @@ sidebar:
   label: "Ödeme adımı"
 ---
 
-Bir uygulama sipariş formuna on alana kadar ekleyebilir ve her siparişi verilmeden hemen önce denetleyebilir. Bu örnek bir lisans numarası sorar ve tanımadığını reddeder.
+Bir uygulama ödeme sayfasına on alana kadar ekleyebilir ve her siparişi verilmeden hemen önce denetleyebilir. Bu örnek bir lisans numarası sorar ve tanımadığını reddeder.
 
 ```json title="app.json"
 "checkout": {
   "fields": [
-    { "key": "licence", "label": { "en": "Licence number", "tr": "Lisans numarası" }, "required": true }
+    { "key": "licence", "label": { "en": "Licence number", "tr": "Lisans numarası" }, "required": true, "place": "address" }
   ],
   "rule": "check"
 }
@@ -35,6 +35,16 @@ const licence = order.buyer?.checkoutFields.find(({ key }) => key === "licence")
 ```
 
 Bunun için `orders:read` ve `customers:read_pii` yetkileri gerekir.
+
+## Alan nerede durur?
+
+| `place` | Nerede sorulur? |
+| --- | --- |
+| `contact` | E-posta adresinin altında |
+| `address` | Adresin sonunda |
+| `payment` (varsayılan) | Ödeme yöntemlerinin altında |
+
+Başka yer yoktur. Mağazadan teslim alınan siparişte adres sorulmaz, bu yüzden bütün alanlar ödeme adımında sorulur. Henüz yanıtı olmayan zorunlu alan ve kuralınızın reddettiği alan da orada çıkar. Gizli alanın yeri olmaz.
 
 ## Sipariş nasıl reddedilir?
 

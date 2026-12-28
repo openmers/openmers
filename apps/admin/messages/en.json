@@ -4233,5 +4233,8 @@
   "on_the_checkout_page": "On the checkout page",
   "below_the_totals_of_the_checkout": "Below the totals of the checkout",
   "look_of_the_checkout": "Look of the checkout",
-  "look_of_the_checkout_hint": "Logo, background, order summary and buttons"
+  "look_of_the_checkout_hint": "Logo, background, order summary and buttons",
+  "below_the_e_mail_address": "below the e-mail address",
+  "at_the_end_of_the_address": "at the end of the address",
+  "below_the_payment_methods": "below the payment methods"
 }

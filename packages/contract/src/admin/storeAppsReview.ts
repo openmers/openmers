@@ -61,7 +61,13 @@ export const reviewSchema = z.object({
   /** What it adds to the checkout; NULL for nothing. `passOnFailure` is the choice made for the live version. */
   checkout: z
     .object({
-      fields: z.array(z.object({ label: z.string(), required: z.boolean() })),
+      fields: z.array(
+        z.object({
+          label: z.string(),
+          required: z.boolean(),
+          place: z.enum(["contact", "address", "payment"]),
+        }),
+      ),
       rule: z.string().nullable(),
       passOnFailure: z.boolean(),
     })

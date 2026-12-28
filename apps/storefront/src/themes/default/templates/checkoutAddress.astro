@@ -5,18 +5,26 @@ import Button from "../components/ui/Button.astro"
 import Checkbox from "../components/ui/Checkbox.astro"
 import FloatingInput from "../components/ui/FloatingInput.astro"
 import Label from "../components/ui/Label.astro"
+import CheckoutAppFields from "./checkoutAppFields.astro"
 import CheckoutFieldList from "./checkoutFields.astro"
 
 /** The first step: who buys, and where it goes. */
 type Props = Pick<
   CheckoutProps,
-  "checkoutPath" | "lang" | "savedAddresses" | "marketingEmail" | "wantsNews"
+  | "checkoutPath"
+  | "lang"
+  | "savedAddresses"
+  | "marketingEmail"
+  | "wantsNews"
+  | "appFields"
+  | "appAnswers"
 > & {
   checkout: NonNullable<CheckoutProps["checkout"]>
   errors: Record<string, string>
 }
 const { checkoutPath, lang, checkout, errors, savedAddresses, marketingEmail, wantsNews } =
   Astro.props
+const fieldsAt = (place: string) => Astro.props.appFields.filter((field) => field.place === place)
 const { address, billing } = checkout
 // the billing address is asked with the payment; until then this form must not lose it
 const kept = checkout.hasBillingAddress ? Object.entries(billing).filter(([, value]) => value) : []
@@ -47,6 +55,7 @@ const kept = checkout.hasBillingAddress ? Object.entries(billing).filter(([, val
         </span>
       </Label>
     )}
+    <CheckoutAppFields fields={fieldsAt("contact")} values={Astro.props.appAnswers} />
   </div>
   <div class="flex flex-col gap-4">
     <h3 class="text-lg">{checkout.needsShipping ? m.delivery_address() : m.billing_address_heading()}</h3>
@@ -71,6 +80,7 @@ const kept = checkout.hasBillingAddress ? Object.entries(billing).filter(([, val
       lang={lang}
       errors={errors}
     />
+    <CheckoutAppFields fields={fieldsAt("address")} values={Astro.props.appAnswers} />
   </div>
   <Button type="submit" class="h-14 w-full text-base">
     {checkout.needsShipping ? m.continue_to_shipping() : m.continue_to_payment()}

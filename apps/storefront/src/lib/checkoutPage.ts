@@ -6,7 +6,7 @@ import { checkoutAddressFieldErrors } from "./addressFormErrors"
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
 import { type CheckoutActionContext, runCheckoutAction } from "./checkout"
 import { type AccountFill, fillFromAccount, rememberFirstAddress } from "./checkoutAccount"
-import { keepOrderForm } from "./checkoutAppFields"
+import { answerCookies, keepOrderForm, readAppFields, shownAnswers } from "./checkoutAppFields"
 import {
   ADDRESS_ERROR_CODES,
   checkoutErrorMessage,
@@ -109,12 +109,15 @@ async function handleCheckout(
     if (result.kind === "redirect") {
       if (formData.get("action") === "address") {
         await rememberFirstAddress(api, formData)
-        visitor.responseCookies?.push(newsCookie(formData.get("news") === "1"))
+        visitor.responseCookies?.push(
+          newsCookie(formData.get("news") === "1"),
+          ...answerCookies(Astro.request.headers, readAppFields(formData)),
+        )
       }
       return { response: redirectWithCookies(visitor, result.location, 303) }
     }
     if (result.kind === "placed") {
-      visitor.responseCookies?.push(newsCookie(false))
+      visitor.responseCookies?.push(newsCookie(false), ...answerCookies(Astro.request.headers, {}))
       const location = placedOrderPath(route.lang, info.defaultLang, result)
       return { response: redirectWithCookies(visitor, location, 303) }
     }
@@ -213,6 +216,7 @@ async function handleCheckout(
       instructions: null,
       emailed: false,
       appFields,
+      appAnswers: shownAnswers(Astro.request.headers, formError?.formData),
       approval: data.approval,
       kept:
         formError?.formData.get("action") === "place" ? keepOrderForm(formError.formData) : null,

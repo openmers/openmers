@@ -116,6 +116,12 @@ export async function editDraft(
   input: { publicId: string; files: Readonly<Record<string, string | null>> },
 ): Promise<{ revision: number }> {
   const draft = await loadDraft(ctx, input.publicId)
+  if (draft.status !== "open") {
+    throw new StoreAppError(
+      "CONFLICT",
+      `this draft is ${draft.status} already; create a new draft of the app and write there`,
+    )
+  }
   const { files, store } = await changeFiles(ctx.platform, draft.files, input.files, ctx.now)
   await saveFiles(ctx, draft, files, draft.baseVersion, store)
   return { revision: draft.revision + 1 }

@@ -4293,5 +4293,8 @@
   "on_the_checkout_page": "في صفحة الدفع",
   "below_the_totals_of_the_checkout": "أسفل المجاميع في صفحة الدفع",
   "look_of_the_checkout": "مظهر صفحة الدفع",
-  "look_of_the_checkout_hint": "الشعار والخلفية وملخص الطلب والأزرار"
+  "look_of_the_checkout_hint": "الشعار والخلفية وملخص الطلب والأزرار",
+  "below_the_e_mail_address": "أسفل البريد الإلكتروني",
+  "at_the_end_of_the_address": "في نهاية العنوان",
+  "below_the_payment_methods": "أسفل طرق الدفع"
 }

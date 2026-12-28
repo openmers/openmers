@@ -76,6 +76,6 @@ Koda parola gibi davranın. Aynı bağlantı onay e-postasında da vardır.
 
 ## Formda hangi alanlar olabilir?
 
-`channel-info` içindeki `checkoutFields`, her alanın `required`, `optional` veya `hidden` olduğunu söyler. [Uygulamalar](/develop/app-checkout) soru ekleyebilir. Soruları `checkout/fields` listeler, yanıtlar `appFields` içinde gider. Biri reddedilirse alan ve gösterilecek metin `data.refused` içindedir.
+`channel-info` içindeki `checkoutFields`, her alanın `required`, `optional` veya `hidden` olduğunu söyler. [Uygulamalar](/develop/app-checkout) soru ekleyebilir. Soruları `checkout/fields`, sorulacağı yerle (`place`: `contact`, `address` veya `payment`) birlikte listeler, yanıtlar `appFields` içinde gider. Biri reddedilirse alan ve gösterilecek metin `data.refused` içindedir.
 
 Bütün çağrılar [Shop API: Checkout](/reference/shop-checkout) sayfasında.

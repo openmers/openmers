@@ -474,6 +474,7 @@ const checkoutFormFields: (apps: readonly CheckoutApp[], langs: readonly string[
   label: string;
   type: "checkbox" | "choice" | "hidden" | "text";
   required: boolean;
+  place: "address" | "contact" | "payment";
   options: {
     value: string;
     label: string;
