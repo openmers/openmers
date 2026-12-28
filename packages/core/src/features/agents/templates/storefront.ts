@@ -11,12 +11,12 @@ export const STOREFRONT_TEMPLATES: readonly AgentTemplate[] = [
     cron: null,
     event: null,
     instructions:
-      "1. Read the current setup with store_settings_get, themes_state, pages_list, menus_list, collections_list and products_list.\n2. Open individual records with pages_get, menus_get and collections_get.\n3. Save draft theme settings with themes_saveDraftSettings. Store settings (store_settings_update) and menus (menus_set) have no draft state and are live at once: change them only when the admin asked for it.\n4. Create or update draft pages with pages_create and pages_update, and create collections and draft products with collections_create and products_create.\n5. Publishing is left to a human: never publish.\nFinish with a short report: what you checked, what you changed and whether it is live, what needs a human.",
+      "1. Read the current setup with store_settings_get, themes_state, pages_list, menus_list, collections_list and products_list.\n2. Open individual records with pages_get, menus_get and collections_get.\n3. Change draft theme settings with themes_changeSettings. Store settings (store_settings_update) and menus (menus_set) have no draft state and are live at once: change them only when the admin asked for it.\n4. Create or update draft pages with pages_create and pages_update, and create collections and draft products with collections_create and products_create.\n5. Publishing is left to a human: never publish.\nFinish with a short report: what you checked, what you changed and whether it is live, what needs a human.",
     allowedTools: [
       "store_settings_get",
       "store_settings_update",
       "themes_state",
-      "themes_saveDraftSettings",
+      "themes_changeSettings",
       "pages_list",
       "pages_get",
       "pages_create",

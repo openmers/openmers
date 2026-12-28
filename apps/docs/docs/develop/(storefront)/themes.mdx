@@ -44,9 +44,21 @@ The theme uses the [tokens of shadcn/ui](https://ui.shadcn.com/docs/theming). Se
 }
 ```
 
-A theme from the shadcn/ui site can be pasted there as it is. [Apps](/develop/storefront-apps#how-does-a-part-get-the-look-of-the-theme) in the shop take on the same tokens. The colors chosen under **Settings → Theme** come after the file and win.
+A theme from the shadcn/ui site can be pasted there as it is. [Apps](/develop/storefront-apps#how-does-a-part-get-the-look-of-the-theme) in the shop take on the same tokens. What is chosen under [Settings → Theme](/settings/theme) comes after the file and wins.
 
-For dark mode, set the class `dark` on `<html>`. The dark values are in place already.
+The shop sets the class `dark` on `<html>` when the merchant chose a dark page. Set dark values of your own under `.dark`.
+
+These variables belong to the settings too, so use them in your templates instead of fixed sizes:
+
+| Variable | What it holds |
+| --- | --- |
+| `--font-heading`, `--text-root`, `--tracking-body` | Font of the headings, scale of all text, letter spacing |
+| `--shadow-strength` | 0 without shadows, 1 as usual |
+| `--page-width` | Widest page, as `max-w-(--page-width)` |
+| `--product-columns`, `--product-columns-tablet` | Products per row, through `productGrid` in `lib/productGrid.ts` |
+| `--product-image`, `--product-image-fit` | Shape of product pictures, and how they fit in |
+
+The list of settings is in `packages/contract/src/shared/themeSettings.ts`. The admin, the assistant and the preview read it from there.
 
 ## Which components does a theme use?
 

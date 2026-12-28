@@ -6,17 +6,18 @@ import { adminOrigin } from "../../lib/adminOrigin"
 import { getChannelInfo } from "../../lib/api"
 import { directionOf } from "../../lib/i18n"
 import { marketCookie, marketSwitchHref, pageMarket } from "../../lib/market"
-import { previewVars } from "../../lib/previewVars"
+import { previewLook } from "../../lib/previewLook"
 import { type Alternate, buildPath } from "../../lib/routes"
 import { searchPath } from "../../lib/searchPage"
 import { loadShell } from "../../lib/shell"
 import type { ShopEvent } from "../../lib/shopEvents"
 import { siteOrigin } from "../../lib/siteOrigin"
-import { themeVarsStyle as buildThemeVarsStyle } from "../../lib/themeVarsStyle"
+import { absoluteUrl } from "../../lib/structuredData"
 import AppParts from "./components/AppParts.astro"
 import CustomerEvents from "./components/CustomerEvents.astro"
 import MainMenu from "./components/MainMenu.astro"
 import MenuNav from "./components/MenuNav.astro"
+import ThemeLook from "./components/ThemeLook.astro"
 import Input from "./components/ui/Input.astro"
 import VisitBeacon from "./components/VisitBeacon.astro"
 
@@ -67,15 +68,13 @@ const origin = siteOrigin(Astro.request)
 const info = await getChannelInfo().catch(() => null)
 const siteName = siteNameProp?.trim() || info?.name?.trim() || null
 const markets = info?.markets ?? []
-const themeVarsStyle = buildThemeVarsStyle({ ...info?.themeVars, ...previewVars(Astro.url) })
+const look = previewLook(Astro.url, info)
 const activeMarketId = pageMarket(info, marketCookie(Astro.request), lang)?.id
 const canonical = canonicalPath ? `${origin}${canonicalPath}` : null
-const absolute = (value: string) =>
-  /^https?:\/\//i.test(value) ? value : `${origin}${value.startsWith("/") ? "" : "/"}${value}`
-const logo = info?.brand?.logoUrl ? absolute(info.brand.logoUrl) : null
+const logo = info?.brand?.logoUrl ? absoluteUrl(origin, info.brand.logoUrl) : null
 const address = info?.brand?.address.trim() || null
 const contactEmail = info?.brand?.contactEmail || null
-const socialImage = image ? absolute(image) : null
+const socialImage = image ? absoluteUrl(origin, image) : null
 // Other languages are named only by a page that stands for itself, not by one that points elsewhere.
 const hreflang = alternates.some((a) => a.path === canonicalPath) ? alternates : []
 const xDefault =
@@ -90,10 +89,11 @@ const others = languages
   }))
 ---
 
-<html lang={lang} dir={directionOf(lang)} style={themeVarsStyle}>
+<html lang={lang} dir={directionOf(lang)} class:list={{ dark: look.appearance === "dark" }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeLook look={look} />
     {pickEnabled && <meta name="openmers-admin-origin" content={adminOrigin} />}
     <title>{siteName && title !== siteName ? `${title} – ${siteName}` : title}</title>
     {description && <meta name="description" content={description} />}
@@ -125,7 +125,7 @@ const others = languages
       {m.skip_to_content()}
     </a>
     <header class="border-b border-border">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
+      <div class="mx-auto flex max-w-(--page-width) flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
         <a href={buildPath({ lang }, defaultLang)} class="text-base font-medium">
           {logo ? (
             <img src={logo} alt={siteName ?? m.store()} class="h-10 w-auto max-w-48 object-contain" />
@@ -196,18 +196,18 @@ const others = languages
         </div>
       </div>
       {menus.main.length > 0 && (
-        <div class="mx-auto max-w-6xl px-4 pb-4">
+        <div class="mx-auto max-w-(--page-width) px-4 pb-4">
           <MainMenu items={menus.main} label={m.main()} />
         </div>
       )}
     </header>
-    <main id="main" tabindex="-1" class="mx-auto max-w-6xl px-4 py-8 focus:outline-none">
+    <main id="main" tabindex="-1" class="mx-auto max-w-(--page-width) px-4 py-8 focus:outline-none">
       <slot />
       <AppParts place="footer" lang={lang} defaultLang={defaultLang} />
     </main>
     {(menus.footer.length > 0 || legalLinks.length > 0 || address || contactEmail) && (
       <footer class="border-t border-border">
-        <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
+        <div class="mx-auto flex max-w-(--page-width) flex-col gap-6 px-4 py-8">
           {menus.footer.length > 0 && <MenuNav items={menus.footer} label={m.footer()} />}
           {legalLinks.length > 0 && (
             <nav aria-label={m.legal()} class="flex flex-wrap gap-4">

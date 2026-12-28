@@ -51,9 +51,83 @@ Read a channel's published theme build, rollback target and theme settings.
 }
 ```
 
+## themes.changeSettings
+
+Change the look of the shop in the draft: light and dark colors, fonts, text size, roundness, shadows, spacing, page width, products per row and picture shape. Give only what changes; null brings a default back. Keep text readable on its color. Then give the user the preview link (the shop's address with ?om_theme= and the returned settings as URL-encoded JSON) and, when they agree, call themes_publishSettings with the returned themeId and version.
+
+`POST /rpc/admin/themes/changeSettings` Yetki: `themes:write`
+
+**Girdi**
+
+```ts
+{
+  channelId?: string // up to 64 characters
+  changes: {
+    appearance?: "light" | "dark" | "auto" | null
+    primaryColor?: string | null
+    primaryForegroundColor?: string | null
+    backgroundColor?: string | null
+    foregroundColor?: string | null
+    accentColor?: string | null
+    accentForegroundColor?: string | null
+    secondaryColor?: string | null
+    secondaryForegroundColor?: string | null
+    mutedColor?: string | null
+    mutedForegroundColor?: string | null
+    cardColor?: string | null
+    cardForegroundColor?: string | null
+    popoverColor?: string | null
+    popoverForegroundColor?: string | null
+    borderColor?: string | null
+    inputColor?: string | null
+    ringColor?: string | null
+    destructiveColor?: string | null
+    darkPrimaryColor?: string | null
+    darkPrimaryForegroundColor?: string | null
+    darkBackgroundColor?: string | null
+    darkForegroundColor?: string | null
+    darkAccentColor?: string | null
+    darkAccentForegroundColor?: string | null
+    darkSecondaryColor?: string | null
+    darkSecondaryForegroundColor?: string | null
+    darkMutedColor?: string | null
+    darkMutedForegroundColor?: string | null
+    darkCardColor?: string | null
+    darkCardForegroundColor?: string | null
+    darkPopoverColor?: string | null
+    darkPopoverForegroundColor?: string | null
+    darkBorderColor?: string | null
+    darkInputColor?: string | null
+    darkRingColor?: string | null
+    darkDestructiveColor?: string | null
+    font?: "inter" | "system" | "humanist" | "geometric" | "rounded" | "serif" | "oldStyle" | "didone" | "slab" | "mono" | null
+    headingFont?: "inter" | "system" | "humanist" | "geometric" | "rounded" | "serif" | "oldStyle" | "didone" | "slab" | "mono" | null
+    fontSize?: number | null
+    letterSpacing?: number | null
+    radius?: number | null
+    shadow?: "none" | "soft" | "strong" | null
+    spacing?: number | null
+    pageWidth?: number | null
+    productColumns?: number | null
+    imageShape?: "square" | "portrait" | "tall" | "landscape" | "original" | null
+    imageFit?: "cover" | "contain" | null
+  }
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  themeId: string
+  version: number
+  settings: Record<string, unknown>
+}
+```
+
 ## themes.saveDraftSettings
 
-Save draft theme settings for a channel (published settings are unchanged).
+Replace the whole draft of the theme settings. To change some of them, use themes_changeSettings.
 
 `POST /rpc/admin/themes/saveDraftSettings` Yetki: `themes:write`
 

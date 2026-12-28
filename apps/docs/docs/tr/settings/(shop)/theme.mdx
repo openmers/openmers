@@ -1,41 +1,53 @@
 ---
 title: "Mağazanın görünümü nasıl değişir?"
-description: "Logoyu ve renkleri panelden ayarlayın, taslağı yayınlayın. Daha derin değişiklik için temanın kodunu düzenleyin."
+description: "Renkleri, koyu görünümü, yazıları, köşeleri, boşlukları ve resim biçimini panelden veya asistana söyleyerek değiştirin, önizlemeye bakıp yayınlayın."
 sidebar:
   label: "Tema"
 ---
 
-Logoyu **Ayarlar → Mağaza bilgileri → Logo**, renkleri **Ayarlar → Tema** altında değiştirin. Renk değişiklikleri siz yayınlayana kadar taslakta kalır.
+Logoyu **Ayarlar → Mağaza bilgileri → Logo**, görünüşün geri kalanını **Ayarlar → Tema** altında değiştirin. Değişiklikler siz yayınlayana kadar taslakta kalır.
 
 ## Ana renk nasıl değiştirilir?
 
 ![Hareketli görüntü: Ana renk nasıl değiştirilir](../../../media/tr/theme.webp)
 
 1. **Ayarlar → Tema** sayfasını açın.
-2. Ana rengi hex değeri olarak girin.
+2. **Renkler** satırına basın. Ana rengi yuvarlaktan seçin veya hex değeri olarak yazın. Üstteki önizleme hemen değişir.
 
    ![Ana rengi hex değeri olarak girin](../../../media/tr/theme-1.webp)
 
-3. **Taslağı kaydet** düğmesine basın, beğenince yayınlayın.
+3. **Taslağı kaydet** düğmesine basın, beğenince tema sayfasında **Yayınla** deyin.
 
-## Hangi renkler ayarlanır?
+## Neler ayarlanır?
 
-| Renk | Nerede görünür |
+| Bölüm | Ayarlar |
 | --- | --- |
-| Ana renk | Düğmeler ve bağlantılar |
-| Vurgu rengi | Öne çıkarılan yerler |
-| Arka plan rengi | Her şeyin arkası |
-| Yazı rengi | Metinler |
+| Renkler | Açık, koyu veya ziyaretçinin cihazına göre. Açık sayfa için 18, koyu sayfa için 18 renk: düğmeler, arka plan, yazı, kartlar, menüler, çizgiler, alanlar, hatalar ve her birinin üzerindeki yazı |
+| Yazılar | Metnin ve başlıkların yazı tipi, yazı boyutu, harf aralığı |
+| Köşeler, gölgeler ve boşluklar | Köşe yuvarlaklığı, gölgenin gücü, parçalar arasındaki boşluk |
+| Sayfa ve ürünler | En geniş sayfa, bir sıradaki ürün, ürün resimlerinin biçimi ve resmin çerçeveye göre kesilip kesilmeyeceği |
 
-Değerleri `#1a73e8` gibi yazın. Karşıtlık yeterli olsun. Açık arka planda koyu yazı kullanın, ana rengin üstünde beyaz yazı okunabilsin. Emin değilseniz mağazaya telefonda ve güneş altında bakın.
+Boş alan temanın kendi ayarını korur. Mağazanızdaki uygulamalar da aynı ayarları izler.
+
+## İyi renk nasıl seçilir?
+
+**Ana renk** ve **Arka plan rengi** ile başlayın. Seçtiğiniz rengin üzerindeki yazı okunacak şekilde kendiliğinden koyu veya açık olur. Yalnız başka bir renk isterseniz kendiniz seçin. Emin değilseniz mağazaya telefonda ve güneş altında bakın.
+
+## Mağaza nasıl koyu olur?
+
+**Renkler** altında **Açık veya koyu görünüm** ayarını **Koyu** veya **Ziyaretçinin cihazına göre** yapın. İkincisinde iki önizleme görür, her birinin renklerini ayrı seçersiniz.
+
+## Hangi yazı tipleri var?
+
+Inter mağazayla birlikte gelir ve her yerde aynı görünür. **Tırnaklı**, **Yuvarlak hatlı** veya **Daktilo** gibi diğer dokuz seçenek ziyaretçinin cihazındaki en yakın yazıyı kullanır. Hemen açılırlar ve başka siteye istek göndermezler ama cihazdan cihaza biraz değişirler.
 
 ## Taslak ile yayın arasında ne olur?
 
-**Taslağı kaydet** değişiklikleri kimseye göstermeden saklar. **Yayınla** taslağı hemen canlı renklerin yerine koyar. Yeni renkleri belli bir saatte, örneğin bir indirimle birlikte çıkarmak için [planlı yayına](/store/launches) ekleyin.
+**Taslağı kaydet** değişiklikleri kimseye göstermeden saklar. **Yayınla** taslağı hemen canlı görünüşün yerine koyar. **Vazgeç** taslağı atar. Yeni renkleri belli bir saatte, örneğin bir indirimle birlikte çıkarmak için [planlı yayına](/store/launches) ekleyin.
 
 ## Derlemeler nedir?
 
-Temanın kodunu değiştiren geliştirici yeni bir derleme oluşturur. **Derlemeler** bölümü hangisinin yayında olduğunu gösterir. Yenisi sorun çıkarırsa **Geri dön** öncekini yeniden yayına alır. Renkleriniz aynı kalır.
+Temanın kodunu değiştiren geliştirici yeni bir derleme oluşturur. **Derlemeler** bölümü hangisinin yayında olduğunu gösterir. Yenisi sorun çıkarırsa **Geri dön** öncekini yeniden yayına alır. Ayarlarınız aynı kalır.
 
 ## Görünümün diğer parçaları nerede değişir?
 
@@ -52,4 +64,10 @@ Kodla değişir. Mağazanın tek teması `apps/storefront/src/themes/default` kl
 
 ## Bu işi asistan yapabilir mi?
 
-Tema ayarlarını kaydedip yayınlayabilir. Temanın dosyalarını düzenleyemez.
+Evet, bu sayfadaki her ayarı değiştirebilir. İstediğinizi yazın, örneğin:
+
+- "Mağazayı koyu yap, ana renk yeşil olsun."
+- "Köşeler düz olsun, gölge olmasın, bir sırada üç ürün göster."
+- "Başlıklarda tırnaklı yazı kullan."
+
+Taslağı değiştirir ve size önizleme bağlantısı verir. Siz onaylayınca yayınlar. Temanın dosyalarını düzenleyemez.

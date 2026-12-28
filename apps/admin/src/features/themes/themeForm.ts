@@ -1,6 +1,12 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import {
+  colorKey,
+  THEME_COLORS,
+  THEME_SETTING_KEYS,
+  themeChangesSchema,
+} from "@openmers/contract/themeSettings"
 import { RpcError } from "../../lib/api"
-import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
 
 type Client = ContractClient<typeof contract>
@@ -9,83 +15,59 @@ type Client = ContractClient<typeof contract>
 export type ThemeState = Awaited<ReturnType<Client["admin"]["themes"]["state"]>>
 export type ThemeBuild = NonNullable<ThemeState["publishedBuild"]>
 
-export type ParsedSettings =
-  | { ok: true; value: Record<string, unknown> }
-  | { ok: false; error: string }
+/** The colors most shops set; a launch can change these for its time. */
+export const MAIN_COLORS = ["primary", "accent", "background", "foreground"] as const
+const ALL_COLOR_KEYS = [false, true].flatMap((dark) =>
+  THEME_COLORS.map((color) => colorKey(color, dark)),
+)
+const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
 
-/** Keys the core theme CSS variable mapper understands; other keys stay untouched. */
-export const COLOR_SETTING_KEYS = [
-  "primaryColor",
-  "accentColor",
-  "backgroundColor",
-  "foregroundColor",
-] as const
-export type ColorSettingKey = (typeof COLOR_SETTING_KEYS)[number]
-export const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
-export const INVALID_COLOR_MESSAGE = m.use_a_hex_color_such_as_rgb_or()
+/** The main colors that are set and valid, by name. */
+export const mainColorsOf = (settings: Record<string, unknown>): [string, string][] =>
+  MAIN_COLORS.flatMap((color) => {
+    const value = settings[colorKey(color)]
+    return typeof value === "string" && HEX_COLOR_PATTERN.test(value) ? [[color, value]] : []
+  })
 
-export function isValidHexColor(value: string): boolean {
-  return HEX_COLOR_PATTERN.test(value)
-}
-
-/** Current color field values; non-string values are shown as empty and caught by validation. */
-export function readColorFields(
+/** Writes one setting; an empty one is taken out. Unknown keys stay. */
+export function withSetting(
   settings: Record<string, unknown>,
-): Record<ColorSettingKey, string> {
-  const fields = {} as Record<ColorSettingKey, string>
-  for (const key of COLOR_SETTING_KEYS) {
-    const value = settings[key]
-    fields[key] = typeof value === "string" ? value : ""
-  }
-  return fields
-}
-
-/** Writes one color key into the settings object; empty input removes the key. Unknown keys stay. */
-export function applyColorField(
-  settings: Record<string, unknown>,
-  key: ColorSettingKey,
-  value: string,
+  key: string,
+  value: unknown,
 ): Record<string, unknown> {
-  const next = { ...settings }
-  const trimmed = value.trim()
-  if (trimmed === "") delete next[key]
-  else next[key] = trimmed
-  return next
+  const { [key]: _, ...rest } = settings
+  const next = typeof value === "string" ? value.trim() : value
+  return next === "" || next === undefined ? rest : { ...rest, [key]: next }
 }
 
-/** Validation errors for present color keys; missing keys are allowed. */
-export function colorFieldErrors(
-  settings: Record<string, unknown>,
-): Partial<Record<ColorSettingKey, string>> {
-  const errors: Partial<Record<ColorSettingKey, string>> = {}
-  for (const key of COLOR_SETTING_KEYS) {
+/** Errors of the colors that are set. */
+export function colorFieldErrors(settings: Record<string, unknown>): Record<string, string> {
+  const bad = ALL_COLOR_KEYS.filter((key) => {
     const value = settings[key]
-    if (value === undefined) continue
-    if (typeof value !== "string" || !HEX_COLOR_PATTERN.test(value)) {
-      errors[key] = INVALID_COLOR_MESSAGE
-    }
-  }
-  return errors
+    return value !== undefined && !(typeof value === "string" && HEX_COLOR_PATTERN.test(value))
+  })
+  return Object.fromEntries(bad.map((key) => [key, m.use_a_hex_color_such_as_rgb_or()]))
 }
 
-/** Draft settings when present, otherwise the published copy the API returns. */
-export function settingsText(state: ThemeState): string {
-  return JSON.stringify(state.settings.draft ?? state.settings.published, null, 2)
-}
+/** Keys whose value the API would refuse. */
+export const invalidSettings = (settings: Record<string, unknown>): string[] =>
+  THEME_SETTING_KEYS.filter(
+    (key) =>
+      settings[key] !== undefined &&
+      !themeChangesSchema.safeParse({ [key]: settings[key] }).success,
+  )
 
-/** Validates the textarea before submit; the API accepts any JSON object. */
-export function parseSettings(text: string): ParsedSettings {
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(text)
-  } catch {
-    return { ok: false, error: m.settings_must_be_valid_json() }
-  }
-  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
-    return { ok: false, error: m.settings_must_be_a_json_object() }
-  }
-  return { ok: true, value: parsed as Record<string, unknown> }
-}
+/** What is different from the saved settings; `null` = taken out. */
+export const changedSettings = (
+  saved: Record<string, unknown>,
+  now: Record<string, unknown>,
+): Record<string, unknown> =>
+  Object.fromEntries(
+    THEME_SETTING_KEYS.filter((key) => saved[key] !== now[key]).map((key) => [
+      key,
+      now[key] ?? null,
+    ]),
+  )
 
 function sortedKeyJson(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null"
@@ -123,11 +105,6 @@ export function serverErrorMessage(error: unknown): string {
     return error.message
   }
   return toApiError(error).message
-}
-
-/** A stale `expectedVersion` means another admin saved first; reload and retry. */
-export function isConflict(error: unknown): boolean {
-  return apiErrorCode(error) === "CONFLICT"
 }
 
 function humanize(code: string): string {

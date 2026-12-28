@@ -52,11 +52,22 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --font-sans: var(--font-body);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / calc(0.05 * var(--shadow-strength)));
+  --shadow-sm:
+    0 1px 3px 0 rgb(0 0 0 / calc(0.1 * var(--shadow-strength))),
+    0 1px 2px -1px rgb(0 0 0 / calc(0.1 * var(--shadow-strength)));
+  --shadow-md:
+    0 4px 6px -1px rgb(0 0 0 / calc(0.1 * var(--shadow-strength))),
+    0 2px 4px -2px rgb(0 0 0 / calc(0.1 * var(--shadow-strength)));
 }
 
 :root {
   --font-body:
     InterVariable, Inter, "Noto Sans Arabic Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --text-root: 1;
+  --tracking-body: 0em;
+  --shadow-strength: 1;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -226,7 +237,22 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    font-size: calc(100% * var(--text-root));
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-background font-sans text-foreground;
+    letter-spacing: var(--tracking-body);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
   }
 }

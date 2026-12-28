@@ -118,5 +118,6 @@
   "steps_done": "اكتمل {done} من {total}",
   "collapse": "طي",
   "expand": "توسيع",
-  "done": "تم"
+  "done": "تم",
+  "pick_a_color": "اختر لونًا"
 }

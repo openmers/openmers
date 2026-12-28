@@ -7,6 +7,7 @@ import {
   Checkbox,
   Code,
   CodeBlock,
+  ColorInput,
   Container,
   Copy,
   CurrencyInput,
@@ -116,6 +117,7 @@ export function App() {
         <Input placeholder="Input" />
         <Input placeholder="Geçersiz" aria-invalid="true" />
         <Input disabled placeholder="Devre dışı" />
+        <ColorInput aria-label="Renk" value="#1a73e8" onValueChange={() => {}} />
         <CurrencyInput symbol="$" code="USD" />
         <Textarea placeholder="Textarea" />
         <Switch />

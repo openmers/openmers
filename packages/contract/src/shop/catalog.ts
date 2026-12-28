@@ -5,6 +5,7 @@ import { customerEventsSchema } from "../shared/customerEvents"
 import { legalPageRoleSchema } from "../shared/legalPages"
 import { procedure } from "../shared/procedure"
 import { shownFieldSchema } from "../shared/shownField"
+import { THEME_APPEARANCES } from "../shared/themeSettings"
 import { storefrontAppSchema } from "./apps"
 import { shopBlog, shopCover } from "./blog"
 import { shopFeedItem } from "./feedItem"
@@ -131,6 +132,9 @@ export const shopCatalog = {
       /** IANA time zone the shop shows dates in. */
       timezone: z.string(),
       themeVars: z.record(z.string(), z.string()).optional(),
+      /** Colors on a dark page, and when a page is dark. */
+      themeDarkVars: z.record(z.string(), z.string()).optional(),
+      themeAppearance: z.enum(THEME_APPEARANCES).optional(),
       /** Set while the shop is closed to visitors; `password`: some may still get in. */
       closed: z.object({ message: z.string(), password: z.boolean() }).nullable(),
       /** Without an e-mail service a new account cannot be confirmed, nor a password reset. */

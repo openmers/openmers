@@ -118,5 +118,6 @@
   "steps_done": "{total} adımdan {done} tamam",
   "collapse": "Daralt",
   "expand": "Genişlet",
-  "done": "Tamam"
+  "done": "Tamam",
+  "pick_a_color": "Renk seçin"
 }

@@ -4,7 +4,8 @@ import "../theme.css"
 import { getChannelInfo } from "../../../lib/api"
 import { CLOSED_PATH, type ClosedShop } from "../../../lib/closedShop"
 import { directionOf } from "../../../lib/i18n"
-import { themeVarsStyle } from "../../../lib/themeVarsStyle"
+import { lookOf } from "../../../lib/themeCss"
+import ThemeLook from "../components/ThemeLook.astro"
 import Button from "../components/ui/Button.astro"
 import Input from "../components/ui/Input.astro"
 import Label from "../components/ui/Label.astro"
@@ -15,12 +16,14 @@ const { lang } = Astro.locals
 const info = await getChannelInfo().catch(() => null)
 const name = info?.name?.trim() || m.store()
 const logo = info?.brand?.logoUrl
+const look = lookOf(info)
 ---
 
-<html lang={lang} dir={directionOf(lang)} style={themeVarsStyle(info?.themeVars)}>
+<html lang={lang} dir={directionOf(lang)} class:list={{ dark: look.appearance === "dark" }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeLook look={look} />
     <title>{name}</title>
     <meta name="robots" content="noindex" />
     <link rel="icon" href={logo ?? "data:,"} />

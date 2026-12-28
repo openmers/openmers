@@ -3,6 +3,7 @@ import { accountPath } from "../../../lib/accountRoutes"
 import type { BackInStockModel } from "../../../lib/backInStock"
 import { signInTo } from "../../../lib/nextPath"
 import type { CardModel, ProductModel } from "../../../lib/present"
+import { productGrid } from "../../../lib/productGrid"
 import { productPageJsonLd } from "../../../lib/productGroupJsonLd"
 import { quantityRuleText } from "../../../lib/quantityRule"
 import type { ReviewsModel } from "../../../lib/reviews"
@@ -223,7 +224,7 @@ const breadcrumbLd = jsonLdScript(
     related.length > 0 && (
       <section class="flex flex-col gap-6 border-t border-border pt-10">
         <h2 class="text-3xl font-semibold">{m.you_may_also_like()}</h2>
-        <div class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
+        <div class={productGrid}>
           {related.map((card) => (
             <ProductCard card={card} />
           ))}

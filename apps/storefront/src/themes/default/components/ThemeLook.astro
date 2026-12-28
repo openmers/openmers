@@ -1,0 +1,24 @@
+---
+import type { ThemeLook } from "@openmers/contract/themeSettings"
+import { themeCss } from "../../../lib/themeCss"
+
+/** The look the shop chose. Only checked values get here, so they can stand in the page as they are. */
+type Props = { look: ThemeLook }
+const { look } = Astro.props
+const css = themeCss(look)
+---
+
+{css && <style is:inline set:html={css} />}
+{
+  // before the page is painted, so that a dark one does not flash
+  look.appearance === "auto" && (
+    <script is:inline>
+      {
+        const dark = matchMedia("(prefers-color-scheme: dark)")
+        const show = () => document.documentElement.classList.toggle("dark", dark.matches)
+        show()
+        dark.addEventListener("change", show)
+      }
+    </script>
+  )
+}

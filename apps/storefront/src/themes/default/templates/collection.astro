@@ -9,6 +9,7 @@ import {
 import type { ListingSeo } from "../../../lib/listingSeo"
 import type { CardModel } from "../../../lib/present"
 import type { CollectionModel } from "../../../lib/presentContent"
+import { productGrid } from "../../../lib/productGrid"
 import { type Alternate, buildPath } from "../../../lib/routes"
 import {
   breadcrumbJsonLd,
@@ -200,7 +201,7 @@ const breadcrumbLd = jsonLdScript([
         )}
       </Empty>
     ) : (
-      <div class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
+      <div class={productGrid}>
         {cards.map((card) => (
           <ProductCard card={card} />
         ))}

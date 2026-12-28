@@ -24,6 +24,8 @@ export type ChannelInfo = {
   tipPercents?: number[] | null
   timezone?: string
   themeVars?: Record<string, string>
+  themeDarkVars?: Record<string, string>
+  themeAppearance?: "light" | "dark" | "auto"
   sendsEmail?: boolean
   closed?: { message: string; password: boolean } | null
   apps?: {

@@ -1,3 +1,4 @@
+export { type ChangeDraftInput, changeDraft } from "./changeDraft"
 export { type EnsureDefaultThemeResult, ensureDefaultTheme } from "./ensureDefaultTheme"
 export { themeOverlay } from "./overlay"
 export { type PublishBuildInput, publishBuild } from "./publishBuild"
@@ -9,7 +10,6 @@ export {
   type SaveDraftInput,
   saveDraft,
 } from "./settings"
-export { themeSettingsToCssVars } from "./themeSettingsToCssVars"
 export {
   assertSettingsObject,
   DEFAULT_SHELL_VERSION,

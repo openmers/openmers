@@ -7,7 +7,7 @@ type Settings = Record<string, unknown>
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /** `values` over `from`; `null` takes a setting out. Only settings that still are `expected` move. */
-function moved(from: Settings, values: Settings, expected?: Settings): Settings {
+export function moved(from: Settings, values: Settings, expected?: Settings): Settings {
   const next = { ...from }
   for (const [key, value] of Object.entries(values)) {
     if (expected && !same(from[key], expected[key] ?? undefined)) continue

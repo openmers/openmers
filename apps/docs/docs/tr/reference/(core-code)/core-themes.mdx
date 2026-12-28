@@ -6,7 +6,7 @@ sidebar:
 ---
 
 ```ts
-import { ensureDefaultTheme } from "@openmers/core"
+import { changeDraft } from "@openmers/core"
 ```
 
 ## İşlevler
@@ -17,6 +17,18 @@ A settings document must be a JSON object; arrays and scalars are rejected.
 
 ```ts
 function assertSettingsObject(value: unknown, where: string): Record<string, unknown>;
+```
+
+### changeDraft
+
+Changes some settings of the draft and keeps the others; without a draft it starts from the live ones.
+
+```ts
+function changeDraft(p: Pick<Platform, "db" | "atomic">, { changes, ...input }: ChangeDraftInput, now: number): Promise<{
+  themeId: string;
+  version: number;
+  settings: Record<string, unknown>;
+}>;
 ```
 
 ### ensureDefaultTheme
@@ -87,14 +99,6 @@ function themeOverlay(p: Pick<Platform, "db">, input: {
 } | null>;
 ```
 
-### themeSettingsToCssVars
-
-Maps allow-listed published theme settings to existing token CSS custom properties. Non-hex values and unknown keys are dropped so settings cannot inject CSS.
-
-```ts
-function themeSettingsToCssVars(settings: unknown): Record<string, string>;
-```
-
 ### themeState
 
 The channel's theme pointer, the build it points at, the previous build and the settings document (draft + published + version). An uninitialised channel returns an empty state.
@@ -149,6 +153,15 @@ const MAX_SETTINGS_BYTES: number;
 ```
 
 ## Türler
+
+### ChangeDraftInput
+
+```ts
+type ChangeDraftInput = Pick<SaveDraftInput, "channelId" | "actor" | "requestId"> & {
+  /** Settings to put in; `null` takes one out. */
+  changes: Record<string, unknown>;
+};
+```
 
 ### EnsureDefaultThemeResult
 

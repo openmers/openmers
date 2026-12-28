@@ -118,5 +118,6 @@
   "steps_done": "{done} of {total} done",
   "collapse": "Collapse",
   "expand": "Expand",
-  "done": "Done"
+  "done": "Done",
+  "pick_a_color": "Pick a color"
 }

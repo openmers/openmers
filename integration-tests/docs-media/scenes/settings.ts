@@ -123,8 +123,9 @@ export const settings: Scene[] = [
   },
   {
     id: "theme",
-    film: async ({ cam, menu, button, id }) => {
+    film: async ({ page, cam, menu, button, id }) => {
       await menu("/settings/theme")
+      await cam.click(page.locator('main a[href$="/settings/theme/colors"]').first())
       await cam.type(id("theme-setting-primaryColor"), "#7a4a2b")
       await cam.still(id("theme-setting-primaryColor"))
       await cam.click(button("save_draft"), 1500)

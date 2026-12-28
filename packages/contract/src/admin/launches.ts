@@ -21,7 +21,9 @@ const fields = {
     .describe("Public ids of sale or contract price lists that hold during it; no base lists."),
   theme: z
     .record(z.string().min(1).max(100), z.unknown())
-    .describe("Theme settings that change, e.g. primaryColor; leave the others out."),
+    .describe(
+      "Theme settings that change, by the names themes_changeSettings has, e.g. primaryColor; leave the others out.",
+    ),
 }
 
 export const launchSchema = z.object({

@@ -230,6 +230,7 @@ export const COMMERCE_TOOL_NAMES = [
   "tax_presets_list",
   "tax_presets_use",
   "tax_rates_set",
+  "themes_changeSettings",
   "themes_publishBuild",
   "themes_publishSettings",
   "themes_rollback",

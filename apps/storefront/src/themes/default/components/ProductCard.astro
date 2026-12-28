@@ -10,7 +10,7 @@ const rating = card.rating
 ---
 
 <a href={card.href} class="group flex flex-col gap-2">
-  <div class="aspect-square overflow-hidden rounded-lg bg-muted">
+  <div class="aspect-(--product-image) overflow-hidden rounded-lg bg-muted">
     {
       card.image ? (
         <img
@@ -18,7 +18,7 @@ const rating = card.rating
           srcset={card.image.srcset ?? undefined}
           alt={card.image.alt}
           loading="lazy"
-          class="size-full object-cover transition-transform group-hover:scale-105"
+          class="size-full object-(--product-image-fit) transition-transform group-hover:scale-105"
         />
       ) : (
         <div class="flex size-full items-center justify-center text-sm text-muted-foreground">

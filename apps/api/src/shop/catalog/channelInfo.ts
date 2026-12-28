@@ -1,4 +1,5 @@
 import { contract } from "@openmers/contract"
+import { themeLook } from "@openmers/contract/themeSettings"
 import {
   currentSender,
   getCheckoutFields,
@@ -11,7 +12,6 @@ import {
   loadStoreBrand,
   type Platform,
   textIn,
-  themeSettingsToCssVars,
   themeState,
 } from "@openmers/core"
 import { channelStockLocations, markets, stockLocations } from "@openmers/db"
@@ -65,6 +65,7 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
       .from(markets)
       .where(and(eq(markets.channelId, channel.id), eq(markets.enabled, true)))
       .orderBy(asc(markets.position), asc(markets.id))
+    const look = themeLook(theme.settings.published)
     return c.json(
       out({
         code: channel.code,
@@ -85,7 +86,9 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
         checkoutFields: await getCheckoutFields(platform.db, channel.id),
         timezone: channel.timezone,
         closed: lock.closed ? { message: lock.message, password: lock.hasPassword } : null,
-        themeVars: themeSettingsToCssVars(theme.settings.published),
+        themeVars: look.vars,
+        themeDarkVars: look.darkVars,
+        themeAppearance: look.appearance,
         brand,
         mediaOrigin: mediaOrigin(platform),
         apps: (await listStorefrontApps(platform)).map(({ pages, ...app }) => ({

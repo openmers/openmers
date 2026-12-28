@@ -1,0 +1,36 @@
+---
+title: "Color input"
+description: "A color, picked from a swatch or typed as a hex value."
+sidebar:
+  label: "Color input"
+---
+
+![Color input](/components/ui-color-input.webp)
+
+## Example
+
+```tsx
+import { ColorInput } from "@openmers/ui"
+import { useState } from "react"
+
+export default function Example() {
+  const [color, setColor] = useState("#1a73e8")
+  return <ColorInput aria-label="Color" value={color} fallback="#171717" onValueChange={setColor} />
+}
+```
+
+## Parts and props
+
+### ColorInput
+
+A color, picked from the swatch or typed as a hex value.
+
+```ts
+function ColorInput(props: Omit<ComponentProps<"input">, "size" | "value" | "onChange" | "type"> & {
+  /** A hex color such as #1a73e8, or what is typed on the way to one. "" = none. */
+  value: string;
+  /** The color that holds without one; shown in the swatch and as the placeholder. */
+  fallback?: string;
+  onValueChange: (value: string) => void;
+}): JSX.Element;
+```

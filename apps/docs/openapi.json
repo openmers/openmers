@@ -1437,6 +1437,23 @@
               "type": "string"
             }
           },
+          "themeDarkVars": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "themeAppearance": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "auto"
+            ]
+          },
           "closed": {
             "anyOf": [
               {

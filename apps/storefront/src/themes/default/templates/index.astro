@@ -1,6 +1,7 @@
 ---
 import { getChannelInfo } from "../../../lib/api"
 import type { CardModel } from "../../../lib/present"
+import { productGrid } from "../../../lib/productGrid"
 import type { Alternate } from "../../../lib/routes"
 import { searchPath } from "../../../lib/searchPage"
 import {
@@ -77,7 +78,7 @@ const homeJsonLd = jsonLdScript([
         </p>
       </Empty>
     ) : (
-      <div class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
+      <div class={productGrid}>
         {cards.map((card) => (
           <ProductCard card={card} />
         ))}

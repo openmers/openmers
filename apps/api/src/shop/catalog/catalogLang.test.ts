@@ -35,6 +35,8 @@ describe("shop catalog language", () => {
       mediaOrigin: "https://media.test",
       apps: [],
       themeVars: {},
+      themeDarkVars: {},
+      themeAppearance: "light",
       sendsEmail: false,
       brand: { logoUrl: null, address: "", contactEmail: "", description: {} },
     })

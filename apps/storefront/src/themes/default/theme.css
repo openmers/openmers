@@ -3,3 +3,12 @@
 
 /* This theme's own look: set any shadcn/ui token here, e.g. :root { --primary: oklch(0.5 0.2 260); --radius: 0.25rem; }.
    Small apps shown in the shop follow it. */
+
+/* Sizes of this theme's pages; the admin's theme settings write over them (packages/contract/src/shared/themeSettings.ts). */
+:root {
+  --page-width: 72rem;
+  --product-columns: 4;
+  --product-columns-tablet: 3;
+  --product-image: 1 / 1;
+  --product-image-fit: cover;
+}

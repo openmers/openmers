@@ -1,41 +1,53 @@
 ---
 title: "How do you change the look of the shop?"
-description: "Set the logo and colors in the admin, preview a draft, and publish it. For anything deeper, edit the theme's code."
+description: "Set colors, dark mode, fonts, corners, spacing and picture shapes in the admin or by asking the assistant, look at the preview, and publish."
 sidebar:
   label: "Theme"
 ---
 
-Upload the logo under **Settings → Store details → Logo**, and set the colors under **Settings → Theme**. Color changes are saved as a draft until you publish them.
+Upload the logo under **Settings → Store details → Logo**, and set everything else about the look under **Settings → Theme**. Changes are saved as a draft until you publish them.
 
 ## How do you change the main color?
 
 ![Moving picture: How do you change the main color](../../media/en/theme.webp)
 
 1. Open **Settings → Theme**.
-2. Enter the primary color as a hex value.
+2. Choose **Colors**. Pick the primary color from the circle, or type it as a hex value. The preview above follows.
 
    ![Enter the primary color as a hex value](../../media/en/theme-1.webp)
 
-3. Choose **Save draft**, then publish it when you are happy with it.
+3. Choose **Save draft**, then **Publish** on the theme page when you are happy with it.
 
-## Which colors can you set?
+## What can you set?
 
-| Color | Where you see it |
+| Part | Settings |
 | --- | --- |
-| Primary | Buttons and links |
-| Accent | Highlights |
-| Background | Behind everything |
-| Foreground | The text |
+| Colors | Light, dark, or as the visitor's device. 18 colors for a light page and 18 for a dark one: buttons, background, text, cards, menus, lines, fields, errors and the text on each |
+| Fonts and text | Font of the text and of the headings, text size, letter spacing |
+| Corners, shadows and spacing | Roundness, strength of the shadows, space between things |
+| Page and products | Widest page, products per row, shape of product pictures, and whether a picture is cut to its frame |
 
-Write them as hex values such as `#1a73e8`. Keep enough contrast: dark text on a light background, and a primary color on which white text can be read. Look at the shop on a phone in sunlight if you are not sure.
+An empty field keeps what the theme has. Apps in your shop follow the same settings.
+
+## How do you choose good colors?
+
+Start with **Primary color** and **Background color**. The text on a color you choose turns dark or light by itself, so that it can be read. Set it yourself only if you want another one. Look at the shop on a phone in sunlight if you are not sure.
+
+## How do you get a dark shop?
+
+Under **Colors**, set **Light or dark** to **Dark**, or to **As the visitor's device**. With the second one you see both previews and set the colors of each.
+
+## Which fonts are there?
+
+Inter comes with the shop and looks the same everywhere. The other nine, such as **Serif**, **Rounded** or **Typewriter**, use the nearest font the visitor's device has. They load at once and ask no other site, but differ a little from device to device.
 
 ## What happens between draft and publishing?
 
-**Save draft** keeps your changes without showing them to anybody. **Publish** replaces the live colors with the draft at once. To bring new colors out at a set time, for example for a sale, add them to a [launch](/store/launches).
+**Save draft** keeps your changes without showing them to anybody. **Publish** replaces the live look with the draft at once. **Discard** drops the draft. To bring new colors out at a set time, for example for a sale, add them to a [launch](/store/launches).
 
 ## What are the builds?
 
-A developer who changes the code of the theme creates a new build. **Builds** shows which one is live. If a new one causes trouble, **Roll back** makes the previous one live again. Your colors stay as they are.
+A developer who changes the code of the theme creates a new build. **Builds** shows which one is live. If a new one causes trouble, **Roll back** makes the previous one live again. Your settings stay as they are.
 
 ## Where do you change other parts of the look?
 
@@ -52,4 +64,10 @@ In code. The storefront has one theme in the folder `apps/storefront/src/themes/
 
 ## Can you ask the assistant?
 
-It can save and publish theme settings. It cannot edit the theme's files.
+Yes, for every setting on this page. Say what you want, for example:
+
+- "Make the shop dark with a green primary color."
+- "Square corners, no shadows, three products per row."
+- "Use a serif font for the headings."
+
+It changes the draft and gives you a link to the preview. It publishes after you agree. It cannot edit the theme's files.

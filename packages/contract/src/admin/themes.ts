@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { themeChangesSchema } from "../shared/themeSettings"
 
 // Admin theme surface (roadmap 03 §34 storage slice): state, draft/published settings,
 // publish a ready build and one-step rollback. Import/build/render are outside this slice.
@@ -50,12 +51,25 @@ export const adminThemesState = adminProcedure("themes:read")
   .input(z.object({ channelId: channelIdSchema }))
   .output(stateSchema)
 
+/** `admin.themes.changeSettings`: changes some settings of the draft and keeps the others. */
+export const adminThemesChangeSettings = adminProcedure("themes:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Change the look of the shop in the draft: light and dark colors, fonts, text size, roundness, shadows, spacing, page width, products per row and picture shape. Give only what changes; null brings a default back. Keep text readable on its color. Then give the user the preview link (the shop's address with ?om_theme= and the returned settings as URL-encoded JSON) and, when they agree, call themes_publishSettings with the returned themeId and version.",
+    }),
+  )
+  .input(z.object({ channelId: channelIdSchema, changes: themeChangesSchema }))
+  .output(z.object({ themeId: z.string(), version: z.number().int(), settings: jsonObject }))
+
 /** `admin.themes.saveDraftSettings`: saves the draft only; published settings and build stay live. */
 export const adminThemesSaveDraftSettings = adminProcedure("themes:write")
   .meta(
     agentTool({
       risk: "write",
-      summary: "Save draft theme settings for a channel (published settings are unchanged).",
+      summary:
+        "Replace the whole draft of the theme settings. To change some of them, use themes_changeSettings.",
     }),
   )
   .input(
@@ -116,6 +130,7 @@ export const adminThemesRollback = adminProcedure("themes:write")
 
 export const adminThemes = {
   state: adminThemesState,
+  changeSettings: adminThemesChangeSettings,
   saveDraftSettings: adminThemesSaveDraftSettings,
   publishSettings: adminThemesPublishSettings,
   publishBuild: adminThemesPublishBuild,

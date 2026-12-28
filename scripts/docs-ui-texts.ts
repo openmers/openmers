@@ -15,6 +15,8 @@ export const UI: Record<string, string> = {
     "Several lines of code with colors and a copy button. | Renkli ve kopyalama düğmeli birkaç satır kod.",
   "code-editor":
     "A field for code with line numbers and colors. | Satır numaralı ve renkli kod alanı.",
+  "color-input":
+    "A color, picked from a swatch or typed as a hex value. | Renk kutusundan seçilen veya kodla yazılan renk.",
   command: "One command for the terminal. | Uçbirim için tek komut.",
   "command-bar": "A bar with actions for the selected rows. | Seçilen satırlar için işlem çubuğu.",
   container: "A card that holds a part of a page. | Sayfanın bir bölümünü tutan kart.",

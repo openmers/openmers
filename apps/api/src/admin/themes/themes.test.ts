@@ -50,6 +50,38 @@ const cookieOf = (res: Response) =>
     ?.split(";")[0] ?? ""
 
 describe("admin.themes", () => {
+  it("changes some settings of the draft, keeps the others and publishes them to the shop", async () => {
+    const h = await harness()
+    const cookie = await h.loginOwner()
+    const change = async (changes: object) => {
+      const res = await h.post("themes/changeSettings", { changes }, cookie)
+      return { status: res.status, json: (await res.json()) as Record<string, unknown> }
+    }
+    const look = async () => {
+      const res = await h.app.request(`http://${HOST}/api/catalog/channel-info`)
+      return (await res.json()) as Record<string, unknown>
+    }
+    await change({ primaryColor: "#aa0000", radius: 4 })
+    const { json } = await change({ radius: null, appearance: "dark", darkRingColor: "#abc" })
+    expect(json.settings).toEqual({
+      primaryColor: "#aa0000",
+      appearance: "dark",
+      darkRingColor: "#abc",
+    })
+    expect(await look()).toMatchObject({ themeVars: {}, themeAppearance: "light" })
+    expect((await change({ primery: "#aa0000" })).status).toBe(400)
+    expect((await change({ radius: 500 })).status).toBe(400)
+
+    const { themeId, version } = json
+    const input = { themeId, expectedVersion: version }
+    expect((await h.post("themes/publishSettings", input, cookie)).status).toBe(200)
+    expect(await look()).toMatchObject({
+      themeVars: { "--primary": "#aa0000" },
+      themeDarkVars: { "--ring": "#abc" },
+      themeAppearance: "dark",
+    })
+  })
+
   it("returns the seeded default theme for the current channel", async () => {
     const h = await harness()
     const cookie = await h.loginOwner()

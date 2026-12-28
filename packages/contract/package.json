@@ -17,6 +17,7 @@
     "./countries": "./src/shared/countries.ts",
     "./shortAddress": "./src/shared/shortAddress.ts",
     "./slug": "./src/shared/slug.ts",
+    "./themeSettings": "./src/shared/themeSettings.ts",
     "./unitMeasure": "./src/shared/unitMeasure.ts"
   },
   "dependencies": {

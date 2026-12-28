@@ -3,7 +3,7 @@ import { ChoiceField } from "../../components/ChoiceField"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { ThemeColorFields } from "../themes/ThemeColorFields"
-import { applyColorField } from "../themes/themeForm"
+import { withSetting } from "../themes/themeForm"
 import { ColorPreview } from "./ColorPreview"
 import { LaunchCalendar } from "./LaunchTimeline"
 import type { LaunchValues } from "./launchForm"
@@ -102,7 +102,7 @@ export function LaunchFields({
             <legend className="mb-1 font-medium text-sm">{m.theme_colors()}</legend>
             <ThemeColorFields
               settings={value.theme}
-              onChange={(key, color) => set({ theme: applyColorField(value.theme, key, color) })}
+              onChange={(key, color) => set({ theme: withSetting(value.theme, key, color) })}
             />
             <Hint>{m.launch_colors_hint()}</Hint>
             <ColorPreview theme={value.theme} />

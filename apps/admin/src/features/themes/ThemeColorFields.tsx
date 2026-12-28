@@ -1,48 +1,57 @@
-import { Hint, Input, Label } from "@openmers/ui"
+import { colorKey, defaultColor, type ThemeColor } from "@openmers/contract/themeSettings"
+import { ColorInput, Hint, Label } from "@openmers/ui"
 import { m } from "../../paraglide/messages.js"
-import {
-  COLOR_SETTING_KEYS,
-  type ColorSettingKey,
-  colorFieldErrors,
-  readColorFields,
-} from "./themeForm"
+import { colorFieldErrors, MAIN_COLORS } from "./themeForm"
 
-const LABELS: Record<ColorSettingKey, string> = {
-  primaryColor: m.primary_color(),
-  accentColor: m.accent_color(),
-  backgroundColor: m.background_color(),
-  foregroundColor: m.foreground_color(),
+const LABELS: Record<ThemeColor, string> = {
+  primary: m.primary_color(),
+  primaryForeground: m.text_on_primary(),
+  background: m.background_color(),
+  foreground: m.foreground_color(),
+  accent: m.accent_color(),
+  accentForeground: m.text_on_accent(),
+  secondary: m.secondary_color(),
+  secondaryForeground: m.text_on_secondary(),
+  muted: m.muted_color(),
+  mutedForeground: m.quiet_text_color(),
+  card: m.card_color(),
+  cardForeground: m.text_on_cards(),
+  popover: m.menu_color(),
+  popoverForeground: m.text_in_menus(),
+  border: m.line_color(),
+  input: m.field_edge_color(),
+  ring: m.focus_ring_color(),
+  destructive: m.error_color(),
 }
 
 type Props = {
-  settings: Record<string, unknown> | null
-  onChange: (key: ColorSettingKey, value: string) => void
+  settings: Record<string, unknown>
+  colors?: readonly ThemeColor[]
+  /** The colors of a dark page. */
+  dark?: boolean
+  onChange: (key: string, value: string) => void
 }
 
-/** Text-only hex color fields; values mirror the settings JSON document. */
-export function ThemeColorFields({ settings, onChange }: Props) {
-  const fields = settings ? readColorFields(settings) : null
-  const errors = settings ? colorFieldErrors(settings) : {}
-
+/** Colors of the theme; without one, the default stands in the field. */
+export function ThemeColorFields({ settings, colors = MAIN_COLORS, dark, onChange }: Props) {
+  const errors = colorFieldErrors(settings)
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {COLOR_SETTING_KEYS.map((key) => {
+      {colors.map((color) => {
+        const key = colorKey(color, dark)
         const id = `theme-setting-${key}`
-        const error = fields ? errors[key] : undefined
+        const error = errors[key]
+        const value = settings[key]
         return (
           <div key={key} className="flex flex-col gap-1">
-            <Label htmlFor={id}>{LABELS[key]}</Label>
-            <Input
+            <Label htmlFor={id}>{LABELS[color]}</Label>
+            <ColorInput
               id={id}
-              className="font-mono"
-              spellCheck={false}
-              autoComplete="off"
-              placeholder="#RRGGBB"
-              value={fields ? fields[key] : ""}
-              disabled={fields === null}
+              value={typeof value === "string" ? value : ""}
+              fallback={defaultColor(color, dark)}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${id}-error` : undefined}
-              onChange={(event) => onChange(key, event.target.value)}
+              onValueChange={(next) => onChange(key, next)}
             />
             {error ? (
               <Hint id={`${id}-error`} variant="error">

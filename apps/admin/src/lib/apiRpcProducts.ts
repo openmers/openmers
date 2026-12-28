@@ -56,6 +56,7 @@ export const productsRpc = {
   themes: {
     key: () => [["admin", "themes"]],
     state: procedure(["admin", "themes", "state"], themes.state),
+    changeSettings: procedure(["admin", "themes", "changeSettings"], themes.changeSettings),
     saveDraftSettings: procedure(
       ["admin", "themes", "saveDraftSettings"],
       themes.saveDraftSettings,

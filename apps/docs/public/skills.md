@@ -222,4 +222,4 @@ Input and output are those of the agent tool for the same call: load its area to
 - prices:read: priceLists.list, priceLists.rates, prices.get, prices.list, prices.noPrice
 - prices:write: priceLists.create*, priceLists.update*, priceLists.duplicate*, priceLists.follow*, priceLists.delete*, prices.clear*, prices.importCsv*, prices.set*
 - themes:read: themes.state
-- themes:write: themes.saveDraftSettings*, themes.publishSettings*, themes.publishBuild*, themes.rollback*
+- themes:write: themes.changeSettings*, themes.saveDraftSettings*, themes.publishSettings*, themes.publishBuild*, themes.rollback*
