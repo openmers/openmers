@@ -77,7 +77,12 @@ describe("iyzico payment method", () => {
     )
     const cart = await shopper.call("shop/cart/get")
     expect(cart.status).toBe(200)
-    expect(cart.json.cart.paymentMethods).toContainEqual({ code: "iyzico", name: "iyzico", fee: 0 })
+    expect(cart.json.cart.paymentMethods).toContainEqual({
+      code: "iyzico",
+      name: "iyzico",
+      fee: 0,
+      online: true,
+    })
 
     const reserved = await reserve("iyzico-start-1")
     expect(reserved.status).toBe(200)
