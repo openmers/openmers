@@ -26,7 +26,7 @@ export function VariableList({
   return (
     <section
       aria-labelledby={id}
-      className="flex w-full shrink-0 flex-col gap-3 rounded-lg border bg-muted p-3 @2xl:h-136 @2xl:w-72"
+      className="flex w-full shrink-0 flex-col gap-3 rounded-lg border bg-muted p-3 @2xl:h-136 @2xl:w-80"
     >
       <div className="flex items-center justify-between gap-2">
         <Text id={id} size="small" weight="plus">
@@ -43,9 +43,9 @@ export function VariableList({
         // the form around the editor must not be sent from here
         onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
       />
-      <div className="-m-1 flex max-h-96 flex-col gap-3 overflow-y-auto p-1 @2xl:max-h-none @2xl:min-h-0 @2xl:flex-1">
+      <div className="-m-1 flex max-h-96 flex-col gap-3 overflow-x-hidden overflow-y-auto p-1 @2xl:max-h-none @2xl:min-h-0 @2xl:flex-1">
         {sections.map((section) => (
-          <fieldset key={section} className="flex flex-col gap-1.5">
+          <fieldset key={section} className="flex min-w-0 flex-col gap-1.5">
             <legend className="mb-1.5 text-xs text-muted-foreground">{section}</legend>
             <div className="flex flex-wrap gap-1.5">
               {found.flatMap(({ name, label, section: own }) =>
