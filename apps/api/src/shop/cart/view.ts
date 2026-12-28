@@ -7,6 +7,7 @@ import {
   offeredIn,
   type Platform,
   paymentFee,
+  quantityRule,
   variantCards,
   withoutTerms,
 } from "@openmers/core"
@@ -65,6 +66,7 @@ export async function cartView(
           slug: card?.slug ?? null,
           thumb: card?.image ? imageView(ctx.platform.storage, card.image) : null,
           quantity: l.quantity,
+          quantityRule: quantityRule(l.minOrderQty, l.orderMultiple),
           personalization: l.personalization,
           labels: l.personalization ? fieldLabels(l, lang) : {},
           images: links.get(l.lineKey) ?? {},

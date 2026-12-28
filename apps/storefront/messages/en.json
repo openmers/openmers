@@ -560,5 +560,8 @@
   "your_company_has_to_approve_first": "Your company has to approve this order first.",
   "this_code_saves_nothing_on_this_cart": "{codes} takes nothing off this cart. Something it needs is missing, or you already have a better discount.",
   "menu": "Menu",
-  "image_attached": "Image attached"
+  "image_attached": "Image attached",
+  "order_or_more_in_steps_of": "Order {min} or more, in steps of {step}.",
+  "order_or_more": "Order {min} or more.",
+  "an_item_cannot_be_ordered_in_this_quantity": "An item cannot be ordered in this quantity. Check the quantities in your cart."
 }

@@ -27,6 +27,7 @@ import {
   type CatalogCtx,
   CatalogError,
 } from "../products/types"
+import { backorderStockStatement } from "./backorderStock"
 import { goodsFields } from "./goodsFields"
 import { assertVariantCombination, combinationFreeGuard } from "./variantCombination"
 
@@ -99,6 +100,9 @@ export async function addVariant(
       exists,
     ),
   ]
+  if (variant.allowBackorder) {
+    stmts.push(backorderStockStatement(publicId, ctx.channel.id, ctx.now, variantGuard))
+  }
   const variantId = variantIdByPublicId(publicId)
   for (const entry of variant.optionValues ?? []) {
     stmts.push(

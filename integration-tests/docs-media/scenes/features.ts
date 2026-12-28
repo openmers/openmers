@@ -34,7 +34,7 @@ export const features: Scene[] = [
       await cam.click(button("set_contents").first())
       const dialog = page.getByRole("dialog")
       await cam.type(dialog.locator("input").last(), say("blend", "harman"))
-      await cam.click(dialog.getByRole("button", { name: /blend|harman/ }).first(), 700)
+      await cam.click(page.getByRole("option", { name: /blend|harman/ }).first(), 700)
       await cam.still(dialog.locator("input[type=number]").first())
       await cam.click(dialog.getByRole("button", { name: say("Save", "Kaydet") }), 1500)
     },

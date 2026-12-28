@@ -580,5 +580,8 @@
   "your_company_has_to_approve_first": "يجب أن توافق شركتك على هذا الطلب أولًا.",
   "this_code_saves_nothing_on_this_cart": "لا يمنح {codes} أي خصم على هذه السلة. إما أن شرطه غير مستوفى أو أن لديك خصمًا أفضل.",
   "menu": "القائمة",
-  "image_attached": "تم إرفاق صورة"
+  "image_attached": "تم إرفاق صورة",
+  "order_or_more_in_steps_of": "اطلب {min} أو أكثر، بمضاعفات {step}.",
+  "order_or_more": "اطلب {min} أو أكثر.",
+  "an_item_cannot_be_ordered_in_this_quantity": "لا يمكن طلب أحد المنتجات بهذه الكمية. تحقق من الكميات في سلتك."
 }

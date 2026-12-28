@@ -47,6 +47,10 @@ No input.
         alt?: string
       } | null
       quantity: number
+      quantityRule: {
+        min: number
+        step: number
+      } | null
       personalization: Record<string, unknown> | null
       labels: Record<string, string>
       images: Record<string, string>
@@ -183,6 +187,10 @@ Adds lines of `sku,quantity`, for quick orders.
         alt?: string
       } | null
       quantity: number
+      quantityRule: {
+        min: number
+        step: number
+      } | null
       personalization: Record<string, unknown> | null
       labels: Record<string, string>
       images: Record<string, string>
@@ -296,6 +304,10 @@ Adds several variants at once.
         alt?: string
       } | null
       quantity: number
+      quantityRule: {
+        min: number
+        step: number
+      } | null
       personalization: Record<string, unknown> | null
       labels: Record<string, string>
       images: Record<string, string>

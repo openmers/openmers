@@ -12,3 +12,13 @@ export function qtyRules(quantity: number, rule: QtyRule): QtyResult {
   }
   return { ok: true }
 }
+
+/** What a buyer may order of a variant, for quantity fields and hints; `null` when any quantity is fine. */
+export function quantityRule(
+  min: number | null | undefined,
+  multiple: number | null | undefined,
+): { min: number; step: number } | null {
+  const step = Math.max(multiple ?? 1, 1)
+  const first = Math.ceil(Math.max(min ?? 1, 1) / step) * step
+  return first === 1 ? null : { min: first, step }
+}

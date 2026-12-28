@@ -66,6 +66,7 @@ describe("checkout store credit", () => {
           slug: null,
           thumb: null,
           quantity: 1,
+          quantityRule: null,
           personalization: null,
           labels: {},
           images: {},

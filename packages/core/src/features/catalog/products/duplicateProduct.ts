@@ -4,6 +4,7 @@ import type { AtomicStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { insertWithPublicId, newPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
 import { enqueueStatement } from "../../outbox"
+import { backorderStockStatement } from "../variants/backorderStock"
 import { copySku, copySlug } from "./duplicateNames"
 import {
   copyOptionStatements,
@@ -129,6 +130,9 @@ export async function duplicateProduct(
       const variantId = variantIdByPublicId(variantPublicId)
       stmts.push(...copyVariantLinkStatements(row.id, variantId, productId, ctx.now))
       stmts.push(...variantChannelStatements(variantPublicId, ctx.channel.id, ctx.now))
+      if (row.allowBackorder) {
+        stmts.push(backorderStockStatement(variantPublicId, ctx.channel.id, ctx.now))
+      }
     }
     stmts.push(...copyProductLinkStatements(source.id, productId, ctx.now))
     stmts.push(...productChannelStatements(publicId, ctx.channel.id, ctx.now))

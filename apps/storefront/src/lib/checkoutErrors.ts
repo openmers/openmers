@@ -20,6 +20,7 @@ export type CheckoutErrorCode =
   | "phone_code_sent"
   | "phone_code_wrong"
   | "phone_code_limit"
+  | "quantity_rule"
   | "app_refused"
   | "checkout_failed"
 
@@ -46,6 +47,7 @@ const REFUSED: readonly [RegExp, CheckoutErrorCode][] = [
   [/company required/i, "company_required"],
   [/required checkout field missing|shipping address required/i, "address_invalid"],
   [/shipping method not selected/i, "shipping_failed"],
+  [/^quantity rule/i, "quantity_rule"],
   [/^email required/i, "email_required"],
   [/^phone code sent/i, "phone_code_sent"],
   [/^phone code wrong/i, "phone_code_wrong"],
@@ -88,6 +90,7 @@ const CHECKOUT_ERROR_MESSAGES: Record<CheckoutErrorCode, string> = {
   phone_code_sent: "We sent a code to your phone. Type it below to place your order.",
   phone_code_wrong: "That code is not right. Check the message and try again.",
   phone_code_limit: "Too many tries. Choose another payment method, or try again tomorrow.",
+  quantity_rule: "An item cannot be ordered in this quantity. Check the quantities in your cart.",
   app_refused: "Something is missing in your order. Check the marked fields and try again.",
   checkout_failed: "Your order could not be placed. Please try again.",
 }

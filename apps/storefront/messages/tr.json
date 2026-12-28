@@ -515,5 +515,8 @@
   "your_company_has_to_approve_first": "Bu siparişi önce şirketinizin onaylaması gerekiyor.",
   "this_code_saves_nothing_on_this_cart": "{codes} bu sepette indirim yapmıyor. Koşulu sağlanmamış ya da sepette daha iyi bir indirim var.",
   "menu": "Menü",
-  "image_attached": "Görsel eklendi"
+  "image_attached": "Görsel eklendi",
+  "order_or_more_in_steps_of": "En az {min} adet, {step} adet arayla alınabilir.",
+  "order_or_more": "En az {min} adet alınabilir.",
+  "an_item_cannot_be_ordered_in_this_quantity": "Sepetindeki bir ürün bu adette alınamıyor. Sepetindeki adetleri kontrol et."
 }

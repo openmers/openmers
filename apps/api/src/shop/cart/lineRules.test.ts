@@ -54,6 +54,7 @@ describe("shop cart order multiple", () => {
       const c = h.client()
       const added = await c.call("shop/cart/addLine", { variant: h.variant, quantity: qty })
       expect(added.status).toBe(200)
+      expect(added.json.cart.lines[0].quantityRule).toEqual({ min: 12, step: 12 })
       const r = await c.call(
         "shop/checkout/reserve",
         { paymentMethod: "card", email: "guest@example.com" },

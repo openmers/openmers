@@ -10,6 +10,7 @@ import {
 } from "./buildIndexRows"
 import { shownFields } from "../../fieldDefinitions/shownFields"
 import type { FieldEntity } from "../../fieldDefinitions/types"
+import { quantityRule } from "../../cart/rules/qtyRules"
 import { reducedFrom } from "../../pricing"
 import type { BucketThresholds } from "../../stock"
 import { DEFAULT_BUCKET_THRESHOLDS } from "../../stock"
@@ -107,6 +108,7 @@ export function buildProductView(
         }),
       stock: variantBucket(source, channel.id, v, thresholds),
       leadTimeDays: v.leadTimeDays,
+      quantityRule: quantityRule(v.minOrderQty, v.orderMultiple),
       ...(v.unitMeasure ? { unitMeasure: v.unitMeasure } : {}),
       ...fieldsOf("variant", v.customFields),
       contents: v.contents.map((c) => ({ name: name(c.names, c.code), quantity: c.quantity })),

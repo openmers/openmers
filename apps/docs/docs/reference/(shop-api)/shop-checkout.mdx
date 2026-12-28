@@ -127,6 +127,10 @@ The cart at the prices of one of the customer's companies.
         alt?: string
       } | null
       quantity: number
+      quantityRule: {
+        min: number
+        step: number
+      } | null
       personalization: Record<string, unknown> | null
       labels: Record<string, string>
       images: Record<string, string>

@@ -230,6 +230,17 @@ Hard-deletes expired carts nobody bought. Lines go first in the same atomic batc
 function purgeExpiredCarts(p: Pick<Platform, "atomic">, input: PurgeExpiredCartsInput): Promise<number>;
 ```
 
+### quantityRule
+
+What a buyer may order of a variant, for quantity fields and hints; `null` when any quantity is fine.
+
+```ts
+function quantityRule(min: number | null | undefined, multiple: number | null | undefined): {
+  min: number;
+  step: number;
+} | null;
+```
+
 ### remindAbandonedCarts
 
 Enqueues one `cart.reminder` event per abandoned cart on channels that enabled `cart.abandonedReminder.enabled`, marking `reminded_at` in the same atomic batch so a cart is never reminded twice. Returns the number of carts marked.

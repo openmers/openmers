@@ -9,6 +9,7 @@ import {
 } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../platform"
+import { backorderStockStatement } from "../variants/backorderStock"
 import { goodsFields } from "../variants/goodsFields"
 import type { resolveCreateTranslations } from "./resolveSlug"
 import {
@@ -160,6 +161,7 @@ export function variantRows(
       })
       .toSQL(),
   )
+  if (variant.allowBackorder) stmts.push(backorderStockStatement(variantPublicId, channel.id, now))
   const variantId = variantIdByPublicId(variantPublicId)
   if (variant.optionValues?.length) {
     // an unknown code stays NULL and is refused by the NOT NULL column, as a missing id was

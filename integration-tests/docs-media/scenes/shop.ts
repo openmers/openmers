@@ -118,7 +118,7 @@ export const shop: Scene[] = [
         say("mug", "kupa"),
       )
       await cam.still()
-      await cam.click(page.getByRole("button", { name: /MUG|KUPA/ }).first(), 700)
+      await cam.click(page.getByRole("option", { name: /MUG|KUPA/ }).first(), 700)
       await cam.click(button("save_draft"), 1200)
       await cam.click(button("mark_as_ordered"), 700)
       await cam.click(

@@ -78,4 +78,5 @@ export {
   updateCartReminderSettings,
 } from "./reminder/settings"
 export { loadReorderLines } from "./reorder/loadReorderLines"
+export { quantityRule } from "./rules/qtyRules"
 export { CartError, type CartErrorCode } from "./types"

@@ -110,6 +110,11 @@ const empty = !cart || cart.lines.length === 0
                   <PersonalizationLines name={line.name} entries={line.personalization} />
                   <span class="text-sm text-muted-foreground">{line.sku}</span>
                   <span class="text-sm"><Price priceText={line.unitPriceText} wasText={line.wasText} /></span>
+                  {line.quantityRule && (
+                    <span class:list={["text-sm", line.quantityRule.broken ? "text-destructive" : "text-muted-foreground"]}>
+                      {line.quantityRule.text}
+                    </span>
+                  )}
                   {!line.available && <span class="text-sm text-destructive">{m.unavailable()}</span>}
                   </div>
                 </div>
@@ -129,7 +134,8 @@ const empty = !cart || cart.lines.length === 0
                       id={`qty-${index}`}
                       name="quantity"
                       type="number"
-                      min="1"
+                      min={line.quantityRule?.min ?? 1}
+                      step={line.quantityRule?.step ?? 1}
                       max="9999"
                       value={line.quantity}
                       class="w-16"

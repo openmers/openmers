@@ -218,6 +218,8 @@ export async function loadProductSource(
       unitMeasure: v.unitMeasure,
       customFields: v.customFields,
       trackInventory: v.trackInventory,
+      minOrderQty: v.minOrderQty,
+      orderMultiple: v.orderMultiple,
       baseVariantId: v.baseVariantId,
       unitFactor: v.unitFactor,
       contents: sets.contents.get(v.id) ?? [],

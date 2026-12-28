@@ -34,6 +34,8 @@ export type SourceVariant = {
   unitMeasure?: UnitMeasure | null
   customFields?: Record<string, unknown> | null
   trackInventory: boolean
+  minOrderQty?: number | null
+  orderMultiple?: number | null
   baseVariantId: number | null
   unitFactor: number
   /** What a set contains, in every language of its components; empty for the rest. */

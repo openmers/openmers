@@ -22,6 +22,7 @@ import {
   type UpdateVariantInput,
   type VariantPatch,
 } from "../products/types"
+import { backorderStockStatement } from "./backorderStock"
 import { reindexSetsStatement } from "./components"
 import { goodsFields } from "./goodsFields"
 import {
@@ -120,6 +121,9 @@ export async function updateVariant(
       guard,
       ctx.requestId,
     ),
+    ...(input.patch.allowBackorder
+      ? [backorderStockStatement(input.publicId, ctx.channel.id, ctx.now, guard)]
+      : []),
     ...(facetValueIds !== null
       ? replaceVariantFacetValues(p.db, input.publicId, facetValueIds, ctx.now, guard)
       : []),

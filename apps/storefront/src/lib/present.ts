@@ -6,6 +6,7 @@ import { type ShownField, shownFieldsSchema } from "./customFields"
 import { formatPrice, priceText, wasText } from "./money"
 import { type PersonalizationModel, toPersonalization } from "./personalization"
 import { quantityPrices } from "./quantityPrices"
+import type { QuantityRule } from "./quantityRule"
 import type { CardRating } from "./ratings"
 import { buildPath } from "./routes"
 
@@ -41,6 +42,8 @@ export type VariantModel = {
   /** Price per litre, kilogram…; only for a variant with a unit measure. */
   unitPriceText?: string
   inStock: boolean
+  /** Smallest quantity and its steps; `null` when any quantity can be ordered. */
+  quantityRule?: QuantityRule | null
   /** Option code → value code. */
   options: Record<string, string>
   /** Pictures of this variant; empty when it has none of its own to show. */
@@ -165,6 +168,7 @@ const productViewSchema = z.object({
           )
           .catch([]),
         stock: z.string(),
+        quantityRule: z.object({ min: z.number(), step: z.number() }).nullable().catch(null),
         images: z.array(imageSchema).catch([]),
         unitMeasure: unitMeasureSchema.nullable().catch(null),
         fields: shownFieldsSchema,
@@ -233,6 +237,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
           ? { unitPriceText: unitPriceText(amount, v.unitMeasure, variantCurrency, lang) }
           : {}),
         inStock: v.stock !== "out",
+        quantityRule: v.quantityRule,
         options: v.options,
         images: images(v.images),
         contents: v.contents,

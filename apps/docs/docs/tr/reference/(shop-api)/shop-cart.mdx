@@ -47,6 +47,10 @@ Girdi yok.
         alt?: string
       } | null
       quantity: number
+      quantityRule: {
+        min: number
+        step: number
+      } | null
       personalization: Record<string, unknown> | null
       labels: Record<string, string>
       images: Record<string, string>
@@ -183,6 +187,10 @@ Hızlı sipariş için `sku,adet` satırlarını ekler.
         alt?: string
       } | null
       quantity: number
+      quantityRule: {
+        min: number
+        step: number
+      } | null
       personalization: Record<string, unknown> | null
       labels: Record<string, string>
       images: Record<string, string>
@@ -296,6 +304,10 @@ Birden çok varyantı birlikte ekler.
         alt?: string
       } | null
       quantity: number
+      quantityRule: {
+        min: number
+        step: number
+      } | null
       personalization: Record<string, unknown> | null
       labels: Record<string, string>
       images: Record<string, string>

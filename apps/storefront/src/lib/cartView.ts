@@ -4,6 +4,7 @@ import { wasText } from "./money"
 import { ownValue } from "./ownValue"
 import { type PersonalizationLine, personalizationLines } from "./personalizationValues"
 import { formatPrice, type ImageModel } from "./present"
+import { keepsQuantityRule, type QuantityRule, quantityRuleText } from "./quantityRule"
 import { requestMarket } from "./requestHost"
 import { buildPath } from "./routes"
 import { cartEvent, type ShopEvent } from "./shopEvents"
@@ -21,6 +22,8 @@ export type CartLineModel = {
   href: string | null
   image: ImageModel | null
   quantity: number
+  /** What may be ordered of it, where not every quantity can; `broken`: this quantity cannot. */
+  quantityRule: (QuantityRule & { text: string; broken: boolean }) | null
   personalization: PersonalizationLine[]
   unitPriceText: string
   /** The price before a discount. */
@@ -76,6 +79,13 @@ export function toCartModel(
         : null,
       image: line.thumb ? { src: line.thumb.url, srcset: line.thumb.srcset, alt: line.name } : null,
       quantity: line.quantity,
+      quantityRule: line.quantityRule
+        ? {
+            ...line.quantityRule,
+            text: quantityRuleText(line.quantityRule),
+            broken: !keepsQuantityRule(line.quantity, line.quantityRule),
+          }
+        : null,
       personalization: personalizationLines(line.personalization, line.images, line.labels),
       unitPriceText: line.available && line.unitPrice !== null ? money(line.unitPrice) : "—",
       ...wasText(line.unitPriceBefore, data.currency, lang),

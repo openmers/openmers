@@ -48,6 +48,8 @@ export const shopCartView = z.object({
           slug: z.string().nullable(),
           thumb: shopImage.nullable(),
           quantity: z.number().int(),
+          /** Smallest quantity and the steps it goes up in; checkout refuses any other. */
+          quantityRule: z.object({ min: z.number().int(), step: z.number().int() }).nullable(),
           /** Submitted values; `null` when the line has none. `labels`: field key → label. */
           personalization: z.record(z.string(), z.unknown()).nullable(),
           labels: z.record(z.string(), z.string()),

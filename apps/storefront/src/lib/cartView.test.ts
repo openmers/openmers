@@ -34,6 +34,7 @@ describe("cartView helpers", () => {
           slug: "linen-shirt",
           thumb: { url: "/a.webp", width: 10, height: 10, srcset: null },
           quantity: 1,
+          quantityRule: { min: 6, step: 3 },
           personalization: null,
           labels: {},
           images: {},
@@ -53,6 +54,7 @@ describe("cartView helpers", () => {
           slug: null,
           thumb: null,
           quantity: 2,
+          quantityRule: null,
           personalization: null,
           labels: {},
           images: {},
@@ -85,6 +87,7 @@ describe("cartView helpers", () => {
     expect(model?.lines[0]).toMatchObject({
       href: "/en/products/linen-shirt?variant=var_a",
       image: { src: "/a.webp" },
+      quantityRule: { text: "Order 6 or more, in steps of 3.", broken: true },
     })
     expect(model?.lines[1]).toMatchObject({
       href: null,
