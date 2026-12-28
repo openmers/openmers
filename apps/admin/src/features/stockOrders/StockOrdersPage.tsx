@@ -31,7 +31,7 @@ const columnsOf = (kind: StockOrderKind) => [
     header: words[kind].from,
     cell: ({ row }) => row.original.from ?? "—",
   }),
-  column.accessor("location", { header: m.to() }),
+  column.accessor("location", { header: m.to_location() }),
   column.accessor("status", {
     header: m.status(),
     cell: ({ row }) => statusLabel(kind, row.original),

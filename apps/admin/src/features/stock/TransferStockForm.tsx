@@ -107,7 +107,7 @@ export function TransferStockForm({
         />
         <LocationSelect
           id="transfer-to-label"
-          label={m.to()}
+          label={m.to_location()}
           value={to}
           onChange={setTarget}
           options={targets.map(({ publicId, name }) => ({ id: publicId, label: name }))}

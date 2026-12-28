@@ -104,7 +104,7 @@ export function StockOrderNewPage({ kind }: { kind: StockOrderKind }) {
           )}
           <ChoiceField
             id="stock-order-to"
-            label={m.to()}
+            label={m.to_location()}
             value={to ?? ""}
             options={options(targets)}
             disabled={create.isPending}
