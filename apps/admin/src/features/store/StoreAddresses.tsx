@@ -6,6 +6,7 @@ import { SwitchRow } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
+import { AddressExamples } from "./AddressExamples"
 import { StoreSectionForm } from "./StoreSectionForm"
 
 /** Whether products and collections stand right behind the domain. */
@@ -35,6 +36,7 @@ export function StoreAddresses({ saved }: { saved: { short: boolean } }) {
         checked={short}
         onChange={setShort}
       />
+      <AddressExamples short={short} />
       <Hint>{m.short_addresses_hint()}</Hint>
       <Hint>{m.short_addresses_clash()}</Hint>
     </StoreSectionForm>

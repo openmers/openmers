@@ -4173,8 +4173,8 @@
   "page_addresses": "عناوين الصفحات",
   "addresses_with_their_section": "مع اسم القسم",
   "short_addresses": "عناوين قصيرة",
-  "short_addresses_example": "للمنتجات والمجموعات: ‎/red-mug بدلاً من ‎/products/red-mug.",
-  "short_addresses_hint": "يقود العنوان الآخر إلى المختار تلقائياً، فلا يتعطل أي رابط. تحتاج محركات البحث إلى بضعة أسابيع لتتبعه، لذا غيّر هذا مرة واحدة.",
+  "short_addresses_example": "تقف المنتجات والمجموعات مباشرة بعد نطاقك.",
+  "short_addresses_hint": "تحتاج محركات البحث إلى بضعة أسابيع لتتبع ذلك، لذا غيّره مرة واحدة.",
   "short_addresses_clash": "إذا كان لمنتج ومجموعة العنوان نفسه، يحصل المنتج على العنوان القصير وتبقى المجموعة على الطويل.",
   "the_page_addresses_are_saved": "تم حفظ عناوين الصفحات.",
   "filter_pages": "صفحات الفلاتر",
@@ -4186,5 +4186,12 @@
   "create_page": "إنشاء صفحة",
   "name_of_the_page_for": "اسم الصفحة لـ {value}",
   "edit_name": "تعديل {name}",
-  "the_filter_page_is_ready": "الصفحة جاهزة. اكتب وصفها الآن."
+  "the_filter_page_is_ready": "الصفحة جاهزة. اكتب وصفها الآن.",
+  "addresses_look_like_this": "بهذا الإعداد تبدو العناوين هكذا:",
+  "product_address": "عنوان المنتج",
+  "collection_address": "عنوان المجموعة",
+  "redirected_address": "العنوان المُعاد توجيهه",
+  "redirected_address_hint": "من يفتح هذا العنوان ينتقل إلى عنوان المنتج أعلاه. تبقى الروابط التي شاركتها ونتائج البحث تعمل.",
+  "sample_product_slug": "red-mug",
+  "sample_collection_slug": "mugs"
 }

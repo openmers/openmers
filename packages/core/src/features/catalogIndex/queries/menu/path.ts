@@ -1,23 +1,16 @@
-import { isShortAddress, type ShopAddresses } from "@openmers/contract/shortAddress"
+import {
+  type AddressSection,
+  isShortAddress,
+  type ShopAddresses,
+  sectionName,
+} from "@openmers/contract/shortAddress"
 
-export type Section = "products" | "collections" | "pages" | "blog"
+export type Section = AddressSection
 
-// Mirrors `apps/storefront/src/lib/routes.ts`: the channel default language is prefix-less; other
-// channel languages live under `/{lang}/`. Unknown languages fall back to English section names.
-const SECTION_NAMES: Record<string, Record<Section, string>> = {
-  en: { products: "products", collections: "collections", pages: "pages", blog: "blog" },
-  tr: { products: "urunler", collections: "koleksiyonlar", pages: "sayfalar", blog: "blog" },
-  de: { products: "produkte", collections: "kollektionen", pages: "seiten", blog: "blog" },
-  fr: { products: "produits", collections: "collections", pages: "pages", blog: "blog" },
-  es: { products: "productos", collections: "colecciones", pages: "paginas", blog: "blog" },
-}
-
-function sectionName(lang: string, section: Section): string {
-  const names = SECTION_NAMES[lang.toLowerCase()] ?? SECTION_NAMES.en
-  return names?.[section] ?? section
-}
-
-/** Storefront path for a resolved (lang, slug); the slug is always URI-encoded. */
+/**
+ * Storefront path for a resolved (lang, slug); the slug is always URI-encoded. The channel default
+ * language is prefix-less; other channel languages live under `/{lang}/`.
+ */
 export function hrefOf(
   lang: string,
   section: Section,

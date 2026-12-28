@@ -6,6 +6,23 @@ export type ShopAddresses = {
   clashes: Record<string, string[]>
 }
 
+export type AddressSection = "products" | "collections" | "pages" | "blog"
+
+// Mirrors `apps/storefront/src/lib/routes.ts`.
+const SECTION_NAMES: Record<string, Record<AddressSection, string>> = {
+  en: { products: "products", collections: "collections", pages: "pages", blog: "blog" },
+  tr: { products: "urunler", collections: "koleksiyonlar", pages: "sayfalar", blog: "blog" },
+  de: { products: "produkte", collections: "kollektionen", pages: "seiten", blog: "blog" },
+  fr: { products: "produits", collections: "collections", pages: "pages", blog: "blog" },
+  es: { products: "productos", collections: "colecciones", pages: "paginas", blog: "blog" },
+}
+
+/** The word a section has in addresses; unknown languages use the English one. */
+export function sectionName(lang: string, section: AddressSection): string {
+  const names = SECTION_NAMES[lang.toLowerCase()] ?? SECTION_NAMES.en
+  return names?.[section] ?? section
+}
+
 /** First words of an address that already mean something, in every language of the shop's paths. */
 const TAKEN = new Set(
   `products urunler produkte produits productos collections koleksiyonlar kollektionen colecciones

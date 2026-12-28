@@ -4113,8 +4113,8 @@
   "page_addresses": "Sayfa adresleri",
   "addresses_with_their_section": "Bölüm adıyla",
   "short_addresses": "Kısa adresler",
-  "short_addresses_example": "Ürün ve koleksiyonlarda /urunler/kirmizi-kupa yerine /kirmizi-kupa.",
-  "short_addresses_hint": "Diğer adres seçtiğinize kendiliğinden gider, hiçbir bağlantı bozulmaz. Arama motorlarının alışması birkaç hafta sürer, bu yüzden bunu bir kez değiştirin.",
+  "short_addresses_example": "Ürünler ve koleksiyonlar alan adınızın hemen arkasında durur.",
+  "short_addresses_hint": "Arama motorlarının alışması birkaç hafta sürer, bu yüzden bunu bir kez değiştirin.",
   "short_addresses_clash": "Bir ürün ile koleksiyonun adresi aynıysa kısa adres ürünün olur, koleksiyon uzun adresinde kalır.",
   "the_page_addresses_are_saved": "Sayfa adresleri kaydedildi.",
   "filter_pages": "Filtre sayfaları",
@@ -4126,5 +4126,12 @@
   "create_page": "Sayfa aç",
   "name_of_the_page_for": "{value} için sayfa adı",
   "edit_name": "{name} düzenle",
-  "the_filter_page_is_ready": "Sayfa hazır. Şimdi açıklamasını yazın."
+  "the_filter_page_is_ready": "Sayfa hazır. Şimdi açıklamasını yazın.",
+  "addresses_look_like_this": "Bu ayarla adresler şöyle görünür:",
+  "product_address": "Ürün adresi",
+  "collection_address": "Koleksiyon adresi",
+  "redirected_address": "Yönlendirilen adres",
+  "redirected_address_hint": "Bunu açan kişi yukarıdaki ürün adresine gider. Paylaştığınız bağlantılar ve arama sonuçları çalışmaya devam eder.",
+  "sample_product_slug": "kirmizi-kupa",
+  "sample_collection_slug": "kupalar"
 }

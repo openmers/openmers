@@ -4113,8 +4113,8 @@
   "page_addresses": "Page addresses",
   "addresses_with_their_section": "With their section",
   "short_addresses": "Short addresses",
-  "short_addresses_example": "/red-mug instead of /products/red-mug, for products and collections.",
-  "short_addresses_hint": "The other address leads to the chosen one by itself, so no link breaks. Search engines need a few weeks to follow, so change this once.",
+  "short_addresses_example": "Products and collections stand right behind your domain.",
+  "short_addresses_hint": "Search engines need a few weeks to follow, so change this once.",
   "short_addresses_clash": "If a product and a collection have the same address, the product gets the short one and the collection keeps the long one.",
   "the_page_addresses_are_saved": "The page addresses are saved.",
   "filter_pages": "Filter pages",
@@ -4126,5 +4126,12 @@
   "create_page": "Create page",
   "name_of_the_page_for": "Name of the page for {value}",
   "edit_name": "Edit {name}",
-  "the_filter_page_is_ready": "The page is ready. Write its description next."
+  "the_filter_page_is_ready": "The page is ready. Write its description next.",
+  "addresses_look_like_this": "With this setting, addresses look like this:",
+  "product_address": "Product address",
+  "collection_address": "Collection address",
+  "redirected_address": "Redirected address",
+  "redirected_address_hint": "Whoever opens this one lands on the product address above. Links you have shared and search results keep working.",
+  "sample_product_slug": "red-mug",
+  "sample_collection_slug": "mugs"
 }
