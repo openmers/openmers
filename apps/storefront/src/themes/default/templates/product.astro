@@ -3,11 +3,12 @@ import { accountPath } from "../../../lib/accountRoutes"
 import type { BackInStockModel } from "../../../lib/backInStock"
 import { signInTo } from "../../../lib/nextPath"
 import type { CardModel, ProductModel } from "../../../lib/present"
+import { productPageJsonLd } from "../../../lib/productGroupJsonLd"
 import { quantityRuleText } from "../../../lib/quantityRule"
 import type { ReviewsModel } from "../../../lib/reviews"
 import { type Alternate, buildPath } from "../../../lib/routes"
 import { productEvent } from "../../../lib/shopEvents"
-import { breadcrumbJsonLd, jsonLdScript, productJsonLd } from "../../../lib/structuredData"
+import { breadcrumbJsonLd, jsonLdScript } from "../../../lib/structuredData"
 import { pickVariant } from "../../../lib/variantPicker"
 import type { WishlistToggleModel } from "../../../lib/wishlist"
 import { m } from "../../../paraglide/messages.js"
@@ -61,11 +62,13 @@ const {
   cartPath,
 } = Astro.props
 const { t } = Astro.locals
-const picker = pickVariant(product, Astro.url.searchParams.get("variant"))
-const { current } = picker
+const picker = pickVariant(product, Astro.url.searchParams)
+const { asked, current } = picker
 const gallery = current?.images.length ? current.images : product.images
 const canonicalUrl = `${origin}${canonicalPath}`
-const productLd = jsonLdScript(productJsonLd({ product, canonicalUrl, origin, rating: reviews }))
+const productLd = jsonLdScript(
+  productPageJsonLd({ product, canonicalUrl, origin, rating: reviews }),
+)
 const breadcrumbLd = jsonLdScript(
   breadcrumbJsonLd([
     { name: m.home(), url: `${origin}${buildPath({ lang }, defaultLang)}` },
@@ -75,7 +78,7 @@ const breadcrumbLd = jsonLdScript(
 ---
 
 <Layout
-  title={title}
+  title={asked ? `${title} - ${asked.label}` : title}
   lang={lang}
   defaultLang={defaultLang}
   alternates={alternates}
@@ -83,7 +86,7 @@ const breadcrumbLd = jsonLdScript(
   canonicalPath={canonicalPath}
   description={description}
   robots={product.robots} event={productEvent(product, current)}
-  type="product" image={product.images[0]?.src ?? null}
+  type="product" image={(asked ? gallery : product.images)[0]?.src ?? null}
 >
   <div class="grid gap-8 md:grid-cols-2">
     <ProductGallery images={gallery} videos={product.videos} title={product.title} />

@@ -18,6 +18,7 @@ import {
   COLLECTION_COLS,
   groupAlternates,
   indexable,
+  indexableCollection,
   PAGE_COLS,
   POST_COLS,
   type SitemapAlternate,
@@ -153,7 +154,7 @@ export async function sitemap(
       .where(
         and(
           isNull(collections.deletedAt),
-          indexable(collections.robots),
+          indexableCollection(ctx.channel.id),
           eq(collectionChannels.channelId, ctx.channel.id),
           eq(collectionTranslations.lang, lang),
           after === undefined ? undefined : gt(collections.id, after),

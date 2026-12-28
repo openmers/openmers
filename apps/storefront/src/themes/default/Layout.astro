@@ -76,8 +76,10 @@ const logo = info?.brand?.logoUrl ? absolute(info.brand.logoUrl) : null
 const address = info?.brand?.address.trim() || null
 const contactEmail = info?.brand?.contactEmail || null
 const socialImage = image ? absolute(image) : null
+// Other languages are named only by a page that stands for itself, not by one that points elsewhere.
+const hreflang = alternates.some((a) => a.path === canonicalPath) ? alternates : []
 const xDefault =
-  alternates.find((a) => a.lang.toLowerCase() === defaultLang.toLowerCase()) ?? alternates[0]
+  hreflang.find((a) => a.lang.toLowerCase() === defaultLang.toLowerCase()) ?? hreflang[0]
 const others = languages
   .filter((l) => l.toLowerCase() !== lang.toLowerCase())
   .map((l) => ({
@@ -108,7 +110,7 @@ const others = languages
     <link rel="icon" href={logo ?? "data:,"} />
     {canonical && <link rel="canonical" href={canonical} />}
     {
-      alternates.map((alternate) => (
+      hreflang.map((alternate) => (
         <link rel="alternate" hreflang={alternate.lang} href={`${origin}${alternate.path}`} />
       ))
     }

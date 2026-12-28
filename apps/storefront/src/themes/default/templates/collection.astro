@@ -3,10 +3,10 @@ import {
   type CatalogFilters,
   emptyCatalogFilters,
   type FacetGroup,
-  filteredRobots,
   hasCatalogFilters,
   SORT_OPTIONS,
 } from "../../../lib/catalogFilters"
+import type { ListingSeo } from "../../../lib/listingSeo"
 import type { CardModel } from "../../../lib/present"
 import type { CollectionModel } from "../../../lib/presentContent"
 import { type Alternate, buildPath } from "../../../lib/routes"
@@ -40,6 +40,7 @@ type Props = {
   title: string
   description: string
   nextPagePath?: string
+  seo: ListingSeo
   filters?: CatalogFilters
   facets?: FacetGroup[]
 }
@@ -55,6 +56,7 @@ const {
   title,
   description,
   nextPagePath,
+  seo,
   filters = emptyCatalogFilters(),
   facets = [],
 } = Astro.props
@@ -83,9 +85,9 @@ const breadcrumbLd = jsonLdScript([
   defaultLang={defaultLang}
   alternates={alternates}
   languages={languages}
-  canonicalPath={canonicalPath}
+  canonicalPath={seo.canonicalPath}
   description={description}
-  robots={filteredRobots(collection.robots, filters)}
+  robots={seo.robots}
   type="website"
   image={collection.image?.url}
 >

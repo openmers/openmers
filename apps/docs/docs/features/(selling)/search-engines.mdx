@@ -29,6 +29,26 @@ Pages are complete HTML from the server, so they can be read without running scr
 
 Every product, collection, page and post has its own title, description and address for search engines. Left empty, they follow the content. A product can also be kept out of search engines.
 
+## How do variants appear in search engines?
+
+Every variant has an address people can read, such as `/products/mug?color=red&size=l`. It opens the page on that variant, with its own price, stock and picture. Older addresses with `?variant=` still work.
+
+All of them name the plain product page as the main one. So the variants do not compete with each other, and everything they earn counts for one strong page. The page also lists every variant with its address, price, stock, SKU and barcode, for the price and stock in the results. Existing products add their barcode there after you save them once.
+
+If people search for one version by name, a variant is not enough. Then choose one of these:
+
+| People search for | Do this |
+| --- | --- |
+| a kind of product, such as *red mugs* | Give the [filter its own page](/store/collections) |
+| one version that is a product of its own, with its own text and pictures | [Duplicate the product](/store/products), write its own name, text and pictures, and remove that version from the first one |
+| only the size or color of a product they already know | Nothing, the variant is enough |
+
+## Which filters appear in search engines?
+
+None by themselves. A filtered or sorted list stays out of the results, so thousands of combinations do not take the place of your real pages. A filter without products answers "not found". A collection without products stays out until it has some.
+
+A filter with its own collection is the exception. If *Stoves* has the collection *Wood stoves* below it, filtering *Stoves* by *Wood* points search engines to *Wood stoves*.
+
 ## What happens when an address changes?
 
 The old address of a product or collection leads to the new one by itself. For other pages, such as those of an earlier shop, add [redirects](/settings/redirects). A whole list can be imported.

@@ -29,6 +29,26 @@ Sayfalar sunucudan tam HTML olarak gelir, bu yüzden betik çalıştırmadan oku
 
 Her ürünün, koleksiyonun, sayfanın ve yazının arama motorları için kendi başlığı, açıklaması ve adresi vardır. Boş kalırsa içerikten alınır. Bir ürün arama motorlarından gizlenebilir.
 
+## Varyantlar arama motorlarında nasıl görünür?
+
+Her varyantın okunabilen bir adresi vardır, örneğin `/urunler/kupa?renk=kirmizi&beden=l`. Bu adres sayfayı o varyantla, onun fiyatı, stoğu ve görseliyle açar. Eski `?variant=` adresleri çalışmaya devam eder.
+
+Hepsi asıl sayfa olarak sade ürün adresini gösterir. Böylece varyantlar birbiriyle yarışmaz, kazandıkları her şey tek güçlü sayfada toplanır. Sayfa ayrıca her varyantı adresi, fiyatı, stoğu, SKU'su ve barkoduyla arama motorlarına bildirir. Eski ürünlerin barkodu, ürünü bir kez kaydettikten sonra eklenir.
+
+İnsanlar bir çeşidi adıyla arıyorsa varyant yetmez. O zaman şunlardan birini seçin:
+
+| İnsanlar neyi arıyor? | Ne yapmalı? |
+| --- | --- |
+| *Kırmızı kupa* gibi bir ürün çeşidini | [Filtreye kendi sayfasını](/store/collections) verin |
+| Kendi metni ve görselleri olan, başlı başına bir ürünü | [Ürünü çoğaltın](/store/products), adını, metnini ve görsellerini ona göre yazın, o çeşidi ilk üründen çıkarın |
+| Zaten bildiği ürünün yalnız bedenini veya rengini | Bir şey yapmayın, varyant yeter |
+
+## Hangi filtreler arama motorlarında görünür?
+
+Kendiliğinden hiçbiri. Filtrelenmiş veya sıralanmış liste sonuçlara girmez, böylece binlerce birleşim asıl sayfalarınızın yerini almaz. Ürünü olmayan filtre "bulunamadı" yanıtı verir. Boş koleksiyon, içine ürün gelene kadar sonuçlara girmez.
+
+Kendi koleksiyonu olan filtre bunun dışındadır. *Sobalar* altında *Odunlu sobalar* koleksiyonu varsa *Sobalar* sayfasını *Odun* ile filtrelemek arama motorlarını *Odunlu sobalar* sayfasına yönlendirir.
+
 ## Adres değişince ne olur?
 
 Ürünün veya koleksiyonun eski adresi kendiliğinden yenisine gider. Önceki mağazanızın sayfaları gibi diğer adresler için [yönlendirme](/store/content) ekleyin. Listenin tamamı içe aktarılabilir.

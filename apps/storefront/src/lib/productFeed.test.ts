@@ -22,6 +22,7 @@ function item(overrides: Partial<ProductFeedItem> = {}): ProductFeedItem {
     variant: "var_1",
     grouped: false,
     options: "",
+    query: "",
     name: "Masa Lambası",
     imageUrl: "https://cdn.test/lamp.jpg",
     brand: null,
@@ -135,10 +136,13 @@ describe("buildProductFeed", () => {
   })
 
   it("links a variant of a product with several to that variant", () => {
-    const xml = buildProductFeed([item({ grouped: true, options: "Red / M" })], options)
+    const xml = buildProductFeed(
+      [item({ grouped: true, options: "Red / M", query: "color=red&size=m" })],
+      options,
+    )
     expect(xml).toContain("<g:title>Masa Lambası - Red / M</g:title>")
     expect(xml).toContain("<g:item_group_id>prd_1</g:item_group_id>")
-    expect(xml).toContain("?variant=var_1</g:link>")
+    expect(xml).toContain("?color=red&amp;size=m</g:link>")
     expect(buildProductFeed([item()], options)).not.toContain("item_group_id")
   })
 })

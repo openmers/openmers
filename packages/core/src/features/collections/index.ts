@@ -43,6 +43,7 @@ export {
   type CollectionRuleMatch,
   type CollectionRuleValue,
   MAX_RULE_VALUES,
+  ruleOf,
 } from "./admin/rules"
 export { setCollectionChannels } from "./admin/setCollectionChannels"
 export {

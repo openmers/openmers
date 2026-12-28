@@ -7,6 +7,7 @@ import { loadBlog } from "../../lib/blogPage"
 import { type CartModel, cartErrorMessage, cartPageNotice, toCartModel } from "../../lib/cartView"
 import { type CatalogFilters, emptyCatalogFilters, type FacetGroup } from "../../lib/catalogFilters"
 import { loadListing } from "../../lib/collectionPage"
+import type { ListingSeo } from "../../lib/listingSeo"
 import { handlePagePost } from "../../lib/pagePost"
 import type { CardModel, ProductModel } from "../../lib/present"
 import type { PostCardModel, PostModel } from "../../lib/presentBlog"
@@ -55,6 +56,7 @@ let cart: CartModel | null = null
 let errorMessage: string | null = null
 let noticeMessage: string | null = null
 let collectionFilters: CatalogFilters = emptyCatalogFilters()
+let collectionSeo: ListingSeo | undefined
 let collectionFacets: FacetGroup[] = []
 let cartPath = buildPath({ lang: info.defaultLang, section: "cart" }, info.defaultLang)
 if (parsed && !("redirect" in parsed)) {
@@ -120,6 +122,8 @@ if (parsed && !("redirect" in parsed)) {
     if (loaded) {
       collection = loaded.collection
       collectionFilters = loaded.filters
+      collectionSeo = loaded.seo
+      if (loaded.seo.missing) Astro.response.status = 404
       collectionFacets = loaded.facets
       cards = loaded.cards
       nextPagePath = loaded.nextPagePath
@@ -233,6 +237,7 @@ if (view === "missing") {
   description={description}
   nextPagePath={nextPagePath}
   collectionFilters={collectionFilters}
+  collectionSeo={collectionSeo}
   collectionFacets={collectionFacets}
   origin={siteOrigin(Astro.request)}
   cartPath={cartPath}

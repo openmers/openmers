@@ -15,6 +15,8 @@ export type FeedItem = {
   name: string
   /** Chosen option values, e.g. `Red / M`; empty when the product has one variant. */
   options: string
+  /** Value code per option code, in the shop's order; empty when the product has one variant. */
+  choice: Record<string, string>
   sku: string
   brand: string | null
   /** HTML of the product page. */
@@ -159,6 +161,15 @@ function variantItems(
               .map(([option, value]) => valueName(option, value))
               .join(" / ")
           : "",
+      choice:
+        view.variants.length > 1
+          ? Object.fromEntries(
+              view.options.flatMap(({ code }) => {
+                const value = v.options[code]
+                return value === undefined ? [] : [[code, value]]
+              }),
+            )
+          : {},
       sku: v.sku,
       brand: view.vendor ?? null,
       description: view.description ?? null,

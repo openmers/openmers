@@ -30,6 +30,7 @@ export type SourceVariant = {
   id: number
   publicId: string
   sku: string
+  barcode?: string | null
   leadTimeDays: number | null
   unitMeasure?: UnitMeasure | null
   customFields?: Record<string, unknown> | null

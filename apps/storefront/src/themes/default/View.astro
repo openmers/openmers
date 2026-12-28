@@ -3,6 +3,7 @@ import type { BackInStockModel } from "../../lib/backInStock"
 import type { BlogCommentsModel } from "../../lib/blogComments"
 import type { CartModel } from "../../lib/cartView"
 import type { CatalogFilters, FacetGroup } from "../../lib/catalogFilters"
+import type { ListingSeo } from "../../lib/listingSeo"
 import type { CardModel, ProductModel } from "../../lib/present"
 import type { PostCardModel, PostModel } from "../../lib/presentBlog"
 import type { CollectionModel, PageModel } from "../../lib/presentContent"
@@ -42,6 +43,7 @@ type Props = {
   description: string
   nextPagePath?: string
   collectionFilters?: CatalogFilters
+  collectionSeo?: ListingSeo
   collectionFacets?: FacetGroup[]
   origin: string
   cartPath: string
@@ -72,6 +74,7 @@ const {
   description,
   nextPagePath,
   collectionFilters,
+  collectionSeo,
   collectionFacets,
   origin,
   cartPath,
@@ -152,6 +155,7 @@ const {
       description={description}
       nextPagePath={nextPagePath}
       filters={collectionFilters}
+      seo={collectionSeo ?? { canonicalPath, robots: collection.robots, missing: false }}
       facets={collectionFacets}
     />
   ) : view === "blog" || view === "blogTag" ? (

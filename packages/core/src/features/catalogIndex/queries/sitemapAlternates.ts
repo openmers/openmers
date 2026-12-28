@@ -1,5 +1,6 @@
 import {
   catalogIndex,
+  collections,
   collectionTranslations,
   pageTranslations,
   postTranslations,
@@ -14,6 +15,11 @@ export type SitemapAlternate = { lang: string; slug: string }
 export function indexable(column: SQLiteColumn): SQL {
   return sql`(${column} IS NULL OR (lower(${column}) NOT LIKE '%noindex%' AND lower(${column}) NOT LIKE '%none%'))`
 }
+
+/** A collection search engines may have: not kept from them, and with something to show. */
+export const indexableCollection = (channelId: number) => sql`${indexable(collections.robots)}
+  AND EXISTS (SELECT 1 FROM catalog_index_collections m
+    WHERE m.channel_id = ${channelId} AND m.collection_id = ${collections.id})`
 
 /** A product shown in borrowed text (no translation in this language) is not offered to search engines. */
 export const translated = sql`EXISTS (SELECT 1 FROM product_translations pt

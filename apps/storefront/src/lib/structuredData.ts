@@ -1,5 +1,6 @@
 import { htmlToText } from "./htmlText"
 import type { ProductModel, ProductStockBucket } from "./present"
+import { isGtin } from "./productFeed"
 
 export { jsonLdScript } from "./jsonld"
 
@@ -71,13 +72,14 @@ export function productJsonLd(input: ProductJsonLdInput): Record<string, unknown
           }
         : { "@type": "Offer", price: priceValue(min, currency), ...common }
   const images = product.images.map((img) => absoluteUrl(origin, img.src))
-  const sku = product.variants[0]?.sku
+  const { sku, barcode } = product.variants[0] ?? {}
   return {
     "@context": SCHEMA,
     "@type": "Product",
     name: product.title,
     description: product.description ? htmlToText(product.description) : undefined,
     sku,
+    gtin: barcode && isGtin(barcode) ? barcode : undefined,
     brand: product.vendor ? { "@type": "Brand", name: product.vendor } : undefined,
     image: images.length > 0 ? images : undefined,
     offers,

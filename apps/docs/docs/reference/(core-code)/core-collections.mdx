@@ -179,6 +179,14 @@ Effective filter set: the collection's own filters followed by those of every an
 function resolveFilters(collection: FilterNode, byId: ReadonlyMap<number, FilterNode>): CollectionFilterOp[];
 ```
 
+### ruleOf
+
+The facet rule of stored `filters`, or `null` for a manual collection.
+
+```ts
+function ruleOf(filters: readonly CollectionFilterOp[] | null | undefined): StoredRule | null;
+```
+
 ### setCollectionChannels
 
 Replaces the collection's channel set in one `atomic()`. An empty list is allowed and means the collection is visible on no channel. Every member product is reindexed.

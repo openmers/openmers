@@ -10,6 +10,7 @@ import {
   withCatalogFilters,
 } from "./catalogFilters"
 import { htmlToText } from "./htmlText"
+import { type ListingSeo, listingSeo } from "./listingSeo"
 import type { CardModel } from "./present"
 import { type CollectionModel, toCollection } from "./presentContent"
 import { loadRatedCards } from "./ratings"
@@ -27,6 +28,7 @@ export type CollectionPageData = {
   title: string
   description: string
   alternates: Alternate[]
+  seo: ListingSeo
 }
 
 const PAGE_SIZE = 24
@@ -88,11 +90,12 @@ export async function loadCollectionPage(
     ...(data ? { collection: data.publicId } : {}),
     ...(filters.facets.length > 0 ? { facets: filters.facets } : {}),
   }
+  // A malformed cursor falls back to the first page instead of an API error.
+  const cursor = validCursor(url.searchParams.get("page"), sort)
   const [list, counts] = await Promise.all([
     api.catalog.list({
       ...facetInput,
-      // A malformed cursor falls back to the first page instead of an API error.
-      cursor: validCursor(url.searchParams.get("page"), sort),
+      cursor,
       limit: PAGE_SIZE,
       ...(sort === "default" ? {} : { sort }),
     }),
@@ -121,5 +124,6 @@ export async function loadCollectionPage(
       htmlToText(collection.description ?? "") ||
       collection.title,
     alternates,
+    seo: listingSeo({ collection, basePath, filters, cursor, found: cards.length }),
   }
 }

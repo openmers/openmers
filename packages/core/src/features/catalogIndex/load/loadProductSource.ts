@@ -214,6 +214,7 @@ export async function loadProductSource(
       id: v.id,
       publicId: v.publicId,
       sku: v.sku,
+      barcode: v.barcode,
       leadTimeDays: v.leadTimeDays,
       unitMeasure: v.unitMeasure,
       customFields: v.customFields,

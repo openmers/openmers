@@ -376,6 +376,7 @@ A collection with its parent and children.
   children: {
     name: string
     slug: string
+    facets: string[]
   }[]
   image: {
     url: string
@@ -548,6 +549,7 @@ Products for shopping feeds.
     slug: string
     name: string
     options: string
+    choice: Record<string, string>
     sku: string
     brand: string | null
     description: string | null

@@ -87,6 +87,7 @@ describe("toProduct", () => {
       {
         id: "var_m",
         sku: "S-M",
+        barcode: null,
         label: "Medium",
         priceText: "$12.00",
         price: 1200,
@@ -100,6 +101,7 @@ describe("toProduct", () => {
       {
         id: "var_x",
         sku: "S-X",
+        barcode: null,
         label: "S-X",
         priceText: "Price on request",
         price: null,

@@ -1,6 +1,7 @@
 import { htmlToText } from "./htmlText"
 import { buildPath } from "./routes"
 import { xmlEscape } from "./sitemap"
+import { variantAddresses } from "./variantAddress"
 
 // Product feed (Google Merchant style RSS 2.0) builders. Pure functions: the Astro endpoint
 // pages the public catalog and passes plain data; this module only formats.
@@ -16,6 +17,8 @@ export type ProductFeedItem = {
   /** The product has other variants: the item links to this one and names its options. */
   grouped: boolean
   options: string
+  /** Query that opens the page on this variant. */
+  query: string
   name: string
   imageUrl: string | null
   brand: string | null
@@ -38,6 +41,33 @@ export type ProductFeedOptions = {
   defaultLang: string
   title: string
   description: string
+}
+
+type FeedVariant = {
+  product: string
+  variant: string
+  stockBucket: ProductStockBucket
+  choice: Record<string, string>
+}
+
+/** Query of every variant whose product has others, by variant id: the address its page links to. */
+export function feedQueries(items: readonly FeedVariant[]): Map<string, string> {
+  const products = new Map<string, FeedVariant[]>()
+  for (const item of items)
+    products.set(item.product, [...(products.get(item.product) ?? []), item])
+  const out = new Map<string, string>()
+  for (const group of products.values()) {
+    if (group.length < 2) continue
+    const variants = group.map((item) => ({
+      id: item.variant,
+      inStock: item.stockBucket !== "out",
+      options: item.choice,
+    }))
+    const codes = [...new Set(group.flatMap((item) => Object.keys(item.choice)))]
+    const addresses = variantAddresses(variants, codes)
+    for (const variant of variants) out.set(variant.id, addresses.queryOf(variant))
+  }
+  return out
 }
 
 const MAX_DESCRIPTION = 5000
@@ -108,7 +138,7 @@ export function buildProductFeed(
       { lang: options.lang, section: "products", slug: item.slug },
       options.defaultLang,
     )
-    const query = item.grouped ? `?variant=${encodeURIComponent(item.variant)}` : ""
+    const query = item.grouped ? `?${item.query}` : ""
     const link = `${options.origin}${path}${query}`
     const id = item.sku.length > 0 ? item.sku : item.variant
     const title = item.options.length > 0 ? `${item.name} - ${item.options}` : item.name

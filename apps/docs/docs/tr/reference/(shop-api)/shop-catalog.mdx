@@ -376,6 +376,7 @@ Koleksiyon, üst ve alt koleksiyonlarıyla.
   children: {
     name: string
     slug: string
+    facets: string[]
   }[]
   image: {
     url: string
@@ -548,6 +549,7 @@ Alışveriş akışları için ürünler.
     slug: string
     name: string
     options: string
+    choice: Record<string, string>
     sku: string
     brand: string | null
     description: string | null

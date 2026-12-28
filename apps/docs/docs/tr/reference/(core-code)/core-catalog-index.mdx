@@ -612,6 +612,8 @@ type FeedItem = {
   name: string;
   /** Chosen option values, e.g. `Red / M`; empty when the product has one variant. */
   options: string;
+  /** Value code per option code, in the shop's order; empty when the product has one variant. */
+  choice: Record<string, string>;
   sku: string;
   brand: string | null;
   /** HTML of the product page. */
@@ -785,7 +787,10 @@ type ShopCollection = {
   robots: string | null;
   slug: string;
   parent: ShopCollectionLink | null;
-  children: ShopCollectionLink[];
+  /** `facets`: the values (`facet:value`) that turn this collection into the child; mostly none. */
+  children: (ShopCollectionLink & {
+    facets: string[];
+  })[];
   image: ShopCover | null;
   /** Order of the page until the visitor picks one. */
   defaultSort: CatalogSort;

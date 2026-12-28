@@ -93,6 +93,7 @@ export function buildProductView(
     variants: variants.map((v) => ({
       id: v.publicId,
       sku: v.sku,
+      ...(v.barcode ? { barcode: v.barcode } : {}),
       options: Object.fromEntries(
         v.optionValueIds.flatMap((id) => {
           const code = valueCodes.get(id)

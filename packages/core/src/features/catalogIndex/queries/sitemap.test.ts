@@ -58,6 +58,7 @@ function seed(db: Database.Database, channelId: number) {
     ["hidden", "noindex"],
     ["none", "none"],
     ["ok", "index,follow"],
+    ["empty", null],
   ] as const) {
     const id = run(
       "INSERT INTO collections (public_id, position, robots, created_at, updated_at) VALUES (?, 0, ?, ?, ?)",
@@ -81,6 +82,12 @@ function seed(db: Database.Database, channelId: number) {
       NOW,
     )
   }
+  // every collection but "empty" shows a product
+  run(
+    `INSERT INTO catalog_index_collections (channel_id, collection_id, variant_id)
+     SELECT ?, id, 1 FROM collections WHERE public_id <> 'col_empty'`,
+    channelId,
+  )
   // pages
   for (const [name, robots] of [
     ["all", null],
@@ -144,7 +151,7 @@ function seed(db: Database.Database, channelId: number) {
 }
 
 describeOnTargets("sitemap robots filtering", (getDb) => {
-  it("drops noindex/none rows and keeps NULL robots for every type", async () => {
+  it("drops noindex/none rows and empty collections, keeps NULL robots for every type", async () => {
     const db = getDb()
     const p = sqlitePlatform(db)
     await createDefaultChannel(p, { publicId: "chn_main", code: "main", domain: "shop.test" }, NOW)

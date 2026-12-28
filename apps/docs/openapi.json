@@ -1764,11 +1764,18 @@
                 },
                 "slug": {
                   "type": "string"
+                },
+                "facets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
                 "name",
-                "slug"
+                "slug",
+                "facets"
               ],
               "additionalProperties": false
             }
@@ -2375,6 +2382,15 @@
                 "options": {
                   "type": "string"
                 },
+                "choice": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
                 "sku": {
                   "type": "string"
                 },
@@ -2505,6 +2521,7 @@
                 "slug",
                 "name",
                 "options",
+                "choice",
                 "sku",
                 "brand",
                 "description",

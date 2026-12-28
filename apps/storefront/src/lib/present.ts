@@ -1,4 +1,4 @@
-import { type UnitMeasure, unitMeasureSchema, unitPrice } from "@openmers/contract/unitMeasure"
+import { unitMeasureSchema } from "@openmers/contract/unitMeasure"
 import { z } from "zod"
 import { m } from "../paraglide/messages.js"
 import type { ShopClient } from "./api"
@@ -9,6 +9,7 @@ import { quantityPrices } from "./quantityPrices"
 import type { QuantityRule } from "./quantityRule"
 import type { CardRating } from "./ratings"
 import { buildPath } from "./routes"
+import { unitPriceText } from "./unitPriceText"
 
 export { formatPrice, priceText } from "./money"
 
@@ -31,6 +32,7 @@ export type VariantModel = {
   /** Public variant id (`variants[].id`), the add-to-cart target. */
   id: string
   sku: string
+  barcode?: string | null
   label: string
   priceText: string
   /** Price before the discount; only for a reduced price. */
@@ -156,6 +158,7 @@ const productViewSchema = z.object({
       z.object({
         id: z.string(),
         sku: z.string(),
+        barcode: z.string().nullable().catch(null),
         options: z.record(z.string(), z.string()).catch({}),
         prices: z
           .array(
@@ -177,13 +180,6 @@ const productViewSchema = z.object({
     )
     .catch([]),
 })
-
-/** `€20.00 / 1 l` */
-function unitPriceText(amount: number, measure: UnitMeasure, currency: string, lang: string) {
-  const unit = measure.perUnit === "m2" ? "m²" : measure.perUnit === "item" ? "" : measure.perUnit
-  const per = [measure.perQuantity, unit].filter(Boolean).join(" ")
-  return `${formatPrice(unitPrice(amount, measure), currency, lang)} / ${per}`
-}
 
 /** `shop.catalog.product` data → product page model; throws if the read model lacks core fields. */
 export function toProduct(data: Record<string, unknown>, lang = "en"): ProductModel {
@@ -224,6 +220,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
       return {
         id: v.id,
         sku: v.sku,
+        barcode: v.barcode,
         label:
           Object.entries(v.options)
             .map(([option, value]) => valueName(option, value))

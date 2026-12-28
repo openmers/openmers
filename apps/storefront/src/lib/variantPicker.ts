@@ -1,32 +1,40 @@
 import type { ProductModel, VariantModel } from "./present"
+import { variantAddresses } from "./variantAddress"
 
 export type PickerValue = { name: string; href: string; selected: boolean; inStock: boolean }
 export type PickerGroup = { name: string; values: PickerValue[] }
 
 /**
- * The variant on show and a link per option value. The choice lives in `?variant=`, so it works
- * without a script, survives a reload and can be shared. Without a valid one the first variant in
- * stock is shown.
+ * The variant on show and a link per option value. The choice lives in the address
+ * (`?color=red&size=m`), so it works without a script, survives a reload and can be shared. Without
+ * a valid one the first variant in stock is shown.
  */
 export function pickVariant(
   product: Pick<ProductModel, "variants" | "options">,
-  wanted: string | null,
-): { current: VariantModel | undefined; groups: PickerGroup[] } {
+  params: URLSearchParams,
+): {
+  /** The variant the address names; none on the plain address of the product. */
+  asked: VariantModel | undefined
+  current: VariantModel | undefined
+  groups: PickerGroup[]
+} {
   const { variants, options } = product
-  const current =
-    variants.find((variant) => variant.id === wanted) ??
-    variants.find((variant) => variant.inStock) ??
-    variants[0]
-  if (!current || variants.length < 2) return { current, groups: [] }
+  const addresses = variantAddresses(
+    variants,
+    options.map((option) => option.code),
+  )
+  const asked = variants.length > 1 ? addresses.find(params) : undefined
+  const current = asked ?? variants.find((variant) => variant.inStock) ?? variants[0]
+  if (!current || variants.length < 2) return { asked, current, groups: [] }
   const value = (name: string, target: VariantModel, selected: boolean): PickerValue => ({
     name,
-    href: `?variant=${encodeURIComponent(target.id)}#options`,
+    href: `?${addresses.queryOf(target)}#options`,
     selected,
     inStock: target.inStock,
   })
   if (options.length === 0) {
     const values = variants.map((variant) => value(variant.label, variant, variant === current))
-    return { current, groups: [{ name: "", values }] }
+    return { asked, current, groups: [{ name: "", values }] }
   }
   const groups = options.map((option) => ({
     name: option.name,
@@ -45,5 +53,5 @@ export function pickVariant(
       return target ? [value(item.name, target, current.options[option.code] === item.code)] : []
     }),
   }))
-  return { current, groups }
+  return { asked, current, groups }
 }

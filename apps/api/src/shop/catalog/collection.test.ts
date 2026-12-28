@@ -1,5 +1,7 @@
 import {
   createCollection,
+  createFacet,
+  createFacetValue,
   getShopCollection,
   resolveCollectionSlug,
   setCollectionChannels,
@@ -108,5 +110,44 @@ describe("shop catalog collection", () => {
 
     // A product lookup must not see a collection history row.
     expect((await h.call("resolveSlug", { slug: "style" })).status).toBe(404)
+  })
+
+  it("names the filter a child collection stands for, and only then", async () => {
+    const h = await harness()
+    await createFacet(adminCtx(h), {
+      code: "fuel",
+      translations: [{ lang: "en", name: "Fuel" }],
+    })
+    for (const code of ["wood", "gas"]) {
+      const translations = [{ lang: "en", name: code }]
+      await createFacetValue(adminCtx(h), { facetCode: "fuel", code, translations })
+    }
+    const parent = await createCollection(adminCtx(h), {
+      translations: [{ lang: "en", name: "Stoves", slug: "stoves" }],
+    })
+    const child = (slug: string, more: object) =>
+      createCollection(adminCtx(h), {
+        parentId: parent.publicId,
+        translations: [{ lang: "en", name: slug, slug }],
+        ...more,
+      })
+    const wood = { facetCode: "fuel", code: "wood" }
+    const gas = { facetCode: "fuel", code: "gas" }
+    await child("wood-stoves", { rule: { match: "all", values: [wood] } })
+    await child("either", { rule: { match: "any", values: [wood, gas] } })
+    await child("alone", { rule: { match: "all", values: [gas] }, inheritFilters: false })
+    await child("hidden", { rule: { match: "all", values: [gas] }, robots: "noindex" })
+    await child("by-hand", {})
+
+    const { json } = await h.call("collection", { slug: "stoves" })
+    expect(
+      (json.children as { slug: string; facets: string[] }[]).map((c) => [c.slug, c.facets]),
+    ).toEqual([
+      ["wood-stoves", ["fuel:wood"]],
+      ["either", []],
+      ["alone", []],
+      ["hidden", []],
+      ["by-hand", []],
+    ])
   })
 })

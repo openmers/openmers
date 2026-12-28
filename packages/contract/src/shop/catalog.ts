@@ -7,6 +7,7 @@ import { procedure } from "../shared/procedure"
 import { shownFieldSchema } from "../shared/shownField"
 import { storefrontAppSchema } from "./apps"
 import { shopBlog, shopCover } from "./blog"
+import { shopFeedItem } from "./feedItem"
 import { shopImage } from "./image"
 
 // Storefront catalog (02-katalog §4): reads only the read model (`catalog_index`, `product_view`).
@@ -56,7 +57,8 @@ export const shopCollection = z.object({
   robots: z.string().nullable(),
   slug: z.string(),
   parent: shopCollectionLink.nullable(),
-  children: z.array(shopCollectionLink),
+  /** `facets`: the values (`facet:value`) that turn this collection into the child; mostly none. */
+  children: z.array(shopCollectionLink.extend({ facets: z.array(z.string()) })),
   image: shopCover.nullable(),
   /** Order to list the products in until the visitor picks one. */
   defaultSort: catalogSortSchema,
@@ -200,27 +202,7 @@ export const shopCatalog = {
   /** Products for shopping sites: one item per variant, `limit` counts products. */
   feed: procedure.input(z.object({ cursor: z.string().max(64).optional(), limit })).output(
     z.object({
-      items: z.array(
-        z.object({
-          product: z.string(),
-          variant: z.string(),
-          slug: z.string(),
-          name: z.string(),
-          options: z.string(),
-          sku: z.string(),
-          brand: z.string().nullable(),
-          description: z.string().nullable(),
-          productType: z.string().nullable(),
-          googleCategory: z.string().nullable(),
-          barcode: z.string().nullable(),
-          price: z.number().int().nullable(),
-          /** Price before the discount; `null` when it is not reduced. */
-          was: z.number().int().nullable(),
-          currency: z.string(),
-          stockBucket: z.enum(["out", "low", "in_stock"]),
-          image: shopImage.nullable(),
-        }),
-      ),
+      items: z.array(shopFeedItem),
       nextCursor: z.string().nullable(),
     }),
   ),

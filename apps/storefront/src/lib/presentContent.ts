@@ -14,7 +14,8 @@ export type CollectionModel = {
   seoDescription: string | null
   robots: string | null
   parent: CollectionLinkModel | null
-  children: CollectionLinkModel[]
+  /** `facets`: the filter that shows the same products as the child. */
+  children: (CollectionLinkModel & { facets?: string[] })[]
   image?: { url: string; alt?: string } | null
   /** Order the products are in until the visitor picks one. */
   defaultSort?: CatalogSort
@@ -40,7 +41,7 @@ export function toCollection(
     seoDescription: collection.seoDescription,
     robots: collection.robots,
     parent: collection.parent ? link(collection.parent) : null,
-    children: collection.children.map(link),
+    children: collection.children.map((child) => ({ ...link(child), facets: child.facets })),
     image: collection.image,
     defaultSort: collection.defaultSort,
     hreflang: collection.alternates,

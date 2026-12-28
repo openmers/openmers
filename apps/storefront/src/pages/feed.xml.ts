@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro"
 import { createShopApi, getChannelInfo } from "../lib/api"
-import { buildProductFeed, type ProductFeedItem } from "../lib/productFeed"
+import { buildProductFeed, feedQueries, type ProductFeedItem } from "../lib/productFeed"
 import { siteOrigin } from "../lib/siteOrigin"
 
 const PAGE = 100
@@ -25,15 +25,16 @@ export const GET: APIRoute = async ({ url, request }) => {
   let cursor: string | undefined
   while (items.length < MAX_ITEMS) {
     const page = await api.catalog.feed({ cursor, limit: PAGE })
-    const variants = new Map<string, number>()
-    for (const { product } of page.items) variants.set(product, (variants.get(product) ?? 0) + 1)
+    const queries = feedQueries(page.items)
     for (const item of page.items) {
+      const query = queries.get(item.variant)
       items.push({
         slug: item.slug,
         sku: item.sku,
         product: item.product,
         variant: item.variant,
-        grouped: (variants.get(item.product) ?? 0) > 1,
+        grouped: query !== undefined,
+        query: query ?? "",
         options: item.options,
         name: item.name,
         imageUrl: item.image?.url ?? null,

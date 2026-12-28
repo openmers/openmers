@@ -9,6 +9,7 @@ import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 import { safeDescription } from "../../../lib/sanitize"
 import { type AtomicStatement, type Db, sqlStatement } from "../../../platform"
 import type { ShownField } from "../../fieldDefinitions/shownFields"
+import { childFacets } from "./collectionFacets"
 import { type ShopCover, shopCoverOf } from "./post"
 import { shopRecordFields } from "./recordFields"
 import type { CatalogIndexCtx } from "./shared"
@@ -25,7 +26,8 @@ export type ShopCollection = {
   robots: string | null
   slug: string
   parent: ShopCollectionLink | null
-  children: ShopCollectionLink[]
+  /** `facets`: the values (`facet:value`) that turn this collection into the child; mostly none. */
+  children: (ShopCollectionLink & { facets: string[] })[]
   image: ShopCover | null
   /** Order of the page until the visitor picks one. */
   defaultSort: CatalogSort
@@ -124,7 +126,12 @@ export async function getShopCollection(
   const [translations, children, parent] = await Promise.all([
     translationsOf(db, [row.id]),
     db
-      .select({ id: collections.id })
+      .select({
+        id: collections.id,
+        inheritFilters: collections.inheritFilters,
+        robots: collections.robots,
+        filters: collections.filters,
+      })
       .from(collections)
       .innerJoin(collectionChannels, eq(collectionChannels.collectionId, collections.id))
       .where(
@@ -155,7 +162,10 @@ export async function getShopCollection(
   if (!display) return null
 
   const relatedIds = [...parent.map((entry) => entry.id), ...children.map((entry) => entry.id)]
-  const relatedRows = await translationsOf(db, relatedIds)
+  const [relatedRows, facetsOf] = await Promise.all([
+    translationsOf(db, relatedIds),
+    childFacets(db, children),
+  ])
   const relatedFor = (id: number) =>
     pick(
       relatedRows.filter((entry) => entry.collectionId === id),
@@ -183,7 +193,10 @@ export async function getShopCollection(
     robots: row.robots,
     slug: display.slug,
     parent: parentRow ? link(parentRow) : null,
-    children: childRows.map(link),
+    children: childRows.map((entry) => ({
+      ...link(entry),
+      facets: facetsOf.get(entry.collectionId) ?? [],
+    })),
     image: shopCoverOf(ctx.platform.storage, row, display.name),
     defaultSort: row.defaultSort,
     alternates,
