@@ -1,34 +1,14 @@
 import type { MessageBlock } from "@openmers/contract/messageBlocks"
-import { automationMessages, automationRuns, automations, channels, customers } from "@openmers/db"
+import { automationMessages, automationRuns, automations, customers } from "@openmers/db"
 import { and, eq, isNotNull, sql } from "drizzle-orm"
 import type { JobHandler, JobHandlers } from "../../jobs/types"
 import { type Platform, sqlStatement } from "../../platform"
 import { alreadyMailed, mailOnce, reachable } from "../emailCampaigns"
-import {
-  type DeliveryOptions,
-  marketingMailBlocker,
-  previewMarketingMail,
-  safeError,
-  sendMarketingMail,
-} from "../notify"
-import { checkedBlocks } from "./check"
+import { fillNames, type MessageScene, renderBlocks, sampleScene, shopScene } from "../messages"
+import { type DeliveryOptions, marketingMailBlocker, safeError, sendMarketingMail } from "../notify"
 import { automationRow, messageRows } from "./read"
-import { fillNames, type MessageScene, renderBlocks } from "./render"
 import { AUTOMATION_SEND_EVENT } from "./run"
 import { type AutomationCtx, AutomationError, messageCampaign } from "./types"
-
-/** The shop a message is written for, in the customer's language when the shop speaks it. */
-async function shopScene(p: Pick<Platform, "db">, channelId: number, locale: string | null) {
-  const [channel] = await p.db
-    .select({ name: channels.statementName, lang: channels.defaultLang, langs: channels.langs })
-    .from(channels)
-    .where(eq(channels.id, channelId))
-    .limit(1)
-  if (!channel) throw new AutomationError("NOT_FOUND", "sales channel not found")
-  const langs = channel.langs as string[]
-  const lang = langs.find((one) => one === locale) ?? channel.lang
-  return { channelId, lang, defaultLang: channel.lang, shopName: channel.name ?? "" }
-}
 
 const sendOne =
   (delivery: DeliveryOptions): JobHandler =>
@@ -86,20 +66,6 @@ export const createAutomationHandlers = (delivery: DeliveryOptions): JobHandlers
   [AUTOMATION_SEND_EVENT]: sendOne(delivery),
 })
 
-const SAMPLE = { firstName: "Ada", about: null, sample: true }
-
-/** Parts as they would arrive, in the shop's layout, with products standing for the customer's own. */
-export async function renderMessage(
-  p: Pick<Platform, "db" | "batch" | "storage">,
-  channelId: number,
-  blocks: readonly MessageBlock[],
-  urls: DeliveryOptions["urls"],
-): Promise<string> {
-  const scene = { ...(await shopScene(p, channelId, null)), ...SAMPLE, trigger: "" }
-  const html = await renderBlocks(p, checkedBlocks(blocks), scene)
-  return previewMarketingMail(p, { salesChannelId: channelId, html }, urls)
-}
-
 /** One saved message to one address of the admin's own. */
 export async function sendAutomationTest(
   ctx: AutomationCtx,
@@ -112,7 +78,7 @@ export async function sendAutomationTest(
   if (!message) throw new AutomationError("NOT_FOUND", "message not found")
   const blocker = await marketingMailBlocker(p, channelId, delivery)
   if (blocker) throw new AutomationError("INVALID_STATE", blocker)
-  const scene = { ...(await shopScene(p, channelId, null)), ...SAMPLE, trigger: row.trigger }
+  const scene = await sampleScene(p, channelId)
   try {
     const html = await renderBlocks(p, message.blocks as MessageBlock[], scene, message.previewText)
     await sendMarketingMail(

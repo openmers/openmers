@@ -44,7 +44,9 @@ export async function campaignSetup(getDb: Parameters<typeof base>[0], customers
     channelId: s.channel,
     name: "Spring",
     subject: "Spring sale",
-    body: '<p>Hi <a href="/c/spring">see</a></p><img src="/media/a.png">',
+    blocks: [
+      { type: "text", html: '<p>Hi <a href="/c/spring">see</a></p><img src="/media/a.png">' },
+    ],
     now: NOW,
   })
   const ref = { channelId: s.channel, publicId: draft.publicId }

@@ -43,7 +43,7 @@ List the shop's marketing automations with their messages and what they brought:
       previewText: string // up to 200 characters
       blocks: {
         type: "text"
-        html: string // up to 50000 characters
+        html: string // up to 100000 characters
       } | {
         type: "image"
         src: string // up to 2000 characters
@@ -140,7 +140,7 @@ Read one automation with its messages and figures.
     previewText: string // up to 200 characters
     blocks: {
       type: "text"
-      html: string // up to 50000 characters
+      html: string // up to 100000 characters
     } | {
       type: "image"
       src: string // up to 2000 characters
@@ -232,7 +232,7 @@ Ready automations to start from: abandoned cart, checkout and product, welcome, 
       previewText: string // up to 200 characters
       blocks: {
         type: "text"
-        html: string // up to 50000 characters
+        html: string // up to 100000 characters
       } | {
         type: "image"
         src: string // up to 2000 characters
@@ -296,7 +296,7 @@ Create an automation, turned off. Give the `template` it starts from, or `name`,
     previewText: string // up to 200 characters
     blocks: {
       type: "text"
-      html: string // up to 50000 characters
+      html: string // up to 100000 characters
     } | {
       type: "image"
       src: string // up to 2000 characters
@@ -361,7 +361,7 @@ Rename an automation, turn it on or off, or replace its messages (send all of th
     previewText: string // up to 200 characters
     blocks: {
       type: "text"
-      html: string // up to 50000 characters
+      html: string // up to 100000 characters
     } | {
       type: "image"
       src: string // up to 2000 characters
@@ -436,61 +436,6 @@ Delete an automation, its messages and figures.
 ```ts
 {
   ok: true
-}
-```
-
-## automations.render
-
-`POST /rpc/admin/automations/render` Permission: `customers:read`
-
-**Input**
-
-```ts
-{
-  blocks: {
-    type: "text"
-    html: string // up to 50000 characters
-  } | {
-    type: "image"
-    src: string // up to 2000 characters
-    alt?: string // up to 200 characters
-    url?: string // up to 2000 characters
-  } | {
-    type: "button"
-    label: string // up to 80 characters
-    url: string // up to 2000 characters
-  } | {
-    type: "products"
-    pick: {
-      from: "bestsellers"
-    } | {
-      from: "newest"
-    } | {
-      from: "collection"
-      collection: string // up to 64 characters
-    } | {
-      from: "picked"
-      products: string[] // up to 12
-    }
-    count?: number // 1 to 12
-  } | {
-    type: "discount"
-    title: string // up to 120 characters
-    text?: string // up to 300 characters
-    code: string // up to 64 characters
-  } | {
-    type: "cart"
-  } | {
-    type: "divider"
-  }[] // up to 40
-}
-```
-
-**Answer**
-
-```ts
-{
-  html: string
 }
 ```
 

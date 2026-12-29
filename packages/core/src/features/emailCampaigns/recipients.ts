@@ -51,6 +51,7 @@ const columns = {
   publicId: customers.publicId,
   email: customers.email,
   locale: customers.locale,
+  firstName: customers.firstName,
 }
 
 export async function countCampaignRecipients(p: P, audience: Audience): Promise<number> {

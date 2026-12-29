@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { messageBlocksSchema } from "../shared/messageBlocks"
 
 // Admin marketing e-mail campaigns: written as a draft, then sent in the background to every customer
 // of the current sales channel who agreed to marketing mail, or to those of one customer group.
@@ -11,7 +12,8 @@ export const campaignSchema = z.object({
   publicId: z.string(),
   name: z.string(),
   subject: z.string(),
-  body: z.string(),
+  previewText: z.string(),
+  blocks: messageBlocksSchema,
   /** `queued`: on its way. */
   status: campaignStatusSchema,
   /** The only customer group that gets it (`name` null: deleted since); null for everybody who agreed. */
@@ -31,8 +33,10 @@ export const campaignSchema = z.object({
 const campaignFields = {
   name: z.string().min(1).max(200),
   subject: z.string().min(1).max(200),
-  /** HTML; the shop's logo, address and unsubscribe link are added when it is sent. */
-  body: z.string().min(1).max(100_000),
+  /** Shown after the subject in the list of a mail program. */
+  previewText: z.string().max(200).optional(),
+  /** The shop's logo, address and unsubscribe link are added when it is sent. */
+  blocks: messageBlocksSchema,
 }
 /** Public id of a manual or smart customer group; null for everybody who agreed. */
 const audienceGroup = z.string().min(1).max(64).nullable()
@@ -58,7 +62,7 @@ export const adminCampaigns = {
       agentTool({
         risk: "write",
         summary:
-          "Write a marketing e-mail campaign as a draft; nothing is sent. `body` is simple HTML without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.",
+          "Write a marketing e-mail campaign as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.",
       }),
     )
     .input(z.object({ ...campaignFields, group: audienceGroup.optional() }))
@@ -69,7 +73,8 @@ export const adminCampaigns = {
       refSchema.extend({
         name: campaignFields.name.optional(),
         subject: campaignFields.subject.optional(),
-        body: campaignFields.body.optional(),
+        previewText: campaignFields.previewText,
+        blocks: campaignFields.blocks.optional(),
         group: audienceGroup.optional(),
       }),
     )
@@ -101,10 +106,6 @@ export const adminCampaigns = {
     )
     .input(z.object({ group: audienceGroup }))
     .output(recipientsSchema),
-  /** The body inside the shop's e-mail layout, for a look before it is saved. */
-  render: adminProcedure("customers:read")
-    .input(z.object({ body: z.string().max(100_000) }))
-    .output(z.object({ html: z.string() })),
   testSend: adminProcedure("customers:write")
     .meta(
       agentTool({

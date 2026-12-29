@@ -17,7 +17,7 @@ export const productPickSchema = z.discriminatedUnion("from", [
 
 export const messageBlockSchema = z.discriminatedUnion("type", [
   /** Simple HTML; `{{first_name}}` and `{{shop}}` are replaced. */
-  z.object({ type: z.literal("text"), html: z.string().max(50_000) }),
+  z.object({ type: z.literal("text"), html: z.string().max(100_000) }),
   z.object({
     type: z.literal("image"),
     src: link,

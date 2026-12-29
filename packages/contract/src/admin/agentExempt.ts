@@ -26,8 +26,7 @@ export const AGENT_EXEMPT: Record<string, string> = {
   "auth.twoFactorStop": "Weakens the admin's own sign-in; human-only.",
   "auth.twoFactorCodes": "Shows recovery codes once; they must never pass through the chat.",
   me: "Describes the caller's own session and permissions.",
-  "automations.render": "Draws a draft on the screen of the person writing it.",
-  "campaigns.render": "Draws a draft on the screen of the person writing it.",
+  "messageTemplates.render": "Draws a draft on the screen of the person writing it.",
   // The chat surface itself (sessions, streaming, approval, undo) is not a tool for the model.
   "agent.status": "Chat runtime status for the UI, not an admin action.",
   "agent.sessions.list": "Chat session list managed by the UI.",

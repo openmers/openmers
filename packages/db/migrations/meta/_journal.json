@@ -848,6 +848,13 @@
       "when": 1798581022084,
       "tag": "0120_automations",
       "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "6",
+      "when": 1798584179678,
+      "tag": "0121_message-templates",
+      "breakpoints": true
     }
   ]
 }

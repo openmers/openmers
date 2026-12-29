@@ -11,7 +11,7 @@ import { m } from "../../paraglide/messages.js"
 export function BlocksPreview({ blocks, subject }: { blocks: MessageBlock[]; subject: string }) {
   const shown = useDebouncedValue(JSON.stringify(blocks), 400)
   const mail = useQuery({
-    ...rpc.admin.automations.render.queryOptions({
+    ...rpc.admin.messageTemplates.render.queryOptions({
       input: { blocks: JSON.parse(shown) as MessageBlock[] },
     }),
     placeholderData: keepPreviousData,

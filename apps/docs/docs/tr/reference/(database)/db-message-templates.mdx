@@ -1,0 +1,26 @@
+---
+title: "Tablolar: Mesaj şablonları"
+description: "message_templates"
+sidebar:
+  label: "Mesaj şablonları"
+---
+
+## message_templates
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text |  |  |
+| `channel` | text |  | `email`, `whatsapp` |
+| `subject` | text | varsayılanı var |  |
+| `preview_text` | text | varsayılanı var |  |
+| `blocks` | json |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `message_templates_public_id_uq`: `public_id` (tek)
+- `message_templates_channel_idx`: `channel_id`, `updated_at`

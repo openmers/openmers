@@ -84,6 +84,8 @@ export const CORE: Record<string, string> = {
   media:
     "Media | Medya | Uploads, pictures and private files. | Yüklemeler, görseller ve gizli dosyalar.",
   menus: "Menus | Menüler | Menus of the storefront. | Vitrinin menüleri.",
+  messages:
+    "Messages | Mesajlar | The parts, templates and look of marketing messages. | Pazarlama mesajlarının bölümleri, şablonları ve görünüşü.",
   notify:
     "Notifications | Bildirimler | Mails and texts, their templates and delivery. | E-posta ve SMS'ler, şablonları ve gönderimi.",
   observability:
@@ -154,6 +156,7 @@ export const TABLES: Record<string, string> = {
   "document-templates": "Document templates | Belge şablonları",
   "draft-orders": "Draft orders | Taslak siparişler",
   automations: "Automations | Otomasyonlar",
+  "message-templates": "Message templates | Mesaj şablonları",
   "email-automations": "Former e-mail automations | Eski e-posta otomasyonları",
   "email-campaigns": "E-mail campaigns | E-posta kampanyaları",
   events: "Events and jobs | Olaylar ve işler",

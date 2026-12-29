@@ -1,10 +1,11 @@
 import { emailCampaigns } from "@openmers/db"
 import { sql } from "drizzle-orm"
 import { sqlStatement } from "../../platform"
+import { whyNotReady } from "../messages"
 import { type DeliveryOptions, marketingMailBlocker } from "../notify"
 import { enqueueStatement } from "../outbox"
 import { type CampaignAuditInfo, campaignAuditStatement } from "./audit"
-import { getCampaign, loadCampaign } from "./read"
+import { blocksOf, getCampaign, loadCampaign } from "./read"
 import { countCampaignRecipients } from "./recipients"
 import { CAMPAIGN_PRIORITY, EMAIL_CAMPAIGN_FANOUT_EVENT } from "./send"
 import {
@@ -31,6 +32,8 @@ export async function queueCampaign(
   const campaign = await loadCampaign(p, ref)
   if (campaign.status !== "draft")
     throw new EmailCampaignError("INVALID_STATE", "only draft campaigns can be queued")
+  const why = whyNotReady({ subject: campaign.subject, blocks: blocksOf(campaign) })
+  if (why) throw new EmailCampaignError("INVALID_STATE", why)
   const blocker = await marketingMailBlocker(p, ref.channelId, delivery)
   if (blocker) throw new EmailCampaignError("INVALID_STATE", blocker)
   if (at !== undefined && (at <= now || at > now + MAX_AHEAD_MS))

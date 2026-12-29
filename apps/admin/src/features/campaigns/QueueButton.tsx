@@ -22,7 +22,7 @@ import { m } from "../../paraglide/messages.js"
 import type { Campaign } from "./CampaignsPage"
 
 /** Shows who will get the campaign, then sends it to all of them. */
-export function QueueButton({ campaign }: { campaign: Campaign }) {
+export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabled: boolean }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -48,8 +48,8 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
     <>
       <Button
         type="button"
-        size="small"
-        variant="secondary"
+        disabled={disabled}
+        title={disabled ? m.save_your_changes_first() : undefined}
         onClick={() => {
           setError(null)
           setOpen(true)

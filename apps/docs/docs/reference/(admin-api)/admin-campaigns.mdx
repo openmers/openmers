@@ -27,7 +27,43 @@ List the shop's marketing e-mail campaigns with how many were sent.
     publicId: string
     name: string
     subject: string
-    body: string
+    previewText: string
+    blocks: {
+      type: "text"
+      html: string // up to 100000 characters
+    } | {
+      type: "image"
+      src: string // up to 2000 characters
+      alt: string // up to 200 characters
+      url: string // up to 2000 characters
+    } | {
+      type: "button"
+      label: string // up to 80 characters
+      url: string // up to 2000 characters
+    } | {
+      type: "products"
+      pick: {
+        from: "bestsellers"
+      } | {
+        from: "newest"
+      } | {
+        from: "collection"
+        collection: string // up to 64 characters
+      } | {
+        from: "picked"
+        products: string[] // up to 12
+      }
+      count: number // 1 to 12
+    } | {
+      type: "discount"
+      title: string // up to 120 characters
+      text: string // up to 300 characters
+      code: string // up to 64 characters
+    } | {
+      type: "cart"
+    } | {
+      type: "divider"
+    }[] // up to 40
     status: "draft" | "scheduled" | "queued" | "sent" | "stopped"
     group: {
       id: string
@@ -66,7 +102,43 @@ Read one e-mail campaign and its delivery counts.
   publicId: string
   name: string
   subject: string
-  body: string
+  previewText: string
+  blocks: {
+    type: "text"
+    html: string // up to 100000 characters
+  } | {
+    type: "image"
+    src: string // up to 2000 characters
+    alt: string // up to 200 characters
+    url: string // up to 2000 characters
+  } | {
+    type: "button"
+    label: string // up to 80 characters
+    url: string // up to 2000 characters
+  } | {
+    type: "products"
+    pick: {
+      from: "bestsellers"
+    } | {
+      from: "newest"
+    } | {
+      from: "collection"
+      collection: string // up to 64 characters
+    } | {
+      from: "picked"
+      products: string[] // up to 12
+    }
+    count: number // 1 to 12
+  } | {
+    type: "discount"
+    title: string // up to 120 characters
+    text: string // up to 300 characters
+    code: string // up to 64 characters
+  } | {
+    type: "cart"
+  } | {
+    type: "divider"
+  }[] // up to 40
   status: "draft" | "scheduled" | "queued" | "sent" | "stopped"
   group: {
     id: string
@@ -85,7 +157,7 @@ Read one e-mail campaign and its delivery counts.
 
 ## campaigns.create
 
-Write a marketing e-mail campaign as a draft; nothing is sent. `body` is simple HTML without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.
+Write a marketing e-mail campaign as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.
 
 `POST /rpc/admin/campaigns/create` Permission: `customers:write`
 
@@ -95,7 +167,43 @@ Write a marketing e-mail campaign as a draft; nothing is sent. `body` is simple 
 {
   name: string // up to 200 characters
   subject: string // up to 200 characters
-  body: string // up to 100000 characters
+  previewText?: string // up to 200 characters
+  blocks: {
+    type: "text"
+    html: string // up to 100000 characters
+  } | {
+    type: "image"
+    src: string // up to 2000 characters
+    alt?: string // up to 200 characters
+    url?: string // up to 2000 characters
+  } | {
+    type: "button"
+    label: string // up to 80 characters
+    url: string // up to 2000 characters
+  } | {
+    type: "products"
+    pick: {
+      from: "bestsellers"
+    } | {
+      from: "newest"
+    } | {
+      from: "collection"
+      collection: string // up to 64 characters
+    } | {
+      from: "picked"
+      products: string[] // up to 12
+    }
+    count?: number // 1 to 12
+  } | {
+    type: "discount"
+    title: string // up to 120 characters
+    text?: string // up to 300 characters
+    code: string // up to 64 characters
+  } | {
+    type: "cart"
+  } | {
+    type: "divider"
+  }[] // up to 40
   group?: string | null
 }
 ```
@@ -115,7 +223,43 @@ Change a draft e-mail campaign.
   publicId: string // up to 64 characters
   name?: string // up to 200 characters
   subject?: string // up to 200 characters
-  body?: string // up to 100000 characters
+  previewText?: string // up to 200 characters
+  blocks?: {
+    type: "text"
+    html: string // up to 100000 characters
+  } | {
+    type: "image"
+    src: string // up to 2000 characters
+    alt?: string // up to 200 characters
+    url?: string // up to 2000 characters
+  } | {
+    type: "button"
+    label: string // up to 80 characters
+    url: string // up to 2000 characters
+  } | {
+    type: "products"
+    pick: {
+      from: "bestsellers"
+    } | {
+      from: "newest"
+    } | {
+      from: "collection"
+      collection: string // up to 64 characters
+    } | {
+      from: "picked"
+      products: string[] // up to 12
+    }
+    count?: number // 1 to 12
+  } | {
+    type: "discount"
+    title: string // up to 120 characters
+    text?: string // up to 300 characters
+    code: string // up to 64 characters
+  } | {
+    type: "cart"
+  } | {
+    type: "divider"
+  }[] // up to 40
   group?: string | null
 }
 ```
@@ -199,26 +343,6 @@ How many customers a marketing e-mail to a customer group (null: everybody who a
 
 **Answer**: Same as [`campaigns.preview`](#campaignspreview)
 
-## campaigns.render
-
-`POST /rpc/admin/campaigns/render` Permission: `customers:read`
-
-**Input**
-
-```ts
-{
-  body: string // up to 100000 characters
-}
-```
-
-**Answer**
-
-```ts
-{
-  html: string
-}
-```
-
 ## campaigns.testSend
 
 Send the campaign to the signed-in admin only, to see how it looks.
@@ -265,7 +389,43 @@ Send the campaign to its customers who agreed to marketing e-mail, now or at the
     publicId: string
     name: string
     subject: string
-    body: string
+    previewText: string
+    blocks: {
+      type: "text"
+      html: string // up to 100000 characters
+    } | {
+      type: "image"
+      src: string // up to 2000 characters
+      alt: string // up to 200 characters
+      url: string // up to 2000 characters
+    } | {
+      type: "button"
+      label: string // up to 80 characters
+      url: string // up to 2000 characters
+    } | {
+      type: "products"
+      pick: {
+        from: "bestsellers"
+      } | {
+        from: "newest"
+      } | {
+        from: "collection"
+        collection: string // up to 64 characters
+      } | {
+        from: "picked"
+        products: string[] // up to 12
+      }
+      count: number // 1 to 12
+    } | {
+      type: "discount"
+      title: string // up to 120 characters
+      text: string // up to 300 characters
+      code: string // up to 64 characters
+    } | {
+      type: "cart"
+    } | {
+      type: "divider"
+    }[] // up to 40
     status: "draft" | "scheduled" | "queued" | "sent" | "stopped"
     group: {
       id: string

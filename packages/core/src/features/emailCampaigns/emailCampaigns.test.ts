@@ -11,18 +11,14 @@ import {
   validateCampaignFields,
 } from "./index"
 
-describe("validateCampaignFields body", () => {
-  it("sanitises the body and rejects one that sanitises to empty", () => {
-    const { body } = validateCampaignFields({
-      body: '<a href="javascript:x()">a</a><script>1</script><p>ok</p>',
-    })
-    expect(body).toContain("<p>ok</p>")
-    expect(body).not.toContain("javascript:")
-    expect(body).not.toContain("<script")
-    expect(() => validateCampaignFields({ body: "<script>1</script>" })).toThrow(
-      expect.objectContaining({ code: "INVALID_INPUT" }),
-    )
-  })
+it("cleans the text of a campaign and refuses a link that would run", () => {
+  const html = '<a href="javascript:x()">a</a><script>1</script><p>ok</p>'
+  const { blocks } = validateCampaignFields({ blocks: [{ type: "text", html }] })
+  expect(JSON.stringify(blocks)).toContain("<p>ok</p>")
+  expect(JSON.stringify(blocks)).not.toMatch(/javascript:|<script/)
+  expect(() =>
+    validateCampaignFields({ blocks: [{ type: "button", label: "x", url: "javascript:x()" }] }),
+  ).toThrow(expect.objectContaining({ code: "INVALID_INPUT" }))
 })
 
 describe("email campaigns", () => {
@@ -33,7 +29,7 @@ describe("email campaigns", () => {
         channelId: s.channelId,
         name: "Sale",
         subject: "  ",
-        body: "Hi",
+        blocks: [{ type: "text", html: "Hi" }],
         now: NOW,
       }),
     ).rejects.toMatchObject({ code: "INVALID_INPUT" })
@@ -41,7 +37,7 @@ describe("email campaigns", () => {
       channelId: s.channelId,
       name: "  Sale  ",
       subject: "Big sale",
-      body: "Hello there",
+      blocks: [{ type: "text", html: "Hello there" }],
       now: NOW,
     })
     expect(created).toMatchObject({
@@ -64,8 +60,9 @@ describe("email campaigns", () => {
     expect(updated.updatedAt).toBe(NOW + 1)
     expect(await listCampaigns(s.platform, { channelId: s.channelId })).toHaveLength(1)
     expect(
-      (await getCampaign(s.platform, { channelId: s.channelId, publicId: created.publicId })).body,
-    ).toBe("Hello there")
+      (await getCampaign(s.platform, { channelId: s.channelId, publicId: created.publicId }))
+        .blocks,
+    ).toEqual([{ type: "text", html: "Hello there" }])
 
     const elsewhere = { channelId: s.otherChannelId, publicId: created.publicId }
     await expect(getCampaign(s.platform, elsewhere)).rejects.toMatchObject({ code: "NOT_FOUND" })
@@ -85,7 +82,7 @@ describe("email campaigns", () => {
       channelId: s.channelId,
       name: longName,
       subject: "Big sale",
-      body: "Hello there",
+      blocks: [{ type: "text", html: "Hello there" }],
       now: NOW,
     })
     const copy = await duplicateCampaign(
@@ -96,7 +93,7 @@ describe("email campaigns", () => {
     expect(copy).toMatchObject({
       name: `${"x".repeat(193)} (copy)`,
       subject: "Big sale",
-      body: "Hello there",
+      blocks: [{ type: "text", html: "Hello there" }],
       status: "draft",
       recipientCount: 0,
       createdAt: NOW + 5,

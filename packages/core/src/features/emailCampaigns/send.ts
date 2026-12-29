@@ -2,10 +2,11 @@ import { emailCampaigns } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
 import type { JobHandler, JobHandlers } from "../../jobs/types"
 import { sqlStatement } from "../../platform"
+import { fillNames, renderBlocks, sampleScene, shopScene } from "../messages"
 import { type DeliveryOptions, marketingMailBlocker, safeError, sendMarketingMail } from "../notify"
 import { enqueueStatement } from "../outbox"
 import { alreadyMailed, mailOnce } from "./mailOnce"
-import { EMAIL_CAMPAIGN_SEND_EVENT, loadCampaign } from "./read"
+import { blocksOf, EMAIL_CAMPAIGN_SEND_EVENT, loadCampaign } from "./read"
 import { campaignRecipient, campaignRecipientsAfter } from "./recipients"
 import { type CampaignRef, type CampaignSendPlatform, EmailCampaignError } from "./types"
 
@@ -90,6 +91,12 @@ const sendOne =
       await p.atomic([count("skipped_count")])
       return
     }
+    const scene = {
+      ...(await shopScene(p, campaign.channelId, customer.locale)),
+      firstName: customer.firstName ?? "",
+      trigger: "",
+      about: null,
+    }
     await mailOnce(
       p,
       {
@@ -98,8 +105,8 @@ const sendOne =
         type: "campaign",
         salesChannelId: campaign.channelId,
         customer,
-        subject: campaign.subject,
-        html: campaign.body,
+        subject: fillNames(campaign.subject, scene),
+        html: await renderBlocks(p, blocksOf(campaign), scene, campaign.previewText),
         campaign: campaign.name,
         onSent: count("sent_count"),
       },
@@ -122,6 +129,7 @@ export async function sendCampaignTest(
   const campaign = await loadCampaign(p, ref)
   const blocker = await marketingMailBlocker(p, ref.channelId, delivery)
   if (blocker) throw new EmailCampaignError("INVALID_STATE", blocker)
+  const scene = await sampleScene(p, ref.channelId)
   try {
     await sendMarketingMail(
       p,
@@ -129,8 +137,8 @@ export async function sendCampaignTest(
         salesChannelId: ref.channelId,
         recipient,
         lang: undefined,
-        subject: campaign.subject,
-        html: campaign.body,
+        subject: fillNames(campaign.subject, scene),
+        html: await renderBlocks(p, blocksOf(campaign), scene, campaign.previewText),
         idempotencyKey: `test_${crypto.randomUUID()}`,
       },
       delivery,

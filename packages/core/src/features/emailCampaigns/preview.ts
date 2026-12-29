@@ -1,6 +1,3 @@
-import { sanitizeHtml } from "../../lib/sanitize"
-import type { Platform } from "../../platform"
-import { type DeliveryOptions, previewMarketingMail } from "../notify"
 import { groupIdOf } from "./audience"
 import { loadCampaign } from "./read"
 import {
@@ -38,11 +35,3 @@ async function recipientsOf(p: P, audience: Parameters<typeof countCampaignRecip
   ])
   return { count, sample: sample.map((row) => row.email) }
 }
-
-/** A body as it would arrive, in the shop's e-mail layout. */
-export const renderCampaignBody = (
-  p: Pick<Platform, "db" | "storage">,
-  channelId: number,
-  body: string,
-  urls: DeliveryOptions["urls"],
-) => previewMarketingMail(p, { salesChannelId: channelId, html: sanitizeHtml(body) }, urls)

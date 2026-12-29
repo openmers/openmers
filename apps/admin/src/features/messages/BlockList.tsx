@@ -26,9 +26,12 @@ export const edited = (block: MessageBlock): EditedBlock => ({ key: ++last, bloc
 /** The parts of a message in their order: add, change, move and remove. */
 export function BlockList({
   value,
+  without,
   onChange,
 }: {
   value: readonly EditedBlock[]
+  /** A part that cannot be added here. */
+  without?: MessageBlock["type"]
   onChange: (value: EditedBlock[]) => void
 }) {
   const [open, setOpen] = useState<number | null>(null)
@@ -106,7 +109,7 @@ export function BlockList({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          {BLOCK_ORDER.map((kind) => {
+          {BLOCK_ORDER.filter((kind) => kind !== without).map((kind) => {
             const { label, icon: Icon, start } = BLOCK_KINDS[kind]
             return (
               <DropdownMenuItem

@@ -29,6 +29,7 @@ function campaignRecipient(p: P, audience: Audience, customerPublicId: string): 
   publicId: string;
   email: string;
   locale: string | null;
+  firstName: string | null;
 } | undefined>;
 ```
 
@@ -48,7 +49,7 @@ function deleteCampaign(p: Pick<EmailCampaignPlatform, "atomic" | "db">, ref: Ca
 
 ### duplicateCampaign
 
-Copies a campaign as a new draft with the same subject and body; recipients reset to 0.
+Copies a campaign as a new draft with the same content; recipients reset to 0.
 
 ```ts
 function duplicateCampaign(p: P, ref: CampaignRef, now: number): Promise<EmailCampaignView>;
@@ -172,15 +173,7 @@ function updateCampaign(p: P, ref: CampaignRef, input: UpdateCampaignInput): Pro
 ### validateCampaignFields
 
 ```ts
-function validateCampaignFields(input: {
-  name?: string;
-  subject?: string;
-  body?: string;
-}): {
-  name?: string;
-  subject?: string;
-  body?: string;
-};
+function validateCampaignFields(input: Partial<CampaignFields>): Partial<CampaignFields>;
 ```
 
 ## Errors and classes
@@ -202,7 +195,6 @@ class EmailCampaignError extends DomainError<EmailCampaignErrorCode> {
 const CAMPAIGN_LIMITS: {
   readonly name: 200;
   readonly subject: 200;
-  readonly body: 100000;
 };
 ```
 
@@ -224,14 +216,6 @@ const EMAIL_CAMPAIGN_SEND_EVENT = "email_campaign.send";
 
 ```ts
 const createCampaignHandlers: (delivery: DeliveryOptions) => JobHandlers;
-```
-
-### renderCampaignBody
-
-A body as it would arrive, in the shop's e-mail layout.
-
-```ts
-const renderCampaignBody: (p: Pick<Platform, "db" | "storage">, channelId: number, body: string, urls: DeliveryOptions["urls"]) => Promise<string>;
 ```
 
 ## Types
@@ -270,7 +254,7 @@ type CampaignRef = {
 ### CampaignSendPlatform
 
 ```ts
-type CampaignSendPlatform = Pick<Platform, "atomic" | "db" | "storage" | "secrets" | "outside">;
+type CampaignSendPlatform = Pick<Platform, "atomic" | "batch" | "db" | "storage" | "secrets" | "outside">;
 ```
 
 ### CreateCampaignInput
@@ -278,7 +262,8 @@ type CampaignSendPlatform = Pick<Platform, "atomic" | "db" | "storage" | "secret
 `group`: public id of the only customer group that gets it; null for everybody who agreed.
 
 ```ts
-type CreateCampaignInput = Fields & {
+type CreateCampaignInput = Omit<CampaignFields, "previewText"> & {
+  previewText?: string;
   channelId: number;
   group?: string | null;
   now: number;
@@ -304,7 +289,8 @@ type EmailCampaignView = {
   publicId: string;
   name: string;
   subject: string;
-  body: string;
+  previewText: string;
+  blocks: MessageBlock[];
   status: EmailCampaignStatus;
   /** Only this group gets it; `name` is null once the group was deleted. */
   group: {
@@ -336,7 +322,7 @@ type QueueCampaignResult = {
 ### UpdateCampaignInput
 
 ```ts
-type UpdateCampaignInput = Partial<Fields> & {
+type UpdateCampaignInput = Partial<CampaignFields> & {
   group?: string | null;
   now: number;
 };

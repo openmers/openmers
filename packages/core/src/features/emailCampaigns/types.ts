@@ -1,6 +1,7 @@
+import type { MessageBlock } from "@openmers/contract/messageBlocks"
 import { DomainError, registerDomainStatus } from "../../errors"
-import { sanitizeHtml } from "../../lib/sanitize"
 import type { Platform } from "../../platform"
+import { checkedBlocks } from "../messages"
 
 export type EmailCampaignStatus = "draft" | "scheduled" | "queued" | "sent" | "stopped"
 
@@ -8,7 +9,8 @@ export type EmailCampaignView = {
   publicId: string
   name: string
   subject: string
-  body: string
+  previewText: string
+  blocks: MessageBlock[]
   status: EmailCampaignStatus
   /** Only this group gets it; `name` is null once the group was deleted. */
   group: { id: string; name: string | null } | null
@@ -42,14 +44,18 @@ export class EmailCampaignError extends DomainError<EmailCampaignErrorCode> {
   }
 }
 
-export const CAMPAIGN_LIMITS = { name: 200, subject: 200, body: 100_000 } as const
+export const CAMPAIGN_LIMITS = { name: 200, subject: 200 } as const
 
-export function validateCampaignFields(input: { name?: string; subject?: string; body?: string }): {
-  name?: string
-  subject?: string
-  body?: string
-} {
-  const out: { name?: string; subject?: string; body?: string } = {}
+export type CampaignFields = {
+  name: string
+  subject: string
+  /** Shown after the subject in the list of a mail program. */
+  previewText: string
+  blocks: MessageBlock[]
+}
+
+export function validateCampaignFields(input: Partial<CampaignFields>): Partial<CampaignFields> {
+  const out: Partial<CampaignFields> = {}
   if (input.name !== undefined) {
     const value = input.name.trim()
     if (value.length === 0) throw new EmailCampaignError("INVALID_INPUT", "name is required")
@@ -64,20 +70,15 @@ export function validateCampaignFields(input: { name?: string; subject?: string;
       throw new EmailCampaignError("INVALID_INPUT", "subject is too long")
     out.subject = value
   }
-  if (input.body !== undefined) {
-    const value = sanitizeHtml(input.body).trim()
-    if (value.length === 0) throw new EmailCampaignError("INVALID_INPUT", "body is required")
-    if (value.length > CAMPAIGN_LIMITS.body)
-      throw new EmailCampaignError("INVALID_INPUT", "body is too long")
-    out.body = value
-  }
+  if (input.previewText !== undefined) out.previewText = input.previewText.trim()
+  if (input.blocks !== undefined) out.blocks = checkedBlocks(input.blocks)
   return out
 }
 
 export type EmailCampaignPlatform = Pick<Platform, "atomic" | "db">
 export type CampaignSendPlatform = Pick<
   Platform,
-  "atomic" | "db" | "storage" | "secrets" | "outside"
+  "atomic" | "batch" | "db" | "storage" | "secrets" | "outside"
 >
 
 /** A campaign is only found in its own sales channel. */

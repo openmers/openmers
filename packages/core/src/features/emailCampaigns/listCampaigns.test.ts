@@ -9,28 +9,28 @@ describe("listCampaigns search", () => {
       channelId: s.channelId,
       name: "Spring Sale",
       subject: "Hello world",
-      body: "Body",
+      blocks: [{ type: "text", html: "Body" }],
       now: NOW,
     })
     await createCampaign(s.platform, {
       channelId: s.channelId,
       name: "Winter News",
       subject: "Spring launch",
-      body: "Body",
+      blocks: [{ type: "text", html: "Body" }],
       now: NOW + 1,
     })
     await createCampaign(s.platform, {
       channelId: s.channelId,
       name: "50% off",
       subject: "Discount",
-      body: "Body",
+      blocks: [{ type: "text", html: "Body" }],
       now: NOW + 2,
     })
     await createCampaign(s.platform, {
       channelId: s.channelId,
       name: "500 off",
       subject: "Discount",
-      body: "Body",
+      blocks: [{ type: "text", html: "Body" }],
       now: NOW + 3,
     })
 

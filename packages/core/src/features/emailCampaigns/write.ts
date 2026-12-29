@@ -4,9 +4,10 @@ import { sqlStatement } from "../../platform"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
 import { groupIdOf } from "./audience"
 import { type CampaignAuditInfo, campaignAuditStatement } from "./audit"
-import { getCampaign, loadCampaign } from "./read"
+import { blocksOf, getCampaign, loadCampaign } from "./read"
 import {
   CAMPAIGN_LIMITS,
+  type CampaignFields,
   type CampaignRef,
   EmailCampaignError,
   type EmailCampaignPlatform,
@@ -15,24 +16,25 @@ import {
 } from "./types"
 
 type P = Pick<EmailCampaignPlatform, "db">
-type Fields = { name: string; subject: string; body: string }
 
 /** `group`: public id of the only customer group that gets it; null for everybody who agreed. */
-export type CreateCampaignInput = Fields & {
+export type CreateCampaignInput = Omit<CampaignFields, "previewText"> & {
+  previewText?: string
   channelId: number
   group?: string | null
   now: number
 }
-export type UpdateCampaignInput = Partial<Fields> & { group?: string | null; now: number }
+export type UpdateCampaignInput = Partial<CampaignFields> & { group?: string | null; now: number }
 
 async function insertDraft(
   p: P,
-  { now, ...input }: Fields & { channelId: number; groupId: number | null; now: number },
+  { now, ...input }: CampaignFields & { channelId: number; groupId: number | null; now: number },
 ) {
   const [row] = await p.db
     .insert(emailCampaigns)
     .values({
       ...input,
+      body: " ",
       publicId: newPublicId(PUBLIC_ID_PREFIXES.email_campaigns),
       status: "draft",
       createdAt: now,
@@ -44,7 +46,7 @@ async function insertDraft(
 }
 
 export async function createCampaign(p: P, input: CreateCampaignInput): Promise<EmailCampaignView> {
-  const fields = validateCampaignFields(input) as Fields
+  const fields = validateCampaignFields({ previewText: "", ...input }) as CampaignFields
   const groupId = await groupIdOf(p, input.group ?? null)
   return insertDraft(p, { ...fields, groupId, channelId: input.channelId, now: input.now })
 }
@@ -68,7 +70,7 @@ export async function updateCampaign(
   return getCampaign(p, ref)
 }
 
-/** Copies a campaign as a new draft with the same subject and body; recipients reset to 0. */
+/** Copies a campaign as a new draft with the same content; recipients reset to 0. */
 export async function duplicateCampaign(
   p: P,
   ref: CampaignRef,
@@ -77,10 +79,18 @@ export async function duplicateCampaign(
   const source = await loadCampaign(p, ref)
   const suffix = " (copy)"
   const name = `${source.name.slice(0, CAMPAIGN_LIMITS.name - suffix.length).trimEnd()}${suffix}`
-  const { subject, body, groupId, groupName } = source
+  const { subject, previewText, groupId, groupName } = source
   // A deleted group reaches nobody, so its copy starts over with everybody in view.
   const group = groupName === null ? null : groupId
-  return insertDraft(p, { name, subject, body, groupId: group, channelId: ref.channelId, now })
+  return insertDraft(p, {
+    name,
+    subject,
+    previewText,
+    blocks: blocksOf(source),
+    groupId: group,
+    channelId: ref.channelId,
+    now,
+  })
 }
 
 export async function deleteCampaign(

@@ -33,6 +33,7 @@ import { marketsRoutes } from "../admin/markets"
 import { meRoutes } from "../admin/me"
 import { mediaRoutes } from "../admin/media"
 import { menusRoutes } from "../admin/menus"
+import { messageTemplatesRoutes } from "../admin/messageTemplates"
 import { notificationsRoutes } from "../admin/notifications"
 import { onboardingRoutes } from "../admin/onboarding"
 import { ordersRoutes } from "../admin/orders"
@@ -114,6 +115,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/checkout", adminCheckoutRoutes)
   .route("/admin/companies", companiesRoutes)
   .route("/admin/automations", automationsRoutes)
+  .route("/admin/messageTemplates", messageTemplatesRoutes)
   .route("/admin/campaigns", campaignsRoutes)
   .route("/admin/launches", launchesRoutes)
   .route("/admin/marketing", marketingRoutes)

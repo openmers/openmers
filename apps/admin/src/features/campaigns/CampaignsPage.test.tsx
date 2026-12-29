@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
@@ -10,7 +10,8 @@ const row = (publicId: string, name: string, status: "draft" | "scheduled" | "qu
   publicId,
   name,
   subject: "Hello",
-  body: "Body",
+  previewText: "",
+  blocks: [],
   status,
   group: null,
   scheduledAt: status === "scheduled" ? 1_900_000_000_000 : null,
@@ -22,20 +23,6 @@ const row = (publicId: string, name: string, status: "draft" | "scheduled" | "qu
   createdAt: 0,
   updatedAt: 100,
 })
-
-function open() {
-  const api = mockApi({
-    "admin.me": me(["customers:read", "customers:write"]),
-    "admin.campaigns.list": () => ({
-      items: [row("cmp_draft", "News", "draft"), row("cmp_queued", "Queued", "queued")],
-    }),
-    "admin.campaigns.stop": () => row("cmp_queued", "Queued", "queued"),
-    "admin.campaigns.delete": () => ({ ok: true }),
-    "admin.campaigns.duplicate": () => row("cmp_copy", "Queued (copy)", "draft"),
-  })
-  renderApp("/campaigns?embedded=1")
-  return { api, user: userEvent.setup() }
-}
 
 describe("CampaignsPage", () => {
   it("renders the empty state inside a padded container", async () => {
@@ -50,77 +37,18 @@ describe("CampaignsPage", () => {
     expect(empty.parentElement).not.toHaveClass("px-0")
   })
 
-  it("duplicates a row and hides Edit for non-drafts", async () => {
-    const { api, user } = open()
-    expect(await screen.findByRole("cell", { name: "2 sent · 1 waiting" })).toBeInTheDocument()
-    expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(1)
-    expect(screen.getAllByRole("button", { name: "Stop" })).toHaveLength(1)
-    expect(screen.getByRole("cell", { name: "3" })).toBeInTheDocument()
-    const buttons = screen.getAllByRole("button", { name: "Duplicate" })
-    expect(buttons).toHaveLength(2)
-    await user.click(buttons[1] as HTMLElement)
-    await waitFor(() =>
-      expect(api.callsTo("admin.campaigns.duplicate")[0]?.input).toEqual({
-        publicId: "cmp_queued",
-      }),
-    )
-  })
-
-  it("asks before it stops a campaign or deletes a draft", async () => {
-    const { api, user } = open()
-    for (const [name, path] of [
-      ["Stop", "admin.campaigns.stop"],
-      ["Delete", "admin.campaigns.delete"],
-    ] as const) {
-      await user.click(await screen.findByRole("button", { name }))
-      const dialog = within(await screen.findByRole("alertdialog"))
-      expect(api.callsTo(path)).toHaveLength(0)
-      await user.click(dialog.getByRole("button", { name }))
-      await waitFor(() => expect(api.callsTo(path)).toHaveLength(1))
-    }
-  })
-
-  it("tries a campaign on oneself, then sends it to the shown customers", async () => {
-    const api = mockApi({
-      "admin.me": me(["customers:read", "customers:write"]),
-      "admin.campaigns.list": () => ({ items: [row("cmp_draft", "News", "draft")] }),
-      "admin.campaigns.testSend": () => ({ status: "sent" }),
-      "admin.campaigns.preview": () => ({ count: 2, sample: ["a@x.test"] }),
-      "admin.campaigns.queue": () => ({ campaign: row("cmp_draft", "News", "queued"), queued: 2 }),
-    })
-    const user = userEvent.setup()
-    renderApp("/campaigns?embedded=1")
-    await user.click(await screen.findByRole("button", { name: "Send me a test" }))
-    expect(await screen.findByText("Test sent to your own address")).toBeInTheDocument()
-
-    await user.click(screen.getByRole("button", { name: "Send" }))
-    expect(await screen.findByText("2 recipient(s) will receive this email.")).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Send" }))
-    await waitFor(() => expect(api.callsTo("admin.campaigns.queue")).toHaveLength(1))
-  })
-
-  it("caps campaign fields and explains missing values", async () => {
+  it("lists campaigns with what became of them, each on a page of its own", async () => {
     mockApi({
       "admin.me": me(["customers:read", "customers:write"]),
-      "admin.campaigns.list": () => ({ items: [] }),
+      "admin.campaigns.list": () => ({
+        items: [row("cmp_draft", "News", "draft"), row("cmp_queued", "Queued", "queued")],
+      }),
     })
-    const user = userEvent.setup()
     renderApp("/campaigns?embedded=1")
-
-    await user.click(await screen.findByRole("button", { name: "New campaign" }))
-    await user.click(await screen.findByRole("button", { name: /^Blank/ }))
-    expect(screen.getByLabelText("Name")).toHaveAttribute("maxLength", "200")
-    expect(screen.getByLabelText("Subject")).toHaveAttribute("maxLength", "200")
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()
-    expect(screen.queryAllByRole("alert")).toHaveLength(0)
-    expect(screen.getByLabelText("Name")).not.toHaveAttribute("aria-describedby")
-
-    await user.click(screen.getByLabelText("Name"))
-    await user.tab()
-    expect(screen.getByRole("alert")).toHaveTextContent("Name is required.")
-    expect(screen.getByLabelText("Name")).toHaveAttribute("aria-describedby", "campaign-name-error")
-    expect(screen.getByLabelText("Name")).toHaveAttribute("aria-invalid", "true")
-    expect(screen.queryAllByRole("alert")).toHaveLength(1)
+    expect(await screen.findByRole("cell", { name: "2 sent · 1 waiting" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "3" })).toBeInTheDocument()
+    const link = screen.getByRole("link", { name: "News" })
+    expect(link).toHaveAttribute("href", expect.stringContaining("/campaigns/cmp_draft"))
   })
 
   it("keeps the search input mounted and focused while results reload", async () => {

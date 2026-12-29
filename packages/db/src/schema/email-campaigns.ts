@@ -14,7 +14,11 @@ export const emailCampaigns = sqliteTable(
     publicId: publicId(),
     name: text("name").notNull(),
     subject: text("subject").notNull(),
+    /** HTML of a campaign written before `blocks`; the newer ones hold a space here. */
     body: text("body").notNull(),
+    /** `MessageBlock[]` of the contract. */
+    blocks: text("blocks", { mode: "json" }).$type<unknown[]>(),
+    previewText: text("preview_text").notNull().default(""),
     status: text("status", { enum: emailCampaignStatuses }).notNull().default("draft"),
     /** The shop that sends it; only its customers get it. */
     channelId: integer("channel_id").references(() => channels.id),

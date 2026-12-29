@@ -110,15 +110,31 @@ export const sales: Scene[] = [
   },
   {
     id: "campaign",
-    film: async ({ page, cam, menu, button, id, t, say }) => {
+    film: async ({ page, cam, menu, button, link, t, say }) => {
+      const field = (key: string) => page.getByLabel(t(key), { exact: true })
       await menu("/promotions")
       await menu("/campaigns")
-      await cam.click(button("new_campaign"))
+      await cam.click(link("new_campaign"))
       await cam.still()
       await cam.click(page.getByText(t("new_product"), { exact: true }).first())
-      await cam.type(id("campaign-name"), say("New harvest", "Yeni hasat"))
-      await cam.type(id("campaign-subject"), say("The new harvest is here", "Yeni hasat geldi"))
-      await cam.still(id("campaign-subject"))
+      await cam.type(field("name"), say("New harvest", "Yeni hasat"))
+      await cam.type(field("subject"), say("The new harvest is here", "Yeni hasat geldi"))
+      await cam.still(field("subject"))
+      await cam.click(button("save"), 1500)
+      await cam.still(button("send"))
+    },
+  },
+  {
+    id: "message-template",
+    from: "/message-templates",
+    film: async ({ page, cam, button, link, t, say }) => {
+      await cam.click(link("tpl_new"))
+      await cam.click(page.getByText(t("customer_favourites"), { exact: true }).first())
+      await cam.type(
+        page.getByLabel(t("name"), { exact: true }),
+        say("Monthly favourites", "Ayın sevilenleri"),
+      )
+      await cam.still(button("save"))
       await cam.click(button("save"), 1500)
     },
   },

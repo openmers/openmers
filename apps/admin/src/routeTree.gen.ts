@@ -18,7 +18,6 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AppAgentDraftsRouteImport } from './routes/_app/agent-drafts'
 import { Route as AppAgentsRouteImport } from './routes/_app/agents'
-import { Route as AppCampaignsRouteImport } from './routes/_app/campaigns'
 import { Route as AppGiftCardsRouteImport } from './routes/_app/gift-cards'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
@@ -31,6 +30,9 @@ import { Route as AppBlogIndexRouteImport } from './routes/_app/blog/index'
 import { Route as AppBlogPostIdRouteImport } from './routes/_app/blog/$postId'
 import { Route as AppBlogCommentsRouteImport } from './routes/_app/blog/comments'
 import { Route as AppBlogNewRouteImport } from './routes/_app/blog/new'
+import { Route as AppCampaignsIndexRouteImport } from './routes/_app/campaigns/index'
+import { Route as AppCampaignsCampaignIdRouteImport } from './routes/_app/campaigns/$campaignId'
+import { Route as AppCampaignsNewRouteImport } from './routes/_app/campaigns/new'
 import { Route as AppCartsAbandonedRouteImport } from './routes/_app/carts/abandoned'
 import { Route as AppCollectionsIndexRouteImport } from './routes/_app/collections/index'
 import { Route as AppCollectionsCollectionIdRouteImport } from './routes/_app/collections/$collectionId'
@@ -48,6 +50,9 @@ import { Route as AppMarketingIndexRouteImport } from './routes/_app/marketing/i
 import { Route as AppMarketingCampaignIdRouteImport } from './routes/_app/marketing/$campaignId'
 import { Route as AppMarketingNewRouteImport } from './routes/_app/marketing/new'
 import { Route as AppMediaIndexRouteImport } from './routes/_app/media/index'
+import { Route as AppMessageTemplatesIndexRouteImport } from './routes/_app/message-templates/index'
+import { Route as AppMessageTemplatesTemplateIdRouteImport } from './routes/_app/message-templates/$templateId'
+import { Route as AppMessageTemplatesNewRouteImport } from './routes/_app/message-templates/new'
 import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders/index'
 import { Route as AppOrdersOrderIdRouteImport } from './routes/_app/orders/$orderId'
 import { Route as AppPagesIndexRouteImport } from './routes/_app/pages/index'
@@ -201,11 +206,6 @@ const AppAgentsRoute = AppAgentsRouteImport.update({
   path: '/agents',
   getParentRoute: () => AppRoute,
 } as any)
-const AppCampaignsRoute = AppCampaignsRouteImport.update({
-  id: '/campaigns',
-  path: '/campaigns',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppGiftCardsRoute = AppGiftCardsRouteImport.update({
   id: '/gift-cards',
   path: '/gift-cards',
@@ -264,6 +264,21 @@ const AppBlogCommentsRoute = AppBlogCommentsRouteImport.update({
 const AppBlogNewRoute = AppBlogNewRouteImport.update({
   id: '/blog/new',
   path: '/blog/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCampaignsIndexRoute = AppCampaignsIndexRouteImport.update({
+  id: '/campaigns/',
+  path: '/campaigns/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCampaignsCampaignIdRoute = AppCampaignsCampaignIdRouteImport.update({
+  id: '/campaigns/$campaignId',
+  path: '/campaigns/$campaignId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCampaignsNewRoute = AppCampaignsNewRouteImport.update({
+  id: '/campaigns/new',
+  path: '/campaigns/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCartsAbandonedRoute = AppCartsAbandonedRouteImport.update({
@@ -350,6 +365,23 @@ const AppMarketingNewRoute = AppMarketingNewRouteImport.update({
 const AppMediaIndexRoute = AppMediaIndexRouteImport.update({
   id: '/media/',
   path: '/media/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMessageTemplatesIndexRoute =
+  AppMessageTemplatesIndexRouteImport.update({
+    id: '/message-templates/',
+    path: '/message-templates/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppMessageTemplatesTemplateIdRoute =
+  AppMessageTemplatesTemplateIdRouteImport.update({
+    id: '/message-templates/$templateId',
+    path: '/message-templates/$templateId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppMessageTemplatesNewRoute = AppMessageTemplatesNewRouteImport.update({
+  id: '/message-templates/new',
+  path: '/message-templates/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppOrdersIndexRoute = AppOrdersIndexRouteImport.update({
@@ -952,7 +984,6 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/agent-drafts': typeof AppAgentDraftsRoute
   '/agents': typeof AppAgentsRoute
-  '/campaigns': typeof AppCampaignsRoute
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
   '/reports': typeof AppReportsRoute
@@ -962,6 +993,8 @@ export interface FileRoutesByFullPath {
   '/blog/$postId': typeof AppBlogPostIdRoute
   '/blog/comments': typeof AppBlogCommentsRoute
   '/blog/new': typeof AppBlogNewRoute
+  '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
+  '/campaigns/new': typeof AppCampaignsNewRoute
   '/carts/abandoned': typeof AppCartsAbandonedRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/collections/new': typeof AppCollectionsNewRoute
@@ -972,6 +1005,8 @@ export interface FileRoutesByFullPath {
   '/launches/new': typeof AppLaunchesNewRoute
   '/marketing/$campaignId': typeof AppMarketingCampaignIdRoute
   '/marketing/new': typeof AppMarketingNewRoute
+  '/message-templates/$templateId': typeof AppMessageTemplatesTemplateIdRoute
+  '/message-templates/new': typeof AppMessageTemplatesNewRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/pages/$pageId': typeof AppPagesPageIdRoute
   '/pages/new': typeof AppPagesNewRoute
@@ -997,6 +1032,7 @@ export interface FileRoutesByFullPath {
   '/s/$sessionId': typeof HostSSessionIdRoute
   '/automations/': typeof AppAutomationsIndexRoute
   '/blog/': typeof AppBlogIndexRoute
+  '/campaigns/': typeof AppCampaignsIndexRoute
   '/collections/': typeof AppCollectionsIndexRoute
   '/companies/': typeof AppCompaniesIndexRoute
   '/content/': typeof AppContentIndexRoute
@@ -1004,6 +1040,7 @@ export interface FileRoutesByFullPath {
   '/launches/': typeof AppLaunchesIndexRoute
   '/marketing/': typeof AppMarketingIndexRoute
   '/media/': typeof AppMediaIndexRoute
+  '/message-templates/': typeof AppMessageTemplatesIndexRoute
   '/orders/': typeof AppOrdersIndexRoute
   '/pages/': typeof AppPagesIndexRoute
   '/products/': typeof AppProductsIndexRoute
@@ -1100,7 +1137,6 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/agent-drafts': typeof AppAgentDraftsRoute
   '/agents': typeof AppAgentsRoute
-  '/campaigns': typeof AppCampaignsRoute
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
   '/reports': typeof AppReportsRoute
@@ -1110,6 +1146,8 @@ export interface FileRoutesByTo {
   '/blog/$postId': typeof AppBlogPostIdRoute
   '/blog/comments': typeof AppBlogCommentsRoute
   '/blog/new': typeof AppBlogNewRoute
+  '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
+  '/campaigns/new': typeof AppCampaignsNewRoute
   '/carts/abandoned': typeof AppCartsAbandonedRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/collections/new': typeof AppCollectionsNewRoute
@@ -1120,6 +1158,8 @@ export interface FileRoutesByTo {
   '/launches/new': typeof AppLaunchesNewRoute
   '/marketing/$campaignId': typeof AppMarketingCampaignIdRoute
   '/marketing/new': typeof AppMarketingNewRoute
+  '/message-templates/$templateId': typeof AppMessageTemplatesTemplateIdRoute
+  '/message-templates/new': typeof AppMessageTemplatesNewRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/pages/$pageId': typeof AppPagesPageIdRoute
   '/pages/new': typeof AppPagesNewRoute
@@ -1145,6 +1185,7 @@ export interface FileRoutesByTo {
   '/s/$sessionId': typeof HostSSessionIdRoute
   '/automations': typeof AppAutomationsIndexRoute
   '/blog': typeof AppBlogIndexRoute
+  '/campaigns': typeof AppCampaignsIndexRoute
   '/collections': typeof AppCollectionsIndexRoute
   '/companies': typeof AppCompaniesIndexRoute
   '/content': typeof AppContentIndexRoute
@@ -1152,6 +1193,7 @@ export interface FileRoutesByTo {
   '/launches': typeof AppLaunchesIndexRoute
   '/marketing': typeof AppMarketingIndexRoute
   '/media': typeof AppMediaIndexRoute
+  '/message-templates': typeof AppMessageTemplatesIndexRoute
   '/orders': typeof AppOrdersIndexRoute
   '/pages': typeof AppPagesIndexRoute
   '/products': typeof AppProductsIndexRoute
@@ -1250,7 +1292,6 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/_app/agent-drafts': typeof AppAgentDraftsRoute
   '/_app/agents': typeof AppAgentsRoute
-  '/_app/campaigns': typeof AppCampaignsRoute
   '/_app/gift-cards': typeof AppGiftCardsRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/reports': typeof AppReportsRoute
@@ -1261,6 +1302,8 @@ export interface FileRoutesById {
   '/_app/blog/$postId': typeof AppBlogPostIdRoute
   '/_app/blog/comments': typeof AppBlogCommentsRoute
   '/_app/blog/new': typeof AppBlogNewRoute
+  '/_app/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
+  '/_app/campaigns/new': typeof AppCampaignsNewRoute
   '/_app/carts/abandoned': typeof AppCartsAbandonedRoute
   '/_app/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/_app/collections/new': typeof AppCollectionsNewRoute
@@ -1271,6 +1314,8 @@ export interface FileRoutesById {
   '/_app/launches/new': typeof AppLaunchesNewRoute
   '/_app/marketing/$campaignId': typeof AppMarketingCampaignIdRoute
   '/_app/marketing/new': typeof AppMarketingNewRoute
+  '/_app/message-templates/$templateId': typeof AppMessageTemplatesTemplateIdRoute
+  '/_app/message-templates/new': typeof AppMessageTemplatesNewRoute
   '/_app/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/_app/pages/$pageId': typeof AppPagesPageIdRoute
   '/_app/pages/new': typeof AppPagesNewRoute
@@ -1296,6 +1341,7 @@ export interface FileRoutesById {
   '/_host/s/$sessionId': typeof HostSSessionIdRoute
   '/_app/automations/': typeof AppAutomationsIndexRoute
   '/_app/blog/': typeof AppBlogIndexRoute
+  '/_app/campaigns/': typeof AppCampaignsIndexRoute
   '/_app/collections/': typeof AppCollectionsIndexRoute
   '/_app/companies/': typeof AppCompaniesIndexRoute
   '/_app/content/': typeof AppContentIndexRoute
@@ -1303,6 +1349,7 @@ export interface FileRoutesById {
   '/_app/launches/': typeof AppLaunchesIndexRoute
   '/_app/marketing/': typeof AppMarketingIndexRoute
   '/_app/media/': typeof AppMediaIndexRoute
+  '/_app/message-templates/': typeof AppMessageTemplatesIndexRoute
   '/_app/orders/': typeof AppOrdersIndexRoute
   '/_app/pages/': typeof AppPagesIndexRoute
   '/_app/products/': typeof AppProductsIndexRoute
@@ -1401,7 +1448,6 @@ export interface FileRouteTypes {
     | '/setup'
     | '/agent-drafts'
     | '/agents'
-    | '/campaigns'
     | '/gift-cards'
     | '/home'
     | '/reports'
@@ -1411,6 +1457,8 @@ export interface FileRouteTypes {
     | '/blog/$postId'
     | '/blog/comments'
     | '/blog/new'
+    | '/campaigns/$campaignId'
+    | '/campaigns/new'
     | '/carts/abandoned'
     | '/collections/$collectionId'
     | '/collections/new'
@@ -1421,6 +1469,8 @@ export interface FileRouteTypes {
     | '/launches/new'
     | '/marketing/$campaignId'
     | '/marketing/new'
+    | '/message-templates/$templateId'
+    | '/message-templates/new'
     | '/orders/$orderId'
     | '/pages/$pageId'
     | '/pages/new'
@@ -1446,6 +1496,7 @@ export interface FileRouteTypes {
     | '/s/$sessionId'
     | '/automations/'
     | '/blog/'
+    | '/campaigns/'
     | '/collections/'
     | '/companies/'
     | '/content/'
@@ -1453,6 +1504,7 @@ export interface FileRouteTypes {
     | '/launches/'
     | '/marketing/'
     | '/media/'
+    | '/message-templates/'
     | '/orders/'
     | '/pages/'
     | '/products/'
@@ -1549,7 +1601,6 @@ export interface FileRouteTypes {
     | '/setup'
     | '/agent-drafts'
     | '/agents'
-    | '/campaigns'
     | '/gift-cards'
     | '/home'
     | '/reports'
@@ -1559,6 +1610,8 @@ export interface FileRouteTypes {
     | '/blog/$postId'
     | '/blog/comments'
     | '/blog/new'
+    | '/campaigns/$campaignId'
+    | '/campaigns/new'
     | '/carts/abandoned'
     | '/collections/$collectionId'
     | '/collections/new'
@@ -1569,6 +1622,8 @@ export interface FileRouteTypes {
     | '/launches/new'
     | '/marketing/$campaignId'
     | '/marketing/new'
+    | '/message-templates/$templateId'
+    | '/message-templates/new'
     | '/orders/$orderId'
     | '/pages/$pageId'
     | '/pages/new'
@@ -1594,6 +1649,7 @@ export interface FileRouteTypes {
     | '/s/$sessionId'
     | '/automations'
     | '/blog'
+    | '/campaigns'
     | '/collections'
     | '/companies'
     | '/content'
@@ -1601,6 +1657,7 @@ export interface FileRouteTypes {
     | '/launches'
     | '/marketing'
     | '/media'
+    | '/message-templates'
     | '/orders'
     | '/pages'
     | '/products'
@@ -1698,7 +1755,6 @@ export interface FileRouteTypes {
     | '/setup'
     | '/_app/agent-drafts'
     | '/_app/agents'
-    | '/_app/campaigns'
     | '/_app/gift-cards'
     | '/_app/home'
     | '/_app/reports'
@@ -1709,6 +1765,8 @@ export interface FileRouteTypes {
     | '/_app/blog/$postId'
     | '/_app/blog/comments'
     | '/_app/blog/new'
+    | '/_app/campaigns/$campaignId'
+    | '/_app/campaigns/new'
     | '/_app/carts/abandoned'
     | '/_app/collections/$collectionId'
     | '/_app/collections/new'
@@ -1719,6 +1777,8 @@ export interface FileRouteTypes {
     | '/_app/launches/new'
     | '/_app/marketing/$campaignId'
     | '/_app/marketing/new'
+    | '/_app/message-templates/$templateId'
+    | '/_app/message-templates/new'
     | '/_app/orders/$orderId'
     | '/_app/pages/$pageId'
     | '/_app/pages/new'
@@ -1744,6 +1804,7 @@ export interface FileRouteTypes {
     | '/_host/s/$sessionId'
     | '/_app/automations/'
     | '/_app/blog/'
+    | '/_app/campaigns/'
     | '/_app/collections/'
     | '/_app/companies/'
     | '/_app/content/'
@@ -1751,6 +1812,7 @@ export interface FileRouteTypes {
     | '/_app/launches/'
     | '/_app/marketing/'
     | '/_app/media/'
+    | '/_app/message-templates/'
     | '/_app/orders/'
     | '/_app/pages/'
     | '/_app/products/'
@@ -1914,13 +1976,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAgentsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/campaigns': {
-      id: '/_app/campaigns'
-      path: '/campaigns'
-      fullPath: '/campaigns'
-      preLoaderRoute: typeof AppCampaignsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/gift-cards': {
       id: '/_app/gift-cards'
       path: '/gift-cards'
@@ -2003,6 +2058,27 @@ declare module '@tanstack/react-router' {
       path: '/blog/new'
       fullPath: '/blog/new'
       preLoaderRoute: typeof AppBlogNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/campaigns/': {
+      id: '/_app/campaigns/'
+      path: '/campaigns'
+      fullPath: '/campaigns/'
+      preLoaderRoute: typeof AppCampaignsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/campaigns/$campaignId': {
+      id: '/_app/campaigns/$campaignId'
+      path: '/campaigns/$campaignId'
+      fullPath: '/campaigns/$campaignId'
+      preLoaderRoute: typeof AppCampaignsCampaignIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/campaigns/new': {
+      id: '/_app/campaigns/new'
+      path: '/campaigns/new'
+      fullPath: '/campaigns/new'
+      preLoaderRoute: typeof AppCampaignsNewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/carts/abandoned': {
@@ -2122,6 +2198,27 @@ declare module '@tanstack/react-router' {
       path: '/media'
       fullPath: '/media/'
       preLoaderRoute: typeof AppMediaIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/message-templates/': {
+      id: '/_app/message-templates/'
+      path: '/message-templates'
+      fullPath: '/message-templates/'
+      preLoaderRoute: typeof AppMessageTemplatesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/message-templates/$templateId': {
+      id: '/_app/message-templates/$templateId'
+      path: '/message-templates/$templateId'
+      fullPath: '/message-templates/$templateId'
+      preLoaderRoute: typeof AppMessageTemplatesTemplateIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/message-templates/new': {
+      id: '/_app/message-templates/new'
+      path: '/message-templates/new'
+      fullPath: '/message-templates/new'
+      preLoaderRoute: typeof AppMessageTemplatesNewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/orders/': {
@@ -2893,7 +2990,6 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAgentDraftsRoute: typeof AppAgentDraftsRoute
   AppAgentsRoute: typeof AppAgentsRoute
-  AppCampaignsRoute: typeof AppCampaignsRoute
   AppGiftCardsRoute: typeof AppGiftCardsRoute
   AppHomeRoute: typeof AppHomeRoute
   AppReportsRoute: typeof AppReportsRoute
@@ -2903,6 +2999,8 @@ interface AppRouteChildren {
   AppBlogPostIdRoute: typeof AppBlogPostIdRoute
   AppBlogCommentsRoute: typeof AppBlogCommentsRoute
   AppBlogNewRoute: typeof AppBlogNewRoute
+  AppCampaignsCampaignIdRoute: typeof AppCampaignsCampaignIdRoute
+  AppCampaignsNewRoute: typeof AppCampaignsNewRoute
   AppCartsAbandonedRoute: typeof AppCartsAbandonedRoute
   AppCollectionsCollectionIdRoute: typeof AppCollectionsCollectionIdRoute
   AppCollectionsNewRoute: typeof AppCollectionsNewRoute
@@ -2913,6 +3011,8 @@ interface AppRouteChildren {
   AppLaunchesNewRoute: typeof AppLaunchesNewRoute
   AppMarketingCampaignIdRoute: typeof AppMarketingCampaignIdRoute
   AppMarketingNewRoute: typeof AppMarketingNewRoute
+  AppMessageTemplatesTemplateIdRoute: typeof AppMessageTemplatesTemplateIdRoute
+  AppMessageTemplatesNewRoute: typeof AppMessageTemplatesNewRoute
   AppOrdersOrderIdRoute: typeof AppOrdersOrderIdRoute
   AppPagesPageIdRoute: typeof AppPagesPageIdRoute
   AppPagesNewRoute: typeof AppPagesNewRoute
@@ -2937,6 +3037,7 @@ interface AppRouteChildren {
   AppStockTransfersRoute: typeof AppStockTransfersRoute
   AppAutomationsIndexRoute: typeof AppAutomationsIndexRoute
   AppBlogIndexRoute: typeof AppBlogIndexRoute
+  AppCampaignsIndexRoute: typeof AppCampaignsIndexRoute
   AppCollectionsIndexRoute: typeof AppCollectionsIndexRoute
   AppCompaniesIndexRoute: typeof AppCompaniesIndexRoute
   AppContentIndexRoute: typeof AppContentIndexRoute
@@ -2944,6 +3045,7 @@ interface AppRouteChildren {
   AppLaunchesIndexRoute: typeof AppLaunchesIndexRoute
   AppMarketingIndexRoute: typeof AppMarketingIndexRoute
   AppMediaIndexRoute: typeof AppMediaIndexRoute
+  AppMessageTemplatesIndexRoute: typeof AppMessageTemplatesIndexRoute
   AppOrdersIndexRoute: typeof AppOrdersIndexRoute
   AppPagesIndexRoute: typeof AppPagesIndexRoute
   AppProductsIndexRoute: typeof AppProductsIndexRoute
@@ -3035,7 +3137,6 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAgentDraftsRoute: AppAgentDraftsRoute,
   AppAgentsRoute: AppAgentsRoute,
-  AppCampaignsRoute: AppCampaignsRoute,
   AppGiftCardsRoute: AppGiftCardsRoute,
   AppHomeRoute: AppHomeRoute,
   AppReportsRoute: AppReportsRoute,
@@ -3045,6 +3146,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppBlogPostIdRoute: AppBlogPostIdRoute,
   AppBlogCommentsRoute: AppBlogCommentsRoute,
   AppBlogNewRoute: AppBlogNewRoute,
+  AppCampaignsCampaignIdRoute: AppCampaignsCampaignIdRoute,
+  AppCampaignsNewRoute: AppCampaignsNewRoute,
   AppCartsAbandonedRoute: AppCartsAbandonedRoute,
   AppCollectionsCollectionIdRoute: AppCollectionsCollectionIdRoute,
   AppCollectionsNewRoute: AppCollectionsNewRoute,
@@ -3055,6 +3158,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppLaunchesNewRoute: AppLaunchesNewRoute,
   AppMarketingCampaignIdRoute: AppMarketingCampaignIdRoute,
   AppMarketingNewRoute: AppMarketingNewRoute,
+  AppMessageTemplatesTemplateIdRoute: AppMessageTemplatesTemplateIdRoute,
+  AppMessageTemplatesNewRoute: AppMessageTemplatesNewRoute,
   AppOrdersOrderIdRoute: AppOrdersOrderIdRoute,
   AppPagesPageIdRoute: AppPagesPageIdRoute,
   AppPagesNewRoute: AppPagesNewRoute,
@@ -3079,6 +3184,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppStockTransfersRoute: AppStockTransfersRoute,
   AppAutomationsIndexRoute: AppAutomationsIndexRoute,
   AppBlogIndexRoute: AppBlogIndexRoute,
+  AppCampaignsIndexRoute: AppCampaignsIndexRoute,
   AppCollectionsIndexRoute: AppCollectionsIndexRoute,
   AppCompaniesIndexRoute: AppCompaniesIndexRoute,
   AppContentIndexRoute: AppContentIndexRoute,
@@ -3086,6 +3192,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppLaunchesIndexRoute: AppLaunchesIndexRoute,
   AppMarketingIndexRoute: AppMarketingIndexRoute,
   AppMediaIndexRoute: AppMediaIndexRoute,
+  AppMessageTemplatesIndexRoute: AppMessageTemplatesIndexRoute,
   AppOrdersIndexRoute: AppOrdersIndexRoute,
   AppPagesIndexRoute: AppPagesIndexRoute,
   AppProductsIndexRoute: AppProductsIndexRoute,

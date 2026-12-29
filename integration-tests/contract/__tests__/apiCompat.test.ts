@@ -17,6 +17,17 @@ const ACCEPTED = new Set([
   "admin.carts.reminder.get → enabled: removed",
   "admin.carts.reminder.update → enabled: removed",
   "admin.carts.reminder.update ← enabled: no longer taken",
+  // a campaign is built from parts now, `blocks` in the place of `body`
+  "admin.campaigns.list → items[].body: removed",
+  "admin.campaigns.get → body: removed",
+  "admin.campaigns.create → body: removed",
+  "admin.campaigns.create ← body: no longer taken",
+  "admin.campaigns.create ← blocks: now required",
+  "admin.campaigns.update → body: removed",
+  "admin.campaigns.update ← body: no longer taken",
+  "admin.campaigns.duplicate → body: removed",
+  "admin.campaigns.queue → campaign.body: removed",
+  "admin.campaigns.stop → body: removed",
 ])
 
 describe("API compatibility", () => {

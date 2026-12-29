@@ -59,14 +59,6 @@ function recordProductView(p: Pick<Platform, "db" | "atomic">, view: {
 }, now: number): Promise<void>;
 ```
 
-### renderMessage
-
-Parts as they would arrive, in the shop's layout, with products standing for the customer's own.
-
-```ts
-function renderMessage(p: Pick<Platform, "db" | "batch" | "storage">, channelId: number, blocks: readonly MessageBlock[], urls: DeliveryOptions["urls"]): Promise<string>;
-```
-
 ### runAutomations
 
 Starts and moves on every automation; the messages go to the outbox. Returns how many.
@@ -208,17 +200,13 @@ type AutomationTrigger = (typeof automationTriggers)[number];
 One message as it is written; the wait counts from the message before it, or from the start.
 
 ```ts
-type MessageInput = {
+type MessageInput = MessageContent & {
   /** A message that is already there; without one it is new. */
   id?: string;
-  channel: MessageChannel;
   active: boolean;
   waitHours: number;
   orderNumber: number | null;
   unlessOrdered: boolean;
-  subject: string;
-  previewText: string;
-  blocks: MessageBlock[];
 };
 ```
 

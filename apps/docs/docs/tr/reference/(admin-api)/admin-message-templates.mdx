@@ -1,0 +1,333 @@
+---
+title: "Admin API: Message templates"
+description: "Admin API'nin messageTemplates altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Message templates"
+---
+
+## messageTemplates.list
+
+List the message templates the shop made. Copy the subject, previewText and blocks of one into a campaign or a message of an automation to use it.
+
+`POST /rpc/admin/messageTemplates/list` Yetki: `customers:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    name: string // up to 120 characters
+    channel: "email"
+    subject: string // up to 200 characters
+    previewText: string // up to 200 characters
+    blocks: {
+      type: "text"
+      html: string // up to 100000 characters
+    } | {
+      type: "image"
+      src: string // up to 2000 characters
+      alt: string // up to 200 characters
+      url: string // up to 2000 characters
+    } | {
+      type: "button"
+      label: string // up to 80 characters
+      url: string // up to 2000 characters
+    } | {
+      type: "products"
+      pick: {
+        from: "bestsellers"
+      } | {
+        from: "newest"
+      } | {
+        from: "collection"
+        collection: string // up to 64 characters
+      } | {
+        from: "picked"
+        products: string[] // up to 12
+      }
+      count: number // 1 to 12
+    } | {
+      type: "discount"
+      title: string // up to 120 characters
+      text: string // up to 300 characters
+      code: string // up to 64 characters
+    } | {
+      type: "cart"
+    } | {
+      type: "divider"
+    }[] // up to 40
+    createdAt: number
+    updatedAt: number
+  }[]
+}
+```
+
+## messageTemplates.get
+
+Read one message template.
+
+`POST /rpc/admin/messageTemplates/get` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  id: string
+  name: string // up to 120 characters
+  channel: "email"
+  subject: string // up to 200 characters
+  previewText: string // up to 200 characters
+  blocks: {
+    type: "text"
+    html: string // up to 100000 characters
+  } | {
+    type: "image"
+    src: string // up to 2000 characters
+    alt: string // up to 200 characters
+    url: string // up to 2000 characters
+  } | {
+    type: "button"
+    label: string // up to 80 characters
+    url: string // up to 2000 characters
+  } | {
+    type: "products"
+    pick: {
+      from: "bestsellers"
+    } | {
+      from: "newest"
+    } | {
+      from: "collection"
+      collection: string // up to 64 characters
+    } | {
+      from: "picked"
+      products: string[] // up to 12
+    }
+    count: number // 1 to 12
+  } | {
+    type: "discount"
+    title: string // up to 120 characters
+    text: string // up to 300 characters
+    code: string // up to 64 characters
+  } | {
+    type: "cart"
+  } | {
+    type: "divider"
+  }[] // up to 40
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## messageTemplates.create
+
+Keep a message as a template for campaigns and automations; nothing is sent.
+
+`POST /rpc/admin/messageTemplates/create` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  name: string // up to 120 characters
+  channel: "email"
+  subject: string // up to 200 characters
+  previewText: string // up to 200 characters
+  blocks: {
+    type: "text"
+    html: string // up to 100000 characters
+  } | {
+    type: "image"
+    src: string // up to 2000 characters
+    alt?: string // up to 200 characters
+    url?: string // up to 2000 characters
+  } | {
+    type: "button"
+    label: string // up to 80 characters
+    url: string // up to 2000 characters
+  } | {
+    type: "products"
+    pick: {
+      from: "bestsellers"
+    } | {
+      from: "newest"
+    } | {
+      from: "collection"
+      collection: string // up to 64 characters
+    } | {
+      from: "picked"
+      products: string[] // up to 12
+    }
+    count?: number // 1 to 12
+  } | {
+    type: "discount"
+    title: string // up to 120 characters
+    text?: string // up to 300 characters
+    code: string // up to 64 characters
+  } | {
+    type: "cart"
+  } | {
+    type: "divider"
+  }[] // up to 40
+}
+```
+
+**Yanıt**: Şununla aynı: [`messageTemplates.get`](#messagetemplatesget)
+
+## messageTemplates.update
+
+Change a message template; messages already made from it stay as they are.
+
+`POST /rpc/admin/messageTemplates/update` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  name?: string // up to 120 characters
+  subject?: string // up to 200 characters
+  previewText?: string // up to 200 characters
+  blocks?: {
+    type: "text"
+    html: string // up to 100000 characters
+  } | {
+    type: "image"
+    src: string // up to 2000 characters
+    alt?: string // up to 200 characters
+    url?: string // up to 2000 characters
+  } | {
+    type: "button"
+    label: string // up to 80 characters
+    url: string // up to 2000 characters
+  } | {
+    type: "products"
+    pick: {
+      from: "bestsellers"
+    } | {
+      from: "newest"
+    } | {
+      from: "collection"
+      collection: string // up to 64 characters
+    } | {
+      from: "picked"
+      products: string[] // up to 12
+    }
+    count?: number // 1 to 12
+  } | {
+    type: "discount"
+    title: string // up to 120 characters
+    text?: string // up to 300 characters
+    code: string // up to 64 characters
+  } | {
+    type: "cart"
+  } | {
+    type: "divider"
+  }[] // up to 40
+}
+```
+
+**Yanıt**: Şununla aynı: [`messageTemplates.get`](#messagetemplatesget)
+
+## messageTemplates.duplicate
+
+Copy a message template.
+
+`POST /rpc/admin/messageTemplates/duplicate` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`messageTemplates.get`](#messagetemplatesget)
+
+## messageTemplates.delete
+
+Delete a message template; messages made from it stay.
+
+`POST /rpc/admin/messageTemplates/delete` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```
+
+## messageTemplates.render
+
+`POST /rpc/admin/messageTemplates/render` Yetki: `customers:read`
+
+**Girdi**
+
+```ts
+{
+  blocks: {
+    type: "text"
+    html: string // up to 100000 characters
+  } | {
+    type: "image"
+    src: string // up to 2000 characters
+    alt?: string // up to 200 characters
+    url?: string // up to 2000 characters
+  } | {
+    type: "button"
+    label: string // up to 80 characters
+    url: string // up to 2000 characters
+  } | {
+    type: "products"
+    pick: {
+      from: "bestsellers"
+    } | {
+      from: "newest"
+    } | {
+      from: "collection"
+      collection: string // up to 64 characters
+    } | {
+      from: "picked"
+      products: string[] // up to 12
+    }
+    count?: number // 1 to 12
+  } | {
+    type: "discount"
+    title: string // up to 120 characters
+    text?: string // up to 300 characters
+    code: string // up to 64 characters
+  } | {
+    type: "cart"
+  } | {
+    type: "divider"
+  }[] // up to 40
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  html: string
+}
+```

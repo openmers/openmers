@@ -5,7 +5,7 @@ sidebar:
   label: "Agent tools"
 ---
 
-The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 477 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
+The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 483 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
 
 ## Admins
 
@@ -112,7 +112,7 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | --- | --- | --- | --- |
 | `campaigns_list` | read | `customers:read` | List the shop's marketing e-mail campaigns with how many were sent. |
 | `campaigns_get` | read | `customers:read` | Read one e-mail campaign and its delivery counts. |
-| `campaigns_create` | write | `customers:write` | Write a marketing e-mail campaign as a draft; nothing is sent. `body` is simple HTML without logo, address or unsubscribe link, which are added. `group` limits it to one customer group. |
+| `campaigns_create` | write | `customers:write` | Write a marketing e-mail campaign as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group. |
 | `campaigns_update` | write | `customers:write` | Change a draft e-mail campaign. |
 | `campaigns_delete` | destructive | `customers:write` | Delete a draft e-mail campaign. |
 | `campaigns_duplicate` | write | `customers:write` | Copy an e-mail campaign as a new draft. |
@@ -391,6 +391,17 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | `menus_set` | write | `pages:write` | Create or replace a navigation menu tree. |
 | `menus_duplicate` | write | `pages:write` | Copy a navigation menu and its items under a new handle in the same channel. |
 | `menus_delete` | destructive | `pages:write` | Delete a navigation menu and its items. |
+
+## Message templates
+
+| Tool | Risk | Permission | What it does |
+| --- | --- | --- | --- |
+| `messageTemplates_list` | read | `customers:read` | List the message templates the shop made. Copy the subject, previewText and blocks of one into a campaign or a message of an automation to use it. |
+| `messageTemplates_get` | read | `customers:read` | Read one message template. |
+| `messageTemplates_create` | write | `customers:write` | Keep a message as a template for campaigns and automations; nothing is sent. |
+| `messageTemplates_update` | write | `customers:write` | Change a message template; messages already made from it stay as they are. |
+| `messageTemplates_duplicate` | write | `customers:write` | Copy a message template. |
+| `messageTemplates_delete` | destructive | `customers:write` | Delete a message template; messages made from it stay. |
 
 ## Notifications
 

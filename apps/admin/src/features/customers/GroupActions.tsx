@@ -39,7 +39,7 @@ export function GroupActions({
   return (
     <>
       {can("customers:write") ? (
-        <Link to="/campaigns" search={{ group: id }} className={look}>
+        <Link to="/campaigns/new" search={{ group: id }} className={look}>
           {m.write_e_mail()}
         </Link>
       ) : null}

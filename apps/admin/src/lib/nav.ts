@@ -81,6 +81,7 @@ const coreNavItems: NavItem[] = [
       { to: "/marketing", label: m.marketing_campaigns(), permission: "promotions:read" },
       { to: "/campaigns", label: m.e_mail_campaigns(), permission: "customers:read" },
       { to: "/automations", label: m.automations(), permission: "customers:read" },
+      { to: "/message-templates", label: m.tpl_title(), permission: "customers:read" },
     ],
   },
   {

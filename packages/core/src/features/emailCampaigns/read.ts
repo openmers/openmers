@@ -1,3 +1,4 @@
+import type { MessageBlock } from "@openmers/contract/messageBlocks"
 import { customerGroups, emailCampaigns, outbox } from "@openmers/db"
 import { and, desc, eq, getTableColumns, type SQL, sql } from "drizzle-orm"
 import { escapeLike } from "../../lib/like"
@@ -14,6 +15,10 @@ export type CampaignRow = StoredCampaign & {
   groupName: string | null
 }
 type P = Pick<EmailCampaignPlatform, "db">
+
+/** What a campaign says; one from before the parts is a single text. */
+export const blocksOf = (row: Pick<StoredCampaign, "blocks" | "body">) =>
+  (row.blocks as MessageBlock[] | null) ?? [{ type: "text" as const, html: row.body }]
 
 /** Queued for later and not started yet; it can still go back to being a draft. */
 export const isWaiting = (row: StoredCampaign) =>
@@ -36,7 +41,8 @@ export function toCampaignView(row: CampaignRow, failed = 0): EmailCampaignView 
     publicId: row.publicId,
     name: row.name,
     subject: row.subject,
-    body: row.body,
+    previewText: row.previewText,
+    blocks: blocksOf(row),
     status: stopped ? "stopped" : isWaiting(row) ? "scheduled" : done ? "sent" : row.status,
     group:
       row.groupId === null

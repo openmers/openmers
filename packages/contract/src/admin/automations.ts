@@ -154,9 +154,6 @@ export const adminAutomations = {
     )
     .input(refSchema)
     .output(z.object({ ok: z.literal(true) })),
-  render: adminProcedure("customers:read")
-    .input(z.object({ blocks: messageBlocksSchema }))
-    .output(z.object({ html: z.string() })),
   testSend: adminProcedure("customers:write")
     .meta(
       agentTool({

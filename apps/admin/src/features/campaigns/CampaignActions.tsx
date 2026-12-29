@@ -1,5 +1,6 @@
 import { Button, prompt, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
@@ -7,7 +8,7 @@ import type { Campaign } from "./CampaignsPage"
 
 type Props = { campaign: Campaign }
 
-export function TestButton({ campaign }: Props) {
+export function TestButton({ campaign, disabled }: Props & { disabled: boolean }) {
   const test = useMutation({
     mutationFn: () => rpc.admin.campaigns.testSend({ publicId: campaign.publicId }),
     onSuccess: (result) =>
@@ -19,8 +20,9 @@ export function TestButton({ campaign }: Props) {
   return (
     <Button
       type="button"
-      size="small"
       variant="secondary"
+      disabled={disabled}
+      title={disabled ? m.save_your_changes_first() : undefined}
       isLoading={test.isPending}
       onClick={() => test.mutate()}
     >
@@ -30,11 +32,13 @@ export function TestButton({ campaign }: Props) {
 }
 
 export function DeleteButton({ campaign }: Props) {
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const remove = useMutation({
     mutationFn: () => rpc.admin.campaigns.delete({ publicId: campaign.publicId }),
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success(m.draft_deleted())
+      await navigate({ to: "/campaigns", ignoreBlocker: true })
       void queryClient.invalidateQueries({ queryKey: rpc.admin.campaigns.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -42,8 +46,8 @@ export function DeleteButton({ campaign }: Props) {
   return (
     <Button
       type="button"
-      size="small"
-      variant="secondary"
+      variant="danger"
+      className="me-auto"
       isLoading={remove.isPending}
       onClick={async () => {
         const ok = await prompt({
@@ -73,7 +77,6 @@ export function StopButton({ campaign }: Props) {
   return (
     <Button
       type="button"
-      size="small"
       variant="secondary"
       isLoading={stop.isPending}
       onClick={async () => {
@@ -95,19 +98,20 @@ export function StopButton({ campaign }: Props) {
 }
 
 export function DuplicateButton({ campaign }: Props) {
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const duplicate = useMutation({
     mutationFn: () => rpc.admin.campaigns.duplicate({ publicId: campaign.publicId }),
-    onSuccess: () => {
+    onSuccess: async ({ publicId }) => {
       toast.success(m.draft_copy_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.campaigns.key() })
+      await navigate({ to: "/campaigns/$campaignId", params: { campaignId: publicId } })
     },
     onError: (error) => toast.error(toApiError(error).message),
   })
   return (
     <Button
       type="button"
-      size="small"
       variant="secondary"
       isLoading={duplicate.isPending}
       onClick={() => duplicate.mutate()}

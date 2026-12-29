@@ -51,6 +51,7 @@ export const PUBLIC_ID_PREFIXES = {
   marketing_campaigns: "mcm_",
   automations: "aut_",
   automation_messages: "aum_",
+  message_templates: "mtp_",
   document_templates: "dtp_",
   // catalog 01 (`01-cekirdek-isletme.md` "public_id prefixes")
   admin_users: "adm_",

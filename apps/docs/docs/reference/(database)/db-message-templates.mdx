@@ -1,0 +1,26 @@
+---
+title: "Tables: Message templates"
+description: "message_templates"
+sidebar:
+  label: "Message templates"
+---
+
+## message_templates
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text |  |  |
+| `channel` | text |  | `email`, `whatsapp` |
+| `subject` | text | has a default |  |
+| `preview_text` | text | has a default |  |
+| `blocks` | json |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `message_templates_public_id_uq`: `public_id` (unique)
+- `message_templates_channel_idx`: `channel_id`, `updated_at`

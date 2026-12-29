@@ -8,7 +8,6 @@ import {
   duplicateAutomation,
   getAutomation,
   listAutomations,
-  renderMessage,
   sendAutomationTest,
   updateAutomation,
 } from "@openmers/core"
@@ -25,7 +24,6 @@ const create = fromContract(shape.create)
 const update = fromContract(shape.update)
 const duplicate = fromContract(shape.duplicate)
 const remove = fromContract(shape.delete)
-const render = fromContract(shape.render)
 const testSend = fromContract(shape.testSend)
 
 const ctxOf = (rpc: RpcEnv["Variables"]["rpc"]): AutomationCtx => ({
@@ -78,12 +76,6 @@ export const automationsRoutes = new Hono<RpcEnv>()
   .post("/delete", remove.guard, remove.input, async (c) => {
     await deleteAutomation(ctxOf(c.var.rpc), c.req.valid("json").id)
     return c.json({ ok: true as const }, 200)
-  })
-  .post("/render", render.guard, render.input, async (c) => {
-    const { platform, ctx } = c.var.rpc
-    const { blocks } = c.req.valid("json")
-    const { urls } = deliveryOf(c.var.rpc)
-    return c.json({ html: await renderMessage(platform, ctx.channel.id, blocks, urls) }, 200)
   })
   .post("/testSend", testSend.guard, testSend.input, async (c) => {
     const recipient = c.var.rpc.admin?.email

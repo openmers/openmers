@@ -5,7 +5,6 @@ export {
   type CampaignRecipientPreview,
   previewAudience,
   previewCampaignRecipients,
-  renderCampaignBody,
 } from "./preview"
 export { type QueueCampaignResult, queueCampaign } from "./queue"
 export { EMAIL_CAMPAIGN_SEND_EVENT, getCampaign, listCampaigns } from "./read"

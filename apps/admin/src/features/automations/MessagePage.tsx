@@ -8,9 +8,9 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useUnsavedGuard } from "../../lib/useUnsavedGuard"
 import { m } from "../../paraglide/messages.js"
-import { TextField } from "../messages/BlockFields"
-import { BlockList, edited } from "../messages/BlockList"
 import { BlocksPreview } from "../messages/BlocksPreview"
+import { type Content, ContentFields, contentOf, savedOf } from "../messages/ContentFields"
+import { TemplateMenu } from "../messages/TemplateMenu"
 import { NotFound } from "../shell/NotFound"
 import { usePageTitle } from "../shell/usePageTitle"
 import { useAutomationUpdate } from "./AutomationPage"
@@ -46,14 +46,18 @@ function MessageForm({
   const navigate = useNavigate()
   const update = useAutomationUpdate(automation.id)
   const [values, setValues] = useState(message)
-  const [parts, setParts] = useState(() => message.blocks.map(edited))
+  const [content, setContent] = useState(() => contentOf(message))
   const [dirty, setDirty] = useState(false)
   useUnsavedGuard(dirty, m.your_changes_have_not_been_saved())
   const change = (part: Partial<AutomationMessage>) => {
     setValues((current) => ({ ...current, ...part }))
     setDirty(true)
   }
-  const blocks = parts.map(({ block }) => block)
+  const changeContent = (next: Content) => {
+    setContent(next)
+    setDirty(true)
+  }
+  const said = savedOf(content)
   const back = () =>
     navigate({
       to: "/automations/$automationId",
@@ -74,7 +78,7 @@ function MessageForm({
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const next = { ...values, blocks }
+    const next = { ...values, ...said }
     store(
       automation.messages.map((one) => (one.id === message.id ? next : one)),
       () => {
@@ -95,7 +99,15 @@ function MessageForm({
 
   const index = automation.messages.findIndex(({ id }) => id === message.id)
   return (
-    <SettingsPage title={message.subject || m.no_subject_yet()} wide>
+    <SettingsPage
+      title={message.subject || m.no_subject_yet()}
+      wide
+      action={
+        canWrite ? (
+          <TemplateMenu content={said} onPick={(next) => changeContent(contentOf(next))} />
+        ) : null
+      }
+    >
       <form onSubmit={save} noValidate className="grid items-start gap-6 xl:grid-cols-2">
         <fieldset className="flex min-w-0 flex-col gap-4" disabled={!canWrite || update.isPending}>
           <Container className="flex flex-col gap-4">
@@ -112,29 +124,7 @@ function MessageForm({
               onChange={change}
             />
           </Container>
-          <Container className="flex flex-col gap-4">
-            <TextField
-              label={m.subject()}
-              value={values.subject}
-              maxLength={200}
-              onChange={(subject) => change({ subject })}
-            />
-            <TextField
-              label={m.aut_preview_text()}
-              value={values.previewText}
-              maxLength={200}
-              placeholder={m.optional()}
-              hint={m.aut_preview_text_hint()}
-              onChange={(previewText) => change({ previewText })}
-            />
-          </Container>
-          <BlockList
-            value={parts}
-            onChange={(next) => {
-              setParts(next)
-              setDirty(true)
-            }}
-          />
+          <ContentFields value={content} onChange={changeContent} />
           <div className="flex flex-wrap justify-end gap-2">
             {automation.messages.length > 1 ? (
               <Button
@@ -169,7 +159,7 @@ function MessageForm({
           </div>
         </fieldset>
         <div className="xl:sticky xl:top-4">
-          <BlocksPreview blocks={blocks} subject={values.subject} />
+          <BlocksPreview blocks={said.blocks} subject={content.subject} />
         </div>
       </form>
     </SettingsPage>

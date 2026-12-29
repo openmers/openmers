@@ -1,7 +1,7 @@
 export { DEFAULT_DAYS as AUTOMATION_DAYS, getAutomation, listAutomations } from "./read"
 export { recordProductView } from "./recordView"
 export { AUTOMATION_SEND_EVENT, runAutomations } from "./run"
-export { createAutomationHandlers, renderMessage, sendAutomationTest } from "./send"
+export { createAutomationHandlers, sendAutomationTest } from "./send"
 export { type AutomationTemplate, automationTemplates } from "./templates"
 export {
   type Automation,

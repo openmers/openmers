@@ -49,7 +49,8 @@ function api(more: Parameters<typeof mockApi>[0] = {}) {
     "admin.me": me(["customers:read", "customers:write"]),
     "admin.automations.list": () => ({ items: [item] }),
     "admin.automations.get": () => item,
-    "admin.automations.render": () => ({ html: "<p>mail</p>" }),
+    "admin.messageTemplates.list": () => ({ items: [] }),
+    "admin.messageTemplates.render": () => ({ html: "<p>mail</p>" }),
     "admin.automations.update": (input) => {
       item = { ...item, ...(input as object) }
       return item

@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest"
 import { twoChannels } from "../__testing__/twoChannels"
 import { cookieOf, NOW, pair } from "../products/__testing__/harness"
 
-const FIELDS = { name: "Spring sale", subject: "Spring", body: "Hello there" }
+const FIELDS = {
+  name: "Spring sale",
+  subject: "Spring",
+  blocks: [{ type: "text", html: "Hello there" }],
+}
 
 const setup = twoChannels
 
@@ -59,7 +63,7 @@ describe("admin campaigns routes", () => {
       ["campaigns/preview", { publicId: "cmp_x" }],
       ["campaigns/testSend", { publicId: "cmp_x" }],
       ["campaigns/audience", { group: null }],
-      ["campaigns/render", { body: "x" }],
+      ["messageTemplates/render", { blocks: [] }],
     ] as const) {
       expect((await t.send(path, input)).status, path).toBe(401)
     }
@@ -113,7 +117,9 @@ describe("admin campaigns routes", () => {
       sample: [],
     })
     expect((await t.asOwner("campaigns/audience", { group: "grp_none" })).status).toBe(404)
-    const drawn = await t.asOwner("campaigns/render", { body: "<p>Hi</p><script>1</script>" })
+    const drawn = await t.asOwner("messageTemplates/render", {
+      blocks: [{ type: "text", html: "<p>Hi</p><script>1</script>" }],
+    })
     expect((drawn.body as { html: string }).html).toContain("<p>Hi</p>")
     expect((drawn.body as { html: string }).html).not.toContain("<script")
 

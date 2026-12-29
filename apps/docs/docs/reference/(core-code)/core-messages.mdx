@@ -1,0 +1,194 @@
+---
+title: "Core: Messages"
+description: "The parts, templates and look of marketing messages."
+sidebar:
+  label: "Messages"
+---
+
+```ts
+import { checkedBlocks } from "@openmers/core"
+```
+
+## Functions
+
+### checkedBlocks
+
+The parts as they are kept: text without anything a mail must not carry, links that lead somewhere.
+
+```ts
+function checkedBlocks(blocks: readonly MessageBlock[]): MessageBlock[];
+```
+
+### createMessageTemplate
+
+```ts
+function createMessageTemplate(ctx: MessageTemplatesCtx, input: NewMessageTemplate): Promise<MessageTemplate>;
+```
+
+### deleteMessageTemplate
+
+```ts
+function deleteMessageTemplate(ctx: MessageTemplatesCtx, id: string): Promise<void>;
+```
+
+### duplicateMessageTemplate
+
+```ts
+function duplicateMessageTemplate(ctx: MessageTemplatesCtx, id: string, lang: string): Promise<MessageTemplate>;
+```
+
+### fillNames
+
+Replaces the names a text may carry; one we do not know stays as written.
+
+```ts
+function fillNames(text: string, scene: Pick<MessageScene, "firstName" | "shopName">): string;
+```
+
+### getMessageTemplate
+
+```ts
+function getMessageTemplate(p: Pick<Platform, "db">, channelId: number, id: string): Promise<MessageTemplate>;
+```
+
+### listMessageTemplates
+
+The shop's own templates, the one changed last first.
+
+```ts
+function listMessageTemplates(p: Pick<Platform, "db">, channelId: number): Promise<MessageTemplate[]>;
+```
+
+### renderBlocks
+
+The message as HTML; the shop's layout and the unsubscribe line come around it.
+
+```ts
+function renderBlocks(p: Pick<Platform, "batch" | "storage">, blocks: readonly MessageBlock[], scene: MessageScene, previewText?: string): Promise<string>;
+```
+
+### renderMessage
+
+Parts as they would arrive, in the shop's layout, with products standing for the customer's own.
+
+```ts
+function renderMessage(p: Pick<Platform, "db" | "batch" | "storage">, channelId: number, blocks: readonly MessageBlock[], urls: DeliveryOptions["urls"]): Promise<string>;
+```
+
+### sampleScene
+
+The shop with a made-up customer, for a look and for a test.
+
+```ts
+function sampleScene(p: Pick<Platform, "db">, channelId: number): Promise<MessageScene>;
+```
+
+### shopScene
+
+The shop a message is written for, in the customer's language when the shop speaks it.
+
+```ts
+function shopScene(p: Pick<Platform, "db">, channelId: number, locale: string | null): Promise<{
+  channelId: number;
+  lang: string;
+  defaultLang: string;
+  shopName: string;
+}>;
+```
+
+### updateMessageTemplate
+
+```ts
+function updateMessageTemplate(ctx: MessageTemplatesCtx, id: string, patch: Partial<NewMessageTemplate>): Promise<MessageTemplate>;
+```
+
+### whyNotReady
+
+Why a message cannot go out yet, in words for the admin; null when it can.
+
+```ts
+function whyNotReady(message: {
+  subject: string;
+  blocks: readonly MessageBlock[];
+}): "choose the discount code" | "choose the picture" | "choose the products" | "it has no subject" | "it is empty" | "the button needs a text and an address" | null;
+```
+
+## Errors and classes
+
+### MessageError
+
+```ts
+class MessageError extends DomainError<keyof typeof STATUS> {
+  readonly code: keyof typeof STATUS;
+  constructor(code: keyof typeof STATUS, message: string);
+}
+```
+
+## Types
+
+### MessageChannel
+
+```ts
+type MessageChannel = (typeof messageChannels)[number];
+```
+
+### MessageContent
+
+What a message says, wherever it is sent from.
+
+```ts
+type MessageContent = {
+  channel: MessageChannel;
+  subject: string;
+  previewText: string;
+  blocks: MessageBlock[];
+};
+```
+
+### MessageScene
+
+Whom and what a message is written for.
+
+```ts
+type MessageScene = ShopOf & {
+  shopName: string;
+  firstName: string;
+  trigger: string;
+  about: string | null;
+  /** Shows some products where the customer's own would stand. */
+  sample?: boolean;
+};
+```
+
+### MessageTemplate
+
+A message the shop keeps to start campaigns and automations from.
+
+```ts
+type MessageTemplate = MessageContent & {
+  id: string;
+  name: string;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### MessageTemplatesCtx
+
+```ts
+type MessageTemplatesCtx = {
+  platform: Pick<Platform, "db" | "atomic">;
+  channelId: number;
+  now: number;
+  actor: CtxActor;
+  requestId?: string;
+};
+```
+
+### NewMessageTemplate
+
+```ts
+type NewMessageTemplate = MessageContent & {
+  name: string;
+};
+```

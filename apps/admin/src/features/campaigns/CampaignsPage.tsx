@@ -1,6 +1,6 @@
 import {
   Alert,
-  Button,
+  buttonVariants,
   Container,
   Heading,
   Input,
@@ -14,6 +14,7 @@ import {
   Text,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { ScheduledBadge } from "../../components/ScheduledBadge"
 import { rpc } from "../../lib/api"
@@ -21,30 +22,10 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { DeleteButton, DuplicateButton, StopButton, TestButton } from "./CampaignActions"
-import { CampaignForm } from "./CampaignForm"
-import type { MailTemplate } from "./mailTemplates"
-import { QueueButton } from "./QueueButton"
-import { TemplatePicker } from "./TemplatePicker"
 
-export type Campaign = {
-  publicId: string
-  name: string
-  subject: string
-  body: string
-  status: "draft" | "scheduled" | "queued" | "sent" | "stopped"
-  group: { id: string; name: string | null } | null
-  scheduledAt: number | null
-  recipientCount: number
-  pendingCount: number
-  sentCount: number
-  skippedCount: number
-  failedCount: number
-  createdAt: number
-  updatedAt: number
-}
+export type Campaign = Awaited<ReturnType<typeof rpc.admin.campaigns.get>>
 
-const STATUS = {
+export const STATUS = {
   draft: m.draft(),
   scheduled: m.scheduled(),
   queued: m.sending(),
@@ -66,11 +47,8 @@ function delivery(item: Campaign): string {
   return parts.join(" · ")
 }
 
-/**
- * Marketing e-mail campaigns of the shop: written as drafts, tried on oneself, then sent. With a
- * `group` it opens on a new one for that customer group.
- */
-export function CampaignsPage({ group }: { group?: string }) {
+/** Marketing e-mail campaigns of the shop: written as drafts, tried on oneself, then sent. */
+export function CampaignsPage() {
   const { can } = usePermissions()
   const canWrite = can("customers:write")
   const [q, setQ] = useState("")
@@ -83,19 +61,6 @@ export function CampaignsPage({ group }: { group?: string }) {
         ? 15_000
         : false,
   })
-  const [editing, setEditing] = useState<Campaign | null | undefined>(
-    group && canWrite ? null : undefined,
-  )
-  const [template, setTemplate] = useState<MailTemplate>()
-
-  if (editing !== undefined) {
-    const close = () => {
-      setEditing(undefined)
-      setTemplate(undefined)
-    }
-    if (!editing && !template) return <TemplatePicker onPick={setTemplate} onCancel={close} />
-    return <CampaignForm campaign={editing} template={template} group={group} onClose={close} />
-  }
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-24 w-full" />
   const { items } = query.data
@@ -110,9 +75,12 @@ export function CampaignsPage({ group }: { group?: string }) {
           </Text>
         </div>
         {canWrite ? (
-          <Button size="small" variant="secondary" onClick={() => setEditing(null)}>
+          <Link
+            to="/campaigns/new"
+            className={buttonVariants({ size: "small", variant: "secondary" })}
+          >
             {m.new_campaign()}
-          </Button>
+          </Link>
         ) : null}
       </div>
       <Input
@@ -140,13 +108,20 @@ export function CampaignsPage({ group }: { group?: string }) {
               <TableHeaderCell className="text-end">{m.recipients()}</TableHeaderCell>
               <TableHeaderCell>{m.delivery()}</TableHeaderCell>
               <TableHeaderCell>{m.updated()}</TableHeaderCell>
-              {canWrite ? <TableHeaderCell /> : null}
             </TableRow>
           </TableHeader>
           <TableBody>
             {items.map((item) => (
               <TableRow key={item.publicId}>
-                <TableCell>{item.name}</TableCell>
+                <TableCell>
+                  <Link
+                    to="/campaigns/$campaignId"
+                    params={{ campaignId: item.publicId }}
+                    className="font-medium hover:underline"
+                  >
+                    {item.name}
+                  </Link>
+                </TableCell>
                 <TableCell>{item.subject}</TableCell>
                 <TableCell>{audience(item)}</TableCell>
                 <TableCell>
@@ -161,29 +136,6 @@ export function CampaignsPage({ group }: { group?: string }) {
                   {delivery(item)}
                 </TableCell>
                 <TableCell>{formatDate(item.updatedAt)}</TableCell>
-                {canWrite ? (
-                  <TableCell className="flex justify-end gap-2">
-                    {item.status === "draft" ? (
-                      <>
-                        <Button
-                          type="button"
-                          size="small"
-                          variant="secondary"
-                          onClick={() => setEditing(item)}
-                        >
-                          {m.edit()}
-                        </Button>
-                        <TestButton campaign={item} />
-                        <QueueButton campaign={item} />
-                        <DeleteButton campaign={item} />
-                      </>
-                    ) : null}
-                    {item.status === "queued" || item.status === "scheduled" ? (
-                      <StopButton campaign={item} />
-                    ) : null}
-                    <DuplicateButton campaign={item} />
-                  </TableCell>
-                ) : null}
               </TableRow>
             ))}
           </TableBody>

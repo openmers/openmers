@@ -1,12 +1,11 @@
-import type { MessageBlock } from "@openmers/contract/messageBlocks"
-import type { automationTriggers, messageChannels } from "@openmers/db"
+import type { automationTriggers } from "@openmers/db"
 import type { CtxActor } from "../../ctx"
 import { DomainError, registerDomainStatus } from "../../errors"
 import type { Platform } from "../../platform"
+import type { MessageContent } from "../messages"
 import type { DeliveryOptions } from "../notify"
 
 export type AutomationTrigger = (typeof automationTriggers)[number]
-export type MessageChannel = (typeof messageChannels)[number]
 
 /** A year; longer waits are a mistake. */
 export const AUTOMATION_WAIT_MAX_HOURS = 8_760
@@ -14,17 +13,13 @@ export const AUTOMATION_MESSAGES_MAX = 10
 export const HOUR_MS = 3_600_000
 
 /** One message as it is written; the wait counts from the message before it, or from the start. */
-export type MessageInput = {
+export type MessageInput = MessageContent & {
   /** A message that is already there; without one it is new. */
   id?: string
-  channel: MessageChannel
   active: boolean
   waitHours: number
   orderNumber: number | null
   unlessOrdered: boolean
-  subject: string
-  previewText: string
-  blocks: MessageBlock[]
 }
 
 /** What the messages of a range brought. Sales are order totals per currency, never added up. */

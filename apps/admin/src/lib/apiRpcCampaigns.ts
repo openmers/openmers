@@ -1,6 +1,6 @@
 import { client, procedure } from "./apiRpcShared"
 
-const { automations, campaigns, launches, marketing } = client.admin
+const { automations, campaigns, launches, marketing, messageTemplates } = client.admin
 
 export const campaignsRpc = {
   automations: {
@@ -12,8 +12,17 @@ export const campaignsRpc = {
     update: procedure(["admin", "automations", "update"], automations.update),
     duplicate: procedure(["admin", "automations", "duplicate"], automations.duplicate),
     delete: procedure(["admin", "automations", "delete"], automations.delete),
-    render: procedure(["admin", "automations", "render"], automations.render),
     testSend: procedure(["admin", "automations", "testSend"], automations.testSend),
+  },
+  messageTemplates: {
+    key: () => [["admin", "messageTemplates"]],
+    list: procedure(["admin", "messageTemplates", "list"], messageTemplates.list),
+    get: procedure(["admin", "messageTemplates", "get"], messageTemplates.get),
+    create: procedure(["admin", "messageTemplates", "create"], messageTemplates.create),
+    update: procedure(["admin", "messageTemplates", "update"], messageTemplates.update),
+    duplicate: procedure(["admin", "messageTemplates", "duplicate"], messageTemplates.duplicate),
+    delete: procedure(["admin", "messageTemplates", "delete"], messageTemplates.delete),
+    render: procedure(["admin", "messageTemplates", "render"], messageTemplates.render),
   },
   launches: {
     key: () => [["admin", "launches"]],
@@ -46,7 +55,6 @@ export const campaignsRpc = {
     stop: procedure(["admin", "campaigns", "stop"], campaigns.stop),
     testSend: procedure(["admin", "campaigns", "testSend"], campaigns.testSend),
     audience: procedure(["admin", "campaigns", "audience"], campaigns.audience),
-    render: procedure(["admin", "campaigns", "render"], campaigns.render),
     preview: procedure(["admin", "campaigns", "preview"], campaigns.preview),
   },
 }

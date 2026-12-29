@@ -23,7 +23,7 @@ it("creates from a template, edits, and refuses to turn on without an e-mail ser
   expect((await t.asOwner("automations/update", { id, enabled: true })).status).toBe(409)
   const test = { id, message: messages[0]?.id }
   expect((await t.asOwner("automations/testSend", test)).status).toBe(409)
-  const shown = await t.asOwner("automations/render", {
+  const shown = await t.asOwner("messageTemplates/render", {
     blocks: [{ type: "text", html: "<p>Hi {{first_name}}</p>" }],
   })
   expect((shown.body as { html: string }).html).toContain("Hi Ada")
