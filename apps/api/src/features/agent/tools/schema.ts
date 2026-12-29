@@ -25,16 +25,20 @@ export function toolParameters(input: unknown): Record<string, unknown> {
 
 export const MAX_ROWS = 20
 export const MAX_TEXT = 400
+/** A list of short rows, such as countries, costs little and is shown whole. */
+const SMALL_LIST = 6000
 /** Ends a shortened text; a write that carries it would save an incomplete text. */
 export const CUT_MARK = "… [cut]"
 
-/** Keeps tool results small: arrays cut to `MAX_ROWS`, long strings shortened (§12). */
+/** Keeps tool results small: long arrays cut to `MAX_ROWS`, long strings shortened (§12). */
 export function truncate(value: unknown): unknown {
   if (typeof value === "string") {
     return value.length > MAX_TEXT ? `${value.slice(0, MAX_TEXT)}${CUT_MARK}` : value
   }
   if (Array.isArray(value)) {
-    const head = value.slice(0, MAX_ROWS).map(truncate)
+    const all = value.map(truncate)
+    if (JSON.stringify(all).length <= SMALL_LIST) return all
+    const head = all.slice(0, MAX_ROWS)
     return value.length > MAX_ROWS ? [...head, `… ${value.length - MAX_ROWS} more`] : head
   }
   if (value === null || typeof value !== "object") return value

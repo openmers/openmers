@@ -1,6 +1,7 @@
 import { lastPageMarker } from "../pageContext"
 import type { ChatMessage, ToolDef } from "../providers/types"
 import type { AgentTool, ToolResult } from "./registry"
+import { screenDef } from "./screen"
 import { tasksDef } from "./tasks"
 
 /** The one tool that is not a store operation: it loads the definitions of other tools. */
@@ -116,7 +117,7 @@ export function toolsToSend(
   ])
   // The areas opened first are dropped when a long chat has opened too many.
   while (extra.length > 1 && base.length + extra.flat().length >= MAX_SENT) extra.shift()
-  return [openerDef(areas), ...base, ...extra.flat()]
+  return [openerDef(areas), screenDef, ...base, ...extra.flat()]
 }
 
 /** Answer to `tools_open`; the definitions themselves arrive with the next request. */

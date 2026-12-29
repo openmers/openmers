@@ -22,6 +22,7 @@ import {
   runTool,
   type ToolResult,
 } from "./tools/registry"
+import { openScreen, SCREEN_TOOL } from "./tools/screen"
 import { OPEN_TOOL, openTools, toolsToSend } from "./tools/select"
 import { setTasks, TASKS_TOOL, worksLong } from "./tools/tasks"
 
@@ -198,7 +199,9 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
                 ? openTools(deps.tools, args)
                 : name === TASKS_TOOL
                   ? setTasks(args)
-                  : await runTool(deps.tools, deps.invoke, name, args, deps.canPublish ?? false))
+                  : name === SCREEN_TOOL
+                    ? openScreen(args)
+                    : await runTool(deps.tools, deps.invoke, name, args, deps.canPublish ?? false))
         await finishAgentToolCall(
           p,
           held,

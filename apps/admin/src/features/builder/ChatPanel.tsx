@@ -11,6 +11,7 @@ import { DraftLook } from "./DraftLook"
 import { Transcript } from "./Transcript"
 import { useAgent } from "./useAgent"
 import { useShowDraft } from "./useShowDraft"
+import { useShowScreen } from "./useShowScreen"
 import { useStickToBottom } from "./useStickToBottom"
 
 /** Left column: sessions, transcript, composer. Store and Admin tabs keep working without an agent. */
@@ -32,6 +33,7 @@ export function ChatPanel({
   const agent = useAgent(sessionId)
   const { configured, running } = agent
   useShowDraft(agent.transcript.data)
+  useShowScreen(agent.transcript.data)
   const list = useStickToBottom(agent.transcript.data, agent.live)
   const models = agent.status.data?.models ?? []
   const sessionModel =
