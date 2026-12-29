@@ -87,7 +87,7 @@ GDPR erasure: irreversibly detaches the customer's identity while the commercial
 
 - the linked account's identity rows and login credentials are removed, so it can never sign in again;
 
-- addresses, payment methods, notes, tags, group links, consent state, favourites, back-in-stock   subscriptions and active carts (both also guest ones of the same address) are hard-deleted;   other carts lose their e-mail and addresses;
+- addresses, payment methods, notes, tags, group links, consent state, favourites, back-in-stock   subscriptions, traces of automations and active carts (both also guest ones of the same address) are hard-deleted;   other carts lose their e-mail and addresses;
 
 - checkout reservations whose hold ran out with no payment started are released (stock and coupon   usage given back); closed reservation snapshots lose the e-mail, addresses and checkout note   (`anonymizeReservations.ts` lists what stays and why);
 
@@ -772,7 +772,7 @@ function unsubscribeLink(signer: UnsubscribeSigner, baseUrl: string, email: stri
 
 ### updateAccountProfile
 
-Sets the signed-in customer's own name; `version`-guarded, a blank value is stored as `null`.
+Sets the signed-in customer's own name and birthday; `version`-guarded, a blank value is stored as `null`.
 
 ```ts
 function updateAccountProfile(ctx: CustomersCtx, input: UpdateAccountProfileInput): Promise<{
@@ -877,6 +877,14 @@ const ADMIN_CUSTOMER_PAGE_MAX = 100;
 const ADMIN_CUSTOMER_TAG_LIMIT = 200;
 ```
 
+### BIRTH_DATE_FIELD
+
+Customer field the birthday is kept in; the shop has it once an automation needs it.
+
+```ts
+const BIRTH_DATE_FIELD = "birth_date";
+```
+
 ### BULK_TAG_MAX_CUSTOMERS
 
 ```ts
@@ -913,6 +921,7 @@ const CUSTOMER_EXPORT_LIMITS: {
   readonly favourites: 500;
   readonly reviews: 500;
   readonly backInStock: 500;
+  readonly automationMessages: 500;
 };
 ```
 
@@ -1053,6 +1062,8 @@ type AccountProfile = {
   version: number;
   /** Pending erasure request clock, or `null` when none is pending. */
   deletionRequestedAt: number | null;
+  /** `YYYY-MM-DD`; undefined where the shop does not ask for it. */
+  birthDate?: string | null;
 };
 ```
 
@@ -1882,6 +1893,8 @@ type UpdateAccountProfileInput = {
   version: number;
   firstName?: string | null;
   lastName?: string | null;
+  /** `YYYY-MM-DD`; only where the shop asks for it. */
+  birthDate?: string | null;
 };
 ```
 

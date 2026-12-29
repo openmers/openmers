@@ -61,16 +61,10 @@ export {
   abandonedCartSql,
   listAbandonedCarts,
 } from "./reminder/abandoned"
-export {
-  CART_REMINDER_EVENT,
-  CART_REMINDER_LIMIT,
-  remindAbandonedCarts,
-} from "./reminder/remindAbandonedCarts"
-export { remindCart } from "./reminder/remindCart"
+export { CART_REMINDER_EVENT, remindCart } from "./reminder/remindCart"
 export {
   CART_REMINDER_DEFAULTS,
   CART_REMINDER_DELAY_HOURS_KEY,
-  CART_REMINDER_ENABLED_KEY,
   type CartReminderSettings,
   type CartReminderSettingsPatch,
   cartReminderSettingsPatchSchema,

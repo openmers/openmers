@@ -1,6 +1,7 @@
 import { addresses, customers } from "@openmers/db"
-import { asc, eq } from "drizzle-orm"
+import { asc, eq, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
+import { asksBirthDate, BIRTH_DATE_FIELD } from "./birthDate"
 
 export type AccountProfile = {
   publicId: string
@@ -12,6 +13,8 @@ export type AccountProfile = {
   version: number
   /** Pending erasure request clock, or `null` when none is pending. */
   deletionRequestedAt: number | null
+  /** `YYYY-MM-DD`; undefined where the shop does not ask for it. */
+  birthDate?: string | null
 }
 
 export type AccountAddress = {
@@ -39,21 +42,29 @@ export async function getAccountProfile(
   p: Pick<Platform, "db">,
   customerId: number,
 ): Promise<AccountProfile | null> {
-  const [row] = await p.db
-    .select({
-      publicId: customers.publicId,
-      email: customers.email,
-      firstName: customers.firstName,
-      lastName: customers.lastName,
-      phone: customers.phone,
-      locale: customers.locale,
-      version: customers.version,
-      deletionRequestedAt: customers.deletionRequestedAt,
-    })
-    .from(customers)
-    .where(eq(customers.id, customerId))
-    .limit(1)
-  return row ?? null
+  const [[row], asked] = await Promise.all([
+    p.db
+      .select({
+        publicId: customers.publicId,
+        email: customers.email,
+        firstName: customers.firstName,
+        lastName: customers.lastName,
+        phone: customers.phone,
+        locale: customers.locale,
+        version: customers.version,
+        deletionRequestedAt: customers.deletionRequestedAt,
+        birthDate: sql<
+          string | null
+        >`json_extract(${customers.customFields}, ${`$.${BIRTH_DATE_FIELD}`})`,
+      })
+      .from(customers)
+      .where(eq(customers.id, customerId))
+      .limit(1),
+    asksBirthDate(p),
+  ])
+  if (!row) return null
+  const { birthDate, ...profile } = row
+  return asked ? { ...profile, birthDate } : profile
 }
 
 /** Address book of this customer (≤ 20 rows) with the version address writes must send. */

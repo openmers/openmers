@@ -1,3 +1,4 @@
+export { groupCondition, groupIdOf } from "./audience"
 export type { CampaignAuditInfo } from "./audit"
 export { alreadyMailed, mailOnce } from "./mailOnce"
 export {

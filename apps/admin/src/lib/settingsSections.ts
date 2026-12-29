@@ -28,7 +28,7 @@ export const settingsSections: { title: string; labels: readonly string[] }[] = 
   },
   {
     title: m.customers(),
-    labels: [m.favourites(), m.back_in_stock(), m.abandoned_cart_reminder(), m.notifications()],
+    labels: [m.favourites(), m.back_in_stock(), m.abandoned_carts(), m.notifications()],
   },
   {
     title: m.section_ai(),

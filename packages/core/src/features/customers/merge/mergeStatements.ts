@@ -24,6 +24,7 @@ import { reviewMergeStatements } from "../../reviews"
 import { wishlistMergeStatements } from "../../wishlist"
 import { ADDRESS_LIMIT } from "../addresses/statements"
 import { moneyMayArrive } from "../admin/anonymizeReservations"
+import { automationMergeStatements } from "../automationTraces"
 
 export type MergeIds = { keepId: number; mergeId: number; mergeVersion: number }
 
@@ -163,6 +164,7 @@ export function dedupeStatements(db: Db, ids: MergeIds, ok: SQL): AtomicStatemen
       .where(and(eq(customerConsentState.customerId, mergeId), ok))
       .toSQL(),
     ...wishlistMergeStatements(db, ids, ok),
+    ...automationMergeStatements(db, ids, ok),
     ...reviewMergeStatements(db, ids, ok),
     ...backInStockMergeStatements(db, ids, ok),
   ]

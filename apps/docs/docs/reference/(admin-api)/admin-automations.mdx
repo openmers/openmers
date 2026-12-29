@@ -7,30 +7,338 @@ sidebar:
 
 ## automations.list
 
-List the automatic marketing e-mails (welcome, thanks for the first order, invitation to a second order, win back) with their text, wait and how many were sent.
+List the shop's marketing automations with their messages and what they brought: sent, clicks, orders, sales.
 
 `POST /rpc/admin/automations/list` Permission: `customers:read`
 
-No input.
+**Input**
+
+```ts
+{
+  days?: number // 1 to 365
+}
+```
 
 **Answer**
 
 ```ts
 {
   items: {
-    kind: "welcome" | "first_order" | "second_order" | "win_back"
+    id: string
+    name: string
+    trigger: "subscribed" | "order_placed" | "cart_abandoned" | "checkout_abandoned" | "product_viewed" | "group_joined" | "birthday"
+    group: {
+      id: string
+      name: string | null
+    } | null
     enabled: boolean
-    delayHours: number
-    subject: string
-    body: string
-    sentCount: number
+    messages: {
+      id: string
+      channel: "email"
+      active: boolean
+      waitHours: number // 0 to 8760
+      orderNumber: number | null
+      unlessOrdered: boolean
+      subject: string // up to 200 characters
+      previewText: string // up to 200 characters
+      blocks: {
+        type: "text"
+        html: string // up to 50000 characters
+      } | {
+        type: "image"
+        src: string // up to 2000 characters
+        alt: string // up to 200 characters
+        url: string // up to 2000 characters
+      } | {
+        type: "button"
+        label: string // up to 80 characters
+        url: string // up to 2000 characters
+      } | {
+        type: "products"
+        pick: {
+          from: "bestsellers"
+        } | {
+          from: "newest"
+        } | {
+          from: "collection"
+          collection: string // up to 64 characters
+        } | {
+          from: "picked"
+          products: string[] // up to 12
+        }
+        count: number // 1 to 12
+      } | {
+        type: "discount"
+        title: string // up to 120 characters
+        text: string // up to 300 characters
+        code: string // up to 64 characters
+      } | {
+        type: "cart"
+      } | {
+        type: "divider"
+      }[] // up to 40
+      figures: {
+        sent: number
+        clicks: number
+        orders: number
+        sales: {
+          currency: string
+          amount: number
+        }[]
+      }
+    }[]
+    figures: {
+      sent: number
+      clicks: number
+      orders: number
+      sales: {
+        currency: string
+        amount: number
+      }[]
+    }
+    createdAt: number
+    updatedAt: number
   }[]
 }
 ```
 
+## automations.get
+
+Read one automation with its messages and figures.
+
+`POST /rpc/admin/automations/get` Permission: `customers:read`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  days?: number // 1 to 365
+}
+```
+
+**Answer**
+
+```ts
+{
+  id: string
+  name: string
+  trigger: "subscribed" | "order_placed" | "cart_abandoned" | "checkout_abandoned" | "product_viewed" | "group_joined" | "birthday"
+  group: {
+    id: string
+    name: string | null
+  } | null
+  enabled: boolean
+  messages: {
+    id: string
+    channel: "email"
+    active: boolean
+    waitHours: number // 0 to 8760
+    orderNumber: number | null
+    unlessOrdered: boolean
+    subject: string // up to 200 characters
+    previewText: string // up to 200 characters
+    blocks: {
+      type: "text"
+      html: string // up to 50000 characters
+    } | {
+      type: "image"
+      src: string // up to 2000 characters
+      alt: string // up to 200 characters
+      url: string // up to 2000 characters
+    } | {
+      type: "button"
+      label: string // up to 80 characters
+      url: string // up to 2000 characters
+    } | {
+      type: "products"
+      pick: {
+        from: "bestsellers"
+      } | {
+        from: "newest"
+      } | {
+        from: "collection"
+        collection: string // up to 64 characters
+      } | {
+        from: "picked"
+        products: string[] // up to 12
+      }
+      count: number // 1 to 12
+    } | {
+      type: "discount"
+      title: string // up to 120 characters
+      text: string // up to 300 characters
+      code: string // up to 64 characters
+    } | {
+      type: "cart"
+    } | {
+      type: "divider"
+    }[] // up to 40
+    figures: {
+      sent: number
+      clicks: number
+      orders: number
+      sales: {
+        currency: string
+        amount: number
+      }[]
+    }
+  }[]
+  figures: {
+    sent: number
+    clicks: number
+    orders: number
+    sales: {
+      currency: string
+      amount: number
+    }[]
+  }
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## automations.templates
+
+Ready automations to start from: abandoned cart, checkout and product, welcome, thank-you, second order, win back, best customers, birthday. Use the `key` in automations_create.
+
+`POST /rpc/admin/automations/templates` Permission: `customers:read`
+
+**Input**
+
+```ts
+{
+  lang?: string // up to 35 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    key: string
+    category: "recover" | "welcome" | "purchase" | "appreciation"
+    name: string
+    about: string
+    trigger: "subscribed" | "order_placed" | "cart_abandoned" | "checkout_abandoned" | "product_viewed" | "group_joined" | "birthday"
+    messages: {
+      channel: "email"
+      active: boolean
+      waitHours: number // 0 to 8760
+      orderNumber: number | null
+      unlessOrdered: boolean
+      subject: string // up to 200 characters
+      previewText: string // up to 200 characters
+      blocks: {
+        type: "text"
+        html: string // up to 50000 characters
+      } | {
+        type: "image"
+        src: string // up to 2000 characters
+        alt: string // up to 200 characters
+        url: string // up to 2000 characters
+      } | {
+        type: "button"
+        label: string // up to 80 characters
+        url: string // up to 2000 characters
+      } | {
+        type: "products"
+        pick: {
+          from: "bestsellers"
+        } | {
+          from: "newest"
+        } | {
+          from: "collection"
+          collection: string // up to 64 characters
+        } | {
+          from: "picked"
+          products: string[] // up to 12
+        }
+        count: number // 1 to 12
+      } | {
+        type: "discount"
+        title: string // up to 120 characters
+        text: string // up to 300 characters
+        code: string // up to 64 characters
+      } | {
+        type: "cart"
+      } | {
+        type: "divider"
+      }[] // up to 40
+    }[]
+  }[]
+}
+```
+
+## automations.create
+
+Create an automation, turned off. Give the `template` it starts from, or `name`, `trigger` and `messages`. Each message is built from blocks and waits `waitHours` after the one before it. A template with a discount needs the code of a promotion before it can be turned on.
+
+`POST /rpc/admin/automations/create` Permission: `customers:write`
+
+**Input**
+
+```ts
+{
+  template?: string // up to 40 characters
+  name?: string // up to 120 characters
+  trigger?: "subscribed" | "order_placed" | "cart_abandoned" | "checkout_abandoned" | "product_viewed" | "group_joined" | "birthday"
+  group?: string | null
+  messages?: {
+    id?: string // up to 64 characters
+    channel: "email"
+    active: boolean
+    waitHours: number // 0 to 8760
+    orderNumber: number | null
+    unlessOrdered: boolean
+    subject: string // up to 200 characters
+    previewText: string // up to 200 characters
+    blocks: {
+      type: "text"
+      html: string // up to 50000 characters
+    } | {
+      type: "image"
+      src: string // up to 2000 characters
+      alt?: string // up to 200 characters
+      url?: string // up to 2000 characters
+    } | {
+      type: "button"
+      label: string // up to 80 characters
+      url: string // up to 2000 characters
+    } | {
+      type: "products"
+      pick: {
+        from: "bestsellers"
+      } | {
+        from: "newest"
+      } | {
+        from: "collection"
+        collection: string // up to 64 characters
+      } | {
+        from: "picked"
+        products: string[] // up to 12
+      }
+      count?: number // 1 to 12
+    } | {
+      type: "discount"
+      title: string // up to 120 characters
+      text?: string // up to 300 characters
+      code: string // up to 64 characters
+    } | {
+      type: "cart"
+    } | {
+      type: "divider"
+    }[] // up to 40
+  }[] // up to 10
+}
+```
+
+**Answer**: Same as [`automations.get`](#automationsget)
+
 ## automations.update
 
-Turn an automatic marketing e-mail on or off, or change its wait, subject or body (simple HTML). While on it mails customers by itself; only those whose turn comes after it was turned on.
+Rename an automation, turn it on or off, or replace its messages (send all of them, each known one with its `id`; one left out is deleted). While on it writes to customers by itself, only to those whose turn comes after it was turned on.
 
 `POST /rpc/admin/automations/update` Permission: `customers:write`
 
@@ -38,11 +346,88 @@ Turn an automatic marketing e-mail on or off, or change its wait, subject or bod
 
 ```ts
 {
-  kind: "welcome" | "first_order" | "second_order" | "win_back"
+  id: string // up to 64 characters
+  name?: string // up to 120 characters
   enabled?: boolean
-  delayHours?: number // 0 to 8760
-  subject?: string // up to 200 characters
-  body?: string // up to 100000 characters
+  group?: string | null
+  messages?: {
+    id?: string // up to 64 characters
+    channel: "email"
+    active: boolean
+    waitHours: number // 0 to 8760
+    orderNumber: number | null
+    unlessOrdered: boolean
+    subject: string // up to 200 characters
+    previewText: string // up to 200 characters
+    blocks: {
+      type: "text"
+      html: string // up to 50000 characters
+    } | {
+      type: "image"
+      src: string // up to 2000 characters
+      alt?: string // up to 200 characters
+      url?: string // up to 2000 characters
+    } | {
+      type: "button"
+      label: string // up to 80 characters
+      url: string // up to 2000 characters
+    } | {
+      type: "products"
+      pick: {
+        from: "bestsellers"
+      } | {
+        from: "newest"
+      } | {
+        from: "collection"
+        collection: string // up to 64 characters
+      } | {
+        from: "picked"
+        products: string[] // up to 12
+      }
+      count?: number // 1 to 12
+    } | {
+      type: "discount"
+      title: string // up to 120 characters
+      text?: string // up to 300 characters
+      code: string // up to 64 characters
+    } | {
+      type: "cart"
+    } | {
+      type: "divider"
+    }[] // up to 40
+  }[] // up to 10
+}
+```
+
+**Answer**: Same as [`automations.get`](#automationsget)
+
+## automations.duplicate
+
+Copy an automation; the copy is turned off.
+
+`POST /rpc/admin/automations/duplicate` Permission: `customers:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`automations.get`](#automationsget)
+
+## automations.delete
+
+Delete an automation, its messages and figures.
+
+`POST /rpc/admin/automations/delete` Permission: `customers:write`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
 }
 ```
 
@@ -50,18 +435,68 @@ Turn an automatic marketing e-mail on or off, or change its wait, subject or bod
 
 ```ts
 {
-  kind: "welcome" | "first_order" | "second_order" | "win_back"
-  enabled: boolean
-  delayHours: number
-  subject: string
-  body: string
-  sentCount: number
+  ok: true
+}
+```
+
+## automations.render
+
+`POST /rpc/admin/automations/render` Permission: `customers:read`
+
+**Input**
+
+```ts
+{
+  blocks: {
+    type: "text"
+    html: string // up to 50000 characters
+  } | {
+    type: "image"
+    src: string // up to 2000 characters
+    alt?: string // up to 200 characters
+    url?: string // up to 2000 characters
+  } | {
+    type: "button"
+    label: string // up to 80 characters
+    url: string // up to 2000 characters
+  } | {
+    type: "products"
+    pick: {
+      from: "bestsellers"
+    } | {
+      from: "newest"
+    } | {
+      from: "collection"
+      collection: string // up to 64 characters
+    } | {
+      from: "picked"
+      products: string[] // up to 12
+    }
+    count?: number // 1 to 12
+  } | {
+    type: "discount"
+    title: string // up to 120 characters
+    text?: string // up to 300 characters
+    code: string // up to 64 characters
+  } | {
+    type: "cart"
+  } | {
+    type: "divider"
+  }[] // up to 40
+}
+```
+
+**Answer**
+
+```ts
+{
+  html: string
 }
 ```
 
 ## automations.testSend
 
-Send an automatic marketing e-mail to the signed-in admin only, to see it.
+Send one saved message of an automation to the signed-in admin only, to see it.
 
 `POST /rpc/admin/automations/testSend` Permission: `customers:write`
 
@@ -69,7 +504,8 @@ Send an automatic marketing e-mail to the signed-in admin only, to see it.
 
 ```ts
 {
-  kind: "welcome" | "first_order" | "second_order" | "win_back"
+  id: string // up to 64 characters
+  message: string // up to 64 characters
 }
 ```
 

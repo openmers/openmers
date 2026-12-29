@@ -19,6 +19,7 @@ import { auditStatement } from "../../audit"
 import { backInStockErasureStatement } from "../../backInStock"
 import { ANONYMOUS_REVIEWER, reviewAnonymizeStatement } from "../../reviews"
 import { auditActorOf } from "../account/auditActor"
+import { automationErasureStatements } from "../automationTraces"
 import { CustomerError } from "../types"
 import { cartErasureStatements, orderLinkErasureStatement } from "./anonymizeCarts"
 import { identityErasureStatements } from "./anonymizeIdentity"
@@ -48,7 +49,7 @@ export type AnonymizeCustomerInput = {
  *   no profile fields and no `user_id`;
  * - the linked account's identity rows and login credentials are removed, so it can never sign in again;
  * - addresses, payment methods, notes, tags, group links, consent state, favourites, back-in-stock
- *   subscriptions and active carts (both also guest ones of the same address) are hard-deleted;
+ *   subscriptions, traces of automations and active carts (both also guest ones of the same address) are hard-deleted;
  *   other carts lose their e-mail and addresses;
  * - checkout reservations whose hold ran out with no payment started are released (stock and coupon
  *   usage given back); closed reservation snapshots lose the e-mail, addresses and checkout note
@@ -203,6 +204,7 @@ export async function anonymizeCustomer(
       .delete(wishlistItems)
       .where(gate(eq(wishlistItems.customerId, row.id)))
       .toSQL(),
+    ...automationErasureStatements(db, row.id, erased),
     reviewAnonymizeStatement(db, row.id, erased),
     // Comments carry no customer link, only the address the author typed.
     db

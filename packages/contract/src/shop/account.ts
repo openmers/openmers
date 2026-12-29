@@ -123,19 +123,25 @@ export const shopAccount = {
         email: z.string(),
         firstName: z.string().nullable(),
         lastName: z.string().nullable(),
+        /** Missing where the shop does not ask for the birthday. */
+        birthDate: z.string().nullable().optional(),
         version: z.number().int(),
       }),
       /** Pending erasure request clock, or `null` when none is pending. */
       deletionRequestedAt: z.number().int().nullable(),
     }),
   ),
-  /** The session customer's name; `version`-guarded like address writes, empty values clear the field. */
+  /** The session customer's name and birthday; `version`-guarded like address writes, empty values clear the field. */
   updateProfile: procedure
     .input(
       z.object({
         version,
         firstName: z.string().trim().max(100).nullish(),
         lastName: z.string().trim().max(100).nullish(),
+        birthDate: z.iso
+          .date()
+          .refine((date) => date >= "1900-01-01" && date <= new Date().toISOString().slice(0, 10))
+          .nullish(),
       }),
     )
     .output(versionOutput),

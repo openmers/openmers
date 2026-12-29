@@ -1,7 +1,7 @@
+import { adminAutomations } from "./automations"
 import { adminBackInStock } from "./backInStock"
 import { adminCustomerEvents } from "./customerEvents"
 import { adminDraftOrders } from "./draftOrders"
-import { adminAutomations } from "./emailAutomations"
 import { adminCampaigns } from "./emailCampaigns"
 import { adminLaunches } from "./launches"
 import { adminMarketing } from "./marketing"

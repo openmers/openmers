@@ -8,25 +8,23 @@ afterEach(() => vi.unstubAllGlobals())
 
 const base = {
   "admin.me": me(["settings:read", "settings:write"]),
-  "admin.carts.reminder.get": () => ({ enabled: false, delayHours: 24 }),
+  "admin.carts.reminder.get": () => ({ delayHours: 24 }),
   "admin.carts.reminder.update": (input: unknown) => input,
 }
 
-describe("Abandoned cart reminder settings", () => {
-  it("saves the switch and delay through the API", async () => {
+describe("Abandoned cart settings", () => {
+  it("saves the delay through the API", async () => {
     const api = mockApi(base)
     const user = userEvent.setup()
     renderApp("/settings/cart-reminder?embedded=1")
 
-    await user.click(await screen.findByRole("switch", { name: "Send abandoned cart reminders" }))
-    const delay = screen.getByLabelText("Delay (hours)")
+    const delay = await screen.findByLabelText("Count as abandoned after (hours)")
     await user.clear(delay)
     await user.type(delay, "6")
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(api.callsTo("admin.carts.reminder.update")[0]?.input).toEqual({
-        enabled: true,
         delayHours: 6,
       }),
     )
@@ -37,7 +35,7 @@ describe("Abandoned cart reminder settings", () => {
     const user = userEvent.setup()
     renderApp("/settings/cart-reminder?embedded=1")
 
-    const delay = await screen.findByLabelText("Delay (hours)")
+    const delay = await screen.findByLabelText("Count as abandoned after (hours)")
     await user.clear(delay)
     await user.type(delay, "200")
 
@@ -50,10 +48,7 @@ describe("Abandoned cart reminder settings", () => {
     mockApi({ ...base, "admin.me": me(["settings:read"]) })
     renderApp("/settings/cart-reminder?embedded=1")
 
-    expect(
-      await screen.findByRole("switch", { name: "Send abandoned cart reminders" }),
-    ).toBeDisabled()
-    expect(screen.getByLabelText("Delay (hours)")).toBeDisabled()
+    expect(await screen.findByLabelText("Count as abandoned after (hours)")).toBeDisabled()
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
   })
 })

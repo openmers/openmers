@@ -4,7 +4,6 @@ import { expect, it } from "vitest"
 import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
 import { cartFixtures, HOUR, NOW } from "./__testing__/cartFixtures"
 import { listAbandonedCarts } from "./abandoned"
-import { remindAbandonedCarts } from "./remindAbandonedCarts"
 import { remindCart } from "./remindCart"
 
 describeOnTargets("remindCart", (getDb) => {
@@ -37,9 +36,7 @@ describeOnTargets("remindCart", (getDb) => {
     expect(f.events()).toBe(1)
     expect(f.one("SELECT count(*) FROM audit_log WHERE entity_type = 'cart'")).toBe(1)
 
-    // the automatic reminder leaves it alone, staff may write again a day later
-    f.enable()
-    expect(await remindAbandonedCarts(p, { now: NOW + 25 * HOUR })).toBe(0)
+    // staff may write again a day later
     await remind(c, NOW + 25 * HOUR)
     expect(f.events()).toBe(2)
   })

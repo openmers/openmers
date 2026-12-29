@@ -18,7 +18,6 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AppAgentDraftsRouteImport } from './routes/_app/agent-drafts'
 import { Route as AppAgentsRouteImport } from './routes/_app/agents'
-import { Route as AppAutomationsRouteImport } from './routes/_app/automations'
 import { Route as AppCampaignsRouteImport } from './routes/_app/campaigns'
 import { Route as AppGiftCardsRouteImport } from './routes/_app/gift-cards'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
@@ -26,6 +25,8 @@ import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppReviewsRouteImport } from './routes/_app/reviews'
 import { Route as HostIndexRouteImport } from './routes/_host/index'
 import { Route as AppAppsAppKeyRouteImport } from './routes/_app/apps/$appKey'
+import { Route as AppAutomationsIndexRouteImport } from './routes/_app/automations/index'
+import { Route as AppAutomationsNewRouteImport } from './routes/_app/automations/new'
 import { Route as AppBlogIndexRouteImport } from './routes/_app/blog/index'
 import { Route as AppBlogPostIdRouteImport } from './routes/_app/blog/$postId'
 import { Route as AppBlogCommentsRouteImport } from './routes/_app/blog/comments'
@@ -77,6 +78,8 @@ import { Route as AppStockPurchasesRouteImport } from './routes/_app/stock/purch
 import { Route as AppStockSuppliersRouteImport } from './routes/_app/stock/suppliers'
 import { Route as AppStockTransfersRouteImport } from './routes/_app/stock/transfers'
 import { Route as HostSSessionIdRouteImport } from './routes/_host/s/$sessionId'
+import { Route as AppAutomationsAutomationIdIndexRouteImport } from './routes/_app/automations/$automationId.index'
+import { Route as AppAutomationsAutomationIdMessageIdRouteImport } from './routes/_app/automations/$automationId.$messageId'
 import { Route as AppBlogTagsIndexRouteImport } from './routes/_app/blog/tags/index'
 import { Route as AppBlogTagsTagIdRouteImport } from './routes/_app/blog/tags/$tagId'
 import { Route as AppBlogTagsNewRouteImport } from './routes/_app/blog/tags/new'
@@ -198,11 +201,6 @@ const AppAgentsRoute = AppAgentsRouteImport.update({
   path: '/agents',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAutomationsRoute = AppAutomationsRouteImport.update({
-  id: '/automations',
-  path: '/automations',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppCampaignsRoute = AppCampaignsRouteImport.update({
   id: '/campaigns',
   path: '/campaigns',
@@ -236,6 +234,16 @@ const HostIndexRoute = HostIndexRouteImport.update({
 const AppAppsAppKeyRoute = AppAppsAppKeyRouteImport.update({
   id: '/apps/$appKey',
   path: '/apps/$appKey',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAutomationsIndexRoute = AppAutomationsIndexRouteImport.update({
+  id: '/automations/',
+  path: '/automations/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAutomationsNewRoute = AppAutomationsNewRouteImport.update({
+  id: '/automations/new',
+  path: '/automations/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBlogIndexRoute = AppBlogIndexRouteImport.update({
@@ -496,6 +504,18 @@ const HostSSessionIdRoute = HostSSessionIdRouteImport.update({
   path: '/s/$sessionId',
   getParentRoute: () => HostRoute,
 } as any)
+const AppAutomationsAutomationIdIndexRoute =
+  AppAutomationsAutomationIdIndexRouteImport.update({
+    id: '/automations/$automationId/',
+    path: '/automations/$automationId/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppAutomationsAutomationIdMessageIdRoute =
+  AppAutomationsAutomationIdMessageIdRouteImport.update({
+    id: '/automations/$automationId/$messageId',
+    path: '/automations/$automationId/$messageId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppBlogTagsIndexRoute = AppBlogTagsIndexRouteImport.update({
   id: '/blog/tags/',
   path: '/blog/tags/',
@@ -932,13 +952,13 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/agent-drafts': typeof AppAgentDraftsRoute
   '/agents': typeof AppAgentsRoute
-  '/automations': typeof AppAutomationsRoute
   '/campaigns': typeof AppCampaignsRoute
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
   '/reports': typeof AppReportsRoute
   '/reviews': typeof AppReviewsRoute
   '/apps/$appKey': typeof AppAppsAppKeyRoute
+  '/automations/new': typeof AppAutomationsNewRoute
   '/blog/$postId': typeof AppBlogPostIdRoute
   '/blog/comments': typeof AppBlogCommentsRoute
   '/blog/new': typeof AppBlogNewRoute
@@ -975,6 +995,7 @@ export interface FileRoutesByFullPath {
   '/stock/suppliers': typeof AppStockSuppliersRoute
   '/stock/transfers': typeof AppStockTransfersRoute
   '/s/$sessionId': typeof HostSSessionIdRoute
+  '/automations/': typeof AppAutomationsIndexRoute
   '/blog/': typeof AppBlogIndexRoute
   '/collections/': typeof AppCollectionsIndexRoute
   '/companies/': typeof AppCompaniesIndexRoute
@@ -990,6 +1011,7 @@ export interface FileRoutesByFullPath {
   '/returns/': typeof AppReturnsIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/stock/': typeof AppStockIndexRoute
+  '/automations/$automationId/$messageId': typeof AppAutomationsAutomationIdMessageIdRoute
   '/blog/tags/$tagId': typeof AppBlogTagsTagIdRoute
   '/blog/tags/new': typeof AppBlogTagsNewRoute
   '/collections/$collectionId/filter-pages': typeof AppCollectionsCollectionIdFilterPagesRoute
@@ -1022,6 +1044,7 @@ export interface FileRoutesByFullPath {
   '/settings/theme/$section': typeof AppSettingsThemeSectionRoute
   '/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
   '/stock/orders/new': typeof AppStockOrdersNewRoute
+  '/automations/$automationId/': typeof AppAutomationsAutomationIdIndexRoute
   '/blog/tags/': typeof AppBlogTagsIndexRoute
   '/content/$typeId/': typeof AppContentTypeIdIndexRoute
   '/orders/drafts/': typeof AppOrdersDraftsIndexRoute
@@ -1077,13 +1100,13 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/agent-drafts': typeof AppAgentDraftsRoute
   '/agents': typeof AppAgentsRoute
-  '/automations': typeof AppAutomationsRoute
   '/campaigns': typeof AppCampaignsRoute
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
   '/reports': typeof AppReportsRoute
   '/reviews': typeof AppReviewsRoute
   '/apps/$appKey': typeof AppAppsAppKeyRoute
+  '/automations/new': typeof AppAutomationsNewRoute
   '/blog/$postId': typeof AppBlogPostIdRoute
   '/blog/comments': typeof AppBlogCommentsRoute
   '/blog/new': typeof AppBlogNewRoute
@@ -1120,6 +1143,7 @@ export interface FileRoutesByTo {
   '/stock/suppliers': typeof AppStockSuppliersRoute
   '/stock/transfers': typeof AppStockTransfersRoute
   '/s/$sessionId': typeof HostSSessionIdRoute
+  '/automations': typeof AppAutomationsIndexRoute
   '/blog': typeof AppBlogIndexRoute
   '/collections': typeof AppCollectionsIndexRoute
   '/companies': typeof AppCompaniesIndexRoute
@@ -1135,6 +1159,7 @@ export interface FileRoutesByTo {
   '/returns': typeof AppReturnsIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/stock': typeof AppStockIndexRoute
+  '/automations/$automationId/$messageId': typeof AppAutomationsAutomationIdMessageIdRoute
   '/blog/tags/$tagId': typeof AppBlogTagsTagIdRoute
   '/blog/tags/new': typeof AppBlogTagsNewRoute
   '/collections/$collectionId/filter-pages': typeof AppCollectionsCollectionIdFilterPagesRoute
@@ -1167,6 +1192,7 @@ export interface FileRoutesByTo {
   '/settings/theme/$section': typeof AppSettingsThemeSectionRoute
   '/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
   '/stock/orders/new': typeof AppStockOrdersNewRoute
+  '/automations/$automationId': typeof AppAutomationsAutomationIdIndexRoute
   '/blog/tags': typeof AppBlogTagsIndexRoute
   '/content/$typeId': typeof AppContentTypeIdIndexRoute
   '/orders/drafts': typeof AppOrdersDraftsIndexRoute
@@ -1224,7 +1250,6 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/_app/agent-drafts': typeof AppAgentDraftsRoute
   '/_app/agents': typeof AppAgentsRoute
-  '/_app/automations': typeof AppAutomationsRoute
   '/_app/campaigns': typeof AppCampaignsRoute
   '/_app/gift-cards': typeof AppGiftCardsRoute
   '/_app/home': typeof AppHomeRoute
@@ -1232,6 +1257,7 @@ export interface FileRoutesById {
   '/_app/reviews': typeof AppReviewsRoute
   '/_host/': typeof HostIndexRoute
   '/_app/apps/$appKey': typeof AppAppsAppKeyRoute
+  '/_app/automations/new': typeof AppAutomationsNewRoute
   '/_app/blog/$postId': typeof AppBlogPostIdRoute
   '/_app/blog/comments': typeof AppBlogCommentsRoute
   '/_app/blog/new': typeof AppBlogNewRoute
@@ -1268,6 +1294,7 @@ export interface FileRoutesById {
   '/_app/stock/suppliers': typeof AppStockSuppliersRoute
   '/_app/stock/transfers': typeof AppStockTransfersRoute
   '/_host/s/$sessionId': typeof HostSSessionIdRoute
+  '/_app/automations/': typeof AppAutomationsIndexRoute
   '/_app/blog/': typeof AppBlogIndexRoute
   '/_app/collections/': typeof AppCollectionsIndexRoute
   '/_app/companies/': typeof AppCompaniesIndexRoute
@@ -1283,6 +1310,7 @@ export interface FileRoutesById {
   '/_app/returns/': typeof AppReturnsIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/stock/': typeof AppStockIndexRoute
+  '/_app/automations/$automationId/$messageId': typeof AppAutomationsAutomationIdMessageIdRoute
   '/_app/blog/tags/$tagId': typeof AppBlogTagsTagIdRoute
   '/_app/blog/tags/new': typeof AppBlogTagsNewRoute
   '/_app/collections/$collectionId_/filter-pages': typeof AppCollectionsCollectionIdFilterPagesRoute
@@ -1315,6 +1343,7 @@ export interface FileRoutesById {
   '/_app/settings/theme/$section': typeof AppSettingsThemeSectionRoute
   '/_app/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
   '/_app/stock/orders/new': typeof AppStockOrdersNewRoute
+  '/_app/automations/$automationId/': typeof AppAutomationsAutomationIdIndexRoute
   '/_app/blog/tags/': typeof AppBlogTagsIndexRoute
   '/_app/content/$typeId/': typeof AppContentTypeIdIndexRoute
   '/_app/orders/drafts/': typeof AppOrdersDraftsIndexRoute
@@ -1372,13 +1401,13 @@ export interface FileRouteTypes {
     | '/setup'
     | '/agent-drafts'
     | '/agents'
-    | '/automations'
     | '/campaigns'
     | '/gift-cards'
     | '/home'
     | '/reports'
     | '/reviews'
     | '/apps/$appKey'
+    | '/automations/new'
     | '/blog/$postId'
     | '/blog/comments'
     | '/blog/new'
@@ -1415,6 +1444,7 @@ export interface FileRouteTypes {
     | '/stock/suppliers'
     | '/stock/transfers'
     | '/s/$sessionId'
+    | '/automations/'
     | '/blog/'
     | '/collections/'
     | '/companies/'
@@ -1430,6 +1460,7 @@ export interface FileRouteTypes {
     | '/returns/'
     | '/settings/'
     | '/stock/'
+    | '/automations/$automationId/$messageId'
     | '/blog/tags/$tagId'
     | '/blog/tags/new'
     | '/collections/$collectionId/filter-pages'
@@ -1462,6 +1493,7 @@ export interface FileRouteTypes {
     | '/settings/theme/$section'
     | '/stock/orders/$stockOrderId'
     | '/stock/orders/new'
+    | '/automations/$automationId/'
     | '/blog/tags/'
     | '/content/$typeId/'
     | '/orders/drafts/'
@@ -1517,13 +1549,13 @@ export interface FileRouteTypes {
     | '/setup'
     | '/agent-drafts'
     | '/agents'
-    | '/automations'
     | '/campaigns'
     | '/gift-cards'
     | '/home'
     | '/reports'
     | '/reviews'
     | '/apps/$appKey'
+    | '/automations/new'
     | '/blog/$postId'
     | '/blog/comments'
     | '/blog/new'
@@ -1560,6 +1592,7 @@ export interface FileRouteTypes {
     | '/stock/suppliers'
     | '/stock/transfers'
     | '/s/$sessionId'
+    | '/automations'
     | '/blog'
     | '/collections'
     | '/companies'
@@ -1575,6 +1608,7 @@ export interface FileRouteTypes {
     | '/returns'
     | '/settings'
     | '/stock'
+    | '/automations/$automationId/$messageId'
     | '/blog/tags/$tagId'
     | '/blog/tags/new'
     | '/collections/$collectionId/filter-pages'
@@ -1607,6 +1641,7 @@ export interface FileRouteTypes {
     | '/settings/theme/$section'
     | '/stock/orders/$stockOrderId'
     | '/stock/orders/new'
+    | '/automations/$automationId'
     | '/blog/tags'
     | '/content/$typeId'
     | '/orders/drafts'
@@ -1663,7 +1698,6 @@ export interface FileRouteTypes {
     | '/setup'
     | '/_app/agent-drafts'
     | '/_app/agents'
-    | '/_app/automations'
     | '/_app/campaigns'
     | '/_app/gift-cards'
     | '/_app/home'
@@ -1671,6 +1705,7 @@ export interface FileRouteTypes {
     | '/_app/reviews'
     | '/_host/'
     | '/_app/apps/$appKey'
+    | '/_app/automations/new'
     | '/_app/blog/$postId'
     | '/_app/blog/comments'
     | '/_app/blog/new'
@@ -1707,6 +1742,7 @@ export interface FileRouteTypes {
     | '/_app/stock/suppliers'
     | '/_app/stock/transfers'
     | '/_host/s/$sessionId'
+    | '/_app/automations/'
     | '/_app/blog/'
     | '/_app/collections/'
     | '/_app/companies/'
@@ -1722,6 +1758,7 @@ export interface FileRouteTypes {
     | '/_app/returns/'
     | '/_app/settings/'
     | '/_app/stock/'
+    | '/_app/automations/$automationId/$messageId'
     | '/_app/blog/tags/$tagId'
     | '/_app/blog/tags/new'
     | '/_app/collections/$collectionId_/filter-pages'
@@ -1754,6 +1791,7 @@ export interface FileRouteTypes {
     | '/_app/settings/theme/$section'
     | '/_app/stock/orders/$stockOrderId'
     | '/_app/stock/orders/new'
+    | '/_app/automations/$automationId/'
     | '/_app/blog/tags/'
     | '/_app/content/$typeId/'
     | '/_app/orders/drafts/'
@@ -1876,13 +1914,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAgentsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/automations': {
-      id: '/_app/automations'
-      path: '/automations'
-      fullPath: '/automations'
-      preLoaderRoute: typeof AppAutomationsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/campaigns': {
       id: '/_app/campaigns'
       path: '/campaigns'
@@ -1930,6 +1961,20 @@ declare module '@tanstack/react-router' {
       path: '/apps/$appKey'
       fullPath: '/apps/$appKey'
       preLoaderRoute: typeof AppAppsAppKeyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/automations/': {
+      id: '/_app/automations/'
+      path: '/automations'
+      fullPath: '/automations/'
+      preLoaderRoute: typeof AppAutomationsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/automations/new': {
+      id: '/_app/automations/new'
+      path: '/automations/new'
+      fullPath: '/automations/new'
+      preLoaderRoute: typeof AppAutomationsNewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/blog/': {
@@ -2288,6 +2333,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/s/$sessionId'
       preLoaderRoute: typeof HostSSessionIdRouteImport
       parentRoute: typeof HostRoute
+    }
+    '/_app/automations/$automationId/': {
+      id: '/_app/automations/$automationId/'
+      path: '/automations/$automationId'
+      fullPath: '/automations/$automationId/'
+      preLoaderRoute: typeof AppAutomationsAutomationIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/automations/$automationId/$messageId': {
+      id: '/_app/automations/$automationId/$messageId'
+      path: '/automations/$automationId/$messageId'
+      fullPath: '/automations/$automationId/$messageId'
+      preLoaderRoute: typeof AppAutomationsAutomationIdMessageIdRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/blog/tags/': {
       id: '/_app/blog/tags/'
@@ -2834,13 +2893,13 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAgentDraftsRoute: typeof AppAgentDraftsRoute
   AppAgentsRoute: typeof AppAgentsRoute
-  AppAutomationsRoute: typeof AppAutomationsRoute
   AppCampaignsRoute: typeof AppCampaignsRoute
   AppGiftCardsRoute: typeof AppGiftCardsRoute
   AppHomeRoute: typeof AppHomeRoute
   AppReportsRoute: typeof AppReportsRoute
   AppReviewsRoute: typeof AppReviewsRoute
   AppAppsAppKeyRoute: typeof AppAppsAppKeyRoute
+  AppAutomationsNewRoute: typeof AppAutomationsNewRoute
   AppBlogPostIdRoute: typeof AppBlogPostIdRoute
   AppBlogCommentsRoute: typeof AppBlogCommentsRoute
   AppBlogNewRoute: typeof AppBlogNewRoute
@@ -2876,6 +2935,7 @@ interface AppRouteChildren {
   AppStockPurchasesRoute: typeof AppStockPurchasesRoute
   AppStockSuppliersRoute: typeof AppStockSuppliersRoute
   AppStockTransfersRoute: typeof AppStockTransfersRoute
+  AppAutomationsIndexRoute: typeof AppAutomationsIndexRoute
   AppBlogIndexRoute: typeof AppBlogIndexRoute
   AppCollectionsIndexRoute: typeof AppCollectionsIndexRoute
   AppCompaniesIndexRoute: typeof AppCompaniesIndexRoute
@@ -2891,6 +2951,7 @@ interface AppRouteChildren {
   AppReturnsIndexRoute: typeof AppReturnsIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppStockIndexRoute: typeof AppStockIndexRoute
+  AppAutomationsAutomationIdMessageIdRoute: typeof AppAutomationsAutomationIdMessageIdRoute
   AppBlogTagsTagIdRoute: typeof AppBlogTagsTagIdRoute
   AppBlogTagsNewRoute: typeof AppBlogTagsNewRoute
   AppCollectionsCollectionIdFilterPagesRoute: typeof AppCollectionsCollectionIdFilterPagesRoute
@@ -2923,6 +2984,7 @@ interface AppRouteChildren {
   AppSettingsThemeSectionRoute: typeof AppSettingsThemeSectionRoute
   AppStockOrdersStockOrderIdRoute: typeof AppStockOrdersStockOrderIdRoute
   AppStockOrdersNewRoute: typeof AppStockOrdersNewRoute
+  AppAutomationsAutomationIdIndexRoute: typeof AppAutomationsAutomationIdIndexRoute
   AppBlogTagsIndexRoute: typeof AppBlogTagsIndexRoute
   AppContentTypeIdIndexRoute: typeof AppContentTypeIdIndexRoute
   AppOrdersDraftsIndexRoute: typeof AppOrdersDraftsIndexRoute
@@ -2973,13 +3035,13 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAgentDraftsRoute: AppAgentDraftsRoute,
   AppAgentsRoute: AppAgentsRoute,
-  AppAutomationsRoute: AppAutomationsRoute,
   AppCampaignsRoute: AppCampaignsRoute,
   AppGiftCardsRoute: AppGiftCardsRoute,
   AppHomeRoute: AppHomeRoute,
   AppReportsRoute: AppReportsRoute,
   AppReviewsRoute: AppReviewsRoute,
   AppAppsAppKeyRoute: AppAppsAppKeyRoute,
+  AppAutomationsNewRoute: AppAutomationsNewRoute,
   AppBlogPostIdRoute: AppBlogPostIdRoute,
   AppBlogCommentsRoute: AppBlogCommentsRoute,
   AppBlogNewRoute: AppBlogNewRoute,
@@ -3015,6 +3077,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppStockPurchasesRoute: AppStockPurchasesRoute,
   AppStockSuppliersRoute: AppStockSuppliersRoute,
   AppStockTransfersRoute: AppStockTransfersRoute,
+  AppAutomationsIndexRoute: AppAutomationsIndexRoute,
   AppBlogIndexRoute: AppBlogIndexRoute,
   AppCollectionsIndexRoute: AppCollectionsIndexRoute,
   AppCompaniesIndexRoute: AppCompaniesIndexRoute,
@@ -3030,6 +3093,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppReturnsIndexRoute: AppReturnsIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppStockIndexRoute: AppStockIndexRoute,
+  AppAutomationsAutomationIdMessageIdRoute:
+    AppAutomationsAutomationIdMessageIdRoute,
   AppBlogTagsTagIdRoute: AppBlogTagsTagIdRoute,
   AppBlogTagsNewRoute: AppBlogTagsNewRoute,
   AppCollectionsCollectionIdFilterPagesRoute:
@@ -3065,6 +3130,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsThemeSectionRoute: AppSettingsThemeSectionRoute,
   AppStockOrdersStockOrderIdRoute: AppStockOrdersStockOrderIdRoute,
   AppStockOrdersNewRoute: AppStockOrdersNewRoute,
+  AppAutomationsAutomationIdIndexRoute: AppAutomationsAutomationIdIndexRoute,
   AppBlogTagsIndexRoute: AppBlogTagsIndexRoute,
   AppContentTypeIdIndexRoute: AppContentTypeIdIndexRoute,
   AppOrdersDraftsIndexRoute: AppOrdersDraftsIndexRoute,

@@ -15,9 +15,12 @@ export const GET: APIRoute = async (context) => {
       .cart.applyCoupon({ code, create: true })
       .catch(() => undefined)
   }
-  return redirectWithCookies(
-    visitor,
+  const target = new URL(
     safeNextPath(context.url.searchParams.get("redirect")) ?? "/",
-    302,
+    context.url.origin,
   )
+  // The message or advertisement that led here is counted on the page that opens.
+  for (const [name, value] of context.url.searchParams)
+    if (name.startsWith("utm_")) target.searchParams.set(name, value)
+  return redirectWithCookies(visitor, target.pathname + target.search + target.hash, 302)
 }

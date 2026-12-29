@@ -4,12 +4,13 @@ import { type AuditActor, auditStatement } from "../../audit"
 import { enqueueStatement } from "../../outbox"
 import { CartError } from "../types"
 import { abandonedCartSql, HOUR_MS, notJustRemindedSql, remindableOwnerSql } from "./abandoned"
-import { CART_REMINDER_EVENT } from "./remindAbandonedCarts"
 import { resolveCartReminderSettings } from "./settings"
 
+export const CART_REMINDER_EVENT = "cart.reminder"
+
 /**
- * One reminder sent by staff for a cart of the abandoned list, whether or not automatic reminders are
- * on. The consent rules stay the same, and a cart is not reminded twice within a day. The mark also
+ * One reminder sent by staff for a cart of the abandoned list, whatever
+ * automations are on. The consent rules stay the same, and a cart is not reminded twice within a day. The mark also
  * keeps the automatic reminder away from this cart.
  */
 export async function remindCart(

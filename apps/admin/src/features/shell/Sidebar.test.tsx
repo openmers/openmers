@@ -162,7 +162,7 @@ describe("Sidebar", () => {
       "Redirects",
       "Favourites",
       "Back in stock",
-      "Abandoned cart reminder",
+      "Abandoned carts",
       "Notifications",
       "Memory",
       "AI usage",

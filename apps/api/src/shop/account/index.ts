@@ -33,6 +33,7 @@ export const accountRoutes = new Hono<RpcEnv>()
           email: profile.email,
           firstName: profile.firstName,
           lastName: profile.lastName,
+          birthDate: profile.birthDate,
           version: profile.version,
         },
         deletionRequestedAt: profile.deletionRequestedAt,

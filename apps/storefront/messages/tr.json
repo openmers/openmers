@@ -290,7 +290,7 @@
   "reviews": "Değerlendirmeler",
   "role": "Rol",
   "save_address": "Adresi kaydet",
-  "save_name": "Adı kaydet",
+  "save_name": "Kaydet",
   "save_new_password": "Yeni şifreyi kaydet",
   "save_preference": "Tercihi kaydet",
   "save_shipping": "Teslimatı kaydet",
@@ -422,8 +422,8 @@
   "your_current_password_is_incorrect": "Mevcut şifren hatalı.",
   "your_email_is_verified_please_sign_in": "E-postan doğrulandı. Şimdi giriş yapabilirsin.",
   "your_marketing_e_mail_preference_was_saved": "Pazarlama e-postası tercihin kaydedildi.",
-  "your_name": "Adın",
-  "your_name_was_saved": "Adın kaydedildi.",
+  "your_name": "Bilgilerin",
+  "your_name_was_saved": "Bilgilerin kaydedildi.",
   "your_order_could_not_be_placed_please_try": "Siparişin alınamadı. Lütfen yeniden dene.",
   "thank_you_we_have_received_your_order": "Teşekkürler! Siparişini aldık.",
   "your_order_has_been_cancelled": "Siparişin iptal edildi.",
@@ -532,5 +532,7 @@
   "card_details_follow_on_a_secure_page": "Kart bilgilerini bu adımdan sonra güvenli sayfada girersin.",
   "add_an_order_note": "Sipariş notu ekle",
   "sample_product": "Örnek ürün",
-  "country_of_the_phone_number": "Telefon numarasının ülkesi"
+  "country_of_the_phone_number": "Telefon numarasının ülkesi",
+  "birth_date": "Doğum günün (isteğe bağlı)",
+  "birth_date_hint": "Yalnız o gün sana bir şey göndermek için kullanırız, e-postalara izin verdiysen."
 }

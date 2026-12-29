@@ -3,7 +3,6 @@ import type { SettingRow } from "../../settings"
 import {
   CART_REMINDER_DEFAULTS,
   CART_REMINDER_DELAY_HOURS_KEY,
-  CART_REMINDER_ENABLED_KEY,
   readCartReminderSettings,
 } from "./settings"
 
@@ -25,12 +24,10 @@ describe("readCartReminderSettings", () => {
 
   it("prefers the channel row over the global row", () => {
     const rows = [
-      row("global", 0, CART_REMINDER_ENABLED_KEY, false),
       row("global", 0, CART_REMINDER_DELAY_HOURS_KEY, 12),
-      row("channel", 1, CART_REMINDER_ENABLED_KEY, true),
       row("channel", 1, CART_REMINDER_DELAY_HOURS_KEY, 48),
     ]
-    expect(readCartReminderSettings(rows, 1)).toEqual({ enabled: true, delayHours: 48 })
-    expect(readCartReminderSettings(rows, 2)).toEqual({ enabled: false, delayHours: 12 })
+    expect(readCartReminderSettings(rows, 1)).toEqual({ delayHours: 48 })
+    expect(readCartReminderSettings(rows, 2)).toEqual({ delayHours: 12 })
   })
 })

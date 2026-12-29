@@ -1,5 +1,6 @@
 import {
   accessPolicies,
+  automations,
   emailCampaigns,
   priceListTargets,
   promotions,
@@ -60,5 +61,11 @@ export async function groupReferenceBlocker(
         OR ${emailCampaigns.queuedCount} < ${emailCampaigns.recipientCount})`)
     .limit(1)
   if (campaign) return "an e-mail campaign that has not gone out yet"
+  const [automation] = await db
+    .select({ one: sql<number>`1` })
+    .from(automations)
+    .where(eq(automations.groupId, groupId))
+    .limit(1)
+  if (automation) return "an automation"
   return null
 }

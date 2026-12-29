@@ -91,6 +91,10 @@ export const customerDataExportSchema = z.object({
       createdAt: at,
     }),
   ),
+  automationMessages: z.array(
+    z.object({ automation: z.string(), subject: z.string(), sentAt: at }),
+  ),
+  viewedProducts: z.array(z.object({ productId: z.string(), viewedAt: at })),
   favourites: z.array(
     z.object({ productId: z.string(), variantId: z.string().nullable(), createdAt: at }),
   ),

@@ -1,5 +1,5 @@
 import { contract } from "@openmers/contract"
-import { recordVisit, resolveMarketingLink } from "@openmers/core"
+import { recordProductView, recordVisit, resolveMarketingLink } from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput } from "../../rpc/shopRoute"
@@ -9,8 +9,18 @@ export const visitsRoutes = new Hono<RpcEnv>()
   .use(shopContext)
   .post("/record", shopInput(contract.shop.visits.record), async (c) => {
     const { platform, ctx } = c.var.rpc
-    const input = c.req.valid("json")
-    await recordVisit(platform, { ...input, channel: ctx.channel, client: c.var.client }, ctx.now)
+    const { item, ...input } = c.req.valid("json")
+    const { customer } = c.var.rpc
+    await Promise.all([
+      recordVisit(platform, { ...input, channel: ctx.channel, client: c.var.client }, ctx.now),
+      item && customer
+        ? recordProductView(
+            platform,
+            { customerId: customer.id, channelId: ctx.channel.id, item },
+            ctx.now,
+          )
+        : undefined,
+    ])
     return c.json({ ok: true as const }, 200)
   })
   .post("/link", shopInput(contract.shop.visits.link), async (c) => {

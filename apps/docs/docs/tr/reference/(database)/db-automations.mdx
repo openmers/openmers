@@ -1,0 +1,91 @@
+---
+title: "Tablolar: Otomasyonlar"
+description: "automation_messages, automation_runs, automation_sends, automations, customer_product_views"
+sidebar:
+  label: "Otomasyonlar"
+---
+
+## automation_messages
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `automation_id` | integer | → `automations.id` |  |
+| `position` | integer |  |  |
+| `channel` | text |  | `email`, `whatsapp` |
+| `active` | integer | varsayılanı var |  |
+| `wait_hours` | integer |  |  |
+| `order_number` | integer | boş olabilir | only when the order that started it was the customer's first, second … |
+| `unless_ordered` | integer | varsayılanı var | only while the customer has not ordered since it started |
+| `subject` | text |  |  |
+| `preview_text` | text | varsayılanı var |  |
+| `blocks` | json |  |  |
+
+**Dizinler**
+
+- `automation_messages_public_id_uq`: `public_id` (tek)
+- `automation_messages_automation_idx`: `automation_id`, `position`
+
+## automation_runs
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `automation_id` | integer | → `automations.id` |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `anchor` | integer |  | 0: once ever. Otherwise what tells one start from another: an order's time, a cart, a year |
+| `about` | text | boş olabilir | public id of the order, cart or product it is about |
+| `started_at` | integer |  |  |
+| `step` | integer | varsayılanı var | messages already dealt with |
+| `next_at` | integer | boş olabilir | null once finished |
+
+**Dizinler**
+
+- `automation_runs_start_uq`: `automation_id`, `customer_id`, `anchor` (tek)
+- `automation_runs_due_idx`: `next_at`
+- `automation_runs_customer_idx`: `customer_id`
+
+## automation_sends
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `message_id` | integer | anahtar, → `automation_messages.id` |  |
+| `run_id` | integer | anahtar, → `automation_runs.id` |  |
+| `sent_at` | integer |  |  |
+
+**Dizinler**
+
+- `automation_sends_sent_idx`: `message_id`, `sent_at`
+
+## automations
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text |  |  |
+| `trigger` | text |  | `subscribed`, `order_placed`, `cart_abandoned`, `checkout_abandoned`, `product_viewed`, `group_joined`, `birthday` |
+| `group_id` | integer | boş olabilir | `customer_groups.id` for `group_joined`; no reference, a deleted group just starts nobody |
+| `enabled_at` | integer | boş olabilir | null while off; nobody whose turn came before it gets a message |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `automations_public_id_uq`: `public_id` (tek)
+- `automations_channel_idx`: `channel_id`
+
+## customer_product_views
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `customer_id` | integer | anahtar, → `customers.id` |  |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `product_id` | integer | → `products.id` |  |
+| `viewed_at` | integer |  |  |
+
+**Dizinler**
+
+- `customer_product_views_viewed_idx`: `channel_id`, `viewed_at`

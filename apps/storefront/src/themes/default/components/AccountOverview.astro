@@ -57,6 +57,22 @@ const { customer, accountPath, ordersPath, addressesPath, companyPath, quickOrde
     maxlength={100}
     value={customer.lastName}
   />
+  {customer.birthDate !== null && (
+    <>
+      <Label for="birthDate">{m.birth_date()}</Label>
+      <Input
+        id="birthDate"
+        name="birthDate"
+        type="date"
+        autocomplete="bday"
+        min="1900-01-01"
+        max={new Date().toISOString().slice(0, 10)}
+        value={customer.birthDate}
+        aria-describedby="birthDate-hint"
+      />
+      <p id="birthDate-hint" class="text-sm text-muted-foreground">{m.birth_date_hint()}</p>
+    </>
+  )}
   <Button type="submit" class="mt-2">{m.save_name()}</Button>
 </Card>
 

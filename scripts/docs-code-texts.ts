@@ -54,8 +54,8 @@ export const CORE: Record<string, string> = {
     "Documents | Belgeler | Invoices, slips and their templates. | Faturalar, fişler ve şablonları.",
   draftOrders:
     "Draft orders | Taslak siparişler | Orders that staff prepare for a customer. | Ekibin müşteri için hazırladığı siparişler.",
-  emailAutomations:
-    "E-mail automations | E-posta otomasyonları | Mails that follow something a customer did. | Müşterinin bir davranışını izleyen postalar.",
+  automations:
+    "Automations | Otomasyonlar | Marketing messages that follow something a customer did. | Müşterinin bir davranışını izleyen pazarlama mesajları.",
   emailCampaigns:
     "E-mail campaigns | E-posta kampanyaları | Newsletters and their results. | Bültenler ve sonuçları.",
   emailConfirm:
@@ -153,7 +153,7 @@ export const TABLES: Record<string, string> = {
   documents: "Documents | Belgeler",
   "document-templates": "Document templates | Belge şablonları",
   "draft-orders": "Draft orders | Taslak siparişler",
-  "email-automations": "E-mail automations | E-posta otomasyonları",
+  automations: "Automations | Otomasyonlar",
   "email-campaigns": "E-mail campaigns | E-posta kampanyaları",
   events: "Events and jobs | Olaylar ve işler",
   "field-definitions": "Custom fields | Özel alanlar",

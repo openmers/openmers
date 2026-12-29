@@ -88,6 +88,7 @@ export {
   CatalogIndexError,
   type CatalogPage,
   PAGE_MAX as CATALOG_PAGE_MAX,
+  toCard,
 } from "./queries/shared"
 export {
   SITEMAP_DEFAULT,

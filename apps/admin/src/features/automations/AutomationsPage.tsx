@@ -1,9 +1,7 @@
 import {
   Alert,
-  Button,
   buttonVariants,
   Container,
-  Heading,
   Skeleton,
   StatusBadge,
   Table,
@@ -14,139 +12,131 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
+import { Zap } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { useState } from "react"
+import { LinkRow, LinkRows } from "../../components/LinkRows"
+import { EmptyCard, SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { AutomationForm } from "./AutomationForm"
-import { AUTOMATION_KINDS, type Automation, waitText } from "./automationKinds"
+import { FiguresBar, rateText, salesText } from "./FiguresBar"
+import { type Automation, TRIGGERS } from "./triggers"
 
-/** E-mails that go out by themselves: the shop's own texts, and the two that have their own settings. */
+/** Promotions → Automations: messages that go out by themselves, and what they brought. */
 export function AutomationsPage() {
   const { can } = usePermissions()
-  const settings = can("settings:read")
-  const query = useQuery(rpc.admin.automations.list.queryOptions())
-  const cart = useQuery({ ...rpc.admin.carts.reminder.get.queryOptions(), enabled: settings })
+  const query = useQuery(rpc.admin.automations.list.queryOptions({ input: {} }))
   const stock = useQuery({
     ...rpc.admin.backInStock.settings.get.queryOptions(),
-    enabled: settings,
+    enabled: can("settings:read"),
   })
-  const [editing, setEditing] = useState<Automation["kind"]>()
-
-  if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24 w-full" />
-  const { items } = query.data
-  const edited = items.find((item) => item.kind === editing)
-  if (edited) return <AutomationForm automation={edited} onClose={() => setEditing(undefined)} />
-
+  const items = query.data?.items ?? []
+  const create = can("customers:write") ? (
+    <Link to="/automations/new" className={buttonVariants({ size: "small" })}>
+      {m.aut_new()}
+    </Link>
+  ) : null
   return (
-    <Container className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Heading level="h2">{m.automations()}</Heading>
-        <Text size="small" className="text-muted-foreground">
-          {m.e_mails_that_go_out_by_themselves_when()}
-        </Text>
-      </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHeaderCell>{m.automation()}</TableHeaderCell>
-            <TableHeaderCell>{m.when()}</TableHeaderCell>
-            <TableHeaderCell>{m.status()}</TableHeaderCell>
-            <TableHeaderCell className="text-end">{m.sent()}</TableHeaderCell>
-            <TableHeaderCell />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {items.map((item) => (
-            <Row
-              key={item.kind}
-              name={AUTOMATION_KINDS[item.kind].name}
-              description={AUTOMATION_KINDS[item.kind].description}
-              when={waitText(item)}
-              enabled={item.enabled}
-              sent={item.sentCount}
-            >
-              {can("customers:write") ? (
-                <Button
-                  type="button"
-                  size="small"
-                  variant="secondary"
-                  aria-label={m.edit_2({ name: AUTOMATION_KINDS[item.kind].name })}
-                  onClick={() => setEditing(item.kind)}
-                >
-                  {m.edit()}
-                </Button>
-              ) : null}
-            </Row>
-          ))}
-          {cart.data ? (
-            <Row
-              name={m.remind_of_an_abandoned_cart()}
-              description={m.to_customers_who_left_something_in_their_cart()}
-              when={m.hours_after_the_cart_was_last_changed({ delayHours: cart.data.delayHours })}
-              enabled={cart.data.enabled}
-            >
-              <Link
-                to="/settings/cart-reminder"
-                className={buttonVariants({ size: "small", variant: "secondary" })}
-              >
-                {m.settings()}
-              </Link>
-            </Row>
-          ) : null}
-          {stock.data ? (
-            <Row
-              name={m.say_that_a_product_is_back()}
-              description={m.to_shoppers_who_asked_to_be_told()}
-              when={m.when_it_is_in_stock_again()}
-              enabled={stock.data.enabled}
-            >
-              <Link
-                to="/settings/back-in-stock"
-                className={buttonVariants({ size: "small", variant: "secondary" })}
-              >
-                {m.settings()}
-              </Link>
-            </Row>
-          ) : null}
-        </TableBody>
-      </Table>
-    </Container>
+    <SettingsPage
+      title={m.automations()}
+      hint={m.e_mails_that_go_out_by_themselves_when()}
+      action={items.length > 0 ? create : null}
+      wide
+    >
+      {query.error ? (
+        <Alert variant="error">{toApiError(query.error).message}</Alert>
+      ) : !query.data ? (
+        <Skeleton className="h-48 w-full" />
+      ) : items.length === 0 ? (
+        <EmptyCard icon={Zap} title={m.aut_none()} description={m.aut_none_hint()}>
+          {create}
+        </EmptyCard>
+      ) : (
+        <Results items={items} />
+      )}
+      {stock.data ? (
+        <LinkRows>
+          <LinkRow
+            link={{ to: "/settings/back-in-stock" }}
+            title={m.say_that_a_product_is_back()}
+            hint={m.to_shoppers_who_asked_to_be_told()}
+            end={<OnBadge on={stock.data.enabled} />}
+          />
+        </LinkRows>
+      ) : null}
+    </SettingsPage>
   )
 }
 
-function Row(props: {
-  name: string
-  description: string
-  when: string
-  enabled: boolean
-  sent?: number
-  children: React.ReactNode
-}) {
+export function OnBadge({ on }: { on: boolean }) {
+  return <StatusBadge color={on ? "green" : "grey"}>{on ? m.on() : m.off()}</StatusBadge>
+}
+
+function Results({ items }: { items: Automation[] }) {
+  const sales = new Map<string, number>()
+  for (const { figures } of items)
+    for (const { currency, amount } of figures.sales)
+      sales.set(currency, (sales.get(currency) ?? 0) + amount)
+  const sum = (key: "sent" | "clicks" | "orders") =>
+    items.reduce((total, { figures }) => total + figures[key], 0)
   return (
-    <TableRow>
-      <TableCell>
-        <div className="flex flex-col py-2">
-          <Text size="small" weight="plus">
-            {props.name}
-          </Text>
-          <Text size="small" className="text-muted-foreground">
-            {props.description}
-          </Text>
-        </div>
-      </TableCell>
-      <TableCell>{props.when}</TableCell>
-      <TableCell>
-        <StatusBadge color={props.enabled ? "green" : "grey"}>
-          {props.enabled ? m.on() : m.off()}
-        </StatusBadge>
-      </TableCell>
-      <TableCell className="text-end tabular-nums">{props.sent ?? "—"}</TableCell>
-      <TableCell className="text-end">{props.children}</TableCell>
-    </TableRow>
+    <div className="flex flex-col gap-4">
+      <Text size="small" className="text-muted-foreground">
+        {m.last_30_days()}
+      </Text>
+      <FiguresBar
+        figures={{
+          sent: sum("sent"),
+          clicks: sum("clicks"),
+          orders: sum("orders"),
+          sales: [...sales].map(([currency, amount]) => ({ currency, amount })),
+        }}
+      />
+      <Container>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHeaderCell>{m.automation()}</TableHeaderCell>
+              <TableHeaderCell>{m.status()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.sent()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.aut_click_rate()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.orders()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.aut_sales()}</TableHeaderCell>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {items.map(({ id, name, trigger, enabled, figures, messages }) => (
+              <TableRow key={id}>
+                <TableCell>
+                  <div className="flex flex-col py-2">
+                    <Link
+                      to="/automations/$automationId"
+                      params={{ automationId: id }}
+                      className="font-medium hover:underline"
+                    >
+                      {name}
+                    </Link>
+                    <Text size="small" className="text-muted-foreground">
+                      {TRIGGERS[trigger].label} · {m.aut_messages({ count: messages.length })}
+                    </Text>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <OnBadge on={enabled} />
+                </TableCell>
+                <TableCell className="text-end tabular-nums">{figures.sent}</TableCell>
+                <TableCell className="text-end tabular-nums">
+                  {rateText(figures.clicks, figures.sent)}
+                </TableCell>
+                <TableCell className="text-end tabular-nums">{figures.orders}</TableCell>
+                <TableCell className="text-end tabular-nums">{salesText(figures)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Container>
+    </div>
   )
 }

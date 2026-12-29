@@ -290,7 +290,7 @@
   "reviews": "التقييمات",
   "role": "الدور",
   "save_address": "حفظ العنوان",
-  "save_name": "حفظ الاسم",
+  "save_name": "حفظ",
   "save_new_password": "حفظ كلمة المرور الجديدة",
   "save_preference": "حفظ التفضيل",
   "save_shipping": "حفظ الشحن",
@@ -422,8 +422,8 @@
   "your_current_password_is_incorrect": "كلمة المرور الحالية غير صحيحة.",
   "your_email_is_verified_please_sign_in": "تم التحقق من بريدك الإلكتروني. سجّل الدخول من فضلك.",
   "your_marketing_e_mail_preference_was_saved": "تم حفظ تفضيل الرسائل التسويقية.",
-  "your_name": "اسمك",
-  "your_name_was_saved": "تم حفظ اسمك.",
+  "your_name": "بياناتك",
+  "your_name_was_saved": "تم حفظ بياناتك.",
   "your_order_could_not_be_placed_please_try": "تعذّر تأكيد طلبك. حاول مرة أخرى.",
   "thank_you_we_have_received_your_order": "شكرًا لك! استلمنا طلبك.",
   "your_order_has_been_cancelled": "تم إلغاء طلبك.",
@@ -597,5 +597,7 @@
   "card_details_follow_on_a_secure_page": "تُدخل بيانات بطاقتك في صفحة آمنة بعد هذه الخطوة.",
   "add_an_order_note": "أضف ملاحظة للطلب",
   "sample_product": "منتج تجريبي",
-  "country_of_the_phone_number": "بلد رقم الهاتف"
+  "country_of_the_phone_number": "بلد رقم الهاتف",
+  "birth_date": "تاريخ ميلادك (اختياري)",
+  "birth_date_hint": "نستخدمه فقط لنرسل لك شيئاً في ذلك اليوم إذا وافقت على الرسائل."
 }

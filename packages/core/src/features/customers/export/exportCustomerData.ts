@@ -4,17 +4,16 @@ import {
   customers,
   orderLines,
   orders,
-  products,
-  productVariants,
   returns,
-  wishlistItems,
 } from "@openmers/db"
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { exportCustomerBackInStock } from "../../backInStock"
 import { exportCustomerReviews } from "../../reviews"
 import { listAccountAddresses } from "../account/getAccount"
+import { exportAutomationTraces } from "../automationTraces"
 import { COMMERCE_EXPORT_LIMITS, exportCommerceSections, reservationView } from "./exportCommerce"
+import { exportFavourites } from "./exportFavourites"
 import { exportLedgerSections, LEDGER_EXPORT_LIMITS } from "./exportLedger"
 
 /** Row caps per section; a capped section is named in `truncated`. */
@@ -26,6 +25,7 @@ export const CUSTOMER_EXPORT_LIMITS = {
   favourites: 500,
   reviews: 500,
   backInStock: 500,
+  automationMessages: 500,
   ...LEDGER_EXPORT_LIMITS,
   ...COMMERCE_EXPORT_LIMITS,
 } as const
@@ -79,6 +79,7 @@ export async function exportCustomerData(
     favouriteRows,
     reviewRows,
     backInStockRows,
+    traces,
     [storeCreditRows, giftCardRows, couponUsageRows, companyRows],
     [entitlementRows, documentRows, cartRows, cartLineRows, reservationRows],
   ] = await Promise.all([
@@ -169,20 +170,15 @@ export async function exportCustomerData(
       .where(eq(consents.customerId, customerId))
       .orderBy(desc(consents.createdAt), desc(consents.id))
       .limit(CUSTOMER_EXPORT_LIMITS.consents + 1),
-    db
-      .select({
-        productId: products.publicId,
-        variantId: productVariants.publicId,
-        createdAt: wishlistItems.createdAt,
-      })
-      .from(wishlistItems)
-      .innerJoin(products, eq(products.id, wishlistItems.productId))
-      .leftJoin(productVariants, eq(productVariants.id, wishlistItems.variantId))
-      .where(and(eq(wishlistItems.customerId, customerId), eq(wishlistItems.channelId, channelId)))
-      .orderBy(desc(wishlistItems.createdAt), desc(wishlistItems.id))
-      .limit(CUSTOMER_EXPORT_LIMITS.favourites + 1),
+    exportFavourites(db, customerId, channelId, CUSTOMER_EXPORT_LIMITS.favourites + 1),
     exportCustomerReviews(db, customerId, CUSTOMER_EXPORT_LIMITS.reviews + 1),
     exportCustomerBackInStock(db, customerId, channelId, CUSTOMER_EXPORT_LIMITS.backInStock + 1),
+    exportAutomationTraces(
+      db,
+      customerId,
+      channelId,
+      CUSTOMER_EXPORT_LIMITS.automationMessages + 1,
+    ),
     exportLedgerSections(db, customerId, profile.email),
     exportCommerceSections(db, customerId, profile.email),
   ])
@@ -226,6 +222,8 @@ export async function exportCustomerData(
     favourites: cap("favourites", favouriteRows),
     reviews: cap("reviews", reviewRows),
     backInStock: cap("backInStock", backInStockRows),
+    automationMessages: cap("automationMessages", traces.messages),
+    viewedProducts: traces.viewedProducts,
     storeCredit: cap("storeCredit", storeCreditRows),
     giftCards: cap("giftCards", giftCardRows),
     couponUsage: cap("couponUsage", couponUsageRows),

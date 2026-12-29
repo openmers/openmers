@@ -1,0 +1,91 @@
+---
+title: "Tables: Automations"
+description: "automation_messages, automation_runs, automation_sends, automations, customer_product_views"
+sidebar:
+  label: "Automations"
+---
+
+## automation_messages
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `automation_id` | integer | → `automations.id` |  |
+| `position` | integer |  |  |
+| `channel` | text |  | `email`, `whatsapp` |
+| `active` | integer | has a default |  |
+| `wait_hours` | integer |  |  |
+| `order_number` | integer | may be empty | only when the order that started it was the customer's first, second … |
+| `unless_ordered` | integer | has a default | only while the customer has not ordered since it started |
+| `subject` | text |  |  |
+| `preview_text` | text | has a default |  |
+| `blocks` | json |  |  |
+
+**Indexes**
+
+- `automation_messages_public_id_uq`: `public_id` (unique)
+- `automation_messages_automation_idx`: `automation_id`, `position`
+
+## automation_runs
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `automation_id` | integer | → `automations.id` |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `anchor` | integer |  | 0: once ever. Otherwise what tells one start from another: an order's time, a cart, a year |
+| `about` | text | may be empty | public id of the order, cart or product it is about |
+| `started_at` | integer |  |  |
+| `step` | integer | has a default | messages already dealt with |
+| `next_at` | integer | may be empty | null once finished |
+
+**Indexes**
+
+- `automation_runs_start_uq`: `automation_id`, `customer_id`, `anchor` (unique)
+- `automation_runs_due_idx`: `next_at`
+- `automation_runs_customer_idx`: `customer_id`
+
+## automation_sends
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `message_id` | integer | key, → `automation_messages.id` |  |
+| `run_id` | integer | key, → `automation_runs.id` |  |
+| `sent_at` | integer |  |  |
+
+**Indexes**
+
+- `automation_sends_sent_idx`: `message_id`, `sent_at`
+
+## automations
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `name` | text |  |  |
+| `trigger` | text |  | `subscribed`, `order_placed`, `cart_abandoned`, `checkout_abandoned`, `product_viewed`, `group_joined`, `birthday` |
+| `group_id` | integer | may be empty | `customer_groups.id` for `group_joined`; no reference, a deleted group just starts nobody |
+| `enabled_at` | integer | may be empty | null while off; nobody whose turn came before it gets a message |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `automations_public_id_uq`: `public_id` (unique)
+- `automations_channel_idx`: `channel_id`
+
+## customer_product_views
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `customer_id` | integer | key, → `customers.id` |  |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `product_id` | integer | → `products.id` |  |
+| `viewed_at` | integer |  |  |
+
+**Indexes**
+
+- `customer_product_views_viewed_idx`: `channel_id`, `viewed_at`

@@ -3,10 +3,9 @@ import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
 
-// Per-channel cart settings: one reminder e-mail for an abandoned cart, off by default.
+// Per-channel cart settings: when a cart counts as abandoned. Reminders go out by an automation.
 
 export const cartReminderSettingsSchema = z.object({
-  enabled: z.boolean(),
   delayHours: z.number().int().min(1).max(168),
 })
 
@@ -20,7 +19,7 @@ export const adminCartsReminderUpdate = adminProcedure("settings:write")
     agentTool({
       risk: "write",
       summary:
-        "Turn the abandoned-cart reminder e-mail on or off for the current channel and set its delay in hours.",
+        "Set after how many hours a cart counts as abandoned. To remind customers by themselves, create an automation from the template cart.",
     }),
   )
   .input(cartReminderSettingsSchema.partial())

@@ -1,0 +1,235 @@
+---
+title: "Çekirdek: Otomasyonlar"
+description: "Müşterinin bir davranışını izleyen pazarlama mesajları."
+sidebar:
+  label: "Otomasyonlar"
+---
+
+```ts
+import { getAutomation } from "@openmers/core"
+```
+
+## İşlevler
+
+### automationTemplates
+
+The ready automations: names in the reader's language, messages in the shop's.
+
+```ts
+function automationTemplates(lang: string, shopLang: string): AutomationTemplate[];
+```
+
+### createAutomation
+
+Writes an automation down, turned off.
+
+```ts
+function createAutomation(ctx: AutomationCtx, input: NewAutomation): Promise<Automation>;
+```
+
+### deleteAutomation
+
+Gone with its messages and figures; what waits to go out of it no longer does.
+
+```ts
+function deleteAutomation(ctx: AutomationCtx, id: string): Promise<void>;
+```
+
+### duplicateAutomation
+
+```ts
+function duplicateAutomation(ctx: AutomationCtx, id: string): Promise<Automation>;
+```
+
+### getAutomation
+
+```ts
+function getAutomation(p: P, channelId: number, id: string, range: Range): Promise<Automation>;
+```
+
+### recordProductView
+
+Remembers the product a signed-in customer opened last. Only where an automation that is on writes about it, and only for customers who agreed to marketing e-mail; `item` is a product or a variant.
+
+```ts
+function recordProductView(p: Pick<Platform, "db" | "atomic">, view: {
+  customerId: number;
+  channelId: number;
+  item: string;
+}, now: number): Promise<void>;
+```
+
+### renderMessage
+
+Parts as they would arrive, in the shop's layout, with products standing for the customer's own.
+
+```ts
+function renderMessage(p: Pick<Platform, "db" | "batch" | "storage">, channelId: number, blocks: readonly MessageBlock[], urls: DeliveryOptions["urls"]): Promise<string>;
+```
+
+### runAutomations
+
+Starts and moves on every automation; the messages go to the outbox. Returns how many.
+
+```ts
+function runAutomations(p: P, now: number): Promise<number>;
+```
+
+### sendAutomationTest
+
+One saved message to one address of the admin's own.
+
+```ts
+function sendAutomationTest(ctx: AutomationCtx, input: {
+  id: string;
+  message: string;
+  recipient: string;
+}): Promise<{
+  status: "sent" | "failed";
+  error?: string;
+}>;
+```
+
+### updateAutomation
+
+Changes an automation. Turning it on starts from now: whoever's turn already passed is left alone. Turning it off also ends the way of everybody who is waiting for a next message.
+
+```ts
+function updateAutomation(ctx: AutomationCtx, id: string, patch: AutomationPatch): Promise<Automation>;
+```
+
+## Hatalar ve sınıflar
+
+### AutomationError
+
+```ts
+class AutomationError extends DomainError<keyof typeof STATUS> {
+  readonly code: keyof typeof STATUS;
+  constructor(code: keyof typeof STATUS, message: string);
+}
+```
+
+## Değerler
+
+### AUTOMATION_DAYS
+
+```ts
+const AUTOMATION_DAYS = 30;
+```
+
+### AUTOMATION_SEND_EVENT
+
+```ts
+const AUTOMATION_SEND_EVENT = "automation.send";
+```
+
+### createAutomationHandlers
+
+```ts
+const createAutomationHandlers: (delivery: DeliveryOptions) => JobHandlers;
+```
+
+### listAutomations
+
+The shop's automations, the newest first, with what they brought in the last `days` days.
+
+```ts
+const listAutomations: (p: P, channelId: number, range: Range) => Promise<Automation[]>;
+```
+
+## Türler
+
+### Automation
+
+```ts
+type Automation = {
+  id: string;
+  name: string;
+  trigger: AutomationTrigger;
+  /** Customer group of `group_joined`; `name` is null once it was deleted. */
+  group: {
+    id: string;
+    name: string | null;
+  } | null;
+  enabled: boolean;
+  messages: AutomationMessage[];
+  figures: AutomationFigures;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### AutomationCtx
+
+```ts
+type AutomationCtx = {
+  platform: Platform;
+  channelId: number;
+  now: number;
+  delivery: DeliveryOptions;
+  actor: CtxActor;
+  requestId?: string;
+};
+```
+
+### AutomationPatch
+
+```ts
+type AutomationPatch = {
+  name?: string;
+  enabled?: boolean;
+  group?: string | null;
+  /** All messages in their order; one left out is deleted. */
+  messages?: MessageInput[];
+};
+```
+
+### AutomationTemplate
+
+```ts
+type AutomationTemplate = {
+  key: string;
+  category: "recover" | "welcome" | "purchase" | "appreciation";
+  name: string;
+  about: string;
+  trigger: AutomationTrigger;
+  messages: MessageInput[];
+};
+```
+
+### AutomationTrigger
+
+```ts
+type AutomationTrigger = (typeof automationTriggers)[number];
+```
+
+### MessageInput
+
+One message as it is written; the wait counts from the message before it, or from the start.
+
+```ts
+type MessageInput = {
+  /** A message that is already there; without one it is new. */
+  id?: string;
+  channel: MessageChannel;
+  active: boolean;
+  waitHours: number;
+  orderNumber: number | null;
+  unlessOrdered: boolean;
+  subject: string;
+  previewText: string;
+  blocks: MessageBlock[];
+};
+```
+
+### NewAutomation
+
+```ts
+type NewAutomation = {
+  name: string;
+  trigger: AutomationTrigger;
+  /** Public id of the customer group `group_joined` waits at. */
+  group?: string | null;
+  messages: MessageInput[];
+};
+```

@@ -14,7 +14,7 @@ import type { ShopClient } from "./api"
 
 // Overview forms of the signed-in customer: name and password. Same redirect-code contract as `account.ts`.
 
-/** Saves the name; a stale form (`version` moved) gets the generic error and a reload shows fresh data. */
+/** Saves the name, and the birthday where the shop asks for it; a stale form (`version` moved) gets the generic error and a reload shows fresh data. */
 export async function runUpdateProfile(
   formData: FormData,
   api: ShopClient,
@@ -24,11 +24,13 @@ export async function runUpdateProfile(
   const rawVersion = field(formData, "version")
   const version = /^\d+$/.test(rawVersion) ? Number(rawVersion) : Number.NaN
   if (!Number.isSafeInteger(version)) return withError(page, ACCOUNT_ERROR.requestFailed)
+  const birthDate = formData.has("birthDate") ? field(formData, "birthDate") || null : undefined
   try {
     await api.account.updateProfile({
       version,
       firstName: field(formData, "firstName"),
       lastName: field(formData, "lastName"),
+      ...(birthDate === undefined ? {} : { birthDate }),
     })
   } catch {
     return withError(page, ACCOUNT_ERROR.requestFailed)

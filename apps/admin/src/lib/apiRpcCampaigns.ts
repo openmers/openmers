@@ -6,7 +6,13 @@ export const campaignsRpc = {
   automations: {
     key: () => [["admin", "automations"]],
     list: procedure(["admin", "automations", "list"], automations.list),
+    get: procedure(["admin", "automations", "get"], automations.get),
+    templates: procedure(["admin", "automations", "templates"], automations.templates),
+    create: procedure(["admin", "automations", "create"], automations.create),
     update: procedure(["admin", "automations", "update"], automations.update),
+    duplicate: procedure(["admin", "automations", "duplicate"], automations.duplicate),
+    delete: procedure(["admin", "automations", "delete"], automations.delete),
+    render: procedure(["admin", "automations", "render"], automations.render),
     testSend: procedure(["admin", "automations", "testSend"], automations.testSend),
   },
   launches: {

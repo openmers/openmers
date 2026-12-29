@@ -5,7 +5,7 @@ sidebar:
   label: "Ajan araçları"
 ---
 
-[Asistan](/agent) ve [MCP ile bağlanan ajanlar](/agent/mcp) bu 472 araçla çalışır. `read` ve `write` türündekiler hemen çalışır. `destructive`, `money` ve `external` türündekiler bir kişinin onayını bekler. Açıklamalar modelin okuduğu metnin aynısıdır, bu yüzden İngilizcedir.
+[Asistan](/agent) ve [MCP ile bağlanan ajanlar](/agent/mcp) bu 477 araçla çalışır. `read` ve `write` türündekiler hemen çalışır. `destructive`, `money` ve `external` türündekiler bir kişinin onayını bekler. Açıklamalar modelin okuduğu metnin aynısıdır, bu yüzden İngilizcedir.
 
 ## Admins
 
@@ -80,9 +80,14 @@ sidebar:
 
 | Araç | Risk | Yetki | Ne yapar |
 | --- | --- | --- | --- |
-| `automations_list` | read | `customers:read` | List the automatic marketing e-mails (welcome, thanks for the first order, invitation to a second order, win back) with their text, wait and how many were sent. |
-| `automations_update` | destructive | `customers:write` | Turn an automatic marketing e-mail on or off, or change its wait, subject or body (simple HTML). While on it mails customers by itself; only those whose turn comes after it was turned on. |
-| `automations_testSend` | external | `customers:write` | Send an automatic marketing e-mail to the signed-in admin only, to see it. |
+| `automations_list` | read | `customers:read` | List the shop's marketing automations with their messages and what they brought: sent, clicks, orders, sales. |
+| `automations_get` | read | `customers:read` | Read one automation with its messages and figures. |
+| `automations_templates` | read | `customers:read` | Ready automations to start from: abandoned cart, checkout and product, welcome, thank-you, second order, win back, best customers, birthday. Use the `key` in automations_create. |
+| `automations_create` | write | `customers:write` | Create an automation, turned off. Give the `template` it starts from, or `name`, `trigger` and `messages`. Each message is built from blocks and waits `waitHours` after the one before it. A template with a discount needs the code of a promotion before it can be turned on. |
+| `automations_update` | destructive | `customers:write` | Rename an automation, turn it on or off, or replace its messages (send all of them, each known one with its `id`; one left out is deleted). While on it writes to customers by itself, only to those whose turn comes after it was turned on. |
+| `automations_duplicate` | write | `customers:write` | Copy an automation; the copy is turned off. |
+| `automations_delete` | destructive | `customers:write` | Delete an automation, its messages and figures. |
+| `automations_testSend` | external | `customers:write` | Send one saved message of an automation to the signed-in admin only, to see it. |
 
 ## Back in stock
 
@@ -124,7 +129,7 @@ sidebar:
 | `carts_abandonedList` | read | `customers:read` | List the current channel's abandoned carts (idle for the reminder delay) with their products, newest first. |
 | `carts_remind` | write | `customers:write` | E-mail the owner of one abandoned cart a reminder now; only when `canRemind` is true in the list. |
 | `carts_reminder_get` | read | `settings:read` | Read the current channel's cart reminder settings. |
-| `carts_reminder_update` | write | `settings:write` | Turn the abandoned-cart reminder e-mail on or off for the current channel and set its delay in hours. |
+| `carts_reminder_update` | write | `settings:write` | Set after how many hours a cart counts as abandoned. To remind customers by themselves, create an automation from the template cart. |
 
 ## Channels
 

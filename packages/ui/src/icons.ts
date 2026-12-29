@@ -12,6 +12,7 @@ export {
   Blocks,
   BookOpen,
   Building2,
+  Cake,
   Calendar,
   CalendarClock,
   Camera,
@@ -63,6 +64,7 @@ export {
   Menu,
   MessageCircle,
   Minus,
+  MousePointerClick,
   Newspaper,
   Package,
   Palette,
@@ -76,6 +78,7 @@ export {
   Send,
   Settings,
   ShieldCheck,
+  ShoppingBag,
   ShoppingCart,
   Shuffle,
   SlidersHorizontal,
@@ -90,10 +93,12 @@ export {
   Type,
   Undo2,
   UserCog,
+  UserPlus,
   Users,
   Warehouse,
   Wrench,
   X,
+  Zap,
 } from "lucide-react"
 export { ArrowLeft, ChevronLeft, ChevronRight } from "./directionalIcons"
 

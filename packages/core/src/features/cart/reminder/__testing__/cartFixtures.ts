@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3"
+import type { OutboxJob } from "../../../../jobs/types"
 
 export const NOW = 1_700_000_000_000
 export const HOUR = 3_600_000
@@ -118,4 +119,19 @@ export function cartFixtures(db: Database.Database) {
       .get(...args)
   const events = () => one("SELECT count(*) FROM outbox WHERE event = 'cart.reminder'") as number
   return { channel, customer, cart, enable, one, events, run }
+}
+
+export function lastEvent(db: Database.Database): OutboxJob {
+  const row = db
+    .prepare("SELECT id, public_id, payload FROM outbox WHERE event = 'cart.reminder' LIMIT 1")
+    .get() as { id: number; public_id: string; payload: string }
+  return {
+    id: row.id,
+    publicId: row.public_id,
+    kind: "event",
+    topic: "cart.reminder",
+    payload: JSON.parse(row.payload) as Record<string, unknown>,
+    appInstallationId: null,
+    attempts: 0,
+  }
 }

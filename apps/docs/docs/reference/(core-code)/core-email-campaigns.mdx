@@ -6,7 +6,7 @@ sidebar:
 ---
 
 ```ts
-import { alreadyMailed } from "@openmers/core"
+import { groupCondition } from "@openmers/core"
 ```
 
 ## Functions
@@ -58,6 +58,20 @@ function duplicateCampaign(p: P, ref: CampaignRef, now: number): Promise<EmailCa
 
 ```ts
 function getCampaign(p: P, ref: CampaignRef): Promise<EmailCampaignView>;
+```
+
+### groupCondition
+
+Condition on `customers` for the group; a group that is gone leaves nobody, never everybody.
+
+```ts
+function groupCondition(p: P, audience: Audience): Promise<SQL | undefined>;
+```
+
+### groupIdOf
+
+```ts
+function groupIdOf(p: P, publicId: string | null): Promise<number | null>;
 ```
 
 ### listCampaigns

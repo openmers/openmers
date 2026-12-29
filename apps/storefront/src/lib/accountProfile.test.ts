@@ -34,6 +34,16 @@ describe("account profile actions", () => {
     expect(location).toBe("/account?status=profile_updated")
   })
 
+  it("sends the birthday only when the form asked for it, empty as none", async () => {
+    const { client, account } = fakeClient()
+    await runUpdateProfile(form({ version: "3", birthDate: "1990-05-17" }), client, EN)
+    await runUpdateProfile(form({ version: "4", birthDate: "" }), client, EN)
+    expect(account.updateProfile.mock.calls.map(([input]) => input.birthDate)).toEqual([
+      "1990-05-17",
+      null,
+    ])
+  })
+
   it("refuses a missing version and reports a failed save generically", async () => {
     const { client, account } = fakeClient()
     expect(await runUpdateProfile(form({ firstName: "Ada" }), client, EN)).toBe(
@@ -81,6 +91,13 @@ describe("account profile actions", () => {
   it("prefills the profile form from the account data", () => {
     expect(
       toCustomerModel({ email: "a@b.c", firstName: "Ada", lastName: null, version: 2 }),
-    ).toEqual({ displayName: "Ada", email: "a@b.c", firstName: "Ada", lastName: "", version: 2 })
+    ).toEqual({
+      displayName: "Ada",
+      email: "a@b.c",
+      firstName: "Ada",
+      lastName: "",
+      birthDate: null,
+      version: 2,
+    })
   })
 })

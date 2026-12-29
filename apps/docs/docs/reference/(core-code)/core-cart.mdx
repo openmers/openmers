@@ -241,20 +241,9 @@ function quantityRule(min: number | null | undefined, multiple: number | null | 
 } | null;
 ```
 
-### remindAbandonedCarts
-
-Enqueues one `cart.reminder` event per abandoned cart on channels that enabled `cart.abandonedReminder.enabled`, marking `reminded_at` in the same atomic batch so a cart is never reminded twice. Returns the number of carts marked.
-
-```ts
-function remindAbandonedCarts(p: Pick<Platform, "db" | "atomic" | "batch">, input: {
-  now: number;
-  limit?: number;
-}): Promise<number>;
-```
-
 ### remindCart
 
-One reminder sent by staff for a cart of the abandoned list, whether or not automatic reminders are on. The consent rules stay the same, and a cart is not reminded twice within a day. The mark also keeps the automatic reminder away from this cart.
+One reminder sent by staff for a cart of the abandoned list, whatever automations are on. The consent rules stay the same, and a cart is not reminded twice within a day. The mark also keeps the automatic reminder away from this cart.
 
 ```ts
 function remindCart(ctx: {
@@ -376,7 +365,7 @@ class CartError extends DomainError<CartErrorCode> {
 
 ### CART_REMINDER_DEFAULTS
 
-Off by default: a reminder is marketing-adjacent, so the store opts in per channel.
+After how long without a change a cart counts as abandoned in the list of the admin.
 
 ```ts
 const CART_REMINDER_DEFAULTS: CartReminderSettings;
@@ -388,24 +377,10 @@ const CART_REMINDER_DEFAULTS: CartReminderSettings;
 const CART_REMINDER_DELAY_HOURS_KEY = "cart.abandonedReminder.delayHours";
 ```
 
-### CART_REMINDER_ENABLED_KEY
-
-```ts
-const CART_REMINDER_ENABLED_KEY = "cart.abandonedReminder.enabled";
-```
-
 ### CART_REMINDER_EVENT
 
 ```ts
 const CART_REMINDER_EVENT = "cart.reminder";
-```
-
-### CART_REMINDER_LIMIT
-
-At most this many reminders per run; keeps the atomic batch small.
-
-```ts
-const CART_REMINDER_LIMIT = 100;
 ```
 
 ### CART_TTL_MS
@@ -440,7 +415,6 @@ const QUICK_ORDER_MAX_ROWS = 500;
 
 ```ts
 const cartReminderSettingsPatchSchema: z.ZodObject<{
-  enabled: z.ZodOptional<z.ZodBoolean>;
   delayHours: z.ZodOptional<z.ZodNumber>;
 }, z.core.$strip>;
 ```
@@ -752,7 +726,6 @@ type CartPrice = PriceCandidate & {
 
 ```ts
 type CartReminderSettings = {
-  enabled: boolean;
   delayHours: number;
 };
 ```

@@ -15,6 +15,7 @@
     "./appIcon": "./src/shared/appIcon.ts",
     "./appLibraries": "./src/shared/appLibraries.ts",
     "./client": "./src/client/index.ts",
+    "./messageBlocks": "./src/shared/messageBlocks.ts",
     "./countries": "./src/shared/countries.ts",
     "./shortAddress": "./src/shared/shortAddress.ts",
     "./slug": "./src/shared/slug.ts",

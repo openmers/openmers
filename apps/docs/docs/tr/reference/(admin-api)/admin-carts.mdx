@@ -80,14 +80,13 @@ Record<string, unknown>
 
 ```ts
 {
-  enabled: boolean
   delayHours: number // 1 to 168
 }
 ```
 
 ## carts.reminder.update
 
-Turn the abandoned-cart reminder e-mail on or off for the current channel and set its delay in hours.
+Set after how many hours a cart counts as abandoned. To remind customers by themselves, create an automation from the template cart.
 
 `POST /rpc/admin/carts/reminder/update` Yetki: `settings:write`
 
@@ -95,7 +94,6 @@ Turn the abandoned-cart reminder e-mail on or off for the current channel and se
 
 ```ts
 {
-  enabled?: boolean
   delayHours?: number // 1 to 168
 }
 ```

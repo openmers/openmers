@@ -627,6 +627,15 @@ Export one customer's personal data (profile, addresses, orders with lines, retu
     textVersion: string | null
     createdAt: number
   }[]
+  automationMessages: {
+    automation: string
+    subject: string
+    sentAt: number
+  }[]
+  viewedProducts: {
+    productId: string
+    viewedAt: number
+  }[]
   favourites: {
     productId: string
     variantId: string | null

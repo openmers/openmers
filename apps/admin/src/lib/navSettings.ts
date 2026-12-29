@@ -161,7 +161,7 @@ export const coreSettingsNavItems: NavItem[] = [
   },
   {
     to: "/settings/cart-reminder",
-    label: m.abandoned_cart_reminder(),
+    label: m.abandoned_carts(),
     permission: "settings:read",
     group: m.settings(),
     icon: Send,

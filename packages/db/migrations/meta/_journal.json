@@ -841,6 +841,20 @@
       "when": 1798362741717,
       "tag": "0119_promotion-tags",
       "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "6",
+      "when": 1798581022084,
+      "tag": "0120_automations",
+      "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "6",
+      "when": 1798581024015,
+      "tag": "0121_drop-email-automations",
+      "breakpoints": true
     }
   ]
 }

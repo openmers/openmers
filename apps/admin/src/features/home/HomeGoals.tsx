@@ -27,7 +27,7 @@ const GOALS: Record<Goal["key"], { title: string; about: string; image: string }
 
 const TASKS = {
   promotion: { label: m.create_a_promotion(), to: "/promotions/new" },
-  cart_reminder: { label: m.turn_on_cart_reminders(), to: "/settings/cart-reminder" },
+  cart_reminder: { label: m.turn_on_cart_reminders(), to: "/automations" },
   welcome_mail: { label: m.turn_on_the_welcome_mail(), to: "/automations" },
   language: { label: m.add_another_language(), to: "/settings/languages" },
   market: { label: m.open_another_market(), to: "/settings/markets" },

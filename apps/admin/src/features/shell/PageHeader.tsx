@@ -1,4 +1,4 @@
-import { IconButton } from "@openmers/ui"
+import { cn, IconButton } from "@openmers/ui"
 import { ChevronLeft } from "@openmers/ui/icons"
 import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router"
 import type { ReactNode } from "react"
@@ -44,7 +44,11 @@ export function PageHeader({ embedded = false, menu }: Props) {
           {crumbs.map((crumb, index) => (
             <li
               key={`${crumb.to ?? "page"}-${crumb.label}`}
-              className="flex min-w-0 items-center gap-1.5"
+              // A phone has room for the area and the page; the pages between are one step back.
+              className={cn(
+                "flex min-w-0 items-center gap-1.5",
+                index > 0 && index < crumbs.length - 1 && "max-md:hidden",
+              )}
             >
               {index > 0 ? (
                 <span aria-hidden="true" className="text-sm text-muted-foreground">
@@ -56,7 +60,10 @@ export function PageHeader({ embedded = false, menu }: Props) {
                 <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               ) : null}
               {crumb.to ? (
-                <Link to={crumb.to} className="text-sm text-muted-foreground hover:text-foreground">
+                <Link
+                  to={crumb.to}
+                  className="truncate text-sm text-muted-foreground hover:text-foreground"
+                >
                   {crumb.label}
                 </Link>
               ) : (

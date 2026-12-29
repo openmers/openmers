@@ -7,12 +7,12 @@ import {
   sealAuditLog,
   writeAnchor,
 } from "../features/audit"
+import { runAutomations } from "../features/automations"
 import { notifyBackInStock } from "../features/backInStock"
-import { purgeExpiredCarts, remindAbandonedCarts } from "../features/cart"
+import { purgeExpiredCarts } from "../features/cart"
 import { refreshSalesRanks } from "../features/catalogIndex"
 import { reconcileJob, releaseReservationStatements, sweepExpired } from "../features/checkout"
 import { retentionSweep } from "../features/customers/deletion/retentionSweep"
-import { runEmailAutomations } from "../features/emailAutomations"
 import { withTimeout } from "../features/extend"
 import { autoCompleteDelivered } from "../features/fulfillment/jobs/autoCompleteDelivered"
 import { purgeExpired } from "../features/idempotency"
@@ -195,11 +195,8 @@ export async function runMaintenanceOnce(
     purgeExpiredCarts: await run(MAINTENANCE_TASKS.purgeExpiredCarts, () =>
       purgeExpiredCarts(platform, { now: input.now }),
     ),
-    remindAbandonedCarts: await run(MAINTENANCE_TASKS.remindAbandonedCarts, () =>
-      remindAbandonedCarts(platform, { now: input.now }),
-    ),
-    emailAutomations: await run(MAINTENANCE_TASKS.emailAutomations, () =>
-      runEmailAutomations(platform, input.now),
+    automations: await run(MAINTENANCE_TASKS.automations, () =>
+      runAutomations(platform, input.now),
     ),
     remindDuePayments: await run(MAINTENANCE_TASKS.remindDuePayments, () =>
       remindDuePayments(platform, input.now),

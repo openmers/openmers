@@ -1,3 +1,4 @@
+export { BIRTH_DATE_FIELD } from "./account/birthDate"
 export {
   type AccountAddress,
   type AccountProfile,

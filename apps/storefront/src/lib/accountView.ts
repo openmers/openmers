@@ -12,6 +12,8 @@ export type AccountCustomerModel = {
   email: string
   firstName: string
   lastName: string
+  /** `null` where the shop does not ask for it. */
+  birthDate: string | null
   /** Customer row version the profile form sends back. */
   version: number
 }
@@ -76,7 +78,7 @@ const STATUS_MESSAGES: Record<string, string> = {
   deletion_requested: "Your account is scheduled for deletion.",
   deletion_cancelled: "Account deletion cancelled.",
   favourite_removed: "Favourite removed.",
-  profile_updated: "Your name was saved.",
+  profile_updated: "Your details were saved.",
   password_changed: "Your password was changed. Other devices were signed out.",
   gift_card_redeemed: "Gift card redeemed. Your store credit balance is updated.",
   consent_updated: "Your marketing e-mail preference was saved.",
@@ -115,6 +117,7 @@ export function toCustomerModel(profile: {
   email: string
   firstName: string | null
   lastName: string | null
+  birthDate?: string | null
   version: number
 }): AccountCustomerModel {
   const name = [profile.firstName, profile.lastName].filter(Boolean).join(" ").trim()
@@ -123,6 +126,7 @@ export function toCustomerModel(profile: {
     email: profile.email,
     firstName: profile.firstName ?? "",
     lastName: profile.lastName ?? "",
+    birthDate: profile.birthDate === undefined ? null : (profile.birthDate ?? ""),
     version: profile.version,
   }
 }

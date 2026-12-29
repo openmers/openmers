@@ -152,21 +152,37 @@ export const shop: Scene[] = [
   },
   {
     id: "abandoned-cart",
-    from: "/settings/cart-reminder",
-    film: async ({ page, cam, button }) => {
-      await cam.click(page.locator("main").getByRole("switch").first())
-      await cam.still(page.locator("main").getByRole("switch").first())
-      await cam.click(button("save"), 1500)
+    from: "/automations/new",
+    film: async ({ page, cam, button, id, say }) => {
+      await cam.still()
+      await cam.click(
+        page.getByText(say("Recover abandoned carts", "Terk edilen sepeti geri kazan")),
+      )
+      await cam.still()
+      await cam.click(button("aut_use_template"), 1500)
+      const subject = say("You left something in your cart", "Sepetinizde ürün kaldı")
+      await cam.click(page.getByRole("link", { name: subject }).first())
+      await cam.still(id("message-wait"))
+      await page.goBack()
+      await cam.click(button("aut_turn_on"), 1500)
+      await cam.still()
     },
   },
   {
     id: "automation",
-    from: "/automations",
-    film: async ({ cam, button, id, t }) => {
+    from: "/automations/new",
+    film: async ({ page, cam, button, say, t }) => {
+      await cam.click(
+        page.getByText(say("Thank customers after they order", "Siparişten sonra teşekkür et")),
+      )
+      await cam.click(button("aut_use_template"), 1500)
       await cam.still()
-      await cam.click(button("edit_2", { name: t("welcome_new_subscribers") }))
-      await cam.click(id("automation-on"))
-      await cam.still(id("automation-on"))
+      const subject = say("Thank you for your order", "Siparişiniz için teşekkürler")
+      await cam.click(page.getByRole("link", { name: subject }).first())
+      await cam.click(button("block_add"), 700)
+      await cam.still(page.getByRole("menu"))
+      await cam.click(page.getByRole("menuitem", { name: t("block_products"), exact: true }))
+      await cam.still(button("block_add"))
       await cam.click(button("save"), 1500)
     },
   },

@@ -9,23 +9,16 @@ import {
   setSetting,
 } from "../../settings"
 
-export const CART_REMINDER_ENABLED_KEY = "cart.abandonedReminder.enabled"
 export const CART_REMINDER_DELAY_HOURS_KEY = "cart.abandonedReminder.delayHours"
 
-export type CartReminderSettings = { enabled: boolean; delayHours: number }
+export type CartReminderSettings = { delayHours: number }
 
-/** Off by default: a reminder is marketing-adjacent, so the store opts in per channel. */
-export const CART_REMINDER_DEFAULTS: CartReminderSettings = { enabled: false, delayHours: 24 }
+/** After how long without a change a cart counts as abandoned in the list of the admin. */
+export const CART_REMINDER_DEFAULTS: CartReminderSettings = { delayHours: 24 }
 
-const enabledSchema = z.boolean()
 const delayHoursSchema = z.number().int().min(1).max(168)
 const scopes = ["global", "channel"] as const
 
-registerSetting(CART_REMINDER_ENABLED_KEY, {
-  schema: enabledSchema,
-  default: CART_REMINDER_DEFAULTS.enabled,
-  scopes,
-})
 registerSetting(CART_REMINDER_DELAY_HOURS_KEY, {
   schema: delayHoursSchema,
   default: CART_REMINDER_DEFAULTS.delayHours,
@@ -33,7 +26,6 @@ registerSetting(CART_REMINDER_DELAY_HOURS_KEY, {
 })
 
 export const cartReminderSettingsPatchSchema = z.object({
-  enabled: enabledSchema.optional(),
   delayHours: delayHoursSchema.optional(),
 })
 
@@ -44,14 +36,10 @@ export function readCartReminderSettings(
   rows: readonly SettingRow[],
   channelId: number | null,
 ): CartReminderSettings {
-  const enabled = enabledSchema.safeParse(
-    resolveSetting(CART_REMINDER_ENABLED_KEY, rows, channelId),
-  )
   const delay = delayHoursSchema.safeParse(
     resolveSetting(CART_REMINDER_DELAY_HOURS_KEY, rows, channelId),
   )
   return {
-    enabled: enabled.data ?? CART_REMINDER_DEFAULTS.enabled,
     delayHours: delay.data ?? CART_REMINDER_DEFAULTS.delayHours,
   }
 }
@@ -74,7 +62,6 @@ export async function updateCartReminderSettings(
   actor: AuditActor,
 ): Promise<CartReminderSettings> {
   const entries: [string, unknown][] = []
-  if (patch.enabled !== undefined) entries.push([CART_REMINDER_ENABLED_KEY, patch.enabled])
   if (patch.delayHours !== undefined)
     entries.push([CART_REMINDER_DELAY_HOURS_KEY, patch.delayHours])
   for (const [key, value] of entries) {

@@ -426,6 +426,12 @@ Admin start: enqueue the first chunk.
 function startFullReindex(platform: Platform, now: number): Promise<void>;
 ```
 
+### toCard
+
+```ts
+function toCard(storage: Pick<Storage, "url">, row: Record<string, unknown>): CatalogCard;
+```
+
 ### toMatchQuery
 
 Free text → FTS5 MATCH expression: every folded token as a quoted prefix term, all required (AND). Quoting keeps user input out of the FTS5 query syntax. `null` when nothing searchable remains.

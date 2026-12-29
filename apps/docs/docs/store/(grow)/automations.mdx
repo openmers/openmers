@@ -1,56 +1,92 @@
 ---
 title: "Which e-mails can go out by themselves?"
-description: "Turn on a welcome, a thank-you, an invitation to a second order and a win-back mail, and decide when each goes out."
+description: "Win back carts, welcome subscribers and thank buyers with messages that go out by themselves, and see what each one sells."
 sidebar:
   label: "Automations"
 ---
 
-An automation writes to a customer when something happens, without you doing anything. You find them under **Promotions → Automations**. All are off at first.
+An automation writes to a customer when something happens, without you doing anything. It can send one message or several, one after the other. You find them under **Promotions → Automations**.
 
-## How do you turn one on?
+## How do you create one?
 
-![Moving picture: How do you turn on an automation](../../media/en/automation.webp)
+![Moving picture: How do you create an automation](../../media/en/automation.webp)
 
-1. Open **Promotions → Automations**.
+1. Open **Promotions → Automations** and choose **New automation**.
+2. Choose a ready one. You see its messages and how they look. Choose **Use this one**.
 
-   ![The list of automations](../../media/en/automation-1.webp)
+   ![The messages of the automation in their order](../../media/en/automation-1.webp)
 
-2. Choose **Edit** in the row.
-3. Turn on **Send this e-mail**, check the waiting time, the subject and the text.
+3. Open a message to change when it goes out, its subject and its parts. **Add part** puts in another one.
 
-   ![The welcome mail is turned on](../../media/en/automation-2.webp)
+   ![The parts a message can have](../../media/en/automation-2.webp)
+
+   ![Products are added below the text](../../media/en/automation-3.webp)
 
 4. Choose **Save**, then **Send me a test**.
+5. Go back to the automation and choose **Turn on**. Until then nothing goes out.
 
-The texts are ready to use. Change them so that they sound like you.
+**Unfinished** beside a message means that something is missing, usually the discount code. The automation cannot be turned on before that.
 
-## Which ones are there?
+## Which ones are ready?
 
-| Automation | Goes to | Waits, unless you change it |
+| Automation | Starts when a customer | Goes out |
 | --- | --- | --- |
-| Welcome new subscribers | Customers who agree to marketing e-mail for the first time | 1 hour |
-| Thank customers for their first order | Whoever placed and paid a first order | 24 hours |
-| Invite customers to a second order | Whoever still has only one order | 14 days |
-| Win customers back | Whoever has not ordered again | 60 days |
-| Remind of an abandoned cart | Whoever left something in the cart, see [Abandoned carts](/store/abandoned-carts) | 24 hours |
-| Say that a product is back | Whoever asked for it, see [Back-in-stock alerts](/store/engagement) | Goes at once |
+| Recover abandoned carts | leaves a cart | 10 hours later |
+| Recover abandoned checkouts | leaves the checkout | 10 hours later |
+| Bring back product visitors | looks at a product and puts nothing in the cart | a day later |
+| Welcome new subscribers with a series | agrees to marketing e-mail | at once, a day later, and two days after that if there is no order |
+| Welcome new subscribers with a discount | agrees to marketing e-mail | at once |
+| Thank customers after they order | places and pays an order | a day after the first order and after the second |
+| Invite to a second order | places and pays the first order | 14 days later, if there is no other order |
+| Win customers back | places and pays an order | 60 days later, if there is no other order |
+| Welcome your best customers | joins a [customer group](/store/customer-groups) you choose | at once |
+| Celebrate birthdays | has a birthday | on the day |
 
-You can set any time up to a year.
+You can change everything about them. To start from nothing, choose what starts it under **From scratch**.
+
+[Back-in-stock alerts](/store/engagement) have settings of their own, the list links to them.
+
+## What can a message contain?
+
+| Part | What it does |
+| --- | --- |
+| Text | Formatted text. It can hold the customer's name and the name of the shop. |
+| Button | Leads to a page of the shop or to any address. |
+| Picture | One from your [media](/store/media). |
+| Products | Bestsellers, the newest, a collection or products you pick. Only what can be bought at that moment is shown. |
+| Discount | A code from [Promotions](/store/promotions) with a button that puts it into the cart. |
+| Cart contents | What the customer left in the cart, or the product they looked at. |
+| Line | Separates two parts. |
+
+For a welcome discount, limit the promotion to first orders and to one use per customer.
+
+## How does the waiting time work?
+
+The first message waits from what started the automation. Each one after it waits from the message before. A message that is turned off is skipped, the ones after it still go.
+
+**Only if they have not ordered since** leaves out whoever bought something in the meantime.
 
 ## Who never gets one?
 
-- Customers who did not agree to marketing e-mail. The back-in-stock mail is the exception, because it was asked for.
+- Customers who did not agree to marketing e-mail, guests included.
 - Customers you imported do not get the welcome. They gave their permission earlier and somewhere else.
-- Nobody gets the first three twice. The win-back can come again after a later order.
+- Nobody hears about the same cart twice, or about a product they looked at more than once a week.
+- Members a group already has when you turn the automation on.
+
+## Where does the birthday come from?
+
+When you create the first birthday automation, the shop gets a [field](/store/custom-fields) for it. Customers can enter their birthday in their account, and you can enter it on the customer's page.
 
 ## Why did nobody get a mail after you turned it on?
 
 It starts with customers whose turn comes after you turn it on. If you turn on the win-back today, it does not write to everybody who left two years ago. For them, send a [campaign](/store/marketing).
 
-## How do you give a discount in one?
-
-Create a code under [Promotions](/store/promotions) and write it into the text. For a welcome discount, limit the promotion to first orders and to one use per customer.
+When you turn an automation off, whoever is still waiting for a message no longer gets one.
 
 ## How do you see whether it works?
 
-The column **Sent** counts the mails. For visitors and orders, add `utm_` names to the links as for a [campaign](/store/marketing).
+The list, each automation and each message show how many were sent, how many visits they led to and what was ordered after a visit, for the last 30 days. You do not have to add anything to the links.
+
+## Can the assistant do it?
+
+Yes. Ask the [assistant](/agent/chat) for example to create a win-back automation with a discount code, or how your welcome messages are doing.

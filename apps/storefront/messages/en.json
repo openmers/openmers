@@ -290,7 +290,7 @@
   "reviews": "Reviews",
   "role": "Role",
   "save_address": "Save address",
-  "save_name": "Save name",
+  "save_name": "Save",
   "save_new_password": "Save new password",
   "save_preference": "Save preference",
   "save_shipping": "Save shipping",
@@ -422,8 +422,8 @@
   "your_current_password_is_incorrect": "Your current password is incorrect.",
   "your_email_is_verified_please_sign_in": "Your email is verified. Please sign in.",
   "your_marketing_e_mail_preference_was_saved": "Your marketing e-mail preference was saved.",
-  "your_name": "Your name",
-  "your_name_was_saved": "Your name was saved.",
+  "your_name": "Your details",
+  "your_name_was_saved": "Your details were saved.",
   "your_order_could_not_be_placed_please_try": "Your order could not be placed. Please try again.",
   "thank_you_we_have_received_your_order": "Thank you! We have received your order.",
   "your_order_has_been_cancelled": "Your order has been cancelled.",
@@ -577,5 +577,7 @@
   "card_details_follow_on_a_secure_page": "You enter your card on a secure page after this step.",
   "add_an_order_note": "Add an order note",
   "sample_product": "Sample product",
-  "country_of_the_phone_number": "Country of the phone number"
+  "country_of_the_phone_number": "Country of the phone number",
+  "birth_date": "Birthday (optional)",
+  "birth_date_hint": "We only use it to send you something on the day, if you agreed to e-mails."
 }

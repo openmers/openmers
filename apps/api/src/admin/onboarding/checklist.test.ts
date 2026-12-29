@@ -120,10 +120,12 @@ describe("admin.onboarding.checklist", () => {
     expect(await done()).toEqual([])
     market.run("mkt_2", "Two")
     h.sqlite.write.exec(
-      `INSERT INTO email_automations (channel_id, kind, enabled_at, delay_hours, subject, body, created_at, updated_at)
-       SELECT id, 'welcome', NULL, 1, 's', 'b', 1, 1 FROM channels WHERE code = 'main';
-       INSERT INTO email_automations (channel_id, kind, enabled_at, delay_hours, subject, body, created_at, updated_at)
-       SELECT id, 'win_back', 1, 1, 's', 'b', 1, 1 FROM channels WHERE code = 'main'`,
+      `INSERT INTO automations (public_id, channel_id, name, trigger, enabled_at, created_at, updated_at)
+       SELECT 'aut_1', id, 'a', 'subscribed', NULL, 1, 1 FROM channels WHERE code = 'main';
+       INSERT INTO automations (public_id, channel_id, name, trigger, enabled_at, created_at, updated_at)
+       SELECT 'aut_2', id, 'b', 'order_placed', 1, 1, 1 FROM channels WHERE code = 'main';
+       INSERT INTO automation_messages (public_id, automation_id, position, channel, wait_hours, unless_ordered, subject, blocks)
+       SELECT 'aum_1', id, 0, 'email', 1, 1, 's', '[]' FROM automations WHERE public_id = 'aut_2'`,
     )
     expect(await done()).toEqual(["market", "win_back_mail"])
   })
