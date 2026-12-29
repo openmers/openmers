@@ -7,7 +7,9 @@ it("keeps templates in the shop they were written in", async () => {
   const fields = { name: "News", channel: "email", subject: "Hi", previewText: "", blocks: [] }
   const made = await t.asOwner("messageTemplates/create", fields)
   const { id } = made.body as { id: string }
-  expect((await t.asOwner("messageTemplates/list", undefined)).body).toMatchObject({ items: [{ id }] })
+  expect((await t.asOwner("messageTemplates/list", undefined)).body).toMatchObject({
+    items: [{ id }],
+  })
   expect((await t.asOwner("messageTemplates/update", { id, name: "" })).status).toBe(400)
   expect((await t.asOwner("messageTemplates/update", { id, name: "May" })).body).toMatchObject({
     name: "May",
