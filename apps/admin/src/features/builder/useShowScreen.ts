@@ -1,3 +1,4 @@
+// oxlint-disable react-you-might-not-need-an-effect/no-event-handler -- the call arrives from the server
 import { isAdminScreen } from "@openmers/contract/adminScreens"
 import { useEffect, useRef } from "react"
 import type { rpc } from "../../lib/api"
