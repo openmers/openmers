@@ -43,6 +43,7 @@ export function ConnectForm() {
               id="whatsapp-url"
               name="url"
               type="url"
+              autoComplete="off"
               required
               maxLength={300}
               placeholder="https://whatsapp.example.com"
@@ -57,7 +58,7 @@ export function ConnectForm() {
               type="password"
               required
               maxLength={500}
-              autoComplete="off"
+              autoComplete="new-password"
             />
             <Hint>{m.wa_key_hint()}</Hint>
           </div>

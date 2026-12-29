@@ -63,7 +63,7 @@ function CredentialField({
         <Input
           id={id}
           type="password"
-          autoComplete="off"
+          autoComplete="new-password"
           value={value}
           disabled={disabled}
           placeholder={isSet ? m.enter_a_new_value_to_replace_it() : ""}

@@ -39,7 +39,7 @@ export function ServiceKeyForm(props: {
         <Input
           id={inputId}
           type="password"
-          autoComplete="off"
+          autoComplete="new-password"
           value={value}
           onChange={(event) => setValue(event.target.value)}
         />
