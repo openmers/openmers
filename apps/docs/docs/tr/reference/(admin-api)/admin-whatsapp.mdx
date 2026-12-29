@@ -1,0 +1,71 @@
+---
+title: "Admin API: Whatsapp"
+description: "Admin API'nin whatsapp altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Whatsapp"
+---
+
+## whatsapp.status
+
+Whether the shop is connected to WhatsApp and with which number. Connecting is done by the admin on the page /settings/whatsapp.
+
+`POST /rpc/admin/whatsapp/status` Yetki: `settings:read`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  state: "off" | "waiting" | "on" | "error"
+  url: string | null
+  phone: string | null
+  hears: boolean
+  problem: string | null
+}
+```
+
+## whatsapp.code
+
+`POST /rpc/admin/whatsapp/code` Yetki: `settings:write`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  image: string | null
+}
+```
+
+## whatsapp.connect
+
+`POST /rpc/admin/whatsapp/connect` Yetki: `settings:write`
+
+**Girdi**
+
+```ts
+{
+  url: string // up to 300 characters
+  key: string // up to 500 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`whatsapp.status`](#whatsappstatus)
+
+## whatsapp.disconnect
+
+Sign the shop's number out of WhatsApp; campaigns and automations on WhatsApp stop going out.
+
+`POST /rpc/admin/whatsapp/disconnect` Yetki: `settings:write`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```

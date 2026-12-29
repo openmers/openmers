@@ -8,6 +8,7 @@ import { adminMarketing } from "./marketing"
 import { adminMessageTemplates } from "./messageTemplates"
 import { adminReviews } from "./reviews"
 import { adminSavedViews } from "./savedViews"
+import { adminWhatsapp } from "./whatsapp"
 import { adminWishlist } from "./wishlist"
 
 export const adminMisc = {
@@ -22,4 +23,5 @@ export const adminMisc = {
   messageTemplates: adminMessageTemplates,
   launches: adminLaunches,
   marketing: adminMarketing,
+  whatsapp: adminWhatsapp,
 }

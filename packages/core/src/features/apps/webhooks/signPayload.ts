@@ -9,7 +9,7 @@ export const EVENT_ID_HEADER = "X-Openmers-Event-Id"
 
 const encoder = new TextEncoder()
 
-async function hmacHex(secret: string, message: string): Promise<string> {
+export async function hmacHex(secret: string, message: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
     encoder.encode(secret),

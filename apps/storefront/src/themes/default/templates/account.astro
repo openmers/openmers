@@ -45,7 +45,8 @@ const {
   deletionRequestedAt,
   storeCreditBalance,
   creditHistory,
-  marketingEmail,
+  consent,
+  country,
 } = Astro.props
 const { t } = Astro.locals
 ---
@@ -103,7 +104,7 @@ const { t } = Astro.locals
     )
   }
 
-  {kind === "overview" && customer && <AccountConsent actionPath={accountPath} marketingEmail={marketingEmail} />}
+  {kind === "overview" && customer && consent && <AccountConsent actionPath={accountPath} consent={consent} country={country} />}
 
   {
     kind === "signIn" && (

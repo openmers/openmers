@@ -630,6 +630,14 @@ Records one consent decision: never updates or deletes a log row.
 function recordConsent(ctx: CustomersCtx, input: RecordConsentInput): Promise<void>;
 ```
 
+### recordWhatsappConsent
+
+Writes down what a customer said; nothing is added when they had said the same before.
+
+```ts
+function recordWhatsappConsent(ctx: CustomersCtx, input: RecordWhatsappInput): Promise<boolean>;
+```
+
 ### removeCustomerTag
 
 Idempotent remove; audits only a real delete.
@@ -732,6 +740,20 @@ function setCustomerState(platform: Platform, input: SetCustomerStateInput): Pro
 }>;
 ```
 
+### setCustomerWhatsapp
+
+Records what the customer said about marketing on WhatsApp outside the shop; `reason` stays in the log as the proof. `phone` is E.164; without one the number they agreed with before, or their own.
+
+```ts
+function setCustomerWhatsapp(ctx: CustomerAdminCtx, input: CustomerRef & {
+  granted: boolean;
+  phone?: string;
+  reason: string;
+}): Promise<{
+  changed: boolean;
+}>;
+```
+
 ### setDefaultAddress
 
 Default addresses live on the customer row: structurally one default per kind, one guarded `UPDATE`.
@@ -825,6 +847,22 @@ Validates and normalizes a smart-group rule. Never touches the database.
 
 ```ts
 function validateRule(input: unknown): ValidateRuleResult;
+```
+
+### whatsappConsent
+
+What the customer said last about marketing on WhatsApp; `null` when they were never asked.
+
+```ts
+function whatsappConsent(p: Pick<Platform, "db">, customerId: number): Promise<WhatsappConsent | null>;
+```
+
+### withdrawWhatsapp
+
+Somebody answered STOP: whoever gave this number gets nothing more. Returns how many that were.
+
+```ts
+function withdrawWhatsapp(ctx: CustomersCtx, phone: string): Promise<number>;
 ```
 
 ## Hatalar ve sınıflar
@@ -922,6 +960,7 @@ const CUSTOMER_EXPORT_LIMITS: {
   readonly reviews: 500;
   readonly backInStock: 500;
   readonly automationMessages: 500;
+  readonly whatsappConsents: 500;
 };
 ```
 
@@ -975,6 +1014,14 @@ Checkout consent code (`shop.checkout.reserve` `consents[]`) that grants marketi
 const MARKETING_EMAIL_CONSENT = "marketing_email";
 ```
 
+### MARKETING_WHATSAPP_CONSENT
+
+Checkout consent code (`shop.checkout.reserve` `consents[]`) that grants messages on WhatsApp.
+
+```ts
+const MARKETING_WHATSAPP_CONSENT = "marketing_whatsapp";
+```
+
 ### PREVIEW_SAMPLE_SIZE
 
 ```ts
@@ -1021,6 +1068,22 @@ const addressSchema: z.ZodObject<{
   taxIdType: z.ZodOptional<z.ZodNullable<z.ZodString>>;
   customFields: z.ZodOptional<z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
 }, z.core.$strip>;
+```
+
+### agreedToWhatsapp
+
+On `customers`: their last word about WhatsApp was yes.
+
+```ts
+const agreedToWhatsapp: () => SQL;
+```
+
+### whatsappPhone
+
+On `customers`: the number that goes with their last word. Written out: in the columns of a select a reference would lose its table and mean the row of this subquery.
+
+```ts
+const whatsappPhone: () => SQL<string | null>;
 ```
 
 ## Türler
@@ -1357,6 +1420,8 @@ type CustomerContact = {
   hasAccount: boolean;
   /** Latest answer about marketing e-mail; `null` when it was never asked. */
   marketing: CurrentConsent | null;
+  /** The same about marketing on WhatsApp, with the number they gave. */
+  whatsapp: WhatsappConsent | null;
   addresses: AccountAddress[];
 };
 ```
@@ -1962,5 +2027,16 @@ type ValidateRuleResult = {
 } | {
   ok: false;
   errors: string[];
+};
+```
+
+### WhatsappConsent
+
+```ts
+type WhatsappConsent = {
+  granted: boolean;
+  phone: string;
+  source: WhatsappConsentSource;
+  createdAt: number;
 };
 ```

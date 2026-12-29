@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { rowCardClass } from "../../components/LinkRows"
 import { SettingsSection } from "../../components/SettingsPage"
 import { m } from "../../paraglide/messages.js"
+import { messageTitle } from "./ChannelField"
 import type { useStarts } from "./starts"
 
 const cardClass = cn(
@@ -35,9 +36,7 @@ export function StartGallery({
     <>
       {own.length > 0 ? (
         <SettingsSection title={m.tpl_own()}>
-          <div className={grid}>
-            {own.map(({ id, name, subject }) => card(id, name, subject || m.no_subject_yet()))}
-          </div>
+          <div className={grid}>{own.map((one) => card(one.id, one.name, messageTitle(one)))}</div>
         </SettingsSection>
       ) : null}
       <SettingsSection title={m.tpl_ready()}>

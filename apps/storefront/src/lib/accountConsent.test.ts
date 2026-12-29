@@ -10,14 +10,16 @@ function form(entries: Record<string, string>): FormData {
   return data
 }
 
-function fakeClient(consent: { get: ReturnType<typeof vi.fn>; set: ReturnType<typeof vi.fn> }) {
+type Fake = ReturnType<typeof vi.fn>
+function fakeClient(consent: { get: Fake; set: Fake; setWhatsapp?: Fake }) {
   return { account: { consent } } as unknown as ShopClient
 }
 
 describe("account marketing consent", () => {
   it("reads the current flag and hides on failure", async () => {
-    const get = vi.fn().mockResolvedValue({ marketingEmail: true })
-    expect(await loadMarketingConsent(fakeClient({ get, set: vi.fn() }))).toBe(true)
+    const consent = { marketingEmail: true, whatsapp: null }
+    const get = vi.fn().mockResolvedValue(consent)
+    expect(await loadMarketingConsent(fakeClient({ get, set: vi.fn() }))).toEqual(consent)
     get.mockRejectedValue(new Error("boom"))
     expect(await loadMarketingConsent(fakeClient({ get, set: vi.fn() }))).toBeNull()
   })
@@ -42,5 +44,20 @@ describe("account marketing consent", () => {
     expect(await runSetConsent(form({ marketingEmail: "false" }), client, EN)).toBe(
       "/account?error=request_failed",
     )
+  })
+
+  it("saves the WhatsApp answer only where it was asked, with a whole number", async () => {
+    const [set, setWhatsapp] = [vi.fn(), vi.fn()]
+    const client = fakeClient({ get: vi.fn(), set, setWhatsapp })
+    await runSetConsent(form({ marketingEmail: "true" }), client, EN)
+    expect(setWhatsapp).not.toHaveBeenCalled()
+    const yes = { whatsapp: "true", whatsappPhone: "+90 555 111 22 33" }
+    await runSetConsent(form(yes), client, EN)
+    expect(setWhatsapp).toHaveBeenLastCalledWith({ granted: true, phone: "+905551112233" })
+    set.mockClear()
+    expect(await runSetConsent(form({ ...yes, whatsappPhone: "555" }), client, EN)).toBe(
+      "/account?error=invalid_phone",
+    )
+    expect(set).not.toHaveBeenCalled()
   })
 })

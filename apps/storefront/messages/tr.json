@@ -421,7 +421,7 @@
   "your_company_application_was_submitted_for_review": "Şirket başvurun incelemeye gönderildi.",
   "your_current_password_is_incorrect": "Mevcut şifren hatalı.",
   "your_email_is_verified_please_sign_in": "E-postan doğrulandı. Şimdi giriş yapabilirsin.",
-  "your_marketing_e_mail_preference_was_saved": "Pazarlama e-postası tercihin kaydedildi.",
+  "your_preferences_were_saved": "Tercihlerin kaydedildi.",
   "your_name": "Bilgilerin",
   "your_name_was_saved": "Bilgilerin kaydedildi.",
   "your_order_could_not_be_placed_please_try": "Siparişin alınamadı. Lütfen yeniden dene.",
@@ -534,5 +534,10 @@
   "sample_product": "Örnek ürün",
   "country_of_the_phone_number": "Telefon numarasının ülkesi",
   "birth_date": "Doğum günün (isteğe bağlı)",
-  "birth_date_hint": "Yalnız o gün sana bir şey göndermek için kullanırız, e-postalara izin verdiysen."
+  "birth_date_hint": "Yalnız o gün sana bir şey göndermek için kullanırız, e-postalara izin verdiysen.",
+  "news_and_offers": "Haberler ve fırsatlar",
+  "choose_how_we_may_send_you_news": "Haberleri ve fırsatları nasıl gönderebileceğimizi seç. Siparişlerinle ilgili mesajlar bundan etkilenmez.",
+  "send_me_messages_on_whatsapp": "Bana WhatsApp’tan mesaj gönder",
+  "whatsapp_number": "WhatsApp numarası",
+  "send_me_news_on_whatsapp_at": "Haberleri ve fırsatları WhatsApp’tan {phone} numarama gönder"
 }

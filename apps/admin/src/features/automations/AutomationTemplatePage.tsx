@@ -69,7 +69,7 @@ export function AutomationTemplatePage({
             ))}
           </ol>
         </div>
-        {message ? <BlocksPreview blocks={message.blocks} subject={message.subject} /> : null}
+        {message ? <BlocksPreview content={message} /> : null}
       </div>
     </SettingsPage>
   )

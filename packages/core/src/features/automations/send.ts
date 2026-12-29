@@ -3,9 +3,18 @@ import { automationMessages, automationRuns, automations, customers } from "@ope
 import { and, eq, isNotNull, sql } from "drizzle-orm"
 import type { JobHandler, JobHandlers } from "../../jobs/types"
 import { type Platform, sqlStatement } from "../../platform"
+import { whatsappPhone } from "../customers"
 import { alreadyMailed, mailOnce, reachable } from "../emailCampaigns"
-import { fillNames, type MessageScene, renderBlocks, sampleScene, shopScene } from "../messages"
+import {
+  fillNames,
+  type MessageScene,
+  renderBlocks,
+  renderChat,
+  sampleScene,
+  shopScene,
+} from "../messages"
 import { type DeliveryOptions, marketingMailBlocker, safeError, sendMarketingMail } from "../notify"
+import { sendWhatsappOnce, sendWhatsappTest } from "../whatsapp"
 import { automationRow, messageRows } from "./read"
 import { AUTOMATION_SEND_EVENT } from "./run"
 import { type AutomationCtx, AutomationError, messageCampaign } from "./types"
@@ -33,9 +42,16 @@ const sendOne =
     if (!found || (await alreadyMailed(p, job.publicId))) return
     const { message, automation, run } = found
     const [customer] = await p.db
-      .select({ email: customers.email, locale: customers.locale, firstName: customers.firstName })
+      .select({
+        email: customers.email,
+        locale: customers.locale,
+        firstName: customers.firstName,
+        phone: whatsappPhone(),
+      })
       .from(customers)
-      .where(reachable(p, automation.channelId, eq(customers.id, run.customerId)))
+      .where(
+        reachable(p, automation.channelId, eq(customers.id, run.customerId), [message.channel]),
+      )
       .limit(1)
     if (!customer) return
     const scene: MessageScene = {
@@ -43,6 +59,18 @@ const sendOne =
       firstName: customer.firstName ?? "",
       trigger: automation.trigger,
       about: run.about,
+    }
+    const blocks = message.blocks as MessageBlock[]
+    const campaign = messageCampaign(message.id)
+    const onSent =
+      sqlStatement(sql`INSERT INTO "automation_sends" ("message_id", "run_id", "sent_at")
+      VALUES (${message.id}, ${run.id}, ${now}) ON CONFLICT DO NOTHING`)
+    if (message.channel === "whatsapp") {
+      const { channelId } = automation
+      const chat = await renderChat(p, blocks, scene, { urls: delivery.urls, campaign })
+      const phone = customer.phone ?? ""
+      await sendWhatsappOnce(p, { job, now, channelId, phone, ...chat, onSent })
+      return
     }
     await mailOnce(
       p,
@@ -53,10 +81,9 @@ const sendOne =
         salesChannelId: automation.channelId,
         customer,
         subject: fillNames(message.subject, scene),
-        html: await renderBlocks(p, message.blocks as MessageBlock[], scene, message.previewText),
-        campaign: messageCampaign(message.id),
-        onSent: sqlStatement(sql`INSERT INTO "automation_sends" ("message_id", "run_id", "sent_at")
-          VALUES (${message.id}, ${run.id}, ${now}) ON CONFLICT DO NOTHING`),
+        html: await renderBlocks(p, blocks, scene, message.previewText),
+        campaign,
+        onSent,
       },
       delivery,
     )
@@ -66,16 +93,20 @@ export const createAutomationHandlers = (delivery: DeliveryOptions): JobHandlers
   [AUTOMATION_SEND_EVENT]: sendOne(delivery),
 })
 
-/** One saved message to one address of the admin's own. */
+/** One saved message to one address (or number) of the admin's own. */
 export async function sendAutomationTest(
   ctx: AutomationCtx,
-  input: { id: string; message: string; recipient: string },
+  input: { id: string; message: string; recipient: string; phone?: string },
 ): Promise<{ status: "sent" | "failed"; error?: string }> {
   const { platform: p, channelId, delivery } = ctx
   const { recipient } = input
   const row = await automationRow(p, channelId, input.id)
   const message = (await messageRows(p, row.id)).find((one) => one.publicId === input.message)
   if (!message) throw new AutomationError("NOT_FOUND", "message not found")
+  if (message.channel === "whatsapp") {
+    const blocks = message.blocks as MessageBlock[]
+    return sendWhatsappTest(p, channelId, input.phone, blocks, delivery.urls)
+  }
   const blocker = await marketingMailBlocker(p, channelId, delivery)
   if (blocker) throw new AutomationError("INVALID_STATE", blocker)
   const scene = await sampleScene(p, channelId)

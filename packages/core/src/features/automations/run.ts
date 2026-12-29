@@ -98,15 +98,20 @@ export async function runAutomations(p: P, now: number): Promise<number> {
   const of = (id: number) => messages.filter((message) => message.automationId === id)
 
   for (const { automation, timezone } of active) {
-    const [first] = of(automation.id)
+    const [first, ...others] = of(automation.id)
     if (!first) continue
+    const ways = [
+      ...new Set([first, ...others].filter((one) => one.active).map((one) => one.channel)),
+    ]
+    if (ways.length === 0) continue
     const checkoutApart = active.some(
       ({ automation: other }) =>
         other.channelId === automation.channelId && other.trigger === "checkout_abandoned",
     )
     const enabledAt = automation.enabledAt ?? now
-    const start = { ...automation, enabledAt, timezone, checkoutApart, firstWait: first.waitHours }
-    await startRuns(p, start, now)
+    const start = { ...automation, enabledAt, timezone, checkoutApart, ways }
+    const firstWait = first.waitHours
+    await startRuns(p, { ...start, firstWait }, now)
   }
   const [due = []] = await p.batch([sqlStatement(dueSql(now))])
   let handed = 0

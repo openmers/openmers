@@ -1,6 +1,7 @@
 import { groupIdOf } from "../emailCampaigns"
 import { checkedBlocks, whyNotReady } from "../messages"
 import { marketingMailBlocker } from "../notify"
+import { whatsappBlocker } from "../whatsapp"
 import {
   AUTOMATION_MESSAGES_MAX,
   AUTOMATION_WAIT_MAX_HOURS,
@@ -48,7 +49,11 @@ export async function assertReady(
     const why = whyNotReady(message)
     if (why) refuse(`Message ${messages.indexOf(message) + 1}: ${why}`)
   }
-  const blocker = await marketingMailBlocker(ctx.platform, ctx.channelId, ctx.delivery)
+  const { platform: p, channelId, delivery } = ctx
+  const uses = (channel: MessageInput["channel"]) => active.some((one) => one.channel === channel)
+  const blocker =
+    (uses("email") && (await marketingMailBlocker(p, channelId, delivery))) ||
+    (uses("whatsapp") && (await whatsappBlocker(p, channelId, delivery.urls)))
   if (blocker) refuse(blocker)
 }
 

@@ -1,0 +1,68 @@
+---
+title: "WhatsApp'tan nasıl mesaj gönderilir?"
+description: "OpenWA sunucusunu çalıştırın, numaranızı kodla bağlayın, izin veren müşterilere kampanya ve otomasyon gönderin."
+sidebar:
+  label: "WhatsApp"
+---
+
+[Kampanyalar](/store/marketing) ve [otomasyonlar](/store/automations) e-postanın yanında WhatsApp'tan da gidebilir. Mağaza bunun için [OpenWA](https://github.com/rmyndharis/OpenWA) ile konuşur. OpenWA, kendi sunucunuzda çalıştırdığınız ücretsiz bir programdır.
+
+## Başlamadan önce ne bilmelisiniz?
+
+<Callout type="warning">
+
+OpenWA, WhatsApp Web gibi çalışır. WhatsApp'ın resmi bir hizmeti değildir ve WhatsApp çok mesaj gönderen bir numarayı engelleyebilir. İşletmenizin ana numarasını değil, yalnız bu iş için ayırdığınız bir numarayı kullanın.
+
+</Callout>
+
+Onay ve kargo takibi gibi sipariş mesajları [e-posta ve SMS](/settings/notifications) ile gitmeye devam eder. WhatsApp yalnız pazarlama için kullanılır.
+
+## Sunucu nasıl kurulur?
+
+Docker kurulu bir sunucu ve `https://` ile başlayan bir web adresi gerekir.
+
+1. OpenWA'yı sunucuda başlatın:
+
+   ```bash
+   git clone https://github.com/rmyndharis/OpenWA.git
+   cd OpenWA
+   docker compose up -d
+   ```
+
+2. API anahtarını okuyun:
+
+   ```bash
+   docker exec openwa-api cat /app/data/.api-key
+   ```
+
+3. `2785` portuna `https://` ile başlayan bir adres verin. Caddy, nginx veya Cloudflare Tunnel kullanabilirsiniz. Mağaza `localhost` adresine, düz `http://` adresine ve kendi ağınızın içindeki bir adrese bağlanmaz.
+
+## Numara nasıl bağlanır?
+
+![Hareketli görüntü: WhatsApp nasıl bağlanır](../../../media/tr/whatsapp.webp)
+
+1. **Ayarlar → WhatsApp** sayfasını açın, sunucunun adresini ve anahtarı girip **Bağla** düğmesine basın.
+2. Telefonda WhatsApp'ı açın ve **Ayarlar → Bağlı cihazlar → Cihaz bağla** yolunu izleyin.
+3. Telefonu koda tutun. Sayfa kendiliğinden **Bağlı** durumuna geçer.
+
+![Okutulacak kod](../../../media/tr/whatsapp-1.webp)
+
+Anahtar şifreli saklanır ve bir daha gösterilmez. Her satış kanalının kendi numarası olur.
+
+## Müşteri nasıl izin verir?
+
+- **Hesabında:** **Haberler ve fırsatlar** altında bir kutu ve numara alanı vardır.
+- **Ödeme sayfasında:** Telefon numarası girmiş, oturumu açık müşteriye bir kutu gösterilir. Numaranın gerçekten kendisine ait olduğu doğrulanamayacağı için misafirlere sorulmaz.
+- **Paneldeki sayfasında:** **WhatsApp mesajına izin ver** düğmesine basıp nasıl izin verdiğini yazın. Bu not kanıt olarak saklanır.
+
+E-posta izni WhatsApp için, WhatsApp izni de e-posta için geçerli değildir.
+
+## Müşteri mesajları nasıl durdurur?
+
+Her mesajın sonunda bunun nasıl yapılacağı yazar. Müşteri `DUR`, `İPTAL`, `STOP` veya `UNSUBSCRIBE` gibi tek bir kelimeyle yanıt verirse bir daha mesaj almaz. Hesabındaki kutunun işaretini de kaldırabilir.
+
+Sunucu yanıtı mağazaya bildirdiği için mağazanın herkese açık bir adresi olmalıdır. Bu kurulamadıysa **Ayarlar → WhatsApp** sayfası bunu söyler. O durumda mesajları müşterinin sayfasından elle durdurursunuz.
+
+## Çalışmazsa ne yapılır?
+
+**Ayarlar → WhatsApp** sayfası sorunu gösterir. Gönderilemeyen mesaj sonra yeniden denenir. Telefonun oturumu kapandıysa **Bağlantıyı kes** düğmesine basın, yeniden bağlanıp yeni kodu okutun. Müşterilerin verdiği izinler kalır.

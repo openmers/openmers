@@ -21,6 +21,7 @@ import { Camera } from "./camera"
 import { type Lang, openDemoShop } from "./demo"
 import type { Scene, Stage } from "./scene"
 import { scenes } from "./scenes"
+import { withWhatsapp } from "./whatsappServer"
 
 const root = join(import.meta.dirname, "../..")
 const media = join(root, "apps/docs/docs/media")
@@ -45,7 +46,9 @@ const keys: Record<string, string> = existsSync(manifest)
 const dir = mkdtempSync(join(tmpdir(), "openmers-docs-"))
 const settings = {
   ...newSettings(),
-  NODE_OPTIONS: `--import=${new URL("clock.mjs", import.meta.url).href}`,
+  NODE_OPTIONS: ["clock.mjs", "outsideCalls.mjs"]
+    .map((file) => `--import=${new URL(file, import.meta.url).href}`)
+    .join(" "),
   OPENMERS_ADMIN_DIR: join(root, "apps/admin/dist"),
   OPENMERS_STOREFRONT_DIR: join(root, "apps/storefront/dist"),
   OPENMERS_BACKUP: "off",
@@ -57,7 +60,7 @@ const at = (name: string) => ({ database: join(dir, `${name}.sqlite`), files: jo
 function start(name: string) {
   const { database, files } = at(name)
   return startNode(
-    withAppStore(createOutside()),
+    withWhatsapp(withAppStore(createOutside())).outside,
     { ...settings, OPENMERS_STORAGE_DIR: files },
     database,
   )

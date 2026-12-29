@@ -59,7 +59,7 @@ function Editor({ template, start }: { template: MessageTemplate | null; start: 
     mutationFn: () =>
       template
         ? rpc.admin.messageTemplates.update({ id: template.id, name, ...saved })
-        : rpc.admin.messageTemplates.create({ name, channel: "email", ...saved }),
+        : rpc.admin.messageTemplates.create({ name, ...saved }),
     onSuccess: async ({ id }) => {
       setDirty(false)
       toast.success(m.tpl_saved())
@@ -111,6 +111,7 @@ function Editor({ template, start }: { template: MessageTemplate | null; start: 
           </Container>
           <ContentFields
             value={content}
+            sameChannel={template !== null}
             onChange={(next) => {
               setContent(next)
               setDirty(true)
@@ -149,7 +150,7 @@ function Editor({ template, start }: { template: MessageTemplate | null; start: 
           </div>
         </fieldset>
         <div className="xl:sticky xl:top-4">
-          <BlocksPreview blocks={saved.blocks} subject={content.subject} />
+          <BlocksPreview content={saved} />
         </div>
       </form>
     </SettingsPage>

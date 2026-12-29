@@ -855,6 +855,13 @@
       "when": 1798584179678,
       "tag": "0121_message-templates",
       "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "6",
+      "when": 1798585272093,
+      "tag": "0122_whatsapp",
+      "breakpoints": true
     }
   ]
 }

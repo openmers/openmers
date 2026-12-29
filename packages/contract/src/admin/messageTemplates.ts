@@ -1,14 +1,14 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
-import { messageBlocksSchema } from "../shared/messageBlocks"
+import { messageBlocksSchema, messageChannelSchema } from "../shared/messageBlocks"
 
 // Messages the shop keeps in the current sales channel to start campaigns and automations from.
 // Using one copies it: a later change of the template leaves the messages made from it as they are.
 
 const fields = {
   name: z.string().trim().min(1).max(120),
-  channel: z.enum(["email"]),
+  channel: messageChannelSchema,
   subject: z.string().max(200),
   /** Shown after the subject in the list of a mail program. */
   previewText: z.string().max(200),
@@ -33,7 +33,13 @@ export const adminMessageTemplates = {
           "List the message templates the shop made. Copy the subject, previewText and blocks of one into a campaign or a message of an automation to use it.",
       }),
     )
-    .output(z.object({ items: z.array(messageTemplateSchema) })),
+    .output(
+      z.object({
+        items: z.array(messageTemplateSchema),
+        /** The shop has a WhatsApp number, so messages can go there too. */
+        whatsapp: z.boolean(),
+      }),
+    ),
   get: adminProcedure("customers:read")
     .meta(agentTool({ risk: "read", summary: "Read one message template." }))
     .input(refSchema)
@@ -69,8 +75,14 @@ export const adminMessageTemplates = {
     )
     .input(refSchema)
     .output(z.object({ ok: z.literal(true) })),
-  /** Parts inside the shop's e-mail layout, for a look while they are written. */
+  /** Parts inside the shop's e-mail layout, or as a chat message, for a look while they are written. */
   render: adminProcedure("customers:read")
-    .input(z.object({ blocks: messageBlocksSchema }))
-    .output(z.object({ html: z.string() })),
+    .input(z.object({ blocks: messageBlocksSchema, channel: messageChannelSchema.optional() }))
+    .output(
+      z.object({
+        html: z.string(),
+        /** For WhatsApp: one text with at most one picture. */
+        chat: z.object({ text: z.string(), image: z.string().nullable() }).nullable(),
+      }),
+    ),
 }

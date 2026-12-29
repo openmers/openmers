@@ -33,12 +33,14 @@ export { sendBankTransferDetails } from "./handlers/bankTransfer"
 export { CART_REMINDER_PATH } from "./handlers/cartReminder"
 export { createDeliveryHandler, type DeliveryOptions } from "./handlers/delivery"
 export { logStatement, safeError } from "./handlers/deliveryLog"
+export { type SiteUrls, shopLink } from "./handlers/links"
 export {
   type MarketingMail,
   marketingMailBlocker,
   previewMarketingMail,
   sendMarketingMail,
 } from "./handlers/marketingMail"
+export { htmlToText } from "./handlers/message"
 export { orderCancelledHandler } from "./handlers/orderCancelled"
 export { orderDeliveredHandler } from "./handlers/orderDelivered"
 export {

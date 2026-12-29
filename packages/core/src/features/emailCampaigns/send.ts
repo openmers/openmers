@@ -2,9 +2,10 @@ import { emailCampaigns } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
 import type { JobHandler, JobHandlers } from "../../jobs/types"
 import { sqlStatement } from "../../platform"
-import { fillNames, renderBlocks, sampleScene, shopScene } from "../messages"
+import { fillNames, renderBlocks, renderChat, sampleScene, shopScene } from "../messages"
 import { type DeliveryOptions, marketingMailBlocker, safeError, sendMarketingMail } from "../notify"
 import { enqueueStatement } from "../outbox"
+import { sendWhatsappOnce, sendWhatsappTest } from "../whatsapp"
 import { alreadyMailed, mailOnce } from "./mailOnce"
 import { blocksOf, EMAIL_CAMPAIGN_SEND_EVENT, loadCampaign } from "./read"
 import { campaignRecipient, campaignRecipientsAfter } from "./recipients"
@@ -15,6 +16,8 @@ export const EMAIL_CAMPAIGN_FANOUT_EVENT = "email_campaign.fanout"
 export const CAMPAIGN_PRIORITY = 2
 /** Mails handed out per minute: slow enough for the limits of the usual mail services. */
 export const CAMPAIGN_PAGE = 100
+/** Each is two requests to a server that takes 1,000 an hour; a slow pace also keeps the number safe. */
+export const WHATSAPP_PAGE = 8
 const MINUTE_MS = 60_000
 
 async function queuedCampaign(p: CampaignSendPlatform, publicId: unknown) {
@@ -33,13 +36,9 @@ const fanOut: JobHandler = async (job, { platform: p, now }) => {
   const campaign = await queuedCampaign(p, job.payload.campaign)
   // A job left from a schedule that was taken back must not start the campaign early.
   if (!campaign || (job.payload.at ?? null) !== campaign.scheduledAt) return
-  const page = await campaignRecipientsAfter(
-    p,
-    { ...campaign, now },
-    campaign.queuedTo,
-    CAMPAIGN_PAGE,
-  )
-  const last = page.length === CAMPAIGN_PAGE ? page.at(-1) : undefined
+  const size = campaign.channel === "email" ? CAMPAIGN_PAGE : WHATSAPP_PAGE
+  const page = await campaignRecipientsAfter(p, { ...campaign, now }, campaign.queuedTo, size)
+  const last = page.length === size ? page.at(-1) : undefined
   // A job that runs twice finds the mark moved and hands nobody out again.
   const unmoved = sql`EXISTS (SELECT 1 FROM ${emailCampaigns} WHERE ${emailCampaigns.id} = ${campaign.id}
     AND ${emailCampaigns.queuedTo} = ${campaign.queuedTo}
@@ -97,6 +96,20 @@ const sendOne =
       trigger: "",
       about: null,
     }
+    if (campaign.channel === "whatsapp") {
+      const { channelId } = campaign
+      const links = { urls: delivery.urls, campaign: campaign.name }
+      await sendWhatsappOnce(p, {
+        job,
+        channelId,
+        now,
+        phone: customer.phone ?? "",
+        ...(await renderChat(p, blocksOf(campaign), scene, links)),
+        onSent: count("sent_count"),
+        onMissing: count("skipped_count"),
+      })
+      return
+    }
     await mailOnce(
       p,
       {
@@ -123,10 +136,14 @@ export const createCampaignHandlers = (delivery: DeliveryOptions): JobHandlers =
 export async function sendCampaignTest(
   p: CampaignSendPlatform,
   ref: CampaignRef,
-  recipient: string,
+  /** The admin's own address, and a number for a campaign on WhatsApp. */
+  to: { email: string; phone?: string },
   delivery: DeliveryOptions,
 ): Promise<{ status: "sent" | "failed"; error?: string }> {
   const campaign = await loadCampaign(p, ref)
+  const recipient = to.email
+  if (campaign.channel === "whatsapp")
+    return sendWhatsappTest(p, ref.channelId, to.phone, blocksOf(campaign), delivery.urls)
   const blocker = await marketingMailBlocker(p, ref.channelId, delivery)
   if (blocker) throw new EmailCampaignError("INVALID_STATE", blocker)
   const scene = await sampleScene(p, ref.channelId)

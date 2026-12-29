@@ -16,7 +16,7 @@ import { m } from "../../paraglide/messages.js"
 import type { SavedContent } from "./ContentFields"
 import { useStarts } from "./starts"
 
-/** Puts a template in the place of what a message says, or keeps what it says as a template. */
+/** Puts a template in the place of what a message says (not of the way it is sent), or keeps what it says as a template. */
 export function TemplateMenu({
   content,
   onPick,
@@ -29,7 +29,7 @@ export function TemplateMenu({
   const keep = useMutation({
     mutationFn: () => {
       const name = (content.subject.trim() || m.tpl_new()).slice(0, 120)
-      return rpc.admin.messageTemplates.create({ name, channel: "email", ...content })
+      return rpc.admin.messageTemplates.create({ name, ...content })
     },
     onSuccess: () => {
       toast.success(m.tpl_kept())
@@ -41,7 +41,8 @@ export function TemplateMenu({
     const written = content.blocks.length > 0 || content.subject.trim() !== ""
     const title = m.tpl_replace()
     const description = m.tpl_replace_hint()
-    if (!written || (await prompt({ title, description, confirmText: m.tpl_use() }))) onPick(next)
+    if (!written || (await prompt({ title, description, confirmText: m.tpl_use() })))
+      onPick({ ...next, channel: content.channel })
   }
   return (
     <DropdownMenu>

@@ -57,7 +57,7 @@ export const CORE: Record<string, string> = {
   automations:
     "Automations | Otomasyonlar | Marketing messages that follow something a customer did. | Müşterinin bir davranışını izleyen pazarlama mesajları.",
   emailCampaigns:
-    "E-mail campaigns | E-posta kampanyaları | Newsletters and their results. | Bültenler ve sonuçları.",
+    "Message campaigns | Mesaj kampanyaları | Newsletters by e-mail or WhatsApp and their results. | E-posta veya WhatsApp ile giden bültenler ve sonuçları.",
   emailConfirm:
     "Newsletter confirmation | Bülten onayı | The link that confirms a subscription. | Aboneliği onaylayan bağlantı.",
   entitlements:
@@ -127,6 +127,8 @@ export const CORE: Record<string, string> = {
     "System | Sistem | State of the database and the backups. | Veritabanının ve yedeklerin durumu.",
   tax: "Tax | Vergi | Zones, rates and splitting tax from prices. | Bölgeler, oranlar ve verginin fiyattan ayrılması.",
   themes: "Themes | Temalar | Look and texts of the storefront. | Vitrinin görünüşü ve metinleri.",
+  whatsapp:
+    "WhatsApp | WhatsApp | The shop's number on an OpenWA server, its messages and STOP answers. | Mağazanın OpenWA sunucusundaki numarası, mesajları ve DUR yanıtları.",
   wishlist:
     "Wishlist | Favoriler | Products a customer keeps for later. | Müşterinin sonraya sakladığı ürünler.",
 }
@@ -158,7 +160,7 @@ export const TABLES: Record<string, string> = {
   automations: "Automations | Otomasyonlar",
   "message-templates": "Message templates | Mesaj şablonları",
   "email-automations": "Former e-mail automations | Eski e-posta otomasyonları",
-  "email-campaigns": "E-mail campaigns | E-posta kampanyaları",
+  "email-campaigns": "Message campaigns | Mesaj kampanyaları",
   events: "Events and jobs | Olaylar ve işler",
   "field-definitions": "Custom fields | Özel alanlar",
   fulfillment: "Shipments and returns | Gönderiler ve iadeler",
@@ -195,5 +197,6 @@ export const TABLES: Record<string, string> = {
   "store-credit": "Store credit | Mağaza kredisi",
   "tax-shipping": "Tax and shipping | Vergi ve kargo",
   themes: "Themes | Temalar",
+  whatsapp: "WhatsApp | WhatsApp",
   wishlist: "Wishlist | Favoriler",
 }

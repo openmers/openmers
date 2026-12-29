@@ -67,6 +67,12 @@ SHA-256 hex digest of an app token; the only form ever stored.
 function hashAppToken(token: string): Promise<string>;
 ```
 
+### hmacHex
+
+```ts
+function hmacHex(secret: string, message: string): Promise<string>;
+```
+
 ### installPrivateApp
 
 Installs a manifest-less private app as `active` in one `atomic()`: row + token hash + audit, then writes the webhook signing secret to the vault and returns both plain values exactly once.

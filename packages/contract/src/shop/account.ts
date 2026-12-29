@@ -29,6 +29,8 @@ export const shopCompanyMembershipSchema = shopCompanyApplicationSchema.extend({
 })
 
 const consentOutput = z.object({ marketingEmail: z.boolean() })
+/** `phone`: the number they gave; empty when they were never asked. */
+const whatsappConsentOutput = z.object({ granted: z.boolean(), phone: z.string() })
 
 const text = (max: number) => z.string().max(max).nullish()
 
@@ -221,9 +223,18 @@ export const shopAccount = {
   },
   consent: {
     /** The session customer's marketing e-mail consent; `false` when none was ever recorded. */
-    get: procedure.output(consentOutput),
+    get: procedure.output(
+      consentOutput.extend({
+        /** Marketing on WhatsApp; null while the shop does not write there. */
+        whatsapp: whatsappConsentOutput.nullable(),
+      }),
+    ),
     /** Appends a consent log row (source `account`); the log is never updated. */
     set: procedure.input(z.object({ marketingEmail: z.boolean() })).output(consentOutput),
+    /** The same for messages on WhatsApp; agreeing needs a number with its country code. */
+    setWhatsapp: procedure
+      .input(z.object({ granted: z.boolean(), phone: z.string().trim().max(30).optional() }))
+      .output(whatsappConsentOutput),
     /** Public: signed token from a marketing mail; always `ok` (bad tokens too, no account disclosure). */
     unsubscribe: procedure.input(z.object({ token: z.string().min(1).max(1024) })).output(okOutput),
     /** Public: signed token from a confirmation mail; `ok` is false when the link no longer works. */

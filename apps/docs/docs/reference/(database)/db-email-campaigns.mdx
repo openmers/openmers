@@ -1,8 +1,8 @@
 ---
-title: "Tables: E-mail campaigns"
+title: "Tables: Message campaigns"
 description: "email_campaigns"
 sidebar:
-  label: "E-mail campaigns"
+  label: "Message campaigns"
 ---
 
 ## email_campaigns
@@ -15,6 +15,7 @@ sidebar:
 | `subject` | text |  |  |
 | `body` | text |  |  |
 | `blocks` | json | may be empty |  |
+| `message_channel` | text | has a default | `email`, `whatsapp` |
 | `preview_text` | text | has a default |  |
 | `status` | text | has a default | `draft`, `queued`, `sent` |
 | `channel_id` | integer | may be empty, → `channels.id` |  |

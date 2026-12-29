@@ -130,7 +130,9 @@ describeOnTargets("sending an e-mail campaign", (getDb) => {
       queueCampaign(t.platform, t.ref, NOW, { ...t.delivery, urls: {} }),
     ).rejects.toMatchObject(refused)
 
-    expect(await sendCampaignTest(t.platform, t.ref, "me@shop.example", t.delivery)).toEqual({
+    expect(
+      await sendCampaignTest(t.platform, t.ref, { email: "me@shop.example" }, t.delivery),
+    ).toEqual({
       status: "sent",
     })
     expect(t.sent.map((mail) => mail.to)).toEqual(["me@shop.example"])

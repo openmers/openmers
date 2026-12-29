@@ -57,6 +57,7 @@ export { newWebhookSecret, WEBHOOK_SECRET_KEY, webhookSecretRef } from "./webhoo
 export {
   EVENT_HEADER,
   EVENT_ID_HEADER,
+  hmacHex,
   type ParsedSignature,
   parseSignatureHeader,
   SIGNATURE_HEADER,

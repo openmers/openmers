@@ -12,6 +12,7 @@ import { exportCustomerBackInStock } from "../../backInStock"
 import { exportCustomerReviews } from "../../reviews"
 import { listAccountAddresses } from "../account/getAccount"
 import { exportAutomationTraces } from "../automationTraces"
+import { exportWhatsappConsents } from "../consents/whatsapp"
 import { COMMERCE_EXPORT_LIMITS, exportCommerceSections, reservationView } from "./exportCommerce"
 import { exportFavourites } from "./exportFavourites"
 import { exportLedgerSections, LEDGER_EXPORT_LIMITS } from "./exportLedger"
@@ -26,6 +27,7 @@ export const CUSTOMER_EXPORT_LIMITS = {
   reviews: 500,
   backInStock: 500,
   automationMessages: 500,
+  whatsappConsents: 500,
   ...LEDGER_EXPORT_LIMITS,
   ...COMMERCE_EXPORT_LIMITS,
 } as const
@@ -80,6 +82,7 @@ export async function exportCustomerData(
     reviewRows,
     backInStockRows,
     traces,
+    whatsappConsentRows,
     [storeCreditRows, giftCardRows, couponUsageRows, companyRows],
     [entitlementRows, documentRows, cartRows, cartLineRows, reservationRows],
   ] = await Promise.all([
@@ -179,6 +182,7 @@ export async function exportCustomerData(
       channelId,
       CUSTOMER_EXPORT_LIMITS.automationMessages + 1,
     ),
+    exportWhatsappConsents(db, customerId, CUSTOMER_EXPORT_LIMITS.whatsappConsents + 1),
     exportLedgerSections(db, customerId, profile.email),
     exportCommerceSections(db, customerId, profile.email),
   ])
@@ -224,6 +228,7 @@ export async function exportCustomerData(
     backInStock: cap("backInStock", backInStockRows),
     automationMessages: cap("automationMessages", traces.messages),
     viewedProducts: traces.viewedProducts,
+    whatsappConsents: cap("whatsappConsents", whatsappConsentRows),
     storeCredit: cap("storeCredit", storeCreditRows),
     giftCards: cap("giftCards", giftCardRows),
     couponUsage: cap("couponUsage", couponUsageRows),

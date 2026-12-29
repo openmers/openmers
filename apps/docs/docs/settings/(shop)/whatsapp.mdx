@@ -1,0 +1,68 @@
+---
+title: "How do you send messages on WhatsApp?"
+description: "Run an OpenWA server, link your number with a code, and send campaigns and automations to customers who agreed."
+sidebar:
+  label: "WhatsApp"
+---
+
+[Campaigns](/store/marketing) and [automations](/store/automations) can go out on WhatsApp as well as by e-mail. For this the shop talks to [OpenWA](https://github.com/rmyndharis/OpenWA), a free program that you run on a server of your own.
+
+## What should you know before you start?
+
+<Callout type="warning">
+
+OpenWA works like WhatsApp Web. It is not an official WhatsApp service, and WhatsApp can block a number that sends many messages. Use a number you keep only for this, never the main number of your business.
+
+</Callout>
+
+Order mail such as confirmations and tracking stays with [e-mail and SMS](/settings/notifications). WhatsApp is used only for marketing.
+
+## How do you set up the server?
+
+You need a server with Docker and a web address that starts with `https://`.
+
+1. Start OpenWA on the server:
+
+   ```bash
+   git clone https://github.com/rmyndharis/OpenWA.git
+   cd OpenWA
+   docker compose up -d
+   ```
+
+2. Read its API key:
+
+   ```bash
+   docker exec openwa-api cat /app/data/.api-key
+   ```
+
+3. Give port `2785` a web address with `https://`, for example with Caddy, nginx or a Cloudflare Tunnel. The shop does not connect to `localhost`, to plain `http://` or to an address inside your own network.
+
+## How do you link your number?
+
+![Moving picture: How do you connect WhatsApp](../../media/en/whatsapp.webp)
+
+1. Open **Settings → WhatsApp**, enter the address of the server and the key, and choose **Connect**.
+2. On the phone, open WhatsApp, then **Settings → Linked devices → Link a device**.
+3. Hold the phone in front of the code. The page changes to **Connected** by itself.
+
+![The code to scan](../../media/en/whatsapp-1.webp)
+
+The key is kept encrypted and is never shown again. Every sales channel has a number of its own.
+
+## How do customers agree?
+
+- **In their account:** a box and a field for the number, under **News and offers**.
+- **At the checkout:** a box for signed-in customers who entered a phone number. Guests are not asked, because nobody could confirm that the number is theirs.
+- **On their page in the admin:** choose **Allow messages on WhatsApp** and write down how they agreed. This note is kept as proof.
+
+Consent to e-mail does not count for WhatsApp, and the other way around.
+
+## How do they stop the messages?
+
+Every message ends with a line that says how. If a customer answers with a single word such as `STOP`, `UNSUBSCRIBE`, `DUR` or `İPTAL`, they get nothing more. They can also untick the box in their account.
+
+This needs a shop with a public address, because the server reports the answer to it. If that could not be set up, **Settings → WhatsApp** says so. Then you stop the messages by hand on the customer's page.
+
+## What if it stops working?
+
+**Settings → WhatsApp** shows what is wrong. A message that cannot be sent is tried again later. If the phone was signed out, choose **Disconnect**, connect again and scan the new code. What customers agreed to stays.

@@ -4,7 +4,7 @@ import {
   unfinishedBlock,
 } from "@openmers/contract/messageBlocks"
 import { sanitizeHtml } from "../../lib/sanitize"
-import { MessageError } from "./types"
+import { type MessageChannel, MessageError } from "./types"
 
 /** A page of the shop or a web or mail address; anything else would run or lead nowhere. */
 const LINK = /^(\/(?!\/)|#|https?:\/\/|mailto:|tel:|\{\{)/i
@@ -27,8 +27,12 @@ export function checkedBlocks(blocks: readonly MessageBlock[]): MessageBlock[] {
 }
 
 /** Why a message cannot go out yet, in words for the admin; null when it can. */
-export function whyNotReady(message: { subject: string; blocks: readonly MessageBlock[] }) {
-  if (message.subject.trim() === "") return "it has no subject"
+export function whyNotReady(message: {
+  channel: MessageChannel
+  subject: string
+  blocks: readonly MessageBlock[]
+}) {
+  if (message.channel === "email" && message.subject.trim() === "") return "it has no subject"
   if (message.blocks.length === 0) return "it is empty"
   const open = unfinishedBlock(message.blocks)
   if (!open) return null

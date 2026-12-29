@@ -421,7 +421,7 @@
   "your_company_application_was_submitted_for_review": "تم إرسال طلب شركتك للمراجعة.",
   "your_current_password_is_incorrect": "كلمة المرور الحالية غير صحيحة.",
   "your_email_is_verified_please_sign_in": "تم التحقق من بريدك الإلكتروني. سجّل الدخول من فضلك.",
-  "your_marketing_e_mail_preference_was_saved": "تم حفظ تفضيل الرسائل التسويقية.",
+  "your_preferences_were_saved": "تم حفظ تفضيلاتك.",
   "your_name": "بياناتك",
   "your_name_was_saved": "تم حفظ بياناتك.",
   "your_order_could_not_be_placed_please_try": "تعذّر تأكيد طلبك. حاول مرة أخرى.",
@@ -599,5 +599,10 @@
   "sample_product": "منتج تجريبي",
   "country_of_the_phone_number": "بلد رقم الهاتف",
   "birth_date": "تاريخ ميلادك (اختياري)",
-  "birth_date_hint": "نستخدمه فقط لنرسل لك شيئاً في ذلك اليوم إذا وافقت على الرسائل."
+  "birth_date_hint": "نستخدمه فقط لنرسل لك شيئاً في ذلك اليوم إذا وافقت على الرسائل.",
+  "news_and_offers": "الأخبار والعروض",
+  "choose_how_we_may_send_you_news": "اختر كيف يمكننا إرسال الأخبار والعروض إليك. لا يؤثر ذلك في رسائل طلباتك.",
+  "send_me_messages_on_whatsapp": "أرسلوا لي رسائل على واتساب",
+  "whatsapp_number": "رقم واتساب",
+  "send_me_news_on_whatsapp_at": "أرسلوا لي الأخبار والعروض عبر واتساب على {phone}"
 }

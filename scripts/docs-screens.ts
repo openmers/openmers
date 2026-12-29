@@ -56,6 +56,7 @@ const SCREENS: Record<string, string> = {
   "settings/markets": "settings/(places)/markets",
   "settings/menus": "settings/(shop)/menus",
   "settings/notifications": "settings/(shop)/notifications",
+  "settings/whatsapp": "settings/(shop)/whatsapp",
   "settings/outbox": "settings/(people)/system",
   "settings/payments": "settings/(selling)/payments",
   "settings/policies": "settings/(selling)/policies",

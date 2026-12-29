@@ -303,6 +303,12 @@ Girdi yok.
     productId: string
     viewedAt: number
   }[]
+  whatsappConsents: {
+    phone: string
+    granted: boolean
+    source: string
+    createdAt: number
+  }[]
   favourites: {
     productId: string
     variantId: string | null
@@ -704,6 +710,10 @@ Girdi yok.
 ```ts
 {
   marketingEmail: boolean
+  whatsapp: {
+    granted: boolean
+    phone: string
+  } | null
 }
 ```
 
@@ -721,7 +731,37 @@ Bu tercihi değiştirir.
 }
 ```
 
-**Yanıt**: Şununla aynı: [`account.consent.get`](#accountconsentget)
+**Yanıt**
+
+```ts
+{
+  marketingEmail: boolean
+}
+```
+
+## account.consent.setWhatsapp
+
+WhatsApp mesajlarını açar veya kapatır. Açmak için ülke kodlu numara gerekir.
+
+`POST /rpc/shop/account/consent/setWhatsapp`
+
+**Girdi**
+
+```ts
+{
+  granted: boolean
+  phone?: string // up to 30 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  granted: boolean
+  phone: string
+}
+```
 
 ## account.consent.unsubscribe
 

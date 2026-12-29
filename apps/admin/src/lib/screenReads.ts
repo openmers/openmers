@@ -148,6 +148,7 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
     ...(may("settings:read") ? [read(admin.reviews.settings.get.queryOptions())] : []),
   ],
   "/settings/notifications": () => [read(admin.notifications.list.queryOptions())],
+  "/settings/whatsapp": () => [read(admin.whatsapp.status.queryOptions())],
 }
 
 /** Records opened from a list; the parts of an order need only its id, so they do not wait for it. */

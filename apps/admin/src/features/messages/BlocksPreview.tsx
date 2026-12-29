@@ -1,4 +1,3 @@
-import type { MessageBlock } from "@openmers/contract/messageBlocks"
 import { Alert, cn, Skeleton } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { rowCardClass } from "../../components/LinkRows"
@@ -6,25 +5,42 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useDebouncedValue } from "../../lib/useDebouncedValue"
 import { m } from "../../paraglide/messages.js"
+import { messageTitle } from "./ChannelField"
+import type { SavedContent } from "./ContentFields"
 
-/** The message as it would arrive, with the shop's logo and address around it. */
-export function BlocksPreview({ blocks, subject }: { blocks: MessageBlock[]; subject: string }) {
-  const shown = useDebouncedValue(JSON.stringify(blocks), 400)
+/** The message as it would arrive: a mail with the shop's logo and address around it, or a chat bubble. */
+export function BlocksPreview({
+  content: { channel, subject, blocks },
+}: {
+  content: Pick<SavedContent, "channel" | "subject" | "blocks">
+}) {
+  const shown = useDebouncedValue(JSON.stringify({ channel, blocks }), 400)
   const mail = useQuery({
     ...rpc.admin.messageTemplates.render.queryOptions({
-      input: { blocks: JSON.parse(shown) as MessageBlock[] },
+      input: JSON.parse(shown) as Pick<SavedContent, "channel" | "blocks">,
     }),
     placeholderData: keepPreviousData,
   })
   return (
-    <section aria-label={m.e_mail_preview()} className={cn(rowCardClass, "flex flex-col")}>
+    <section aria-label={m.wa_preview()} className={cn(rowCardClass, "flex flex-col")}>
       <p className="truncate border-b border-border px-4 py-3 text-sm font-medium">
-        {subject.trim() || m.no_subject_yet()}
+        {messageTitle({ channel, subject: subject.trim() })}
       </p>
       {mail.error ? (
         <Alert variant="error" className="m-3">
           {toApiError(mail.error).message}
         </Alert>
+      ) : mail.data?.chat ? (
+        <div className="bg-muted p-4">
+          <div className="flex max-w-sm flex-col gap-2 rounded-lg rounded-ss-none bg-background p-2 shadow-sm">
+            {mail.data.chat.image ? (
+              <img src={mail.data.chat.image} alt="" className="w-full rounded-md" />
+            ) : null}
+            <p className="whitespace-pre-wrap break-words px-1 text-sm">
+              <ChatText text={mail.data.chat.text} />
+            </p>
+          </div>
+        </div>
       ) : mail.data ? (
         <iframe
           title={m.e_mail_preview()}
@@ -36,5 +52,14 @@ export function BlocksPreview({ blocks, subject }: { blocks: MessageBlock[]; sub
         <Skeleton className="h-160 w-full" />
       )}
     </section>
+  )
+}
+
+/** `*bold*` as WhatsApp shows it. */
+function ChatText({ text }: { text: string }) {
+  return text.split(/\*([^*\n]+)\*/).map((part, index) =>
+    // Every second part stood between two stars; the text has no other order than its own.
+    // biome-ignore lint/suspicious/noArrayIndexKey: parts of one text
+    index % 2 === 1 ? <strong key={index}>{part}</strong> : part,
   )
 }

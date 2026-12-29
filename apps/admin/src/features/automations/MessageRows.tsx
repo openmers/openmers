@@ -1,8 +1,9 @@
 import { unfinishedBlock } from "@openmers/contract/messageBlocks"
 import { StatusBadge, Switch } from "@openmers/ui"
-import { Mail } from "@openmers/ui/icons"
+import { Mail, MessageCircle } from "@openmers/ui/icons"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { m } from "../../paraglide/messages.js"
+import { messageTitle } from "../messages/ChannelField"
 import type { useAutomationUpdate } from "./AutomationPage"
 import { rateText, salesText } from "./FiguresBar"
 import { type Automation, conditionText, waitText } from "./triggers"
@@ -21,13 +22,14 @@ export function MessageRows({
   return (
     <LinkRows label={m.aut_messages_title()}>
       {messages.map((message, index) => {
-        const { id, subject, active, blocks, figures, waitHours } = message
-        const unfinished = subject === "" || unfinishedBlock(blocks) !== undefined
-        const title = subject || m.no_subject_yet()
+        const { id, channel, active, blocks, figures, waitHours } = message
+        const unfinished =
+          (channel === "email" && message.subject === "") || unfinishedBlock(blocks) !== undefined
+        const title = messageTitle(message)
         return (
           <LinkRow
             key={id}
-            icon={Mail}
+            icon={channel === "whatsapp" ? MessageCircle : Mail}
             link={{
               to: "/automations/$automationId/$messageId",
               params: { automationId, messageId: id },

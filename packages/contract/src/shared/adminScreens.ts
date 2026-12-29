@@ -103,6 +103,7 @@ export const ADMIN_SCREENS: Readonly<Record<string, string>> = {
   "/settings/notifications": "",
   "/settings/notifications/$audience": "",
   "/settings/notifications/$audience/$type": "",
+  "/settings/whatsapp": "the WhatsApp number marketing messages are sent from",
   "/settings/outbox": "sent and failed messages",
   "/settings/payments": "",
   "/settings/payments/$paymentMethodCode": "",

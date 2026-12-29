@@ -8,29 +8,6 @@ import type { Campaign } from "./CampaignsPage"
 
 type Props = { campaign: Campaign }
 
-export function TestButton({ campaign, disabled }: Props & { disabled: boolean }) {
-  const test = useMutation({
-    mutationFn: () => rpc.admin.campaigns.testSend({ publicId: campaign.publicId }),
-    onSuccess: (result) =>
-      result.status === "sent"
-        ? toast.success(m.test_sent_to_your_own_address())
-        : toast.error(result.error ?? m.the_test_could_not_be_sent()),
-    onError: (error) => toast.error(toApiError(error).message),
-  })
-  return (
-    <Button
-      type="button"
-      variant="secondary"
-      disabled={disabled}
-      title={disabled ? m.save_your_changes_first() : undefined}
-      isLoading={test.isPending}
-      onClick={() => test.mutate()}
-    >
-      {m.send_me_a_test()}
-    </Button>
-  )
-}
-
 export function DeleteButton({ campaign }: Props) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()

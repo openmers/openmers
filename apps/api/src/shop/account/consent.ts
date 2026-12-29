@@ -1,5 +1,13 @@
 import { contract } from "@openmers/contract"
-import { confirmEmail, customerConsent, recordConsent, unsubscribe } from "@openmers/core"
+import {
+  confirmEmail,
+  customerConsent,
+  hasWhatsappConnection,
+  recordConsent,
+  recordWhatsappConsent,
+  unsubscribe,
+  whatsappConsent,
+} from "@openmers/core"
 import { Hono } from "hono"
 import type { RpcEnv } from "../../rpc/context"
 import { shopInput } from "../../rpc/shopRoute"
@@ -15,8 +23,14 @@ export const consentRoutes = new Hono<RpcEnv>()
   .post("/get", async (c) => {
     const context = c.var.rpc
     const customer = requireCustomer(context)
-    const current = await customerConsent(context.platform, customer.id)
-    return c.json({ marketingEmail: current?.granted === true }, 200)
+    const { platform, ctx } = context
+    const [mail, writes, chat] = await Promise.all([
+      customerConsent(platform, customer.id),
+      hasWhatsappConnection(platform, ctx.channel.id),
+      whatsappConsent(platform, customer.id),
+    ])
+    const whatsapp = writes ? { granted: chat?.granted === true, phone: chat?.phone ?? "" } : null
+    return c.json({ marketingEmail: mail?.granted === true, whatsapp }, 200)
   })
   .post("/set", shopInput(consent.set), async (c) => {
     const customer = requireCustomer(c.var.rpc)
@@ -27,6 +41,20 @@ export const consentRoutes = new Hono<RpcEnv>()
       source: "account",
     })
     return c.json({ marketingEmail }, 200)
+  })
+  .post("/setWhatsapp", shopInput(consent.setWhatsapp), async (c) => {
+    const context = c.var.rpc
+    const customer = requireCustomer(context)
+    const { granted, phone: typed = "" } = c.req.valid("json")
+    const known = await whatsappConsent(context.platform, customer.id)
+    const phone = typed.replace(/[\s().-]/g, "") || (known?.phone ?? "")
+    await recordWhatsappConsent(context.ctx, {
+      customerId: customer.id,
+      granted,
+      phone,
+      source: "account",
+    })
+    return c.json({ granted, phone }, 200)
   })
   .post("/unsubscribe", shopInput(consent.unsubscribe), async (c) => {
     const context = c.var.rpc

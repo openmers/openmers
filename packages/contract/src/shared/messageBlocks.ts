@@ -60,3 +60,9 @@ export function unfinishedBlock(blocks: readonly MessageBlock[]): MessageBlock |
     return pick.from === "picked" && pick.products.length === 0
   })
 }
+
+/** What a marketing message is sent with. */
+export const messageChannelSchema = z.enum(["email", "whatsapp"])
+
+/** With its country code, such as `+905551112233`. */
+export const whatsappNumber = z.string().regex(/^\+\d{8,15}$/)

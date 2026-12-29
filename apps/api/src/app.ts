@@ -11,6 +11,7 @@ import {
   logError,
   type PaymentHandler,
   type Platform,
+  WHATSAPP_HOOK_PATH,
 } from "@openmers/core"
 import type { Context } from "hono"
 import { Hono } from "hono"
@@ -23,6 +24,7 @@ import { healthRoute, readyRoute } from "./health"
 import { MAIL_EVENTS_PATH, mailEventsHook } from "./hooks/email"
 import { jwksRoute } from "./hooks/jwks"
 import { paymentWebhook } from "./hooks/payments/[method]"
+import { whatsappHook } from "./hooks/whatsapp"
 import { redirectUrl, resolveOrNull, shopHostOf } from "./http/appHelpers"
 import type { AppEnv } from "./http/env"
 import { apiError } from "./http/errors"
@@ -229,6 +231,7 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
     }),
   )
   app.post(`${MAIL_EVENTS_PATH}:key`, mailEventsHook)
+  app.post(`${WHATSAPP_HOOK_PATH}:channel`, whatsappHook)
 
   app.all("/api/openapi.json", (c) => c.json(restOpenApi()))
   app.all("/api/*", serveMounted)

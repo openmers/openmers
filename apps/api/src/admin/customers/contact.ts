@@ -2,8 +2,10 @@ import { contract } from "@openmers/contract"
 import {
   deleteCustomerAddress,
   getCustomerContact,
+  hasWhatsappConnection,
   saveCustomerAddress,
   setCustomerMarketing,
+  setCustomerWhatsapp,
   updateAdminCustomer,
 } from "@openmers/core"
 import { Hono } from "hono"
@@ -16,6 +18,7 @@ const update = fromContract(contract.admin.customers.update)
 const saveAddress = fromContract(contract.admin.customers.saveAddress)
 const deleteAddress = fromContract(contract.admin.customers.deleteAddress)
 const setMarketing = fromContract(contract.admin.customers.setMarketing)
+const setWhatsapp = fromContract(contract.admin.customers.setWhatsapp)
 
 /** Corrections to a customer record (`/rpc/admin/customers/{contact,update,...}`). */
 export const contactRoutes = new Hono<RpcEnv>()
@@ -23,13 +26,18 @@ export const contactRoutes = new Hono<RpcEnv>()
     const { id } = c.req.valid("json")
     await assertCustomerAccess(c.var.rpc, contract.admin.customers.get, id)
     const { ctx } = c.var.rpc
-    const { addresses, ...found } = await getCustomerContact(c.var.rpc.platform, {
-      customerPublicId: id,
-      channelId: ctx.channel.id,
-    })
+    const channelId = ctx.channel.id
+    const [{ addresses, ...found }, writesWhatsapp] = await Promise.all([
+      getCustomerContact(c.var.rpc.platform, { customerPublicId: id, channelId }),
+      hasWhatsappConnection(c.var.rpc.platform, channelId),
+    ])
     c.header("cache-control", "no-store")
     return c.json(
-      { ...found, addresses: addresses.map(({ publicId, ...row }) => ({ id: publicId, ...row })) },
+      {
+        ...found,
+        writesWhatsapp,
+        addresses: addresses.map(({ publicId, ...row }) => ({ id: publicId, ...row })),
+      },
       200,
     )
   })
@@ -77,6 +85,17 @@ export const contactRoutes = new Hono<RpcEnv>()
       channelId: ctx.channel.id,
       granted,
       reason,
+    })
+    return c.json({ ok: true as const, changed }, 200)
+  })
+  .post("/setWhatsapp", setWhatsapp.guard, setWhatsapp.input, async (c) => {
+    const { id, ...input } = c.req.valid("json")
+    await assertCustomerAccess(c.var.rpc, contract.admin.customers.setWhatsapp, id)
+    const { ctx } = c.var.rpc
+    const { changed } = await setCustomerWhatsapp(ctx, {
+      customerPublicId: id,
+      channelId: ctx.channel.id,
+      ...input,
     })
     return c.json({ ok: true as const, changed }, 200)
   })

@@ -175,11 +175,10 @@ export async function handleAccountPage(
     return { response: new Response(null, { status, headers }) }
   }
 
-  const lang = resolved.lang
-  const defaultLang = info.defaultLang
+  const context = { lang: resolved.lang, defaultLang: info.defaultLang }
+  const { lang, defaultLang } = context
   const visitor = visitorFrom(Astro)
   const api = createShopApi(lang, visitor)
-  const context = { lang, defaultLang }
   const token =
     kind === "reset" || kind === "verify" ? (Astro.url.searchParams.get("token")?.trim() ?? "") : ""
 
@@ -215,7 +214,8 @@ export async function handleAccountPage(
     deletionRequestedAt: null,
     storeCreditBalance: null,
     creditHistory: null,
-    marketingEmail: null,
+    consent: null,
+    country: info.country ?? "",
   }
 
   if (kind !== "overview") return { view: "account", props: base }
@@ -224,7 +224,7 @@ export async function handleAccountPage(
     const data = await api.account.me()
     const favourites = await loadFavourites(api, { lang, defaultLang })
     const { credit, creditHistory } = await loadAccountCredit(api, lang)
-    const marketingEmail = await loadMarketingConsent(api)
+    const consent = await loadMarketingConsent(api)
     copyResponseCookies(visitor, Astro.response.headers)
     return {
       view: "account",
@@ -238,7 +238,7 @@ export async function handleAccountPage(
             : formatDeletionDate(data.deletionRequestedAt, lang),
         storeCreditBalance: credit ? formatPrice(credit.balance, credit.currency, lang) : null,
         creditHistory,
-        marketingEmail,
+        consent,
       },
     }
   } catch (error) {

@@ -1,3 +1,4 @@
+import type { MessageChannel } from "../messages"
 import { groupIdOf } from "./audience"
 import { loadCampaign } from "./read"
 import {
@@ -13,7 +14,7 @@ type P = Pick<EmailCampaignPlatform, "db">
 /** Who a mail to this group (or to everybody) would reach now, by the same rule as the send. */
 export async function previewAudience(
   p: P,
-  input: { channelId: number; group: string | null; now: number },
+  input: { channelId: number; group: string | null; now: number; channel?: MessageChannel },
 ): Promise<CampaignRecipientPreview> {
   return recipientsOf(p, { ...input, groupId: await groupIdOf(p, input.group) })
 }
@@ -24,8 +25,8 @@ export async function previewCampaignRecipients(
   ref: CampaignRef,
   now: number,
 ): Promise<CampaignRecipientPreview> {
-  const { groupId } = await loadCampaign(p, ref)
-  return recipientsOf(p, { channelId: ref.channelId, groupId, now })
+  const { groupId, channel } = await loadCampaign(p, ref)
+  return recipientsOf(p, { channelId: ref.channelId, groupId, now, channel })
 }
 
 async function recipientsOf(p: P, audience: Parameters<typeof countCampaignRecipients>[1]) {
@@ -33,5 +34,8 @@ async function recipientsOf(p: P, audience: Parameters<typeof countCampaignRecip
     countCampaignRecipients(p, audience),
     campaignRecipientsAfter(p, audience, 0, RECIPIENT_SAMPLE_LIMIT),
   ])
-  return { count, sample: sample.map((row) => row.email) }
+  return {
+    count,
+    sample: sample.map((row) => (audience.channel === "whatsapp" ? (row.phone ?? "") : row.email)),
+  }
 }

@@ -93,6 +93,10 @@ export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
     "Müşterinin pazarlama e-postasına izin verip vermediği.",
   ],
   "account.consent.set": ["Changes that choice.", "Bu tercihi değiştirir."],
+  "account.consent.setWhatsapp": [
+    "Turns messages on WhatsApp on or off; turning them on needs a number with its country code.",
+    "WhatsApp mesajlarını açar veya kapatır. Açmak için ülke kodlu numara gerekir.",
+  ],
   "account.consent.unsubscribe": [
     "Unsubscribes with the token of a mail, without signing in.",
     "Oturum açmadan, e-postadaki kodla abonelikten çıkarır.",

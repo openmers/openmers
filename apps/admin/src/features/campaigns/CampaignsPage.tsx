@@ -22,6 +22,8 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
+import { messageTitle } from "../messages/ChannelField"
+import { allOf } from "./AudienceField"
 
 export type Campaign = Awaited<ReturnType<typeof rpc.admin.campaigns.get>>
 
@@ -33,8 +35,8 @@ export const STATUS = {
   stopped: m.stopped(),
 } as const
 
-function audience({ group }: Campaign): string {
-  if (!group) return m.all_e_mail_subscribers()
+function audience({ group, channel }: Campaign): string {
+  if (!group) return allOf(channel)
   return group.name ?? m.a_deleted_group()
 }
 
@@ -122,7 +124,7 @@ export function CampaignsPage() {
                     {item.name}
                   </Link>
                 </TableCell>
-                <TableCell>{item.subject}</TableCell>
+                <TableCell>{messageTitle(item)}</TableCell>
                 <TableCell>{audience(item)}</TableCell>
                 <TableCell>
                   {item.status === "scheduled" && item.scheduledAt ? (

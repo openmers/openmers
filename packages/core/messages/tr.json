@@ -303,5 +303,6 @@
   "at_code": "Kod: {code}",
   "at_new": "Yeni otomasyon",
   "at_copy": "{name} (kopya)",
+  "wa_stop": "Mesaj almak istemiyorsanız DUR yazın.",
   "at_birth_date": "Doğum tarihi"
 }

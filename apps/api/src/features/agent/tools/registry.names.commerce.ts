@@ -1,5 +1,6 @@
 // Second half of the expected agent tool names (see registry.names.ts).
 export const COMMERCE_TOOL_NAMES = [
+  "notifications_testSend",
   "onboarding_checklist",
   "onboarding_goals",
   "orders_amend",
@@ -238,6 +239,8 @@ export const COMMERCE_TOOL_NAMES = [
   "themes_state",
   "web_get",
   "web_send",
+  "whatsapp_disconnect",
+  "whatsapp_status",
   "wishlist_settings_get",
   "wishlist_settings_update",
 ]

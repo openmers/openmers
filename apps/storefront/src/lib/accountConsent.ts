@@ -10,17 +10,24 @@ import type { ShopClient } from "./api"
 
 const CONSENT_UPDATED = "consent_updated"
 
-// Marketing e-mail consent for the account overview: reads the current flag and appends a new log row.
+// Consent to marketing by mail and on WhatsApp for the account overview.
 
-/** The current flag, or `null` when the lookup failed so the section stays hidden. */
-export async function loadMarketingConsent(api: ShopClient): Promise<boolean | null> {
+export type MarketingConsent = Awaited<ReturnType<ShopClient["account"]["consent"]["get"]>>
+
+/** What the customer agreed to, or `null` for a guest and when the lookup failed. */
+export async function loadMarketingConsent(api: ShopClient): Promise<MarketingConsent | null> {
   try {
-    const result = await api.account.consent.get()
-    return result.marketingEmail
+    return await api.account.consent.get()
   } catch {
     return null
   }
 }
+
+/** What the checkout still has to ask; a guest has no answer for mail and is not asked about WhatsApp. */
+export const marketingAsked = (consent: MarketingConsent | null) => ({
+  marketingEmail: consent?.marketingEmail ?? null,
+  asksWhatsapp: consent?.whatsapp?.granted === false,
+})
 
 /** A checkbox with a hidden `false` fallback: absent or any value other than `true` means opted out. */
 export function consentChecked(formData: FormData): boolean {
@@ -33,8 +40,13 @@ export async function runSetConsent(
   context: AccountActionContext,
 ): Promise<string> {
   const page = path(context, "overview")
+  const phone = field(formData, "whatsappPhone").replace(/[\s().-]/g, "")
+  const granted = field(formData, "whatsapp") === "true"
+  if (granted && !/^\+\d{8,15}$/.test(phone)) return withError(page, ACCOUNT_ERROR.invalidPhone)
   try {
     await api.account.consent.set({ marketingEmail: consentChecked(formData) })
+    // The form asks about WhatsApp only where the shop writes there.
+    if (formData.has("whatsapp")) await api.account.consent.setWhatsapp({ granted, phone })
   } catch {
     return withError(page, ACCOUNT_ERROR.requestFailed)
   }

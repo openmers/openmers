@@ -1,0 +1,167 @@
+---
+title: "Core: WhatsApp"
+description: "The shop's number on an OpenWA server, its messages and STOP answers."
+sidebar:
+  label: "WhatsApp"
+---
+
+```ts
+import { connectWhatsapp } from "@openmers/core"
+```
+
+## Functions
+
+### connectWhatsapp
+
+Opens a session on the owner's server; the phone still has to scan the code.
+
+```ts
+function connectWhatsapp(ctx: WhatsappCtx, input: {
+  url: string;
+  key: string;
+  shopUrl: string | null;
+}): Promise<WhatsappStatus>;
+```
+
+### disconnectWhatsapp
+
+Signs the phone out on the server and forgets it; a server that is gone is no obstacle.
+
+```ts
+function disconnectWhatsapp(ctx: WhatsappCtx): Promise<void>;
+```
+
+### receiveWhatsapp
+
+What the WhatsApp server reports: an answer such as STOP takes the number off. Returns false when the report does not come from the server of this shop. Anything else that is written is not kept.
+
+```ts
+function receiveWhatsapp(ctx: CustomersCtx & {
+  platform: WhatsappPlatform;
+}, report: {
+  channel: string;
+  raw: string;
+  signature: string;
+}): Promise<boolean>;
+```
+
+### sendWhatsappOnce
+
+One message for one outbox job: sent, logged and counted; a failure is logged and retried.
+
+```ts
+function sendWhatsappOnce(p: WhatsappPlatform, message: ChatDelivery): Promise<void>;
+```
+
+### sendWhatsappTest
+
+One message to a number of the admin's own, to see how it looks.
+
+```ts
+function sendWhatsappTest(p: WhatsappPlatform & Pick<Platform, "batch" | "storage">, channelId: number, phone: string | undefined, blocks: readonly MessageBlock[], urls: DeliveryOptions["urls"]): Promise<{
+  status: "sent" | "failed";
+  error?: string;
+}>;
+```
+
+### whatsappBlocker
+
+Why no marketing message can go out on WhatsApp, in words for the admin; null when it can.
+
+```ts
+function whatsappBlocker(p: Pick<WhatsappPlatform, "db">, channelId: number, urls?: DeliveryOptions["urls"]): Promise<string | null>;
+```
+
+### whatsappCode
+
+What the phone scans to link itself, as a PNG data URL; null while there is nothing to scan.
+
+```ts
+function whatsappCode(p: WhatsappPlatform, channelId: number): Promise<string | null>;
+```
+
+### whatsappStatus
+
+Asks the server how the session is doing.
+
+```ts
+function whatsappStatus(p: WhatsappPlatform, channelId: number): Promise<WhatsappStatus>;
+```
+
+## Errors and classes
+
+### WhatsappError
+
+```ts
+class WhatsappError extends DomainError<keyof typeof STATUS> {
+  readonly code: keyof typeof STATUS;
+  constructor(code: keyof typeof STATUS, message: string);
+}
+```
+
+## Values
+
+### WHATSAPP_HOOK_PATH
+
+```ts
+const WHATSAPP_HOOK_PATH = "/hooks/whatsapp/";
+```
+
+### hasWhatsappConnection
+
+Whether the shop has a number to write from; says nothing about the phone being online now.
+
+```ts
+const hasWhatsappConnection: (p: Pick<WhatsappPlatform, "db">, channelId: number) => Promise<boolean>;
+```
+
+## Types
+
+### ChatDelivery
+
+```ts
+type ChatDelivery = {
+  /** The outbox job; a second run of it sends nothing twice. */
+  job: {
+    publicId: string;
+  };
+  channelId: number;
+  /** E.164. */
+  phone: string;
+  text: string;
+  image: string | null;
+  now: number;
+  /** Written together with the mark that it went out. */
+  onSent: AtomicStatement;
+  /** Written when nobody uses WhatsApp with this number. */
+  onMissing?: AtomicStatement;
+};
+```
+
+### WhatsappCtx
+
+```ts
+type WhatsappCtx = {
+  platform: WhatsappPlatform;
+  channelId: number;
+  now: number;
+  actor: CtxActor;
+  requestId?: string;
+};
+```
+
+### WhatsappStatus
+
+```ts
+type WhatsappStatus = {
+  /** off: no server; waiting: the code has to be scanned, or the server is starting; on: messages go out. */
+  state: "off" | "waiting" | "on" | "error";
+  url: string | null;
+  /** Number the shop writes from. */
+  phone: string | null;
+  /** STOP answers reach the shop. */
+  hears: boolean;
+  /** What the server said, when it says it does not work. */
+  problem: string | null;
+};
+```

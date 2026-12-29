@@ -5,6 +5,7 @@ import { type Platform, sqlStatement } from "../../platform"
 import { abandonedCartSql } from "../cart"
 import { BIRTH_DATE_FIELD } from "../customers"
 import { groupCondition, reachable } from "../emailCampaigns"
+import type { MessageChannel } from "../messages"
 import { type AutomationTrigger, HOUR_MS } from "./types"
 
 /** Starts per automation and run; the rest follow in the next run. */
@@ -28,6 +29,8 @@ export type ActiveAutomation = {
   firstWait: number
   /** Another automation of the shop writes to those who reached the checkout. */
   checkoutApart: boolean
+  /** What its messages are sent with; whoever none of them reaches is not started. */
+  ways: MessageChannel[]
 }
 
 const PAID = sql`o."state" <> 'cancelled' AND o."payment_status" IN ('paid', 'partially_refunded')`
@@ -41,14 +44,22 @@ async function startsSql(p: Pick<Platform, "db">, a: ActiveAutomation, now: numb
   const to = now - wait
   const from = Math.max(a.enabledAt, now - LOOKBACK_MS) - wait
   if (trigger === "subscribed") {
-    // Their first yes to marketing mail; an imported list gave it somewhere else, earlier.
-    return sql`SELECT c."customer_id", 0 AS anchor, NULL AS about, c."created_at" AS at FROM "consents" c
+    // Their first yes to marketing; an imported list gave it somewhere else, earlier.
+    const mail = sql`SELECT c."customer_id", 0 AS anchor, NULL AS about, c."created_at" AS at FROM "consents" c
       WHERE c."created_at" BETWEEN ${from} AND ${to} AND c."channel" = 'email'
         AND c."purpose" = 'marketing' AND c."status" = 'granted' AND c."source" <> 'import'
         AND NOT EXISTS (SELECT 1 FROM "consents" e WHERE e."customer_id" = c."customer_id"
           AND e."channel" = 'email' AND e."purpose" = 'marketing' AND e."status" = 'granted'
           AND (e."created_at" < c."created_at"
             OR (e."created_at" = c."created_at" AND e."id" < c."id")))`
+    const chat = sql`SELECT w."customer_id", 0 AS anchor, NULL AS about, w."created_at" AS at
+      FROM "whatsapp_consents" w WHERE w."created_at" BETWEEN ${from} AND ${to} AND w."granted" = 1
+        AND NOT EXISTS (SELECT 1 FROM "whatsapp_consents" e WHERE e."customer_id" = w."customer_id"
+          AND e."granted" = 1 AND e."id" < w."id")`
+    return sql.join(
+      a.ways.map((way) => (way === "email" ? mail : chat)),
+      sql` UNION ALL `,
+    )
   }
   if (trigger === "order_placed") {
     return sql`SELECT o."customer_id", o."placed_at" AS anchor, o."public_id" AS about, o."placed_at" AS at
@@ -101,7 +112,7 @@ export async function startRuns(
       ("automation_id", "customer_id", "anchor", "about", "started_at", "next_at")
       SELECT ${id}, x."customer_id", x."anchor", x."about", x."at", x."at" + ${firstWait * HOUR_MS}
       FROM (${starts}) x
-      WHERE x."customer_id" IN (SELECT ${customers.id} FROM ${customers} WHERE ${reachable(p, channelId)})
+      WHERE x."customer_id" IN (SELECT ${customers.id} FROM ${customers} WHERE ${reachable(p, channelId, undefined, automation.ways)})
         AND NOT EXISTS (SELECT 1 FROM "automation_runs" r WHERE r."automation_id" = ${id}
           AND r."customer_id" = x."customer_id" AND r."anchor" = x."anchor")
       LIMIT ${PAGE} ON CONFLICT DO NOTHING`),

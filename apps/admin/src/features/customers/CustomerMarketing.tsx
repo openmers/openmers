@@ -1,33 +1,84 @@
 import { Button, Hint, Input, Label, Text, toast } from "@openmers/ui"
 import { useMutation } from "@tanstack/react-query"
-import { type FormEvent, useState } from "react"
+import { type FormEvent, useId, useState } from "react"
 import { rpc } from "../../lib/api"
 import { customerWriteMessage } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { m } from "../../paraglide/messages.js"
 import type { Contact } from "./CustomerContact"
 
-/** Whether marketing mail may go out, and a way to record what the customer said elsewhere. */
-export function CustomerMarketing({
-  id,
-  marketing,
+type Said = { granted: boolean; reason: string; phone: string }
+type Props = { id: string; contact: Contact; canWrite: boolean; onSaved: () => Promise<unknown> }
+
+/** Whether marketing may go out by mail and on WhatsApp, and a way to record what was said elsewhere. */
+export function CustomerMarketing({ id, contact, ...props }: Props) {
+  const { marketing, whatsapp, writesWhatsapp, phone } = contact
+  return (
+    <>
+      <Consent
+        {...props}
+        current={marketing}
+        text={{
+          yes: m.gets_marketing_emails(),
+          no: m.does_not_get_marketing_emails(),
+          allow: m.allow_marketing_emails(),
+          stop: m.stop_marketing_emails(),
+          allowed: m.marketing_emails_allowed(),
+          stopped: m.marketing_emails_stopped(),
+        }}
+        save={({ granted, reason }) => rpc.admin.customers.setMarketing({ id, granted, reason })}
+      />
+      {whatsapp || writesWhatsapp ? (
+        <Consent
+          {...props}
+          current={whatsapp}
+          phone={whatsapp?.phone || (phone ?? "")}
+          text={{
+            yes: m.wa_gets({ phone: whatsapp?.phone ?? "" }),
+            no: m.wa_does_not_get(),
+            allow: m.wa_allow(),
+            stop: m.wa_stop(),
+            allowed: m.wa_allowed(),
+            stopped: m.wa_stopped(),
+          }}
+          save={({ granted, reason, phone }) =>
+            rpc.admin.customers.setWhatsapp({
+              id,
+              granted,
+              reason,
+              ...(granted ? { phone: phone.replace(/[\s().-]/g, "") } : {}),
+            })
+          }
+        />
+      ) : null}
+    </>
+  )
+}
+
+function Consent({
+  current,
+  text,
+  phone,
   canWrite,
   onSaved,
-}: {
-  id: string
-  marketing: Contact["marketing"]
-  canWrite: boolean
-  onSaved: () => Promise<unknown>
+  save: send,
+}: Pick<Props, "canWrite" | "onSaved"> & {
+  current: { granted: boolean; createdAt: number } | null
+  text: Record<"yes" | "no" | "allow" | "stop" | "allowed" | "stopped", string>
+  /** Asks for the number they agreed with, starting from this one. */
+  phone?: string
+  save: (said: Said) => Promise<unknown>
 }) {
+  const id = useId()
   const [open, setOpen] = useState(false)
-  const granted = marketing?.granted ?? false
+  const granted = current?.granted ?? false
   const save = useMutation({
-    mutationFn: async (input: { granted: boolean; reason: string }) => {
-      await rpc.admin.customers.setMarketing({ id, ...input })
+    mutationFn: async (said: Said) => {
+      await send(said)
       await onSaved()
     },
-    onSuccess: (_, input) => {
-      toast.success(input.granted ? m.marketing_emails_allowed() : m.marketing_emails_stopped())
+    onSuccess: (_, said) => {
+      toast.success(said.granted ? text.allowed : text.stopped)
       setOpen(false)
     },
     onError: (error) => toast.error(customerWriteMessage(error)),
@@ -35,15 +86,16 @@ export function CustomerMarketing({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const reason = String(new FormData(event.currentTarget).get("reason") ?? "").trim()
-    save.mutate({ granted: !granted, reason })
+    const form = new FormData(event.currentTarget)
+    const field = (name: string) => String(form.get(name) ?? "").trim()
+    save.mutate({ granted: !granted, reason: field("reason"), phone: field("phone") })
   }
 
   return (
     <div className="flex flex-col gap-2 border-t pt-3">
       <Text size="small">
-        {granted ? m.gets_marketing_emails() : m.does_not_get_marketing_emails()}
-        {marketing ? m.since({ createdAt: formatDate(marketing.createdAt) }) : ""}
+        {granted ? text.yes : text.no}
+        {current ? m.since({ createdAt: formatDate(current.createdAt) }) : ""}
       </Text>
       {canWrite && !open ? (
         <Button
@@ -52,16 +104,31 @@ export function CustomerMarketing({
           className="self-start"
           onClick={() => setOpen(true)}
         >
-          {granted ? m.stop_marketing_emails() : m.allow_marketing_emails()}
+          {granted ? text.stop : text.allow}
         </Button>
       ) : null}
       {open ? (
         <form onSubmit={submit} className="flex flex-col gap-2">
-          <Label htmlFor="marketing-reason">
+          {phone !== undefined && !granted ? (
+            <>
+              <Label htmlFor={`${id}-phone`}>{m.wa_their_number()}</Label>
+              <Input
+                id={`${id}-phone`}
+                name="phone"
+                type="tel"
+                required
+                pattern="\+[0-9 ().\-]{8,25}"
+                title={m.wa_number_hint()}
+                defaultValue={phone}
+                placeholder="+90 555 111 22 33"
+              />
+            </>
+          ) : null}
+          <Label htmlFor={`${id}-reason`}>
             {granted ? m.how_did_they_ask_to_stop() : m.how_did_they_agree()}
           </Label>
           <Input
-            id="marketing-reason"
+            id={`${id}-reason`}
             name="reason"
             required
             minLength={3}

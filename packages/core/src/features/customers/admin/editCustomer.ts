@@ -15,7 +15,7 @@ import { type CustomerRef, editableCustomer } from "./contact"
 type Write = CustomerRef & { version: number }
 
 /** Audit row for an edit; with a version, only when the customer moved on to the next one. */
-function edited(
+export function edited(
   ctx: CustomerAdminCtx,
   input: CustomerRef & { version?: number },
   action: string,

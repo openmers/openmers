@@ -76,6 +76,7 @@ import { Route as AppSettingsOutboxRouteImport } from './routes/_app/settings/ou
 import { Route as AppSettingsReturnsRouteImport } from './routes/_app/settings/returns'
 import { Route as AppSettingsSystemRouteImport } from './routes/_app/settings/system'
 import { Route as AppSettingsTranslationsRouteImport } from './routes/_app/settings/translations'
+import { Route as AppSettingsWhatsappRouteImport } from './routes/_app/settings/whatsapp'
 import { Route as AppSettingsWishlistRouteImport } from './routes/_app/settings/wishlist'
 import { Route as AppStockIndexRouteImport } from './routes/_app/stock/index'
 import { Route as AppStockCountRouteImport } from './routes/_app/stock/count'
@@ -499,6 +500,11 @@ const AppSettingsSystemRoute = AppSettingsSystemRouteImport.update({
 const AppSettingsTranslationsRoute = AppSettingsTranslationsRouteImport.update({
   id: '/settings/translations',
   path: '/settings/translations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsWhatsappRoute = AppSettingsWhatsappRouteImport.update({
+  id: '/settings/whatsapp',
+  path: '/settings/whatsapp',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsWishlistRoute = AppSettingsWishlistRouteImport.update({
@@ -1024,6 +1030,7 @@ export interface FileRoutesByFullPath {
   '/settings/returns': typeof AppSettingsReturnsRoute
   '/settings/system': typeof AppSettingsSystemRoute
   '/settings/translations': typeof AppSettingsTranslationsRoute
+  '/settings/whatsapp': typeof AppSettingsWhatsappRoute
   '/settings/wishlist': typeof AppSettingsWishlistRoute
   '/stock/count': typeof AppStockCountRoute
   '/stock/purchases': typeof AppStockPurchasesRoute
@@ -1177,6 +1184,7 @@ export interface FileRoutesByTo {
   '/settings/returns': typeof AppSettingsReturnsRoute
   '/settings/system': typeof AppSettingsSystemRoute
   '/settings/translations': typeof AppSettingsTranslationsRoute
+  '/settings/whatsapp': typeof AppSettingsWhatsappRoute
   '/settings/wishlist': typeof AppSettingsWishlistRoute
   '/stock/count': typeof AppStockCountRoute
   '/stock/purchases': typeof AppStockPurchasesRoute
@@ -1333,6 +1341,7 @@ export interface FileRoutesById {
   '/_app/settings/returns': typeof AppSettingsReturnsRoute
   '/_app/settings/system': typeof AppSettingsSystemRoute
   '/_app/settings/translations': typeof AppSettingsTranslationsRoute
+  '/_app/settings/whatsapp': typeof AppSettingsWhatsappRoute
   '/_app/settings/wishlist': typeof AppSettingsWishlistRoute
   '/_app/stock/count': typeof AppStockCountRoute
   '/_app/stock/purchases': typeof AppStockPurchasesRoute
@@ -1488,6 +1497,7 @@ export interface FileRouteTypes {
     | '/settings/returns'
     | '/settings/system'
     | '/settings/translations'
+    | '/settings/whatsapp'
     | '/settings/wishlist'
     | '/stock/count'
     | '/stock/purchases'
@@ -1641,6 +1651,7 @@ export interface FileRouteTypes {
     | '/settings/returns'
     | '/settings/system'
     | '/settings/translations'
+    | '/settings/whatsapp'
     | '/settings/wishlist'
     | '/stock/count'
     | '/stock/purchases'
@@ -1796,6 +1807,7 @@ export interface FileRouteTypes {
     | '/_app/settings/returns'
     | '/_app/settings/system'
     | '/_app/settings/translations'
+    | '/_app/settings/whatsapp'
     | '/_app/settings/wishlist'
     | '/_app/stock/count'
     | '/_app/stock/purchases'
@@ -2380,6 +2392,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/translations'
       fullPath: '/settings/translations'
       preLoaderRoute: typeof AppSettingsTranslationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/whatsapp': {
+      id: '/_app/settings/whatsapp'
+      path: '/settings/whatsapp'
+      fullPath: '/settings/whatsapp'
+      preLoaderRoute: typeof AppSettingsWhatsappRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings/wishlist': {
@@ -3030,6 +3049,7 @@ interface AppRouteChildren {
   AppSettingsReturnsRoute: typeof AppSettingsReturnsRoute
   AppSettingsSystemRoute: typeof AppSettingsSystemRoute
   AppSettingsTranslationsRoute: typeof AppSettingsTranslationsRoute
+  AppSettingsWhatsappRoute: typeof AppSettingsWhatsappRoute
   AppSettingsWishlistRoute: typeof AppSettingsWishlistRoute
   AppStockCountRoute: typeof AppStockCountRoute
   AppStockPurchasesRoute: typeof AppStockPurchasesRoute
@@ -3177,6 +3197,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsReturnsRoute: AppSettingsReturnsRoute,
   AppSettingsSystemRoute: AppSettingsSystemRoute,
   AppSettingsTranslationsRoute: AppSettingsTranslationsRoute,
+  AppSettingsWhatsappRoute: AppSettingsWhatsappRoute,
   AppSettingsWishlistRoute: AppSettingsWishlistRoute,
   AppStockCountRoute: AppStockCountRoute,
   AppStockPurchasesRoute: AppStockPurchasesRoute,

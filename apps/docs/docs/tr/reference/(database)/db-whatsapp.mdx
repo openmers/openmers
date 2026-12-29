@@ -1,0 +1,53 @@
+---
+title: "Tablolar: WhatsApp"
+description: "whatsapp_connections, whatsapp_consents, whatsapp_sends"
+sidebar:
+  label: "WhatsApp"
+---
+
+## whatsapp_connections
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `url` | text |  |  |
+| `session_id` | text |  |  |
+| `hears` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## whatsapp_consents
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `phone` | text |  |  |
+| `granted` | integer |  |  |
+| `source` | text |  | `checkout`, `account`, `admin`, `reply` |
+| `reason` | text | boş olabilir |  |
+| `text_version` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `whatsapp_consents_customer_idx`: `customer_id`, `id`
+- `whatsapp_consents_phone_idx`: `phone`
+
+## whatsapp_sends
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `channel_id` | integer |  |  |
+| `outbox_public_id` | text |  |  |
+| `recipient` | text |  |  |
+| `status` | text |  | `sent`, `failed`, `no_account` |
+| `provider_id` | text | boş olabilir |  |
+| `error` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `whatsapp_sends_outbox_uq`: `outbox_public_id` (tek)
+- `whatsapp_sends_channel_idx`: `channel_id`, `created_at`

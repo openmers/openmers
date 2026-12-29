@@ -27,6 +27,8 @@ export const AGENT_EXEMPT: Record<string, string> = {
   "auth.twoFactorCodes": "Shows recovery codes once; they must never pass through the chat.",
   me: "Describes the caller's own session and permissions.",
   "messageTemplates.render": "Draws a draft on the screen of the person writing it.",
+  "whatsapp.code": "Links a phone to the shop; only the person holding it may scan the code.",
+  "whatsapp.connect": "Takes the key of the WhatsApp server; it must never pass through the chat.",
   // The chat surface itself (sessions, streaming, approval, undo) is not a tool for the model.
   "agent.status": "Chat runtime status for the UI, not an admin action.",
   "agent.sessions.list": "Chat session list managed by the UI.",

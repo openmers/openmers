@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { whatsappNumber } from "../shared/messageBlocks"
 import { shopAddressInput, shopAddressOutput } from "../shop/account"
 
 // What the shop can correct on a customer: name, phone, e-mail, addresses and marketing consent.
@@ -17,7 +18,7 @@ export const adminCustomersContact = adminProcedure("customers:read_pii")
     agentTool({
       risk: "read",
       summary:
-        "Read one customer's name, phone, e-mail, address book and marketing e-mail consent, with the version that customers_update and the address tools need.",
+        "Read one customer's name, phone, e-mail, address book and consent to marketing by e-mail and WhatsApp, with the version that customers_update and the address tools need.",
     }),
   )
   .input(z.object({ id }))
@@ -32,6 +33,17 @@ export const adminCustomersContact = adminProcedure("customers:read_pii")
       marketing: z
         .object({ granted: z.boolean(), source: z.string(), createdAt: z.number().int() })
         .nullable(),
+      /** Marketing on WhatsApp, with the number they agreed with. */
+      whatsapp: z
+        .object({
+          granted: z.boolean(),
+          phone: z.string(),
+          source: z.string(),
+          createdAt: z.number().int(),
+        })
+        .nullable(),
+      /** The shop has a WhatsApp number to write from. */
+      writesWhatsapp: z.boolean(),
       addresses: z.array(shopAddressOutput),
     }),
   )
@@ -100,4 +112,22 @@ export const adminCustomersSetMarketing = adminProcedure("customers:write")
     }),
   )
   .input(z.object({ id, granted: z.boolean(), reason: z.string().trim().min(3).max(300) }))
+  .output(z.object({ ok, changed: z.boolean() }))
+
+export const adminCustomersSetWhatsapp = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Record that a customer agreed to marketing on WhatsApp, or took it back, outside the shop. Only when they really said so; reason (where and how) is kept as proof. `phone` with its country code; without it the number of the customer.",
+    }),
+  )
+  .input(
+    z.object({
+      id,
+      granted: z.boolean(),
+      phone: whatsappNumber.optional(),
+      reason: z.string().trim().min(3).max(300),
+    }),
+  )
   .output(z.object({ ok, changed: z.boolean() }))

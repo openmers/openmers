@@ -143,6 +143,7 @@ export const EXPECTED_TOOL_NAMES = [
   "customers_saveAddress",
   "customers_setLegalHold",
   "customers_setMarketing",
+  "customers_setWhatsapp",
   "customers_tags_add",
   "customers_tags_bulk",
   "customers_tags_list",
@@ -244,6 +245,5 @@ export const EXPECTED_TOOL_NAMES = [
   "notifications_templates_get",
   "notifications_templates_reset",
   "notifications_templates_save",
-  "notifications_testSend",
   ...COMMERCE_TOOL_NAMES,
 ]

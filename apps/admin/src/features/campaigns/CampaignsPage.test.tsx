@@ -10,6 +10,7 @@ const row = (publicId: string, name: string, status: "draft" | "scheduled" | "qu
   publicId,
   name,
   subject: "Hello",
+  channel: "email",
   previewText: "",
   blocks: [],
   status,

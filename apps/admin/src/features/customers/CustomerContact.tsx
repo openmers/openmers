@@ -52,12 +52,7 @@ export function CustomerContact({ id, readOnly }: { id: string; readOnly: boolea
           {contact.email}
         </Text>
         <Text size="small">{contact.phone ?? m.no_phone()}</Text>
-        <CustomerMarketing
-          id={id}
-          marketing={contact.marketing}
-          canWrite={canWrite}
-          onSaved={saved}
-        />
+        <CustomerMarketing id={id} contact={contact} canWrite={canWrite} onSaved={saved} />
       </Container>
       <CustomerAddresses id={id} contact={contact} canWrite={canWrite} onSaved={saved} />
       {editing ? (

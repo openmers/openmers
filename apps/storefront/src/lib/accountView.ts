@@ -1,3 +1,4 @@
+import type { MarketingConsent } from "./accountConsent"
 import type { AccountCreditEntry } from "./accountCredit"
 import type { AccountKind } from "./accountRoutes"
 import { ownValue } from "./ownValue"
@@ -54,7 +55,9 @@ export type AccountProps = {
   /** Formatted store credit ledger rows, or `null` when the lookup failed or the app is off. */
   creditHistory: AccountCreditEntry[] | null
   /** Current marketing e-mail consent; `null` when the lookup failed, hiding the section. */
-  marketingEmail: boolean | null
+  consent: MarketingConsent | null
+  /** Country of the shop, for a number without a country code. */
+  country: string
 }
 
 const TITLES: Record<AccountKind, string> = {
@@ -81,13 +84,14 @@ const STATUS_MESSAGES: Record<string, string> = {
   profile_updated: "Your details were saved.",
   password_changed: "Your password was changed. Other devices were signed out.",
   gift_card_redeemed: "Gift card redeemed. Your store credit balance is updated.",
-  consent_updated: "Your marketing e-mail preference was saved.",
+  consent_updated: "Your preferences were saved.",
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
   sign_in_failed: "Incorrect email or password.",
   invalid_email: "Enter a valid email address.",
   invalid_password: "Use at least 8 characters for the password.",
+  invalid_phone: "Enter a valid phone number.",
   reset_failed: "This reset link is invalid or has expired.",
   verify_failed: "This verification link is invalid or has expired.",
   missing_token: "This link is missing its token.",

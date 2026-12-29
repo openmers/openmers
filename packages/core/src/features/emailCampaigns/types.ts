@@ -1,13 +1,15 @@
 import type { MessageBlock } from "@openmers/contract/messageBlocks"
 import { DomainError, registerDomainStatus } from "../../errors"
 import type { Platform } from "../../platform"
-import { checkedBlocks } from "../messages"
+import { checkedBlocks, type MessageChannel } from "../messages"
 
 export type EmailCampaignStatus = "draft" | "scheduled" | "queued" | "sent" | "stopped"
 
 export type EmailCampaignView = {
   publicId: string
   name: string
+  channel: MessageChannel
+  /** Stands for the name where the way it is sent knows no subject. */
   subject: string
   previewText: string
   blocks: MessageBlock[]

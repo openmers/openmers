@@ -44,6 +44,13 @@ export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabl
     onError: (failure) => setError(toApiError(failure).message),
   })
 
+  const chat = campaign.channel === "whatsapp"
+  const whom = {
+    name: campaign.name,
+    detail: campaign.group
+      ? m.the_customers_in({ name: campaign.group.name ?? m.a_deleted_group_2() })
+      : m.every_customer_of_this_shop(),
+  }
   return (
     <>
       <Button
@@ -64,12 +71,7 @@ export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabl
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              {m.goes_to_who_agreed_to_marketing_e_mail({
-                name: campaign.name,
-                detail: campaign.group
-                  ? m.the_customers_in({ name: campaign.group.name ?? m.a_deleted_group_2() })
-                  : m.every_customer_of_this_shop(),
-              })}
+              {chat ? m.wa_goes_to(whom) : m.goes_to_who_agreed_to_marketing_e_mail(whom)}
             </FocusModalDescription>
             {preview.isPending ? (
               <p className="mt-3 text-sm text-muted-foreground">{m.loading_recipients()}</p>
@@ -80,7 +82,9 @@ export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabl
             ) : preview.data ? (
               <div className="mt-3 flex flex-col gap-1 text-sm">
                 <p className="font-medium">
-                  {m.recipient_s_will_receive_this_email({ count: preview.data.count })}
+                  {chat
+                    ? m.wa_will_receive({ count: preview.data.count })
+                    : m.recipient_s_will_receive_this_email({ count: preview.data.count })}
                 </p>
                 {preview.data.sample.length > 0 ? (
                   <ul className="list-disc ps-5 text-muted-foreground">

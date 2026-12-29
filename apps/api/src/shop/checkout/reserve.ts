@@ -1,6 +1,5 @@
 import { checkoutLegalRoles, RpcError, TERMS_CONSENT } from "@openmers/contract"
 import {
-  agreeToMarketing,
   availableCredit,
   closeCart,
   createReservation,
@@ -9,7 +8,6 @@ import {
   issueGuestToken,
   legalPolicyVersionFrom,
   legalSnapshot,
-  MARKETING_EMAIL_CONSENT,
   offeredIn,
   paymentFee,
   resolveOrderCompany,
@@ -33,6 +31,7 @@ import { currentCart, loadCart, withPaymentFee } from "../cart/current"
 import { pickupPlaces } from "../cart/pickup"
 import { passAppRules } from "./appRules"
 import { holdMs } from "./holdMs"
+import { recordMarketingConsents } from "./marketingConsents"
 import { requireConfirmedPhone } from "./phoneCode"
 import { requireTerms } from "./requireTerms"
 
@@ -180,15 +179,12 @@ async function place(context: Context, input: Input, client: string) {
     storeCredit,
     lang: context.ctx.lang,
   })
-  // the marketing box only grants; leaving it unticked never withdraws an earlier consent
-  if (input.consents?.includes(MARKETING_EMAIL_CONSENT)) {
-    await agreeToMarketing(context.ctx, {
-      customerId: context.customer?.id ?? null,
-      email: data.cart.email,
-      channelId: channel.id,
-      textVersion: legalPolicyVersion,
-    })
-  }
+  await recordMarketingConsents(context, {
+    consents: input.consents ?? [],
+    email: data.cart.email,
+    phone: shippingAddress?.phone ?? billingAddress?.phone,
+    textVersion: legalPolicyVersion,
+  })
   const payable = totals.gross - (storeCredit?.amount ?? 0)
   const shopUrl = shopOrigin(context.ctx.channel, context)
   const start =

@@ -137,6 +137,7 @@ describe("migrations", () => {
       "0119_promotion-tags.sql",
       "0120_automations.sql",
       "0121_message-templates.sql",
+      "0122_whatsapp.sql",
     ])
   })
 

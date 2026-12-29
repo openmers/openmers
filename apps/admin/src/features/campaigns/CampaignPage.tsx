@@ -14,10 +14,11 @@ import { ContentFields, contentOf, type SavedContent, savedOf } from "../message
 import { StartGallery } from "../messages/StartGallery"
 import { useStarts } from "../messages/starts"
 import { TemplateMenu } from "../messages/TemplateMenu"
+import { TestSendButton } from "../messages/TestSendButton"
 import { NotFound } from "../shell/NotFound"
 import { usePageTitle } from "../shell/usePageTitle"
 import { AudienceField } from "./AudienceField"
-import { DeleteButton, DuplicateButton, StopButton, TestButton } from "./CampaignActions"
+import { DeleteButton, DuplicateButton, StopButton } from "./CampaignActions"
 import { type Campaign, STATUS } from "./CampaignsPage"
 import { QueueButton } from "./QueueButton"
 
@@ -65,7 +66,7 @@ export function CampaignPage({ id }: { id: string }) {
         ) : null
       }
     >
-      <BlocksPreview blocks={campaign.blocks} subject={campaign.subject} />
+      <BlocksPreview content={campaign} />
     </SettingsPage>
   )
 }
@@ -95,10 +96,11 @@ function Editor({
   const saved = savedOf(content)
   const save = useMutation({
     mutationFn: () => {
-      const input = { name: name.trim(), ...saved, group }
+      const { channel, ...said } = saved
+      const input = { name: name.trim(), ...said, group }
       return campaign
         ? rpc.admin.campaigns.update({ publicId: campaign.publicId, ...input })
-        : rpc.admin.campaigns.create(input)
+        : rpc.admin.campaigns.create({ channel, ...input })
     },
     onSuccess: async ({ publicId }) => {
       setDirty(false)
@@ -114,7 +116,8 @@ function Editor({
     event.preventDefault()
     save.mutate()
   }
-  const complete = name.trim() !== "" && content.subject.trim() !== ""
+  const complete =
+    name.trim() !== "" && (content.channel === "whatsapp" || content.subject.trim() !== "")
   return (
     <SettingsPage
       title={campaign?.name ?? m.new_campaign()}
@@ -133,9 +136,14 @@ function Editor({
               hint={m.not_shown_in_the_e_mail_it_names()}
               onChange={changed(setName)}
             />
-            <AudienceField value={group} onChange={changed(setGroup)} />
+            <AudienceField channel={content.channel} value={group} onChange={changed(setGroup)} />
           </Container>
-          <ContentFields value={content} without="cart" onChange={changed(setContent)} />
+          <ContentFields
+            value={content}
+            without="cart"
+            sameChannel={campaign !== null}
+            onChange={changed(setContent)}
+          />
           <div className="flex flex-wrap justify-end gap-2">
             {campaign ? <DeleteButton campaign={campaign} /> : null}
             <Button
@@ -148,14 +156,20 @@ function Editor({
             </Button>
             {campaign ? (
               <>
-                <TestButton campaign={campaign} disabled={dirty} />
+                <TestSendButton
+                  channel={campaign.channel}
+                  disabled={dirty}
+                  send={(phone) =>
+                    rpc.admin.campaigns.testSend({ publicId: campaign.publicId, phone })
+                  }
+                />
                 <QueueButton campaign={campaign} disabled={dirty} />
               </>
             ) : null}
           </div>
         </fieldset>
         <div className="xl:sticky xl:top-4">
-          <BlocksPreview blocks={saved.blocks} subject={content.subject} />
+          <BlocksPreview content={saved} />
         </div>
       </form>
     </SettingsPage>

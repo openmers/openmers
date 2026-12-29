@@ -10,6 +10,7 @@ import {
   Layers,
   ListFilter,
   Menu,
+  MessageCircle,
   Package,
   ScrollText,
   Send,
@@ -172,6 +173,13 @@ export const coreSettingsNavItems: NavItem[] = [
     permission: "settings:read",
     group: m.settings(),
     icon: Bell,
+  },
+  {
+    to: "/settings/whatsapp",
+    label: "WhatsApp",
+    permission: "settings:read",
+    group: m.settings(),
+    icon: MessageCircle,
   },
   {
     to: "/settings/roles",

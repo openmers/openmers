@@ -123,6 +123,8 @@ export type CheckoutProps = {
   tip: CheckoutTipModel | null
   /** The signed-in shopper's consent; `null` for a guest. */
   marketingEmail: boolean | null
+  /** The shop writes on WhatsApp and this signed-in customer has not agreed to it. */
+  asksWhatsapp: boolean
   /** Ticked beside the e-mail address in the first step; sent along with the order. */
   wantsNews: boolean
   /** The cart holds a billing address of its own. */

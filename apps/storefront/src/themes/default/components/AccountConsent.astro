@@ -1,25 +1,27 @@
 ---
+import type { MarketingConsent } from "../../../lib/accountConsent"
 import { m } from "../../../paraglide/messages.js"
 import Button from "./ui/Button.astro"
 import Card from "./ui/Card.astro"
 import Checkbox from "./ui/Checkbox.astro"
 import Label from "./ui/Label.astro"
+import PhoneInput from "./ui/PhoneInput.astro"
 
 type Props = {
   actionPath: string
-  /** Current flag; `null` hides the section when the lookup failed. */
-  marketingEmail: boolean | null
+  consent: MarketingConsent
+  /** Where a number without a country code is from. */
+  country: string
 }
 
-const { actionPath, marketingEmail } = Astro.props
+const { actionPath, consent, country } = Astro.props
+const { marketingEmail, whatsapp } = consent
 ---
 
-{
-  marketingEmail !== null && (
     <Card as="section" class="mt-6 max-w-md">
-      <h2 class="text-base font-medium">{m.marketing_e_mails()}</h2>
+      <h2 class="text-base font-medium">{whatsapp ? m.news_and_offers() : m.marketing_e_mails()}</h2>
       <p class="mt-2 text-sm text-muted-foreground">
-        {m.choose_whether_we_may_send_you_marketing_e()}
+        {whatsapp ? m.choose_how_we_may_send_you_news() : m.choose_whether_we_may_send_you_marketing_e()}
       </p>
       <form method="post" action={actionPath} class="mt-3 flex flex-col gap-2">
         <input type="hidden" name="action" value="setConsent" />
@@ -32,10 +34,26 @@ const { actionPath, marketingEmail } = Astro.props
           />
           {m.send_me_marketing_e_mails()}
         </Label>
+        {whatsapp && (
+          <>
+            <Label for="marketing-whatsapp" class="leading-snug font-normal">
+              <Checkbox id="marketing-whatsapp" name="whatsapp" value="true" checked={whatsapp.granted} />
+              {m.send_me_messages_on_whatsapp()}
+            </Label>
+            <input type="hidden" name="whatsapp" value="false" />
+            <Label for="marketing-whatsapp-phone" class="mt-2">{m.whatsapp_number()}</Label>
+            <PhoneInput
+              id="marketing-whatsapp-phone"
+              name="whatsappPhone"
+              country={country}
+              autocomplete="tel"
+              maxlength={30}
+              value={whatsapp.phone}
+            />
+          </>
+        )}
         <Button type="submit" class="mt-2">
           {m.save_preference()}
         </Button>
       </form>
     </Card>
-  )
-}

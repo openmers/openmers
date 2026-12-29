@@ -13,8 +13,10 @@ type Props = {
   wantsNews: boolean
   /** A guest agrees with a link in a mail. */
   confirmsNews: boolean
+  /** Number to ask about messages on WhatsApp for; empty: not asked. */
+  whatsappTo: string
 }
-const { agreementLinks, ticked, askNews, wantsNews, confirmsNews } = Astro.props
+const { agreementLinks, ticked, askNews, wantsNews, confirmsNews, whatsappTo } = Astro.props
 const { t, lang } = Astro.locals
 // The links sit inside the sentence, at a different place in each language.
 const [termsBefore, termsAfter] = m.i_agree_to_the({ terms: "{terms}" }).split("{terms}")
@@ -46,4 +48,10 @@ const terms = parts.map(({ type, value }) => ({
   </Label>
 ) : (
   wantsNews && <input type="hidden" name="consents" value="marketing_email" />
+)}
+{whatsappTo.startsWith("+") && (
+  <Label class="items-start leading-snug font-normal">
+    <Checkbox name="consents" value="marketing_whatsapp" checked={ticked.includes("marketing_whatsapp")} />
+    <span class="text-muted-foreground">{m.send_me_news_on_whatsapp_at({ phone: whatsappTo })}</span>
+  </Label>
 )}

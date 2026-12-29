@@ -1,16 +1,17 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
-import { messageBlocksSchema } from "../shared/messageBlocks"
+import { messageBlocksSchema, messageChannelSchema, whatsappNumber } from "../shared/messageBlocks"
 
-// Admin marketing e-mail campaigns: written as a draft, then sent in the background to every customer
-// of the current sales channel who agreed to marketing mail, or to those of one customer group.
+// Admin marketing campaigns by e-mail or WhatsApp: written as a draft, then sent in the background to every customer
+// of the current sales channel who agreed to it, or to those of one customer group.
 
 const campaignStatusSchema = z.enum(["draft", "scheduled", "queued", "sent", "stopped"])
 
 export const campaignSchema = z.object({
   publicId: z.string(),
   name: z.string(),
+  channel: messageChannelSchema,
   subject: z.string(),
   previewText: z.string(),
   blocks: messageBlocksSchema,
@@ -32,7 +33,8 @@ export const campaignSchema = z.object({
 
 const campaignFields = {
   name: z.string().min(1).max(200),
-  subject: z.string().min(1).max(200),
+  /** A mail needs one; WhatsApp shows none. */
+  subject: z.string().max(200).optional(),
   /** Shown after the subject in the list of a mail program. */
   previewText: z.string().max(200).optional(),
   /** The shop's logo, address and unsubscribe link are added when it is sent. */
@@ -62,17 +64,24 @@ export const adminCampaigns = {
       agentTool({
         risk: "write",
         summary:
-          "Write a marketing e-mail campaign as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.",
+          "Write a marketing campaign for e-mail or WhatsApp (`channel`) as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.",
       }),
     )
-    .input(z.object({ ...campaignFields, group: audienceGroup.optional() }))
+    .input(
+      z.object({
+        ...campaignFields,
+        /** E-mail without it. */
+        channel: messageChannelSchema.optional(),
+        group: audienceGroup.optional(),
+      }),
+    )
     .output(campaignSchema),
   update: adminProcedure("customers:write")
     .meta(agentTool({ risk: "write", summary: "Change a draft e-mail campaign." }))
     .input(
       refSchema.extend({
         name: campaignFields.name.optional(),
-        subject: campaignFields.subject.optional(),
+        subject: campaignFields.subject,
         previewText: campaignFields.previewText,
         blocks: campaignFields.blocks.optional(),
         group: audienceGroup.optional(),
@@ -104,23 +113,24 @@ export const adminCampaigns = {
           "How many customers a marketing e-mail to a customer group (null: everybody who agreed) would reach now, and the first few of them.",
       }),
     )
-    .input(z.object({ group: audienceGroup }))
+    .input(z.object({ group: audienceGroup, channel: messageChannelSchema.optional() }))
     .output(recipientsSchema),
   testSend: adminProcedure("customers:write")
     .meta(
       agentTool({
         risk: "external",
-        summary: "Send the campaign to the signed-in admin only, to see how it looks.",
+        summary:
+          "Send the campaign to the signed-in admin only, to see how it looks; one on WhatsApp goes to `phone`, a number the admin named as their own.",
       }),
     )
-    .input(refSchema)
+    .input(refSchema.extend({ phone: whatsappNumber.optional() }))
     .output(z.object({ status: z.enum(["sent", "failed"]), error: z.string().optional() })),
   queue: adminProcedure("customers:write")
     .meta(
       agentTool({
         risk: "destructive",
         summary:
-          "Send the campaign to its customers who agreed to marketing e-mail, now or at the time `at` (epoch ms). Mails already sent cannot be taken back.",
+          "Send the campaign to its customers who agreed to marketing on its channel, now or at the time `at` (epoch ms). Mails already sent cannot be taken back.",
       }),
     )
     .input(refSchema.extend({ at: z.number().int().positive().optional() }))

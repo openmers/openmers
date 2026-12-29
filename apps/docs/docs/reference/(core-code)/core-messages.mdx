@@ -67,12 +67,28 @@ The message as HTML; the shop's layout and the unsubscribe line come around it.
 function renderBlocks(p: Pick<Platform, "batch" | "storage">, blocks: readonly MessageBlock[], scene: MessageScene, previewText?: string): Promise<string>;
 ```
 
-### renderMessage
+### renderChat
 
-Parts as they would arrive, in the shop's layout, with products standing for the customer's own.
+The same parts as an e-mail shows, as one chat message with at most one picture.
 
 ```ts
-function renderMessage(p: Pick<Platform, "db" | "batch" | "storage">, channelId: number, blocks: readonly MessageBlock[], urls: DeliveryOptions["urls"]): Promise<string>;
+function renderChat(p: Pick<Platform, "db" | "batch" | "storage">, blocks: readonly MessageBlock[], scene: MessageScene, { urls, campaign }: Pick<DeliveryOptions, "urls"> & {
+  campaign?: string;
+}): Promise<ChatMessage>;
+```
+
+### renderMessage
+
+Parts as they would arrive: a mail in the shop's layout or a chat message, with products standing for the customer's own.
+
+```ts
+function renderMessage(p: Pick<Platform, "db" | "batch" | "storage">, channelId: number, message: {
+  channel: MessageChannel;
+  blocks: readonly MessageBlock[];
+}, urls: DeliveryOptions["urls"]): Promise<{
+  html: string;
+  chat: ChatMessage | null;
+}>;
 ```
 
 ### sampleScene
@@ -108,6 +124,7 @@ Why a message cannot go out yet, in words for the admin; null when it can.
 
 ```ts
 function whyNotReady(message: {
+  channel: MessageChannel;
   subject: string;
   blocks: readonly MessageBlock[];
 }): "choose the discount code" | "choose the picture" | "choose the products" | "it has no subject" | "it is empty" | "the button needs a text and an address" | null;
@@ -125,6 +142,16 @@ class MessageError extends DomainError<keyof typeof STATUS> {
 ```
 
 ## Types
+
+### ChatMessage
+
+```ts
+type ChatMessage = {
+  text: string;
+  /** Address of the picture above the text. */
+  image: string | null;
+};
+```
 
 ### MessageChannel
 

@@ -1,0 +1,71 @@
+---
+title: "Admin API: Whatsapp"
+description: "Calls of the Admin API under whatsapp, with permission, input and answer."
+sidebar:
+  label: "Whatsapp"
+---
+
+## whatsapp.status
+
+Whether the shop is connected to WhatsApp and with which number. Connecting is done by the admin on the page /settings/whatsapp.
+
+`POST /rpc/admin/whatsapp/status` Permission: `settings:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  state: "off" | "waiting" | "on" | "error"
+  url: string | null
+  phone: string | null
+  hears: boolean
+  problem: string | null
+}
+```
+
+## whatsapp.code
+
+`POST /rpc/admin/whatsapp/code` Permission: `settings:write`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  image: string | null
+}
+```
+
+## whatsapp.connect
+
+`POST /rpc/admin/whatsapp/connect` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  url: string // up to 300 characters
+  key: string // up to 500 characters
+}
+```
+
+**Answer**: Same as [`whatsapp.status`](#whatsappstatus)
+
+## whatsapp.disconnect
+
+Sign the shop's number out of WhatsApp; campaigns and automations on WhatsApp stop going out.
+
+`POST /rpc/admin/whatsapp/disconnect` Permission: `settings:write`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```

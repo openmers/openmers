@@ -40,6 +40,7 @@ export function toCampaignView(row: CampaignRow, failed = 0): EmailCampaignView 
   return {
     publicId: row.publicId,
     name: row.name,
+    channel: row.channel,
     subject: row.subject,
     previewText: row.previewText,
     blocks: blocksOf(row),

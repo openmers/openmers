@@ -27,6 +27,7 @@ export const ACCOUNT_ERROR = {
   signInFailed: "sign_in_failed",
   invalidEmail: "invalid_email",
   invalidPassword: "invalid_password",
+  invalidPhone: "invalid_phone",
   resetFailed: "reset_failed",
   verifyFailed: "verify_failed",
   missingToken: "missing_token",

@@ -1,5 +1,5 @@
 import { Alert, Button, Container, prompt, Skeleton, toast } from "@openmers/ui"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
 import { SettingsPage, SwitchRow } from "../../components/SettingsPage"
@@ -9,8 +9,10 @@ import { usePermissions } from "../../lib/permissions"
 import { useUnsavedGuard } from "../../lib/useUnsavedGuard"
 import { m } from "../../paraglide/messages.js"
 import { BlocksPreview } from "../messages/BlocksPreview"
+import { messageTitle } from "../messages/ChannelField"
 import { type Content, ContentFields, contentOf, savedOf } from "../messages/ContentFields"
 import { TemplateMenu } from "../messages/TemplateMenu"
+import { TestSendButton } from "../messages/TestSendButton"
 import { NotFound } from "../shell/NotFound"
 import { usePageTitle } from "../shell/usePageTitle"
 import { useAutomationUpdate } from "./AutomationPage"
@@ -26,7 +28,7 @@ export function MessagePage({
   const query = useQuery(rpc.admin.automations.get.queryOptions({ input }))
   const message = query.data?.messages.find(({ id }) => id === messageId)
   usePageTitle(
-    message && (message.subject || m.no_subject_yet()),
+    message && messageTitle(message),
     query.data && { label: query.data.name, to: `/automations/${automationId}` },
   )
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
@@ -65,14 +67,6 @@ function MessageForm({
       ignoreBlocker: true,
     })
 
-  const test = useMutation({
-    mutationFn: () => rpc.admin.automations.testSend({ id: automation.id, message: message.id }),
-    onSuccess: (result) =>
-      result.status === "sent"
-        ? toast.success(m.test_sent_to_your_own_address())
-        : toast.error(result.error ?? m.the_test_could_not_be_sent()),
-    onError: (error) => toast.error(toApiError(error).message),
-  })
   const store = (messages: Automation["messages"], after: () => void) =>
     update.mutate({ messages }, { onSuccess: after })
 
@@ -88,7 +82,7 @@ function MessageForm({
     )
   }
   async function remove() {
-    const title = m.delete_2({ name: message.subject || m.no_subject_yet() })
+    const title = m.delete_2({ name: messageTitle(message) })
     const description = m.aut_delete_message_hint()
     if (!(await prompt({ title, description, confirmText: m.delete() }))) return
     store(
@@ -100,7 +94,7 @@ function MessageForm({
   const index = automation.messages.findIndex(({ id }) => id === message.id)
   return (
     <SettingsPage
-      title={message.subject || m.no_subject_yet()}
+      title={messageTitle(message)}
       wide
       action={
         canWrite ? (
@@ -112,7 +106,7 @@ function MessageForm({
         <fieldset className="flex min-w-0 flex-col gap-4" disabled={!canWrite || update.isPending}>
           <Container className="flex flex-col gap-4">
             <SwitchRow
-              label={m.send_this_e_mail()}
+              label={m.wa_send_this()}
               hint={m.aut_active_hint()}
               checked={values.active}
               onChange={(active) => change({ active })}
@@ -139,16 +133,13 @@ function MessageForm({
             <Button type="button" variant="secondary" onClick={() => void back()}>
               {m.go_back()}
             </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              isLoading={test.isPending}
+            <TestSendButton
+              channel={message.channel}
               disabled={dirty}
-              title={dirty ? m.save_your_changes_first() : undefined}
-              onClick={() => test.mutate()}
-            >
-              {m.send_me_a_test()}
-            </Button>
+              send={(phone) =>
+                rpc.admin.automations.testSend({ id: automation.id, message: message.id, phone })
+              }
+            />
             <Button
               type="submit"
               isLoading={update.isPending}
@@ -159,7 +150,7 @@ function MessageForm({
           </div>
         </fieldset>
         <div className="xl:sticky xl:top-4">
-          <BlocksPreview blocks={said.blocks} subject={content.subject} />
+          <BlocksPreview content={said} />
         </div>
       </form>
     </SettingsPage>

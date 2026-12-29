@@ -28,7 +28,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   customers_groups_smartCreate customers_groups_smartDelete customers_groups_smartList customers_groups_smartUpdate
   customers_importCsv customers_list customers_merge customers_mergePreview customers_notes_add
   customers_notes_delete customers_notes_list customers_notes_pin customers_notes_update
-  customers_saveAddress customers_setLegalHold customers_setMarketing customers_tags_add customers_tags_bulk customers_tags_list
+  customers_saveAddress customers_setLegalHold customers_setMarketing customers_setWhatsapp customers_tags_add customers_tags_bulk customers_tags_list
   customers_tags_remove customers_tags_rename customers_update documents_agreement documents_batch documents_get
   documents_own documents_pickList documents_templates_create documents_templates_delete
   documents_templates_get documents_templates_list documents_templates_preview documents_templates_update
@@ -93,7 +93,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   tax_external_get tax_external_update tax_presets_list tax_presets_use
   tax_rates_set themes_changeSettings themes_publishBuild themes_publishSettings themes_rollback
   themes_saveDraftSettings themes_state web_get web_send
-  wishlist_settings_get wishlist_settings_update
+  whatsapp_disconnect whatsapp_status wishlist_settings_get wishlist_settings_update
 `
   .trim()
   .split(/\s+/)

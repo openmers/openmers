@@ -185,6 +185,14 @@ function getTemplate(p: Pick<Platform, "db">, input: {
 }): Promise<TemplateView>;
 ```
 
+### htmlToText
+
+Reduces a stored HTML body to readable text. Anchors keep both the label and the URL so a link in the HTML part still points somewhere in the plain-text part.
+
+```ts
+function htmlToText(html: string): string;
+```
+
 ### listNotifications
 
 Every type × language of the request channel, its default language first, with settings and stored-template flags. A language the shop left stays while it has a template of its own.
@@ -411,6 +419,14 @@ function setTypeEnabled(ctx: Pick<NotificationAdminCtx, "platform" | "channelId"
   enabled: boolean;
   channel?: "email" | "sms";
 }): Promise<void>;
+```
+
+### shopLink
+
+A page of the shop, or `null` when the channel has no known address.
+
+```ts
+function shopLink(p: Pick<Platform, "db">, urls: SiteUrls, channelId: number, path: string): Promise<URL | null>;
 ```
 
 ### stopMailService
@@ -2142,6 +2158,12 @@ type SaveTemplateInput = TemplateTarget & {
   subject: string;
   html: string;
 };
+```
+
+### SiteUrls
+
+```ts
+type SiteUrls = Pick<ShopOriginInput, "publicUrl" | "storefrontUrl">;
 ```
 
 ### SmsMessage

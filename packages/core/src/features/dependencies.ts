@@ -17,6 +17,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
     "messages",
     "notify",
     "outbox",
+    "whatsapp",
   ],
   backInStock: ["audit", "emailConfirm", "outbox", "settings"],
   blog: ["audit", "cache", "catalog", "ids", "media", "outbox", "settings"],
@@ -59,7 +60,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   documents: ["audit", "catalog", "ids", "orders", "pages", "settings"],
   draftOrders: ["audit", "cart", "catalog", "ids", "notify"],
   emailConfirm: ["ids", "outbox"],
-  emailCampaigns: ["audit", "customers", "ids", "messages", "notify", "outbox"],
+  emailCampaigns: ["audit", "customers", "ids", "messages", "notify", "outbox", "whatsapp"],
   entitlements: [],
   extend: ["compat"],
   facets: ["audit", "cache", "catalog", "collections", "outbox"],
@@ -153,6 +154,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   system: ["outbox"],
   tax: ["channels", "extend", "ids", "settings"],
   themes: ["audit", "ids"],
+  whatsapp: ["apps", "audit", "customers", "messages", "notify", "secrets"],
   wishlist: ["audit", "settings"],
 }
 

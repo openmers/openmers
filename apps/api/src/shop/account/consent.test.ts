@@ -19,13 +19,33 @@ describe("shop account consent", () => {
     expect((await h.client().call("shop/account/consent/get")).status).toBe(401)
     const c = await signedIn(h, "m@example.com")
 
-    expect((await c.call("shop/account/consent/get")).json).toEqual({ marketingEmail: false })
+    expect((await c.call("shop/account/consent/get")).json).toMatchObject({ marketingEmail: false })
     const set = await c.call("shop/account/consent/set", { marketingEmail: true })
     expect(set.status).toBe(200)
     expect(set.res.headers.get("cache-control")).toBe("no-store")
-    expect((await c.call("shop/account/consent/get")).json).toEqual({ marketingEmail: true })
+    expect((await c.call("shop/account/consent/get")).json).toMatchObject({ marketingEmail: true })
     expect((await c.call("shop/account/consent/set", { marketingEmail: "yes" })).status).toBe(400)
     expect(h.one<string>("SELECT group_concat(source) FROM consents")).toBe("account")
+  })
+
+  it("asks about WhatsApp only where the shop writes there", async () => {
+    const h = await commerceHarness(closers)
+    const c = await signedIn(h, "w@example.com")
+    const get = async () => (await c.call("shop/account/consent/get")).json
+    expect(await get()).toEqual({ marketingEmail: false, whatsapp: null })
+    h.run(
+      `INSERT INTO whatsapp_connections (channel_id, url, session_id, hears, created_at, updated_at)
+       SELECT id, 'https://wa.example', 's', 1, 1, 1 FROM channels`,
+    )
+    const set = (input: object) => c.call("shop/account/consent/setWhatsapp", input)
+    expect((await set({ granted: true })).status).toBe(400)
+    expect((await set({ granted: true, phone: "+90 (555) 111-22-33" })).status).toBe(200)
+    expect(await get()).toMatchObject({ whatsapp: { granted: true, phone: "+905551112233" } })
+    await set({ granted: false })
+    expect(await get()).toMatchObject({ whatsapp: { granted: false, phone: "+905551112233" } })
+    expect(
+      (await h.client().call("shop/account/consent/setWhatsapp", { granted: false })).status,
+    ).toBe(401)
   })
 
   it("unsubscribe answers ok for every token and withdraws only a valid one", async () => {
@@ -45,7 +65,7 @@ describe("shop account consent", () => {
     })
     await anon.call("shop/account/consent/unsubscribe", { token })
 
-    expect((await c.call("shop/account/consent/get")).json).toEqual({ marketingEmail: false })
+    expect((await c.call("shop/account/consent/get")).json).toMatchObject({ marketingEmail: false })
     expect(h.one<string>("SELECT group_concat(source, ',') FROM consents")).toBe(
       "account,unsubscribe",
     )

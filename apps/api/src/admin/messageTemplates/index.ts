@@ -4,6 +4,7 @@ import {
   deleteMessageTemplate,
   duplicateMessageTemplate,
   getMessageTemplate,
+  hasWhatsappConnection,
   listMessageTemplates,
   type MessageTemplatesCtx,
   renderMessage,
@@ -34,7 +35,11 @@ const ctxOf = ({ platform, now, ctx }: RpcEnv["Variables"]["rpc"]): MessageTempl
 export const messageTemplatesRoutes = new Hono<RpcEnv>()
   .post("/list", guardOf(shape.list), async (c) => {
     const { platform, ctx } = c.var.rpc
-    return c.json({ items: await listMessageTemplates(platform, ctx.channel.id) }, 200)
+    const [items, whatsapp] = await Promise.all([
+      listMessageTemplates(platform, ctx.channel.id),
+      hasWhatsappConnection(platform, ctx.channel.id),
+    ])
+    return c.json({ items, whatsapp }, 200)
   })
   .post("/get", get.guard, get.input, async (c) => {
     const { platform, ctx } = c.var.rpc
@@ -59,7 +64,7 @@ export const messageTemplatesRoutes = new Hono<RpcEnv>()
   })
   .post("/render", render.guard, render.input, async (c) => {
     const { platform, ctx } = c.var.rpc
-    const { blocks } = c.req.valid("json")
+    const { blocks, channel = "email" } = c.req.valid("json")
     const { urls } = deliveryOf(c.var.rpc)
-    return c.json({ html: await renderMessage(platform, ctx.channel.id, blocks, urls) }, 200)
+    return c.json(await renderMessage(platform, ctx.channel.id, { channel, blocks }, urls), 200)
   })

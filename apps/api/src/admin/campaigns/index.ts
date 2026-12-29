@@ -6,7 +6,7 @@ import {
   duplicateCampaign,
   getCampaign,
   listCampaigns,
-  maskEmail,
+  maskRecipient,
   previewAudience,
   previewCampaignRecipients,
   queueCampaign,
@@ -38,7 +38,7 @@ const refOf = (rpc: ApiContext, publicId: string) => ({ channelId: rpc.ctx.chann
 const auditOf = ({ ctx }: ApiContext) => ({ actor: ctx.actor, requestId: ctx.requestId })
 const shown = (rpc: ApiContext, found: CampaignRecipientPreview) => ({
   count: found.count,
-  sample: seesContacts(rpc) ? found.sample : found.sample.map(maskEmail),
+  sample: seesContacts(rpc) ? found.sample : found.sample.map(maskRecipient),
 })
 
 /** Admin marketing e-mail campaigns (`/rpc/admin/campaigns/*`) of the request's sales channel. */
@@ -92,8 +92,12 @@ export const campaignsRoutes = new Hono<RpcEnv>()
     const rpc = c.var.rpc
     const recipient = rpc.admin?.email
     if (!recipient) throw new RpcError("FORBIDDEN")
-    const ref = refOf(rpc, c.req.valid("json").publicId)
-    return c.json(await sendCampaignTest(rpc.platform, ref, recipient, deliveryOf(rpc)), 200)
+    const { publicId, phone } = c.req.valid("json")
+    const to = { email: recipient, phone }
+    return c.json(
+      await sendCampaignTest(rpc.platform, refOf(rpc, publicId), to, deliveryOf(rpc)),
+      200,
+    )
   })
   .post("/preview", preview.guard, preview.input, async (c) => {
     const rpc = c.var.rpc

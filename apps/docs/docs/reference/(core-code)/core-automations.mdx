@@ -49,7 +49,7 @@ function getAutomation(p: P, channelId: number, id: string, range: Range): Promi
 
 ### recordProductView
 
-Remembers the product a signed-in customer opened last. Only where an automation that is on writes about it, and only for customers who agreed to marketing e-mail; `item` is a product or a variant.
+Remembers the product a signed-in customer opened last. Only where an automation that is on writes about it, and only for customers who agreed to marketing; `item` is a product or a variant.
 
 ```ts
 function recordProductView(p: Pick<Platform, "db" | "atomic">, view: {
@@ -69,13 +69,14 @@ function runAutomations(p: P, now: number): Promise<number>;
 
 ### sendAutomationTest
 
-One saved message to one address of the admin's own.
+One saved message to one address (or number) of the admin's own.
 
 ```ts
 function sendAutomationTest(ctx: AutomationCtx, input: {
   id: string;
   message: string;
   recipient: string;
+  phone?: string;
 }): Promise<{
   status: "sent" | "failed";
   error?: string;

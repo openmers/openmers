@@ -7,6 +7,7 @@ export type ReadyTemplate = {
   id: string
   label: string
   description: string
+  channel: "email"
   subject: string
   previewText: string
   blocks: MessageBlock[]
@@ -89,6 +90,7 @@ export function readyTemplates(lang: string | undefined): ReadyTemplate[] {
     id: template.id,
     label: template.label,
     description: template.description,
+    channel: "email",
     subject: template.subject?.({}, { locale }) ?? "",
     previewText: "",
     blocks: blocksOf(template.body?.({}, { locale }) ?? "", template),

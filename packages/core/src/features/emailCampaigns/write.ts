@@ -2,6 +2,7 @@ import { emailCampaigns } from "@openmers/db"
 import { and, eq, sql } from "drizzle-orm"
 import { sqlStatement } from "../../platform"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
+import type { MessageChannel } from "../messages"
 import { groupIdOf } from "./audience"
 import { type CampaignAuditInfo, campaignAuditStatement } from "./audit"
 import { blocksOf, getCampaign, loadCampaign } from "./read"
@@ -18,7 +19,11 @@ import {
 type P = Pick<EmailCampaignPlatform, "db">
 
 /** `group`: public id of the only customer group that gets it; null for everybody who agreed. */
-export type CreateCampaignInput = Omit<CampaignFields, "previewText"> & {
+export type CreateCampaignInput = Omit<CampaignFields, "previewText" | "subject"> & {
+  /** Email without it. */
+  channel?: MessageChannel
+  /** A mail needs one. */
+  subject?: string
   previewText?: string
   channelId: number
   group?: string | null
@@ -28,7 +33,15 @@ export type UpdateCampaignInput = Partial<CampaignFields> & { group?: string | n
 
 async function insertDraft(
   p: P,
-  { now, ...input }: CampaignFields & { channelId: number; groupId: number | null; now: number },
+  {
+    now,
+    ...input
+  }: CampaignFields & {
+    channel: MessageChannel
+    channelId: number
+    groupId: number | null
+    now: number
+  },
 ) {
   const [row] = await p.db
     .insert(emailCampaigns)
@@ -46,9 +59,11 @@ async function insertDraft(
 }
 
 export async function createCampaign(p: P, input: CreateCampaignInput): Promise<EmailCampaignView> {
-  const fields = validateCampaignFields({ previewText: "", ...input }) as CampaignFields
+  const { channel = "email", channelId } = input
+  const subject = channel === "email" ? (input.subject ?? "") : input.name
+  const fields = validateCampaignFields({ previewText: "", ...input, subject }) as CampaignFields
   const groupId = await groupIdOf(p, input.group ?? null)
-  return insertDraft(p, { ...fields, groupId, channelId: input.channelId, now: input.now })
+  return insertDraft(p, { ...fields, channel, groupId, channelId, now: input.now })
 }
 
 export async function updateCampaign(
@@ -56,8 +71,9 @@ export async function updateCampaign(
   ref: CampaignRef,
   input: UpdateCampaignInput,
 ): Promise<EmailCampaignView> {
-  const fields = validateCampaignFields(input)
   const existing = await loadCampaign(p, ref)
+  const subject = existing.channel === "email" ? input.subject : input.name
+  const fields = validateCampaignFields({ ...input, subject })
   if (existing.status !== "draft")
     throw new EmailCampaignError("INVALID_STATE", "only draft campaigns can be updated")
   const groupId = input.group === undefined ? existing.groupId : await groupIdOf(p, input.group)
@@ -79,12 +95,13 @@ export async function duplicateCampaign(
   const source = await loadCampaign(p, ref)
   const suffix = " (copy)"
   const name = `${source.name.slice(0, CAMPAIGN_LIMITS.name - suffix.length).trimEnd()}${suffix}`
-  const { subject, previewText, groupId, groupName } = source
+  const { channel, subject, previewText, groupId, groupName } = source
   // A deleted group reaches nobody, so its copy starts over with everybody in view.
   const group = groupName === null ? null : groupId
   return insertDraft(p, {
     name,
-    subject,
+    channel,
+    subject: channel === "email" ? subject : name,
     previewText,
     blocks: blocksOf(source),
     groupId: group,

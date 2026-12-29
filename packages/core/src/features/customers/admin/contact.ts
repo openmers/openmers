@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { type AccountAddress, listAccountAddresses } from "../account/getAccount"
 import { type CurrentConsent, customerConsent } from "../consents/recordConsent"
+import { type WhatsappConsent, whatsappConsent } from "../consents/whatsapp"
 import { CustomerError } from "../types"
 
 export type CustomerRef = { customerPublicId: string; channelId: number }
@@ -57,6 +58,8 @@ export type CustomerContact = {
   hasAccount: boolean
   /** Latest answer about marketing e-mail; `null` when it was never asked. */
   marketing: CurrentConsent | null
+  /** The same about marketing on WhatsApp, with the number they gave. */
+  whatsapp: WhatsappConsent | null
   addresses: AccountAddress[]
 }
 
@@ -66,8 +69,9 @@ export async function getCustomerContact(
   ref: CustomerRef,
 ): Promise<CustomerContact> {
   const row = await find(p, ref)
-  const [marketing, book] = await Promise.all([
+  const [marketing, whatsapp, book] = await Promise.all([
     customerConsent(p, row.id),
+    whatsappConsent(p, row.id),
     listAccountAddresses(p, row.id),
   ])
   return {
@@ -78,6 +82,7 @@ export async function getCustomerContact(
     phone: row.phone,
     hasAccount: row.userId !== null,
     marketing,
+    whatsapp,
     addresses: book?.items ?? [],
   }
 }

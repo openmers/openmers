@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
+import { messageChannels } from "./automations"
 import { channels } from "./channels"
 import { createdAt, publicId, updatedAt } from "./columns"
 
@@ -18,6 +19,8 @@ export const emailCampaigns = sqliteTable(
     body: text("body").notNull(),
     /** `MessageBlock[]` of the contract. */
     blocks: text("blocks", { mode: "json" }).$type<unknown[]>(),
+    /** What it is sent with. */
+    channel: text("message_channel", { enum: messageChannels }).notNull().default("email"),
     previewText: text("preview_text").notNull().default(""),
     status: text("status", { enum: emailCampaignStatuses }).notNull().default("draft"),
     /** The shop that sends it; only its customers get it. */

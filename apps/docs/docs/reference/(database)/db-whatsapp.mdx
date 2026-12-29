@@ -1,0 +1,53 @@
+---
+title: "Tables: WhatsApp"
+description: "whatsapp_connections, whatsapp_consents, whatsapp_sends"
+sidebar:
+  label: "WhatsApp"
+---
+
+## whatsapp_connections
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `url` | text |  |  |
+| `session_id` | text |  |  |
+| `hears` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+## whatsapp_consents
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `phone` | text |  |  |
+| `granted` | integer |  |  |
+| `source` | text |  | `checkout`, `account`, `admin`, `reply` |
+| `reason` | text | may be empty |  |
+| `text_version` | text | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `whatsapp_consents_customer_idx`: `customer_id`, `id`
+- `whatsapp_consents_phone_idx`: `phone`
+
+## whatsapp_sends
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `channel_id` | integer |  |  |
+| `outbox_public_id` | text |  |  |
+| `recipient` | text |  |  |
+| `status` | text |  | `sent`, `failed`, `no_account` |
+| `provider_id` | text | may be empty |  |
+| `error` | text | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `whatsapp_sends_outbox_uq`: `outbox_public_id` (unique)
+- `whatsapp_sends_channel_idx`: `channel_id`, `created_at`

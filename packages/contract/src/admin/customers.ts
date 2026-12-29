@@ -7,6 +7,7 @@ import {
   adminCustomersDeleteAddress,
   adminCustomersSaveAddress,
   adminCustomersSetMarketing,
+  adminCustomersSetWhatsapp,
   adminCustomersUpdate,
 } from "./customerContact"
 import { adminCustomersCreate } from "./customerCreate"
@@ -211,6 +212,7 @@ export const adminCustomers = {
   saveAddress: adminCustomersSaveAddress,
   deleteAddress: adminCustomersDeleteAddress,
   setMarketing: adminCustomersSetMarketing,
+  setWhatsapp: adminCustomersSetWhatsapp,
   importCsv: adminCustomersImportCsv,
   mergePreview: adminCustomersMergePreview,
   merge: adminCustomersMerge,

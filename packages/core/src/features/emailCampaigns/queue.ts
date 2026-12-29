@@ -4,6 +4,7 @@ import { sqlStatement } from "../../platform"
 import { whyNotReady } from "../messages"
 import { type DeliveryOptions, marketingMailBlocker } from "../notify"
 import { enqueueStatement } from "../outbox"
+import { whatsappBlocker } from "../whatsapp"
 import { type CampaignAuditInfo, campaignAuditStatement } from "./audit"
 import { blocksOf, getCampaign, loadCampaign } from "./read"
 import { countCampaignRecipients } from "./recipients"
@@ -32,18 +33,29 @@ export async function queueCampaign(
   const campaign = await loadCampaign(p, ref)
   if (campaign.status !== "draft")
     throw new EmailCampaignError("INVALID_STATE", "only draft campaigns can be queued")
-  const why = whyNotReady({ subject: campaign.subject, blocks: blocksOf(campaign) })
+  const { groupId, channel } = campaign
+  const why = whyNotReady({ channel, subject: campaign.subject, blocks: blocksOf(campaign) })
   if (why) throw new EmailCampaignError("INVALID_STATE", why)
-  const blocker = await marketingMailBlocker(p, ref.channelId, delivery)
+  const blocker =
+    channel === "email"
+      ? await marketingMailBlocker(p, ref.channelId, delivery)
+      : await whatsappBlocker(p, ref.channelId, delivery.urls)
   if (blocker) throw new EmailCampaignError("INVALID_STATE", blocker)
   if (at !== undefined && (at <= now || at > now + MAX_AHEAD_MS))
     throw new EmailCampaignError("INVALID_INPUT", "choose a time within the next year")
-  const { groupId } = campaign
   const recipientCount = await countCampaignRecipients(p, {
     channelId: ref.channelId,
     groupId,
     now,
+    channel,
   })
+  if (recipientCount === 0 && channel === "whatsapp")
+    throw new EmailCampaignError(
+      "INVALID_STATE",
+      groupId === null
+        ? "no customer of this shop agreed to messages on WhatsApp"
+        : "nobody in this customer group agreed to messages on WhatsApp",
+    )
   if (recipientCount === 0)
     throw new EmailCampaignError(
       "INVALID_STATE",

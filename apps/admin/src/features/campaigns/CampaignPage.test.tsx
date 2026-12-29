@@ -12,6 +12,7 @@ const saved = {
   publicId: "cmp_1",
   name: "News",
   subject: "Hello",
+  channel: "email",
   previewText: "",
   blocks: [{ type: "text", html: "<p>Hi</p>" }],
   status: "draft",

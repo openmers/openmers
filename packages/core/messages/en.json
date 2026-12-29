@@ -303,5 +303,6 @@
   "at_code": "Code: {code}",
   "at_new": "New automation",
   "at_copy": "{name} (copy)",
+  "wa_stop": "Reply STOP to unsubscribe.",
   "at_birth_date": "Birth date"
 }

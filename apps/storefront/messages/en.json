@@ -421,7 +421,7 @@
   "your_company_application_was_submitted_for_review": "Your company application was submitted for review.",
   "your_current_password_is_incorrect": "Your current password is incorrect.",
   "your_email_is_verified_please_sign_in": "Your email is verified. Please sign in.",
-  "your_marketing_e_mail_preference_was_saved": "Your marketing e-mail preference was saved.",
+  "your_preferences_were_saved": "Your preferences were saved.",
   "your_name": "Your details",
   "your_name_was_saved": "Your details were saved.",
   "your_order_could_not_be_placed_please_try": "Your order could not be placed. Please try again.",
@@ -579,5 +579,10 @@
   "sample_product": "Sample product",
   "country_of_the_phone_number": "Country of the phone number",
   "birth_date": "Birthday (optional)",
-  "birth_date_hint": "We only use it to send you something on the day, if you agreed to e-mails."
+  "birth_date_hint": "We only use it to send you something on the day, if you agreed to e-mails.",
+  "news_and_offers": "News and offers",
+  "choose_how_we_may_send_you_news": "Choose how we may send you news and offers. Messages about your orders are not affected.",
+  "send_me_messages_on_whatsapp": "Send me messages on WhatsApp",
+  "whatsapp_number": "WhatsApp number",
+  "send_me_news_on_whatsapp_at": "Send me news and offers on WhatsApp at {phone}"
 }

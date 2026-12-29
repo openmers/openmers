@@ -1,6 +1,6 @@
 import { client, procedure } from "./apiRpcShared"
 
-const { automations, campaigns, launches, marketing, messageTemplates } = client.admin
+const { automations, campaigns, launches, marketing, messageTemplates, whatsapp } = client.admin
 
 export const campaignsRpc = {
   automations: {
@@ -13,6 +13,13 @@ export const campaignsRpc = {
     duplicate: procedure(["admin", "automations", "duplicate"], automations.duplicate),
     delete: procedure(["admin", "automations", "delete"], automations.delete),
     testSend: procedure(["admin", "automations", "testSend"], automations.testSend),
+  },
+  whatsapp: {
+    key: () => [["admin", "whatsapp"]],
+    status: procedure(["admin", "whatsapp", "status"], whatsapp.status),
+    code: procedure(["admin", "whatsapp", "code"], whatsapp.code),
+    connect: procedure(["admin", "whatsapp", "connect"], whatsapp.connect),
+    disconnect: procedure(["admin", "whatsapp", "disconnect"], whatsapp.disconnect),
   },
   messageTemplates: {
     key: () => [["admin", "messageTemplates"]],

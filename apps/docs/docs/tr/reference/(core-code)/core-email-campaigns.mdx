@@ -1,8 +1,8 @@
 ---
-title: "Çekirdek: E-posta kampanyaları"
-description: "Bültenler ve sonuçları."
+title: "Çekirdek: Mesaj kampanyaları"
+description: "E-posta veya WhatsApp ile giden bültenler ve sonuçları."
 sidebar:
-  label: "E-posta kampanyaları"
+  label: "Mesaj kampanyaları"
 ---
 
 ```ts
@@ -30,6 +30,7 @@ function campaignRecipient(p: P, audience: Audience, customerPublicId: string): 
   email: string;
   locale: string | null;
   firstName: string | null;
+  phone: string | null;
 } | undefined>;
 ```
 
@@ -118,6 +119,7 @@ function previewAudience(p: P, input: {
   channelId: number;
   group: string | null;
   now: number;
+  channel?: MessageChannel;
 }): Promise<CampaignRecipientPreview>;
 ```
 
@@ -139,10 +141,10 @@ function queueCampaign(p: CampaignSendPlatform, ref: CampaignRef, now: number, d
 
 ### reachable
 
-Single source of truth for campaign recipients: active, non-bounced, unmerged customers of the shop with granted marketing email consent. Preview, queueing and the send itself all use it.
+Single source of truth for whom marketing may reach: active, unmerged customers of the shop who agreed to one of the ways. Preview, queueing and the send itself all use it.
 
 ```ts
-function reachable(p: P, channelId: number, extra?: SQL): SQL | undefined;
+function reachable(p: P, channelId: number, extra?: SQL, ways?: readonly MessageChannel[]): SQL | undefined;
 ```
 
 ### sendCampaignTest
@@ -150,10 +152,7 @@ function reachable(p: P, channelId: number, extra?: SQL): SQL | undefined;
 The campaign as a recipient would see it, to one address of the admin's own.
 
 ```ts
-function sendCampaignTest(p: CampaignSendPlatform, ref: CampaignRef, recipient: string, delivery: DeliveryOptions): Promise<{
-  status: "sent" | "failed";
-  error?: string;
-}>;
+function sendCampaignTest(p: CampaignSendPlatform, ref: CampaignRef, 
 ```
 
 ### stopCampaign
@@ -262,7 +261,11 @@ type CampaignSendPlatform = Pick<Platform, "atomic" | "batch" | "db" | "storage"
 `group`: public id of the only customer group that gets it; null for everybody who agreed.
 
 ```ts
-type CreateCampaignInput = Omit<CampaignFields, "previewText"> & {
+type CreateCampaignInput = Omit<CampaignFields, "previewText" | "subject"> & {
+  /** Email without it. */
+  channel?: MessageChannel;
+  /** A mail needs one. */
+  subject?: string;
   previewText?: string;
   channelId: number;
   group?: string | null;
@@ -288,6 +291,8 @@ type EmailCampaignStatus = "draft" | "scheduled" | "queued" | "sent" | "stopped"
 type EmailCampaignView = {
   publicId: string;
   name: string;
+  channel: MessageChannel;
+  /** Stands for the name where the way it is sent knows no subject. */
   subject: string;
   previewText: string;
   blocks: MessageBlock[];

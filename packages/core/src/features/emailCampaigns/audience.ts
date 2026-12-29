@@ -1,12 +1,19 @@
 import { customerGroupMembers, customerGroups, customers } from "@openmers/db"
 import { eq, type SQL, sql } from "drizzle-orm"
 import { compileRule, validateRule } from "../customers/groups/smart"
+import type { MessageChannel } from "../messages"
 import { EmailCampaignError, type EmailCampaignPlatform } from "./types"
 
 type P = Pick<EmailCampaignPlatform, "db">
 
 /** Whom a campaign is for: everybody of the shop who agreed, or only the members of one group. */
-export type Audience = { channelId: number; groupId: number | null; now: number }
+export type Audience = {
+  channelId: number
+  groupId: number | null
+  now: number
+  /** What they are written to with; e-mail without it. */
+  channel?: MessageChannel
+}
 
 const NOBODY = sql`0 = 1`
 

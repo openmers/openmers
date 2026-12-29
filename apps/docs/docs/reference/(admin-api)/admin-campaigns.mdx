@@ -26,6 +26,7 @@ List the shop's marketing e-mail campaigns with how many were sent.
   items: {
     publicId: string
     name: string
+    channel: "email" | "whatsapp"
     subject: string
     previewText: string
     blocks: {
@@ -101,6 +102,7 @@ Read one e-mail campaign and its delivery counts.
 {
   publicId: string
   name: string
+  channel: "email" | "whatsapp"
   subject: string
   previewText: string
   blocks: {
@@ -157,7 +159,7 @@ Read one e-mail campaign and its delivery counts.
 
 ## campaigns.create
 
-Write a marketing e-mail campaign as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.
+Write a marketing campaign for e-mail or WhatsApp (`channel`) as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.
 
 `POST /rpc/admin/campaigns/create` Permission: `customers:write`
 
@@ -166,7 +168,7 @@ Write a marketing e-mail campaign as a draft; nothing is sent. It is built from 
 ```ts
 {
   name: string // up to 200 characters
-  subject: string // up to 200 characters
+  subject?: string // up to 200 characters
   previewText?: string // up to 200 characters
   blocks: {
     type: "text"
@@ -204,6 +206,7 @@ Write a marketing e-mail campaign as a draft; nothing is sent. It is built from 
   } | {
     type: "divider"
   }[] // up to 40
+  channel?: "email" | "whatsapp"
   group?: string | null
 }
 ```
@@ -338,6 +341,7 @@ How many customers a marketing e-mail to a customer group (null: everybody who a
 ```ts
 {
   group: string | null
+  channel?: "email" | "whatsapp"
 }
 ```
 
@@ -345,7 +349,7 @@ How many customers a marketing e-mail to a customer group (null: everybody who a
 
 ## campaigns.testSend
 
-Send the campaign to the signed-in admin only, to see how it looks.
+Send the campaign to the signed-in admin only, to see how it looks; one on WhatsApp goes to `phone`, a number the admin named as their own.
 
 `POST /rpc/admin/campaigns/testSend` Permission: `customers:write`
 
@@ -354,6 +358,7 @@ Send the campaign to the signed-in admin only, to see how it looks.
 ```ts
 {
   publicId: string // up to 64 characters
+  phone?: string
 }
 ```
 
@@ -368,7 +373,7 @@ Send the campaign to the signed-in admin only, to see how it looks.
 
 ## campaigns.queue
 
-Send the campaign to its customers who agreed to marketing e-mail, now or at the time `at` (epoch ms). Mails already sent cannot be taken back.
+Send the campaign to its customers who agreed to marketing on its channel, now or at the time `at` (epoch ms). Mails already sent cannot be taken back.
 
 `POST /rpc/admin/campaigns/queue` Permission: `customers:write`
 
@@ -388,6 +393,7 @@ Send the campaign to its customers who agreed to marketing e-mail, now or at the
   campaign: {
     publicId: string
     name: string
+    channel: "email" | "whatsapp"
     subject: string
     previewText: string
     blocks: {
