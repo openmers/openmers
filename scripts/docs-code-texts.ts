@@ -154,6 +154,7 @@ export const TABLES: Record<string, string> = {
   "document-templates": "Document templates | Belge şablonları",
   "draft-orders": "Draft orders | Taslak siparişler",
   automations: "Automations | Otomasyonlar",
+  "email-automations": "Former e-mail automations | Eski e-posta otomasyonları",
   "email-campaigns": "E-mail campaigns | E-posta kampanyaları",
   events: "Events and jobs | Olaylar ve işler",
   "field-definitions": "Custom fields | Özel alanlar",

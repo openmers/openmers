@@ -13,6 +13,10 @@ const releases = readdirSync(FOLDER)
 const ACCEPTED = new Set([
   "admin.pages.legalTemplates → [].slug: removed", // templates come per language now
   "admin.stock.locations.rename: removed", // `admin.stock.locations.update`
+  // the reminder is an automation now: `admin.automations`
+  "admin.carts.reminder.get → enabled: removed",
+  "admin.carts.reminder.update → enabled: removed",
+  "admin.carts.reminder.update ← enabled: no longer taken",
 ])
 
 describe("API compatibility", () => {
