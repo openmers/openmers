@@ -1,10 +1,10 @@
 import { Badge, Button, Input, Text } from "@openmers/ui"
-import { Plus } from "@openmers/ui/icons"
+import { type LucideIcon, Plus } from "@openmers/ui/icons"
 import { useId, useState } from "react"
 import { m } from "../paraglide/messages.js"
 
-/** One value the text may hold; `section` is the title it stands under. */
-export type Variable = { name: string; label: string; section?: string }
+/** One value the text may hold; `section` is the title it stands under, a plus stands for no `icon`. */
+export type Variable = { name: string; label: string; section?: string; icon?: LucideIcon }
 
 /** Beside an editor: finds a variable, and a click puts it where the cursor is. */
 export function VariableList({
@@ -48,7 +48,7 @@ export function VariableList({
           <fieldset key={section} className="flex min-w-0 flex-col gap-1.5">
             <legend className="mb-1.5 text-xs text-muted-foreground">{section}</legend>
             <div className="flex flex-wrap gap-1.5">
-              {found.flatMap(({ name, label, section: own }) =>
+              {found.flatMap(({ name, label, section: own, icon: Icon = Plus }) =>
                 own !== section ? (
                   []
                 ) : (
@@ -60,7 +60,7 @@ export function VariableList({
                     className="max-w-full"
                     onClick={() => onPick(name)}
                   >
-                    <Plus aria-hidden />
+                    <Icon aria-hidden />
                     <span className="truncate">{label}</span>
                   </Button>
                 ),
