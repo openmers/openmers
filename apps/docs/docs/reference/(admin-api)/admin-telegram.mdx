@@ -7,7 +7,7 @@ sidebar:
 
 ## telegram.status
 
-Whether the shop is connected to Telegram, with which bot, and whose Telegram gets the new orders. Connecting and choosing who gets them is done by the admin on the page /settings/telegram.
+Whether the shop is connected to Telegram, with which bot, who gets the new orders there and what the message says. Connecting and adding people or groups is done by the admin on the page /settings/telegram.
 
 `POST /rpc/admin/telegram/status` Permission: `settings:read`
 
@@ -20,8 +20,16 @@ No input.
   state: "off" | "on" | "error"
   username: string | null
   name: string | null
-  owner: string | null
+  chats: {
+    id: number
+    name: string
+    kind: "person" | "group"
+  }[]
   joinUrl: string | null
+  groupUrl: string | null
+  template: string
+  defaultTemplate: string
+  orderButtons: boolean
   problem: string | null
   failure: string | null
 }
@@ -41,13 +49,36 @@ No input.
 
 **Answer**: Same as [`telegram.status`](#telegramstatus)
 
-## telegram.disconnect
+## telegram.update
 
-Forget the shop's Telegram bot and its key; new orders no longer come to the owner's Telegram.
+Change what the Telegram message about a new order says, or whether it has buttons that ship, complete or cancel the order. With the buttons, everybody in the chosen chats can change orders.
 
-`POST /rpc/admin/telegram/disconnect` Permission: `settings:write`
+`POST /rpc/admin/telegram/update` Permission: `settings:write`
 
-No input.
+**Input**
+
+```ts
+{
+  template?: string // up to 2000 characters
+  orderButtons?: boolean
+}
+```
+
+**Answer**: Same as [`telegram.status`](#telegramstatus)
+
+## telegram.sendTest
+
+Send a made-up order on Telegram to everybody who gets the new ones, with the saved text or the one given.
+
+`POST /rpc/admin/telegram/sendTest` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  template?: string // up to 2000 characters
+}
+```
 
 **Answer**
 
@@ -56,3 +87,29 @@ No input.
   ok: true
 }
 ```
+
+## telegram.removeChat
+
+Stop sending new orders to one person or group on Telegram, by its id in the status.
+
+`POST /rpc/admin/telegram/removeChat` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  id: number
+}
+```
+
+**Answer**: Same as [`telegram.sendTest`](#telegramsendtest)
+
+## telegram.disconnect
+
+Forget the shop's Telegram bot and its key; new orders no longer come to anybody's Telegram. The people, groups and text are forgotten too.
+
+`POST /rpc/admin/telegram/disconnect` Permission: `settings:write`
+
+No input.
+
+**Answer**: Same as [`telegram.sendTest`](#telegramsendtest)

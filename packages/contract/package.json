@@ -19,6 +19,7 @@
     "./countries": "./src/shared/countries.ts",
     "./shortAddress": "./src/shared/shortAddress.ts",
     "./slug": "./src/shared/slug.ts",
+    "./telegramFields": "./src/shared/telegramFields.ts",
     "./themeSettings": "./src/shared/themeSettings.ts",
     "./unitMeasure": "./src/shared/unitMeasure.ts"
   },

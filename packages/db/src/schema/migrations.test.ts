@@ -142,6 +142,7 @@ describe("migrations", () => {
       "0124_telegram.sql",
       "0125_telegram-orders.sql",
       "0126_telegram-owner-only.sql",
+      "0127_telegram-chats.sql",
     ])
   })
 

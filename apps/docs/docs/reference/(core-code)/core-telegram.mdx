@@ -1,6 +1,6 @@
 ---
 title: "Core: Telegram"
-description: "The shop's bot on Telegram, which writes new orders to the owner."
+description: "The shop's bot on Telegram, which writes new orders to the owner and the team."
 sidebar:
   label: "Telegram"
 ---
@@ -13,7 +13,7 @@ import { connectTelegram } from "@openmers/core"
 
 ### connectTelegram
 
-Keeps the key of the owner's bot once Telegram took it and reports to this shop.
+Keeps the key of the owner's bot once Telegram took it.
 
 ```ts
 function connectTelegram(ctx: TelegramCtx, input: {
@@ -24,7 +24,7 @@ function connectTelegram(ctx: TelegramCtx, input: {
 
 ### disconnectTelegram
 
-Forgets the bot and its key. Whoever got the orders joins again when a bot is connected.
+Forgets the bot, its key and who got the orders: they start the next bot anew.
 
 ```ts
 function disconnectTelegram(ctx: TelegramCtx): Promise<void>;
@@ -32,17 +32,22 @@ function disconnectTelegram(ctx: TelegramCtx): Promise<void>;
 
 ### receiveTelegram
 
-What Telegram reports: whoever opened the link of the settings gets the new orders from now on, STOP or blocking the bot ends them. Returns false when the report is not from the bot of this shop, and what to answer, if anything. What else is written is not kept.
+What Telegram reports to the shop. Returns false when the report is not from the bot of this shop, and what to answer, if anything.
 
 ```ts
-function receiveTelegram(ctx: {
-  platform: TelegramPlatform;
-  now: number;
-}, sent: {
+function receiveTelegram(ctx: HearCtx, sent: {
   channel: string;
   raw: string;
   secret: string;
 }): Promise<false | TelegramReply | null>;
+```
+
+### removeTelegramChat
+
+One person or group gets no more orders.
+
+```ts
+function removeTelegramChat(ctx: TelegramCtx, id: number): Promise<void>;
 ```
 
 ### telegramStatus
@@ -51,6 +56,28 @@ Asks Telegram whether the bot still works for us.
 
 ```ts
 function telegramStatus(p: TelegramPlatform, channelId: number, now: number): Promise<TelegramStatus>;
+```
+
+### testTelegram
+
+Sends a made-up order to everybody who gets the new ones, with a text that may not be saved yet.
+
+```ts
+function testTelegram(ctx: TelegramCtx, input: {
+  template?: string;
+}): Promise<void>;
+```
+
+### updateTelegram
+
+Changes the message about a new order; what is left out stays.
+
+```ts
+function updateTelegram(ctx: TelegramCtx, input: {
+  template?: string;
+  orderButtons?: boolean;
+  shopUrl: string | null;
+}): Promise<TelegramStatus>;
 ```
 
 ## Errors and classes
@@ -62,9 +89,13 @@ class TelegramError extends DomainError<keyof typeof STATUS> {
   readonly code: keyof typeof STATUS;
   /** Number Telegram gave its refusal. */
   readonly refusal?: number | undefined;
+  /** The group goes by this number now. */
+  readonly movedTo?: string | undefined;
   constructor(code: keyof typeof STATUS, message: string, 
   /** Number Telegram gave its refusal. */
-  refusal?: number | undefined);
+  refusal?: number | undefined, 
+  /** The group goes by this number now. */
+  movedTo?: string | undefined);
 }
 ```
 
@@ -84,7 +115,7 @@ const createTelegramHandlers: ({ urls }: DeliveryOptions) => JobHandlers;
 
 ### telegramNewOrder
 
-`order.placed`: the owner who opened the bot from the settings hears of it, one message per order.
+`order.placed`: everybody chosen in the settings hears of it, one message each per order.
 
 ```ts
 const telegramNewOrder: JobHandler;
@@ -104,15 +135,31 @@ type TelegramCtx = {
 };
 ```
 
+### TelegramOrders
+
+How the money of a payment method is given back; read only when an order is cancelled.
+
+```ts
+type TelegramOrders = {
+  requestId: string;
+  methods: () => Promise<Parameters<typeof cancelOrder>[1]["methodOf"]>;
+};
+```
+
 ### TelegramReply
 
-What Telegram does with our answer: it says this to whoever wrote.
+What Telegram does with our answer to its report.
 
 ```ts
 type TelegramReply = {
   method: "sendMessage";
   chat_id: string;
   text: string;
+} | {
+  method: "answerCallbackQuery";
+  callback_query_id: string;
+  text?: string;
+  show_alert?: boolean;
 };
 ```
 
@@ -124,10 +171,20 @@ type TelegramStatus = {
   state: "off" | "on" | "error";
   username: string | null;
   name: string | null;
-  /** Whose Telegram gets the new orders. */
-  owner: string | null;
-  /** Makes whoever opens it the one who gets the new orders. */
+  /** The people and groups that get the new orders. */
+  chats: {
+    id: number;
+    name: string;
+    kind: "person" | "group";
+  }[];
+  /** Makes whoever opens it get the new orders. */
   joinUrl: string | null;
+  /** Asks for a group, puts the bot into it and sends the new orders there. */
+  groupUrl: string | null;
+  template: string;
+  defaultTemplate: string;
+  /** Whether the message has buttons that change the order. */
+  orderButtons: boolean;
   problem: string | null;
   /** Why the last message that did not arrive today failed. */
   failure: string | null;

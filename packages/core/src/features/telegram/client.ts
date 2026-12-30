@@ -34,10 +34,10 @@ export async function telegram<T>(
   } catch (error) {
     if (!(error instanceof TelegramApiError))
       throw new TelegramError("NO_ANSWER", "Telegram could not be reached")
-    const { errorCode, description } = error
+    const { errorCode, description, migrateToChatId: moved } = error
     if (errorCode === 401 || errorCode === 404)
       throw new TelegramError("INVALID_INPUT", "Telegram does not know this bot key", errorCode)
     const why = description.slice(0, 300)
-    throw new TelegramError("NO_ANSWER", `Telegram answered: ${why}`, errorCode)
+    throw new TelegramError("NO_ANSWER", `Telegram answered: ${why}`, errorCode, moved?.toString())
   }
 }

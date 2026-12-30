@@ -15,7 +15,11 @@ export const telegramBots = sqliteTable(
     /** Without the `@`. */
     username: text("username").notNull(),
     name: text("name").notNull(),
-    /** Chat of whoever gets the new orders, and what they are called there. */
+    /** The message about a new order as the owner wrote it; empty = ours. */
+    template: text("template"),
+    /** Whether that message has buttons that ship, complete or cancel the order. */
+    orderButtons: integer("order_buttons", { mode: "boolean" }).notNull().default(false),
+    // not written any more, see telegramChats
     testChat: text("test_chat"),
     testName: text("test_name"),
     createdAt: createdAt(),
@@ -23,6 +27,22 @@ export const telegramBots = sqliteTable(
   },
   // Telegram reports to one address per bot
   (t) => [uniqueIndex("telegram_bots_bot_uq").on(t.botId)],
+)
+
+// Who gets the new orders: people and groups the bot was opened in from the settings.
+export const telegramChats = sqliteTable(
+  "telegram_chats",
+  {
+    id: integer("id").primaryKey(),
+    channelId: integer("channel_id")
+      .notNull()
+      .references(() => channels.id),
+    chatId: text("chat_id").notNull(),
+    kind: text("kind", { enum: ["person", "group"] }).notNull(),
+    name: text("name").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("telegram_chats_chat_uq").on(t.channelId, t.chatId)],
 )
 
 export const telegramConsentSources = ["account", "admin", "reply"] as const

@@ -1,38 +1,65 @@
-import { telegramBots, telegramSends } from "@openmers/db"
-import { and, eq, sql } from "drizzle-orm"
+import { type telegramChats, telegramSends } from "@openmers/db"
+import { eq, sql } from "drizzle-orm"
 import { errorReason } from "../../lib/errorReason"
-import type { Db } from "../../platform"
 import { safeError } from "../notify"
+import { type TelegramBot, telegramBot } from "./bot"
+import { leaveStatement, movedStatements } from "./chats"
 import { telegram } from "./client"
-import { telegramBot } from "./connection"
 import { TelegramError, type TelegramPlatform } from "./types"
 
 /** They blocked the bot or are gone. */
 const FORBIDDEN = 403
 
-/** Whoever wrote STOP or blocked the bot gets no more orders. */
-export const leaveStatement = (db: Db, botId: string, chatId: string, now: number) =>
-  db
-    .update(telegramBots)
-    .set({ testChat: null, testName: null, updatedAt: now })
-    .where(and(eq(telegramBots.botId, botId), eq(telegramBots.testChat, chatId)))
-    .toSQL()
+export type TelegramButton = { text: string; url: string } | { text: string; callback_data: string }
+
+/** `html` has only the few tags Telegram knows; each row of buttons stands on its own line. */
+export type TelegramMessage = { html: string; buttons?: TelegramButton[][] }
+
+type Chat = Pick<typeof telegramChats.$inferSelect, "channelId" | "chatId">
+
+/** Writes to one person or group; answers false when they do not want it any more. */
+export async function sendTelegram(
+  p: TelegramPlatform,
+  bot: TelegramBot,
+  chat: Chat,
+  message: TelegramMessage,
+): Promise<boolean> {
+  const { html, buttons = [] } = message
+  try {
+    await telegram(p, bot.token, (api) =>
+      api.sendMessage({
+        chat_id: chat.chatId,
+        text: html,
+        parse_mode: "HTML",
+        link_preview_options: { is_disabled: true },
+        ...(buttons.length > 0 ? { reply_markup: { inline_keyboard: buttons } } : {}),
+      }),
+    )
+    return true
+  } catch (error) {
+    if (!(error instanceof TelegramError)) throw error
+    if (error.movedTo && error.movedTo !== chat.chatId) {
+      await p.atomic(movedStatements(p.db, chat.channelId, chat.chatId, error.movedTo))
+      return sendTelegram(p, bot, { ...chat, chatId: error.movedTo }, message)
+    }
+    if (error.refusal !== FORBIDDEN) throw error
+    await p.atomic([leaveStatement(p.db, chat.channelId, chat.chatId)])
+    return false
+  }
+}
 
 export type TelegramDelivery = {
   /** The outbox job; a second run of it sends nothing twice. */
   job: { publicId: string }
-  channelId: number
-  chatId: string
-  /** Only the few tags Telegram knows. */
-  html: string
-  button: { text: string; url: string } | null
+  chat: Chat
+  message: TelegramMessage
   now: number
 }
 
 /** One message for one outbox job: sent and logged; a failure is logged and retried. */
 export async function sendTelegramOnce(
   p: TelegramPlatform,
-  { job, channelId, chatId, html, button, now }: TelegramDelivery,
+  { job, chat, message, now }: TelegramDelivery,
 ): Promise<void> {
   const [known] = await p.db
     .select({ status: telegramSends.status })
@@ -40,6 +67,7 @@ export async function sendTelegramOnce(
     .where(eq(telegramSends.outboxPublicId, job.publicId))
     .limit(1)
   if (known && known.status !== "failed") return
+  const { channelId } = chat
   const log = (status: "sent" | "failed" | "blocked", error: string | null = null) =>
     p.db
       .insert(telegramSends)
@@ -51,28 +79,17 @@ export async function sendTelegramOnce(
       })
       .toSQL()
   const bot = await telegramBot(p, channelId)
+  let sent: boolean
   try {
-    await telegram(p, bot.token, (api) =>
-      api.sendMessage({
-        chat_id: chatId,
-        text: html,
-        parse_mode: "HTML",
-        link_preview_options: { is_disabled: true },
-        ...(button ? { reply_markup: { inline_keyboard: [[button]] } } : {}),
-      }),
-    )
+    sent = await sendTelegram(p, bot, chat, message)
   } catch (error) {
-    if (error instanceof TelegramError && error.refusal === FORBIDDEN) {
-      await p.atomic([log("blocked"), leaveStatement(p.db, bot.botId, chatId, now)])
-      return
-    }
-    const reason = safeError(error, [chatId])
+    const reason = safeError(error, [chat.chatId])
     await p.atomic([log("failed", reason)])
     throw new Error(reason)
   }
   // The message is out: a failed write must not fail the job, or the retry would send it again.
   await p
-    .atomic([log("sent")])
+    .atomic([log(sent ? "sent" : "blocked")])
     .catch((error) =>
       console.warn(`[telegram] sent mark failed for ${job.publicId}: ${errorReason(error)}`),
     )

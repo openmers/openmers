@@ -141,10 +141,12 @@ export const sales: Scene[] = [
     id: "telegram",
     from: "/settings/telegram",
     film: async ({ page, cam, button, id, t }) => {
+      await cam.still(id("telegram-token"))
       await cam.type(id("telegram-token"), FAKE_BOT_KEY)
-      await cam.click(button("wa_connect"), 1500)
+      await cam.click(button("tg_continue"), 1500)
       await page.getByText(t("wa_on"), { exact: true }).waitFor()
-      await cam.still(button("wa_disconnect"))
+      await cam.still(page.getByText(t("tg_be_owner"), { exact: true }).first())
+      await cam.still(button("tg_f_products"))
     },
   },
   {

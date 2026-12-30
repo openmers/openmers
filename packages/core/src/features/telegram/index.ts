@@ -1,10 +1,8 @@
-export {
-  connectTelegram,
-  disconnectTelegram,
-  TELEGRAM_HOOK_PATH,
-  type TelegramStatus,
-  telegramStatus,
-} from "./connection"
-export { receiveTelegram, type TelegramReply } from "./incoming"
+export { TELEGRAM_HOOK_PATH } from "./bot"
+export { connectTelegram, disconnectTelegram } from "./connection"
+export { receiveTelegram } from "./incoming"
+export type { TelegramOrders } from "./orderButtons"
 export { createTelegramHandlers, telegramNewOrder } from "./ownerMessages"
-export { type TelegramCtx, TelegramError } from "./types"
+export { removeTelegramChat, testTelegram, updateTelegram } from "./settings"
+export { type TelegramStatus, telegramStatus } from "./status"
+export { type TelegramCtx, TelegramError, type TelegramReply } from "./types"

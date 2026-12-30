@@ -1,6 +1,6 @@
 ---
 title: "Tables: Telegram"
-description: "telegram_bots, telegram_consents, telegram_order_chats, telegram_sends"
+description: "telegram_bots, telegram_chats, telegram_consents, telegram_order_chats, telegram_sends"
 sidebar:
   label: "Telegram"
 ---
@@ -13,7 +13,9 @@ sidebar:
 | `bot_id` | text |  |  |
 | `username` | text |  |  |
 | `name` | text |  |  |
-| `test_chat` | text | may be empty |  |
+| `template` | text | may be empty |  |
+| `order_buttons` | integer | has a default |  |
+| `test_chat` | text | may be empty | not written any more, see telegramChats |
 | `test_name` | text | may be empty |  |
 | `created_at` | integer |  |  |
 | `updated_at` | integer |  |  |
@@ -21,6 +23,21 @@ sidebar:
 **Indexes**
 
 - `telegram_bots_bot_uq`: `bot_id` (unique)
+
+## telegram_chats
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `chat_id` | text |  |  |
+| `kind` | text |  | `person`, `group` |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `telegram_chats_chat_uq`: `channel_id`, `chat_id` (unique)
 
 ## telegram_consents
 

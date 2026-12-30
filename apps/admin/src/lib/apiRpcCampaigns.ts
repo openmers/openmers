@@ -19,6 +19,9 @@ export const campaignsRpc = {
     key: () => [["admin", "telegram"]],
     status: procedure(["admin", "telegram", "status"], telegram.status),
     connect: procedure(["admin", "telegram", "connect"], telegram.connect),
+    update: procedure(["admin", "telegram", "update"], telegram.update),
+    sendTest: procedure(["admin", "telegram", "sendTest"], telegram.sendTest),
+    removeChat: procedure(["admin", "telegram", "removeChat"], telegram.removeChat),
     disconnect: procedure(["admin", "telegram", "disconnect"], telegram.disconnect),
   },
   whatsapp: {

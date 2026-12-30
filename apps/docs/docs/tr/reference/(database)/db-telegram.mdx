@@ -1,6 +1,6 @@
 ---
 title: "Tablolar: Telegram"
-description: "telegram_bots, telegram_consents, telegram_order_chats, telegram_sends"
+description: "telegram_bots, telegram_chats, telegram_consents, telegram_order_chats, telegram_sends"
 sidebar:
   label: "Telegram"
 ---
@@ -13,7 +13,9 @@ sidebar:
 | `bot_id` | text |  |  |
 | `username` | text |  |  |
 | `name` | text |  |  |
-| `test_chat` | text | boş olabilir |  |
+| `template` | text | boş olabilir |  |
+| `order_buttons` | integer | varsayılanı var |  |
+| `test_chat` | text | boş olabilir | not written any more, see telegramChats |
 | `test_name` | text | boş olabilir |  |
 | `created_at` | integer |  |  |
 | `updated_at` | integer |  |  |
@@ -21,6 +23,21 @@ sidebar:
 **Dizinler**
 
 - `telegram_bots_bot_uq`: `bot_id` (tek)
+
+## telegram_chats
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `chat_id` | text |  |  |
+| `kind` | text |  | `person`, `group` |
+| `name` | text |  |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `telegram_chats_chat_uq`: `channel_id`, `chat_id` (tek)
 
 ## telegram_consents
 

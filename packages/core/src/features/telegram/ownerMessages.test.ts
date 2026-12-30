@@ -1,11 +1,12 @@
 import { describeOnTargets } from "@openmers/test-utils"
-import { expect, it } from "vitest"
+import { expect, it, vi } from "vitest"
 import { runOutboxOnce } from "../../jobs"
 import { createNotifyHandlers } from "../notify"
-import { NOW, run } from "../notify/__testing__/notifyHarness"
+import { NOW, one, run } from "../notify/__testing__/notifyHarness"
 import { enqueueStatement } from "../outbox"
 import { chatOf, telegramSetup } from "./__testing__/setup"
-import { createTelegramHandlers, telegramNewOrder, telegramStatus } from "./index"
+import { createTelegramHandlers, telegramNewOrder, updateTelegram } from "./index"
+import { fillTemplate } from "./template"
 
 async function ownerSetup(getDb: Parameters<typeof telegramSetup>[0]) {
   const t = await telegramSetup(getDb)
@@ -71,10 +72,87 @@ describeOnTargets("new orders on the owner's Telegram", (getDb) => {
     await t.join()
     await t.write(9, "/stop")
     expect(await t.buy()).toEqual([])
-    expect(await telegramStatus(t.platform, t.channelId, NOW)).toMatchObject({ owner: null })
+    expect(await t.chats()).toEqual([])
     await t.join()
     expect(await t.buy()).toHaveLength(1)
     await t.report({ my_chat_member: { chat: t.chat(9), new_chat_member: { status: "kicked" } } })
     expect(await t.buy()).toEqual([])
   })
+
+  it("writes the owner's own text to everybody once, without lines that have nothing to say", async () => {
+    const t = await ownerSetup(getDb)
+    await t.connect()
+    await t.join()
+    await t.startGroup(-5, "Team")
+    const template = "<{{order_number}}>\nNote: {{note}}\n{{unknown}}"
+    await updateTelegram(t.ctx, { template, shopUrl: null })
+    const sent = await t.buy(2)
+    expect(sent.map((message) => message.chat_id).sort()).toEqual(["-5", String(chatOf(9))])
+    expect(sent[0]?.text).toBe("<b>&lt;A-1&gt;</b>\n{{unknown}}")
+    expect(await updateTelegram(t.ctx, { template: " ", shopUrl: null })).toMatchObject({
+      template: expect.stringContaining("{{products}}"),
+    })
+  })
+
+  it("changes an order from its message, only in a chosen chat and while the owner allows it", async () => {
+    const t = await ownerSetup(getDb)
+    await t.connect()
+    await t.join()
+    await updateTelegram(t.ctx, { orderButtons: true, shopUrl: "https://shop.example" })
+    const [message] = await t.buy()
+    const keyboard = message?.reply_markup?.inline_keyboard ?? []
+    const orders = { requestId: "req_1", methods: vi.fn(async () => () => undefined) }
+    const press = (step: string, n = 9) =>
+      t.report(
+        {
+          callback_query: {
+            id: "q1",
+            data: `o:${step}:ord_auto1`,
+            from: { first_name: "Ada" },
+            message: {
+              message_id: 1,
+              chat: t.chat(n),
+              reply_markup: { inline_keyboard: keyboard },
+            },
+          },
+        },
+        NOW,
+        undefined,
+        orders,
+      )
+    const state = () => one(t.db, "SELECT state FROM orders WHERE public_id = 'ord_auto1'")
+    const steps = () => t.telegram.buttons.flat().map((button) => button.callback_data)
+    expect(keyboard.flat().map((button) => button.callback_data)).toEqual([
+      undefined,
+      "o:menu:ord_auto1",
+    ])
+    expect(await press("cancel", 2)).toMatchObject({ show_alert: true })
+    await press("menu")
+    expect(steps()).toEqual([undefined, "o:ship:ord_auto1", "o:ask:ord_auto1", "o:close:ord_auto1"])
+    await press("ask")
+    expect(steps()).toEqual([undefined, "o:cancel:ord_auto1", "o:close:ord_auto1"])
+    expect(state()).toBe("placed")
+    await updateTelegram(t.ctx, { orderButtons: false, shopUrl: null })
+    expect(await press("cancel")).toMatchObject({ show_alert: true })
+    expect(state()).toBe("placed")
+    await updateTelegram(t.ctx, { orderButtons: true, shopUrl: "https://shop.example" })
+    expect(await press("cancel")).toEqual({
+      method: "answerCallbackQuery",
+      callback_query_id: "q1",
+    })
+    expect(state()).toBe("cancelled")
+    expect(t.telegram.sent.at(-1)?.text).toContain("cancelled (Ada)")
+    expect(one(t.db, "SELECT after FROM audit_log WHERE action = 'telegram:order'")).toContain(
+      "Ada",
+    )
+    expect(await press("menu")).toMatchObject({ show_alert: true })
+  })
+})
+
+it("cuts a long order without breaking its last sign", () => {
+  const empty = { order_number: "1", total: "", payment: "", shipping: "", customer: "" }
+  const rest = { email: "", phone: "", address: "", note: "", shop: "" }
+  const values = { ...empty, ...rest, products: "<".repeat(5000) }
+  expect(fillTemplate("{{order_number}}\n{{products}}", values)).toMatch(/(&lt;){3000}.*…$/)
+  expect(fillTemplate("{{note}}", values)).toBe("<b>1</b>")
 })

@@ -1,43 +1,46 @@
-import { channels, telegramBots } from "@openmers/db"
+import { channels, telegramChats } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import { z } from "zod"
 import { localeOf } from "../../lib/locale"
 import { m } from "../../paraglide/messages.js"
 import { saysStop, shopScene } from "../messages"
 import { constantTimeEqual } from "../secrets"
-import { hookSecret, telegramBot, telegramRow } from "./connection"
+import { hookSecret, type TelegramBot, telegramBot, telegramRow } from "./bot"
+import { leaveStatement, movedStatements } from "./chats"
 import { isJoinLink } from "./links"
-import { leaveStatement } from "./send"
-import type { TelegramPlatform } from "./types"
+import { type OrderTap, pressOrderButton, type TelegramOrders, tapSchema } from "./orderButtons"
+import type { TelegramPlatform, TelegramReply } from "./types"
 
-/** Only a chat with one person counts; what is said in a group changes nothing. */
 const chat = z.object({
   id: z.number(),
-  type: z.literal("private"),
+  type: z.enum(["private", "group", "supergroup"]),
+  title: z.string().optional(),
   first_name: z.string().optional(),
   username: z.string().optional(),
 })
 const update = z.object({
-  message: z.object({ chat, text: z.string() }).optional().catch(undefined),
+  message: z
+    .object({ chat, text: z.string().optional(), migrate_to_chat_id: z.number().optional() })
+    .optional()
+    .catch(undefined),
   my_chat_member: z
     .object({ chat, new_chat_member: z.object({ status: z.string() }) })
     .optional()
     .catch(undefined),
+  callback_query: tapSchema.optional().catch(undefined),
 })
 
-/** What Telegram does with our answer: it says this to whoever wrote. */
-export type TelegramReply = { method: "sendMessage"; chat_id: string; text: string }
+type HearCtx = { platform: TelegramPlatform; now: number; orders?: TelegramOrders }
 
 /**
- * What Telegram reports: whoever opened the link of the settings gets the new orders from now on,
- * STOP or blocking the bot ends them. Returns false when the report is not from the bot of this
- * shop, and what to answer, if anything. What else is written is not kept.
+ * What Telegram reports to the shop. Returns false when the report is not from the bot of this
+ * shop, and what to answer, if anything.
  */
 export async function receiveTelegram(
-  ctx: { platform: TelegramPlatform; now: number },
+  ctx: HearCtx,
   sent: { channel: string; raw: string; secret: string },
 ): Promise<false | TelegramReply | null> {
-  const { platform: p, now } = ctx
+  const { platform: p } = ctx
   const [channel] = await p.db
     .select({ id: channels.id })
     .from(channels)
@@ -50,28 +53,60 @@ export async function receiveTelegram(
   try {
     body = JSON.parse(sent.raw)
   } catch {}
-  const { message, my_chat_member: member } = update.safeParse(body).data ?? {}
-  if (member?.new_chat_member.status === "kicked")
-    await p.atomic([leaveStatement(p.db, bot.botId, String(member.chat.id), now)])
+  return hearTelegram(ctx, bot, body)
+}
+
+/**
+ * Whoever opened a link of the settings gets the new orders from now on, a group too. STOP, blocking
+ * the bot or taking it out of the group ends them. What else is written is not kept.
+ */
+export async function hearTelegram(
+  { platform: p, now, orders }: HearCtx,
+  bot: TelegramBot,
+  body: unknown,
+): Promise<TelegramReply | null> {
+  const { message, my_chat_member: member, callback_query } = update.safeParse(body).data ?? {}
+  if (callback_query && orders) {
+    const tap: OrderTap = callback_query
+    return pressOrderButton({ platform: p, now, orders }, bot, tap)
+  }
+  if (member && ["kicked", "left"].includes(member.new_chat_member.status))
+    await p.atomic([leaveStatement(p.db, bot.channelId, String(member.chat.id))])
   if (!message) return null
 
   const chatId = String(message.chat.id)
-  const shop = await shopScene(p, channel.id, null)
-  const say = (text: string): TelegramReply => ({ method: "sendMessage", chat_id: chatId, text })
-  const text = message.text.trim()
-  const write = { locale: localeOf(shop.lang) }
-  if (saysStop(text)) {
-    await p.atomic([leaveStatement(p.db, bot.botId, chatId, now)])
+  if (message.migrate_to_chat_id)
+    await p.atomic(movedStatements(p.db, bot.channelId, chatId, String(message.migrate_to_chat_id)))
+  const kind = message.chat.type === "private" ? "person" : "group"
+  // In a group a command carries the name of the bot it is for.
+  const [first = "", ...rest] = (message.text ?? "").trim().split(/\s+/)
+  const [command = "", to] = first.split("@")
+  if (to !== undefined && to.toLowerCase() !== bot.username.toLowerCase()) return null
+  const text = [command, ...rest].join(" ")
+
+  const { lang } = await shopScene(p, bot.channelId, null)
+  const write = { locale: localeOf(lang) }
+  const say = (words: string): TelegramReply => ({
+    method: "sendMessage",
+    chat_id: chatId,
+    text: words,
+  })
+  // People in a group say "stop" to each other.
+  if (kind === "person" ? saysStop(text) : text === "/stop") {
+    await p.atomic([leaveStatement(p.db, bot.channelId, chatId)])
     return say(m.tg_stopped({}, write))
   }
-  const start = /^\/start(?:\s+(\S+))?$/.exec(text)
-  if (!start) return null
-  if (!start[1] || !(await isJoinLink(bot.token, start[1], now)))
+  if (command !== "/start") return null
+  if (!(await isJoinLink(bot.token, rest[0] ?? "", { kind, now })))
     return say(m.tg_owner_only({}, write))
-  const { username, first_name } = message.chat
+  const { username, first_name, title } = message.chat
+  const name = (username && kind === "person" ? `@${username}` : (title ?? first_name)) || chatId
   await p.db
-    .update(telegramBots)
-    .set({ testChat: chatId, testName: username ? `@${username}` : first_name, updatedAt: now })
-    .where(eq(telegramBots.channelId, channel.id))
+    .insert(telegramChats)
+    .values({ channelId: bot.channelId, chatId, kind, name, createdAt: now })
+    .onConflictDoUpdate({
+      target: [telegramChats.channelId, telegramChats.chatId],
+      set: { name },
+    })
   return say(m.tg_joined({}, write))
 }

@@ -1,19 +1,25 @@
 ---
 title: "How do new orders come to your Telegram?"
-description: "Make a bot with @BotFather, paste its key and press Start: every new order comes to your Telegram."
+description: "Three steps on one page: make a bot, press Start, and write the message. Every new order comes to you or to a group of your team."
 sidebar:
   label: "Telegram"
 ---
 
-Every new order can come to your own Telegram, written by a bot of your shop. It costs nothing. Customers get nothing on Telegram: the messages about their order go by [e-mail and SMS](/settings/notifications).
+Every new order can come to your own Telegram or to a group of your team, written by a bot of your shop. It costs nothing. Customers get nothing on Telegram: the messages about their order go by [e-mail and SMS](/settings/notifications).
 
-The shop needs a public address that starts with `https`, because Telegram reports there who started the bot.
+Open **Settings → Telegram**. The page leads you through three steps, and you need no server settings for it.
 
-## How do you make a bot?
+![Moving picture: How do you connect Telegram](../../media/en/telegram.webp)
 
-1. Open [@BotFather](https://t.me/BotFather) in Telegram. It is the official account for making bots.
-2. Send it `/newbot`. Choose a name, such as the name of your shop, and a username that ends in `bot`.
-3. It answers with a key such as `123456789:AAE…`. Copy it.
+## Step 1: How do you create the bot?
+
+1. Choose **Open BotFather**, or scan the code with your phone, and press **Start**. [@BotFather](https://t.me/BotFather) is the official account for making bots.
+2. Send it `/newbot`, then a name, then a username that ends in `bot`. If the username is taken, try another one.
+3. Copy the key it sends you, such as `123456789:AAE…`, paste it on the page and choose **Connect and continue**.
+
+![The steps to a bot](../../media/en/telegram-1.webp)
+
+The key is kept encrypted and is never shown again. Every sales channel has a bot of its own.
 
 <Callout type="warning">
 
@@ -21,19 +27,24 @@ Whoever has the key can write as your bot. Paste it only into your shop. If some
 
 </Callout>
 
-## How do you connect it?
+## Step 2: Who gets the orders?
 
-![Moving picture: How do you connect Telegram](../../media/en/telegram.webp)
+You need no chat number. Open a link or scan its code, and the page notices by itself who it was.
 
-1. Open **Settings → Telegram**, paste the key and choose **Connect**. The key is kept encrypted and is never shown again. Every sales channel has a bot of its own.
-2. Under **New orders**, choose **Send them to my Telegram**.
-3. Telegram opens your bot. Press **Start**. A bot can write only to people who started it.
+- **Send them to my Telegram** opens your bot. Press **Start** there.
+- **Send them to a group** asks which group in Telegram. The bot joins it, and everybody in the group sees the orders. You do not have to change the privacy settings of the bot.
 
-![The connected bot](../../media/en/telegram-1.webp)
+![A person or a group](../../media/en/telegram-2.webp)
 
-## What does the message say?
+**Add a person or group** adds more. The red bin takes one off, and so does writing `/stop` to the bot, blocking it or taking it out of the group. A link works for one to two hours, then the page shows a new one.
 
-The number of the order, its products, total, payment and shipping method, the customer, and the delivery address with the phone number. A button opens the order in the admin. The e-mail to your staff goes out as before.
+## Step 3: What does the message say?
+
+At first it has the number of the order, its products, total, payment and shipping method, the customer, their note and the delivery address with the phone number. A button opens the order in the admin.
+
+Change the text as you like. A click on a field puts it at the cursor. The first line comes out bold, and a line whose fields are all empty is left out. **Send a test** sends a made-up order with the text as it stands, before you save it. **Reset to default** brings the first text back.
+
+![The text of the message](../../media/en/telegram-3.webp)
 
 <Callout type="info">
 
@@ -41,10 +52,20 @@ These messages hold the name, phone number and address of your customers, and th
 
 </Callout>
 
-## How do you change who gets them, or stop them?
+## Can you change an order from Telegram?
 
-One Telegram account per sales channel gets the orders. **Choose another Telegram** hands them to somebody else. Write `/stop` to the bot, or block it, to end them. **Disconnect** makes the shop forget the bot and its key.
+Yes, once you turn on **Buttons to change the order**. The message then has **Change status**, which offers what fits the order now: mark it as shipped, delivered or completed, or cancel it. The bot writes into the chat what was done and by whom.
+
+- Marking as shipped sends the customer the same mail as in the admin. Enter a tracking number in the admin.
+- Cancelling asks once more. Card payments are refunded. Money that came another way, such as a bank transfer, you give back yourself.
+- Everybody in the chosen chats can press the buttons, so leave them off for a group where not everybody may do that.
+
+The buttons need a shop with a public address that starts with `https`, because Telegram tells the shop there who pressed them.
+
+## Does it work on your own server?
+
+Yes, with nothing to install. The server has to reach `api.telegram.org`. A public address is not needed for the orders themselves: when Telegram cannot reach your shop, for example on your own computer, the shop asks Telegram while the page **Settings → Telegram** is open. Keep it open until your name appears. In such a shop, `/stop` too is noticed only while the page is open, and the buttons cannot be turned on.
 
 ## What if it stops working?
 
-**Settings → Telegram** shows what is wrong, and why the last message did not arrive. A message Telegram does not take is tried again later. If the key was revoked, or another program uses the same bot, choose **Disconnect**, connect again and press **Start** once more.
+**Settings → Telegram** shows what is wrong, and why the last message did not arrive. A message Telegram does not take is tried again later. If the page says that Telegram cannot reach the shop, a firewall or a password in front of it keeps Telegram out: let `/hooks/telegram/` through. If the key was revoked, or another program uses the same bot, choose **Disconnect** and go through the steps again. Disconnecting also forgets the chosen people, groups and your text.

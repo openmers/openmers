@@ -1,4 +1,6 @@
-// Second half of the expected agent tool names (see registry.names.ts).
+import { LAST_TOOL_NAMES } from "./registry.names.last"
+
+// Second part of the expected agent tool names (see registry.names.ts).
 export const COMMERCE_TOOL_NAMES = [
   "notifications_testSend",
   "onboarding_checklist",
@@ -225,25 +227,5 @@ export const COMMERCE_TOOL_NAMES = [
   "suppliers_list",
   "suppliers_update",
   "system_status",
-  "tax_categories_list",
-  "tax_external_get",
-  "tax_external_update",
-  "tax_presets_list",
-  "tax_presets_use",
-  "tax_rates_set",
-  "telegram_disconnect",
-  "telegram_status",
-  "themes_changeSettings",
-  "themes_publishBuild",
-  "themes_publishSettings",
-  "themes_rollback",
-  "themes_saveDraftSettings",
-  "themes_state",
-  "web_get",
-  "web_send",
-  "whatsapp_disconnect",
-  "whatsapp_status",
-  "whatsapp_submit",
-  "wishlist_settings_get",
-  "wishlist_settings_update",
+  ...LAST_TOOL_NAMES,
 ]

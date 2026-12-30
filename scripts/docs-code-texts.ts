@@ -128,7 +128,7 @@ export const CORE: Record<string, string> = {
   tax: "Tax | Vergi | Zones, rates and splitting tax from prices. | Bölgeler, oranlar ve verginin fiyattan ayrılması.",
   themes: "Themes | Temalar | Look and texts of the storefront. | Vitrinin görünüşü ve metinleri.",
   telegram:
-    "Telegram | Telegram | The shop's bot on Telegram, which writes new orders to the owner. | Mağazanın Telegram botu, yeni siparişleri mağaza sahibine yazar.",
+    "Telegram | Telegram | The shop's bot on Telegram, which writes new orders to the owner and the team. | Mağazanın Telegram botu, yeni siparişleri mağaza sahibine ve ekibine yazar.",
   whatsapp:
     "WhatsApp | WhatsApp | The shop's number at Meta, the approval of its messages and STOP answers. | Mağazanın Meta'daki numarası, mesajlarının onayı ve DUR yanıtları.",
   wishlist:

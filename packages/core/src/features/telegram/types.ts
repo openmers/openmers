@@ -11,12 +11,14 @@ export class TelegramError extends DomainError<keyof typeof STATUS> {
     message: string,
     /** Number Telegram gave its refusal. */
     readonly refusal?: number,
+    /** The group goes by this number now. */
+    readonly movedTo?: string,
   ) {
     super(message, STATUS[code])
   }
 }
 
-export type TelegramPlatform = Pick<Platform, "atomic" | "db" | "outside" | "secrets">
+export type TelegramPlatform = Pick<Platform, "atomic" | "batch" | "db" | "outside" | "secrets">
 
 export type TelegramCtx = {
   platform: TelegramPlatform
@@ -25,3 +27,13 @@ export type TelegramCtx = {
   actor: CtxActor
   requestId?: string
 }
+
+/** What Telegram does with our answer to its report. */
+export type TelegramReply =
+  | { method: "sendMessage"; chat_id: string; text: string }
+  | {
+      method: "answerCallbackQuery"
+      callback_query_id: string
+      text?: string
+      show_alert?: boolean
+    }

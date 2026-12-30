@@ -8,9 +8,19 @@ import { apiError } from "../http/errors"
  * secret it was given is the proof. What we answer here, the bot says.
  */
 export async function telegramHook(c: Context<AppEnv>) {
-  const { platform, now } = c.get("apiContext")
+  const { platform, now, requestId, commerce } = c.get("apiContext")
   const reply = await receiveTelegram(
-    { platform, now },
+    {
+      platform,
+      now,
+      orders: {
+        requestId,
+        methods: async () => {
+          const { payments } = await commerce.get(now)
+          return (id) => payments.all().find((method) => method.id === id)
+        },
+      },
+    },
     {
       channel: c.req.param("channel") ?? "",
       raw: await c.req.text(),

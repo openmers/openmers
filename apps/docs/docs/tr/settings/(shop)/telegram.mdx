@@ -1,19 +1,25 @@
 ---
 title: "Yeni siparişler Telegram'ınıza nasıl gelir?"
-description: "@BotFather ile bot açın, anahtarını yapıştırın ve Başlat deyin: her yeni sipariş Telegram'ınıza gelir."
+description: "Tek sayfada üç adım: bot açın, Başlat'a basın, mesajı yazın. Her yeni sipariş size veya ekibinizin grubuna gelir."
 sidebar:
   label: "Telegram"
 ---
 
-Her yeni sipariş kendi Telegram'ınıza gelebilir. Mesajı mağazanızın botu yazar ve bu ücretsizdir. Müşteriye Telegram'dan bir şey gitmez, siparişiyle ilgili mesajlar [e-posta ve SMS](/settings/notifications) ile gider.
+Her yeni sipariş kendi Telegram'ınıza veya ekibinizin grubuna gelebilir. Mesajı mağazanızın botu yazar ve bu ücretsizdir. Müşteriye Telegram'dan bir şey gitmez, siparişiyle ilgili mesajlar [e-posta ve SMS](/settings/notifications) ile gider.
 
-Mağazanın herkese açık, `https` ile başlayan bir adresi olmalıdır. Telegram, botu kimin başlattığını bu adrese bildirir.
+**Ayarlar → Telegram** sayfasını açın. Sayfa sizi üç adımda kurulumdan geçirir, sunucuda ayar yapmanız gerekmez.
 
-## Bot nasıl açılır?
+![Hareketli görüntü: Telegram nasıl bağlanır](../../../media/tr/telegram.webp)
 
-1. Telegram'da [@BotFather](https://t.me/BotFather) hesabını açın. Bot açmak için kullanılan resmi hesap budur.
-2. Ona `/newbot` yazın. Bir ad (örneğin mağazanızın adını) ve `bot` ile biten bir kullanıcı adı seçin.
-3. Size `123456789:AAE…` gibi bir anahtar gönderir. Bunu kopyalayın.
+## 1. adım: Bot nasıl açılır?
+
+1. **BotFather’ı aç** düğmesine basın veya kodu telefonunuzla okutun, sonra **Başlat** deyin. [@BotFather](https://t.me/BotFather) bot açmak için kullanılan resmi hesaptır.
+2. Ona `/newbot` gönderin. Ardından bir ad ve `bot` ile biten bir kullanıcı adı yazın. Kullanıcı adı alınmışsa başka bir tane deneyin.
+3. Size gönderdiği `123456789:AAE…` gibi anahtarı kopyalayın, sayfaya yapıştırıp **Bağla ve devam et** düğmesine basın.
+
+![Bot açma adımları](../../../media/tr/telegram-1.webp)
+
+Anahtar şifreli saklanır ve bir daha gösterilmez. Her satış kanalının kendi botu olur.
 
 <Callout type="warning">
 
@@ -21,19 +27,24 @@ Anahtarı bilen herkes botunuzun adıyla yazabilir. Onu yalnız mağazanıza yap
 
 </Callout>
 
-## Bot nasıl bağlanır?
+## 2. adım: Siparişler kime gider?
 
-![Hareketli görüntü: Telegram nasıl bağlanır](../../../media/tr/telegram.webp)
+Sohbet numarası gerekmez. Bağlantıyı açın veya kodunu okutun, sayfa kim olduğunu kendiliğinden bulur.
 
-1. **Ayarlar → Telegram** sayfasını açın, anahtarı yapıştırıp **Bağla** düğmesine basın. Anahtar şifreli saklanır ve bir daha gösterilmez. Her satış kanalının kendi botu olur.
-2. **Yeni siparişler** altında **Benim Telegram’ıma gelsin** düğmesine basın.
-3. Telegram'da botunuz açılır. **Başlat** deyin. Bot yalnız kendisini başlatan kişiye yazabilir.
+- **Benim Telegram’ıma gelsin** botunuzu açar. Orada **Başlat** deyin.
+- **Bir gruba gelsin** Telegram'da hangi grup olduğunu sorar. Bot gruba katılır ve gruptaki herkes siparişleri görür. Botun gizlilik ayarını değiştirmeniz gerekmez.
 
-![Bağlı bot](../../../media/tr/telegram-1.webp)
+![Kişi veya grup](../../../media/tr/telegram-2.webp)
 
-## Mesajda neler var?
+**Kişi veya grup ekle** ile yenilerini eklersiniz. Kırmızı çöp kutusu birini listeden çıkarır. Bota `/stop` yazmak, botu engellemek veya gruptan çıkarmak da aynı işi görür. Bir bağlantı bir iki saat geçerlidir, sonra sayfa yenisini gösterir.
 
-Sipariş numarası, ürünler, toplam, ödeme ve kargo yöntemi, müşteri ve telefonuyla birlikte teslimat adresi. Mesajdaki düğme siparişi panelde açar. Ekibinize giden e-posta eskisi gibi gider.
+## 3. adım: Mesajda ne yazar?
+
+İlk hâlinde sipariş numarası, ürünler, toplam, ödeme ve kargo yöntemi, müşteri, müşterinin notu ve telefonuyla birlikte teslimat adresi bulunur. Mesajdaki düğme siparişi panelde açar.
+
+Metni istediğiniz gibi değiştirin. Tıkladığınız alan imlecin olduğu yere eklenir. İlk satır kalın yazılır, bütün alanları boş kalan satır mesaja girmez. **Deneme gönder** metnin o anki hâliyle örnek bir sipariş gönderir, önce kaydetmeniz gerekmez. **Varsayılana dön** ilk metni geri getirir.
+
+![Mesajın metni](../../../media/tr/telegram-3.webp)
 
 <Callout type="info">
 
@@ -41,10 +52,20 @@ Bu mesajlarda müşterinizin adı, telefonu ve adresi bulunur ve Telegram üzeri
 
 </Callout>
 
-## Alan hesap nasıl değişir, mesajlar nasıl durur?
+## Sipariş Telegram'dan değiştirilebilir mi?
 
-Her satış kanalında siparişler tek bir Telegram hesabına gider. **Başka bir hesap seç** ile başkasına verebilirsiniz. Durdurmak için bota `/stop` yazın ya da botu engelleyin. **Bağlantıyı kes** derseniz mağaza botu ve anahtarını unutur.
+Evet, **Siparişi değiştiren düğmeler** ayarını açarsanız. Mesajda **Durumu değiştir** düğmesi çıkar ve siparişe o an uyan işlemleri sunar: kargoya verildi, teslim edildi, tamamlandı veya iptal. Bot neyin kim tarafından yapıldığını sohbete yazar.
+
+- Kargoya verildi demek müşteriye paneldekiyle aynı e-postayı gönderir. Takip numarasını panelde girin.
+- İptal bir kez daha sorar. Kart ödemesi iade edilir. Havale gibi başka yoldan gelen parayı kendiniz geri gönderirsiniz.
+- Seçtiğiniz sohbetlerdeki herkes düğmelere basabilir. Herkesin bunu yapmaması gereken bir grup varsa ayarı kapalı bırakın.
+
+Düğmeler için mağazanın `https` ile başlayan, herkese açık bir adresi olmalıdır. Telegram düğmeye kimin bastığını bu adrese bildirir.
+
+## Kendi sunucunuzda çalışır mı?
+
+Evet, ek bir şey kurmanız gerekmez. Sunucunun `api.telegram.org` adresine ulaşması yeterlidir. Siparişlerin gelmesi için herkese açık adres şart değildir. Telegram mağazanıza ulaşamıyorsa, örneğin mağaza kendi bilgisayarınızdaysa, **Ayarlar → Telegram** sayfası açıkken mağaza Telegram'a kendisi sorar. Adınız görünene kadar sayfayı açık tutun. Böyle bir mağazada `/stop` da yalnız sayfa açıkken fark edilir ve düğmeler açılamaz.
 
 ## Çalışmazsa ne yapılır?
 
-**Ayarlar → Telegram** sayfası sorunu ve son mesajın neden ulaşmadığını gösterir. Telegram'ın kabul etmediği mesaj sonra yeniden denenir. Anahtar iptal edildiyse veya aynı botu başka bir program kullanıyorsa **Bağlantıyı kes** düğmesine basın, yeniden bağlayın ve bir kez daha **Başlat** deyin.
+**Ayarlar → Telegram** sayfası sorunu ve son mesajın neden ulaşmadığını gösterir. Telegram'ın kabul etmediği mesaj sonra yeniden denenir. Sayfa Telegram'ın mağazaya ulaşamadığını söylüyorsa mağazanın önündeki bir güvenlik duvarı veya parola onu engelliyordur. `/hooks/telegram/` adresine izin verin. Anahtar iptal edildiyse veya aynı botu başka bir program kullanıyorsa **Bağlantıyı kes** düğmesine basıp adımları yeniden izleyin. Bağlantıyı kesince seçtiğiniz kişiler, gruplar ve metniniz de silinir.

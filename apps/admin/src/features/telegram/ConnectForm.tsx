@@ -1,10 +1,10 @@
-import { Alert, Button, Container, Hint, Input, Label } from "@openmers/ui"
+import { Alert, Button, Code, Container, Hint, Input, Label } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { FormEvent } from "react"
-import { SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
+import { OpenInTelegram } from "./OpenInTelegram"
 
 /** How a bot is made at Telegram, and the field for its key. */
 export function ConnectForm() {
@@ -18,59 +18,42 @@ export function ConnectForm() {
     connect.mutate(String(new FormData(event.currentTarget).get("token")))
   }
   return (
-    <SettingsSection
-      title={m.tg_connect_title()}
-      hint={
-        <>
-          {m.tg_connect_hint()}{" "}
-          <a
-            href="https://docs.openmers.com/settings/telegram"
-            target="_blank"
-            rel="noreferrer"
-            className="underline underline-offset-4"
-          >
-            {m.wa_how()}
-          </a>
-        </>
-      }
-    >
-      <Container>
-        <form onSubmit={submit} className="flex flex-col gap-4">
-          <ol className="flex list-decimal flex-col gap-1 ps-5 text-sm">
+    <Container>
+      <form onSubmit={submit} className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6 sm:flex-row">
+          <ol className="flex min-w-0 flex-1 list-decimal flex-col gap-3 ps-5 text-sm">
+            <li>{m.tg_step_open()}</li>
             <li>
-              {m.tg_step_open()}{" "}
-              <a
-                href="https://t.me/BotFather"
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-4"
-              >
-                @BotFather
-              </a>
+              {m.tg_step_new()} <Code>/newbot</Code>
             </li>
-            <li>{m.tg_step_new()}</li>
+            <li>
+              {m.tg_step_name()} <Code>{m.tg_name_example()}</Code>
+            </li>
+            <li>
+              {m.tg_step_username()} <Code>mystoreorders_bot</Code>
+            </li>
             <li>{m.tg_step_copy()}</li>
           </ol>
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="telegram-token">{m.tg_token()}</Label>
-            <Input
-              id="telegram-token"
-              name="token"
-              type="password"
-              autoComplete="new-password"
-              required
-              maxLength={200}
-            />
-            <Hint>{m.tg_token_hint()}</Hint>
-          </div>
-          {connect.error ? (
-            <Alert variant="error">{toApiError(connect.error).message}</Alert>
-          ) : null}
-          <Button type="submit" className="self-end" isLoading={connect.isPending}>
-            {m.wa_connect()}
-          </Button>
-        </form>
-      </Container>
-    </SettingsSection>
+          <OpenInTelegram url="https://t.me/BotFather" label={m.tg_open_botfather()} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="telegram-token">{m.tg_token()}</Label>
+          <Input
+            id="telegram-token"
+            name="token"
+            type="password"
+            autoComplete="new-password"
+            placeholder="123456789:AAE…"
+            required
+            maxLength={200}
+          />
+          <Hint>{m.tg_token_hint()}</Hint>
+        </div>
+        {connect.error ? <Alert variant="error">{toApiError(connect.error).message}</Alert> : null}
+        <Button type="submit" className="self-end" isLoading={connect.isPending}>
+          {m.tg_continue()}
+        </Button>
+      </form>
+    </Container>
   )
 }

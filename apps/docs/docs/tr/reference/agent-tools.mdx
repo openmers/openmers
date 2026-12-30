@@ -5,7 +5,7 @@ sidebar:
   label: "Ajan araçları"
 ---
 
-[Asistan](/agent) ve [MCP ile bağlanan ajanlar](/agent/mcp) bu 489 araçla çalışır. `read` ve `write` türündekiler hemen çalışır. `destructive`, `money` ve `external` türündekiler bir kişinin onayını bekler. Açıklamalar modelin okuduğu metnin aynısıdır, bu yüzden İngilizcedir.
+[Asistan](/agent) ve [MCP ile bağlanan ajanlar](/agent/mcp) bu 492 araçla çalışır. `read` ve `write` türündekiler hemen çalışır. `destructive`, `money` ve `external` türündekiler bir kişinin onayını bekler. Açıklamalar modelin okuduğu metnin aynısıdır, bu yüzden İngilizcedir.
 
 ## Admins
 
@@ -790,8 +790,11 @@ sidebar:
 
 | Araç | Risk | Yetki | Ne yapar |
 | --- | --- | --- | --- |
-| `telegram_status` | read | `settings:read` | Whether the shop is connected to Telegram, with which bot, and whose Telegram gets the new orders. Connecting and choosing who gets them is done by the admin on the page /settings/telegram. |
-| `telegram_disconnect` | destructive | `settings:write` | Forget the shop's Telegram bot and its key; new orders no longer come to the owner's Telegram. |
+| `telegram_status` | read | `settings:read` | Whether the shop is connected to Telegram, with which bot, who gets the new orders there and what the message says. Connecting and adding people or groups is done by the admin on the page /settings/telegram. |
+| `telegram_update` | write | `settings:write` | Change what the Telegram message about a new order says, or whether it has buttons that ship, complete or cancel the order. With the buttons, everybody in the chosen chats can change orders. |
+| `telegram_sendTest` | write | `settings:write` | Send a made-up order on Telegram to everybody who gets the new ones, with the saved text or the one given. |
+| `telegram_removeChat` | destructive | `settings:write` | Stop sending new orders to one person or group on Telegram, by its id in the status. |
+| `telegram_disconnect` | destructive | `settings:write` | Forget the shop's Telegram bot and its key; new orders no longer come to anybody's Telegram. The people, groups and text are forgotten too. |
 
 ## Themes
 
