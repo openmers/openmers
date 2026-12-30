@@ -4,6 +4,7 @@ import { localeOf } from "../../lib/locale"
 import { m } from "../../paraglide/messages.js"
 import { shopScene } from "../messages"
 import { listenTelegram, telegramAudit, telegramBot, telegramChatsOf } from "./bot"
+import { telegramMarkup } from "./markup"
 import { sampleValues } from "./orderValues"
 import { sendTelegram } from "./send"
 import { type TelegramStatus, telegramStatus } from "./status"
@@ -27,7 +28,7 @@ export async function updateTelegram(
       )
   }
   const { lang } = await shopScene(p, channelId, null)
-  const written = input.template?.trim()
+  const written = input.template === undefined ? undefined : telegramMarkup(input.template)
   // The standard one is not kept, so it follows the language of the shop.
   const template =
     written === undefined
@@ -70,7 +71,7 @@ export async function testTelegram(ctx: TelegramCtx, input: { template?: string 
   const locale = localeOf(lang)
   const template = input.template?.trim() || bot.template || defaultTemplate(locale)
   const html = fillTemplate(
-    `${m.tg_test({}, { locale })} ${template}`,
+    `${m.tg_test({}, { locale })}\n${template}`,
     await sampleValues(p, channelId),
   )
   for (const chat of chats) await sendTelegram(p, bot, chat, { html })

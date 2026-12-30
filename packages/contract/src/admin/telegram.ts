@@ -11,7 +11,7 @@ const template = z
   .trim()
   .max(TELEGRAM_TEMPLATE_MAX)
   .describe(
-    `Plain text of the message; the first line comes out bold. Fields: ${TELEGRAM_FIELDS.map((name) => `{{${name}}}`).join(" ")}. A line whose fields are all empty is left out. An empty text brings the standard one back.`,
+    `The message, one line per line; it may hold <b>, <i>, <u>, <s>, <code> and <a href="https://…">. Fields: ${TELEGRAM_FIELDS.map((name) => `{{${name}}}`).join(" ")}. A line whose fields are all empty is left out. An empty text brings the standard one back.`,
   )
 
 export const telegramStatusSchema = z.object({

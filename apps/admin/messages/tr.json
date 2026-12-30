@@ -4468,7 +4468,7 @@
   "tg_group": "Grup",
   "tg_removed": "{name} artık sipariş almıyor",
   "tg_message": "Mesajda ne yazsın?",
-  "tg_message_hint": "İlk satır kalın yazılır. Alanları boş kalan satır mesaja girmez.",
+  "tg_message_hint": "Alanları boş kalan satır mesaja girmez.",
   "tg_text": "Yeni sipariş mesajı",
   "tg_buttons": "Siparişi değiştiren düğmeler",
   "tg_buttons_hint": "Mesajın altından sipariş kargoya verildi, teslim edildi veya tamamlandı yapılır ya da iptal edilir. İptal, kart ödemesini iade eder. Yukarıdaki sohbetlerde olan herkes bunu yapabilir. Mağazanın herkese açık bir https adresi olmalıdır.",
@@ -4488,5 +4488,6 @@
   "tg_f_shop": "Mağaza adı",
   "server_tg_buttons": "Düğmeler için mağazanın https ile başlayan, herkese açık bir adresi olmalı",
   "server_tg_nobody": "Önce siparişlerin kime gideceğini seçin",
-  "server_tg_unreached": "Telegram mağazaya ulaşamıyor: {a}"
+  "server_tg_unreached": "Telegram mağazaya ulaşamıyor: {a}",
+  "tg_fields_hint": "Birine tıklayın ya da metinde @ yazın. Mesajda yerine siparişin gerçek değeri gelir."
 }

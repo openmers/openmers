@@ -38,7 +38,7 @@ export function fakeTelegram() {
     if (key !== FAKE_BOT_KEY) return refuse(401, "Unauthorized")
     const read = Object.fromEntries(
       [...new URLSearchParams(body)].map(([name, value]) => {
-        if (!/^[[{]|^(true|false)$/.test(value)) return [name, value]
+        if (name === "text" || !/^[[{]|^(true|false)$/.test(value)) return [name, value]
         return [name, JSON.parse(value)]
       }),
     )

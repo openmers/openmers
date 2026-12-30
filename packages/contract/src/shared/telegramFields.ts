@@ -15,4 +15,4 @@ export const TELEGRAM_FIELDS = [
 
 export type TelegramField = (typeof TELEGRAM_FIELDS)[number]
 
-export const TELEGRAM_TEMPLATE_MAX = 2000
+export const TELEGRAM_TEMPLATE_MAX = 4000

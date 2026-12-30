@@ -69,6 +69,8 @@ type RichTextEditorProps = {
   "aria-label"?: string;
   /** `{{variables}}` the text may hold; they show as blocks and are offered on typing @. */
   variables?: readonly TextVariable[];
+  /** Only bold, italic, underline and links, for a text that goes out as a chat message. */
+  marksOnly?: boolean;
   /** Without it the text takes no images. */
   onUploadImage?: UploadImage;
   imageAccept?: string;

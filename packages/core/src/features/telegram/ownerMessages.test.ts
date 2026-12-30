@@ -84,7 +84,7 @@ describeOnTargets("new orders on the owner's Telegram", (getDb) => {
     await t.connect()
     await t.join()
     await t.startGroup(-5, "Team")
-    const template = "<{{order_number}}>\nNote: {{note}}\n{{unknown}}"
+    const template = "<p><strong>&lt;{{order_number}}&gt;</strong></p>\nNote: {{note}}\n{{unknown}}"
     await updateTelegram(t.ctx, { template, shopUrl: null })
     const sent = await t.buy(2)
     expect(sent.map((message) => message.chat_id).sort()).toEqual(["-5", String(chatOf(9))])
@@ -153,6 +153,6 @@ it("cuts a long order without breaking its last sign", () => {
   const empty = { order_number: "1", total: "", payment: "", shipping: "", customer: "" }
   const rest = { email: "", phone: "", address: "", note: "", shop: "" }
   const values = { ...empty, ...rest, products: "<".repeat(5000) }
-  expect(fillTemplate("{{order_number}}\n{{products}}", values)).toMatch(/(&lt;){3000}.*…$/)
-  expect(fillTemplate("{{note}}", values)).toBe("<b>1</b>")
+  expect(fillTemplate("{{order_number}}\n{{products}}", values)).toMatch(/(&lt;){3000,}…$/)
+  expect(fillTemplate("{{note}}", values)).toBe("1")
 })

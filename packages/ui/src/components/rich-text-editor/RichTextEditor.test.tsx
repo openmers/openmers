@@ -89,6 +89,12 @@ describe("RichTextEditor", () => {
     )
   })
 
+  it("offers only what a chat message can hold", () => {
+    render(<Field value="<p>Hi</p>" marksOnly onChange={() => {}} />)
+    const tools = screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"))
+    expect(tools).toEqual(["Bold", "Italic", "Underline", "Link"])
+  })
+
   it("cannot be edited while disabled", () => {
     render(<Field value="<p>Hi</p>" disabled onChange={() => {}} />)
     expect(text()).toHaveAttribute("contenteditable", "false")

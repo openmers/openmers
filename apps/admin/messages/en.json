@@ -4468,7 +4468,7 @@
   "tg_group": "Group",
   "tg_removed": "{name} gets no more orders",
   "tg_message": "Write the message",
-  "tg_message_hint": "The first line is bold. A line whose fields are empty is left out.",
+  "tg_message_hint": "A line whose fields are empty is left out.",
   "tg_text": "Message for a new order",
   "tg_buttons": "Buttons to change the order",
   "tg_buttons_hint": "Under the message, the order can be marked as shipped, delivered or completed, or cancelled. Cancelling refunds card payments. Everybody in the chats above can do it. The shop needs a public https address.",
@@ -4488,5 +4488,6 @@
   "tg_f_shop": "Shop name",
   "server_tg_buttons": "Buttons need a shop with a public address that starts with https",
   "server_tg_nobody": "Choose first who gets the new orders",
-  "server_tg_unreached": "Telegram cannot reach the shop: {a}"
+  "server_tg_unreached": "Telegram cannot reach the shop: {a}",
+  "tg_fields_hint": "Click one or type @ in the text. The message has the real value of the order in its place."
 }

@@ -30,7 +30,7 @@ export function TelegramPage() {
   const connected = status !== undefined && status.state !== "off"
   const chosen = connected && status.chats.length > 0
   return (
-    <SettingsPage title="Telegram" hint={m.tg_page_hint()}>
+    <SettingsPage wide title="Telegram" hint={m.tg_page_hint()}>
       {query.error && !status ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !status ? (

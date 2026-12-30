@@ -28,6 +28,8 @@ export type RichTextEditorProps = {
   "aria-label"?: string
   /** `{{variables}}` the text may hold; they show as blocks and are offered on typing @. */
   variables?: readonly TextVariable[]
+  /** Only bold, italic, underline and links, for a text that goes out as a chat message. */
+  marksOnly?: boolean
   /** Without it the text takes no images. */
   onUploadImage?: UploadImage
   imageAccept?: string
@@ -56,6 +58,7 @@ export function RichTextEditor({
   className,
   "aria-label": ariaLabel,
   variables = NO_VARIABLES,
+  marksOnly = false,
   onUploadImage,
   imageAccept = "image/*",
   ref,
@@ -152,19 +155,22 @@ export function RichTextEditor({
             <Tools
               editor={editor}
               disabled={disabled}
+              marksOnly={marksOnly}
               imageAccept={imageAccept}
               onUploadImage={onUploadImage}
             />
           )}
-          <Tool
-            label={m.edit_html()}
-            active={source}
-            disabled={disabled}
-            className="ms-auto"
-            onClick={() => setSource(!source)}
-          >
-            <CodeXml />
-          </Tool>
+          {marksOnly ? null : (
+            <Tool
+              label={m.edit_html()}
+              active={source}
+              disabled={disabled}
+              className="ms-auto"
+              onClick={() => setSource(!source)}
+            >
+              <CodeXml />
+            </Tool>
+          )}
         </div>
         {source ? (
           <CodeEditor
@@ -187,15 +193,24 @@ export function RichTextEditor({
 function Tools({
   editor,
   disabled,
+  marksOnly,
   imageAccept,
   onUploadImage,
 }: {
   editor: Editor
   disabled: boolean
+  marksOnly: boolean
   imageAccept: string
   onUploadImage?: UploadImage
 }) {
   const parts = { editor, disabled }
+  if (marksOnly)
+    return (
+      <>
+        <MarkTools {...parts} />
+        <LinkTool {...parts} />
+      </>
+    )
   return (
     <>
       <BlockTool {...parts} />
