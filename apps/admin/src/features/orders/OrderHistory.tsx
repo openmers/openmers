@@ -42,7 +42,7 @@ const KINDS: Record<string, string> = {
   return_approved: m.return_approved(),
   return_received: m.return_received_2(),
   return_rejected: m.return_rejected(),
-  message_sent: "sent",
+  message_sent: m.history_message_sent(),
   message_failed: m.could_not_be_delivered(),
   message_skipped: m.not_sent_no_service_is_set_up(),
 }
@@ -54,7 +54,7 @@ const PICKUP_KINDS: Record<string, string> = {
   shipment_delivered: m.picked_up(),
 }
 
-const MESSAGE = { email: m.e_mail_channel(), sms: "SMS" }
+const MESSAGE = { email: m.e_mail_channel(), sms: "SMS", telegram: "Telegram" }
 const WHO = {
   admin: m.staff(),
   customer: m.customer(),

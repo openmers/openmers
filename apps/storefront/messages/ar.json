@@ -607,5 +607,11 @@
   "send_me_news_on_whatsapp_at": "أرسلوا لي الأخبار والعروض عبر واتساب على {phone}",
   "send_me_messages_on_telegram": "أرسلوا لي رسائل على تيليجرام",
   "get_messages_on_telegram": "استلام الرسائل على تيليجرام",
-  "telegram_opens_press_start": "سيُفتح تيليجرام. اضغط هناك على «بدء» لتصلك أخبارنا وعروضنا."
+  "telegram_opens_press_start": "سيُفتح تيليجرام. اضغط هناك على «بدء» لتصلك أخبارنا وعروضنا.",
+  "order_messages_on_telegram_too": "أرسلوا رسائل الطلب إلى تيليجرام أيضًا",
+  "after_the_order_press_start": "بعد الطلب اضغط «بدء» في تيليجرام مرة واحدة.",
+  "one_more_step_for_telegram": "خطوة أخيرة لتيليجرام",
+  "press_start_for_this_order": "سيُفتح تيليجرام. اضغط هناك على «بدء» لتصلك رسائل هذا الطلب.",
+  "open_telegram": "افتح تيليجرام",
+  "order_messages_come_to_telegram": "تصل رسائل هذا الطلب إلى تيليجرام أيضًا."
 }

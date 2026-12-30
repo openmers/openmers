@@ -4434,7 +4434,7 @@
   "tg_audience_hint": "{count} Yalnızca Telegram’da botunuzu başlatan müşterilere gider.",
   "tg_goes_to": "“{name}”, {detail} (botunuzu Telegram’da başlatanlara) gider. Durdurabilirsiniz ama giden bir mesaj geri alınamaz.",
   "tg_test_sent": "Deneme Telegram’a gönderildi",
-  "tg_page_hint": "Müşterilere Telegram’dan kampanya ve otomasyon gönderin. Ücretsizdir.",
+  "tg_page_hint": "Müşterilere Telegram’dan kampanya, otomasyon ve sipariş mesajları gönderin. Ücretsizdir.",
   "tg_not_connected": "Telegram bağlı değil.",
   "tg_connect_title": "Botunuzu bağlayın",
   "tg_connect_hint": "Mesajlar size ait bir bottan gider. Botu Telegram’da bir dakikada açarsınız.",
@@ -4445,9 +4445,9 @@
   "tg_token_hint": "Şifreli saklanır ve bir daha gösterilmez. Kimseyle paylaşmayın.",
   "tg_disconnected": "Telegram bağlantısı kesildi",
   "tg_disconnect_title": "Telegram bağlantısı kesilsin mi?",
-  "tg_disconnect_hint": "Telegram kampanyaları ve otomasyonları gitmez olur. Aynı botu yeniden bağlarsanız müşterileri yerinde durur.",
-  "tg_subscribers": "Mesaj alan müşteri: {count}",
-  "tg_how_customers": "Müşteriler mesajları mağazanızdaki hesaplarında, Haberler ve fırsatlar altında açar.",
+  "tg_disconnect_hint": "Telegram kampanyaları, otomasyonları ve sipariş mesajları gitmez olur. Aynı botu yeniden bağlarsanız müşterileri yerinde durur.",
+  "tg_subscribers": "Kampanya alan müşteri: {count}",
+  "tg_how_customers": "Müşteriler iki yerden katılır: ödeme sayfasındaki kutu siparişin mesajlarını, hesaplarındaki Haberler ve fırsatlar bölümü kampanyaları açar.",
   "tg_tests": "Deneme mesajları",
   "tg_tests_hint": "“Bana deneme gönder” burada seçilen Telegram hesabına gider.",
   "tg_tester": "Denemeler {name} hesabına gider",
@@ -4471,5 +4471,6 @@
   "server_tg_tester": "Önce Ayarlar → Telegram sayfasında denemeleri kimin alacağını seçin",
   "server_tg_needs_text": "Telegram mesajında bir metin olmalı",
   "server_tg_long": "Metin Telegram için çok uzun, en çok 4.096 karakter olabilir",
-  "server_tg_web": "Telegram’da düğme bir web sayfasına gitmeli"
+  "server_tg_web": "Telegram’da düğme bir web sayfasına gitmeli",
+  "history_message_sent": "gönderildi"
 }

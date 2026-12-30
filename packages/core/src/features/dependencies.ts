@@ -163,7 +163,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   storeCredit: ["audit", "customers", "ids", "outbox"],
   system: ["outbox"],
   tax: ["channels", "extend", "ids", "settings"],
-  telegram: ["apps", "audit", "customers", "messages", "notify", "secrets"],
+  telegram: ["apps", "audit", "customers", "messages", "notify", "outbox", "secrets"],
   themes: ["audit", "ids"],
   whatsapp: ["apps", "audit", "customers", "messages", "notify", "secrets"],
   wishlist: ["audit", "settings"],

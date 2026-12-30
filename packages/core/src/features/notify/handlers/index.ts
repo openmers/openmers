@@ -11,6 +11,7 @@ import {
 import { ensureAgreement } from "../../documents"
 import { EMAIL_CONFIRM_EVENT } from "../../emailConfirm"
 import { PAYMENT_DUE_EVENT } from "../../orders/due/remindDuePayments"
+import { type OrderChat, orderOfMail } from "../orderChat"
 import { deliverSms, type SmsOptions } from "../sms/deliverSms"
 import { withOrderSms } from "../sms/orderSms"
 import { createBackInStockHandler } from "./backInStock"
@@ -57,7 +58,9 @@ const createOrderPlacedFanout = (urls: SiteUrls): JobHandler => {
  * delivery handler. With no provider configured a notify row is logged `skipped_no_provider` and
  * succeeds (15-bildirimler §6).
  */
-export function createNotifyHandlers(options: DeliveryOptions & SmsOptions = {}): JobHandlers {
+export function createNotifyHandlers(
+  options: DeliveryOptions & SmsOptions & { orderChat?: OrderChat } = {},
+): JobHandlers {
   const urls = options.urls ?? {}
   const deliver = createDeliveryHandler(options)
   // Without a provider no SMS row is written at all: most shops never set one up.
@@ -90,8 +93,12 @@ export function createNotifyHandlers(options: DeliveryOptions & SmsOptions = {})
     "company.rejected": companyRejectedHandler,
     "company.approval_requested": createApprovalRequestedHandler(urls),
     "company.approval_decided": createApprovalDecidedHandler(urls),
-    [NOTIFY_SEND_TOPIC]: (job, ctx) =>
-      job.payload.channel === "sms" ? deliverSms(options)(job, ctx) : deliver(job, ctx),
+    [NOTIFY_SEND_TOPIC]: async (job, ctx) => {
+      if (job.payload.channel === "sms") return deliverSms(options)(job, ctx)
+      // First, so a mail service that is down does not hold it up; a retry adds nothing.
+      if (orderOfMail(job.payload)) await options.orderChat?.(job, ctx)
+      return deliver(job, ctx)
+    },
     [PASSWORD_RESET_EMAIL_EVENT]: deliver,
     [VERIFICATION_EMAIL_EVENT]: deliver,
     [ADMIN_INVITE_EMAIL_EVENT]: deliver,

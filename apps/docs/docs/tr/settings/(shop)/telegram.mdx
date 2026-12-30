@@ -1,11 +1,11 @@
 ---
 title: "Telegram'dan nasıl mesaj gönderilir?"
-description: "@BotFather ile bot açın, anahtarını yapıştırın ve hesabından katılan müşterilere yazın."
+description: "@BotFather ile bot açın, anahtarını yapıştırın, katılan müşterilere kampanya ve sipariş mesajı gönderin."
 sidebar:
   label: "Telegram"
 ---
 
-[Kampanyalar](/store/marketing) ve [otomasyonlar](/store/automations) e-postanın yanında Telegram'dan da gidebilir. Mesajlar size ait bir bottan gelir.
+[Kampanyalar](/store/marketing) ve [otomasyonlar](/store/automations) e-postanın yanında Telegram'dan da gidebilir, siparişle ilgili mesajlar da öyle. Mesajlar size ait bir bottan gelir.
 
 ## Başlamadan önce ne bilmelisiniz?
 
@@ -13,8 +13,6 @@ sidebar:
 - **Metinleri kimse onaylamaz.** Yazdığınız mesaj hemen gidebilir.
 - **İlk adımı müşteri atar.** Bot, kendisini hiç açmamış birine yazamaz. Bu yüzden müşterileri siz ekleyemezsiniz.
 - **Mağazanın herkese açık, `https` ile başlayan bir adresi olmalıdır.** Telegram, müşterilerin yazdıklarını bu adrese bildirir.
-
-Onay ve kargo takibi gibi sipariş mesajları [e-posta ve SMS](/settings/notifications) ile gitmeye devam eder. Telegram yalnız pazarlama için kullanılır.
 
 ## Bot nasıl açılır?
 
@@ -40,11 +38,23 @@ Anahtarı bilen herkes botunuzun adıyla yazabilir. Onu yalnız mağazanıza yap
 
 **Benim Telegram’ıma gelsin** düğmesine basın ve Telegram'da **Başlat** deyin. Kampanya ve otomasyonlardaki **Bana deneme gönder** artık size gelir.
 
-## Müşteri nasıl katılır?
+## Sipariş mesajları Telegram'a nasıl gelir?
+
+1. Müşteri ödeme sayfasında **Sipariş mesajlarını Telegram’ıma da gönder** kutusunu işaretler. Üye olmayanlar da işaretleyebilir.
+2. Siparişten sonra açılan sayfada **Telegram’ı aç** düğmesi çıkar. Müşteri ona basar ve Telegram'da **Başlat** der.
+3. Bot hemen siparişin özetini gönderir. Bundan sonra mağazanın o siparişle ilgili e-postaladığı her şeyi yazar: takip numarasıyla kargoya verildi, teslim almaya hazır, teslim edildi, iptal, iade ve para iadesi.
+
+E-postalar eskisi gibi gider. [Bildirimler](/settings/notifications) sayfasında değiştirdiğiniz veya kapattığınız mesaj Telegram'da da değişir veya kapanır. Gönderilenler paneldeki siparişin geçmişinde görünür.
+
+Oturumu açık müşteri **Başlat** düğmesine yalnız bir kez basar, sonraki siparişlerinde kutuyu işaretlemesi yeter. Üye olmayan her siparişte basar, çünkü ödeme sayfasına herkes başkasının adresini yazabilir.
+
+Bu kutu pazarlama izni sayılmaz.
+
+## Müşteri kampanyalara nasıl katılır?
 
 Oturumu açık müşteri mağazadaki hesabında, **Haberler ve fırsatlar** altında **Telegram’dan mesaj al** düğmesine basar. Telegram açılır, müşteri **Başlat** der ve bot onu karşılar. Bağlantı yalnız o müşteriye aittir ve bir gün geçerlidir.
 
-Kaç müşterinin mesaj aldığını **Ayarlar → Telegram** sayfası gösterir. E-posta veya WhatsApp izni Telegram için, Telegram izni de onlar için geçerli değildir.
+Kaç müşterinin kampanya aldığını **Ayarlar → Telegram** sayfası gösterir. E-posta veya WhatsApp izni Telegram için, Telegram izni de onlar için geçerli değildir.
 
 ## Mesaj nasıl görünür?
 
@@ -54,8 +64,10 @@ Başlıklar kalın yazılır, ürünler bağlantılı ve fiyatlı bir liste olur
 
 - `/stop` ya da `STOP`, `DUR`, `İPTAL` gibi tek bir kelime yazar.
 - Botu engeller.
-- Hesabındaki kutunun işaretini kaldırır.
-- Siz paneldeki müşteri sayfasında **Telegram mesajlarını durdur** düğmesine basıp nasıl istediğini yazarsınız.
+- Hesabındaki kutunun işaretini kaldırır. Bu yalnız kampanyaları bitirir.
+- Siz paneldeki müşteri sayfasında **Telegram mesajlarını durdur** düğmesine basıp nasıl istediğini yazarsınız. Bu da yalnız kampanyaları bitirir.
+
+İlk ikisi sipariş mesajlarını da bitirir.
 
 ## Çalışmazsa ne yapılır?
 

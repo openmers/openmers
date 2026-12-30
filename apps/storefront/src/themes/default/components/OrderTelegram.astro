@@ -1,0 +1,22 @@
+---
+import type { OrderDetailModel } from "../../../lib/accountOrders"
+import { m } from "../../../paraglide/messages.js"
+import Button from "./ui/Button.astro"
+import Card from "./ui/Card.astro"
+
+/** The buyer ticked Telegram at the checkout: a bot writes only once they started it. */
+type Props = { telegram: OrderDetailModel["telegram"] }
+const { telegram } = Astro.props
+---
+
+{telegram && (telegram.on ? (
+  <p class="mb-6 text-sm text-muted-foreground">{m.order_messages_come_to_telegram()}</p>
+) : (
+  <Card as="section" class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex max-w-prose flex-col gap-1">
+      <h2 class="text-base font-medium">{m.one_more_step_for_telegram()}</h2>
+      <p class="text-muted-foreground">{m.press_start_for_this_order()}</p>
+    </div>
+    <Button href={telegram.url} target="_blank" rel="noopener noreferrer">{m.open_telegram()}</Button>
+  </Card>
+))}

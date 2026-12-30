@@ -101,6 +101,7 @@ export const customerDataExportSchema = z.object({
   telegramConsents: z.array(
     z.object({ chatId: z.string(), granted: z.boolean(), source: z.string(), createdAt: at }),
   ),
+  telegramOrderChats: z.array(z.object({ chatId: z.string(), order: z.string(), createdAt: at })),
   favourites: z.array(
     z.object({ productId: z.string(), variantId: z.string().nullable(), createdAt: at }),
   ),

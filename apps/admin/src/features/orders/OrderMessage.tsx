@@ -8,7 +8,7 @@ import { NOTIFICATION_LABELS } from "../notifications/notificationTypes"
 
 type Message = { id: string; type: string; recipient: string; canResend: boolean }
 
-/** Which mail or SMS an entry of the order's history is, and sending the mail once more. */
+/** Which message an entry of the order's history is, and sending the mail once more. */
 export function OrderMessage({ orderId, message }: { orderId: string; message: Message }) {
   const { can } = usePermissions()
   const resend = useMutation({
@@ -20,7 +20,7 @@ export function OrderMessage({ orderId, message }: { orderId: string; message: M
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Text size="small">
-        {labels[message.type] ?? message.type} · {message.recipient}
+        {[labels[message.type] ?? message.type, message.recipient].filter(Boolean).join(" · ")}
       </Text>
       {message.canResend && can("orders:write") ? (
         <Button

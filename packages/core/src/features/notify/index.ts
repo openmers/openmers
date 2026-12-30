@@ -47,6 +47,7 @@ export {
   NOTIFY_SEND_TOPIC,
   notificationPublicId,
   orderPlacedHandler,
+  orderPlacedMessage,
 } from "./handlers/orderPlaced"
 export { orderShippedHandler } from "./handlers/orderShipped"
 export { refundSettledHandler } from "./handlers/refundSettled"
@@ -54,6 +55,7 @@ export { returnApprovedHandler } from "./handlers/returnApproved"
 export { returnRejectedHandler } from "./handlers/returnRejected"
 export { buildNotifyStatements, type NotifyRowsInput } from "./handlers/shared"
 export { maskRecipient } from "./log/maskRecipient"
+export { type OrderChat, orderMailText, orderOfMail } from "./orderChat"
 export type { EmailMessage, EmailModule, EmailProvider, EmailSendResult } from "./ports/email"
 export type { SmsMessage, SmsModule, SmsProvider, SmsSendResult } from "./ports/sms"
 export {

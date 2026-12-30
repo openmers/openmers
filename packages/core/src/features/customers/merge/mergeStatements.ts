@@ -25,7 +25,7 @@ import { wishlistMergeStatements } from "../../wishlist"
 import { ADDRESS_LIMIT } from "../addresses/statements"
 import { moneyMayArrive } from "../admin/anonymizeReservations"
 import { automationMergeStatements } from "../automationTraces"
-import { telegramMergeStatement } from "../consents/telegram"
+import { telegramMergeStatements } from "../consents/telegram"
 import { whatsappMergeStatement } from "../consents/whatsapp"
 
 export type MergeIds = { keepId: number; mergeId: number; mergeVersion: number }
@@ -168,7 +168,7 @@ export function dedupeStatements(db: Db, ids: MergeIds, ok: SQL): AtomicStatemen
     ...wishlistMergeStatements(db, ids, ok),
     ...automationMergeStatements(db, ids, ok),
     whatsappMergeStatement(db, ids, ok),
-    telegramMergeStatement(db, ids, ok),
+    ...telegramMergeStatements(db, ids, ok),
     ...reviewMergeStatements(db, ids, ok),
     ...backInStockMergeStatements(db, ids, ok),
   ]

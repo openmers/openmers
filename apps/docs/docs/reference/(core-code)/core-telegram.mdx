@@ -30,6 +30,22 @@ Forgets the bot and its key. What customers said stays, should the same bot come
 function disconnectTelegram(ctx: TelegramCtx): Promise<void>;
 ```
 
+### orderTelegram
+
+What the page of an order says about Telegram; `null` when the buyer did not ask for it.
+
+```ts
+function orderTelegram(p: Pick<TelegramPlatform, "db" | "secrets">, input: {
+  channelId: number;
+  orderPublicId: string;
+  signedIn: boolean;
+  now: number;
+}): Promise<{
+  on: boolean;
+  url: string;
+} | null>;
+```
+
 ### previewTelegram
 
 The message as it would arrive, with what Telegram would refuse about it.
@@ -47,7 +63,7 @@ function previewTelegram(p: RenderPlatform, channelId: number, blocks: readonly 
 
 ### receiveTelegram
 
-What Telegram reports: whoever opened the link of their account gets messages from now on, STOP or blocking the bot ends them. Returns false when the report is not from the bot of this shop, and what to answer, if anything. What else is written is not kept.
+What Telegram reports: whoever opened the link of their account or of an order gets messages from now on, STOP or blocking the bot ends them. Returns false when the report is not from the bot of this shop, and what to answer, if anything. What else is written is not kept.
 
 ```ts
 function receiveTelegram(ctx: CustomersCtx & {
@@ -119,10 +135,24 @@ class TelegramError extends DomainError<keyof typeof STATUS> {
 
 ## Values
 
+### ORDER_TELEGRAM_CONSENT
+
+Checkout consent code (`shop.checkout.reserve` `consents[]`): order messages on Telegram too.
+
+```ts
+const ORDER_TELEGRAM_CONSENT = "order_telegram";
+```
+
 ### TELEGRAM_HOOK_PATH
 
 ```ts
 const TELEGRAM_HOOK_PATH = "/hooks/telegram/";
+```
+
+### createTelegramHandlers
+
+```ts
+const createTelegramHandlers: ({ urls }: DeliveryOptions) => JobHandlers;
 ```
 
 ### hasTelegramBot
@@ -131,6 +161,14 @@ Whether the shop has a bot to write from; says nothing about Telegram answering 
 
 ```ts
 const hasTelegramBot: (p: Pick<TelegramPlatform, "db">, channelId: number) => Promise<boolean>;
+```
+
+### telegramOrderChat
+
+Next to every order mail: a message for the buyer who asked for it on Telegram.
+
+```ts
+const telegramOrderChat: OrderChat;
 ```
 
 ## Types
@@ -159,8 +197,13 @@ type TelegramDelivery = {
   chatId: string;
   message: TelegramMessage;
   now: number;
+  /** What the customer is told about which order; not for marketing. */
+  about?: {
+    type: string;
+    order: string;
+  };
   /** Written together with the mark that it went out. */
-  onSent: AtomicStatement;
+  onSent?: AtomicStatement;
   /** Written when the customer blocked the bot. */
   onBlocked?: AtomicStatement;
 };

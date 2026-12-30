@@ -12,11 +12,13 @@ import {
   createNotifyHandlers,
   createReportHandlers,
   createReturnRefundHandler,
+  createTelegramHandlers,
   createUnsubscribeSigner,
   defineHandlers,
   getSettingsVersion,
   loadChannels,
   logError,
+  telegramOrderChat,
   unconsumedEventHandlers,
 } from "@openmers/core"
 import { agentEventHandlers, runAgentCronTick } from "./admin/agents/triggers"
@@ -120,7 +122,13 @@ const poller = createPoller({
     agentEventHandlers(agentRuntime, commerce),
     storeAppHandlers(commerce),
     catalogIndexHandlers,
-    createNotifyHandlers({ ...delivery, sms: notifySms?.sms, smsFrom: notifySms?.smsFrom }),
+    createNotifyHandlers({
+      ...delivery,
+      sms: notifySms?.sms,
+      smsFrom: notifySms?.smsFrom,
+      orderChat: telegramOrderChat,
+    }),
+    createTelegramHandlers(delivery),
     createCampaignHandlers(delivery),
     createAutomationHandlers(delivery),
     createReportHandlers(),

@@ -1,11 +1,11 @@
 ---
 title: "How do you send messages on Telegram?"
-description: "Make a bot with @BotFather, paste its key, and write to customers who joined from their account."
+description: "Make a bot with @BotFather, paste its key, and send campaigns and order messages to customers who joined."
 sidebar:
   label: "Telegram"
 ---
 
-[Campaigns](/store/marketing) and [automations](/store/automations) can go out on Telegram as well as by e-mail. The messages come from a bot of your own.
+[Campaigns](/store/marketing) and [automations](/store/automations) can go out on Telegram as well as by e-mail, and so do the messages about an order. They come from a bot of your own.
 
 ## What should you know before you start?
 
@@ -13,8 +13,6 @@ sidebar:
 - **Nobody approves your texts.** What you write can go out at once.
 - **The customer has to begin.** A bot cannot write to somebody who never opened it, so you cannot add customers yourself.
 - **The shop needs a public address** that starts with `https`, because Telegram reports there what customers write.
-
-Order mail such as confirmations and tracking stays with [e-mail and SMS](/settings/notifications). Telegram is used only for marketing.
 
 ## How do you make a bot?
 
@@ -40,11 +38,23 @@ Open **Settings → Telegram**, paste the key and choose **Connect**. The key is
 
 Choose **Send them to my Telegram** and press **Start** in Telegram. **Send me a test** in a campaign or automation then goes to you.
 
-## How do customers join?
+## How do order messages reach Telegram?
+
+1. At the checkout the customer ticks **Send order messages to my Telegram too**. Guests can do it as well.
+2. The page of the order shows **Open Telegram**. The customer presses it and then **Start**.
+3. The bot sends a summary of the order at once. From then on it writes whatever the shop mails about that order: shipped with the tracking number, ready for pickup, delivered, cancelled, returns and refunds.
+
+E-mails go out as before. A message you change or turn off under [Notifications](/settings/notifications) changes on Telegram too. The history of the order in the admin lists what was sent.
+
+A customer who was signed in presses **Start** only once. For later orders the box is enough. A guest presses it for each order, because anybody could type somebody else's address.
+
+This box is not a consent to marketing.
+
+## How do customers join your campaigns?
 
 A signed-in customer opens their account in the shop and presses **Get messages on Telegram** under **News and offers**. Telegram opens, they press **Start**, and the bot welcomes them. The address belongs to that customer and works for a day.
 
-**Settings → Telegram** shows how many customers get messages. Consent to e-mail or WhatsApp does not count for Telegram, and the other way around.
+**Settings → Telegram** shows how many customers get campaigns. Consent to e-mail or WhatsApp does not count for Telegram, and the other way around.
 
 ## What does a message look like?
 
@@ -54,8 +64,10 @@ Headings are bold, products become a list with links and prices, and a press on 
 
 - They write `/stop`, or a single word such as `STOP`, `DUR` or `İPTAL`.
 - They block the bot.
-- They untick the box in their account.
-- You choose **Stop messages on Telegram** on their page in the admin and write down how they asked for it.
+- They untick the box in their account. This ends campaigns only.
+- You choose **Stop messages on Telegram** on their page in the admin and write down how they asked for it. This ends campaigns only.
+
+The first two end the messages about orders as well.
 
 ## What if it stops working?
 

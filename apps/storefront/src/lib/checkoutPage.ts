@@ -167,7 +167,7 @@ async function handleCheckout(
   } catch (error) {
     if (!(error instanceof RpcError && error.code === "UNAUTHENTICATED")) throw error
   }
-  const [{ items: appFields }, consent] = await Promise.all([
+  const [{ items: appFields, telegram }, consent] = await Promise.all([
     api.checkout.fields(),
     loadMarketingConsent(api),
   ])
@@ -225,7 +225,7 @@ async function handleCheckout(
           ? { sent: formError.code === "phone_code_sent" }
           : null,
       refusedField: formError?.refusal?.field ?? null,
-      ...marketingAsked(consent),
+      ...marketingAsked(consent, telegram),
       billingSaved: Boolean(data.cart.billingAddress),
       wantsNews: wantsNews(Astro.request.headers, formError?.formData),
       tip: toTipModel(data.cart, info.tipPercents, route.lang),

@@ -4,8 +4,10 @@ import { constantTimeEqual } from "../secrets"
 /** Long enough to find the phone, short enough that a copied address is soon worth nothing. */
 const LINK_MS = 86_400_000
 
-/** Stands for the admin who gets the tests; a customer has a public id with a `_` in it. */
+/** Stands for the admin who gets the tests; everybody else has a public id with a `_` in it. */
 export const TESTER = "test"
+/** Before the id of an order whose buyer was signed in when the link was written. */
+export const OWN = "own_"
 
 const sign = async (token: string, who: string, until: string) =>
   (await hmacHex(token, `link:${who}:${until}`)).slice(0, 32)

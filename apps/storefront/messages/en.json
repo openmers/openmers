@@ -587,5 +587,11 @@
   "send_me_news_on_whatsapp_at": "Send me news and offers on WhatsApp at {phone}",
   "send_me_messages_on_telegram": "Send me messages on Telegram",
   "get_messages_on_telegram": "Get messages on Telegram",
-  "telegram_opens_press_start": "Telegram opens. Press Start there and you get our news and offers."
+  "telegram_opens_press_start": "Telegram opens. Press Start there and you get our news and offers.",
+  "order_messages_on_telegram_too": "Send order messages to my Telegram too",
+  "after_the_order_press_start": "After the order, press Start in Telegram once.",
+  "one_more_step_for_telegram": "One more step for Telegram",
+  "press_start_for_this_order": "Telegram opens. Press Start there, and the messages about this order come to you.",
+  "open_telegram": "Open Telegram",
+  "order_messages_come_to_telegram": "Messages about this order also come to your Telegram."
 }

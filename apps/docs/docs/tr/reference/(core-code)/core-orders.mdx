@@ -1197,11 +1197,11 @@ type OrderHistoryEntry = {
   amount: number | null;
   /** Reason, note, tag or tracking number. */
   text: string | null;
-  /** A mail or SMS to the customer; the address is masked. */
+  /** A mail, SMS or Telegram message to the customer; the address is masked. */
   message?: {
     id: string;
     type: string;
-    channel: "email" | "sms";
+    channel: "email" | "sms" | "telegram";
     recipient: string;
   };
 };

@@ -311,5 +311,6 @@
   "tg_stopped": "Buradan artık size mesaj göndermeyeceğiz.",
   "tg_tester": "Mağazanızın deneme mesajları artık buraya gelecek.",
   "tg_open_account": "Buradan mesaj almak için mağazamızda oturum açın ve hesabınızda Telegram’ı seçin.",
-  "tg_welcome": "Hoş geldiniz! {shop} haberleri ve fırsatları buraya gelecek. Durdurmak istediğinizde /stop yazmanız yeter."
+  "tg_welcome": "Hoş geldiniz! {shop} haberleri ve fırsatları buraya gelecek. Durdurmak istediğinizde /stop yazmanız yeter.",
+  "tg_order_on": "{number} numaralı siparişinizin mesajları buraya da gelecek. Durdurmak istediğinizde /stop yazmanız yeter."
 }

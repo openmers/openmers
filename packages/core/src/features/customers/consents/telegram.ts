@@ -1,5 +1,11 @@
-import { telegramBots, type telegramConsentSources, telegramConsents } from "@openmers/db"
-import { and, desc, eq, type SQL, sql } from "drizzle-orm"
+import {
+  orders,
+  telegramBots,
+  type telegramConsentSources,
+  telegramConsents,
+  telegramOrderChats,
+} from "@openmers/db"
+import { and, desc, eq, inArray, type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Db, type Platform, sqlStatement } from "../../../platform"
 import type { CustomersCtx } from "../types"
 
@@ -85,25 +91,44 @@ export const withdrawTelegramStatement = (botId: string, chatId: string, now: nu
       AND t."id" = (SELECT max(l."id") FROM "telegram_consents" l
         WHERE l."customer_id" = t."customer_id" AND l."bot_id" = t."bot_id")`)
 
-/** The log stays as evidence without the chat. */
-export const telegramErasureStatement = (db: Db, customerId: number, erased: SQL) =>
+/** The log stays as evidence without the chat; the chats of their orders go. */
+export const telegramErasureStatements = (db: Db, customerId: number, erased: SQL) => [
   db
     .update(telegramConsents)
     .set({ chatId: "", granted: false, reason: null })
     .where(and(eq(telegramConsents.customerId, customerId), erased))
-    .toSQL()
+    .toSQL(),
+  db
+    .delete(telegramOrderChats)
+    .where(
+      and(
+        inArray(
+          telegramOrderChats.orderId,
+          db.select({ id: orders.id }).from(orders).where(eq(orders.customerId, customerId)),
+        ),
+        erased,
+      ),
+    )
+    .toSQL(),
+]
 
 /** Both logs become one in the order they were written, so the later word counts. */
-export const telegramMergeStatement = (
+export const telegramMergeStatements = (
   db: Db,
   { keepId, mergeId }: { keepId: number; mergeId: number },
   ok: SQL,
-) =>
+) => [
   db
     .update(telegramConsents)
     .set({ customerId: keepId })
     .where(and(eq(telegramConsents.customerId, mergeId), ok))
-    .toSQL()
+    .toSQL(),
+  db
+    .update(telegramOrderChats)
+    .set({ customerId: keepId })
+    .where(and(eq(telegramOrderChats.customerId, mergeId), ok))
+    .toSQL(),
+]
 
 export const exportTelegramConsents = (db: Db, customerId: number, limit: number) =>
   db
@@ -116,4 +141,18 @@ export const exportTelegramConsents = (db: Db, customerId: number, limit: number
     .from(telegramConsents)
     .where(eq(telegramConsents.customerId, customerId))
     .orderBy(desc(telegramConsents.id))
+    .limit(limit)
+
+/** Chats that get the messages of the customer's orders. */
+export const exportTelegramOrderChats = (db: Db, customerId: number, limit: number) =>
+  db
+    .select({
+      chatId: telegramOrderChats.chatId,
+      order: orders.number,
+      createdAt: telegramOrderChats.createdAt,
+    })
+    .from(telegramOrderChats)
+    .innerJoin(orders, eq(orders.id, telegramOrderChats.orderId))
+    .where(eq(orders.customerId, customerId))
+    .orderBy(desc(telegramOrderChats.id))
     .limit(limit)

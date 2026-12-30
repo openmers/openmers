@@ -3,7 +3,6 @@ import { telegramSends } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
 import { errorReason } from "../../lib/errorReason"
 import type { AtomicStatement, Platform } from "../../platform"
-import { withdrawTelegramStatement } from "../customers"
 import {
   renderTelegram,
   sampleScene,
@@ -14,6 +13,7 @@ import {
 import { type DeliveryOptions, safeError, shopLink } from "../notify"
 import { telegram } from "./client"
 import { telegramBot, telegramRow } from "./connection"
+import { forgetChatStatements } from "./orderChats"
 import { TelegramError, type TelegramPlatform } from "./types"
 
 type Urls = DeliveryOptions["urls"]
@@ -32,7 +32,7 @@ const deliver = (
   telegram(p, token, (api) =>
     api.sendMessage({
       chat_id: chatId,
-      text: `${html}\n\n<i>${footer}</i>`,
+      text: footer ? `${html}\n\n<i>${footer}</i>` : html,
       parse_mode: "HTML",
       // The picture comes as the preview of its address: so the text may be longer than a caption.
       link_preview_options: image
@@ -55,8 +55,10 @@ export type TelegramDelivery = {
   chatId: string
   message: TelegramMessage
   now: number
+  /** What the customer is told about which order; not for marketing. */
+  about?: { type: string; order: string }
   /** Written together with the mark that it went out. */
-  onSent: AtomicStatement
+  onSent?: AtomicStatement
   /** Written when the customer blocked the bot. */
   onBlocked?: AtomicStatement
 }
@@ -76,7 +78,15 @@ export async function sendTelegramOnce(
   const log = (status: "sent" | "failed" | "blocked", error: string | null = null) =>
     p.db
       .insert(telegramSends)
-      .values({ channelId, outboxPublicId: job.publicId, status, error, createdAt: now })
+      .values({
+        channelId,
+        outboxPublicId: job.publicId,
+        status,
+        error,
+        type: input.about?.type,
+        orderPublicId: input.about?.order,
+        createdAt: now,
+      })
       .onConflictDoUpdate({
         target: telegramSends.outboxPublicId,
         set: { status, error },
@@ -90,7 +100,7 @@ export async function sendTelegramOnce(
     if (error instanceof TelegramError && error.refusal === FORBIDDEN) {
       await p.atomic([
         log("blocked"),
-        withdrawTelegramStatement(bot.botId, chatId, now),
+        ...forgetChatStatements(p.db, bot.botId, chatId, now),
         ...(input.onBlocked ? [input.onBlocked] : []),
       ])
       return
@@ -101,7 +111,7 @@ export async function sendTelegramOnce(
   }
   // The message is out: a failed write must not fail the job, or the retry would send it again.
   await p
-    .atomic([log("sent"), input.onSent])
+    .atomic([log("sent"), ...(input.onSent ? [input.onSent] : [])])
     .catch((error) =>
       console.warn(`[telegram] sent mark failed for ${job.publicId}: ${errorReason(error)}`),
     )

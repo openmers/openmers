@@ -8,9 +8,11 @@ import {
   createNotifyHandlers,
   createReportHandlers,
   createReturnRefundHandler,
+  createTelegramHandlers,
   createUnsubscribeSigner,
   defineHandlers,
   type JobHandlers,
+  telegramOrderChat,
   unconsumedEventHandlers,
 } from "@openmers/core"
 import { agentEventHandlers } from "../admin/agents/triggers"
@@ -43,7 +45,8 @@ export function workerJobHandlers(
     agentEventHandlers(runtime, commerce),
     storeAppHandlers(commerce),
     catalogIndexHandlers,
-    createNotifyHandlers(delivery),
+    createNotifyHandlers({ ...delivery, orderChat: telegramOrderChat }),
+    createTelegramHandlers(delivery),
     createCampaignHandlers(delivery),
     createAutomationHandlers(delivery),
     createReportHandlers(),

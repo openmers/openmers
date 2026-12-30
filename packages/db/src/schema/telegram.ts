@@ -2,6 +2,7 @@ import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqli
 import { channels } from "./channels"
 import { createdAt, updatedAt } from "./columns"
 import { customers } from "./customers"
+import { orders } from "./orders"
 
 // The bot a shop writes from; its key is in the vault.
 export const telegramBots = sqliteTable(
@@ -49,6 +50,27 @@ export const telegramConsents = sqliteTable(
   ],
 )
 
+// Where the messages of an order go besides the mail: the buyer pressed Start on the page of the order.
+export const telegramOrderChats = sqliteTable(
+  "telegram_order_chats",
+  {
+    id: integer("id").primaryKey(),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id),
+    /** Set when the buyer was signed in, so it holds for their later orders too. */
+    customerId: integer("customer_id").references(() => customers.id),
+    botId: text("bot_id").notNull(),
+    chatId: text("chat_id").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("telegram_order_chats_order_uq").on(t.orderId, t.botId),
+    index("telegram_order_chats_customer_idx").on(t.customerId, t.botId),
+    index("telegram_order_chats_chat_idx").on(t.botId, t.chatId),
+  ],
+)
+
 // One row per message handed over, so a job that runs twice sends nothing twice.
 export const telegramSends = sqliteTable(
   "telegram_sends",
@@ -59,10 +81,14 @@ export const telegramSends = sqliteTable(
     /** blocked: the customer stopped the bot. */
     status: text("status", { enum: ["sent", "failed", "blocked"] }).notNull(),
     error: text("error"),
+    // what a customer was told about which order; empty for marketing
+    type: text("type"),
+    orderPublicId: text("order_public_id"),
     createdAt: createdAt(),
   },
   (t) => [
     uniqueIndex("telegram_sends_outbox_uq").on(t.outboxPublicId),
     index("telegram_sends_channel_idx").on(t.channelId, t.createdAt),
+    index("telegram_sends_order_idx").on(t.orderPublicId),
   ],
 )

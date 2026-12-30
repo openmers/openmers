@@ -35,6 +35,7 @@ function orderView() {
     tip: 0,
     paymentTermsDays: null,
     info: [],
+    telegram: null,
     shippingAddress: null,
     paymentMethod: null,
     stockException: false,

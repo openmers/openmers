@@ -4434,7 +4434,7 @@
   "tg_audience_hint": "{count} Only customers who started your bot on Telegram get it.",
   "tg_goes_to": "“{name}” goes to {detail} who started your bot on Telegram. You can stop it, but a message that went out cannot be taken back.",
   "tg_test_sent": "Test sent on Telegram",
-  "tg_page_hint": "Send campaigns and automations to customers on Telegram. It costs nothing.",
+  "tg_page_hint": "Send campaigns, automations and order messages to customers on Telegram. It costs nothing.",
   "tg_not_connected": "Telegram is not connected.",
   "tg_connect_title": "Connect your bot",
   "tg_connect_hint": "Messages come from a bot of your own, which you make in Telegram within a minute.",
@@ -4445,9 +4445,9 @@
   "tg_token_hint": "It is kept encrypted and never shown again. Do not send it to anybody.",
   "tg_disconnected": "Telegram disconnected",
   "tg_disconnect_title": "Disconnect Telegram?",
-  "tg_disconnect_hint": "Campaigns and automations on Telegram stop going out. If you connect the same bot again, its customers are still there.",
-  "tg_subscribers": "Customers who get messages: {count}",
-  "tg_how_customers": "Customers turn the messages on in their account in your shop, under News and offers.",
+  "tg_disconnect_hint": "Campaigns, automations and order messages on Telegram stop going out. If you connect the same bot again, its customers are still there.",
+  "tg_subscribers": "Customers who get campaigns: {count}",
+  "tg_how_customers": "Customers join in two places: the box at the checkout brings the messages of their order, and News and offers in their account brings campaigns.",
   "tg_tests": "Test messages",
   "tg_tests_hint": "“Send me a test” goes to the Telegram chosen here.",
   "tg_tester": "Tests go to {name}",
@@ -4471,5 +4471,6 @@
   "server_tg_tester": "choose who gets the tests under Settings → Telegram",
   "server_tg_needs_text": "a message on Telegram needs a text",
   "server_tg_long": "the text is too long for Telegram, which takes 4,096 characters",
-  "server_tg_web": "a button on Telegram has to lead to a web page"
+  "server_tg_web": "a button on Telegram has to lead to a web page",
+  "history_message_sent": "sent"
 }

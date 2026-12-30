@@ -1,6 +1,6 @@
 ---
 title: "Tables: Telegram"
-description: "telegram_bots, telegram_consents, telegram_sends"
+description: "telegram_bots, telegram_consents, telegram_order_chats, telegram_sends"
 sidebar:
   label: "Telegram"
 ---
@@ -40,6 +40,23 @@ sidebar:
 - `telegram_consents_customer_idx`: `customer_id`, `bot_id`, `id`
 - `telegram_consents_chat_idx`: `bot_id`, `chat_id`
 
+## telegram_order_chats
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `order_id` | integer | → `orders.id` |  |
+| `customer_id` | integer | may be empty, → `customers.id` |  |
+| `bot_id` | text |  |  |
+| `chat_id` | text |  |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `telegram_order_chats_order_uq`: `order_id`, `bot_id` (unique)
+- `telegram_order_chats_customer_idx`: `customer_id`, `bot_id`
+- `telegram_order_chats_chat_idx`: `bot_id`, `chat_id`
+
 ## telegram_sends
 
 | Column | Type | Rules | Note |
@@ -49,9 +66,12 @@ sidebar:
 | `outbox_public_id` | text |  |  |
 | `status` | text |  | `sent`, `failed`, `blocked` |
 | `error` | text | may be empty |  |
+| `type` | text | may be empty | what a customer was told about which order; empty for marketing |
+| `order_public_id` | text | may be empty |  |
 | `created_at` | integer |  |  |
 
 **Indexes**
 
 - `telegram_sends_outbox_uq`: `outbox_public_id` (unique)
 - `telegram_sends_channel_idx`: `channel_id`, `created_at`
+- `telegram_sends_order_idx`: `order_public_id`

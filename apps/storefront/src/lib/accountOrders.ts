@@ -147,6 +147,8 @@ export type OrderDetailModel = {
   event: ShopEvent
   payments: OrderPaymentModel[]
   fulfillments: OrderFulfillmentModel[]
+  /** The bot that also writes about this order; null when the buyer did not ask for it. */
+  telegram: { on: boolean; url: string } | null
   /** Unpaid and unshipped; the API makes the final call when the form is sent. */
   cancellable: boolean
 }
@@ -183,6 +185,7 @@ export function toOrderDetailModel(
       ? savedAddressLines(toAddressModel(order.shippingAddress), lang)
       : [],
     info: order.info,
+    telegram: order.telegram,
     cancellable:
       order.state === "placed" &&
       order.paymentStatus === "awaiting" &&

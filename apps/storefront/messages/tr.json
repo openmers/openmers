@@ -542,5 +542,11 @@
   "send_me_news_on_whatsapp_at": "Haberleri ve fırsatları WhatsApp’tan {phone} numarama gönder",
   "send_me_messages_on_telegram": "Bana Telegram’dan mesaj gönder",
   "get_messages_on_telegram": "Telegram’dan mesaj al",
-  "telegram_opens_press_start": "Telegram açılır. Orada Başlat’a bas, haberlerimiz ve fırsatlarımız sana gelsin."
+  "telegram_opens_press_start": "Telegram açılır. Orada Başlat’a bas, haberlerimiz ve fırsatlarımız sana gelsin.",
+  "order_messages_on_telegram_too": "Sipariş mesajlarını Telegram’ıma da gönder",
+  "after_the_order_press_start": "Siparişten sonra Telegram’da bir kez Başlat’a bas.",
+  "one_more_step_for_telegram": "Telegram için son bir adım",
+  "press_start_for_this_order": "Telegram açılır. Orada Başlat’a bas, bu siparişin mesajları sana gelsin.",
+  "open_telegram": "Telegram’ı aç",
+  "order_messages_come_to_telegram": "Bu siparişin mesajları Telegram’ına da geliyor."
 }
