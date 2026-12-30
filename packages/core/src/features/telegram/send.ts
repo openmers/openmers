@@ -13,7 +13,7 @@ import {
 import { type DeliveryOptions, safeError, shopLink } from "../notify"
 import { telegram } from "./client"
 import { telegramBot, telegramRow } from "./connection"
-import { forgetChatStatements } from "./orderChats"
+import { forgetChatStatements } from "./stop"
 import { TelegramError, type TelegramPlatform } from "./types"
 
 type Urls = DeliveryOptions["urls"]
@@ -55,8 +55,6 @@ export type TelegramDelivery = {
   chatId: string
   message: TelegramMessage
   now: number
-  /** What the customer is told about which order; not for marketing. */
-  about?: { type: string; order: string }
   /** Written together with the mark that it went out. */
   onSent?: AtomicStatement
   /** Written when the customer blocked the bot. */
@@ -83,8 +81,6 @@ export async function sendTelegramOnce(
         outboxPublicId: job.publicId,
         status,
         error,
-        type: input.about?.type,
-        orderPublicId: input.about?.order,
         createdAt: now,
       })
       .onConflictDoUpdate({

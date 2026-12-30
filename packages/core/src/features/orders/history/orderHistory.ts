@@ -13,8 +13,8 @@ export type OrderHistoryEntry = {
   amount: number | null
   /** Reason, note, tag or tracking number. */
   text: string | null
-  /** A mail, SMS or Telegram message to the customer; the address is masked. */
-  message?: { id: string; type: string; channel: "email" | "sms" | "telegram"; recipient: string }
+  /** A mail or SMS to the customer; the address is masked. */
+  message?: { id: string; type: string; channel: "email" | "sms"; recipient: string }
 }
 
 /** Entries of one order that are read at most, per source. */
@@ -87,10 +87,7 @@ export async function orderHistory(
         WHERE "order_id" = ${order}`),
     sqlStatement(sql`SELECT "outbox_public_id", "created_at", "type", "channel", "recipient",
           "status" FROM "notification_log" WHERE "order_public_id" = ${orderPublicId}
-        UNION ALL SELECT "outbox_public_id", "created_at", "type", 'telegram', '',
-          CASE "status" WHEN 'blocked' THEN 'failed' ELSE "status" END
-        FROM "telegram_sends" WHERE "order_public_id" = ${orderPublicId}
-        ORDER BY "created_at" DESC LIMIT ${LIMIT}`),
+        ORDER BY "id" DESC LIMIT ${LIMIT}`),
   ])
 
   const entry = (
@@ -178,7 +175,7 @@ export async function orderHistory(
         message: {
           id,
           type: String(row.type),
-          channel: row.channel === "sms" || row.channel === "telegram" ? row.channel : "email",
+          channel: row.channel === "sms" ? "sms" : "email",
           recipient: String(row.recipient),
         },
       })

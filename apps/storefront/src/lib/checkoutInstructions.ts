@@ -55,7 +55,6 @@ export const pendingProps = (
     refusedField: null,
     marketingEmail: null,
     asksWhatsapp: false,
-    offersTelegram: false,
     wantsNews: false,
     billingSaved: false,
     tip: null,

@@ -1181,74 +1181,6 @@ const exportTelegramConsents: (db: Db, customerId: number, limit: number) => Omi
 // …
 ```
 
-### exportTelegramOrderChats
-
-Chats that get the messages of the customer's orders.
-
-```ts
-const exportTelegramOrderChats: (db: Db, customerId: number, limit: number) => Omit<SQLiteSelectBase<"telegram_order_chats", "async" | "sync", unknown, {
-  chatId: SQLiteColumn<{
-    name: "chat_id";
-    tableName: "telegram_order_chats";
-    dataType: "string";
-    columnType: "SQLiteText";
-    data: string;
-    driverParam: string;
-    notNull: true;
-    hasDefault: false;
-    isPrimaryKey: false;
-    isAutoincrement: false;
-    hasRuntimeDefault: false;
-    enumValues: [string, ...string[]];
-    baseColumn: never;
-    identity: undefined;
-    generated: undefined;
-  }, {}, {
-    length: number | undefined;
-  }>;
-  order: SQLiteColumn<{
-    name: "number";
-    tableName: "orders";
-    dataType: "string";
-    columnType: "SQLiteText";
-    data: string;
-    driverParam: string;
-    notNull: true;
-    hasDefault: false;
-    isPrimaryKey: false;
-    isAutoincrement: false;
-    hasRuntimeDefault: false;
-    enumValues: [string, ...string[]];
-    baseColumn: never;
-    identity: undefined;
-    generated: undefined;
-  }, {}, {
-    length: number | undefined;
-  }>;
-  createdAt: SQLiteColumn<{
-    name: "created_at";
-    tableName: "telegram_order_chats";
-    dataType: "number";
-    columnType: "SQLiteInteger";
-    data: number;
-    driverParam: number;
-    notNull: true;
-    hasDefault: false;
-    isPrimaryKey: false;
-    isAutoincrement: false;
-    hasRuntimeDefault: false;
-    enumValues: undefined;
-    baseColumn: never;
-    identity: undefined;
-    generated: undefined;
-  }, {}, {}>;
-}, "partial", Record<"telegram_order_chats", "not-null"> & {
-  orders: "not-null";
-}, false, "limit" | "orderBy" | "where", {
-  chatId: string;
-// …
-```
-
 ### telegramChat
 
 On `customers`: the chat with the shop's bot when their last word there was yes, else null.
@@ -1263,23 +1195,23 @@ const telegramChat: (channelId: number) => SQL<string | null>;
 const telegramConsentStatement: (db: Db, input: RecordTelegramInput, now: number) => AtomicStatement;
 ```
 
-### telegramErasureStatements
+### telegramErasureStatement
 
-The log stays as evidence without the chat; the chats of their orders go.
+The log stays as evidence without the chat.
 
 ```ts
-const telegramErasureStatements: (db: Db, customerId: number, erased: SQL) => Query[];
+const telegramErasureStatement: (db: Db, customerId: number, erased: SQL) => Query;
 ```
 
-### telegramMergeStatements
+### telegramMergeStatement
 
 Both logs become one in the order they were written, so the later word counts.
 
 ```ts
-const telegramMergeStatements: (db: Db, { keepId, mergeId }: {
+const telegramMergeStatement: (db: Db, { keepId, mergeId }: {
   keepId: number;
   mergeId: number;
-}, ok: SQL) => Query[];
+}, ok: SQL) => Query;
 ```
 
 ### whatsappPhone

@@ -81,8 +81,6 @@ export const shopCheckout = {
           options: z.array(z.object({ value: z.string(), label: z.string() })),
         }),
       ),
-      /** The shop has a bot, so the consent `order_telegram` brings the order messages there too. */
-      telegram: z.boolean(),
     }),
   ),
   /**

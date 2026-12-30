@@ -8,8 +8,7 @@ export {
   telegramStatus,
 } from "./connection"
 export { receiveTelegram, type TelegramReply } from "./incoming"
-export { ORDER_TELEGRAM_CONSENT, orderTelegram } from "./orderChats"
-export { createTelegramHandlers, telegramOrderChat } from "./orderMessages"
+export { createTelegramHandlers, telegramNewOrder } from "./ownerMessages"
 export {
   previewTelegram,
   sendTelegramOnce,

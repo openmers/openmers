@@ -26,9 +26,9 @@ export type TelegramStatus = {
   name: string | null
   /** Customers who get messages now. */
   subscribers: number
-  /** Whose Telegram gets the tests. */
+  /** Whose Telegram gets the new orders and the tests. */
   tester: string | null
-  /** Makes whoever opens it the one who gets the tests. */
+  /** Makes whoever opens it the one who gets the new orders and the tests. */
   testUrl: string | null
   problem: string | null
   /** Why the last message that did not arrive today failed. */

@@ -70,7 +70,6 @@ const chosen = kept?.paymentMethod ?? (methods.length === 1 ? methods[0]?.code :
       askNews={collected && Astro.props.marketingEmail !== true}
       wantsNews={Astro.props.wantsNews && Astro.props.marketingEmail !== true}
       confirmsNews={Astro.props.marketingEmail === null}
-      offersTelegram={Astro.props.offersTelegram}
       whatsappTo={Astro.props.asksWhatsapp ? checkout.address.phone : ""}
     />
     {Astro.props.phoneCode && <CheckoutPhoneCode />}

@@ -13,13 +13,10 @@ type Props = {
   wantsNews: boolean
   /** A guest agrees with a link in a mail. */
   confirmsNews: boolean
-  /** The shop can send order messages on Telegram. */
-  offersTelegram: boolean
   /** Number to ask about messages on WhatsApp for; empty: not asked. */
   whatsappTo: string
 }
-const { agreementLinks, ticked, askNews, wantsNews, confirmsNews, offersTelegram, whatsappTo } =
-  Astro.props
+const { agreementLinks, ticked, askNews, wantsNews, confirmsNews, whatsappTo } = Astro.props
 const { t, lang } = Astro.locals
 // The links sit inside the sentence, at a different place in each language.
 const [termsBefore, termsAfter] = m.i_agree_to_the({ terms: "{terms}" }).split("{terms}")
@@ -38,15 +35,6 @@ const terms = parts.map(({ type, value }) => ({
       {termsBefore}{terms.map(({ value, href }) =>
         href ? <a href={href} target="_blank" class="font-medium text-foreground underline underline-offset-4">{value}</a> : value,
       )}{termsAfter}
-    </span>
-  </Label>
-)}
-{offersTelegram && (
-  <Label class="items-start leading-snug font-normal">
-    <Checkbox name="consents" value="order_telegram" checked={ticked.includes("order_telegram")} />
-    <span class="flex flex-col text-muted-foreground">
-      {m.order_messages_on_telegram_too()}
-      <span class="text-xs">{m.after_the_order_press_start()}</span>
     </span>
   </Label>
 )}

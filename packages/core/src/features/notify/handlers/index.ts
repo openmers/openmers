@@ -11,7 +11,6 @@ import {
 import { ensureAgreement } from "../../documents"
 import { EMAIL_CONFIRM_EVENT } from "../../emailConfirm"
 import { PAYMENT_DUE_EVENT } from "../../orders/due/remindDuePayments"
-import { type OrderChat, orderOfMail } from "../orderChat"
 import { deliverSms, type SmsOptions } from "../sms/deliverSms"
 import { withOrderSms } from "../sms/orderSms"
 import { createBackInStockHandler } from "./backInStock"
@@ -40,13 +39,14 @@ import { createTransferWaitingAdminHandler, TRANSFER_WAITING_EVENT } from "./tra
 import { warehouseOrderHandler } from "./warehouseOrder"
 
 /** Customer e-mail first, then the owners and the warehouses; all are idempotent on their deterministic ids. */
-const createOrderPlacedFanout = (urls: SiteUrls): JobHandler => {
+const createOrderPlacedFanout = (urls: SiteUrls, onNewOrder?: JobHandler): JobHandler => {
   const notifyAdmins = createNewOrderAdminHandler(urls)
   return async (job, ctx) => {
     // first, so the text is kept even when nobody can be written to
     if (typeof job.payload.order === "string") await ensureAgreement(ctx, job.payload.order)
     await orderPlacedHandler(job, ctx)
     await notifyAdmins(job, ctx)
+    await onNewOrder?.(job, ctx)
     await warehouseOrderHandler("warehouse_order")(job, ctx)
   }
 }
@@ -59,7 +59,8 @@ const createOrderPlacedFanout = (urls: SiteUrls): JobHandler => {
  * succeeds (15-bildirimler §6).
  */
 export function createNotifyHandlers(
-  options: DeliveryOptions & SmsOptions & { orderChat?: OrderChat } = {},
+  /** `onNewOrder` tells the owner in another way than by mail. */
+  options: DeliveryOptions & SmsOptions & { onNewOrder?: JobHandler } = {},
 ): JobHandlers {
   const urls = options.urls ?? {}
   const deliver = createDeliveryHandler(options)
@@ -67,7 +68,7 @@ export function createNotifyHandlers(
   const sms: typeof withOrderSms = (type, handler) =>
     options.sms ? withOrderSms(type, handler) : handler
   return defineHandlers({
-    "order.placed": sms("order_placed", createOrderPlacedFanout(urls)),
+    "order.placed": sms("order_placed", createOrderPlacedFanout(urls, options.onNewOrder)),
     "order.cancelled": async (job, ctx) => {
       await createOrderCancelledFanout(urls)(job, ctx)
       await warehouseOrderHandler("warehouse_order_cancelled")(job, ctx)
@@ -93,12 +94,8 @@ export function createNotifyHandlers(
     "company.rejected": companyRejectedHandler,
     "company.approval_requested": createApprovalRequestedHandler(urls),
     "company.approval_decided": createApprovalDecidedHandler(urls),
-    [NOTIFY_SEND_TOPIC]: async (job, ctx) => {
-      if (job.payload.channel === "sms") return deliverSms(options)(job, ctx)
-      // First, so a mail service that is down does not hold it up; a retry adds nothing.
-      if (orderOfMail(job.payload)) await options.orderChat?.(job, ctx)
-      return deliver(job, ctx)
-    },
+    [NOTIFY_SEND_TOPIC]: (job, ctx) =>
+      job.payload.channel === "sms" ? deliverSms(options)(job, ctx) : deliver(job, ctx),
     [PASSWORD_RESET_EMAIL_EVENT]: deliver,
     [VERIFICATION_EMAIL_EVENT]: deliver,
     [ADMIN_INVITE_EMAIL_EVENT]: deliver,

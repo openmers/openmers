@@ -230,7 +230,6 @@ export async function exportCustomerData(
     viewedProducts: traces.viewedProducts,
     whatsappConsents: cap("chatConsents", chatConsents.whatsapp),
     telegramConsents: cap("chatConsents", chatConsents.telegram),
-    telegramOrderChats: cap("chatConsents", chatConsents.orders),
     storeCredit: cap("storeCredit", storeCreditRows),
     giftCards: cap("giftCards", giftCardRows),
     couponUsage: cap("couponUsage", couponUsageRows),

@@ -6,8 +6,6 @@ import {
   getOrder,
   listOrders,
   loadStoreBrand,
-  type OrderView,
-  orderTelegram,
   sendOrderLink,
 } from "@openmers/core"
 import { Hono } from "hono"
@@ -20,21 +18,6 @@ const shape = contract.shop.orders
 const listOut = shopOutput(shape.list)
 const orderOut = shopOutput(shape.get)
 const documentOut = shopOutput(shape.document)
-
-/** The order with its messages on Telegram, for the page of the buyer. */
-async function orderPage(
-  { platform, ctx, now }: RpcEnv["Variables"]["rpc"],
-  order: OrderView,
-  signedIn: boolean,
-) {
-  const telegram = await orderTelegram(platform, {
-    channelId: ctx.channel.id,
-    orderPublicId: order.publicId,
-    signedIn,
-    now,
-  })
-  return orderOut({ order: { ...(await orderView({ platform, now }, order)), telegram } })
-}
 
 /**
  * Shop orders (`/rpc/shop/orders/*`). Own orders only: the customer filter is part of the query, so
@@ -65,7 +48,7 @@ export const ordersRoutes = new Hono<RpcEnv>()
       customerId: customer.id,
     })
     if (!order) throw new RpcError("NOT_FOUND")
-    return c.json(await orderPage(context, order, true), 200)
+    return c.json(orderOut({ order: await orderView(context, order) }), 200)
   })
   .post("/cancel", shopInput(shape.cancel), async (c) => {
     const context = c.var.rpc
@@ -92,7 +75,7 @@ export const ordersRoutes = new Hono<RpcEnv>()
       channelId: context.ctx.channel.id,
     })
     if (!order) throw new RpcError("NOT_FOUND")
-    return c.json(await orderPage(context, order, false), 200)
+    return c.json(orderOut({ order: await orderView(context, order) }), 200)
   })
   .post("/sendLink", shopInput(shape.sendLink), async (c) => {
     const { platform, ctx } = c.var.rpc

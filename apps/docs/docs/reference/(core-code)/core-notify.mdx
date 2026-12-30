@@ -11,6 +11,14 @@ import { renderTemplate } from "@openmers/core"
 
 ## Functions
 
+### adminLink
+
+An admin page. The API serves the admin, so its own address wins over the shop's domain.
+
+```ts
+function adminLink(p: Pick<Platform, "db">, urls: SiteUrls, channelId: number, path: string): Promise<string>;
+```
+
 ### buildAlertAdminData
 
 ```ts
@@ -134,9 +142,7 @@ function createDeliveryHandler(options?: DeliveryOptions): JobHandler;
 `order.placed`, `order.cancelled`, `fulfillment.shipped`, `fulfillment.delivered`, `return.requested`, `return.approved`, `return.rejected`, `refund.settled`, `refund.failed`, `cart.reminder` and `back_in_stock.available` fan out to delivery rows; `notify.send`, `customer.password_reset`, `customer.verification_email` and `admin.invite`/`admin.password_reset` all go through the same delivery handler. With no provider configured a notify row is logged `skipped_no_provider` and succeeds.
 
 ```ts
-function createNotifyHandlers(options?: DeliveryOptions & SmsOptions & {
-  orderChat?: OrderChat;
-}): JobHandlers;
+function createNotifyHandlers(
 ```
 
 ### currentSender
@@ -251,35 +257,6 @@ function notificationPublicId(parts: readonly string[]): Promise<string>;
 function notificationType(code: string): NotificationTypeDefinition | undefined;
 ```
 
-### orderMailText
-
-An order mail as a short text, with the shop's own words when it changed the mail; `null` when the shop turned the message off.
-
-```ts
-function orderMailText(ctx: JobContext, payload: Record<string, unknown>, urls?: SiteUrls): Promise<{
-  title: string;
-  text: string;
-  url: string | null;
-  lang: string;
-} | null>;
-```
-
-### orderOfMail
-
-Order a mail to its buyer is about; `null` for any other mail.
-
-```ts
-function orderOfMail(payload: Record<string, unknown>): string | null;
-```
-
-### orderPlacedMessage
-
-What the buyer is told right after the order; `null` when there is nobody to tell.
-
-```ts
-function orderPlacedMessage(p: Pick<Platform, "db">, orderPublicId: string): Promise<Omit<NotifyRowsInput, "now" | "sourcePublicId"> | null>;
-```
-
 ### previewMarketingMail
 
 The mail as a customer sees it, without the unsubscribe line that is personal to each.
@@ -312,6 +289,19 @@ The permanent bounces and spam complaints in one webhook body; anything else is 
 
 ```ts
 function readMailEvents(body: unknown): MailEvent[];
+```
+
+### readableLines
+
+Order lines with what the buyer filled in as rows, in the language of the order.
+
+```ts
+function readableLines<T extends Stored>(p: Pick<Platform, "db">, order: {
+  channelId: number;
+  lang: string;
+}, lines: readonly T[]): Promise<(Omit<T, keyof Stored> & {
+  personalization: PersonalizationRow[];
+})[]>;
 ```
 
 ### renderPair
@@ -2035,14 +2025,6 @@ type OrderCancelledSource = {
   customerName: string;
   paymentStatus: string;
 };
-```
-
-### OrderChat
-
-Hands an order mail to a chat of the buyer too; does nothing when they asked for none.
-
-```ts
-type OrderChat = (job: OutboxJob, ctx: JobContext) => Promise<void>;
 ```
 
 ### OrderDeliveredData

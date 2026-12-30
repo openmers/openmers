@@ -54,7 +54,7 @@ const PICKUP_KINDS: Record<string, string> = {
   shipment_delivered: m.picked_up(),
 }
 
-const MESSAGE = { email: m.e_mail_channel(), sms: "SMS", telegram: "Telegram" }
+const MESSAGE = { email: m.e_mail_channel(), sms: "SMS" }
 const WHO = {
   admin: m.staff(),
   customer: m.customer(),

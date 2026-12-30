@@ -15,7 +15,7 @@ export const telegramBots = sqliteTable(
     /** Without the `@`. */
     username: text("username").notNull(),
     name: text("name").notNull(),
-    /** Chat of the admin who gets the tests, and what they are called there. */
+    /** Chat of the admin who gets the new orders and the tests, and what they are called there. */
     testChat: text("test_chat"),
     testName: text("test_name"),
     createdAt: createdAt(),
@@ -50,7 +50,7 @@ export const telegramConsents = sqliteTable(
   ],
 )
 
-// Where the messages of an order go besides the mail: the buyer pressed Start on the page of the order.
+// Not written any more: order messages went to buyers here for a day, now new orders go to the owner.
 export const telegramOrderChats = sqliteTable(
   "telegram_order_chats",
   {
@@ -81,7 +81,7 @@ export const telegramSends = sqliteTable(
     /** blocked: the customer stopped the bot. */
     status: text("status", { enum: ["sent", "failed", "blocked"] }).notNull(),
     error: text("error"),
-    // what a customer was told about which order; empty for marketing
+    // not written any more, see telegramOrderChats
     type: text("type"),
     orderPublicId: text("order_public_id"),
     createdAt: createdAt(),

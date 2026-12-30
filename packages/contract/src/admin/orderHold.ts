@@ -62,12 +62,12 @@ export const adminOrdersHistory = adminProcedure("orders:read")
             .nullable(),
           amount: z.number().int().nullable(),
           text: z.string().nullable(),
-          /** A mail, SMS or Telegram message to the customer; the address is masked. */
+          /** A mail or SMS to the customer; the address is masked. */
           message: z
             .object({
               id: z.string(),
               type: z.string(),
-              channel: z.enum(["email", "sms", "telegram"]),
+              channel: z.enum(["email", "sms"]),
               recipient: z.string(),
               canResend: z.boolean(),
             })

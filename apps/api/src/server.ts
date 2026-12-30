@@ -18,7 +18,7 @@ import {
   getSettingsVersion,
   loadChannels,
   logError,
-  telegramOrderChat,
+  telegramNewOrder,
   unconsumedEventHandlers,
 } from "@openmers/core"
 import { agentEventHandlers, runAgentCronTick } from "./admin/agents/triggers"
@@ -126,7 +126,7 @@ const poller = createPoller({
       ...delivery,
       sms: notifySms?.sms,
       smsFrom: notifySms?.smsFrom,
-      orderChat: telegramOrderChat,
+      onNewOrder: telegramNewOrder,
     }),
     createTelegramHandlers(delivery),
     createCampaignHandlers(delivery),

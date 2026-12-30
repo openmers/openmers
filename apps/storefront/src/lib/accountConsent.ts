@@ -23,9 +23,8 @@ export async function loadMarketingConsent(api: ShopClient): Promise<MarketingCo
   }
 }
 
-/** What the checkout still has to ask; order messages on Telegram where the shop has a bot. A guest has no answer for mail and is not asked about WhatsApp. */
-export const marketingAsked = (consent: MarketingConsent | null, offersTelegram: boolean) => ({
-  offersTelegram,
+/** What the checkout still has to ask; a guest has no answer for mail and is not asked about WhatsApp. */
+export const marketingAsked = (consent: MarketingConsent | null) => ({
   marketingEmail: consent?.marketingEmail ?? null,
   asksWhatsapp: consent?.whatsapp?.granted === false,
 })

@@ -20,7 +20,7 @@ import { ConnectForm } from "./ConnectForm"
 
 type Status = Awaited<ReturnType<typeof rpc.admin.telegram.status>>
 
-/** Settings → Telegram: the bot the shop writes marketing messages from. */
+/** Settings → Telegram: the bot that writes campaigns to customers and new orders to the owner. */
 export function TelegramPage() {
   const canWrite = usePermissions().can("settings:write")
   const query = useQuery(rpc.admin.telegram.status.queryOptions())
@@ -115,7 +115,7 @@ function Connected({ status, canWrite }: { status: Status; canWrite: boolean }) 
   )
 }
 
-/** Who gets the tests: a bot writes only to somebody who opened it first. */
+/** Who gets the new orders and the tests: a bot writes only to somebody who opened it first. */
 function Tester({ status: { tester, testUrl }, canWrite }: { status: Status; canWrite: boolean }) {
   return (
     <SettingsSection title={m.tg_tests()} hint={m.tg_tests_hint()}>

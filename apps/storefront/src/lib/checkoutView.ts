@@ -125,8 +125,6 @@ export type CheckoutProps = {
   marketingEmail: boolean | null
   /** The shop writes on WhatsApp and this signed-in customer has not agreed to it. */
   asksWhatsapp: boolean
-  /** The shop can send order messages on Telegram. */
-  offersTelegram: boolean
   /** Ticked beside the e-mail address in the first step; sent along with the order. */
   wantsNews: boolean
   /** The cart holds a billing address of its own. */

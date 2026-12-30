@@ -6,27 +6,19 @@ import { checkoutReservations, orderLines, orders, paymentMethods } from "@openm
 import { eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { personalizationLabelsSql } from "../../../lib/personalization"
-import type { Platform } from "../../../platform"
 import { loadShopTexts, shopTextIn } from "../../settings"
 import { buildOrderPlacedData, buildPaymentPendingData, toNotificationLang } from "../types"
 import { readableLines } from "./readableLines"
-import {
-  buildNotifyStatements,
-  customerName,
-  loadOrderRecipient,
-  type NotifyRowsInput,
-  orderLinkData,
-} from "./shared"
+import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
 export { NOTIFY_SEND_TOPIC, notificationPublicId } from "./shared"
 
-/** What the buyer is told right after the order; `null` when there is nobody to tell. */
-export async function orderPlacedMessage(
-  p: Pick<Platform, "db">,
-  orderPublicId: string,
-): Promise<Omit<NotifyRowsInput, "now" | "sourcePublicId"> | null> {
+export const orderPlacedHandler: JobHandler = async (job, ctx) => {
+  const orderPublicId = job.payload.order
+  if (typeof orderPublicId !== "string" || orderPublicId.length === 0) return
+  const p = ctx.platform
   const loaded = await loadOrderRecipient(p, orderPublicId)
-  if (!loaded) return null
+  if (!loaded) return
   const { order, customer, email } = loaded
 
   const lang = toNotificationLang(order.lang)
@@ -73,26 +65,15 @@ export async function orderPlacedMessage(
     ...(!pendingPayment && lines.some((line) => line.giftCard) ? { giftCards: true } : {}),
   }
 
-  return {
+  const statements = await buildNotifyStatements(p, {
+    now: ctx.now,
+    sourcePublicId: job.publicId,
     type,
     salesChannelId: order.channelId,
     lang: order.lang,
     recipient: email,
     about: { order: orderPublicId },
     data,
-  }
-}
-
-export const orderPlacedHandler: JobHandler = async (job, ctx) => {
-  const orderPublicId = job.payload.order
-  if (typeof orderPublicId !== "string" || orderPublicId.length === 0) return
-  const p = ctx.platform
-  const message = await orderPlacedMessage(p, orderPublicId)
-  if (!message) return
-  const statements = await buildNotifyStatements(p, {
-    ...message,
-    now: ctx.now,
-    sourcePublicId: job.publicId,
   })
   if (statements.length > 0) await p.atomic(statements)
 }

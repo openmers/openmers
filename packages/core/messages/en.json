@@ -309,8 +309,7 @@
   "at_birth_date": "Birth date",
   "tg_stop": "Write /stop to get no more messages.",
   "tg_stopped": "You will not get any more messages from us here.",
-  "tg_tester": "Test messages of your shop now come here.",
+  "tg_tester": "New orders of your shop and your test messages now come here. Write /stop whenever you want to stop them.",
   "tg_open_account": "To get messages here, sign in to our shop and choose Telegram in your account.",
-  "tg_welcome": "Welcome! News and offers of {shop} will come here. Write /stop whenever you want to stop them.",
-  "tg_order_on": "Messages about your order {number} come here too. Write /stop whenever you want to stop them."
+  "tg_welcome": "Welcome! News and offers of {shop} will come here. Write /stop whenever you want to stop them."
 }

@@ -33,7 +33,7 @@ export { sendBankTransferDetails } from "./handlers/bankTransfer"
 export { CART_REMINDER_PATH } from "./handlers/cartReminder"
 export { createDeliveryHandler, type DeliveryOptions } from "./handlers/delivery"
 export { logStatement, safeError } from "./handlers/deliveryLog"
-export { type SiteUrls, shopLink } from "./handlers/links"
+export { adminLink, type SiteUrls, shopLink } from "./handlers/links"
 export {
   type MarketingMail,
   marketingMailBlocker,
@@ -47,15 +47,14 @@ export {
   NOTIFY_SEND_TOPIC,
   notificationPublicId,
   orderPlacedHandler,
-  orderPlacedMessage,
 } from "./handlers/orderPlaced"
 export { orderShippedHandler } from "./handlers/orderShipped"
+export { readableLines } from "./handlers/readableLines"
 export { refundSettledHandler } from "./handlers/refundSettled"
 export { returnApprovedHandler } from "./handlers/returnApproved"
 export { returnRejectedHandler } from "./handlers/returnRejected"
 export { buildNotifyStatements, type NotifyRowsInput } from "./handlers/shared"
 export { maskRecipient } from "./log/maskRecipient"
-export { type OrderChat, orderMailText, orderOfMail } from "./orderChat"
 export type { EmailMessage, EmailModule, EmailProvider, EmailSendResult } from "./ports/email"
 export type { SmsMessage, SmsModule, SmsProvider, SmsSendResult } from "./ports/sms"
 export {
