@@ -59,6 +59,9 @@ export function fakeMeta() {
       if (method === "GET") return [200, { data: known }]
       if (known.length > 0)
         return [400, { error: { code: 100, error_subcode: 2388024, message: "exists" } }]
+      const text = JSON.stringify(body.components).match(/"BODY","text":"(.*?)(?<!\\)"/)?.[1] ?? ""
+      if (/\{\{\d+\}\}[^\p{L}\p{N}]*$/u.test(text))
+        return refuse(100, "Variables cannot be at the end of the template")
       const made = {
         ...body,
         id: `${10_000 + state.templates.length}`,

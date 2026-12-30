@@ -135,7 +135,8 @@ export function chatProblem(chat: ChatMessage): string | null {
   if (body.trim() === "") return "a message on WhatsApp needs a text"
   if (chatText(chat).length > TEXT_MAX)
     return "the text is too long for WhatsApp, which takes 1,024 characters"
-  if (/^[\s*]*\{\{\d+\}\}|\{\{\d+\}\}[\s*]*$/.test(body))
+  // A dot or a star next to it is not enough for Meta: there has to be a word.
+  if (/^[^\p{L}\p{N}{]*\{\{\d+\}\}|\{\{\d+\}\}[^\p{L}\p{N}]*$/u.test(body))
     return "a message on WhatsApp cannot start or end with the name of the customer"
   if (buttons.length > BUTTONS_MAX) return "a message on WhatsApp takes two buttons at most"
   if (buttons.some(({ label }) => label.length > LABEL_MAX))

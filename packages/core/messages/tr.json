@@ -305,6 +305,6 @@
   "at_copy": "{name} (kopya)",
   "wa_stop": "Mesaj almak istemiyorsanız DUR yazın.",
   "wa_somebody": "değerli müşterimiz",
-  "wa_products": "Ürünler: {list}.",
+  "wa_products": "Ürünler: {list}. Hepsi mağazamızda sizi bekliyor.",
   "at_birth_date": "Doğum tarihi"
 }

@@ -85,7 +85,8 @@ describeOnTargets("the approval of a WhatsApp text", (getDb) => {
     for (const [said, why] of [
       [[button], "needs a text"],
       [[text("a".repeat(1100))], "too long"],
-      [[text("Hello {{first_name}}")], "start or end"],
+      [[text("Hello {{first_name}}!")], "start or end"],
+      [[text("<b>{{first_name}}</b>, hello")], "start or end"],
       [[text("Hello"), button, button, button], "two buttons"],
       [[text("Hello"), { ...button, label: "a".repeat(41) }], "40 characters"],
       [[text("Hello"), { ...button, url: "mailto:a@b.co" }], "web page"],
@@ -94,6 +95,10 @@ describeOnTargets("the approval of a WhatsApp text", (getDb) => {
     ] as const)
       await expect(t.submit(said), why).rejects.toThrow(why)
     expect(t.meta.templates).toEqual([])
+    // Products may stand last: a word follows them.
+    const products = { type: "products" as const, pick: { from: "newest" as const }, count: 2 }
+    expect((await t.submit([text("New"), products])).state).toBe("pending")
+    t.meta.templates.length = 0
     await t.platform.storage.put("public/a.png", new Uint8Array([1, 2, 3]))
     expect((await t.submit([text("Hello"), image("a.png")])).state).toBe("pending")
     expect(t.meta).toMatchObject({

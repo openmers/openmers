@@ -305,6 +305,6 @@
   "at_copy": "{name} (copy)",
   "wa_stop": "Reply STOP to unsubscribe.",
   "wa_somebody": "there",
-  "wa_products": "Products: {list}.",
+  "wa_products": "Products: {list}. You find them in our shop.",
   "at_birth_date": "Birth date"
 }
