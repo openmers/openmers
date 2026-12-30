@@ -776,6 +776,37 @@ function setLegalHold(platform: Platform, input: SetLegalHoldInput): Promise<{
 }>;
 ```
 
+### stopCustomerTelegram
+
+Takes a customer off the shop's bot after they asked for it outside Telegram; `reason` stays in the log as the proof. Only the customer can start it: a bot writes to nobody who did not.
+
+```ts
+function stopCustomerTelegram(ctx: CustomerAdminCtx, input: CustomerRef & {
+  reason: string;
+}): Promise<{
+  changed: boolean;
+}>;
+```
+
+### stopTelegram
+
+The customer turns the messages off in the shop. Turning them on happens in Telegram.
+
+```ts
+function stopTelegram(ctx: CustomersCtx, channelId: number, customerId: number): Promise<boolean>;
+```
+
+### telegramConsent
+
+What the customer said last about messages of the shop's bot; `null` when they never started it.
+
+```ts
+function telegramConsent(p: Pick<Platform, "db">, channelId: number, customerId: number): Promise<(TelegramConsent & {
+  botId: string;
+  chatId: string;
+}) | null>;
+```
+
 ### unsubscribe
 
 Applies an unsubscribe token: deletes the address's back-in-stock subscriptions on every channel (also guest ones), matching the global consent, and records `withdrawn` (source `unsubscribe`) unless the latest consent is already withdrawn. Bad tokens and unknown addresses do nothing; the caller answers the same in every case so the response never reveals whether an account exists.
@@ -960,7 +991,7 @@ const CUSTOMER_EXPORT_LIMITS: {
   readonly reviews: 500;
   readonly backInStock: 500;
   readonly automationMessages: 500;
-  readonly whatsappConsents: 500;
+  readonly chatConsents: 500;
 };
 ```
 
@@ -1070,6 +1101,12 @@ const addressSchema: z.ZodObject<{
 }, z.core.$strip>;
 ```
 
+### agreedToTelegram
+
+```ts
+const agreedToTelegram: (channelId: number) => SQL;
+```
+
 ### agreedToWhatsapp
 
 On `customers`: their last word about WhatsApp was yes.
@@ -1078,12 +1115,119 @@ On `customers`: their last word about WhatsApp was yes.
 const agreedToWhatsapp: () => SQL;
 ```
 
+### exportTelegramConsents
+
+```ts
+const exportTelegramConsents: (db: Db, customerId: number, limit: number) => Omit<SQLiteSelectBase<"telegram_consents", "async" | "sync", unknown, {
+  chatId: SQLiteColumn<{
+    name: "chat_id";
+    tableName: "telegram_consents";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: string;
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: [string, ...string[]];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  granted: SQLiteColumn<{
+    name: "granted";
+    tableName: "telegram_consents";
+    dataType: "boolean";
+    columnType: "SQLiteBoolean";
+    data: boolean;
+    driverParam: number;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: undefined;
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {}>;
+  source: SQLiteColumn<{
+    name: "source";
+    tableName: "telegram_consents";
+    dataType: "string";
+    columnType: "SQLiteText";
+    data: "account" | "admin" | "reply";
+    driverParam: string;
+    notNull: true;
+    hasDefault: false;
+    isPrimaryKey: false;
+    isAutoincrement: false;
+    hasRuntimeDefault: false;
+    enumValues: ["account", "admin", "reply"];
+    baseColumn: never;
+    identity: undefined;
+    generated: undefined;
+  }, {}, {
+    length: number | undefined;
+  }>;
+  createdAt: SQLiteColumn<{
+    name: "created_at";
+    tableName: "telegram_consents";
+    dataType: "number";
+// …
+```
+
+### telegramChat
+
+On `customers`: the chat with the shop's bot when their last word there was yes, else null.
+
+```ts
+const telegramChat: (channelId: number) => SQL<string | null>;
+```
+
+### telegramConsentStatement
+
+```ts
+const telegramConsentStatement: (db: Db, input: RecordTelegramInput, now: number) => AtomicStatement;
+```
+
+### telegramErasureStatement
+
+The log stays as evidence without the chat.
+
+```ts
+const telegramErasureStatement: (db: Db, customerId: number, erased: SQL) => Query;
+```
+
+### telegramMergeStatement
+
+Both logs become one in the order they were written, so the later word counts.
+
+```ts
+const telegramMergeStatement: (db: Db, { keepId, mergeId }: {
+  keepId: number;
+  mergeId: number;
+}, ok: SQL) => Query;
+```
+
 ### whatsappPhone
 
 On `customers`: the number that goes with their last word. Written out: in the columns of a select a reference would lose its table and mean the row of this subquery.
 
 ```ts
 const whatsappPhone: () => SQL<string | null>;
+```
+
+### withdrawTelegramStatement
+
+Whoever uses this chat gets nothing more: they wrote STOP or blocked the bot.
+
+```ts
+const withdrawTelegramStatement: (botId: string, chatId: string, now: number) => AtomicStatement;
 ```
 
 ## Türler
@@ -1422,6 +1566,8 @@ type CustomerContact = {
   marketing: CurrentConsent | null;
   /** The same about marketing on WhatsApp, with the number they gave. */
   whatsapp: WhatsappConsent | null;
+  /** The same about the shop's bot on Telegram; `null` when they never started it. */
+  telegram: TelegramConsent | null;
   addresses: AccountAddress[];
 };
 ```
@@ -1794,6 +1940,19 @@ type RecordConsentInput = {
 };
 ```
 
+### RecordTelegramInput
+
+```ts
+type RecordTelegramInput = {
+  customerId: number;
+  botId: string;
+  chatId: string;
+  granted: boolean;
+  source: TelegramConsentSource;
+  reason?: string | null;
+};
+```
+
 ### RemoveCustomerTagInput
 
 ```ts
@@ -1931,6 +2090,22 @@ type SmartGroupSummary = {
 
 ```ts
 type SourceCondition = z.infer<typeof sourceSchema>;
+```
+
+### TelegramConsent
+
+```ts
+type TelegramConsent = {
+  granted: boolean;
+  source: TelegramConsentSource;
+  createdAt: number;
+};
+```
+
+### TelegramConsentSource
+
+```ts
+type TelegramConsentSource = (typeof telegramConsentSources)[number];
 ```
 
 ### TotalPaidCondition

@@ -64,6 +64,7 @@ import { storeRoutes } from "../admin/store"
 import { storeAppsRoutes } from "../admin/storeApps"
 import { systemRoutes } from "../admin/system"
 import { taxRoutes } from "../admin/tax"
+import { telegramRoutes } from "../admin/telegram"
 import { themesRoutes } from "../admin/themes"
 import { whatsappRoutes } from "../admin/whatsapp"
 import { wishlistRoutes as adminWishlistRoutes } from "../admin/wishlist"
@@ -117,6 +118,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/companies", companiesRoutes)
   .route("/admin/automations", automationsRoutes)
   .route("/admin/messageTemplates", messageTemplatesRoutes)
+  .route("/admin/telegram", telegramRoutes)
   .route("/admin/whatsapp", whatsappRoutes)
   .route("/admin/campaigns", campaignsRoutes)
   .route("/admin/launches", launchesRoutes)

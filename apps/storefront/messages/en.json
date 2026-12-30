@@ -584,5 +584,8 @@
   "choose_how_we_may_send_you_news": "Choose how we may send you news and offers. Messages about your orders are not affected.",
   "send_me_messages_on_whatsapp": "Send me messages on WhatsApp",
   "whatsapp_number": "WhatsApp number",
-  "send_me_news_on_whatsapp_at": "Send me news and offers on WhatsApp at {phone}"
+  "send_me_news_on_whatsapp_at": "Send me news and offers on WhatsApp at {phone}",
+  "send_me_messages_on_telegram": "Send me messages on Telegram",
+  "get_messages_on_telegram": "Get messages on Telegram",
+  "telegram_opens_press_start": "Telegram opens. Press Start there and you get our news and offers."
 }

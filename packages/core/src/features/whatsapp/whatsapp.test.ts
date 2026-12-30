@@ -15,9 +15,9 @@ import {
   queueCampaign,
   sendCampaignTest,
 } from "../emailCampaigns"
+import { saysStop } from "../messages"
 import { NOW, one, run } from "../notify/__testing__/notifyHarness"
 import { numberOf, whatsappSetup } from "./__testing__/setup"
-import { saysStop } from "./incoming"
 import { disconnectWhatsapp, previewWhatsapp, verifyWhatsappHook, whatsappStatus } from "./index"
 
 const HOUR = 3_600_000

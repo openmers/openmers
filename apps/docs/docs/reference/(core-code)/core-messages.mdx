@@ -93,6 +93,16 @@ A mail as it would arrive in the shop's layout, with products standing for the c
 function renderMail(p: Pick<Platform, "db" | "batch" | "storage">, channelId: number, blocks: readonly MessageBlock[], urls: DeliveryOptions["urls"]): Promise<string>;
 ```
 
+### renderTelegram
+
+The parts of a message for Telegram, in the customer's language.
+
+```ts
+function renderTelegram(p: Pick<Platform, "db" | "batch" | "storage">, blocks: readonly MessageBlock[], scene: MessageScene, { urls, campaign }: Pick<DeliveryOptions, "urls"> & {
+  campaign?: string;
+}): Promise<TelegramMessage>;
+```
+
 ### sampleScene
 
 The shop with a made-up customer, for a look and for a test.
@@ -112,6 +122,14 @@ function shopScene(p: Pick<Platform, "db">, channelId: number, locale: string | 
   defaultLang: string;
   shopName: string;
 }>;
+```
+
+### telegramProblem
+
+What Telegram would refuse about a message, in words for the admin.
+
+```ts
+function telegramProblem({ html, footer, buttons }: TelegramMessage): string | null;
 ```
 
 ### updateMessageTemplate
@@ -151,6 +169,22 @@ The text as one customer reads it.
 
 ```ts
 const chatText: ({ body, values }: Pick<ChatMessage, "body" | "values">) => string;
+```
+
+### saysStop
+
+The whole answer has to be such a word, so "do not stop now" changes nothing.
+
+```ts
+const saysStop: (text: string) => boolean;
+```
+
+### telegramLook
+
+The text for the preview, where `*bold*` stands for what is bold.
+
+```ts
+const telegramLook: ({ html }: Pick<TelegramMessage, "html">) => string;
 ```
 
 ## Types
@@ -243,5 +277,24 @@ type MessageTemplatesCtx = {
 ```ts
 type NewMessageTemplate = MessageContent & {
   name: string;
+};
+```
+
+### TelegramMessage
+
+A message as the Bot API of Telegram takes it.
+
+```ts
+type TelegramMessage = {
+  /** Only the few tags Telegram knows. */
+  html: string;
+  /** How to get no more of them. */
+  footer: string;
+  /** Address of the picture above the text. */
+  image: string | null;
+  buttons: {
+    label: string;
+    url: string;
+  }[];
 };
 ```

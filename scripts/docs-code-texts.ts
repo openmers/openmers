@@ -57,7 +57,7 @@ export const CORE: Record<string, string> = {
   automations:
     "Automations | Otomasyonlar | Marketing messages that follow something a customer did. | Müşterinin bir davranışını izleyen pazarlama mesajları.",
   emailCampaigns:
-    "Message campaigns | Mesaj kampanyaları | Newsletters by e-mail or WhatsApp and their results. | E-posta veya WhatsApp ile giden bültenler ve sonuçları.",
+    "Message campaigns | Mesaj kampanyaları | Newsletters by e-mail, WhatsApp or Telegram and their results. | E-posta, WhatsApp veya Telegram ile giden bültenler ve sonuçları.",
   emailConfirm:
     "Newsletter confirmation | Bülten onayı | The link that confirms a subscription. | Aboneliği onaylayan bağlantı.",
   entitlements:
@@ -127,6 +127,8 @@ export const CORE: Record<string, string> = {
     "System | Sistem | State of the database and the backups. | Veritabanının ve yedeklerin durumu.",
   tax: "Tax | Vergi | Zones, rates and splitting tax from prices. | Bölgeler, oranlar ve verginin fiyattan ayrılması.",
   themes: "Themes | Temalar | Look and texts of the storefront. | Vitrinin görünüşü ve metinleri.",
+  telegram:
+    "Telegram | Telegram | The shop's bot on Telegram, who started it, and the messages it sends. | Mağazanın Telegram botu, onu başlatanlar ve gönderdiği mesajlar.",
   whatsapp:
     "WhatsApp | WhatsApp | The shop's number at Meta, the approval of its messages and STOP answers. | Mağazanın Meta'daki numarası, mesajlarının onayı ve DUR yanıtları.",
   wishlist:
@@ -197,6 +199,7 @@ export const TABLES: Record<string, string> = {
   "store-credit": "Store credit | Mağaza kredisi",
   "tax-shipping": "Tax and shipping | Vergi ve kargo",
   themes: "Themes | Temalar",
+  telegram: "Telegram | Telegram",
   whatsapp: "WhatsApp | WhatsApp",
   wishlist: "Wishlist | Favoriler",
 }

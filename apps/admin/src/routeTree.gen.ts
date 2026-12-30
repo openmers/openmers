@@ -75,6 +75,7 @@ import { Route as AppSettingsLanguagesRouteImport } from './routes/_app/settings
 import { Route as AppSettingsOutboxRouteImport } from './routes/_app/settings/outbox'
 import { Route as AppSettingsReturnsRouteImport } from './routes/_app/settings/returns'
 import { Route as AppSettingsSystemRouteImport } from './routes/_app/settings/system'
+import { Route as AppSettingsTelegramRouteImport } from './routes/_app/settings/telegram'
 import { Route as AppSettingsTranslationsRouteImport } from './routes/_app/settings/translations'
 import { Route as AppSettingsWhatsappRouteImport } from './routes/_app/settings/whatsapp'
 import { Route as AppSettingsWishlistRouteImport } from './routes/_app/settings/wishlist'
@@ -495,6 +496,11 @@ const AppSettingsReturnsRoute = AppSettingsReturnsRouteImport.update({
 const AppSettingsSystemRoute = AppSettingsSystemRouteImport.update({
   id: '/settings/system',
   path: '/settings/system',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsTelegramRoute = AppSettingsTelegramRouteImport.update({
+  id: '/settings/telegram',
+  path: '/settings/telegram',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsTranslationsRoute = AppSettingsTranslationsRouteImport.update({
@@ -1029,6 +1035,7 @@ export interface FileRoutesByFullPath {
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
   '/settings/system': typeof AppSettingsSystemRoute
+  '/settings/telegram': typeof AppSettingsTelegramRoute
   '/settings/translations': typeof AppSettingsTranslationsRoute
   '/settings/whatsapp': typeof AppSettingsWhatsappRoute
   '/settings/wishlist': typeof AppSettingsWishlistRoute
@@ -1183,6 +1190,7 @@ export interface FileRoutesByTo {
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
   '/settings/system': typeof AppSettingsSystemRoute
+  '/settings/telegram': typeof AppSettingsTelegramRoute
   '/settings/translations': typeof AppSettingsTranslationsRoute
   '/settings/whatsapp': typeof AppSettingsWhatsappRoute
   '/settings/wishlist': typeof AppSettingsWishlistRoute
@@ -1340,6 +1348,7 @@ export interface FileRoutesById {
   '/_app/settings/outbox': typeof AppSettingsOutboxRoute
   '/_app/settings/returns': typeof AppSettingsReturnsRoute
   '/_app/settings/system': typeof AppSettingsSystemRoute
+  '/_app/settings/telegram': typeof AppSettingsTelegramRoute
   '/_app/settings/translations': typeof AppSettingsTranslationsRoute
   '/_app/settings/whatsapp': typeof AppSettingsWhatsappRoute
   '/_app/settings/wishlist': typeof AppSettingsWishlistRoute
@@ -1496,6 +1505,7 @@ export interface FileRouteTypes {
     | '/settings/outbox'
     | '/settings/returns'
     | '/settings/system'
+    | '/settings/telegram'
     | '/settings/translations'
     | '/settings/whatsapp'
     | '/settings/wishlist'
@@ -1650,6 +1660,7 @@ export interface FileRouteTypes {
     | '/settings/outbox'
     | '/settings/returns'
     | '/settings/system'
+    | '/settings/telegram'
     | '/settings/translations'
     | '/settings/whatsapp'
     | '/settings/wishlist'
@@ -1806,6 +1817,7 @@ export interface FileRouteTypes {
     | '/_app/settings/outbox'
     | '/_app/settings/returns'
     | '/_app/settings/system'
+    | '/_app/settings/telegram'
     | '/_app/settings/translations'
     | '/_app/settings/whatsapp'
     | '/_app/settings/wishlist'
@@ -2385,6 +2397,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/system'
       fullPath: '/settings/system'
       preLoaderRoute: typeof AppSettingsSystemRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/telegram': {
+      id: '/_app/settings/telegram'
+      path: '/settings/telegram'
+      fullPath: '/settings/telegram'
+      preLoaderRoute: typeof AppSettingsTelegramRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings/translations': {
@@ -3048,6 +3067,7 @@ interface AppRouteChildren {
   AppSettingsOutboxRoute: typeof AppSettingsOutboxRoute
   AppSettingsReturnsRoute: typeof AppSettingsReturnsRoute
   AppSettingsSystemRoute: typeof AppSettingsSystemRoute
+  AppSettingsTelegramRoute: typeof AppSettingsTelegramRoute
   AppSettingsTranslationsRoute: typeof AppSettingsTranslationsRoute
   AppSettingsWhatsappRoute: typeof AppSettingsWhatsappRoute
   AppSettingsWishlistRoute: typeof AppSettingsWishlistRoute
@@ -3196,6 +3216,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsOutboxRoute: AppSettingsOutboxRoute,
   AppSettingsReturnsRoute: AppSettingsReturnsRoute,
   AppSettingsSystemRoute: AppSettingsSystemRoute,
+  AppSettingsTelegramRoute: AppSettingsTelegramRoute,
   AppSettingsTranslationsRoute: AppSettingsTranslationsRoute,
   AppSettingsWhatsappRoute: AppSettingsWhatsappRoute,
   AppSettingsWishlistRoute: AppSettingsWishlistRoute,

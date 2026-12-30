@@ -6,6 +6,7 @@ import {
   saveCustomerAddress,
   setCustomerMarketing,
   setCustomerWhatsapp,
+  stopCustomerTelegram,
   updateAdminCustomer,
 } from "@openmers/core"
 import { Hono } from "hono"
@@ -19,6 +20,7 @@ const saveAddress = fromContract(contract.admin.customers.saveAddress)
 const deleteAddress = fromContract(contract.admin.customers.deleteAddress)
 const setMarketing = fromContract(contract.admin.customers.setMarketing)
 const setWhatsapp = fromContract(contract.admin.customers.setWhatsapp)
+const stopTelegram = fromContract(contract.admin.customers.stopTelegram)
 
 /** Corrections to a customer record (`/rpc/admin/customers/{contact,update,...}`). */
 export const contactRoutes = new Hono<RpcEnv>()
@@ -97,5 +99,13 @@ export const contactRoutes = new Hono<RpcEnv>()
       channelId: ctx.channel.id,
       ...input,
     })
+    return c.json({ ok: true as const, changed }, 200)
+  })
+  .post("/stopTelegram", stopTelegram.guard, stopTelegram.input, async (c) => {
+    const { id, reason } = c.req.valid("json")
+    await assertCustomerAccess(c.var.rpc, contract.admin.customers.stopTelegram, id)
+    const { ctx } = c.var.rpc
+    const ref = { customerPublicId: id, channelId: ctx.channel.id }
+    const { changed } = await stopCustomerTelegram(ctx, { ...ref, reason })
     return c.json({ ok: true as const, changed }, 200)
   })

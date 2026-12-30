@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { type AccountAddress, listAccountAddresses } from "../account/getAccount"
 import { type CurrentConsent, customerConsent } from "../consents/recordConsent"
+import { type TelegramConsent, telegramConsent } from "../consents/telegram"
 import { type WhatsappConsent, whatsappConsent } from "../consents/whatsapp"
 import { CustomerError } from "../types"
 
@@ -60,6 +61,8 @@ export type CustomerContact = {
   marketing: CurrentConsent | null
   /** The same about marketing on WhatsApp, with the number they gave. */
   whatsapp: WhatsappConsent | null
+  /** The same about the shop's bot on Telegram; `null` when they never started it. */
+  telegram: TelegramConsent | null
   addresses: AccountAddress[]
 }
 
@@ -69,9 +72,10 @@ export async function getCustomerContact(
   ref: CustomerRef,
 ): Promise<CustomerContact> {
   const row = await find(p, ref)
-  const [marketing, whatsapp, book] = await Promise.all([
+  const [marketing, whatsapp, bot, book] = await Promise.all([
     customerConsent(p, row.id),
     whatsappConsent(p, row.id),
+    telegramConsent(p, ref.channelId, row.id),
     listAccountAddresses(p, row.id),
   ])
   return {
@@ -83,6 +87,7 @@ export async function getCustomerContact(
     hasAccount: row.userId !== null,
     marketing,
     whatsapp,
+    telegram: bot && { granted: bot.granted, source: bot.source, createdAt: bot.createdAt },
     addresses: book?.items ?? [],
   }
 }

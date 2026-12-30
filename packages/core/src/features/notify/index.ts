@@ -40,7 +40,7 @@ export {
   previewMarketingMail,
   sendMarketingMail,
 } from "./handlers/marketingMail"
-export { htmlToText } from "./handlers/message"
+export { decodeEntities, htmlToText } from "./handlers/message"
 export { orderCancelledHandler } from "./handlers/orderCancelled"
 export { orderDeliveredHandler } from "./handlers/orderDelivered"
 export {

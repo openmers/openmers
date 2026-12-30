@@ -10,9 +10,9 @@ import type { Contact } from "./CustomerContact"
 type Said = { granted: boolean; reason: string; phone: string }
 type Props = { id: string; contact: Contact; canWrite: boolean; onSaved: () => Promise<unknown> }
 
-/** Whether marketing may go out by mail and on WhatsApp, and a way to record what was said elsewhere. */
+/** Whether marketing may go out by mail, on WhatsApp and on Telegram, and a way to record what was said elsewhere. */
 export function CustomerMarketing({ id, contact, ...props }: Props) {
-  const { marketing, whatsapp, writesWhatsapp, phone } = contact
+  const { marketing, whatsapp, writesWhatsapp, telegram, phone } = contact
   return (
     <>
       <Consent
@@ -49,6 +49,23 @@ export function CustomerMarketing({ id, contact, ...props }: Props) {
               ...(granted ? { phone: phone.replace(/[\s().-]/g, "") } : {}),
             })
           }
+        />
+      ) : null}
+      {telegram ? (
+        <Consent
+          {...props}
+          // Only the customer can start a bot.
+          canWrite={props.canWrite && telegram.granted}
+          current={telegram}
+          text={{
+            yes: m.tg_gets(),
+            no: m.tg_does_not_get(),
+            allow: "",
+            stop: m.tg_stop(),
+            allowed: "",
+            stopped: m.tg_stopped(),
+          }}
+          save={({ reason }) => rpc.admin.customers.stopTelegram({ id, reason })}
         />
       ) : null}
     </>

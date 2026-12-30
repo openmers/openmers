@@ -604,5 +604,8 @@
   "choose_how_we_may_send_you_news": "اختر كيف يمكننا إرسال الأخبار والعروض إليك. لا يؤثر ذلك في رسائل طلباتك.",
   "send_me_messages_on_whatsapp": "أرسلوا لي رسائل على واتساب",
   "whatsapp_number": "رقم واتساب",
-  "send_me_news_on_whatsapp_at": "أرسلوا لي الأخبار والعروض عبر واتساب على {phone}"
+  "send_me_news_on_whatsapp_at": "أرسلوا لي الأخبار والعروض عبر واتساب على {phone}",
+  "send_me_messages_on_telegram": "أرسلوا لي رسائل على تيليجرام",
+  "get_messages_on_telegram": "استلام الرسائل على تيليجرام",
+  "telegram_opens_press_start": "سيُفتح تيليجرام. اضغط هناك على «بدء» لتصلك أخبارنا وعروضنا."
 }

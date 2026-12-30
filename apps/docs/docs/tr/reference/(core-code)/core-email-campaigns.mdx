@@ -1,6 +1,6 @@
 ---
 title: "Çekirdek: Mesaj kampanyaları"
-description: "E-posta veya WhatsApp ile giden bültenler ve sonuçları."
+description: "E-posta, WhatsApp veya Telegram ile giden bültenler ve sonuçları."
 sidebar:
   label: "Mesaj kampanyaları"
 ---
@@ -31,6 +31,7 @@ function campaignRecipient(p: P, audience: Audience, customerPublicId: string): 
   locale: string | null;
   firstName: string | null;
   phone: string | null;
+  chat: string | null;
 } | undefined>;
 ```
 

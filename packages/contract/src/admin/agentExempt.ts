@@ -29,6 +29,7 @@ export const AGENT_EXEMPT: Record<string, string> = {
   "messageTemplates.render": "Draws a draft on the screen of the person writing it.",
   "whatsapp.connect":
     "Takes the keys of the owner's Meta app; they must never pass through the chat.",
+  "telegram.connect": "Takes the key of the owner's bot; it must never pass through the chat.",
   // The chat surface itself (sessions, streaming, approval, undo) is not a tool for the model.
   "agent.status": "Chat runtime status for the UI, not an admin action.",
   "agent.sessions.list": "Chat session list managed by the UI.",

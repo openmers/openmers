@@ -26,7 +26,7 @@ const messageFields = {
   orderNumber: z.number().int().min(1).max(1_000).nullable(),
   /** Only while the customer has not ordered since it started. */
   unlessOrdered: z.boolean(),
-  /** Not shown on WhatsApp. */
+  /** Not shown on WhatsApp and Telegram. */
   subject: z.string().max(200),
   /** Shown after the subject in the list of a mail program. */
   previewText: z.string().max(200),
@@ -160,7 +160,7 @@ export const adminAutomations = {
       agentTool({
         risk: "external",
         summary:
-          "Send one saved message of an automation to the signed-in admin only, to see it; one on WhatsApp goes to `phone`, a number the admin named as their own.",
+          "Send one saved message of an automation to the signed-in admin only, to see it; one on WhatsApp goes to `phone`, a number the admin named as their own, and one on Telegram to the tester chosen under Settings → Telegram.",
       }),
     )
     .input(

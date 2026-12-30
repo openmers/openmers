@@ -182,6 +182,13 @@ export const coreSettingsNavItems: NavItem[] = [
     icon: MessageCircle,
   },
   {
+    to: "/settings/telegram",
+    label: "Telegram",
+    permission: "settings:read",
+    group: m.settings(),
+    icon: Send,
+  },
+  {
     to: "/settings/roles",
     label: m.roles(),
     permission: "roles:read",

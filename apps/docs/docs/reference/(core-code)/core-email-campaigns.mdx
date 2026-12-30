@@ -1,6 +1,6 @@
 ---
 title: "Core: Message campaigns"
-description: "Newsletters by e-mail or WhatsApp and their results."
+description: "Newsletters by e-mail, WhatsApp or Telegram and their results."
 sidebar:
   label: "Message campaigns"
 ---
@@ -31,6 +31,7 @@ function campaignRecipient(p: P, audience: Audience, customerPublicId: string): 
   locale: string | null;
   firstName: string | null;
   phone: string | null;
+  chat: string | null;
 } | undefined>;
 ```
 

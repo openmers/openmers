@@ -34,7 +34,7 @@ List the shop's marketing automations with their messages and what they brought:
     enabled: boolean
     messages: {
       id: string
-      channel: "email" | "whatsapp"
+      channel: "email" | "whatsapp" | "telegram"
       active: boolean
       waitHours: number // 0 to 8760
       orderNumber: number | null
@@ -131,7 +131,7 @@ Read one automation with its messages and figures.
   enabled: boolean
   messages: {
     id: string
-    channel: "email" | "whatsapp"
+    channel: "email" | "whatsapp" | "telegram"
     active: boolean
     waitHours: number // 0 to 8760
     orderNumber: number | null
@@ -223,7 +223,7 @@ Ready automations to start from: abandoned cart, checkout and product, welcome, 
     about: string
     trigger: "subscribed" | "order_placed" | "cart_abandoned" | "checkout_abandoned" | "product_viewed" | "group_joined" | "birthday"
     messages: {
-      channel: "email" | "whatsapp"
+      channel: "email" | "whatsapp" | "telegram"
       active: boolean
       waitHours: number // 0 to 8760
       orderNumber: number | null
@@ -287,7 +287,7 @@ Create an automation, turned off. Give the `template` it starts from, or `name`,
   group?: string | null
   messages?: {
     id?: string // up to 64 characters
-    channel: "email" | "whatsapp"
+    channel: "email" | "whatsapp" | "telegram"
     active: boolean
     waitHours: number // 0 to 8760
     orderNumber: number | null
@@ -352,7 +352,7 @@ Rename an automation, turn it on or off, or replace its messages (send all of th
   group?: string | null
   messages?: {
     id?: string // up to 64 characters
-    channel: "email" | "whatsapp"
+    channel: "email" | "whatsapp" | "telegram"
     active: boolean
     waitHours: number // 0 to 8760
     orderNumber: number | null
@@ -441,7 +441,7 @@ Delete an automation, its messages and figures.
 
 ## automations.testSend
 
-Send one saved message of an automation to the signed-in admin only, to see it; one on WhatsApp goes to `phone`, a number the admin named as their own.
+Send one saved message of an automation to the signed-in admin only, to see it; one on WhatsApp goes to `phone`, a number the admin named as their own, and one on Telegram to the tester chosen under Settings → Telegram.
 
 `POST /rpc/admin/automations/testSend` Permission: `customers:write`
 

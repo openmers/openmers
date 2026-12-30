@@ -227,6 +227,8 @@ export const shopAccount = {
       consentOutput.extend({
         /** Marketing on WhatsApp; null while the shop does not write there. */
         whatsapp: whatsappConsentOutput.nullable(),
+        /** Messages on Telegram; `url` opens the shop's bot, where the customer turns them on. */
+        telegram: z.object({ granted: z.boolean(), url: z.string() }).nullable(),
       }),
     ),
     /** Appends a consent log row (source `account`); the log is never updated. */
@@ -235,6 +237,8 @@ export const shopAccount = {
     setWhatsapp: procedure
       .input(z.object({ granted: z.boolean(), phone: z.string().trim().max(30).optional() }))
       .output(whatsappConsentOutput),
+    /** Turns the messages on Telegram off. */
+    stopTelegram: procedure.output(okOutput),
     /** Public: signed token from a marketing mail; always `ok` (bad tokens too, no account disclosure). */
     unsubscribe: procedure.input(z.object({ token: z.string().min(1).max(1024) })).output(okOutput),
     /** Public: signed token from a confirmation mail; `ok` is false when the link no longer works. */

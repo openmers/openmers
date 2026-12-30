@@ -1,0 +1,62 @@
+---
+title: "Telegram'dan nasıl mesaj gönderilir?"
+description: "@BotFather ile bot açın, anahtarını yapıştırın ve hesabından katılan müşterilere yazın."
+sidebar:
+  label: "Telegram"
+---
+
+[Kampanyalar](/store/marketing) ve [otomasyonlar](/store/automations) e-postanın yanında Telegram'dan da gidebilir. Mesajlar size ait bir bottan gelir.
+
+## Başlamadan önce ne bilmelisiniz?
+
+- **Ücretsizdir.** Telegram ne bot için ne de mesajlar için para alır.
+- **Metinleri kimse onaylamaz.** Yazdığınız mesaj hemen gidebilir.
+- **İlk adımı müşteri atar.** Bot, kendisini hiç açmamış birine yazamaz. Bu yüzden müşterileri siz ekleyemezsiniz.
+- **Mağazanın herkese açık, `https` ile başlayan bir adresi olmalıdır.** Telegram, müşterilerin yazdıklarını bu adrese bildirir.
+
+Onay ve kargo takibi gibi sipariş mesajları [e-posta ve SMS](/settings/notifications) ile gitmeye devam eder. Telegram yalnız pazarlama için kullanılır.
+
+## Bot nasıl açılır?
+
+1. Telegram'da [@BotFather](https://t.me/BotFather) hesabını açın. Bot açmak için kullanılan resmi hesap budur.
+2. Ona `/newbot` yazın. Müşterilerin göreceği adı (örneğin mağazanızın adını) ve `bot` ile biten bir kullanıcı adı seçin.
+3. Size `123456789:AAE…` gibi bir anahtar gönderir. Bunu kopyalayın.
+
+`/setuserpic` yazarak bota logonuzu ekleyebilirsiniz.
+
+<Callout type="warning">
+
+Anahtarı bilen herkes botunuzun adıyla yazabilir. Onu yalnız mağazanıza yapıştırın. Başkası gördüyse @BotFather hesabına `/revoke` yazıp yenisini alın, sonra botun bağlantısını kesip yeniden bağlayın.
+
+</Callout>
+
+## Bot nasıl bağlanır?
+
+![Hareketli görüntü: Telegram nasıl bağlanır](../../../media/tr/telegram.webp)
+
+**Ayarlar → Telegram** sayfasını açın, anahtarı yapıştırıp **Bağla** düğmesine basın. Anahtar şifreli saklanır ve bir daha gösterilmez. Her satış kanalının kendi botu olur.
+
+![Bağlı bot](../../../media/tr/telegram-1.webp)
+
+**Benim Telegram’ıma gelsin** düğmesine basın ve Telegram'da **Başlat** deyin. Kampanya ve otomasyonlardaki **Bana deneme gönder** artık size gelir.
+
+## Müşteri nasıl katılır?
+
+Oturumu açık müşteri mağazadaki hesabında, **Haberler ve fırsatlar** altında **Telegram’dan mesaj al** düğmesine basar. Telegram açılır, müşteri **Başlat** der ve bot onu karşılar. Bağlantı yalnız o müşteriye aittir ve bir gün geçerlidir.
+
+Kaç müşterinin mesaj aldığını **Ayarlar → Telegram** sayfası gösterir. E-posta veya WhatsApp izni Telegram için, Telegram izni de onlar için geçerli değildir.
+
+## Mesaj nasıl görünür?
+
+Başlıklar kalın yazılır, ürünler bağlantılı ve fiyatlı bir liste olur, indirim koduna basınca kod kopyalanır. Bir mesaj en çok 4.096 karakter, bir resim ve web sayfasına giden düğmeler alır. Uymayan bir şey olursa önizleme bunu söyler.
+
+## Müşteri mesajları nasıl durdurur?
+
+- `/stop` ya da `STOP`, `DUR`, `İPTAL` gibi tek bir kelime yazar.
+- Botu engeller.
+- Hesabındaki kutunun işaretini kaldırır.
+- Siz paneldeki müşteri sayfasında **Telegram mesajlarını durdur** düğmesine basıp nasıl istediğini yazarsınız.
+
+## Çalışmazsa ne yapılır?
+
+**Ayarlar → Telegram** sayfası sorunu ve son mesajın neden ulaşmadığını gösterir. Telegram'ın kabul etmediği mesaj sonra yeniden denenir. Anahtar iptal edildiyse veya aynı botu başka bir program kullanıyorsa **Bağlantıyı kes** düğmesine basıp yeniden bağlanın. Aynı botu bağlarsanız müşterileriniz yerinde durur. Yeni bir bot ise müşterisiz başlar, çünkü her müşterinin onu önce açması gerekir.

@@ -21,6 +21,15 @@ import { dateMs } from "../../lib/dateInput"
 import { m } from "../../paraglide/messages.js"
 import type { Campaign } from "./CampaignsPage"
 
+const WORDS = {
+  email: {
+    goesTo: m.goes_to_who_agreed_to_marketing_e_mail,
+    receive: m.recipient_s_will_receive_this_email,
+  },
+  whatsapp: { goesTo: m.wa_goes_to, receive: m.wa_will_receive },
+  telegram: { goesTo: m.tg_goes_to, receive: m.wa_will_receive },
+}
+
 /** Shows who will get the campaign, then sends it to all of them. */
 export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabled: boolean }) {
   const queryClient = useQueryClient()
@@ -44,7 +53,7 @@ export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabl
     onError: (failure) => setError(toApiError(failure).message),
   })
 
-  const chat = campaign.channel === "whatsapp"
+  const words = WORDS[campaign.channel]
   const whom = {
     name: campaign.name,
     detail: campaign.group
@@ -70,9 +79,7 @@ export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabl
             <FocusModalTitle>{m.send_campaign()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
-            <FocusModalDescription>
-              {chat ? m.wa_goes_to(whom) : m.goes_to_who_agreed_to_marketing_e_mail(whom)}
-            </FocusModalDescription>
+            <FocusModalDescription>{words.goesTo(whom)}</FocusModalDescription>
             {preview.isPending ? (
               <p className="mt-3 text-sm text-muted-foreground">{m.loading_recipients()}</p>
             ) : preview.error ? (
@@ -81,11 +88,7 @@ export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabl
               </Alert>
             ) : preview.data ? (
               <div className="mt-3 flex flex-col gap-1 text-sm">
-                <p className="font-medium">
-                  {chat
-                    ? m.wa_will_receive({ count: preview.data.count })
-                    : m.recipient_s_will_receive_this_email({ count: preview.data.count })}
-                </p>
+                <p className="font-medium">{words.receive({ count: preview.data.count })}</p>
                 {preview.data.sample.length > 0 ? (
                   <ul className="list-disc ps-5 text-muted-foreground">
                     {preview.data.sample.map((email) => (

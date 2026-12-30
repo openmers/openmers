@@ -16,5 +16,5 @@ export function useStarts() {
   const own = query.data?.items
   const find = (from: string): SavedContent | undefined =>
     ready.find(({ id }) => id === from) ?? own?.find(({ id }) => id === from)
-  return { ready, own, whatsapp: query.data?.whatsapp ?? false, error: query.error, find }
+  return { ready, own, connected: query.data, error: query.error, find }
 }

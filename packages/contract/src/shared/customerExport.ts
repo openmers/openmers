@@ -98,6 +98,9 @@ export const customerDataExportSchema = z.object({
   whatsappConsents: z.array(
     z.object({ phone: z.string(), granted: z.boolean(), source: z.string(), createdAt: at }),
   ),
+  telegramConsents: z.array(
+    z.object({ chatId: z.string(), granted: z.boolean(), source: z.string(), createdAt: at }),
+  ),
   favourites: z.array(
     z.object({ productId: z.string(), variantId: z.string().nullable(), createdAt: at }),
   ),

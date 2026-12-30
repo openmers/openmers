@@ -306,5 +306,10 @@
   "wa_stop": "Reply STOP to unsubscribe.",
   "wa_somebody": "there",
   "wa_products": "Products: {list}. You find them in our shop.",
-  "at_birth_date": "Birth date"
+  "at_birth_date": "Birth date",
+  "tg_stop": "Write /stop to get no more messages.",
+  "tg_stopped": "You will not get any more messages from us here.",
+  "tg_tester": "Test messages of your shop now come here.",
+  "tg_open_account": "To get messages here, sign in to our shop and choose Telegram in your account.",
+  "tg_welcome": "Welcome! News and offers of {shop} will come here. Write /stop whenever you want to stop them."
 }

@@ -15,13 +15,14 @@ type Props = {
 }
 
 const { actionPath, consent, country } = Astro.props
-const { marketingEmail, whatsapp } = consent
+const { marketingEmail, whatsapp, telegram } = consent
+const chats = whatsapp !== null || telegram !== null
 ---
 
     <Card as="section" class="mt-6 max-w-md">
-      <h2 class="text-base font-medium">{whatsapp ? m.news_and_offers() : m.marketing_e_mails()}</h2>
+      <h2 class="text-base font-medium">{chats ? m.news_and_offers() : m.marketing_e_mails()}</h2>
       <p class="mt-2 text-sm text-muted-foreground">
-        {whatsapp ? m.choose_how_we_may_send_you_news() : m.choose_whether_we_may_send_you_marketing_e()}
+        {chats ? m.choose_how_we_may_send_you_news() : m.choose_whether_we_may_send_you_marketing_e()}
       </p>
       <form method="post" action={actionPath} class="mt-3 flex flex-col gap-2">
         <input type="hidden" name="action" value="setConsent" />
@@ -52,8 +53,25 @@ const { marketingEmail, whatsapp } = consent
             />
           </>
         )}
+        {telegram?.granted && (
+          <>
+            <Label for="marketing-telegram" class="leading-snug font-normal">
+              <Checkbox id="marketing-telegram" name="telegram" value="true" checked />
+              {m.send_me_messages_on_telegram()}
+            </Label>
+            <input type="hidden" name="telegram" value="false" />
+          </>
+        )}
         <Button type="submit" class="mt-2">
           {m.save_preference()}
         </Button>
       </form>
+      {telegram && !telegram.granted && (
+        <div class="mt-4 flex flex-col items-start gap-2 border-t border-border pt-4">
+          <p class="text-sm text-muted-foreground">{m.telegram_opens_press_start()}</p>
+          <Button href={telegram.url} target="_blank" rel="noopener noreferrer" variant="outline">
+            {m.get_messages_on_telegram()}
+          </Button>
+        </div>
+      )}
     </Card>

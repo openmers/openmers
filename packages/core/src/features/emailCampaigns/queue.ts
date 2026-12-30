@@ -4,6 +4,7 @@ import { sqlStatement } from "../../platform"
 import { whyNotReady } from "../messages"
 import { type DeliveryOptions, marketingMailBlocker } from "../notify"
 import { enqueueStatement } from "../outbox"
+import { telegramBlocker } from "../telegram"
 import { whatsappBlocker } from "../whatsapp"
 import { type CampaignAuditInfo, campaignAuditStatement } from "./audit"
 import { blocksOf, getCampaign, loadCampaign } from "./read"
@@ -17,6 +18,22 @@ import {
 } from "./types"
 
 const MAX_AHEAD_MS = 366 * 86_400_000
+
+/** Without a customer group, and with one. */
+const NOBODY = {
+  email: [
+    "no customer of this shop agreed to marketing mail",
+    "nobody in this customer group agreed to marketing mail",
+  ],
+  whatsapp: [
+    "no customer of this shop agreed to messages on WhatsApp",
+    "nobody in this customer group agreed to messages on WhatsApp",
+  ],
+  telegram: [
+    "no customer of this shop gets messages on Telegram yet",
+    "nobody in this customer group gets messages on Telegram yet",
+  ],
+} as const
 
 export type QueueCampaignResult = { campaign: EmailCampaignView; queued: number }
 
@@ -36,10 +53,12 @@ export async function queueCampaign(
   const { groupId, channel } = campaign
   const why = whyNotReady({ channel, subject: campaign.subject, blocks: blocksOf(campaign) })
   if (why) throw new EmailCampaignError("INVALID_STATE", why)
-  const blocker =
-    channel === "email"
-      ? await marketingMailBlocker(p, ref.channelId, delivery)
-      : await whatsappBlocker(p, ref.channelId, [blocksOf(campaign)], { urls: delivery.urls, now })
+  const { urls } = delivery
+  const blocker = await {
+    email: () => marketingMailBlocker(p, ref.channelId, delivery),
+    whatsapp: () => whatsappBlocker(p, ref.channelId, [blocksOf(campaign)], { urls, now }),
+    telegram: () => telegramBlocker(p, ref.channelId, [blocksOf(campaign)], urls),
+  }[channel]()
   if (blocker) throw new EmailCampaignError("INVALID_STATE", blocker)
   if (at !== undefined && (at <= now || at > now + MAX_AHEAD_MS))
     throw new EmailCampaignError("INVALID_INPUT", "choose a time within the next year")
@@ -49,20 +68,8 @@ export async function queueCampaign(
     now,
     channel,
   })
-  if (recipientCount === 0 && channel === "whatsapp")
-    throw new EmailCampaignError(
-      "INVALID_STATE",
-      groupId === null
-        ? "no customer of this shop agreed to messages on WhatsApp"
-        : "nobody in this customer group agreed to messages on WhatsApp",
-    )
   if (recipientCount === 0)
-    throw new EmailCampaignError(
-      "INVALID_STATE",
-      groupId === null
-        ? "no customer of this shop agreed to marketing mail"
-        : "nobody in this customer group agreed to marketing mail",
-    )
+    throw new EmailCampaignError("INVALID_STATE", NOBODY[channel][groupId === null ? 0 : 1])
 
   const draft = sql`EXISTS (SELECT 1 FROM ${emailCampaigns}
     WHERE ${emailCampaigns.id} = ${campaign.id} AND ${emailCampaigns.status} = 'draft')`

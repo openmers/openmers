@@ -139,6 +139,7 @@ describe("migrations", () => {
       "0121_message-templates.sql",
       "0122_whatsapp.sql",
       "0123_whatsapp-cloud.sql",
+      "0124_telegram.sql",
     ])
   })
 

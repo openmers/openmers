@@ -2,9 +2,17 @@ import { emailCampaigns } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
 import type { JobHandler, JobHandlers } from "../../jobs/types"
 import { sqlStatement } from "../../platform"
-import { fillNames, renderBlocks, renderChat, sampleScene, shopScene } from "../messages"
+import {
+  fillNames,
+  renderBlocks,
+  renderChat,
+  renderTelegram,
+  sampleScene,
+  shopScene,
+} from "../messages"
 import { type DeliveryOptions, marketingMailBlocker, safeError, sendMarketingMail } from "../notify"
 import { enqueueStatement } from "../outbox"
+import { sendTelegramOnce, sendTelegramTest } from "../telegram"
 import { sendWhatsappOnce, sendWhatsappTest } from "../whatsapp"
 import { alreadyMailed, mailOnce } from "./mailOnce"
 import { blocksOf, EMAIL_CAMPAIGN_SEND_EVENT, loadCampaign } from "./read"
@@ -98,9 +106,21 @@ const sendOne =
       trigger: "",
       about: null,
     }
+    const { channelId } = campaign
+    const links = { urls: delivery.urls, campaign: campaign.name }
+    if (campaign.channel === "telegram") {
+      await sendTelegramOnce(p, {
+        job,
+        channelId,
+        now,
+        chatId: customer.chat ?? "",
+        message: await renderTelegram(p, blocksOf(campaign), scene, links),
+        onSent: count("sent_count"),
+        onBlocked: count("skipped_count"),
+      })
+      return
+    }
     if (campaign.channel === "whatsapp") {
-      const { channelId } = campaign
-      const links = { urls: delivery.urls, campaign: campaign.name }
       await sendWhatsappOnce(p, {
         job,
         channelId,
@@ -145,6 +165,8 @@ export async function sendCampaignTest(
   const recipient = to.email
   if (campaign.channel === "whatsapp")
     return sendWhatsappTest(p, ref.channelId, to.phone, blocksOf(campaign), delivery.urls)
+  if (campaign.channel === "telegram")
+    return sendTelegramTest(p, ref.channelId, blocksOf(campaign), delivery.urls)
   const blocker = await marketingMailBlocker(p, ref.channelId, delivery)
   if (blocker) throw new EmailCampaignError("INVALID_STATE", blocker)
   const scene = await sampleScene(p, ref.channelId)

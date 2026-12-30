@@ -20,6 +20,7 @@ import { backInStockErasureStatement } from "../../backInStock"
 import { ANONYMOUS_REVIEWER, reviewAnonymizeStatement } from "../../reviews"
 import { auditActorOf } from "../account/auditActor"
 import { automationErasureStatements } from "../automationTraces"
+import { telegramErasureStatement } from "../consents/telegram"
 import { whatsappErasureStatement } from "../consents/whatsapp"
 import { CustomerError } from "../types"
 import { cartErasureStatements, orderLinkErasureStatement } from "./anonymizeCarts"
@@ -207,6 +208,7 @@ export async function anonymizeCustomer(
       .toSQL(),
     ...automationErasureStatements(db, row.id, erased),
     whatsappErasureStatement(db, row.id, erased),
+    telegramErasureStatement(db, row.id, erased),
     reviewAnonymizeStatement(db, row.id, erased),
     // Comments carry no customer link, only the address the author typed.
     db

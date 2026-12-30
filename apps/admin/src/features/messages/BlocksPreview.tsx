@@ -23,7 +23,7 @@ export function BlocksPreview({
     placeholderData: keepPreviousData,
     // Meta decides within minutes, sometimes within a day.
     refetchInterval: ({ state }) =>
-      state.data?.chat?.approval.state === "pending" ? 30_000 : false,
+      state.data?.chat?.approval?.state === "pending" ? 30_000 : false,
   })
   return (
     <section aria-label={m.wa_preview()} className={cn(rowCardClass, "flex flex-col")}>
@@ -72,7 +72,7 @@ export function BlocksPreview({
   )
 }
 
-/** `*bold*` as WhatsApp shows it. */
+/** `*bold*` as WhatsApp and Telegram show it. */
 function ChatText({ text }: { text: string }) {
   return text.split(/\*([^*\n]+)\*/).map((part, index) =>
     // Every second part stood between two stars; the text has no other order than its own.

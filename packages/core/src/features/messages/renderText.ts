@@ -29,10 +29,10 @@ export type ChatMessage = {
 }
 
 /** Full address of a link; one into the shop says where its visitor came from. */
-function fullLink(raw: string, origin: string): URL | null {
+export function fullLink(raw: string, origin: string, source = "whatsapp"): URL | null {
   const url = URL.canParse(raw, origin || undefined) ? new URL(raw, origin || undefined) : null
   if (url && url.origin === origin && !url.searchParams.has("utm_source"))
-    url.searchParams.set("utm_source", "whatsapp")
+    url.searchParams.set("utm_source", source)
   return url
 }
 

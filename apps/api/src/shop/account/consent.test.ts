@@ -32,7 +32,7 @@ describe("shop account consent", () => {
     const h = await commerceHarness(closers)
     const c = await signedIn(h, "w@example.com")
     const get = async () => (await c.call("shop/account/consent/get")).json
-    expect(await get()).toEqual({ marketingEmail: false, whatsapp: null })
+    expect(await get()).toEqual({ marketingEmail: false, whatsapp: null, telegram: null })
     h.run(
       `INSERT INTO whatsapp_accounts
         (channel_id, phone_id, account_id, app_id, phone, hears, created_at, updated_at)
@@ -47,6 +47,24 @@ describe("shop account consent", () => {
     expect(
       (await h.client().call("shop/account/consent/setWhatsapp", { granted: false })).status,
     ).toBe(401)
+  })
+
+  it("turns Telegram off for the session customer only", async () => {
+    const h = await commerceHarness(closers)
+    expect((await h.client().call("shop/account/consent/stopTelegram")).status).toBe(401)
+    const c = await signedIn(h, "t@example.com")
+    h.run(
+      `INSERT INTO telegram_bots (channel_id, bot_id, username, name, created_at, updated_at)
+       SELECT id, '7', 'shop_bot', 'Shop', 1, 1 FROM channels`,
+    )
+    h.run(
+      `INSERT INTO telegram_consents (customer_id, bot_id, chat_id, granted, source, created_at)
+       SELECT id, '7', '1001', 1, 'account', 1 FROM customers`,
+    )
+    expect((await c.call("shop/account/consent/stopTelegram")).status).toBe(200)
+    expect(h.one<string>("SELECT group_concat(granted || source) FROM telegram_consents")).toBe(
+      "1account,0account",
+    )
   })
 
   it("unsubscribe answers ok for every token and withdraws only a valid one", async () => {

@@ -3,28 +3,10 @@ import { and, eq } from "drizzle-orm"
 import { z } from "zod"
 import { hmacHex } from "../apps"
 import { type CustomersCtx, withdrawWhatsapp } from "../customers"
+import { saysStop } from "../messages"
 import { constantTimeEqual } from "../secrets"
 import { verifyToken, whatsappAppSecret, whatsappRow } from "./connection"
 import type { WhatsappPlatform } from "./types"
-
-/** Case, accents and punctuation aside. */
-const plain = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replaceAll("ı", "i")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim()
-
-const STOP = new Set(
-  "STOP,UNSUBSCRIBE,CANCEL,END,QUIT,DUR,DURDUR,İPTAL,RET,ÇIK,إيقاف,إلغاء,توقف"
-    .split(",")
-    .map(plain),
-)
-
-/** The whole answer has to be such a word, so "do not stop now" changes nothing. */
-export const saysStop = (text: string) => STOP.has(plain(text))
 
 const report = z.object({
   entry: z.array(

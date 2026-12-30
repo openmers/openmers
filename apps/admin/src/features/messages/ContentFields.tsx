@@ -3,10 +3,10 @@ import { Container } from "@openmers/ui"
 import { m } from "../../paraglide/messages.js"
 import { TextField } from "./BlockFields"
 import { BlockList, type EditedBlock, edited } from "./BlockList"
-import { ChannelField } from "./ChannelField"
+import { ChannelField, type MessageChannel } from "./ChannelField"
 
 export type SavedContent = {
-  channel: "email" | "whatsapp"
+  channel: MessageChannel
   subject: string
   previewText: string
   blocks: MessageBlock[]

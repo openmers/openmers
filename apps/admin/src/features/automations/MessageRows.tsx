@@ -1,9 +1,8 @@
 import { unfinishedBlock } from "@openmers/contract/messageBlocks"
 import { StatusBadge, Switch } from "@openmers/ui"
-import { Mail, MessageCircle } from "@openmers/ui/icons"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { m } from "../../paraglide/messages.js"
-import { messageTitle } from "../messages/ChannelField"
+import { channelIcon, messageTitle } from "../messages/ChannelField"
 import type { useAutomationUpdate } from "./AutomationPage"
 import { rateText, salesText } from "./FiguresBar"
 import { type Automation, conditionText, waitText } from "./triggers"
@@ -29,7 +28,7 @@ export function MessageRows({
         return (
           <LinkRow
             key={id}
-            icon={channel === "whatsapp" ? MessageCircle : Mail}
+            icon={channelIcon[channel]}
             link={{
               to: "/automations/$automationId/$messageId",
               params: { automationId, messageId: id },

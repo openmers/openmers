@@ -20,7 +20,7 @@ No input.
   items: {
     id: string
     name: string // up to 120 characters
-    channel: "email" | "whatsapp"
+    channel: "email" | "whatsapp" | "telegram"
     subject: string // up to 200 characters
     previewText: string // up to 200 characters
     blocks: {
@@ -63,6 +63,7 @@ No input.
     updatedAt: number
   }[]
   whatsapp: boolean
+  telegram: boolean
 }
 ```
 
@@ -86,7 +87,7 @@ Read one message template.
 {
   id: string
   name: string // up to 120 characters
-  channel: "email" | "whatsapp"
+  channel: "email" | "whatsapp" | "telegram"
   subject: string // up to 200 characters
   previewText: string // up to 200 characters
   blocks: {
@@ -141,7 +142,7 @@ Keep a message as a template for campaigns and automations; nothing is sent.
 ```ts
 {
   name: string // up to 120 characters
-  channel: "email" | "whatsapp"
+  channel: "email" | "whatsapp" | "telegram"
   subject: string // up to 200 characters
   previewText: string // up to 200 characters
   blocks: {
@@ -322,7 +323,7 @@ Delete a message template; messages made from it stay.
   } | {
     type: "divider"
   }[] // up to 40
-  channel?: "email" | "whatsapp"
+  channel?: "email" | "whatsapp" | "telegram"
 }
 ```
 
@@ -340,7 +341,7 @@ Delete a message template; messages made from it stay.
     approval: {
       state: "none" | "pending" | "approved" | "rejected" | "paused"
       reason: string | null
-    }
+    } | null
   } | null
 }
 ```

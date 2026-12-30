@@ -162,7 +162,7 @@ export async function resolveChannel(
   return row ? toResolved(row) : null
 }
 
-function decodeEntities(text: string): string {
+export function decodeEntities(text: string): string {
   return (
     text
       .replace(/&nbsp;/gi, " ")

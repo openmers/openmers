@@ -39,6 +39,8 @@ export const adminMessageTemplates = {
         items: z.array(messageTemplateSchema),
         /** The shop has a WhatsApp number, so messages can go there too. */
         whatsapp: z.boolean(),
+        /** The same for a bot on Telegram. */
+        telegram: z.boolean(),
       }),
     ),
   get: adminProcedure("customers:read")
@@ -82,7 +84,7 @@ export const adminMessageTemplates = {
     .output(
       z.object({
         html: z.string(),
-        /** For WhatsApp: one text with at most one picture and two buttons. */
+        /** For WhatsApp and Telegram: one text with at most one picture, and buttons. */
         chat: z
           .object({
             text: z.string(),
@@ -90,9 +92,10 @@ export const adminMessageTemplates = {
             footer: z.string(),
             image: z.string().nullable(),
             buttons: z.array(z.string()),
-            /** What WhatsApp would refuse about it. */
+            /** What WhatsApp or Telegram would refuse about it. */
             problem: z.string().nullable(),
-            approval: whatsappApprovalSchema,
+            /** Telegram asks for none. */
+            approval: whatsappApprovalSchema.nullable(),
           })
           .nullable(),
       }),

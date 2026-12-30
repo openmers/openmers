@@ -52,6 +52,7 @@ export function ApprovalBar({
         {serverText(problem) ?? problem}
       </Alert>
     )
+  if (!approval) return null
   const { state, reason } = approval
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">

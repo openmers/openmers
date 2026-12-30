@@ -1,4 +1,5 @@
 import type { Scene } from "../scene"
+import { FAKE_BOT_KEY } from "../telegramServer"
 import { FAKE_KEYS } from "../whatsappServer"
 
 /** Tasks of the pages about orders, customers and marketing. */
@@ -131,6 +132,16 @@ export const sales: Scene[] = [
     film: async ({ page, cam, button, id, t }) => {
       for (const [name, value] of Object.entries(FAKE_KEYS))
         await cam.type(id(`whatsapp-${name}`), value)
+      await cam.click(button("wa_connect"), 1500)
+      await page.getByText(t("wa_on"), { exact: true }).waitFor()
+      await cam.still(button("wa_disconnect"))
+    },
+  },
+  {
+    id: "telegram",
+    from: "/settings/telegram",
+    film: async ({ page, cam, button, id, t }) => {
+      await cam.type(id("telegram-token"), FAKE_BOT_KEY)
       await cam.click(button("wa_connect"), 1500)
       await page.getByText(t("wa_on"), { exact: true }).waitFor()
       await cam.still(button("wa_disconnect"))

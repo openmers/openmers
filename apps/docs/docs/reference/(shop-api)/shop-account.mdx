@@ -309,6 +309,12 @@ No input.
     source: string
     createdAt: number
   }[]
+  telegramConsents: {
+    chatId: string
+    granted: boolean
+    source: string
+    createdAt: number
+  }[]
   favourites: {
     productId: string
     variantId: string | null
@@ -714,6 +720,10 @@ No input.
     granted: boolean
     phone: string
   } | null
+  telegram: {
+    granted: boolean
+    url: string
+  } | null
 }
 ```
 
@@ -762,6 +772,16 @@ Turns messages on WhatsApp on or off; turning them on needs a number with its co
   phone: string
 }
 ```
+
+## account.consent.stopTelegram
+
+Turns messages on Telegram off; the customer turns them on in the shop's bot, whose address `consent.get` returns.
+
+`POST /rpc/shop/account/consent/stopTelegram`
+
+No input.
+
+**Answer**: Same as [`account.auth.signUp`](#accountauthsignup)
 
 ## account.consent.unsubscribe
 

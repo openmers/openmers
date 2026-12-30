@@ -26,7 +26,7 @@ List the shop's marketing e-mail campaigns with how many were sent.
   items: {
     publicId: string
     name: string
-    channel: "email" | "whatsapp"
+    channel: "email" | "whatsapp" | "telegram"
     subject: string
     previewText: string
     blocks: {
@@ -102,7 +102,7 @@ Read one e-mail campaign and its delivery counts.
 {
   publicId: string
   name: string
-  channel: "email" | "whatsapp"
+  channel: "email" | "whatsapp" | "telegram"
   subject: string
   previewText: string
   blocks: {
@@ -159,7 +159,7 @@ Read one e-mail campaign and its delivery counts.
 
 ## campaigns.create
 
-Write a marketing campaign for e-mail or WhatsApp (`channel`) as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.
+Write a marketing campaign for e-mail, WhatsApp or Telegram (`channel`) as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.
 
 `POST /rpc/admin/campaigns/create` Permission: `customers:write`
 
@@ -206,7 +206,7 @@ Write a marketing campaign for e-mail or WhatsApp (`channel`) as a draft; nothin
   } | {
     type: "divider"
   }[] // up to 40
-  channel?: "email" | "whatsapp"
+  channel?: "email" | "whatsapp" | "telegram"
   group?: string | null
 }
 ```
@@ -341,7 +341,7 @@ How many customers a marketing e-mail to a customer group (null: everybody who a
 ```ts
 {
   group: string | null
-  channel?: "email" | "whatsapp"
+  channel?: "email" | "whatsapp" | "telegram"
 }
 ```
 
@@ -349,7 +349,7 @@ How many customers a marketing e-mail to a customer group (null: everybody who a
 
 ## campaigns.testSend
 
-Send the campaign to the signed-in admin only, to see how it looks; one on WhatsApp goes to `phone`, a number the admin named as their own.
+Send the campaign to the signed-in admin only, to see how it looks; one on WhatsApp goes to `phone`, a number the admin named as their own, and one on Telegram to the tester chosen under Settings → Telegram.
 
 `POST /rpc/admin/campaigns/testSend` Permission: `customers:write`
 
@@ -393,7 +393,7 @@ Send the campaign to its customers who agreed to marketing on its channel, now o
   campaign: {
     publicId: string
     name: string
-    channel: "email" | "whatsapp"
+    channel: "email" | "whatsapp" | "telegram"
     subject: string
     previewText: string
     blocks: {

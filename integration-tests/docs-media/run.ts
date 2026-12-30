@@ -21,6 +21,7 @@ import { Camera } from "./camera"
 import { type Lang, openDemoShop } from "./demo"
 import type { Scene, Stage } from "./scene"
 import { scenes } from "./scenes"
+import { withTelegram } from "./telegramServer"
 import { withWhatsapp } from "./whatsappServer"
 
 const root = join(import.meta.dirname, "../..")
@@ -60,7 +61,7 @@ const at = (name: string) => ({ database: join(dir, `${name}.sqlite`), files: jo
 function start(name: string) {
   const { database, files } = at(name)
   return startNode(
-    withWhatsapp(withAppStore(createOutside())).outside,
+    withTelegram(withWhatsapp(withAppStore(createOutside())).outside).outside,
     { ...settings, OPENMERS_STORAGE_DIR: files },
     database,
   )

@@ -148,6 +148,7 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
     ...(may("settings:read") ? [read(admin.reviews.settings.get.queryOptions())] : []),
   ],
   "/settings/notifications": () => [read(admin.notifications.list.queryOptions())],
+  "/settings/telegram": () => [read(admin.telegram.status.queryOptions())],
   "/settings/whatsapp": () => [read(admin.whatsapp.status.queryOptions())],
 }
 

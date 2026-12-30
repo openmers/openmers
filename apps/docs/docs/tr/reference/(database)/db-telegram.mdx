@@ -1,0 +1,57 @@
+---
+title: "Tablolar: Telegram"
+description: "telegram_bots, telegram_consents, telegram_sends"
+sidebar:
+  label: "Telegram"
+---
+
+## telegram_bots
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `bot_id` | text |  |  |
+| `username` | text |  |  |
+| `name` | text |  |  |
+| `test_chat` | text | boş olabilir |  |
+| `test_name` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `telegram_bots_bot_uq`: `bot_id` (tek)
+
+## telegram_consents
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `customer_id` | integer | → `customers.id` |  |
+| `bot_id` | text |  |  |
+| `chat_id` | text |  |  |
+| `granted` | integer |  |  |
+| `source` | text |  | `account`, `admin`, `reply` |
+| `reason` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `telegram_consents_customer_idx`: `customer_id`, `bot_id`, `id`
+- `telegram_consents_chat_idx`: `bot_id`, `chat_id`
+
+## telegram_sends
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `channel_id` | integer |  |  |
+| `outbox_public_id` | text |  |  |
+| `status` | text |  | `sent`, `failed`, `blocked` |
+| `error` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `telegram_sends_outbox_uq`: `outbox_public_id` (tek)
+- `telegram_sends_channel_idx`: `channel_id`, `created_at`

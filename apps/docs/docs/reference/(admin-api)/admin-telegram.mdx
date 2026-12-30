@@ -1,0 +1,59 @@
+---
+title: "Admin API: Telegram"
+description: "Calls of the Admin API under telegram, with permission, input and answer."
+sidebar:
+  label: "Telegram"
+---
+
+## telegram.status
+
+Whether the shop is connected to Telegram, with which bot, and how many customers get messages there. Connecting is done by the admin on the page /settings/telegram.
+
+`POST /rpc/admin/telegram/status` Permission: `settings:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  state: "off" | "on" | "error"
+  username: string | null
+  name: string | null
+  subscribers: number
+  tester: string | null
+  testUrl: string | null
+  problem: string | null
+  failure: string | null
+}
+```
+
+## telegram.connect
+
+`POST /rpc/admin/telegram/connect` Permission: `settings:write`
+
+**Input**
+
+```ts
+{
+  token: string // up to 200 characters
+}
+```
+
+**Answer**: Same as [`telegram.status`](#telegramstatus)
+
+## telegram.disconnect
+
+Forget the shop's Telegram bot and its key; campaigns and automations on Telegram stop going out.
+
+`POST /rpc/admin/telegram/disconnect` Permission: `settings:write`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```
