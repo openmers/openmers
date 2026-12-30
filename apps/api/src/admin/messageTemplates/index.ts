@@ -8,6 +8,7 @@ import {
   hasWhatsappConnection,
   listMessageTemplates,
   type MessageTemplatesCtx,
+  previewSms,
   previewWhatsapp,
   renderMail,
   updateMessageTemplate,
@@ -16,6 +17,7 @@ import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { deliveryOf } from "../campaigns/delivery"
+import { readySmsApp } from "../storeApps/sms"
 
 const shape = contract.admin.messageTemplates
 const get = fromContract(shape.get)
@@ -37,11 +39,12 @@ const ctxOf = ({ platform, now, ctx }: RpcEnv["Variables"]["rpc"]): MessageTempl
 export const messageTemplatesRoutes = new Hono<RpcEnv>()
   .post("/list", guardOf(shape.list), async (c) => {
     const { platform, ctx } = c.var.rpc
-    const [items, whatsapp] = await Promise.all([
+    const [items, whatsapp, smsApp] = await Promise.all([
       listMessageTemplates(platform, ctx.channel.id),
       hasWhatsappConnection(platform, ctx.channel.id),
+      readySmsApp(platform),
     ])
-    return c.json({ items, whatsapp }, 200)
+    return c.json({ items, whatsapp, sms: smsApp !== null }, 200)
   })
   .post("/get", get.guard, get.input, async (c) => {
     const { platform, ctx } = c.var.rpc
@@ -68,9 +71,15 @@ export const messageTemplatesRoutes = new Hono<RpcEnv>()
     const { platform, now, ctx } = c.var.rpc
     const { channel } = c.req.valid("json")
     const blocks = checkedBlocks(c.req.valid("json").blocks)
-    const { urls } = deliveryOf(c.var.rpc)
+    const delivery = deliveryOf(c.var.rpc)
+    const { urls } = delivery
     const { id } = ctx.channel
-    return channel === "whatsapp"
-      ? c.json({ html: "", chat: await previewWhatsapp(platform, id, blocks, urls, now) }, 200)
-      : c.json({ html: await renderMail(platform, id, blocks, urls), chat: null }, 200)
+    const none = { html: "", chat: null, sms: null }
+    if (channel === "whatsapp") {
+      const chat = await previewWhatsapp(platform, id, blocks, urls, now)
+      return c.json({ ...none, chat }, 200)
+    }
+    if (channel === "sms")
+      return c.json({ ...none, sms: await previewSms(platform, id, blocks, delivery) }, 200)
+    return c.json({ ...none, html: await renderMail(platform, id, blocks, urls) }, 200)
   })

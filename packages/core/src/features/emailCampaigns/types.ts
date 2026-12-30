@@ -78,10 +78,8 @@ export function validateCampaignFields(input: Partial<CampaignFields>): Partial<
 }
 
 export type EmailCampaignPlatform = Pick<Platform, "atomic" | "db">
-export type CampaignSendPlatform = Pick<
-  Platform,
-  "atomic" | "batch" | "db" | "storage" | "secrets" | "outside"
->
+/** All of it: an app that sends SMS runs on it. */
+export type CampaignSendPlatform = Platform
 
 /** A campaign is only found in its own sales channel. */
 export type CampaignRef = { channelId: number; publicId: string }

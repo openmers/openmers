@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
+import { Mail, MessageCircle, MessageSquareText } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { useId } from "react"
 import { m } from "../../paraglide/messages.js"
@@ -15,11 +16,17 @@ import { useStarts } from "./starts"
 
 export type MessageChannel = SavedContent["channel"]
 
-/** What a message is called in lists: its subject, or that it is one for WhatsApp. */
+/** What a message is called in lists: its subject, or the way it goes. */
 export const messageTitle = ({ channel, subject }: Pick<SavedContent, "channel" | "subject">) =>
-  channel === "whatsapp" ? m.wa_message() : subject || m.no_subject_yet()
+  channel === "email"
+    ? subject || m.no_subject_yet()
+    : channel === "sms"
+      ? m.sms_message()
+      : m.wa_message()
 
-/** Whether a message goes out by e-mail or on WhatsApp. */
+export const CHANNEL_ICONS = { email: Mail, whatsapp: MessageCircle, sms: MessageSquareText }
+
+/** Whether a message goes out by e-mail, on WhatsApp or by SMS. */
 export function ChannelField({
   value,
   onChange,
@@ -28,7 +35,7 @@ export function ChannelField({
   onChange: (value: MessageChannel) => void
 }) {
   const id = useId()
-  const { whatsapp } = useStarts()
+  const { whatsapp, sms } = useStarts()
   return (
     <div className="flex flex-col gap-1">
       <Label htmlFor={id}>{m.wa_channel()}</Label>
@@ -41,12 +48,22 @@ export function ChannelField({
           <SelectItem value="whatsapp" disabled={!whatsapp}>
             WhatsApp
           </SelectItem>
+          <SelectItem value="sms" disabled={!sms}>
+            SMS
+          </SelectItem>
         </SelectContent>
       </Select>
       {whatsapp ? null : (
         <Hint>
           <Link to="/settings/whatsapp" className="underline underline-offset-4">
             {m.wa_connect_first()}
+          </Link>
+        </Hint>
+      )}
+      {sms ? null : (
+        <Hint>
+          <Link to="/settings/apps/store" className="underline underline-offset-4">
+            {m.sms_connect_first()}
           </Link>
         </Hint>
       )}

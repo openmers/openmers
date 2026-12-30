@@ -1,5 +1,5 @@
 import { groupIdOf } from "../emailCampaigns"
-import { checkedBlocks, whyNotReady } from "../messages"
+import { checkedBlocks, smsBlocker, whyNotReady } from "../messages"
 import { marketingMailBlocker } from "../notify"
 import { whatsappBlocker } from "../whatsapp"
 import {
@@ -59,6 +59,14 @@ export async function assertReady(
         channelId,
         active.filter((one) => one.channel === "whatsapp").map((one) => one.blocks),
         { urls: delivery.urls, now: ctx.now, mayWait: true },
+      ))) ||
+    (uses("sms") &&
+      (await smsBlocker(
+        p,
+        channelId,
+        active.filter((one) => one.channel === "sms").map((one) => one.blocks),
+        delivery,
+        ctx.now,
       )))
   if (blocker) refuse(blocker)
 }

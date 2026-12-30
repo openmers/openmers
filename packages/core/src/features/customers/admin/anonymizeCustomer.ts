@@ -20,7 +20,7 @@ import { backInStockErasureStatement } from "../../backInStock"
 import { ANONYMOUS_REVIEWER, reviewAnonymizeStatement } from "../../reviews"
 import { auditActorOf } from "../account/auditActor"
 import { automationErasureStatements } from "../automationTraces"
-import { whatsappErasureStatement } from "../consents/whatsapp"
+import { phoneErasureStatement } from "../consents/phone"
 import { CustomerError } from "../types"
 import { cartErasureStatements, orderLinkErasureStatement } from "./anonymizeCarts"
 import { identityErasureStatements } from "./anonymizeIdentity"
@@ -206,7 +206,7 @@ export async function anonymizeCustomer(
       .where(gate(eq(wishlistItems.customerId, row.id)))
       .toSQL(),
     ...automationErasureStatements(db, row.id, erased),
-    whatsappErasureStatement(db, row.id, erased),
+    phoneErasureStatement(db, row.id, erased),
     reviewAnonymizeStatement(db, row.id, erased),
     // Comments carry no customer link, only the address the author typed.
     db

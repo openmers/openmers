@@ -2,7 +2,7 @@ import type { MessageBlock } from "@openmers/contract/messageBlocks"
 import { ANONYMOUS_ACTOR } from "../../../ctx"
 import { hmacHex } from "../../apps"
 import { automationSetup } from "../../automations/__testing__/setup"
-import { recordWhatsappConsent } from "../../customers"
+import { recordPhoneConsent } from "../../customers"
 import { NOW, one } from "../../notify/__testing__/notifyHarness"
 import { connectWhatsapp, receiveWhatsapp, submitWhatsapp, type WhatsappKeys } from "../index"
 import { FAKE_KEYS, fakeMeta } from "./fakeMeta"
@@ -26,9 +26,9 @@ export async function whatsappSetup(getDb: Parameters<typeof automationSetup>[0]
     connectWhatsapp(ctx, { ...FAKE_KEYS, ...keys, shopUrl: "https://shop.example" })
   const submit = (blocks: readonly MessageBlock[]) => submitWhatsapp(ctx, blocks, t.delivery.urls)
   const agree = (n: number, now = NOW, granted = true) =>
-    recordWhatsappConsent(
+    recordPhoneConsent(
       { platform, now, requestId: "" },
-      { customerId: id(n), granted, phone: numberOf(n), source: "account" },
+      { channel: "whatsapp", customerId: id(n), granted, phone: numberOf(n), source: "account" },
     )
   const hook = () => String(meta.state.hook?.override_callback_uri.split("/").at(-1))
   /** Meta reports something about the number. */

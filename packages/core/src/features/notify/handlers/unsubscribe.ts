@@ -9,7 +9,10 @@ import type { NotificationLang } from "../types"
 import { type SiteUrls, shopLink } from "./links"
 
 /** Structural slice of the customers feature's unsubscribe signer; notify does not import it. */
-export type UnsubscribeTokenSigner = { sign(email: string): Promise<string> }
+export type UnsubscribeTokenSigner = {
+  sign(email: string): Promise<string>
+  signCustomer(publicId: string): Promise<string>
+}
 
 /** Storefront page that confirms the token and accepts the one-click POST. */
 export const UNSUBSCRIBE_PATH = "/unsubscribe"

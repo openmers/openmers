@@ -304,6 +304,7 @@ Girdi yok.
     viewedAt: number
   }[]
   whatsappConsents: {
+    channel: string
     phone: string
     granted: boolean
     source: string
@@ -714,6 +715,10 @@ Girdi yok.
     granted: boolean
     phone: string
   } | null
+  sms: {
+    granted: boolean
+    phone: string
+  } | null
 }
 ```
 
@@ -762,6 +767,23 @@ WhatsApp mesajlarını açar veya kapatır. Açmak için ülke kodlu numara gere
   phone: string
 }
 ```
+
+## account.consent.setSms
+
+SMS ile haberleri açar veya kapatır. Açmak için ülke kodlu numara gerekir.
+
+`POST /rpc/shop/account/consent/setSms`
+
+**Girdi**
+
+```ts
+{
+  granted: boolean
+  phone?: string // up to 30 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`account.consent.setWhatsapp`](#accountconsentsetwhatsapp)
 
 ## account.consent.unsubscribe
 

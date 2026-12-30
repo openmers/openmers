@@ -79,6 +79,12 @@ export {
 } from "./service"
 export { sendOrderLink } from "./shop/sendOrderLink"
 export {
+  marketingSmsBlocker,
+  sendMarketingSms,
+  smsOnce,
+  stopLink,
+} from "./sms/marketingSms"
+export {
   type AlertAdminData,
   type AlertAdminSource,
   alertAdminDataSchema,

@@ -70,7 +70,7 @@ export const smsSource =
     const key = await readySmsApp(platform)
     if (key) {
       const where = { platform, now, channelId, commerce }
-      return { send: (message) => sendThrough(key, message, where) }
+      return { send: (message) => sendThrough(key, message, where), marketing: true }
     }
     if (!module) return null
     return { send: (message) => module.sms.send({ ...message, from: module.smsFrom }) }

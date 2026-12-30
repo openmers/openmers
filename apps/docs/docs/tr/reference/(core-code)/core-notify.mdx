@@ -237,6 +237,14 @@ Why the shop cannot send marketing mail at all, in words for the admin; `null` w
 function marketingMailBlocker(p: P, salesChannelId: number, options: DeliveryOptions): Promise<string | null>;
 ```
 
+### marketingSmsBlocker
+
+Why marketing by SMS cannot go out, in words for the admin; null when it can.
+
+```ts
+function marketingSmsBlocker(p: P, channelId: number, now: number, delivery: DeliveryOptions): Promise<string | null>;
+```
+
 ### maskRecipient
 
 ```ts
@@ -393,6 +401,14 @@ function sendMarketingMail(p: P, mail: MarketingMail, options: DeliveryOptions):
 }>;
 ```
 
+### sendMarketingSms
+
+```ts
+function sendMarketingSms(p: P, { channelId, phone, text, now, id }: MarketingSms & {
+  id: string;
+}, delivery: DeliveryOptions): Promise<SmsSendResult>;
+```
+
 ### sendOrderLink
 
 Mails the link of an order to its own buyer when number and e-mail belong together. It tells the caller nothing, so nobody can find out who ordered here; the address typed is never written to.
@@ -454,6 +470,27 @@ A page of the shop, or `null` when the channel has no known address.
 
 ```ts
 function shopLink(p: Pick<Platform, "db">, urls: SiteUrls, channelId: number, path: string): Promise<URL | null>;
+```
+
+### smsOnce
+
+One marketing SMS for one outbox job: sent, logged and counted; a failure is logged and retried.
+
+```ts
+function smsOnce(p: P, sms: MarketingSms & {
+  job: Pick<OutboxJob, "publicId">;
+  onSent: AtomicStatement;
+  /** Written instead when the number never gets it. */
+  onRefused?: AtomicStatement;
+}, delivery: DeliveryOptions): Promise<void>;
+```
+
+### stopLink
+
+The link that ends these messages, as short as it can be.
+
+```ts
+function stopLink(p: Pick<Platform, "db">, channelId: number, customer: string, { unsubscribe, urls }: DeliveryOptions): Promise<string | null>;
 ```
 
 ### stopMailService
@@ -1765,6 +1802,8 @@ type DeliveryOptions = {
   confirm?: EmailConfirmSigner;
   /** Configured addresses the links in a mail are built on. */
   urls?: SiteUrls;
+  /** Who sends text messages. */
+  sms?: SmsSource;
 };
 ```
 
@@ -2248,6 +2287,8 @@ A provider that knows its sender name.
 ```ts
 type SmsSender = {
   send: (message: Omit<SmsMessage, "from">) => Promise<SmsSendResult>;
+  /** It tells advertising apart, so campaigns may go through it. */
+  marketing?: true;
 };
 ```
 

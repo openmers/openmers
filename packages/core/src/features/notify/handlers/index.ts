@@ -11,7 +11,7 @@ import {
 import { ensureAgreement } from "../../documents"
 import { EMAIL_CONFIRM_EVENT } from "../../emailConfirm"
 import { PAYMENT_DUE_EVENT } from "../../orders/due/remindDuePayments"
-import { deliverSms, type SmsOptions } from "../sms/deliverSms"
+import { deliverSms } from "../sms/deliverSms"
 import { withOrderSms } from "../sms/orderSms"
 import type { SmsType } from "../sms/texts"
 import { createBackInStockHandler } from "./backInStock"
@@ -61,7 +61,7 @@ const createOrderPlacedFanout = (urls: SiteUrls, onNewOrder?: JobHandler): JobHa
  */
 export function createNotifyHandlers(
   /** `onNewOrder` tells the owner in another way than by mail. */
-  options: DeliveryOptions & SmsOptions & { onNewOrder?: JobHandler } = {},
+  options: DeliveryOptions & { onNewOrder?: JobHandler } = {},
 ): JobHandlers {
   const urls = options.urls ?? {}
   const deliver = createDeliveryHandler(options)

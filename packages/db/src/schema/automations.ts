@@ -24,7 +24,7 @@ export const automationTriggers = [
   "group_joined",
   "birthday",
 ] as const
-export const messageChannels = ["email", "whatsapp"] as const
+export const messageChannels = ["email", "whatsapp", "sms"] as const
 
 // Marketing messages that go out by themselves after something a customer did.
 export const automations = sqliteTable(

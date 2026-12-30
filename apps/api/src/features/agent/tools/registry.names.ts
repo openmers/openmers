@@ -143,6 +143,7 @@ export const EXPECTED_TOOL_NAMES = [
   "customers_saveAddress",
   "customers_setLegalHold",
   "customers_setMarketing",
+  "customers_setSms",
   "customers_setWhatsapp",
   "customers_tags_add",
   "customers_tags_bulk",

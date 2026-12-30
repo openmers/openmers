@@ -2,8 +2,8 @@ import { customerChannels, customers } from "@openmers/db"
 import { and, eq, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { type AccountAddress, listAccountAddresses } from "../account/getAccount"
+import { type PhoneConsent, phoneConsent } from "../consents/phone"
 import { type CurrentConsent, customerConsent } from "../consents/recordConsent"
-import { type WhatsappConsent, whatsappConsent } from "../consents/whatsapp"
 import { CustomerError } from "../types"
 
 export type CustomerRef = { customerPublicId: string; channelId: number }
@@ -59,7 +59,9 @@ export type CustomerContact = {
   /** Latest answer about marketing e-mail; `null` when it was never asked. */
   marketing: CurrentConsent | null
   /** The same about marketing on WhatsApp, with the number they gave. */
-  whatsapp: WhatsappConsent | null
+  whatsapp: PhoneConsent | null
+  /** The same about marketing by SMS. */
+  sms: PhoneConsent | null
   addresses: AccountAddress[]
 }
 
@@ -69,9 +71,10 @@ export async function getCustomerContact(
   ref: CustomerRef,
 ): Promise<CustomerContact> {
   const row = await find(p, ref)
-  const [marketing, whatsapp, book] = await Promise.all([
+  const [marketing, whatsapp, sms, book] = await Promise.all([
     customerConsent(p, row.id),
-    whatsappConsent(p, row.id),
+    phoneConsent(p, row.id, "whatsapp"),
+    phoneConsent(p, row.id, "sms"),
     listAccountAddresses(p, row.id),
   ])
   return {
@@ -83,6 +86,7 @@ export async function getCustomerContact(
     hasAccount: row.userId !== null,
     marketing,
     whatsapp,
+    sms,
     addresses: book?.items ?? [],
   }
 }

@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
-import { messageBlocksSchema, messageChannelSchema, whatsappNumber } from "../shared/messageBlocks"
+import { chatNumber, messageBlocksSchema, messageChannelSchema } from "../shared/messageBlocks"
 
 // Marketing messages that go out by themselves in the current sales channel after something a customer
 // did, only to customers who agreed to marketing. Back-in-stock alerts have their own settings.
@@ -26,7 +26,7 @@ const messageFields = {
   orderNumber: z.number().int().min(1).max(1_000).nullable(),
   /** Only while the customer has not ordered since it started. */
   unlessOrdered: z.boolean(),
-  /** Not shown on WhatsApp. */
+  /** Only an e-mail shows it. */
   subject: z.string().max(200),
   /** Shown after the subject in the list of a mail program. */
   previewText: z.string().max(200),
@@ -160,11 +160,9 @@ export const adminAutomations = {
       agentTool({
         risk: "external",
         summary:
-          "Send one saved message of an automation to the signed-in admin only, to see it; one on WhatsApp goes to `phone`, a number the admin named as their own.",
+          "Send one saved message of an automation to the signed-in admin only, to see it; one on WhatsApp or by SMS goes to `phone`, a number the admin named as their own.",
       }),
     )
-    .input(
-      refSchema.extend({ message: z.string().min(1).max(64), phone: whatsappNumber.optional() }),
-    )
+    .input(refSchema.extend({ message: z.string().min(1).max(64), phone: chatNumber.optional() }))
     .output(z.object({ status: z.enum(["sent", "failed"]), error: z.string().optional() })),
 }

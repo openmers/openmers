@@ -210,6 +210,12 @@ export const settings: Scene[] = [
       await cam.type(view.getByRole("textbox"), "0555 111 22 33")
       await cam.click(view.getByRole("button", { name: say("Send", "Gönder"), exact: true }), 1200)
       await cam.still(view.getByRole("button", { name: say("Send", "Gönder"), exact: true }))
+      // outside the film: what a campaign looks like
+      await page.goto(new URL("/admin/campaigns/new", page.url()).href)
+      await page.getByText(t("new_product"), { exact: true }).first().click()
+      await page.getByRole("combobox", { name: t("wa_channel") }).click()
+      await page.getByRole("option", { name: "SMS" }).click()
+      await cam.still(page.getByText(/SMS (for each|sayılır)/))
     },
   },
   {

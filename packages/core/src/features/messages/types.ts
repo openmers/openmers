@@ -12,7 +12,7 @@ export type MessageContent = {
   blocks: MessageBlock[]
 }
 
-const STATUS = { INVALID_INPUT: 400, NOT_FOUND: 404 } as const
+const STATUS = { INVALID_INPUT: 400, NOT_FOUND: 404, INVALID_STATE: 409 } as const
 registerDomainStatus(STATUS)
 
 export class MessageError extends DomainError<keyof typeof STATUS> {

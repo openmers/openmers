@@ -65,6 +65,7 @@ export {
   Megaphone,
   Menu,
   MessageCircle,
+  MessageSquareText,
   Minus,
   MousePointerClick,
   Newspaper,

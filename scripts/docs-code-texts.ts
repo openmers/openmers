@@ -57,7 +57,7 @@ export const CORE: Record<string, string> = {
   automations:
     "Automations | Otomasyonlar | Marketing messages that follow something a customer did. | Müşterinin bir davranışını izleyen pazarlama mesajları.",
   emailCampaigns:
-    "Message campaigns | Mesaj kampanyaları | Newsletters by e-mail or WhatsApp and their results. | E-posta veya WhatsApp ile giden bültenler ve sonuçları.",
+    "Message campaigns | Mesaj kampanyaları | Newsletters by e-mail, SMS or WhatsApp and their results. | E-posta, SMS veya WhatsApp ile giden bültenler ve sonuçları.",
   emailConfirm:
     "Newsletter confirmation | Bülten onayı | The link that confirms a subscription. | Aboneliği onaylayan bağlantı.",
   entitlements:

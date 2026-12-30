@@ -11,7 +11,7 @@ function form(entries: Record<string, string>): FormData {
 }
 
 type Fake = ReturnType<typeof vi.fn>
-function fakeClient(consent: { get: Fake; set: Fake; setWhatsapp?: Fake }) {
+function fakeClient(consent: { get: Fake; set: Fake; setWhatsapp?: Fake; setSms?: Fake }) {
   return { account: { consent } } as unknown as ShopClient
 }
 
@@ -44,6 +44,13 @@ describe("account marketing consent", () => {
     expect(await runSetConsent(form({ marketingEmail: "false" }), client, EN)).toBe(
       "/account?error=request_failed",
     )
+  })
+
+  it("saves the answer about SMS", async () => {
+    const [set, setSms] = [vi.fn(), vi.fn()]
+    const client = fakeClient({ get: vi.fn(), set, setSms })
+    await runSetConsent(form({ sms: "true", smsPhone: "+90 555 111 22 33" }), client, EN)
+    expect(setSms).toHaveBeenLastCalledWith({ granted: true, phone: "+905551112233" })
   })
 
   it("saves the WhatsApp answer only where it was asked, with a whole number", async () => {

@@ -71,6 +71,7 @@ const chosen = kept?.paymentMethod ?? (methods.length === 1 ? methods[0]?.code :
       wantsNews={Astro.props.wantsNews && Astro.props.marketingEmail !== true}
       confirmsNews={Astro.props.marketingEmail === null}
       whatsappTo={Astro.props.asksWhatsapp ? checkout.address.phone : ""}
+      smsTo={Astro.props.asksSms ? checkout.address.phone : ""}
     />
     {Astro.props.phoneCode && <CheckoutPhoneCode />}
     <Button type="submit" class="h-14 w-full text-base">{m.place_order()}</Button>

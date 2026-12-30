@@ -59,10 +59,21 @@ export {
   type SetCustomerStateInput,
   setCustomerState,
 } from "./admin/setCustomerState"
-export { setCustomerWhatsapp } from "./admin/setWhatsapp"
+export { setCustomerPhoneConsent } from "./admin/setPhoneConsent"
 export { applyBounce } from "./consents/applyBounce"
 export { applyComplaint } from "./consents/applyComplaint"
 export { agreeToMarketing, confirmEmail } from "./consents/confirmEmail"
+export {
+  agreedByPhone,
+  consentPhone,
+  MARKETING_SMS_CONSENT,
+  MARKETING_WHATSAPP_CONSENT,
+  type PhoneChannel,
+  type PhoneConsent,
+  phoneConsent,
+  recordPhoneConsent,
+  withdrawWhatsapp,
+} from "./consents/phone"
 export {
   type ConsentPurpose,
   type ConsentSource,
@@ -83,15 +94,6 @@ export {
   unsubscribe,
   unsubscribeLink,
 } from "./consents/unsubscribe"
-export {
-  agreedToWhatsapp,
-  MARKETING_WHATSAPP_CONSENT,
-  recordWhatsappConsent,
-  type WhatsappConsent,
-  whatsappConsent,
-  whatsappPhone,
-  withdrawWhatsapp,
-} from "./consents/whatsapp"
 export {
   cancelDeletion,
   DELETION_WAIT_MS,

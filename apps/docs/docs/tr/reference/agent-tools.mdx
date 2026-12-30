@@ -5,7 +5,7 @@ sidebar:
   label: "Ajan araçları"
 ---
 
-[Asistan](/agent) ve [MCP ile bağlanan ajanlar](/agent/mcp) bu 492 araçla çalışır. `read` ve `write` türündekiler hemen çalışır. `destructive`, `money` ve `external` türündekiler bir kişinin onayını bekler. Açıklamalar modelin okuduğu metnin aynısıdır, bu yüzden İngilizcedir.
+[Asistan](/agent) ve [MCP ile bağlanan ajanlar](/agent/mcp) bu 493 araçla çalışır. `read` ve `write` türündekiler hemen çalışır. `destructive`, `money` ve `external` türündekiler bir kişinin onayını bekler. Açıklamalar modelin okuduğu metnin aynısıdır, bu yüzden İngilizcedir.
 
 ## Admins
 
@@ -87,7 +87,7 @@ sidebar:
 | `automations_update` | destructive | `customers:write` | Rename an automation, turn it on or off, or replace its messages (send all of them, each known one with its `id`; one left out is deleted). While on it writes to customers by itself, only to those whose turn comes after it was turned on. |
 | `automations_duplicate` | write | `customers:write` | Copy an automation; the copy is turned off. |
 | `automations_delete` | destructive | `customers:write` | Delete an automation, its messages and figures. |
-| `automations_testSend` | external | `customers:write` | Send one saved message of an automation to the signed-in admin only, to see it; one on WhatsApp goes to `phone`, a number the admin named as their own. |
+| `automations_testSend` | external | `customers:write` | Send one saved message of an automation to the signed-in admin only, to see it; one on WhatsApp or by SMS goes to `phone`, a number the admin named as their own. |
 
 ## Back in stock
 
@@ -112,13 +112,13 @@ sidebar:
 | --- | --- | --- | --- |
 | `campaigns_list` | read | `customers:read` | List the shop's marketing e-mail campaigns with how many were sent. |
 | `campaigns_get` | read | `customers:read` | Read one e-mail campaign and its delivery counts. |
-| `campaigns_create` | write | `customers:write` | Write a marketing campaign for e-mail or WhatsApp (`channel`) as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group. |
+| `campaigns_create` | write | `customers:write` | Write a marketing campaign for e-mail, WhatsApp or SMS (`channel`) as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group. |
 | `campaigns_update` | write | `customers:write` | Change a draft e-mail campaign. |
 | `campaigns_delete` | destructive | `customers:write` | Delete a draft e-mail campaign. |
 | `campaigns_duplicate` | write | `customers:write` | Copy an e-mail campaign as a new draft. |
 | `campaigns_preview` | read | `customers:read` | How many customers would get the campaign now, and the first few of them. |
 | `campaigns_audience` | read | `customers:read` | How many customers a marketing e-mail to a customer group (null: everybody who agreed) would reach now, and the first few of them. |
-| `campaigns_testSend` | external | `customers:write` | Send the campaign to the signed-in admin only, to see how it looks; one on WhatsApp goes to `phone`, a number the admin named as their own. |
+| `campaigns_testSend` | external | `customers:write` | Send the campaign to the signed-in admin only, to see how it looks; one on WhatsApp or by SMS goes to `phone`, a number the admin named as their own. |
 | `campaigns_queue` | destructive | `customers:write` | Send the campaign to its customers who agreed to marketing on its channel, now or at the time `at` (epoch ms). Mails already sent cannot be taken back. |
 | `campaigns_stop` | write | `customers:write` | Stop a campaign on its way; whoever has not been mailed yet gets nothing. A scheduled one becomes a draft again. |
 
@@ -220,12 +220,13 @@ sidebar:
 | `customers_list` | read | `customers:read` | List customers with their orders and spending, newest first or sorted; search by name, email or phone. |
 | `customers_get` | read | `customers:read` | Read one customer profile with groups and recent orders. |
 | `customers_create` | write | `customers:write` | Create a customer in the current channel by e-mail and optional name and phone; no account, invite or marketing consent. |
-| `customers_contact` | read | `customers:read_pii` | Read one customer's name, phone, e-mail, address book and consent to marketing by e-mail and WhatsApp, with the version that customers_update and the address tools need. |
+| `customers_contact` | read | `customers:read_pii` | Read one customer's name, phone, e-mail, address book and consent to marketing by e-mail, WhatsApp and SMS, with the version that customers_update and the address tools need. |
 | `customers_update` | write | `customers:write` | Correct a customer's name, phone or e-mail; a field left out stays, an empty one is cleared. The e-mail of a customer with an account cannot change. Get the version from customers_contact. |
 | `customers_saveAddress` | write | `customers:write` | Add an address to a customer, or replace one when addressId is given (send the whole address), and make it the default for shipping or billing. Placed orders keep their own address. Get the version from customers_contact. |
 | `customers_deleteAddress` | destructive | `customers:write` | Delete an address from a customer's address book; placed orders keep their own address. Get the version from customers_contact. |
 | `customers_setMarketing` | write | `customers:write` | Record that a customer agreed to marketing e-mail, or took it back, outside the shop. Only when they really said so; reason (where and how) is kept as proof. |
 | `customers_setWhatsapp` | write | `customers:write` | Record that a customer agreed to marketing on WhatsApp, or took it back, outside the shop. Only when they really said so; reason (where and how) is kept as proof. `phone` with its country code; without it the number of the customer. |
+| `customers_setSms` | write | `customers:write` | Record that a customer agreed to marketing by SMS, or took it back, outside the shop. Only when they really said so; reason (where and how) is kept as proof. `phone` with its country code; without it the number of the customer. |
 | `customers_importCsv` | write | `customers:write` | Preview or import up to 50 customers from CSV text (email, first name, last name, phone, tags, accepts marketing, address columns). A known customer keeps what it has; only empty fields are filled. |
 | `customers_mergePreview` | read | `customers:read` | Preview a customer merge: moved row counts, dedupe conflicts and blockers; writes nothing. |
 | `customers_merge` | destructive | `customers:write` | Irreversibly merge one customer into another: orders, carts, addresses, notes, consents, tags and groups move to the kept customer; the merged one can no longer sign in. |

@@ -39,6 +39,8 @@ export const adminMessageTemplates = {
         items: z.array(messageTemplateSchema),
         /** The shop has a WhatsApp number, so messages can go there too. */
         whatsapp: z.boolean(),
+        /** An app sends SMS, so messages can go out that way too. */
+        sms: z.boolean(),
       }),
     ),
   get: adminProcedure("customers:read")
@@ -94,6 +96,10 @@ export const adminMessageTemplates = {
             problem: z.string().nullable(),
             approval: whatsappApprovalSchema,
           })
+          .nullable(),
+        /** For an SMS: the text with its links written out, and how many messages it is charged as. */
+        sms: z
+          .object({ text: z.string(), count: z.number().int(), problem: z.string().nullable() })
           .nullable(),
       }),
     ),

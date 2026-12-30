@@ -36,6 +36,8 @@ async function recipientsOf(p: P, audience: Parameters<typeof countCampaignRecip
   ])
   return {
     count,
-    sample: sample.map((row) => (audience.channel === "whatsapp" ? (row.phone ?? "") : row.email)),
+    sample: sample.map((row) =>
+      (audience.channel ?? "email") === "email" ? row.email : (row.phone ?? ""),
+    ),
   }
 }

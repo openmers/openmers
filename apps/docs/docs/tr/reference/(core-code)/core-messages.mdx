@@ -67,6 +67,18 @@ The shop's own templates, the one changed last first.
 function listMessageTemplates(p: Pick<Platform, "db">, channelId: number): Promise<MessageTemplate[]>;
 ```
 
+### previewSms
+
+How a message looks as an SMS, what it is charged as and what is wrong with it.
+
+```ts
+function previewSms(p: Platform, channelId: number, blocks: readonly MessageBlock[], delivery: DeliveryOptions): Promise<{
+  text: string;
+  count: number;
+  problem: string | null;
+}>;
+```
+
 ### renderBlocks
 
 The message as HTML; the shop's layout and the unsubscribe line come around it.
@@ -80,8 +92,9 @@ function renderBlocks(p: Pick<Platform, "batch" | "storage">, blocks: readonly M
 The parts of a message for WhatsApp; the text is the same for everybody, so it can be approved.
 
 ```ts
-function renderChat(p: Pick<Platform, "db" | "batch" | "storage">, blocks: readonly MessageBlock[], customer: MessageScene, { urls, campaign }: Pick<DeliveryOptions, "urls"> & {
+function renderChat(p: Pick<Platform, "db" | "batch" | "storage">, blocks: readonly MessageBlock[], customer: MessageScene, { urls, campaign, source, }: Pick<DeliveryOptions, "urls"> & {
   campaign?: string;
+  source?: Source;
 }): Promise<ChatMessage>;
 ```
 
@@ -101,6 +114,17 @@ The shop with a made-up customer, for a look and for a test.
 function sampleScene(p: Pick<Platform, "db">, channelId: number): Promise<MessageScene>;
 ```
 
+### sendSmsTest
+
+One message to a number of the admin's own, to see how it looks.
+
+```ts
+function sendSmsTest(p: Platform, channelId: number, phone: string | undefined, blocks: readonly MessageBlock[], delivery: DeliveryOptions): Promise<{
+  status: "sent" | "failed";
+  error?: string;
+}>;
+```
+
 ### shopScene
 
 The shop a message is written for, in the customer's language when the shop speaks it.
@@ -112,6 +136,33 @@ function shopScene(p: Pick<Platform, "db">, channelId: number, locale: string | 
   defaultLang: string;
   shopName: string;
 }>;
+```
+
+### smsBlocker
+
+Why these messages cannot go out by SMS, in words for the admin; null when they can.
+
+```ts
+function smsBlocker(p: Platform, channelId: number, messages: readonly (readonly MessageBlock[])[], delivery: DeliveryOptions, now: number): Promise<string | null>;
+```
+
+### smsCount
+
+How many messages a text is charged as, by the usual count; a company may add letters of its own.
+
+```ts
+function smsCount(text: string): number;
+```
+
+### smsFor
+
+The text for one customer, with the link that ends these messages.
+
+```ts
+function smsFor(p: Platform, blocks: readonly MessageBlock[], scene: MessageScene, delivery: DeliveryOptions, { customer, campaign }: {
+  customer: string;
+  campaign?: string;
+}): Promise<string>;
 ```
 
 ### updateMessageTemplate

@@ -2,16 +2,15 @@ import { notificationLog } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { errorReason } from "../../../lib/errorReason"
+import type { DeliveryOptions } from "../handlers/delivery"
 import { safeError, writeLog } from "../handlers/deliveryLog"
 import { resolveChannel } from "../handlers/message"
-import type { SmsSendResult, SmsSource } from "../ports/sms"
+import type { SmsSendResult } from "../ports/sms"
 import { toNotificationLang } from "../types"
 import { smsEnabled } from "./smsEnabled"
 import { codeText, isSmsType, type OrderSmsData, smsText } from "./texts"
 
-export type SmsOptions = {
-  sms?: SmsSource
-}
+export type SmsOptions = Pick<DeliveryOptions, "sms">
 
 /** Sends one SMS row; the same rules as e-mail: `sent` never sends again, an error is retried. */
 export const deliverSms =

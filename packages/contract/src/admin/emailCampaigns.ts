@@ -1,9 +1,9 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
-import { messageBlocksSchema, messageChannelSchema, whatsappNumber } from "../shared/messageBlocks"
+import { chatNumber, messageBlocksSchema, messageChannelSchema } from "../shared/messageBlocks"
 
-// Admin marketing campaigns by e-mail or WhatsApp: written as a draft, then sent in the background to every customer
+// Admin marketing campaigns by e-mail, WhatsApp or SMS: written as a draft, then sent in the background to every customer
 // of the current sales channel who agreed to it, or to those of one customer group.
 
 const campaignStatusSchema = z.enum(["draft", "scheduled", "queued", "sent", "stopped"])
@@ -33,7 +33,7 @@ export const campaignSchema = z.object({
 
 const campaignFields = {
   name: z.string().min(1).max(200),
-  /** A mail needs one; WhatsApp shows none. */
+  /** Only a mail needs and shows one. */
   subject: z.string().max(200).optional(),
   /** Shown after the subject in the list of a mail program. */
   previewText: z.string().max(200).optional(),
@@ -64,7 +64,7 @@ export const adminCampaigns = {
       agentTool({
         risk: "write",
         summary:
-          "Write a marketing campaign for e-mail or WhatsApp (`channel`) as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.",
+          "Write a marketing campaign for e-mail, WhatsApp or SMS (`channel`) as a draft; nothing is sent. It is built from blocks without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.",
       }),
     )
     .input(
@@ -120,10 +120,10 @@ export const adminCampaigns = {
       agentTool({
         risk: "external",
         summary:
-          "Send the campaign to the signed-in admin only, to see how it looks; one on WhatsApp goes to `phone`, a number the admin named as their own.",
+          "Send the campaign to the signed-in admin only, to see how it looks; one on WhatsApp or by SMS goes to `phone`, a number the admin named as their own.",
       }),
     )
-    .input(refSchema.extend({ phone: whatsappNumber.optional() }))
+    .input(refSchema.extend({ phone: chatNumber.optional() }))
     .output(z.object({ status: z.enum(["sent", "failed"]), error: z.string().optional() })),
   queue: adminProcedure("customers:write")
     .meta(

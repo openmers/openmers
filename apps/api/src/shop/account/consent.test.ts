@@ -32,7 +32,7 @@ describe("shop account consent", () => {
     const h = await commerceHarness(closers)
     const c = await signedIn(h, "w@example.com")
     const get = async () => (await c.call("shop/account/consent/get")).json
-    expect(await get()).toEqual({ marketingEmail: false, whatsapp: null })
+    expect(await get()).toEqual({ marketingEmail: false, whatsapp: null, sms: null })
     h.run(
       `INSERT INTO whatsapp_accounts
         (channel_id, phone_id, account_id, app_id, phone, hears, created_at, updated_at)

@@ -20,7 +20,7 @@ Girdi yok.
   items: {
     id: string
     name: string // up to 120 characters
-    channel: "email" | "whatsapp"
+    channel: "email" | "whatsapp" | "sms"
     subject: string // up to 200 characters
     previewText: string // up to 200 characters
     blocks: {
@@ -63,6 +63,7 @@ Girdi yok.
     updatedAt: number
   }[]
   whatsapp: boolean
+  sms: boolean
 }
 ```
 
@@ -86,7 +87,7 @@ Read one message template.
 {
   id: string
   name: string // up to 120 characters
-  channel: "email" | "whatsapp"
+  channel: "email" | "whatsapp" | "sms"
   subject: string // up to 200 characters
   previewText: string // up to 200 characters
   blocks: {
@@ -141,7 +142,7 @@ Keep a message as a template for campaigns and automations; nothing is sent.
 ```ts
 {
   name: string // up to 120 characters
-  channel: "email" | "whatsapp"
+  channel: "email" | "whatsapp" | "sms"
   subject: string // up to 200 characters
   previewText: string // up to 200 characters
   blocks: {
@@ -322,7 +323,7 @@ Delete a message template; messages made from it stay.
   } | {
     type: "divider"
   }[] // up to 40
-  channel?: "email" | "whatsapp"
+  channel?: "email" | "whatsapp" | "sms"
 }
 ```
 
@@ -341,6 +342,11 @@ Delete a message template; messages made from it stay.
       state: "none" | "pending" | "approved" | "rejected" | "paused"
       reason: string | null
     }
+  } | null
+  sms: {
+    text: string
+    count: number
+    problem: string | null
   } | null
 }
 ```

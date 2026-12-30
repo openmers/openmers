@@ -1,0 +1,1 @@
+ALTER TABLE `whatsapp_consents` ADD `channel` text DEFAULT 'whatsapp' NOT NULL;

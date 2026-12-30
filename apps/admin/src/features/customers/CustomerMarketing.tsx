@@ -10,9 +10,9 @@ import type { Contact } from "./CustomerContact"
 type Said = { granted: boolean; reason: string; phone: string }
 type Props = { id: string; contact: Contact; canWrite: boolean; onSaved: () => Promise<unknown> }
 
-/** Whether marketing may go out by mail and on WhatsApp, and a way to record what was said elsewhere. */
+/** Whether marketing may go out by mail, on WhatsApp and by SMS, and a way to record what was said elsewhere. */
 export function CustomerMarketing({ id, contact, ...props }: Props) {
-  const { marketing, whatsapp, writesWhatsapp, phone } = contact
+  const { marketing, whatsapp, writesWhatsapp, sms, writesSms, phone } = contact
   return (
     <>
       <Consent
@@ -43,6 +43,29 @@ export function CustomerMarketing({ id, contact, ...props }: Props) {
           }}
           save={({ granted, reason, phone }) =>
             rpc.admin.customers.setWhatsapp({
+              id,
+              granted,
+              reason,
+              ...(granted ? { phone: phone.replace(/[\s().-]/g, "") } : {}),
+            })
+          }
+        />
+      ) : null}
+      {sms || writesSms ? (
+        <Consent
+          {...props}
+          current={sms}
+          phone={sms?.phone || (phone ?? "")}
+          text={{
+            yes: m.sms_gets({ phone: sms?.phone ?? "" }),
+            no: m.sms_does_not_get(),
+            allow: m.sms_allow(),
+            stop: m.sms_stop(),
+            allowed: m.sms_allowed(),
+            stopped: m.sms_stopped(),
+          }}
+          save={({ granted, reason, phone }) =>
+            rpc.admin.customers.setSms({
               id,
               granted,
               reason,
@@ -111,7 +134,7 @@ function Consent({
         <form onSubmit={submit} className="flex flex-col gap-2">
           {phone !== undefined && !granted ? (
             <>
-              <Label htmlFor={`${id}-phone`}>{m.wa_their_number()}</Label>
+              <Label htmlFor={`${id}-phone`}>{m.phone_they_agreed_with()}</Label>
               <Input
                 id={`${id}-phone`}
                 name="phone"

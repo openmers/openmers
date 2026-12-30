@@ -95,8 +95,15 @@ export const customerDataExportSchema = z.object({
     z.object({ automation: z.string(), subject: z.string(), sentAt: at }),
   ),
   viewedProducts: z.array(z.object({ productId: z.string(), viewedAt: at })),
+  /** Marketing on WhatsApp and by SMS. */
   whatsappConsents: z.array(
-    z.object({ phone: z.string(), granted: z.boolean(), source: z.string(), createdAt: at }),
+    z.object({
+      channel: z.string(),
+      phone: z.string(),
+      granted: z.boolean(),
+      source: z.string(),
+      createdAt: at,
+    }),
   ),
   favourites: z.array(
     z.object({ productId: z.string(), variantId: z.string().nullable(), createdAt: at }),

@@ -1,5 +1,5 @@
 import { Alert, buttonVariants, Skeleton } from "@openmers/ui"
-import { Mail, MessageCircle } from "@openmers/ui/icons"
+import { Mail } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -8,7 +8,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { messageTitle } from "./ChannelField"
+import { CHANNEL_ICONS, messageTitle } from "./ChannelField"
 
 /** Promotions → Message templates: messages the shop keeps to start campaigns and automations from. */
 export function TemplatesPage() {
@@ -40,7 +40,7 @@ export function TemplatesPage() {
           {items.map(({ id, name, channel, subject }) => (
             <LinkRow
               key={id}
-              icon={channel === "whatsapp" ? MessageCircle : Mail}
+              icon={CHANNEL_ICONS[channel]}
               link={{ to: "/message-templates/$templateId", params: { templateId: id } }}
               title={name}
               hint={messageTitle({ channel, subject })}

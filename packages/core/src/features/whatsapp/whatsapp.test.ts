@@ -1,12 +1,7 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { runOutboxOnce } from "../../jobs"
-import {
-  anonymizeCustomer,
-  exportCustomerData,
-  mergeCustomers,
-  whatsappConsent,
-} from "../customers"
+import { anonymizeCustomer, exportCustomerData, mergeCustomers, phoneConsent } from "../customers"
 import {
   createCampaign,
   createCampaignHandlers,
@@ -147,7 +142,7 @@ describeOnTargets("WhatsApp", (getDb) => {
     const t = await whatsappSetup(getDb)
     await t.connect()
     await t.agree(1)
-    const consent = () => whatsappConsent(t.platform, t.id(1))
+    const consent = () => phoneConsent(t.platform, t.id(1), "whatsapp")
     expect(await t.write(1, "STOP", "forged")).toBe(false)
     await t.write(1, "please do not stop")
     await t.report({

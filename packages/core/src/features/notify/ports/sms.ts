@@ -23,6 +23,8 @@ export interface SmsProvider {
 /** A provider that knows its sender name. */
 export type SmsSender = {
   send: (message: Omit<SmsMessage, "from">) => Promise<SmsSendResult>
+  /** It tells advertising apart, so campaigns may go through it. */
+  marketing?: true
 }
 
 /** Who sends right now, asked for every message, as an app can take over while the shop runs. `null`: nobody. */

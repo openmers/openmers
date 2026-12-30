@@ -2,8 +2,22 @@ import { emailCampaigns } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
 import type { JobHandler, JobHandlers } from "../../jobs/types"
 import { sqlStatement } from "../../platform"
-import { fillNames, renderBlocks, renderChat, sampleScene, shopScene } from "../messages"
-import { type DeliveryOptions, marketingMailBlocker, safeError, sendMarketingMail } from "../notify"
+import {
+  fillNames,
+  renderBlocks,
+  renderChat,
+  sampleScene,
+  sendSmsTest,
+  shopScene,
+  smsFor,
+} from "../messages"
+import {
+  type DeliveryOptions,
+  marketingMailBlocker,
+  safeError,
+  sendMarketingMail,
+  smsOnce,
+} from "../notify"
 import { enqueueStatement } from "../outbox"
 import { sendWhatsappOnce, sendWhatsappTest } from "../whatsapp"
 import { alreadyMailed, mailOnce } from "./mailOnce"
@@ -111,6 +125,18 @@ const sendOne =
       })
       return
     }
+    if (campaign.channel === "sms") {
+      const { channelId } = campaign
+      const about = { customer: customer.publicId, campaign: campaign.name }
+      const text = await smsFor(p, blocksOf(campaign), scene, delivery, about)
+      const sms = { job, now, channelId, phone: customer.phone ?? "", text }
+      await smsOnce(
+        p,
+        { ...sms, onSent: count("sent_count"), onRefused: count("skipped_count") },
+        delivery,
+      )
+      return
+    }
     await mailOnce(
       p,
       {
@@ -137,7 +163,7 @@ export const createCampaignHandlers = (delivery: DeliveryOptions): JobHandlers =
 export async function sendCampaignTest(
   p: CampaignSendPlatform,
   ref: CampaignRef,
-  /** The admin's own address, and a number for a campaign on WhatsApp. */
+  /** The admin's own address, and a number for a campaign on WhatsApp or by SMS. */
   to: { email: string; phone?: string },
   delivery: DeliveryOptions,
 ): Promise<{ status: "sent" | "failed"; error?: string }> {
@@ -145,6 +171,8 @@ export async function sendCampaignTest(
   const recipient = to.email
   if (campaign.channel === "whatsapp")
     return sendWhatsappTest(p, ref.channelId, to.phone, blocksOf(campaign), delivery.urls)
+  if (campaign.channel === "sms")
+    return sendSmsTest(p, ref.channelId, to.phone, blocksOf(campaign), delivery)
   const blocker = await marketingMailBlocker(p, ref.channelId, delivery)
   if (blocker) throw new EmailCampaignError("INVALID_STATE", blocker)
   const scene = await sampleScene(p, ref.channelId)

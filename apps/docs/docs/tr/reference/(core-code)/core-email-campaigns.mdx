@@ -1,6 +1,6 @@
 ---
 title: "Çekirdek: Mesaj kampanyaları"
-description: "E-posta veya WhatsApp ile giden bültenler ve sonuçları."
+description: "E-posta, SMS veya WhatsApp ile giden bültenler ve sonuçları."
 sidebar:
   label: "Mesaj kampanyaları"
 ---
@@ -252,8 +252,10 @@ type CampaignRef = {
 
 ### CampaignSendPlatform
 
+All of it: an app that sends SMS runs on it.
+
 ```ts
-type CampaignSendPlatform = Pick<Platform, "atomic" | "batch" | "db" | "storage" | "secrets" | "outside">;
+type CampaignSendPlatform = Platform;
 ```
 
 ### CreateCampaignInput

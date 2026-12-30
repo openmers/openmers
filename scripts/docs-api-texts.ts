@@ -97,6 +97,10 @@ export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
     "Turns messages on WhatsApp on or off; turning them on needs a number with its country code.",
     "WhatsApp mesajlarını açar veya kapatır. Açmak için ülke kodlu numara gerekir.",
   ],
+  "account.consent.setSms": [
+    "Turns news by SMS on or off; turning it on needs a number with its country code.",
+    "SMS ile haberleri açar veya kapatır. Açmak için ülke kodlu numara gerekir.",
+  ],
   "account.consent.unsubscribe": [
     "Unsubscribes with the token of a mail, without signing in.",
     "Oturum açmadan, e-postadaki kodla abonelikten çıkarır.",

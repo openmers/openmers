@@ -17,7 +17,17 @@ const EVERYBODY = "everybody"
 
 /** Everybody who agreed to the way it is sent. */
 export const allOf = (channel: MessageChannel) =>
-  channel === "whatsapp" ? m.wa_all_subscribers() : m.all_e_mail_subscribers()
+  ({
+    email: m.all_e_mail_subscribers,
+    whatsapp: m.wa_all_subscribers,
+    sms: m.sms_all_subscribers,
+  })[channel]()
+
+const HINTS = {
+  email: m.only_customers_who_agreed_to_marketing_e_mail,
+  whatsapp: m.wa_audience_hint,
+  sms: m.sms_audience_hint,
+}
 
 /** Who gets the campaign, with how many people that is right now. */
 export function AudienceField({
@@ -59,11 +69,7 @@ export function AudienceField({
       {reach.error ? (
         <Hint variant="error">{toApiError(reach.error).message}</Hint>
       ) : (
-        <Hint>
-          {channel === "whatsapp"
-            ? m.wa_audience_hint({ count: now })
-            : m.only_customers_who_agreed_to_marketing_e_mail({ count: now })}
-        </Hint>
+        <Hint>{HINTS[channel]({ count: now })}</Hint>
       )}
     </div>
   )

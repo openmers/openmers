@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 // The parts a marketing message is built from. Products, the discount and the cart are filled in when
-// it is sent, for the customer it goes to. WhatsApp shows the same parts as a text
+// it is sent, for the customer it goes to. An SMS is only text and links; WhatsApp shows the same parts as a text
 // with one picture and two buttons, and products only by name.
 
 const link = z.string().trim().max(2000)
@@ -63,7 +63,7 @@ export function unfinishedBlock(blocks: readonly MessageBlock[]): MessageBlock |
 }
 
 /** What a marketing message is sent with. */
-export const messageChannelSchema = z.enum(["email", "whatsapp"])
+export const messageChannelSchema = z.enum(["email", "whatsapp", "sms"])
 
 /** With its country code, such as `+905551112233`. */
-export const whatsappNumber = z.string().regex(/^\+\d{8,15}$/)
+export const chatNumber = z.string().regex(/^\+\d{8,15}$/)

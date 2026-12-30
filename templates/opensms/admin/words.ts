@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react"
 
 const EN = {
-  hint: "Order messages, phone codes and advertising go out through your own SMS account.",
+  hint: "Order messages, phone codes, campaigns and automations go out through your own SMS account.",
   on: "Sending",
   off: "Not set up",
   provider: "Choose your SMS company",
@@ -60,7 +60,7 @@ const EN = {
 export type Words = typeof EN
 
 const TR: Words = {
-  hint: "Sipariş mesajları, telefon kodları ve reklamlar kendi SMS hesabınızdan gider.",
+  hint: "Sipariş mesajları, telefon kodları, kampanyalar ve otomasyonlar kendi SMS hesabınızdan gider.",
   on: "Gönderiyor",
   off: "Kurulmadı",
   provider: "SMS firmanızı seçin",

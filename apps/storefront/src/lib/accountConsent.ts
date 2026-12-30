@@ -10,7 +10,7 @@ import type { ShopClient } from "./api"
 
 const CONSENT_UPDATED = "consent_updated"
 
-// Consent to marketing by mail and on WhatsApp for the account overview.
+// Consent to marketing by mail, on WhatsApp and by SMS for the account overview.
 
 export type MarketingConsent = Awaited<ReturnType<ShopClient["account"]["consent"]["get"]>>
 
@@ -23,10 +23,11 @@ export async function loadMarketingConsent(api: ShopClient): Promise<MarketingCo
   }
 }
 
-/** What the checkout still has to ask; a guest has no answer for mail and is not asked about WhatsApp. */
+/** What the checkout still has to ask; a guest has no answer for mail and is not asked about their phone. */
 export const marketingAsked = (consent: MarketingConsent | null) => ({
   marketingEmail: consent?.marketingEmail ?? null,
   asksWhatsapp: consent?.whatsapp?.granted === false,
+  asksSms: consent?.sms?.granted === false,
 })
 
 /** A checkbox with a hidden `false` fallback: absent or any value other than `true` means opted out. */
@@ -40,13 +41,18 @@ export async function runSetConsent(
   context: AccountActionContext,
 ): Promise<string> {
   const page = path(context, "overview")
-  const phone = field(formData, "whatsappPhone").replace(/[\s().-]/g, "")
-  const granted = field(formData, "whatsapp") === "true"
-  if (granted && !/^\+\d{8,15}$/.test(phone)) return withError(page, ACCOUNT_ERROR.invalidPhone)
+  const said = (way: "whatsapp" | "sms") => ({
+    granted: field(formData, way) === "true",
+    phone: field(formData, `${way}Phone`).replace(/[\s().-]/g, ""),
+  })
+  const [whatsapp, sms] = [said("whatsapp"), said("sms")]
+  if ([whatsapp, sms].some(({ granted, phone }) => granted && !/^\+\d{8,15}$/.test(phone)))
+    return withError(page, ACCOUNT_ERROR.invalidPhone)
   try {
     await api.account.consent.set({ marketingEmail: consentChecked(formData) })
-    // The form asks about WhatsApp only where the shop writes there.
-    if (formData.has("whatsapp")) await api.account.consent.setWhatsapp({ granted, phone })
+    // The form asks only about the ways the shop writes.
+    if (formData.has("whatsapp")) await api.account.consent.setWhatsapp(whatsapp)
+    if (formData.has("sms")) await api.account.consent.setSms(sms)
   } catch {
     return withError(page, ACCOUNT_ERROR.requestFailed)
   }

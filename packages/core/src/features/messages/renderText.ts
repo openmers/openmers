@@ -28,24 +28,28 @@ export type ChatMessage = {
   buttons: { label: string; url: string; tail: string | null }[]
 }
 
+type Source = "whatsapp" | "sms"
+const bold = (source: Source, marked: string, plain: string) =>
+  source === "whatsapp" ? marked : plain
+
 /** Full address of a link; one into the shop says where its visitor came from. */
-function fullLink(raw: string, origin: string): URL | null {
+function fullLink(raw: string, origin: string, source: Source): URL | null {
   const url = URL.canParse(raw, origin || undefined) ? new URL(raw, origin || undefined) : null
   if (url && url.origin === origin && !url.searchParams.has("utm_source"))
-    url.searchParams.set("utm_source", "whatsapp")
+    url.searchParams.set("utm_source", source)
   return url
 }
 
-/** WhatsApp writes `*bold*`; headings become bold too. */
-const plainText = (html: string, origin: string) =>
+/** WhatsApp writes `*bold*`; headings become bold too. An SMS knows no such thing. */
+const plainText = (html: string, origin: string, source: Source) =>
   htmlToText(
     html
-      .replace(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi, "<p>*$1*</p>")
-      .replace(/<(strong|b)\b[^>]*>([\s\S]*?)<\/\1>/gi, "*$2*")
+      .replace(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi, bold(source, "<p>*$1*</p>", "<p>$1</p>"))
+      .replace(/<(strong|b)\b[^>]*>([\s\S]*?)<\/\1>/gi, bold(source, "*$2*", "$2"))
       .replace(/<li\b[^>]*>/gi, "<li>• ")
       .replace(/\bhref="([^"]*)"/gi, (_, href: string) => {
         const raw = href.replaceAll("&amp;", "&")
-        return `href="${fullLink(raw, origin) ?? raw}"`
+        return `href="${fullLink(raw, origin, source) ?? raw}"`
       }),
   )
 
@@ -65,7 +69,11 @@ export async function renderChat(
   p: Pick<Platform, "db" | "batch" | "storage">,
   blocks: readonly MessageBlock[],
   customer: MessageScene,
-  { urls = {}, campaign = "test" }: Pick<DeliveryOptions, "urls"> & { campaign?: string },
+  {
+    urls = {},
+    campaign = "test",
+    source = "whatsapp",
+  }: Pick<DeliveryOptions, "urls"> & { campaign?: string; source?: Source },
 ): Promise<ChatMessage> {
   const scene = { ...customer, lang: customer.defaultLang }
   const origin = (await shopLink(p, urls, scene.channelId, "/"))?.origin ?? ""
@@ -83,10 +91,10 @@ export async function renderChat(
       const html = block.html.replace(/\{\{\s*first_name\s*\}\}/g, () =>
         value(scene.firstName || m.wa_somebody({}, write)),
       )
-      parts.push(plainText(fillNames(html, scene), origin))
+      parts.push(plainText(fillNames(html, scene), origin, source))
     }
     if (block.type === "button" && block.label) {
-      const url = fullLink(block.url, origin)
+      const url = fullLink(block.url, origin, source)
       // Reports tell campaigns apart by this name; the address up to it is what gets approved.
       const ours = url?.origin === origin && !url.hash && !url.searchParams.has("utm_campaign")
       buttons.push({
@@ -96,8 +104,9 @@ export async function renderChat(
       })
     }
     if (block.type === "image") {
-      if (block.src) image ??= fullLink(block.src, "")?.toString() ?? `${origin}${block.src}`
-      if (block.url) parts.push(String(fullLink(block.url, origin) ?? block.url))
+      if (block.src)
+        image ??= fullLink(block.src, "", source)?.toString() ?? `${origin}${block.src}`
+      if (block.url) parts.push(String(fullLink(block.url, origin, source) ?? block.url))
     }
     if (block.type === "products") list(await pickedProducts(p, scene, block.pick, block.count))
     if (block.type === "cart")
@@ -109,10 +118,10 @@ export async function renderChat(
     if (block.type === "discount" && block.code)
       parts.push(
         [
-          block.title && `*${block.title}*`,
+          block.title && bold(source, `*${block.title}*`, block.title),
           block.text,
           m.at_code({ code: block.code }, write),
-          fullLink(DISCOUNT_PATH(block.code), origin),
+          fullLink(DISCOUNT_PATH(block.code), origin, source),
         ]
           .filter(Boolean)
           .join("\n"),

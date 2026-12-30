@@ -1,6 +1,6 @@
 ---
 title: "Core: Message campaigns"
-description: "Newsletters by e-mail or WhatsApp and their results."
+description: "Newsletters by e-mail, SMS or WhatsApp and their results."
 sidebar:
   label: "Message campaigns"
 ---
@@ -252,8 +252,10 @@ type CampaignRef = {
 
 ### CampaignSendPlatform
 
+All of it: an app that sends SMS runs on it.
+
 ```ts
-type CampaignSendPlatform = Pick<Platform, "atomic" | "batch" | "db" | "storage" | "secrets" | "outside">;
+type CampaignSendPlatform = Platform;
 ```
 
 ### CreateCampaignInput

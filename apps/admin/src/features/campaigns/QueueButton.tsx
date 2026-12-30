@@ -21,6 +21,12 @@ import { dateMs } from "../../lib/dateInput"
 import { m } from "../../paraglide/messages.js"
 import type { Campaign } from "./CampaignsPage"
 
+const GOES_TO = {
+  email: m.goes_to_who_agreed_to_marketing_e_mail,
+  whatsapp: m.wa_goes_to,
+  sms: m.sms_goes_to,
+}
+
 /** Shows who will get the campaign, then sends it to all of them. */
 export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabled: boolean }) {
   const queryClient = useQueryClient()
@@ -44,7 +50,7 @@ export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabl
     onError: (failure) => setError(toApiError(failure).message),
   })
 
-  const chat = campaign.channel === "whatsapp"
+  const chat = campaign.channel !== "email"
   const whom = {
     name: campaign.name,
     detail: campaign.group
@@ -70,9 +76,7 @@ export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabl
             <FocusModalTitle>{m.send_campaign()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
-            <FocusModalDescription>
-              {chat ? m.wa_goes_to(whom) : m.goes_to_who_agreed_to_marketing_e_mail(whom)}
-            </FocusModalDescription>
+            <FocusModalDescription>{GOES_TO[campaign.channel](whom)}</FocusModalDescription>
             {preview.isPending ? (
               <p className="mt-3 text-sm text-muted-foreground">{m.loading_recipients()}</p>
             ) : preview.error ? (

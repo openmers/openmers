@@ -35,9 +35,10 @@ sidebar:
 | --- | --- | --- | --- |
 | `id` | integer | anahtar |  |
 | `customer_id` | integer | → `customers.id` |  |
+| `channel` | text | varsayılanı var | `whatsapp`, `sms` |
 | `phone` | text |  |  |
 | `granted` | integer |  |  |
-| `source` | text |  | `checkout`, `account`, `admin`, `reply` |
+| `source` | text |  | `checkout`, `account`, `admin`, `reply`, `unsubscribe` |
 | `reason` | text | boş olabilir |  |
 | `text_version` | text | boş olabilir |  |
 | `created_at` | integer |  |  |

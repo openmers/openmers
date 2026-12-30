@@ -339,5 +339,6 @@
   "tg_s_delivered": "تم التسليم",
   "tg_s_returned": "مُرتجع",
   "tg_s_completed": "مكتمل",
-  "tg_s_cancelled": "ملغى"
+  "tg_s_cancelled": "ملغى",
+  "sms_stop": "للإيقاف: {link}"
 }

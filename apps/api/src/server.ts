@@ -104,6 +104,7 @@ const agentRuntime = configuredAgent && {
   },
 }
 const delivery = {
+  sms: smsSource(commerce, notifySms),
   email: notifyEmail?.email,
   from: notifyEmail?.from,
   unsubscribe: createUnsubscribeSigner(env.OPENMERS_AUTH_SECRET),
@@ -125,7 +126,6 @@ const poller = createPoller({
     catalogIndexHandlers,
     createNotifyHandlers({
       ...delivery,
-      sms: smsSource(commerce, notifySms),
       onNewOrder: telegramNewOrder,
     }),
     createTelegramHandlers(delivery),

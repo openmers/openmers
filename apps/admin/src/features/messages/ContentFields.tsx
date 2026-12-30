@@ -6,7 +6,7 @@ import { BlockList, type EditedBlock, edited } from "./BlockList"
 import { ChannelField } from "./ChannelField"
 
 export type SavedContent = {
-  channel: "email" | "whatsapp"
+  channel: "email" | "whatsapp" | "sms"
   subject: string
   previewText: string
   blocks: MessageBlock[]

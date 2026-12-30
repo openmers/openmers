@@ -1,8 +1,9 @@
 import {
   agreeToMarketing,
   MARKETING_EMAIL_CONSENT,
+  MARKETING_SMS_CONSENT,
   MARKETING_WHATSAPP_CONSENT,
-  recordWhatsappConsent,
+  recordPhoneConsent,
 } from "@openmers/core"
 import type { ApiContext } from "../../rpc/base"
 
@@ -26,13 +27,12 @@ export async function recordMarketingConsents(
     })
   }
   // Only signed-in shoppers are asked: nobody could confirm that a guest's number is theirs.
-  if (consents.includes(MARKETING_WHATSAPP_CONSENT) && customer && phone?.startsWith("+")) {
-    await recordWhatsappConsent(ctx, {
-      customerId: customer.id,
-      granted: true,
-      phone,
-      source: "checkout",
-      textVersion,
-    })
+  if (!customer || !phone?.startsWith("+")) return
+  const boxes = { whatsapp: MARKETING_WHATSAPP_CONSENT, sms: MARKETING_SMS_CONSENT } as const
+  for (const channel of ["whatsapp", "sms"] as const) {
+    if (!consents.includes(boxes[channel])) continue
+    const source = "checkout" as const
+    const said = { customerId: customer.id, channel, granted: true, phone, source, textVersion }
+    await recordPhoneConsent(ctx, said)
   }
 }

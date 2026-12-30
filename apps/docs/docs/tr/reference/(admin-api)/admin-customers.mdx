@@ -122,7 +122,7 @@ Create a customer in the current channel by e-mail and optional name and phone; 
 
 ## customers.contact
 
-Read one customer's name, phone, e-mail, address book and consent to marketing by e-mail and WhatsApp, with the version that customers_update and the address tools need.
+Read one customer's name, phone, e-mail, address book and consent to marketing by e-mail, WhatsApp and SMS, with the version that customers_update and the address tools need.
 
 `POST /rpc/admin/customers/contact` Yetki: `customers:read_pii`
 
@@ -155,7 +155,14 @@ Read one customer's name, phone, e-mail, address book and consent to marketing b
     source: string
     createdAt: number
   } | null
+  sms: {
+    granted: boolean
+    phone: string
+    source: string
+    createdAt: number
+  } | null
   writesWhatsapp: boolean
+  writesSms: boolean
   addresses: {
     id: string
     label: string | null
@@ -298,6 +305,32 @@ Record that a customer agreed to marketing e-mail, or took it back, outside the 
 Record that a customer agreed to marketing on WhatsApp, or took it back, outside the shop. Only when they really said so; reason (where and how) is kept as proof. `phone` with its country code; without it the number of the customer.
 
 `POST /rpc/admin/customers/setWhatsapp` Yetki: `customers:write`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  granted: boolean
+  phone?: string
+  reason: string // up to 300 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+  changed: boolean
+}
+```
+
+## customers.setSms
+
+Record that a customer agreed to marketing by SMS, or took it back, outside the shop. Only when they really said so; reason (where and how) is kept as proof. `phone` with its country code; without it the number of the customer.
+
+`POST /rpc/admin/customers/setSms` Yetki: `customers:write`
 
 **Girdi**
 
@@ -670,6 +703,7 @@ Export one customer's personal data (profile, addresses, orders with lines, retu
     viewedAt: number
   }[]
   whatsappConsents: {
+    channel: string
     phone: string
     granted: boolean
     source: string

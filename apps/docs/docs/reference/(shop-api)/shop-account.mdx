@@ -304,6 +304,7 @@ No input.
     viewedAt: number
   }[]
   whatsappConsents: {
+    channel: string
     phone: string
     granted: boolean
     source: string
@@ -714,6 +715,10 @@ No input.
     granted: boolean
     phone: string
   } | null
+  sms: {
+    granted: boolean
+    phone: string
+  } | null
 }
 ```
 
@@ -762,6 +767,23 @@ Turns messages on WhatsApp on or off; turning them on needs a number with its co
   phone: string
 }
 ```
+
+## account.consent.setSms
+
+Turns news by SMS on or off; turning it on needs a number with its country code.
+
+`POST /rpc/shop/account/consent/setSms`
+
+**Input**
+
+```ts
+{
+  granted: boolean
+  phone?: string // up to 30 characters
+}
+```
+
+**Answer**: Same as [`account.consent.setWhatsapp`](#accountconsentsetwhatsapp)
 
 ## account.consent.unsubscribe
 

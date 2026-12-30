@@ -51,10 +51,18 @@ export const whatsappConnections = sqliteTable("whatsapp_connections", {
   updatedAt: updatedAt(),
 })
 
-export const whatsappConsentSources = ["checkout", "account", "admin", "reply"] as const
+export const whatsappConsentSources = [
+  "checkout",
+  "account",
+  "admin",
+  "reply",
+  "unsubscribe",
+] as const
+/** Ways to write to a phone number that a customer agrees to one by one. */
+export const phoneConsentChannels = ["whatsapp", "sms"] as const
 
-// Append-only like `consents`: what a customer said about marketing on WhatsApp, and for which number.
-// The latest row counts.
+// Append-only like `consents`: what a customer said about marketing on WhatsApp or by SMS, and for
+// which number. The latest row of each way counts.
 export const whatsappConsents = sqliteTable(
   "whatsapp_consents",
   {
@@ -62,6 +70,7 @@ export const whatsappConsents = sqliteTable(
     customerId: integer("customer_id")
       .notNull()
       .references(() => customers.id),
+    channel: text("channel", { enum: phoneConsentChannels }).notNull().default("whatsapp"),
     /** E.164; empty once the customer was erased. */
     phone: text("phone").notNull(),
     granted: integer("granted", { mode: "boolean" }).notNull(),

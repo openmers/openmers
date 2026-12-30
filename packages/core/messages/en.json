@@ -339,5 +339,6 @@
   "tg_s_delivered": "Delivered",
   "tg_s_returned": "Returned",
   "tg_s_completed": "Completed",
-  "tg_s_cancelled": "Cancelled"
+  "tg_s_cancelled": "Cancelled",
+  "sms_stop": "Stop: {link}"
 }

@@ -1,6 +1,6 @@
 import { customerChannels, customerConsentState, customers } from "@openmers/db"
 import { and, asc, eq, exists, gt, isNull, or, type SQL, sql } from "drizzle-orm"
-import { agreedToWhatsapp, whatsappPhone } from "../customers"
+import { agreedByPhone, consentPhone } from "../customers"
 import type { MessageChannel } from "../messages"
 import { type Audience, groupCondition } from "./audience"
 import type { EmailCampaignPlatform } from "./types"
@@ -42,7 +42,7 @@ export function reachable(
     eq(customers.state, "active"),
     isNull(customers.mergedInto),
     isNull(customers.deletionRequestedAt),
-    or(...ways.map((way) => (way === "email" ? agreedToMail(p) : agreedToWhatsapp()))),
+    or(...ways.map((way) => (way === "email" ? agreedToMail(p) : agreedByPhone(way)))),
     exists(
       p.db
         .select({ one: sql`1` })
@@ -58,14 +58,14 @@ export function reachable(
   )
 }
 
-const columns = {
+const columns = (channel: MessageChannel = "email") => ({
   id: customers.id,
   publicId: customers.publicId,
   email: customers.email,
   locale: customers.locale,
   firstName: customers.firstName,
-  phone: whatsappPhone(),
-}
+  phone: channel === "email" ? sql<null>`NULL` : consentPhone(channel),
+})
 const waysOf = ({ channel = "email" }: Audience) => [channel]
 
 export async function countCampaignRecipients(p: P, audience: Audience): Promise<number> {
@@ -85,7 +85,7 @@ export async function campaignRecipientsAfter(
 ) {
   const group = await groupCondition(p, audience)
   return p.db
-    .select(columns)
+    .select(columns(audience.channel))
     .from(customers)
     .where(reachable(p, audience.channelId, and(gt(customers.id, after), group), waysOf(audience)))
     .orderBy(asc(customers.id))
@@ -96,7 +96,7 @@ export async function campaignRecipientsAfter(
 export async function campaignRecipient(p: P, audience: Audience, customerPublicId: string) {
   const group = await groupCondition(p, audience)
   const [row] = await p.db
-    .select(columns)
+    .select(columns(audience.channel))
     .from(customers)
     .where(
       reachable(

@@ -12,7 +12,7 @@ import { exportCustomerBackInStock } from "../../backInStock"
 import { exportCustomerReviews } from "../../reviews"
 import { listAccountAddresses } from "../account/getAccount"
 import { exportAutomationTraces } from "../automationTraces"
-import { exportWhatsappConsents } from "../consents/whatsapp"
+import { exportPhoneConsents } from "../consents/phone"
 import { COMMERCE_EXPORT_LIMITS, exportCommerceSections, reservationView } from "./exportCommerce"
 import { exportFavourites } from "./exportFavourites"
 import { exportLedgerSections, LEDGER_EXPORT_LIMITS } from "./exportLedger"
@@ -182,7 +182,7 @@ export async function exportCustomerData(
       channelId,
       CUSTOMER_EXPORT_LIMITS.automationMessages + 1,
     ),
-    exportWhatsappConsents(db, customerId, CUSTOMER_EXPORT_LIMITS.whatsappConsents + 1),
+    exportPhoneConsents(db, customerId, CUSTOMER_EXPORT_LIMITS.whatsappConsents + 1),
     exportLedgerSections(db, customerId, profile.email),
     exportCommerceSections(db, customerId, profile.email),
   ])

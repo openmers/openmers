@@ -17,7 +17,7 @@ import { m } from "../../paraglide/messages.js"
 import { TextField } from "./BlockFields"
 import type { MessageChannel } from "./ChannelField"
 
-/** Sends the saved message to oneself: a mail to the own address, WhatsApp to a number typed here. */
+/** Sends the saved message to oneself: a mail to the own address, WhatsApp and SMS to a number typed here. */
 export function TestSendButton({
   channel,
   disabled,
@@ -32,12 +32,12 @@ export function TestSendButton({
   const [phone, setPhone] = useState("")
   const number = phone.replace(/[\s().-]/g, "")
   const test = useMutation({
-    mutationFn: () => send(channel === "whatsapp" ? number : undefined),
+    mutationFn: () => send(channel === "email" ? undefined : number),
     onSuccess: ({ status, error = "" }) => {
       if (status === "failed")
         return void toast.error(serverText(error) ?? (error || m.the_test_could_not_be_sent()))
       setOpen(false)
-      toast.success(channel === "whatsapp" ? m.wa_test_sent() : m.test_sent_to_your_own_address())
+      toast.success(channel === "email" ? m.test_sent_to_your_own_address() : m.wa_test_sent())
     },
     onError: (error) => toast.error(toApiError(error).message),
   })
@@ -49,7 +49,7 @@ export function TestSendButton({
         disabled={disabled}
         title={disabled ? m.save_your_changes_first() : undefined}
         isLoading={test.isPending}
-        onClick={() => (channel === "whatsapp" ? setOpen(true) : test.mutate())}
+        onClick={() => (channel === "email" ? test.mutate() : setOpen(true))}
       >
         {m.send_me_a_test()}
       </Button>
@@ -60,11 +60,11 @@ export function TestSendButton({
           </FocusModalHeader>
           <FocusModalBody>
             <TextField
-              label={m.wa_your_number()}
+              label={channel === "sms" ? m.sms_your_number() : m.wa_your_number()}
               value={phone}
               maxLength={30}
               placeholder="+90 555 111 22 33"
-              hint={m.wa_number_hint()}
+              hint={channel === "sms" ? m.sms_test_hint() : m.wa_number_hint()}
               onChange={setPhone}
             />
           </FocusModalBody>

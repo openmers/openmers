@@ -8,6 +8,7 @@ import { m } from "../../paraglide/messages.js"
 import { ApprovalBar } from "./ApprovalBar"
 import { messageTitle } from "./ChannelField"
 import type { SavedContent } from "./ContentFields"
+import { SmsPreview } from "./SmsPreview"
 
 /** The message as it would arrive: a mail with the shop's logo and address around it, or a chat bubble. */
 export function BlocksPreview({
@@ -58,6 +59,8 @@ export function BlocksPreview({
             ))}
           </div>
         </div>
+      ) : mail.data?.sms ? (
+        <SmsPreview sms={mail.data.sms} />
       ) : mail.data ? (
         <iframe
           title={m.e_mail_preview()}

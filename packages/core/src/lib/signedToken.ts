@@ -8,6 +8,9 @@ export type TokenSigner = {
   sign(text: string): Promise<string>
   /** The signed text when the signature holds, else `null`. */
   verify(token: string): Promise<string | null>
+  /** For a link in a text message, where each letter costs: the readable text itself with 60 bits of its signature. */
+  signShort(text: string): Promise<string>
+  verifyShort(token: string): Promise<string | null>
 }
 
 function b64url(bytes: Uint8Array): string {
@@ -36,7 +39,21 @@ export function createTokenSigner(purpose: string, secret: string): TokenSigner 
     false,
     ["sign", "verify"],
   )
+  const short = async (text: string) => {
+    // the mark keeps it apart from the payload of a long token
+    const sig = await crypto.subtle.sign("HMAC", await key, encoder.encode(`short:${text}`))
+    return `${text}.${b64url(new Uint8Array(sig)).slice(0, 10)}`
+  }
   return {
+    signShort: short,
+    async verifyShort(token) {
+      const text = token.slice(0, token.lastIndexOf("."))
+      const right = await short(text)
+      if (right.length !== token.length) return null
+      let differs = 0
+      for (let i = 0; i < right.length; i += 1) differs |= right.charCodeAt(i) ^ token.charCodeAt(i)
+      return differs === 0 ? text : null
+    },
     async sign(text) {
       const payload = b64url(encoder.encode(text))
       const sig = await crypto.subtle.sign("HMAC", await key, encoder.encode(payload))

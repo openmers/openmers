@@ -1,6 +1,7 @@
 import { createTokenSigner } from "../../../lib/signedToken"
 import { deleteBackInStockByEmail } from "../../backInStock"
 import type { CustomersCtx } from "../types"
+import { withdrawSms } from "./phone"
 import {
   currentConsent,
   customerIdByEmail,
@@ -17,11 +18,16 @@ export type UnsubscribeSigner = {
   sign(email: string): Promise<string>
   /** The normalized address when the signature holds, else `null`. */
   verify(token: string): Promise<string | null>
+  /** For the link in a text message: the public id of the customer, short. */
+  signCustomer(publicId: string): Promise<string>
+  verifyCustomer(token: string): Promise<string | null>
 }
 
 export function createUnsubscribeSigner(secret: string): UnsubscribeSigner {
   const signer = createTokenSigner("unsubscribe", secret)
   return {
+    signCustomer: signer.signShort,
+    verifyCustomer: signer.verifyShort,
     async sign(email) {
       const normalized = tryNormalizeEmail(email)
       if (!normalized) throw new RangeError("invalid email")
@@ -68,7 +74,7 @@ export async function marketingUnsubscribe(
 }
 
 /**
- * Applies an unsubscribe token: deletes the address's back-in-stock subscriptions on every channel
+ * Applies an unsubscribe token. One from a text message ends only those; one from a mail deletes the address's back-in-stock subscriptions on every channel
  * (also guest ones), matching the global consent, and records `withdrawn` (source `unsubscribe`)
  * unless the latest consent is already withdrawn. Bad tokens and unknown addresses do nothing; the
  * caller answers the same in every case so the response never reveals whether an account exists.
@@ -78,6 +84,8 @@ export async function unsubscribe(
   signer: UnsubscribeSigner,
   token: string,
 ): Promise<void> {
+  const customer = await signer.verifyCustomer(token)
+  if (customer) return withdrawSms(ctx, customer)
   const email = await signer.verify(token)
   if (!email) return
   await deleteBackInStockByEmail(ctx.platform, email)

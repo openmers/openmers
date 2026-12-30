@@ -13,6 +13,7 @@ import { canSendMarketing } from "../../customers"
 import type { EmailConfirmSigner } from "../../emailConfirm"
 import { loadStoreBrand } from "../../settings"
 import type { EmailProvider, EmailSendResult } from "../ports/email"
+import type { SmsSource } from "../ports/sms"
 import { currentSender } from "../service"
 import {
   EXPORT_LINK_TTL_SECONDS,
@@ -39,6 +40,8 @@ export type DeliveryOptions = {
   confirm?: EmailConfirmSigner
   /** Configured addresses the links in a mail are built on. */
   urls?: SiteUrls
+  /** Who sends text messages. */
+  sms?: SmsSource
 }
 
 /**

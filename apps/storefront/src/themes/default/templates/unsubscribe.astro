@@ -6,7 +6,7 @@ import Card from "../components/ui/Card.astro"
 import Layout from "../Layout.astro"
 
 type Props = UnsubscribeProps
-const { lang, defaultLang, canonicalPath, title, description, token, done } = Astro.props
+const { lang, defaultLang, canonicalPath, title, description, token, sms, done } = Astro.props
 const { t } = Astro.locals
 ---
 
@@ -23,12 +23,12 @@ const { t } = Astro.locals
     {
       done ? (
         <p role="status" class="mt-2 text-sm text-muted-foreground">
-          {m.you_have_been_unsubscribed_from_marketing_e_mail()}
+          {sms ? m.you_get_no_more_news() : m.you_have_been_unsubscribed_from_marketing_e_mail()}
         </p>
       ) : (
         <>
           <p class="mt-2 text-sm text-muted-foreground">
-            {m.stop_receiving_marketing_e_mail_at_this_address()}
+            {sms ? m.unsubscribe_from_news() : m.stop_receiving_marketing_e_mail_at_this_address()}
           </p>
           <form method="post" action={canonicalPath} class="mt-4">
             <input type="hidden" name="token" value={token} />

@@ -539,5 +539,10 @@
   "choose_how_we_may_send_you_news": "Haberleri ve fırsatları nasıl gönderebileceğimizi seç. Siparişlerinle ilgili mesajlar bundan etkilenmez.",
   "send_me_messages_on_whatsapp": "Bana WhatsApp’tan mesaj gönder",
   "whatsapp_number": "WhatsApp numarası",
-  "send_me_news_on_whatsapp_at": "Haberleri ve fırsatları WhatsApp’tan {phone} numarama gönder"
+  "send_me_news_on_whatsapp_at": "Haberleri ve fırsatları WhatsApp’tan {phone} numarama gönder",
+  "send_me_sms": "Yenilikleri ve fırsatları SMS ile gönder",
+  "sms_number": "SMS için cep telefonu",
+  "send_me_news_by_sms_at": "Yenilikleri ve fırsatları {phone} numarama SMS ile gönder",
+  "unsubscribe_from_news": "Bu mağazanın yenilik ve fırsat mesajlarını durdur.",
+  "you_get_no_more_news": "Tamam. Bu mesajlar artık gelmeyecek."
 }

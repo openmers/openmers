@@ -9,6 +9,9 @@ export function unsubscribeToken(url: URL): string {
   return (url.searchParams.get("token") ?? "").trim()
 }
 
+/** A text message carries the short token of a customer instead of an address. */
+const isSmsToken = (token: string): boolean => token.startsWith("cus_")
+
 /** Token carried by the form, falling back to the query string when the field is missing. */
 export function unsubscribeTokenFromForm(formData: FormData, url: URL): string {
   const value = formData.get("token")
@@ -51,6 +54,8 @@ export type UnsubscribeProps = {
   title: string
   description: string
   token: string
+  /** The link came from a text message. */
+  sms: boolean
   done: boolean
 }
 
@@ -83,7 +88,7 @@ export async function handleUnsubscribePage(
       response: new Response(null, {
         status: 303,
         headers: {
-          location: `${PATH}?status=done`,
+          location: `${PATH}?status=${isSmsToken(token) ? "sms" : "done"}`,
           "cache-control": "no-store",
           "referrer-policy": "same-origin",
         },
@@ -91,6 +96,7 @@ export async function handleUnsubscribePage(
     }
   }
 
+  const status = Astro.url.searchParams.get("status")
   return {
     view: "unsubscribe",
     props: {
@@ -100,7 +106,8 @@ export async function handleUnsubscribePage(
       title: "Unsubscribe",
       description: "Unsubscribe from marketing e-mail.",
       token: unsubscribeToken(Astro.url),
-      done: Astro.url.searchParams.get("status") === "done",
+      sms: isSmsToken(unsubscribeToken(Astro.url)) || status === "sms",
+      done: status === "done" || status === "sms",
     },
   }
 }

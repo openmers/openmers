@@ -3,7 +3,7 @@ import { type SQL, sql } from "drizzle-orm"
 import { channelDay } from "../../lib/channelDay"
 import { type Platform, sqlStatement } from "../../platform"
 import { abandonedCartSql } from "../cart"
-import { BIRTH_DATE_FIELD } from "../customers"
+import { BIRTH_DATE_FIELD, type PhoneChannel } from "../customers"
 import { groupCondition, reachable } from "../emailCampaigns"
 import type { MessageChannel } from "../messages"
 import { type AutomationTrigger, HOUR_MS } from "./types"
@@ -52,12 +52,14 @@ async function startsSql(p: Pick<Platform, "db">, a: ActiveAutomation, now: numb
           AND e."channel" = 'email' AND e."purpose" = 'marketing' AND e."status" = 'granted'
           AND (e."created_at" < c."created_at"
             OR (e."created_at" = c."created_at" AND e."id" < c."id")))`
-    const chat = sql`SELECT w."customer_id", 0 AS anchor, NULL AS about, w."created_at" AS at
+    const byPhone = (
+      channel: PhoneChannel,
+    ) => sql`SELECT w."customer_id", 0 AS anchor, NULL AS about, w."created_at" AS at
       FROM "whatsapp_consents" w WHERE w."created_at" BETWEEN ${from} AND ${to} AND w."granted" = 1
-        AND NOT EXISTS (SELECT 1 FROM "whatsapp_consents" e WHERE e."customer_id" = w."customer_id"
-          AND e."granted" = 1 AND e."id" < w."id")`
+        AND w."channel" = ${channel} AND NOT EXISTS (SELECT 1 FROM "whatsapp_consents" e WHERE e."customer_id" = w."customer_id"
+          AND e."channel" = ${channel} AND e."granted" = 1 AND e."id" < w."id")`
     return sql.join(
-      a.ways.map((way) => (way === "email" ? mail : chat)),
+      a.ways.map((way) => (way === "email" ? mail : byPhone(way))),
       sql` UNION ALL `,
     )
   }
