@@ -29,7 +29,6 @@ export const newRpc = {
     deleteAddress: procedure(["admin", "customers", "deleteAddress"], customers.deleteAddress),
     setMarketing: procedure(["admin", "customers", "setMarketing"], customers.setMarketing),
     setWhatsapp: procedure(["admin", "customers", "setWhatsapp"], customers.setWhatsapp),
-    stopTelegram: procedure(["admin", "customers", "stopTelegram"], customers.stopTelegram),
     importCsv: procedure(["admin", "customers", "importCsv"], customers.importCsv),
     mergePreview: procedure(["admin", "customers", "mergePreview"], customers.mergePreview),
     merge: procedure(["admin", "customers", "merge"], customers.merge),

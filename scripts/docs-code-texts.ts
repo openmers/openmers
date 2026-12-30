@@ -57,7 +57,7 @@ export const CORE: Record<string, string> = {
   automations:
     "Automations | Otomasyonlar | Marketing messages that follow something a customer did. | Müşterinin bir davranışını izleyen pazarlama mesajları.",
   emailCampaigns:
-    "Message campaigns | Mesaj kampanyaları | Newsletters by e-mail, WhatsApp or Telegram and their results. | E-posta, WhatsApp veya Telegram ile giden bültenler ve sonuçları.",
+    "Message campaigns | Mesaj kampanyaları | Newsletters by e-mail or WhatsApp and their results. | E-posta veya WhatsApp ile giden bültenler ve sonuçları.",
   emailConfirm:
     "Newsletter confirmation | Bülten onayı | The link that confirms a subscription. | Aboneliği onaylayan bağlantı.",
   entitlements:
@@ -128,7 +128,7 @@ export const CORE: Record<string, string> = {
   tax: "Tax | Vergi | Zones, rates and splitting tax from prices. | Bölgeler, oranlar ve verginin fiyattan ayrılması.",
   themes: "Themes | Temalar | Look and texts of the storefront. | Vitrinin görünüşü ve metinleri.",
   telegram:
-    "Telegram | Telegram | The shop's bot on Telegram, who started it, and the messages it sends. | Mağazanın Telegram botu, onu başlatanlar ve gönderdiği mesajlar.",
+    "Telegram | Telegram | The shop's bot on Telegram, which writes new orders to the owner. | Mağazanın Telegram botu, yeni siparişleri mağaza sahibine yazar.",
   whatsapp:
     "WhatsApp | WhatsApp | The shop's number at Meta, the approval of its messages and STOP answers. | Mağazanın Meta'daki numarası, mesajlarının onayı ve DUR yanıtları.",
   wishlist:

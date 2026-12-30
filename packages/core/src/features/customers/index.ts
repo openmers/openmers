@@ -60,7 +60,6 @@ export {
   setCustomerState,
 } from "./admin/setCustomerState"
 export { setCustomerWhatsapp } from "./admin/setWhatsapp"
-export { stopCustomerTelegram } from "./admin/stopTelegram"
 export { applyBounce } from "./consents/applyBounce"
 export { applyComplaint } from "./consents/applyComplaint"
 export { agreeToMarketing, confirmEmail } from "./consents/confirmEmail"
@@ -76,7 +75,6 @@ export {
   type RecordConsentInput,
   recordConsent,
 } from "./consents/recordConsent"
-export * from "./consents/telegram"
 export {
   createUnsubscribeSigner,
   type MarketingUnsubscribe,

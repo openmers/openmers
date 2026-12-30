@@ -309,12 +309,6 @@ Girdi yok.
     source: string
     createdAt: number
   }[]
-  telegramConsents: {
-    chatId: string
-    granted: boolean
-    source: string
-    createdAt: number
-  }[]
   favourites: {
     productId: string
     variantId: string | null
@@ -720,10 +714,6 @@ Girdi yok.
     granted: boolean
     phone: string
   } | null
-  telegram: {
-    granted: boolean
-    url: string
-  } | null
 }
 ```
 
@@ -772,16 +762,6 @@ WhatsApp mesajlarını açar veya kapatır. Açmak için ülke kodlu numara gere
   phone: string
 }
 ```
-
-## account.consent.stopTelegram
-
-Telegram mesajlarını kapatır. Müşteri bunları mağazanın botunda açar, botun adresini `consent.get` verir.
-
-`POST /rpc/shop/account/consent/stopTelegram`
-
-Girdi yok.
-
-**Yanıt**: Şununla aynı: [`account.auth.signUp`](#accountauthsignup)
 
 ## account.consent.unsubscribe
 

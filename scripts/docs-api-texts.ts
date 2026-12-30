@@ -93,10 +93,6 @@ export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
     "Müşterinin pazarlama e-postasına izin verip vermediği.",
   ],
   "account.consent.set": ["Changes that choice.", "Bu tercihi değiştirir."],
-  "account.consent.stopTelegram": [
-    "Turns messages on Telegram off; the customer turns them on in the shop's bot, whose address `consent.get` returns.",
-    "Telegram mesajlarını kapatır. Müşteri bunları mağazanın botunda açar, botun adresini `consent.get` verir.",
-  ],
   "account.consent.setWhatsapp": [
     "Turns messages on WhatsApp on or off; turning them on needs a number with its country code.",
     "WhatsApp mesajlarını açar veya kapatır. Açmak için ülke kodlu numara gerekir.",

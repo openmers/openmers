@@ -18,7 +18,7 @@ export const adminCustomersContact = adminProcedure("customers:read_pii")
     agentTool({
       risk: "read",
       summary:
-        "Read one customer's name, phone, e-mail, address book and consent to marketing by e-mail, WhatsApp and Telegram, with the version that customers_update and the address tools need.",
+        "Read one customer's name, phone, e-mail, address book and consent to marketing by e-mail and WhatsApp, with the version that customers_update and the address tools need.",
     }),
   )
   .input(z.object({ id }))
@@ -44,10 +44,6 @@ export const adminCustomersContact = adminProcedure("customers:read_pii")
         .nullable(),
       /** The shop has a WhatsApp number to write from. */
       writesWhatsapp: z.boolean(),
-      /** Messages of the shop's bot on Telegram; null while the customer never started it. */
-      telegram: z
-        .object({ granted: z.boolean(), source: z.string(), createdAt: z.number().int() })
-        .nullable(),
       addresses: z.array(shopAddressOutput),
     }),
   )
@@ -134,15 +130,4 @@ export const adminCustomersSetWhatsapp = adminProcedure("customers:write")
       reason: z.string().trim().min(3).max(300),
     }),
   )
-  .output(z.object({ ok, changed: z.boolean() }))
-
-export const adminCustomersStopTelegram = adminProcedure("customers:write")
-  .meta(
-    agentTool({
-      risk: "write",
-      summary:
-        "Stop the messages a customer gets on Telegram, when they asked for it outside of Telegram; reason (where and how) is kept as proof. Only the customer can turn them on, from their account in the shop.",
-    }),
-  )
-  .input(z.object({ id, reason: z.string().trim().min(3).max(300) }))
   .output(z.object({ ok, changed: z.boolean() }))

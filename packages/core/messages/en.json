@@ -307,9 +307,7 @@
   "wa_somebody": "there",
   "wa_products": "Products: {list}. You find them in our shop.",
   "at_birth_date": "Birth date",
-  "tg_stop": "Write /stop to get no more messages.",
   "tg_stopped": "You will not get any more messages from us here.",
-  "tg_tester": "New orders of your shop and your test messages now come here. Write /stop whenever you want to stop them.",
-  "tg_open_account": "To get messages here, sign in to our shop and choose Telegram in your account.",
-  "tg_welcome": "Welcome! News and offers of {shop} will come here. Write /stop whenever you want to stop them."
+  "tg_joined": "New orders of your shop now come here. Write /stop whenever you want to stop them.",
+  "tg_owner_only": "This bot only tells the owner of the shop about new orders."
 }

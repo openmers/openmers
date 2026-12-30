@@ -307,9 +307,7 @@
   "wa_somebody": "değerli müşterimiz",
   "wa_products": "Ürünler: {list}. Hepsi mağazamızda sizi bekliyor.",
   "at_birth_date": "Doğum tarihi",
-  "tg_stop": "Mesaj almak istemiyorsanız /stop yazın.",
   "tg_stopped": "Buradan artık size mesaj göndermeyeceğiz.",
-  "tg_tester": "Mağazanızın yeni siparişleri ve deneme mesajlarınız artık buraya gelecek. Durdurmak istediğinizde /stop yazmanız yeter.",
-  "tg_open_account": "Buradan mesaj almak için mağazamızda oturum açın ve hesabınızda Telegram’ı seçin.",
-  "tg_welcome": "Hoş geldiniz! {shop} haberleri ve fırsatları buraya gelecek. Durdurmak istediğinizde /stop yazmanız yeter."
+  "tg_joined": "Mağazanızın yeni siparişleri artık buraya gelecek. Durdurmak istediğinizde /stop yazmanız yeter.",
+  "tg_owner_only": "Bu bot yalnız mağaza sahibine yeni siparişleri bildirir."
 }

@@ -103,7 +103,7 @@ export const ADMIN_SCREENS: Readonly<Record<string, string>> = {
   "/settings/notifications": "",
   "/settings/notifications/$audience": "",
   "/settings/notifications/$audience/$type": "",
-  "/settings/telegram": "the Telegram bot marketing messages are sent from",
+  "/settings/telegram": "the Telegram bot that writes new orders to the owner",
   "/settings/whatsapp": "the WhatsApp number marketing messages are sent from",
   "/settings/outbox": "sent and failed messages",
   "/settings/payments": "",

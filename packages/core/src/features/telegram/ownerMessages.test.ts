@@ -9,7 +9,7 @@ import { createTelegramHandlers, telegramNewOrder, telegramStatus } from "./inde
 
 async function ownerSetup(getDb: Parameters<typeof telegramSetup>[0]) {
   const t = await telegramSetup(getDb)
-  const { platform, channelId } = t
+  const { platform } = t
   const urls = { publicUrl: "https://shop.example" }
   const handlers = {
     ...createNotifyHandlers({ urls, onNewOrder: telegramNewOrder }),
@@ -40,10 +40,7 @@ async function ownerSetup(getDb: Parameters<typeof telegramSetup>[0]) {
     return t.telegram.sent.slice(before)
   }
   /** The owner opens the bot from the settings. */
-  const join = async () => {
-    const { testUrl } = await telegramStatus(platform, channelId, NOW)
-    return t.write(9, `/start ${new URL(String(testUrl)).searchParams.get("start")}`)
-  }
+  const join = async () => t.write(9, await t.start())
   return { ...t, buy, join }
 }
 
@@ -52,17 +49,19 @@ describeOnTargets("new orders on the owner's Telegram", (getDb) => {
     const t = await ownerSetup(getDb)
     expect(await t.buy()).toEqual([])
     await t.connect()
-    await t.start(1)
     expect(await t.buy()).toEqual([])
     await t.join()
+    t.telegram.down = true
+    expect(await t.buy()).toEqual([])
+    t.telegram.down = false
     const [message, ...more] = await t.buy(2)
     expect(more).toEqual([])
     expect(message).toMatchObject({ chat_id: String(chatOf(9)) })
-    expect(message?.text).toMatch(/^<b>.*A-3<\/b>/)
+    expect(message?.text).toMatch(/^<b>.*A-4<\/b>/)
     expect(message?.text).toContain("Moda &lt;1&gt;")
     expect(message?.text).toContain("+905320000000")
     expect(message?.reply_markup?.inline_keyboard[0]?.[0]?.url).toBe(
-      "https://shop.example/admin/orders/ord_auto3",
+      "https://shop.example/admin/orders/ord_auto4",
     )
   })
 
@@ -72,7 +71,7 @@ describeOnTargets("new orders on the owner's Telegram", (getDb) => {
     await t.join()
     await t.write(9, "/stop")
     expect(await t.buy()).toEqual([])
-    expect(await telegramStatus(t.platform, t.channelId, NOW)).toMatchObject({ tester: null })
+    expect(await telegramStatus(t.platform, t.channelId, NOW)).toMatchObject({ owner: null })
     await t.join()
     expect(await t.buy()).toHaveLength(1)
     await t.report({ my_chat_member: { chat: t.chat(9), new_chat_member: { status: "kicked" } } })

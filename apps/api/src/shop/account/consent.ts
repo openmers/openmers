@@ -5,9 +5,6 @@ import {
   hasWhatsappConnection,
   recordConsent,
   recordWhatsappConsent,
-  stopTelegram,
-  telegramConsent,
-  telegramStartUrl,
   unsubscribe,
   whatsappConsent,
 } from "@openmers/core"
@@ -26,18 +23,14 @@ export const consentRoutes = new Hono<RpcEnv>()
   .post("/get", async (c) => {
     const context = c.var.rpc
     const customer = requireCustomer(context)
-    const { platform, ctx, now } = context
-    const channelId = ctx.channel.id
-    const [mail, writes, chat, url, bot] = await Promise.all([
+    const { platform, ctx } = context
+    const [mail, writes, chat] = await Promise.all([
       customerConsent(platform, customer.id),
-      hasWhatsappConnection(platform, channelId),
+      hasWhatsappConnection(platform, ctx.channel.id),
       whatsappConsent(platform, customer.id),
-      telegramStartUrl(platform, channelId, customer.publicId, now),
-      telegramConsent(platform, channelId, customer.id),
     ])
     const whatsapp = writes ? { granted: chat?.granted === true, phone: chat?.phone ?? "" } : null
-    const telegram = url === null ? null : { granted: bot?.granted === true, url }
-    return c.json({ marketingEmail: mail?.granted === true, whatsapp, telegram }, 200)
+    return c.json({ marketingEmail: mail?.granted === true, whatsapp }, 200)
   })
   .post("/set", shopInput(consent.set), async (c) => {
     const customer = requireCustomer(c.var.rpc)
@@ -62,11 +55,6 @@ export const consentRoutes = new Hono<RpcEnv>()
       source: "account",
     })
     return c.json({ granted, phone }, 200)
-  })
-  .post("/stopTelegram", async (c) => {
-    const { ctx } = c.var.rpc
-    await stopTelegram(ctx, ctx.channel.id, requireCustomer(c.var.rpc).id)
-    return c.json({ ok: true as const }, 200)
   })
   .post("/unsubscribe", shopInput(consent.unsubscribe), async (c) => {
     const context = c.var.rpc

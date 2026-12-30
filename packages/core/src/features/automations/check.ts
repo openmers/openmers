@@ -1,7 +1,6 @@
 import { groupIdOf } from "../emailCampaigns"
 import { checkedBlocks, whyNotReady } from "../messages"
 import { marketingMailBlocker } from "../notify"
-import { telegramBlocker } from "../telegram"
 import { whatsappBlocker } from "../whatsapp"
 import {
   AUTOMATION_MESSAGES_MAX,
@@ -51,15 +50,16 @@ export async function assertReady(
     if (why) refuse(`Message ${messages.indexOf(message) + 1}: ${why}`)
   }
   const { platform: p, channelId, delivery } = ctx
-  const { urls } = delivery
-  const said = (channel: MessageInput["channel"]) =>
-    active.filter((one) => one.channel === channel).map((one) => one.blocks)
-  const [mails, whatsapps, telegrams] = [said("email"), said("whatsapp"), said("telegram")]
+  const uses = (channel: MessageInput["channel"]) => active.some((one) => one.channel === channel)
   const blocker =
-    (mails.length > 0 && (await marketingMailBlocker(p, channelId, delivery))) ||
-    (whatsapps.length > 0 &&
-      (await whatsappBlocker(p, channelId, whatsapps, { urls, now: ctx.now, mayWait: true }))) ||
-    (telegrams.length > 0 && (await telegramBlocker(p, channelId, telegrams, urls)))
+    (uses("email") && (await marketingMailBlocker(p, channelId, delivery))) ||
+    (uses("whatsapp") &&
+      (await whatsappBlocker(
+        p,
+        channelId,
+        active.filter((one) => one.channel === "whatsapp").map((one) => one.blocks),
+        { urls: delivery.urls, now: ctx.now, mayWait: true },
+      )))
   if (blocker) refuse(blocker)
 }
 

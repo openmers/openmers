@@ -56,14 +56,8 @@ async function startsSql(p: Pick<Platform, "db">, a: ActiveAutomation, now: numb
       FROM "whatsapp_consents" w WHERE w."created_at" BETWEEN ${from} AND ${to} AND w."granted" = 1
         AND NOT EXISTS (SELECT 1 FROM "whatsapp_consents" e WHERE e."customer_id" = w."customer_id"
           AND e."granted" = 1 AND e."id" < w."id")`
-    const bot = sql`SELECT t."customer_id", 0 AS anchor, NULL AS about, t."created_at" AS at
-      FROM "telegram_consents" t JOIN "telegram_bots" b ON b."bot_id" = t."bot_id"
-      WHERE b."channel_id" = ${channelId} AND t."created_at" BETWEEN ${from} AND ${to} AND t."granted" = 1
-        AND NOT EXISTS (SELECT 1 FROM "telegram_consents" e WHERE e."customer_id" = t."customer_id"
-          AND e."bot_id" = t."bot_id" AND e."granted" = 1 AND e."id" < t."id")`
-    const yes = { email: mail, whatsapp: chat, telegram: bot }
     return sql.join(
-      a.ways.map((way) => yes[way]),
+      a.ways.map((way) => (way === "email" ? mail : chat)),
       sql` UNION ALL `,
     )
   }

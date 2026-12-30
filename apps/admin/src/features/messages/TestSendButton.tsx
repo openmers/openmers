@@ -17,14 +17,7 @@ import { m } from "../../paraglide/messages.js"
 import { TextField } from "./BlockFields"
 import type { MessageChannel } from "./ChannelField"
 
-const SENT = {
-  email: m.test_sent_to_your_own_address(),
-  whatsapp: m.wa_test_sent(),
-  telegram: m.tg_test_sent(),
-}
-
-/** Sends the saved message to oneself: a mail to the own address, WhatsApp to a number typed here,
- * Telegram to the tester chosen in its settings. */
+/** Sends the saved message to oneself: a mail to the own address, WhatsApp to a number typed here. */
 export function TestSendButton({
   channel,
   disabled,
@@ -44,7 +37,7 @@ export function TestSendButton({
       if (status === "failed")
         return void toast.error(serverText(error) ?? (error || m.the_test_could_not_be_sent()))
       setOpen(false)
-      toast.success(SENT[channel])
+      toast.success(channel === "whatsapp" ? m.wa_test_sent() : m.test_sent_to_your_own_address())
     },
     onError: (error) => toast.error(toApiError(error).message),
   })

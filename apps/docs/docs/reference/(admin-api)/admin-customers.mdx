@@ -122,7 +122,7 @@ Create a customer in the current channel by e-mail and optional name and phone; 
 
 ## customers.contact
 
-Read one customer's name, phone, e-mail, address book and consent to marketing by e-mail, WhatsApp and Telegram, with the version that customers_update and the address tools need.
+Read one customer's name, phone, e-mail, address book and consent to marketing by e-mail and WhatsApp, with the version that customers_update and the address tools need.
 
 `POST /rpc/admin/customers/contact` Permission: `customers:read_pii`
 
@@ -156,11 +156,6 @@ Read one customer's name, phone, e-mail, address book and consent to marketing b
     createdAt: number
   } | null
   writesWhatsapp: boolean
-  telegram: {
-    granted: boolean
-    source: string
-    createdAt: number
-  } | null
   addresses: {
     id: string
     label: string | null
@@ -311,30 +306,6 @@ Record that a customer agreed to marketing on WhatsApp, or took it back, outside
   id: string // up to 64 characters
   granted: boolean
   phone?: string
-  reason: string // up to 300 characters
-}
-```
-
-**Answer**
-
-```ts
-{
-  ok: true
-  changed: boolean
-}
-```
-
-## customers.stopTelegram
-
-Stop the messages a customer gets on Telegram, when they asked for it outside of Telegram; reason (where and how) is kept as proof. Only the customer can turn them on, from their account in the shop.
-
-`POST /rpc/admin/customers/stopTelegram` Permission: `customers:write`
-
-**Input**
-
-```ts
-{
-  id: string // up to 64 characters
   reason: string // up to 300 characters
 }
 ```
@@ -700,12 +671,6 @@ Export one customer's personal data (profile, addresses, orders with lines, retu
   }[]
   whatsappConsents: {
     phone: string
-    granted: boolean
-    source: string
-    createdAt: number
-  }[]
-  telegramConsents: {
-    chatId: string
     granted: boolean
     source: string
     createdAt: number

@@ -20,7 +20,7 @@ import { ConnectForm } from "./ConnectForm"
 
 type Status = Awaited<ReturnType<typeof rpc.admin.telegram.status>>
 
-/** Settings → Telegram: the bot that writes campaigns to customers and new orders to the owner. */
+/** Settings → Telegram: the bot that writes new orders to the owner. */
 export function TelegramPage() {
   const canWrite = usePermissions().can("settings:write")
   const query = useQuery(rpc.admin.telegram.status.queryOptions())
@@ -42,7 +42,7 @@ export function TelegramPage() {
       ) : (
         <>
           <Connected status={status} canWrite={canWrite} />
-          <Tester status={status} canWrite={canWrite} />
+          <Owner status={status} canWrite={canWrite} />
         </>
       )}
     </SettingsPage>
@@ -65,7 +65,7 @@ function Connected({ status, canWrite }: { status: Status; canWrite: boolean }) 
     },
     onError: (error) => toast.error(toApiError(error).message),
   })
-  const { username, name, subscribers, problem, failure } = status
+  const { username, name, problem, failure } = status
   const look = LOOKS[status.state === "error" ? "error" : "on"]
   async function ask() {
     const title = m.tg_disconnect_title()
@@ -90,8 +90,6 @@ function Connected({ status, canWrite }: { status: Status; canWrite: boolean }) 
         </div>
         <StatusBadge color={look.color}>{look.label}</StatusBadge>
       </div>
-      <Text size="small">{m.tg_subscribers({ count: subscribers })}</Text>
-      {subscribers === 0 ? <Alert>{m.tg_how_customers()}</Alert> : null}
       {problem ? <Alert variant="error">{serverText(problem) ?? problem}</Alert> : null}
       {failure ? <Alert variant="warning">{m.wa_failure({ reason: failure })}</Alert> : null}
       {canWrite ? (
@@ -115,22 +113,22 @@ function Connected({ status, canWrite }: { status: Status; canWrite: boolean }) 
   )
 }
 
-/** Who gets the new orders and the tests: a bot writes only to somebody who opened it first. */
-function Tester({ status: { tester, testUrl }, canWrite }: { status: Status; canWrite: boolean }) {
+/** Who gets the new orders: a bot writes only to somebody who opened it first. */
+function Owner({ status: { owner, joinUrl }, canWrite }: { status: Status; canWrite: boolean }) {
   return (
-    <SettingsSection title={m.tg_tests()} hint={m.tg_tests_hint()}>
+    <SettingsSection title={m.tg_orders()} hint={m.tg_orders_hint()}>
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <Text size="small" className="min-w-0 break-words">
-          {tester ? m.tg_tester({ name: tester }) : m.tg_no_tester()}
+          {owner ? m.tg_owner({ name: owner }) : m.tg_no_owner()}
         </Text>
-        {canWrite && testUrl ? (
+        {canWrite && joinUrl ? (
           <a
-            href={testUrl}
+            href={joinUrl}
             target="_blank"
             rel="noreferrer"
             className={buttonVariants({ variant: "secondary" })}
           >
-            {tester ? m.tg_change_tester() : m.tg_be_tester()}
+            {owner ? m.tg_change_owner() : m.tg_be_owner()}
           </a>
         ) : null}
       </Container>

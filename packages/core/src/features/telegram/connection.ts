@@ -1,12 +1,11 @@
-import { channels, customers, secrets, telegramBots, telegramSends } from "@openmers/db"
-import { and, desc, eq, gt, sql } from "drizzle-orm"
+import { channels, secrets, telegramBots, telegramSends } from "@openmers/db"
+import { and, desc, eq, gt } from "drizzle-orm"
 import { hmacHex } from "../apps"
 import { auditStatement } from "../audit"
-import { agreedToTelegram } from "../customers"
 import { auditActorOf } from "../customers/account/auditActor"
 import { type SecretRef, setSecret, useSecret } from "../secrets"
 import { telegram } from "./client"
-import { startLink, TESTER } from "./links"
+import { joinLink } from "./links"
 import { type TelegramCtx, TelegramError, type TelegramPlatform } from "./types"
 
 export const TELEGRAM_HOOK_PATH = "/hooks/telegram/"
@@ -24,12 +23,10 @@ export type TelegramStatus = {
   state: "off" | "on" | "error"
   username: string | null
   name: string | null
-  /** Customers who get messages now. */
-  subscribers: number
-  /** Whose Telegram gets the new orders and the tests. */
-  tester: string | null
-  /** Makes whoever opens it the one who gets the new orders and the tests. */
-  testUrl: string | null
+  /** Whose Telegram gets the new orders. */
+  owner: string | null
+  /** Makes whoever opens it the one who gets the new orders. */
+  joinUrl: string | null
   problem: string | null
   /** Why the last message that did not arrive today failed. */
   failure: string | null
@@ -39,9 +36,8 @@ const OFF: TelegramStatus = {
   state: "off",
   username: null,
   name: null,
-  subscribers: 0,
-  tester: null,
-  testUrl: null,
+  owner: null,
+  joinUrl: null,
   problem: null,
   failure: null,
 }
@@ -55,26 +51,11 @@ export async function telegramRow(p: Pick<TelegramPlatform, "db">, channelId: nu
   return row ?? null
 }
 
-/** Whether the shop has a bot to write from; says nothing about Telegram answering now. */
-export const hasTelegramBot = async (p: Pick<TelegramPlatform, "db">, channelId: number) =>
-  (await telegramRow(p, channelId)) !== null
-
 /** The bot of a shop with the key that is in the vault. */
 export async function telegramBot(p: Pick<TelegramPlatform, "db" | "secrets">, channelId: number) {
   const row = await telegramRow(p, channelId)
   if (!row) throw new TelegramError("INVALID_STATE", "Connect Telegram first")
   return { ...row, token: await useSecret(p, secretOf(channelId), (value) => value) }
-}
-
-/** Address a signed-in customer opens to get messages; null while the shop has no bot. */
-export async function telegramStartUrl(
-  p: Pick<TelegramPlatform, "db" | "secrets">,
-  channelId: number,
-  customerPublicId: string,
-  now: number,
-): Promise<string | null> {
-  if (!(await hasTelegramBot(p, channelId))) return null
-  return startLink(await telegramBot(p, channelId), customerPublicId, now)
 }
 
 /** What Telegram sends along with every report, so nobody else can write one. */
@@ -160,45 +141,38 @@ export async function telegramStatus(
 ): Promise<TelegramStatus> {
   const row = await telegramRow(p, channelId)
   if (!row) return OFF
-  const [[failed], [reached]] = await Promise.all([
-    p.db
-      .select({ error: telegramSends.error })
-      .from(telegramSends)
-      .where(
-        and(
-          eq(telegramSends.channelId, channelId),
-          eq(telegramSends.status, "failed"),
-          gt(telegramSends.createdAt, now - DAY_MS),
-        ),
-      )
-      .orderBy(desc(telegramSends.createdAt), desc(telegramSends.id))
-      .limit(1),
-    p.db
-      .select({ count: sql<number>`count(*)` })
-      .from(customers)
-      .where(and(eq(customers.state, "active"), agreedToTelegram(channelId))),
-  ])
+  const [failed] = await p.db
+    .select({ error: telegramSends.error })
+    .from(telegramSends)
+    .where(
+      and(
+        eq(telegramSends.channelId, channelId),
+        eq(telegramSends.status, "failed"),
+        gt(telegramSends.createdAt, now - DAY_MS),
+      ),
+    )
+    .orderBy(desc(telegramSends.createdAt), desc(telegramSends.id))
+    .limit(1)
   const base = {
     ...OFF,
     username: row.username,
     name: row.name,
-    subscribers: Number(reached?.count ?? 0),
-    tester: row.testName,
+    owner: row.testName,
     failure: failed?.error ?? null,
   }
   try {
     const bot = await telegramBot(p, channelId)
-    const testUrl = await startLink(bot, TESTER, now)
+    const joinUrl = await joinLink(bot, now)
     const { url = "" } = await telegram(p, bot.token, (api) => api.getWebhookInfo())
     if (!url.endsWith(await hookPath(p, channelId)))
       throw new TelegramError("INVALID_STATE", "another program took this bot over")
-    return { ...base, state: "on", testUrl }
+    return { ...base, state: "on", joinUrl }
   } catch (error) {
     return { ...base, state: "error", problem: (error as Error).message }
   }
 }
 
-/** Forgets the bot and its key. What customers said stays, should the same bot come back. */
+/** Forgets the bot and its key. Whoever got the orders joins again when a bot is connected. */
 export async function disconnectTelegram(ctx: TelegramCtx): Promise<void> {
   const { platform: p, channelId } = ctx
   const row = await telegramRow(p, channelId)

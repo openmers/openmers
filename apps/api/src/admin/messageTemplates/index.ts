@@ -5,11 +5,9 @@ import {
   deleteMessageTemplate,
   duplicateMessageTemplate,
   getMessageTemplate,
-  hasTelegramBot,
   hasWhatsappConnection,
   listMessageTemplates,
   type MessageTemplatesCtx,
-  previewTelegram,
   previewWhatsapp,
   renderMail,
   updateMessageTemplate,
@@ -39,12 +37,11 @@ const ctxOf = ({ platform, now, ctx }: RpcEnv["Variables"]["rpc"]): MessageTempl
 export const messageTemplatesRoutes = new Hono<RpcEnv>()
   .post("/list", guardOf(shape.list), async (c) => {
     const { platform, ctx } = c.var.rpc
-    const [items, whatsapp, telegram] = await Promise.all([
+    const [items, whatsapp] = await Promise.all([
       listMessageTemplates(platform, ctx.channel.id),
       hasWhatsappConnection(platform, ctx.channel.id),
-      hasTelegramBot(platform, ctx.channel.id),
     ])
-    return c.json({ items, whatsapp, telegram }, 200)
+    return c.json({ items, whatsapp }, 200)
   })
   .post("/get", get.guard, get.input, async (c) => {
     const { platform, ctx } = c.var.rpc
@@ -73,8 +70,6 @@ export const messageTemplatesRoutes = new Hono<RpcEnv>()
     const blocks = checkedBlocks(c.req.valid("json").blocks)
     const { urls } = deliveryOf(c.var.rpc)
     const { id } = ctx.channel
-    if (channel === "telegram")
-      return c.json({ html: "", chat: await previewTelegram(platform, id, blocks, urls) }, 200)
     return channel === "whatsapp"
       ? c.json({ html: "", chat: await previewWhatsapp(platform, id, blocks, urls, now) }, 200)
       : c.json({ html: await renderMail(platform, id, blocks, urls), chat: null }, 200)

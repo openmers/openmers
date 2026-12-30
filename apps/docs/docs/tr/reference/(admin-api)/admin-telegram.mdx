@@ -7,7 +7,7 @@ sidebar:
 
 ## telegram.status
 
-Whether the shop is connected to Telegram, with which bot, whose Telegram gets the new orders, and how many customers get messages there. Connecting is done by the admin on the page /settings/telegram.
+Whether the shop is connected to Telegram, with which bot, and whose Telegram gets the new orders. Connecting and choosing who gets them is done by the admin on the page /settings/telegram.
 
 `POST /rpc/admin/telegram/status` Yetki: `settings:read`
 
@@ -20,9 +20,8 @@ Girdi yok.
   state: "off" | "on" | "error"
   username: string | null
   name: string | null
-  subscribers: number
-  tester: string | null
-  testUrl: string | null
+  owner: string | null
+  joinUrl: string | null
   problem: string | null
   failure: string | null
 }
@@ -44,7 +43,7 @@ Girdi yok.
 
 ## telegram.disconnect
 
-Forget the shop's Telegram bot and its key; campaigns and automations on Telegram stop going out.
+Forget the shop's Telegram bot and its key; new orders no longer come to the owner's Telegram.
 
 `POST /rpc/admin/telegram/disconnect` Yetki: `settings:write`
 

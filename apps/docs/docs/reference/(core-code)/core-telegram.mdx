@@ -1,6 +1,6 @@
 ---
 title: "Core: Telegram"
-description: "The shop's bot on Telegram, who started it, and the messages it sends."
+description: "The shop's bot on Telegram, which writes new orders to the owner."
 sidebar:
   label: "Telegram"
 ---
@@ -24,74 +24,25 @@ function connectTelegram(ctx: TelegramCtx, input: {
 
 ### disconnectTelegram
 
-Forgets the bot and its key. What customers said stays, should the same bot come back.
+Forgets the bot and its key. Whoever got the orders joins again when a bot is connected.
 
 ```ts
 function disconnectTelegram(ctx: TelegramCtx): Promise<void>;
 ```
 
-### previewTelegram
-
-The message as it would arrive, with what Telegram would refuse about it.
-
-```ts
-function previewTelegram(p: RenderPlatform, channelId: number, blocks: readonly MessageBlock[], urls: Urls): Promise<{
-  text: string;
-  footer: string;
-  image: string | null;
-  buttons: string[];
-  problem: string | null;
-  approval: null;
-}>;
-```
-
 ### receiveTelegram
 
-What Telegram reports: whoever opened the link of their account gets messages from now on, STOP or blocking the bot ends them. Returns false when the report is not from the bot of this shop, and what to answer, if anything. What else is written is not kept.
+What Telegram reports: whoever opened the link of the settings gets the new orders from now on, STOP or blocking the bot ends them. Returns false when the report is not from the bot of this shop, and what to answer, if anything. What else is written is not kept.
 
 ```ts
-function receiveTelegram(ctx: CustomersCtx & {
+function receiveTelegram(ctx: {
   platform: TelegramPlatform;
+  now: number;
 }, sent: {
   channel: string;
   raw: string;
   secret: string;
 }): Promise<false | TelegramReply | null>;
-```
-
-### sendTelegramOnce
-
-One message for one outbox job: sent, logged and counted; a failure is logged and retried.
-
-```ts
-function sendTelegramOnce(p: TelegramPlatform, input: TelegramDelivery): Promise<void>;
-```
-
-### sendTelegramTest
-
-One message to the Telegram of the admin, to see how it looks.
-
-```ts
-function sendTelegramTest(p: RenderPlatform, channelId: number, blocks: readonly MessageBlock[], urls: Urls): Promise<{
-  status: "sent" | "failed";
-  error?: string;
-}>;
-```
-
-### telegramBlocker
-
-Why these messages cannot go out, in words for the admin; null when they can.
-
-```ts
-function telegramBlocker(p: RenderPlatform, channelId: number, messages: readonly (readonly MessageBlock[])[], urls?: Urls): Promise<string | null>;
-```
-
-### telegramStartUrl
-
-Address a signed-in customer opens to get messages; null while the shop has no bot.
-
-```ts
-function telegramStartUrl(p: Pick<TelegramPlatform, "db" | "secrets">, channelId: number, customerPublicId: string, now: number): Promise<string | null>;
 ```
 
 ### telegramStatus
@@ -131,14 +82,6 @@ const TELEGRAM_HOOK_PATH = "/hooks/telegram/";
 const createTelegramHandlers: ({ urls }: DeliveryOptions) => JobHandlers;
 ```
 
-### hasTelegramBot
-
-Whether the shop has a bot to write from; says nothing about Telegram answering now.
-
-```ts
-const hasTelegramBot: (p: Pick<TelegramPlatform, "db">, channelId: number) => Promise<boolean>;
-```
-
 ### telegramNewOrder
 
 `order.placed`: the owner who opened the bot from the settings hears of it, one message per order.
@@ -158,25 +101,6 @@ type TelegramCtx = {
   now: number;
   actor: CtxActor;
   requestId?: string;
-};
-```
-
-### TelegramDelivery
-
-```ts
-type TelegramDelivery = {
-  /** The outbox job; a second run of it sends nothing twice. */
-  job: {
-    publicId: string;
-  };
-  channelId: number;
-  chatId: string;
-  message: TelegramMessage;
-  now: number;
-  /** Written together with the mark that it went out. */
-  onSent?: AtomicStatement;
-  /** Written when the customer blocked the bot. */
-  onBlocked?: AtomicStatement;
 };
 ```
 
@@ -200,12 +124,10 @@ type TelegramStatus = {
   state: "off" | "on" | "error";
   username: string | null;
   name: string | null;
-  /** Customers who get messages now. */
-  subscribers: number;
-  /** Whose Telegram gets the new orders and the tests. */
-  tester: string | null;
-  /** Makes whoever opens it the one who gets the new orders and the tests. */
-  testUrl: string | null;
+  /** Whose Telegram gets the new orders. */
+  owner: string | null;
+  /** Makes whoever opens it the one who gets the new orders. */
+  joinUrl: string | null;
   problem: string | null;
   /** Why the last message that did not arrive today failed. */
   failure: string | null;

@@ -10,7 +10,7 @@ import type { ShopClient } from "./api"
 
 const CONSENT_UPDATED = "consent_updated"
 
-// Consent to marketing by mail, on WhatsApp and on Telegram for the account overview.
+// Consent to marketing by mail and on WhatsApp for the account overview.
 
 export type MarketingConsent = Awaited<ReturnType<ShopClient["account"]["consent"]["get"]>>
 
@@ -47,9 +47,6 @@ export async function runSetConsent(
     await api.account.consent.set({ marketingEmail: consentChecked(formData) })
     // The form asks about WhatsApp only where the shop writes there.
     if (formData.has("whatsapp")) await api.account.consent.setWhatsapp({ granted, phone })
-    // It is turned on in Telegram, so the form only turns it off.
-    if (formData.has("telegram") && field(formData, "telegram") !== "true")
-      await api.account.consent.stopTelegram()
   } catch {
     return withError(page, ACCOUNT_ERROR.requestFailed)
   }

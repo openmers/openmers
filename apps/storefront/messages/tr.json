@@ -539,8 +539,5 @@
   "choose_how_we_may_send_you_news": "Haberleri ve fırsatları nasıl gönderebileceğimizi seç. Siparişlerinle ilgili mesajlar bundan etkilenmez.",
   "send_me_messages_on_whatsapp": "Bana WhatsApp’tan mesaj gönder",
   "whatsapp_number": "WhatsApp numarası",
-  "send_me_news_on_whatsapp_at": "Haberleri ve fırsatları WhatsApp’tan {phone} numarama gönder",
-  "send_me_messages_on_telegram": "Bana Telegram’dan mesaj gönder",
-  "get_messages_on_telegram": "Telegram’dan mesaj al",
-  "telegram_opens_press_start": "Telegram açılır. Orada Başlat’a bas, haberlerimiz ve fırsatlarımız sana gelsin."
+  "send_me_news_on_whatsapp_at": "Haberleri ve fırsatları WhatsApp’tan {phone} numarama gönder"
 }

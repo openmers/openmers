@@ -1,28 +1,19 @@
 ---
-title: "How do you use Telegram with your shop?"
-description: "Make a bot with @BotFather and paste its key: new orders come to your Telegram, campaigns go to customers who joined."
+title: "How do new orders come to your Telegram?"
+description: "Make a bot with @BotFather, paste its key and press Start: every new order comes to your Telegram."
 sidebar:
   label: "Telegram"
 ---
 
-Every new order can come to your own Telegram. [Campaigns](/store/marketing) and [automations](/store/automations) can go out to customers there as well as by e-mail. All of it comes from a bot of your own.
+Every new order can come to your own Telegram, written by a bot of your shop. It costs nothing. Customers get nothing on Telegram: the messages about their order go by [e-mail and SMS](/settings/notifications).
 
-## What should you know before you start?
-
-- **It costs nothing.** Telegram charges for neither the bot nor the messages.
-- **Nobody approves your texts.** What you write can go out at once.
-- **The customer has to begin.** A bot cannot write to somebody who never opened it, so you cannot add customers yourself.
-- **The shop needs a public address** that starts with `https`, because Telegram reports there what customers write.
-
-Customers get the messages about their order by [e-mail and SMS](/settings/notifications), not on Telegram.
+The shop needs a public address that starts with `https`, because Telegram reports there who started the bot.
 
 ## How do you make a bot?
 
 1. Open [@BotFather](https://t.me/BotFather) in Telegram. It is the official account for making bots.
-2. Send it `/newbot`. Choose the name customers see, such as the name of your shop, and a username that ends in `bot`.
+2. Send it `/newbot`. Choose a name, such as the name of your shop, and a username that ends in `bot`.
 3. It answers with a key such as `123456789:AAE…`. Copy it.
-
-With `/setuserpic` you give the bot your logo.
 
 <Callout type="warning">
 
@@ -34,18 +25,15 @@ Whoever has the key can write as your bot. Paste it only into your shop. If some
 
 ![Moving picture: How do you connect Telegram](../../media/en/telegram.webp)
 
-Open **Settings → Telegram**, paste the key and choose **Connect**. The key is kept encrypted and is never shown again. Every sales channel has a bot of its own.
+1. Open **Settings → Telegram**, paste the key and choose **Connect**. The key is kept encrypted and is never shown again. Every sales channel has a bot of its own.
+2. Under **New orders**, choose **Send them to my Telegram**.
+3. Telegram opens your bot. Press **Start**. A bot can write only to people who started it.
 
 ![The connected bot](../../media/en/telegram-1.webp)
 
-## How do new orders come to your Telegram?
+## What does the message say?
 
-1. Open **Settings → Telegram**. Under **New orders**, choose **Send them to my Telegram**.
-2. Telegram opens your bot. Press **Start**.
-
-From then on the bot writes to you about each new order: its products, total, payment and shipping method, the customer with their phone number, and the delivery address. A button opens the order in the admin. **Send me a test** in a campaign or automation goes to the same place.
-
-One Telegram account per sales channel gets the orders. **Choose another Telegram** hands them to somebody else. Write `/stop` to the bot to end them. The e-mail to your staff goes out as before.
+The number of the order, its products, total, payment and shipping method, the customer, and the delivery address with the phone number. A button opens the order in the admin. The e-mail to your staff goes out as before.
 
 <Callout type="info">
 
@@ -53,23 +41,10 @@ These messages hold the name, phone number and address of your customers, and th
 
 </Callout>
 
-## How do customers join?
+## How do you change who gets them, or stop them?
 
-A signed-in customer opens their account in the shop and presses **Get messages on Telegram** under **News and offers**. Telegram opens, they press **Start**, and the bot welcomes them. The address belongs to that customer and works for a day.
-
-**Settings → Telegram** shows how many customers get messages. Consent to e-mail or WhatsApp does not count for Telegram, and the other way around.
-
-## What does a message look like?
-
-Headings are bold, products become a list with links and prices, and a press on a discount code copies it. A message takes up to 4,096 characters, one picture and buttons that lead to web pages. The preview says so when something does not fit.
-
-## How do they stop the messages?
-
-- They write `/stop`, or a single word such as `STOP`, `DUR` or `İPTAL`.
-- They block the bot.
-- They untick the box in their account.
-- You choose **Stop messages on Telegram** on their page in the admin and write down how they asked for it.
+One Telegram account per sales channel gets the orders. **Choose another Telegram** hands them to somebody else. Write `/stop` to the bot, or block it, to end them. **Disconnect** makes the shop forget the bot and its key.
 
 ## What if it stops working?
 
-**Settings → Telegram** shows what is wrong, and why the last message did not arrive. A message Telegram does not take is tried again later. If the key was revoked, or another program uses the same bot, choose **Disconnect** and connect again. With the same bot, your customers are still there. A new bot starts without any, because each customer has to open it first.
+**Settings → Telegram** shows what is wrong, and why the last message did not arrive. A message Telegram does not take is tried again later. If the key was revoked, or another program uses the same bot, choose **Disconnect**, connect again and press **Start** once more.

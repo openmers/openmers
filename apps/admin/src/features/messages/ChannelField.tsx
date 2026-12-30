@@ -7,31 +7,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
-import { Mail, MessageCircle, Send } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { useId } from "react"
 import { m } from "../../paraglide/messages.js"
 import type { SavedContent } from "./ContentFields"
 import { useStarts } from "./starts"
 
-export type MessageChannel = "email" | "whatsapp" | "telegram"
+export type MessageChannel = SavedContent["channel"]
 
-export const channelIcon = { email: Mail, whatsapp: MessageCircle, telegram: Send }
-
-/** What a message is called in lists: its subject, or what it is sent with. */
+/** What a message is called in lists: its subject, or that it is one for WhatsApp. */
 export const messageTitle = ({ channel, subject }: Pick<SavedContent, "channel" | "subject">) =>
-  channel === "email"
-    ? subject || m.no_subject_yet()
-    : channel === "whatsapp"
-      ? m.wa_message()
-      : m.tg_message()
+  channel === "whatsapp" ? m.wa_message() : subject || m.no_subject_yet()
 
-const CHATS = [
-  { value: "whatsapp", name: "WhatsApp", to: "/settings/whatsapp", first: m.wa_connect_first() },
-  { value: "telegram", name: "Telegram", to: "/settings/telegram", first: m.tg_connect_first() },
-] as const
-
-/** Whether a message goes out by e-mail, on WhatsApp or on Telegram. */
+/** Whether a message goes out by e-mail or on WhatsApp. */
 export function ChannelField({
   value,
   onChange,
@@ -40,7 +28,7 @@ export function ChannelField({
   onChange: (value: MessageChannel) => void
 }) {
   const id = useId()
-  const { connected } = useStarts()
+  const { whatsapp } = useStarts()
   return (
     <div className="flex flex-col gap-1">
       <Label htmlFor={id}>{m.wa_channel()}</Label>
@@ -50,21 +38,17 @@ export function ChannelField({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="email">{m.wa_by_email()}</SelectItem>
-          {CHATS.map(({ value: chat, name }) => (
-            <SelectItem key={chat} value={chat} disabled={!connected?.[chat]}>
-              {name}
-            </SelectItem>
-          ))}
+          <SelectItem value="whatsapp" disabled={!whatsapp}>
+            WhatsApp
+          </SelectItem>
         </SelectContent>
       </Select>
-      {CHATS.filter((chat) => connected && !connected[chat.value]).map(
-        ({ value: chat, to, first }) => (
-          <Hint key={chat}>
-            <Link to={to} className="underline underline-offset-4">
-              {first}
-            </Link>
-          </Hint>
-        ),
+      {whatsapp ? null : (
+        <Hint>
+          <Link to="/settings/whatsapp" className="underline underline-offset-4">
+            {m.wa_connect_first()}
+          </Link>
+        </Hint>
       )}
     </div>
   )

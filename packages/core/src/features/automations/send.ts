@@ -9,20 +9,18 @@ import {
 import { and, eq, isNotNull, sql } from "drizzle-orm"
 import type { JobHandler, JobHandlers } from "../../jobs/types"
 import { type Platform, sqlStatement } from "../../platform"
-import { telegramChat, whatsappPhone } from "../customers"
+import { whatsappPhone } from "../customers"
 import { alreadyMailed, mailOnce, reachable } from "../emailCampaigns"
 import {
   fillNames,
   type MessageScene,
   renderBlocks,
   renderChat,
-  renderTelegram,
   sampleScene,
   shopScene,
 } from "../messages"
 import { type DeliveryOptions, marketingMailBlocker, safeError, sendMarketingMail } from "../notify"
 import { enqueueStatement } from "../outbox"
-import { sendTelegramOnce, sendTelegramTest } from "../telegram"
 import { sendWhatsappOnce, sendWhatsappTest } from "../whatsapp"
 import { automationRow, messageRows } from "./read"
 import { AUTOMATION_PRIORITY, AUTOMATION_SEND_EVENT } from "./run"
@@ -56,7 +54,6 @@ const sendOne =
         locale: customers.locale,
         firstName: customers.firstName,
         phone: whatsappPhone(),
-        chat: telegramChat(automation.channelId),
       })
       .from(customers)
       .where(
@@ -75,19 +72,8 @@ const sendOne =
     const onSent =
       sqlStatement(sql`INSERT INTO "automation_sends" ("message_id", "run_id", "sent_at")
       VALUES (${message.id}, ${run.id}, ${now}) ON CONFLICT DO NOTHING`)
-    const { channelId } = automation
-    if (message.channel === "telegram") {
-      await sendTelegramOnce(p, {
-        job,
-        now,
-        channelId,
-        chatId: customer.chat ?? "",
-        message: await renderTelegram(p, blocks, scene, { urls: delivery.urls, campaign }),
-        onSent,
-      })
-      return
-    }
     if (message.channel === "whatsapp") {
+      const { channelId } = automation
       // One that waited for Meta is a job of its own, so this is what tells that it went out.
       const [done] = await p.db
         .select({ at: automationSends.sentAt })
@@ -147,8 +133,6 @@ export async function sendAutomationTest(
     const blocks = message.blocks as MessageBlock[]
     return sendWhatsappTest(p, channelId, input.phone, blocks, delivery.urls)
   }
-  if (message.channel === "telegram")
-    return sendTelegramTest(p, channelId, message.blocks as MessageBlock[], delivery.urls)
   const blocker = await marketingMailBlocker(p, channelId, delivery)
   if (blocker) throw new AutomationError("INVALID_STATE", blocker)
   const scene = await sampleScene(p, channelId)

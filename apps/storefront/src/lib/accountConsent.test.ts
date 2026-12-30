@@ -11,7 +11,7 @@ function form(entries: Record<string, string>): FormData {
 }
 
 type Fake = ReturnType<typeof vi.fn>
-function fakeClient(consent: { get: Fake; set: Fake; setWhatsapp?: Fake; stopTelegram?: Fake }) {
+function fakeClient(consent: { get: Fake; set: Fake; setWhatsapp?: Fake }) {
   return { account: { consent } } as unknown as ShopClient
 }
 
@@ -59,15 +59,5 @@ describe("account marketing consent", () => {
       "/account?error=invalid_phone",
     )
     expect(set).not.toHaveBeenCalled()
-  })
-
-  it("turns Telegram off only when its box was there and is empty", async () => {
-    const stopTelegram = vi.fn()
-    const client = fakeClient({ get: vi.fn(), set: vi.fn(), stopTelegram })
-    await runSetConsent(form({ marketingEmail: "true" }), client, EN)
-    await runSetConsent(form({ telegram: "true" }), client, EN)
-    expect(stopTelegram).not.toHaveBeenCalled()
-    await runSetConsent(form({ telegram: "false" }), client, EN)
-    expect(stopTelegram).toHaveBeenCalledOnce()
   })
 })

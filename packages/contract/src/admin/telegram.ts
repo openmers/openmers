@@ -2,9 +2,8 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 
-// The Telegram bot the current sales channel writes marketing messages and the owner's new orders from; the shop owner makes it
-// with @BotFather. Telegram charges nothing and approves no texts, but a bot writes only to people
-// who started it.
+// The Telegram bot that writes the new orders of the current sales channel to its owner, who makes it
+// with @BotFather. Telegram charges nothing, but a bot writes only to people who started it.
 
 export const telegramStatusSchema = z.object({
   /** off: not connected; on: messages go out; error: Telegram does not take the key, or does not answer. */
@@ -12,12 +11,10 @@ export const telegramStatusSchema = z.object({
   /** Without the `@`. */
   username: z.string().nullable(),
   name: z.string().nullable(),
-  /** Customers who get messages now. */
-  subscribers: z.number().int(),
-  /** Whose Telegram gets the new orders and the tests. */
-  tester: z.string().nullable(),
-  /** Whoever opens it in Telegram gets the new orders and the tests from then on. */
-  testUrl: z.string().nullable(),
+  /** Whose Telegram gets the new orders. */
+  owner: z.string().nullable(),
+  /** Whoever opens it in Telegram gets the new orders from then on. */
+  joinUrl: z.string().nullable(),
   /** What is wrong when the state is `error`. */
   problem: z.string().nullable(),
   /** Why the last message that did not arrive within a day failed. */
@@ -30,7 +27,7 @@ export const adminTelegram = {
       agentTool({
         risk: "read",
         summary:
-          "Whether the shop is connected to Telegram, with which bot, whose Telegram gets the new orders, and how many customers get messages there. Connecting is done by the admin on the page /settings/telegram.",
+          "Whether the shop is connected to Telegram, with which bot, and whose Telegram gets the new orders. Connecting and choosing who gets them is done by the admin on the page /settings/telegram.",
       }),
     )
     .output(telegramStatusSchema),
@@ -42,7 +39,7 @@ export const adminTelegram = {
       agentTool({
         risk: "destructive",
         summary:
-          "Forget the shop's Telegram bot and its key; campaigns and automations on Telegram stop going out.",
+          "Forget the shop's Telegram bot and its key; new orders no longer come to the owner's Telegram.",
       }),
     )
     .output(z.object({ ok: z.literal(true) })),

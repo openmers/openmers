@@ -1,14 +1,13 @@
-import { channels, customers, telegramBots } from "@openmers/db"
-import { and, eq, isNull } from "drizzle-orm"
+import { channels, telegramBots } from "@openmers/db"
+import { eq } from "drizzle-orm"
 import { z } from "zod"
 import { localeOf } from "../../lib/locale"
 import { m } from "../../paraglide/messages.js"
-import { type CustomersCtx, telegramConsent, telegramConsentStatement } from "../customers"
 import { saysStop, shopScene } from "../messages"
 import { constantTimeEqual } from "../secrets"
 import { hookSecret, telegramBot, telegramRow } from "./connection"
-import { readStart, TESTER } from "./links"
-import { forgetChatStatements } from "./stop"
+import { isJoinLink } from "./links"
+import { leaveStatement } from "./send"
 import type { TelegramPlatform } from "./types"
 
 /** Only a chat with one person counts; what is said in a group changes nothing. */
@@ -30,12 +29,12 @@ const update = z.object({
 export type TelegramReply = { method: "sendMessage"; chat_id: string; text: string }
 
 /**
- * What Telegram reports: whoever opened the link of their account gets messages from now on, STOP or
- * blocking the bot ends them. Returns false when the report is not from the bot of this shop, and
- * what to answer, if anything. What else is written is not kept.
+ * What Telegram reports: whoever opened the link of the settings gets the new orders from now on,
+ * STOP or blocking the bot ends them. Returns false when the report is not from the bot of this
+ * shop, and what to answer, if anything. What else is written is not kept.
  */
 export async function receiveTelegram(
-  ctx: CustomersCtx & { platform: TelegramPlatform },
+  ctx: { platform: TelegramPlatform; now: number },
   sent: { channel: string; raw: string; secret: string },
 ): Promise<false | TelegramReply | null> {
   const { platform: p, now } = ctx
@@ -53,7 +52,7 @@ export async function receiveTelegram(
   } catch {}
   const { message, my_chat_member: member } = update.safeParse(body).data ?? {}
   if (member?.new_chat_member.status === "kicked")
-    await p.atomic(forgetChatStatements(p.db, bot.botId, String(member.chat.id), now))
+    await p.atomic([leaveStatement(p.db, bot.botId, String(member.chat.id), now)])
   if (!message) return null
 
   const chatId = String(message.chat.id)
@@ -62,40 +61,17 @@ export async function receiveTelegram(
   const text = message.text.trim()
   const write = { locale: localeOf(shop.lang) }
   if (saysStop(text)) {
-    await p.atomic(forgetChatStatements(p.db, bot.botId, chatId, now))
+    await p.atomic([leaveStatement(p.db, bot.botId, chatId, now)])
     return say(m.tg_stopped({}, write))
   }
   const start = /^\/start(?:\s+(\S+))?$/.exec(text)
   if (!start) return null
-  const who = start[1] ? await readStart(bot.token, start[1], now) : null
-  if (who === TESTER) {
-    const { username, first_name } = message.chat
-    await p.db
-      .update(telegramBots)
-      .set({ testChat: chatId, testName: username ? `@${username}` : first_name, updatedAt: now })
-      .where(eq(telegramBots.channelId, channel.id))
-    return say(m.tg_tester({}, write))
-  }
-  const [customer] = who
-    ? await p.db
-        .select({ id: customers.id, locale: customers.locale })
-        .from(customers)
-        .where(
-          and(
-            eq(customers.publicId, who),
-            eq(customers.state, "active"),
-            isNull(customers.mergedInto),
-          ),
-        )
-        .limit(1)
-    : []
-  if (!customer) return say(m.tg_open_account({}, write))
-  const current = await telegramConsent(p, channel.id, customer.id)
-  if (!current?.granted || current.chatId !== chatId) {
-    const { botId } = bot
-    const input = { customerId: customer.id, botId, chatId, granted: true }
-    await p.atomic([telegramConsentStatement(p.db, { ...input, source: "account" }, now)])
-  }
-  const { lang, shopName } = await shopScene(p, channel.id, customer.locale)
-  return say(m.tg_welcome({ shop: shopName || bot.name }, { locale: localeOf(lang) }))
+  if (!start[1] || !(await isJoinLink(bot.token, start[1], now)))
+    return say(m.tg_owner_only({}, write))
+  const { username, first_name } = message.chat
+  await p.db
+    .update(telegramBots)
+    .set({ testChat: chatId, testName: username ? `@${username}` : first_name, updatedAt: now })
+    .where(eq(telegramBots.channelId, channel.id))
+  return say(m.tg_joined({}, write))
 }

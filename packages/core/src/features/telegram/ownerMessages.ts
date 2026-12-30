@@ -8,7 +8,7 @@ import { formatPrice } from "../../lib/money"
 import { personalizationLabelsSql } from "../../lib/personalization"
 import { m } from "../../paraglide/messages.js"
 import type { Platform } from "../../platform"
-import { shopScene, type TelegramMessage } from "../messages"
+import { shopScene } from "../messages"
 import { adminLink, type DeliveryOptions, notificationPublicId, readableLines } from "../notify"
 import { enqueueStatement } from "../outbox"
 import { telegramRow } from "./connection"
@@ -114,13 +114,9 @@ export const createTelegramHandlers = ({ urls = {} }: DeliveryOptions): JobHandl
     const text = await orderText(p, order, lang)
     const cut = text.length > TEXT_MAX ? `${text.slice(0, TEXT_MAX)}…` : text
     const url = await adminLink(p, urls, channelId, `/admin/orders/${publicId}`)
-    const message: TelegramMessage = {
-      html: `<b>${escapeHtml(m.mail_new_order({ number }, write))}</b>\n\n${escapeHtml(cut)}`,
-      footer: "",
-      image: null,
-      // Telegram refuses a button without a whole address.
-      buttons: /^https?:/.test(url) ? [{ label: m.mail_open_the_order({}, write), url }] : [],
-    }
-    await sendTelegramOnce(p, { job, channelId, chatId, message, now })
+    const html = `<b>${escapeHtml(m.mail_new_order({ number }, write))}</b>\n\n${escapeHtml(cut)}`
+    // Telegram refuses a button without a whole address.
+    const button = /^https?:/.test(url) ? { text: m.mail_open_the_order({}, write), url } : null
+    await sendTelegramOnce(p, { job, channelId, chatId, html, button, now })
   },
 })

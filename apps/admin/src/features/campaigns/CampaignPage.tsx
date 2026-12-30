@@ -117,7 +117,7 @@ function Editor({
     save.mutate()
   }
   const complete =
-    name.trim() !== "" && (content.channel !== "email" || content.subject.trim() !== "")
+    name.trim() !== "" && (content.channel === "whatsapp" || content.subject.trim() !== "")
   return (
     <SettingsPage
       title={campaign?.name ?? m.new_campaign()}

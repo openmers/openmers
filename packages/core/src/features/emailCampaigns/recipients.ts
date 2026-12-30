@@ -1,6 +1,6 @@
 import { customerChannels, customerConsentState, customers } from "@openmers/db"
 import { and, asc, eq, exists, gt, isNull, or, type SQL, sql } from "drizzle-orm"
-import { agreedToTelegram, agreedToWhatsapp, telegramChat, whatsappPhone } from "../customers"
+import { agreedToWhatsapp, whatsappPhone } from "../customers"
 import type { MessageChannel } from "../messages"
 import { type Audience, groupCondition } from "./audience"
 import type { EmailCampaignPlatform } from "./types"
@@ -28,11 +28,6 @@ const agreedToMail = (p: P) =>
     ),
   )
 
-const agreedTo = (p: P, channelId: number, way: MessageChannel) => {
-  if (way === "telegram") return agreedToTelegram(channelId)
-  return way === "whatsapp" ? agreedToWhatsapp() : agreedToMail(p)
-}
-
 /**
  * Single source of truth for whom marketing may reach: active, unmerged customers of the shop who
  * agreed to one of the ways. Preview, queueing and the send itself all use it.
@@ -47,7 +42,7 @@ export function reachable(
     eq(customers.state, "active"),
     isNull(customers.mergedInto),
     isNull(customers.deletionRequestedAt),
-    or(...ways.map((way) => agreedTo(p, channelId, way))),
+    or(...ways.map((way) => (way === "email" ? agreedToMail(p) : agreedToWhatsapp()))),
     exists(
       p.db
         .select({ one: sql`1` })
@@ -63,15 +58,14 @@ export function reachable(
   )
 }
 
-const columnsOf = (channelId: number) => ({
+const columns = {
   id: customers.id,
   publicId: customers.publicId,
   email: customers.email,
   locale: customers.locale,
   firstName: customers.firstName,
   phone: whatsappPhone(),
-  chat: telegramChat(channelId),
-})
+}
 const waysOf = ({ channel = "email" }: Audience) => [channel]
 
 export async function countCampaignRecipients(p: P, audience: Audience): Promise<number> {
@@ -91,7 +85,7 @@ export async function campaignRecipientsAfter(
 ) {
   const group = await groupCondition(p, audience)
   return p.db
-    .select(columnsOf(audience.channelId))
+    .select(columns)
     .from(customers)
     .where(reachable(p, audience.channelId, and(gt(customers.id, after), group), waysOf(audience)))
     .orderBy(asc(customers.id))
@@ -102,7 +96,7 @@ export async function campaignRecipientsAfter(
 export async function campaignRecipient(p: P, audience: Audience, customerPublicId: string) {
   const group = await groupCondition(p, audience)
   const [row] = await p.db
-    .select(columnsOf(audience.channelId))
+    .select(columns)
     .from(customers)
     .where(
       reachable(

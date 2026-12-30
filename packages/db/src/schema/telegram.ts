@@ -15,7 +15,7 @@ export const telegramBots = sqliteTable(
     /** Without the `@`. */
     username: text("username").notNull(),
     name: text("name").notNull(),
-    /** Chat of the admin who gets the new orders and the tests, and what they are called there. */
+    /** Chat of whoever gets the new orders, and what they are called there. */
     testChat: text("test_chat"),
     testName: text("test_name"),
     createdAt: createdAt(),
@@ -27,7 +27,7 @@ export const telegramBots = sqliteTable(
 
 export const telegramConsentSources = ["account", "admin", "reply"] as const
 
-// Append-only like `consents`: whether a customer wants messages of a bot, and in which chat. The
+// Not written any more: the bot writes only to the owner. Append-only like `consents`: whether a customer wants messages of a bot, and in which chat. The
 // latest row counts. A bot writes only to those who started it, so another bot starts anew.
 export const telegramConsents = sqliteTable(
   "telegram_consents",
@@ -78,7 +78,7 @@ export const telegramSends = sqliteTable(
     id: integer("id").primaryKey(),
     channelId: integer("channel_id").notNull(),
     outboxPublicId: text("outbox_public_id").notNull(),
-    /** blocked: the customer stopped the bot. */
+    /** blocked: the owner stopped the bot. */
     status: text("status", { enum: ["sent", "failed", "blocked"] }).notNull(),
     error: text("error"),
     // not written any more, see telegramOrderChats
