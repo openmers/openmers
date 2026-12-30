@@ -2851,7 +2851,6 @@
   "a_change_to_the_live_version": "A change to the live version {liveVersion}.",
   "this_draft_was": "This draft was {status}.",
   "a_newer_version_went_live_since_this_draft": "A newer version went live since this draft was opened. Move the draft onto it first.",
-  "its_page": "Its page",
   "what_it_may_do": "What it may do",
   "nothing_in_the_shop_it_only_keeps_its": "Nothing in the shop; it only keeps its own data.",
   "as_before": "As before",
@@ -4529,5 +4528,9 @@
   "server_sms_first": "set up an app that sends SMS first, such as OpenSMS",
   "server_sms_long": "the text is too long for an SMS",
   "server_sms_nobody": "no customer of this shop agreed to marketing by SMS",
-  "server_sms_nobody_group": "nobody in this customer group agreed to marketing by SMS"
+  "server_sms_nobody_group": "nobody in this customer group agreed to marketing by SMS",
+  "app_page_preview": "Preview of its page",
+  "app_page_preview_hint": "The app is not live yet, so you cannot set it up here. Press Apply at the top of this page, then open the app from the menu on the left.",
+  "app_page_preview_change_hint": "This is how the page looks after the change. It goes live once you apply the draft.",
+  "app_keys_after_apply": "Keys are entered once the app is applied. Press Apply at the top of this page first."
 }

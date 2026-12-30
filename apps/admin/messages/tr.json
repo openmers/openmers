@@ -2851,7 +2851,6 @@
   "a_change_to_the_live_version": "Yayındaki {liveVersion} sürümünde değişiklik.",
   "this_draft_was": "Bu taslağın durumu: {status}.",
   "a_newer_version_went_live_since_this_draft": "Bu taslak açıldıktan sonra yeni bir sürüm yayınlandı. Önce taslağı onun üstüne taşıyın.",
-  "its_page": "Sayfası",
   "what_it_may_do": "Neler yapabilir",
   "nothing_in_the_shop_it_only_keeps_its": "Mağazada hiçbir şey; yalnızca kendi verisini tutar.",
   "as_before": "Eskisi gibi",
@@ -4529,5 +4528,9 @@
   "server_sms_first": "Önce OpenSMS gibi SMS gönderen bir uygulama kurun",
   "server_sms_long": "Metin bir SMS için çok uzun",
   "server_sms_nobody": "Bu mağazada SMS ile haber almayı kabul eden müşteri yok",
-  "server_sms_nobody_group": "Bu müşteri grubunda SMS ile haber almayı kabul eden yok"
+  "server_sms_nobody_group": "Bu müşteri grubunda SMS ile haber almayı kabul eden yok",
+  "app_page_preview": "Sayfasının önizlemesi",
+  "app_page_preview_hint": "Uygulama henüz yayında değil, kurulumu buradan yapılmaz. Bu sayfanın üstündeki Uygula düğmesine basın, sonra uygulamayı soldaki menüden açın.",
+  "app_page_preview_change_hint": "Sayfa değişiklikten sonra böyle görünür. Taslağı uyguladığınızda yayına girer.",
+  "app_keys_after_apply": "Anahtarlar uygulama yayına girince girilir. Önce bu sayfanın üstündeki Uygula düğmesine basın."
 }

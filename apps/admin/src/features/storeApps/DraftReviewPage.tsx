@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Heading, Skeleton } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { SettingsPage } from "../../components/SettingsPage"
@@ -67,10 +67,15 @@ export function DraftReviewPage({ id }: { id: string }) {
         onChange={open ? setPassOnFailure : undefined}
       />
       {works && review.hasPage ? (
-        <Container className="flex h-144 flex-col gap-3">
-          <Heading level="h2">{m.its_page()}</Heading>
+        <section className="flex h-192 flex-col gap-3">
+          <Heading level="h2">{m.app_page_preview()}</Heading>
+          <Alert variant="info">
+            {review.liveVersion === null
+              ? m.app_page_preview_hint()
+              : m.app_page_preview_change_hint()}
+          </Alert>
           <AppPageView key={review.revision} draft={review.id} />
-        </Container>
+        </section>
       ) : null}
       {works ? <TryDraft key={review.functions.join()} review={review} /> : null}
       <DraftChanges changes={review.changes} />

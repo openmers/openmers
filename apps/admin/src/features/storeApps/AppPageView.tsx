@@ -1,8 +1,9 @@
-import { Alert, Skeleton } from "@openmers/ui"
+import { Alert, Skeleton, toast } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
 import { usePageTitle } from "../shell/usePageTitle"
 import { AppFrame, type AppTarget } from "./AppFrame"
@@ -31,9 +32,9 @@ export function AppPageView({
   /** The one place of the admin an app may lead to: where its own keys are typed in. */
   const open = useCallback(
     (path: string) => {
-      if (path === "/keys" && appKey && !view) {
-        void navigate({ to: "/settings/apps/$appKey/keys", params: { appKey } })
-      }
+      if (path !== "/keys" || view) return
+      if (appKey) void navigate({ to: "/settings/apps/$appKey/keys", params: { appKey } })
+      else toast.info(m.app_keys_after_apply())
     },
     [navigate, appKey, view],
   )
