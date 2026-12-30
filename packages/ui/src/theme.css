@@ -208,14 +208,14 @@
   --chart-comparison: #9ad4f2;
   --chart-grid: #ebebeb;
   --positive: #078d4e;
-  --sidebar: #0a0a0a;
-  --sidebar-foreground: #dddddd;
-  --sidebar-muted: #a6a6a6;
+  --sidebar: #060608;
+  --sidebar-foreground: #bdbdbd;
+  --sidebar-muted: #8f8f8f;
   --sidebar-primary: #fcfcfc;
   --sidebar-primary-foreground: #101010;
-  --sidebar-accent: #ffffff1c;
-  --sidebar-accent-foreground: #fcfcfc;
-  --sidebar-hover: #ffffff0f;
+  --sidebar-accent: #ffffff13;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-hover: #ffffff0b;
   --sidebar-border: #ffffff1a;
   --sidebar-ring: #5083f0;
 
@@ -248,7 +248,6 @@
   --elevation-tooltip: 0 0 0 1px #dcdcdc2e, 0 1px 2px 0 #00000026, 0 3px 6px -5px #00000026, 0 8px 24px -8px #000000d6;
   --elevation-save-bar: 0 0 0 1px #dcdcdc2e, 0 1px 2px 0 #00000026, 0 3px 6px -3px #00000026, 0 24px 56px -12px #000000b8;
   --elevation-toast: 0 2px 4px -1px #00000014, 0 4px 8px -2px #00000014, 0 8px 16px -4px #00000014, 0 16px 32px -8px #00000014, 0 32px 64px -16px #00000014, 0 0 0 1px #00000014;
-  --elevation-nav: inset 0 0 0 1px #ffffff05, inset 0 1px 1px 0 #ffffff0f, inset 0 0 12px 1px #ffffff0f, 0 1px 2px 0 #0000001a, 0 0 0 1px #0000001a;
   --gloss: radial-gradient(50% 50% at 50% 0%, #ffffff33 0%, #ffffff00 100%), radial-gradient(49.59% 37.11% at 50.41% 101.56%, #ffffff26 0%, #ffffff00 66.46%);
   --ease-emphasized: cubic-bezier(0.2, 0.8, 0, 1);
   --ease-swift: cubic-bezier(0.19, 0.91, 0.38, 1);
@@ -339,14 +338,14 @@
   --chart-comparison: #33708f;
   --chart-grid: #303030;
   --positive: #46c386;
-  --sidebar: #0a0a0a;
-  --sidebar-foreground: #dddddd;
-  --sidebar-muted: #a6a6a6;
+  --sidebar: #060608;
+  --sidebar-foreground: #bdbdbd;
+  --sidebar-muted: #8f8f8f;
   --sidebar-primary: #fcfcfc;
   --sidebar-primary-foreground: #101010;
-  --sidebar-accent: #ffffff1c;
-  --sidebar-accent-foreground: #fcfcfc;
-  --sidebar-hover: #ffffff0f;
+  --sidebar-accent: #ffffff13;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-hover: #ffffff0b;
   --sidebar-border: #ffffff1a;
   --sidebar-ring: #6995f4;
 
@@ -397,6 +396,11 @@
   svg.lucide {
     width: 1rem;
     height: 1rem;
+  }
+
+  /* Thinner than lucide's own 2; an icon that sets its own width keeps it. */
+  svg.lucide[stroke-width="2"] {
+    stroke-width: 1.7;
   }
 
   button:not(:disabled),

@@ -71,6 +71,7 @@ export {
   Newspaper,
   Package,
   Palette,
+  PanelLeft,
   Percent,
   Phone,
   Plus,

@@ -102,6 +102,11 @@ ${vars(tokens.rootDark)}
     height: 1rem;
   }
 
+  /* Thinner than lucide's own 2; an icon that sets its own width keeps it. */
+  svg.lucide[stroke-width="2"] {
+    stroke-width: 1.7;
+  }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;

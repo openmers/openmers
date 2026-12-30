@@ -22,7 +22,7 @@ export function AppShell() {
   const openSearch = () => setSearchOpen(true)
   return (
     <div className="isolate flex h-dvh overflow-hidden bg-sidebar">
-      <Sidebar className="max-md:hidden" onSearch={openSearch} />
+      <Sidebar foldable className="max-md:hidden" onSearch={openSearch} />
       {inSettings ? <SettingsNav className="max-md:hidden" /> : null}
       <div className="flex min-w-0 flex-1 overflow-hidden bg-background md:my-1 md:me-1 md:rounded-2xl">
         <main key={channel} className="relative min-w-0 flex-1 overflow-y-auto">

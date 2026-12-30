@@ -4532,5 +4532,10 @@
   "app_page_preview": "Preview of its page",
   "app_page_preview_hint": "The app is not live yet, so you cannot set it up here. Press Apply at the top of this page, then open the app from the menu on the left.",
   "app_page_preview_change_hint": "This is how the page looks after the change. It goes live once you apply the draft.",
-  "app_keys_after_apply": "Keys are entered once the app is applied. Press Apply at the top of this page first."
+  "app_keys_after_apply": "Keys are entered once the app is applied. Press Apply at the top of this page first.",
+  "nav_sales": "Sales",
+  "nav_insights": "Insights",
+  "nav_fold": "Collapse menu",
+  "nav_unfold": "Expand menu",
+  "nav_all_apps": "All"
 }

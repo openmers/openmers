@@ -1,14 +1,14 @@
 import {
-  Activity,
-  Columns3,
+  ChartColumn,
   FileText,
   House,
-  Inbox,
+  Image,
   type LucideIcon,
   Newspaper,
   Package,
   Percent,
-  ScrollText,
+  ShoppingBag,
+  Sparkles,
   Users,
 } from "@openmers/ui/icons"
 import { m } from "../paraglide/messages.js"
@@ -34,14 +34,29 @@ export type NavItem = {
   children?: NavItem[]
 }
 export const SETTINGS_GROUP = m.settings()
+const SALES = m.nav_sales()
+const CONTENT = m.content()
 /** Nav registry: core entries; built-in apps append to this list later (extension registry). */
 const coreNavItems: NavItem[] = [
   { to: "/home", label: m.home(), icon: House },
-  { to: "/agents", label: m.agents(), permission: "agent:use", icon: ScrollText },
+  { to: "/agents", label: m.agents(), permission: "agent:use", icon: Sparkles },
+  {
+    to: "/orders",
+    label: m.orders(),
+    permission: "orders:read",
+    group: SALES,
+    icon: ShoppingBag,
+    children: [
+      { to: "/orders/drafts", label: m.draft_orders_2(), permission: "orders:read" },
+      { to: "/returns", label: m.returns(), permission: "orders:read" },
+      { to: "/carts/abandoned", label: m.abandoned_carts(), permission: "customers:read" },
+    ],
+  },
   {
     to: "/products",
     label: m.products(),
     permission: "products:read",
+    group: SALES,
     icon: Package,
     children: [
       { to: "/collections", label: m.collections(), permission: "products:read" },
@@ -54,27 +69,20 @@ const coreNavItems: NavItem[] = [
     ],
   },
   {
-    to: "/pages",
-    label: m.pages(),
-    permission: "pages:read",
-    icon: FileText,
-    children: [{ to: "/content", label: m.content_types(), permission: "pages:read" }],
-  },
-  {
-    to: "/blog",
-    label: m.blog(),
-    permission: "pages:read",
-    icon: Newspaper,
+    to: "/customers",
+    label: m.customers(),
+    permission: "customers:read",
+    group: SALES,
+    icon: Users,
     children: [
-      { to: "/blog/comments", label: m.comments(), permission: "pages:read" },
-      { to: "/blog/tags", label: m.tags(), permission: "pages:read" },
+      { to: "/companies", label: m.companies(), permission: "customers:read", global: true },
     ],
   },
-  { to: "/media", label: m.media(), permission: "media:read", icon: Columns3 },
   {
     to: "/promotions",
     label: m.promotions(),
     permission: "promotions:read",
+    group: SALES,
     icon: Percent,
     children: [
       { to: "/launches", label: m.launches(), permission: "promotions:read" },
@@ -85,26 +93,32 @@ const coreNavItems: NavItem[] = [
     ],
   },
   {
-    to: "/orders",
-    label: m.orders(),
-    permission: "orders:read",
-    icon: Inbox,
-    children: [
-      { to: "/orders/drafts", label: m.draft_orders_2(), permission: "orders:read" },
-      { to: "/returns", label: m.returns(), permission: "orders:read" },
-      { to: "/carts/abandoned", label: m.abandoned_carts(), permission: "customers:read" },
-    ],
+    to: "/pages",
+    label: m.pages(),
+    permission: "pages:read",
+    group: CONTENT,
+    icon: FileText,
+    children: [{ to: "/content", label: m.content_types(), permission: "pages:read" }],
   },
   {
-    to: "/customers",
-    label: m.customers(),
-    permission: "customers:read",
-    icon: Users,
+    to: "/blog",
+    label: m.blog(),
+    permission: "pages:read",
+    group: CONTENT,
+    icon: Newspaper,
     children: [
-      { to: "/companies", label: m.companies(), permission: "customers:read", global: true },
+      { to: "/blog/comments", label: m.comments(), permission: "pages:read" },
+      { to: "/blog/tags", label: m.tags(), permission: "pages:read" },
     ],
   },
-  { to: "/reports", label: m.reports(), permission: "reports:read", icon: Activity },
+  { to: "/media", label: m.media(), permission: "media:read", group: CONTENT, icon: Image },
+  {
+    to: "/reports",
+    label: m.reports(),
+    permission: "reports:read",
+    group: m.nav_insights(),
+    icon: ChartColumn,
+  },
 ]
 export const navItems: NavItem[] = [
   ...coreNavItems,

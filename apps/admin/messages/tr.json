@@ -4532,5 +4532,10 @@
   "app_page_preview": "Sayfasının önizlemesi",
   "app_page_preview_hint": "Uygulama henüz yayında değil, kurulumu buradan yapılmaz. Bu sayfanın üstündeki Uygula düğmesine basın, sonra uygulamayı soldaki menüden açın.",
   "app_page_preview_change_hint": "Sayfa değişiklikten sonra böyle görünür. Taslağı uyguladığınızda yayına girer.",
-  "app_keys_after_apply": "Anahtarlar uygulama yayına girince girilir. Önce bu sayfanın üstündeki Uygula düğmesine basın."
+  "app_keys_after_apply": "Anahtarlar uygulama yayına girince girilir. Önce bu sayfanın üstündeki Uygula düğmesine basın.",
+  "nav_sales": "Satış",
+  "nav_insights": "Analiz",
+  "nav_fold": "Menüyü daralt",
+  "nav_unfold": "Menüyü genişlet",
+  "nav_all_apps": "Tümü"
 }

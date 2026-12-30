@@ -71,6 +71,10 @@
   --magic-surface: #ede6fe;
   --magic-border: #dacff7;
   --magic-icon: #7854f6;
+  --code-tag: #15803d;
+  --code-attribute: #1d4ed8;
+  --code-string: #b91c1c;
+  --code-comment: #92580a;
   --chart-1: #13acf0;
   --chart-2: #6a42e9;
   --chart-3: #597eed;
@@ -80,14 +84,14 @@
   --chart-comparison: #9ad4f2;
   --chart-grid: #ebebeb;
   --positive: #078d4e;
-  --sidebar: #0a0a0a;
-  --sidebar-foreground: #dddddd;
-  --sidebar-muted: #a6a6a6;
+  --sidebar: #060608;
+  --sidebar-foreground: #bdbdbd;
+  --sidebar-muted: #8f8f8f;
   --sidebar-primary: #fcfcfc;
   --sidebar-primary-foreground: #101010;
-  --sidebar-accent: #ffffff1c;
-  --sidebar-accent-foreground: #fcfcfc;
-  --sidebar-hover: #ffffff0f;
+  --sidebar-accent: #ffffff13;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-hover: #ffffff0b;
   --sidebar-border: #ffffff1a;
   --sidebar-ring: #5083f0;
 
@@ -141,9 +145,6 @@
     0 24px 56px -12px #000000b8;
   --elevation-toast:
     0 2px 4px -1px #00000014, 0 4px 8px -2px #00000014, 0 8px 16px -4px #00000014, 0 16px 32px -8px #00000014, 0 32px 64px -16px #00000014, 0 0 0 1px #00000014;
-  --elevation-nav:
-    inset 0 0 0 1px #ffffff05, inset 0 1px 1px 0 #ffffff0f, inset 0 0 12px 1px #ffffff0f,
-    0 1px 2px 0 #0000001a, 0 0 0 1px #0000001a;
   --gloss:
     radial-gradient(50% 50% at 50% 0%, #ffffff33 0%, #ffffff00 100%),
     radial-gradient(49.59% 37.11% at 50.41% 101.56%, #ffffff26 0%, #ffffff00 66.46%);
@@ -237,6 +238,10 @@
   --magic-surface: #241a45;
   --magic-border: #392a6b;
   --magic-icon: #a48af9;
+  --code-tag: #75d63b;
+  --code-attribute: #8ab4ff;
+  --code-string: #ff9d96;
+  --code-comment: #dba75f;
   --chart-1: #1a9fdd;
   --chart-2: #7850ec;
   --chart-3: #7c9cf5;
@@ -246,14 +251,14 @@
   --chart-comparison: #33708f;
   --chart-grid: #303030;
   --positive: #46c386;
-  --sidebar: #0a0a0a;
-  --sidebar-foreground: #dddddd;
-  --sidebar-muted: #a6a6a6;
+  --sidebar: #060608;
+  --sidebar-foreground: #bdbdbd;
+  --sidebar-muted: #8f8f8f;
   --sidebar-primary: #fcfcfc;
   --sidebar-primary-foreground: #101010;
-  --sidebar-accent: #ffffff1c;
-  --sidebar-accent-foreground: #fcfcfc;
-  --sidebar-hover: #ffffff0f;
+  --sidebar-accent: #ffffff13;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-hover: #ffffff0b;
   --sidebar-border: #ffffff1a;
   --sidebar-ring: #6995f4;
 

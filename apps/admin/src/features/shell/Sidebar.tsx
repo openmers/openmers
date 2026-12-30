@@ -1,10 +1,11 @@
 import { cn, Input, Kbd, Text, Tooltip } from "@openmers/ui"
-import { ChevronLeft, Search, Settings } from "@openmers/ui/icons"
+import { ChevronLeft, PanelLeft, Search, Settings } from "@openmers/ui/icons"
 import { Link, useMatchRoute } from "@tanstack/react-router"
 import { Fragment, useState } from "react"
 import { type NavItem, navItems, SETTINGS_GROUP } from "../../lib/nav"
 import { usePermissions } from "../../lib/permissions"
 import { MORE_SETTINGS_SECTION, settingsSections } from "../../lib/settingsSections"
+import { readStored, writeStored } from "../../lib/storage"
 import { lower } from "../../lib/text"
 import { m } from "../../paraglide/messages.js"
 import { AppsNav } from "./AppsNav"
@@ -36,7 +37,11 @@ export function useInSettings() {
 }
 
 const railLink =
-  "flex h-7.5 shrink-0 items-center gap-2 rounded-(--radius-item) px-2.5 text-sm text-sidebar-foreground outline-none transition-colors duration-100 hover:bg-sidebar-hover focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-solid data-[status=active]:bg-sidebar-accent data-[status=active]:font-medium data-[status=active]:text-sidebar-accent-foreground data-[status=active]:shadow-(--elevation-nav) [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-muted data-[status=active]:[&>svg]:text-sidebar-accent-foreground"
+  "flex h-8 shrink-0 items-center gap-2.5 rounded-(--radius-inner) px-2.5 text-sm font-medium text-sidebar-foreground outline-none transition-colors duration-150 hover:bg-sidebar-hover hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-solid data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-muted hover:[&>svg]:text-sidebar-accent-foreground data-[status=active]:[&>svg]:text-sidebar-accent-foreground"
+
+const groupTitle = "flex h-6 shrink-0 items-center px-2.5 text-sidebar-muted"
+
+const FOLDED = "openmers-menu-folded"
 
 // Inactive rail icons stay faded while the Settings panel is open.
 const railDim = "text-sidebar-muted hover:text-sidebar-accent-foreground"
@@ -47,10 +52,20 @@ const mainPaths = navItems
 
 type NavProps = { className?: string }
 
-/** Dark main sidebar; collapses to an icon rail while a Settings screen is open. */
-export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => void }) {
+/** Dark main sidebar; an icon rail while a Settings screen is open or when the user folds it. */
+export function Sidebar({
+  className,
+  onSearch,
+  foldable = false,
+}: NavProps & { onSearch: () => void; foldable?: boolean }) {
   const { canOpen: visible } = usePermissions()
-  const collapsed = useInSettings()
+  const inSettings = useInSettings()
+  const [folded, setFolded] = useState(() => readStored(FOLDED) !== null)
+  const collapsed = inSettings || (foldable && folded)
+  const fold = () => {
+    writeStored(FOLDED, folded ? null : "1")
+    setFolded(!folded)
+  }
   const matchRoute = useMatchRoute()
   const shown = navItems.filter(visible)
   const main = shown.filter((item) => !isSettings(item))
@@ -68,21 +83,43 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
       aria-label={m.main()}
       className={cn(
         "flex shrink-0 flex-col gap-1 bg-sidebar px-3 py-2 text-sidebar-foreground",
-        collapsed ? "w-15 border-e border-sidebar-border" : "w-55",
+        collapsed ? "w-15" : "w-64",
+        inSettings && "border-e border-sidebar-border",
         className,
       )}
     >
-      <Brand compact={collapsed} className="h-9 shrink-0 px-1.5 text-sidebar-accent-foreground" />
+      <div className={cn("flex shrink-0", collapsed ? "flex-col" : "items-center")}>
+        <Brand compact={collapsed} className="h-9 flex-1 px-1.5 text-sidebar-accent-foreground" />
+        {foldable && !inSettings ? (
+          <Tooltip content={folded ? m.nav_unfold() : m.nav_fold()} side="right" asChild>
+            <button
+              type="button"
+              aria-label={folded ? m.nav_unfold() : m.nav_fold()}
+              aria-expanded={!folded}
+              onClick={fold}
+              className={cn(railLink, !collapsed && "w-8 justify-center px-0")}
+            >
+              <PanelLeft />
+            </button>
+          </Tooltip>
+        ) : null}
+      </div>
       <button
         type="button"
         aria-label={m.search()}
         aria-haspopup="dialog"
         onClick={onSearch}
-        className="mb-3 flex h-7.5 shrink-0 items-center gap-2 rounded-(--radius-item) bg-sidebar-accent px-2.5 text-sm text-sidebar-muted shadow-(--elevation-nav)"
+        className="mt-1 mb-3 flex h-8 shrink-0 items-center gap-2.5 rounded-(--radius-inner) bg-sidebar-hover ps-2.5 pe-1.5 text-sm text-sidebar-muted outline-none ring-1 ring-sidebar-border transition-colors duration-150 ring-inset hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-solid"
       >
-        <Search />
+        <Search className="shrink-0" />
         <span className={cn("flex-1 text-start", label)}>{m.search()}</span>
-        <Kbd aria-hidden className={cn("bg-transparent text-sidebar-muted", label)}>
+        <Kbd
+          aria-hidden
+          className={cn(
+            "bg-sidebar-hover text-sidebar-muted ring-1 ring-sidebar-border ring-inset",
+            collapsed && "hidden",
+          )}
+        >
           {m.ctrl_k()}
         </Kbd>
       </button>
@@ -93,11 +130,7 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
         {main.map((item, index) => (
           <Fragment key={item.to}>
             {item.group && item.group !== main[index - 1]?.group ? (
-              <Text
-                size="xsmall"
-                weight="plus"
-                className={cn("px-2.5 pt-4 pb-1.5 text-sidebar-muted", label)}
-              >
+              <Text size="xsmall" weight="plus" className={cn(groupTitle, "mt-4", label)}>
                 {item.group}
               </Text>
             ) : null}
@@ -105,7 +138,7 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
               <Link
                 to={item.to}
                 activeOptions={activeOptions(item.to)}
-                className={cn(railLink, collapsed && railDim)}
+                className={cn(railLink, inSettings && railDim)}
               >
                 {item.icon ? <item.icon /> : null}
                 <span className={label}>{item.label}</span>
@@ -117,7 +150,7 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
                     key={child.to}
                     to={child.to}
                     activeOptions={activeOptions(child.to)}
-                    className={cn(railLink, "ps-8.5", collapsed && "hidden")}
+                    className={cn(railLink, "ps-9", collapsed && "hidden")}
                   >
                     <span>{child.label}</span>
                   </Link>
@@ -125,23 +158,22 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
               : null}
           </Fragment>
         ))}
-        {collapsed ? null : <AppsNav linkClass={railLink} />}
-        {firstSetting ? (
-          <Tooltip content={SETTINGS_GROUP} side="right" disabled={!collapsed} asChild>
-            <Link
-              to={firstSetting.to}
-              className={cn(
-                "mt-auto",
-                railLink,
-                collapsed && "bg-sidebar-accent text-sidebar-accent-foreground",
-              )}
-            >
-              <Settings />
-              <span className={label}>{SETTINGS_GROUP}</span>
-            </Link>
-          </Tooltip>
-        ) : null}
+        <AppsNav linkClass={railLink} compact={collapsed} />
       </div>
+      {firstSetting ? (
+        <Tooltip content={SETTINGS_GROUP} side="right" disabled={!collapsed} asChild>
+          <Link
+            to={firstSetting.to}
+            className={cn(
+              railLink,
+              inSettings && "bg-sidebar-accent text-sidebar-accent-foreground",
+            )}
+          >
+            <Settings />
+            <span className={label}>{SETTINGS_GROUP}</span>
+          </Link>
+        </Tooltip>
+      ) : null}
     </nav>
   )
 }
@@ -165,7 +197,7 @@ export function SettingsNav({ className }: NavProps) {
       <Link
         to="/home"
         aria-label={m.back_to_home()}
-        className="flex h-9 items-center gap-2 rounded-(--radius-item) px-2.5 text-sm font-medium text-sidebar-accent-foreground hover:bg-sidebar-hover"
+        className="flex h-9 items-center gap-2 rounded-(--radius-inner) px-2.5 text-sm font-medium text-sidebar-accent-foreground hover:bg-sidebar-hover"
       >
         <ChevronLeft />
         {SETTINGS_GROUP}
@@ -174,7 +206,7 @@ export function SettingsNav({ className }: NavProps) {
         <Input
           type="search"
           size="small"
-          className="bg-sidebar-accent text-sidebar-accent-foreground shadow-(--elevation-nav) placeholder:text-sidebar-muted hover:bg-sidebar-accent focus-visible:bg-sidebar-accent focus-visible:shadow-(--elevation-nav)"
+          className="rounded-(--radius-inner) bg-sidebar-hover text-sidebar-accent-foreground shadow-none ring-1 ring-sidebar-border ring-inset placeholder:text-sidebar-muted hover:bg-sidebar-accent focus-visible:bg-sidebar-accent focus-visible:shadow-none focus-visible:ring-sidebar-ring"
           aria-label={m.filter_settings()}
           placeholder={m.search_settings()}
           value={filter}
@@ -186,14 +218,8 @@ export function SettingsNav({ className }: NavProps) {
         className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--color-sidebar-accent)_transparent]"
       >
         {groupSettings(items).map((section) => (
-          <div key={section.title} className="flex flex-col">
-            <Text
-              size="xsmall"
-              weight="plus"
-              className="px-2.5 pt-3 pb-1 text-sidebar-muted"
-              role="heading"
-              aria-level={2}
-            >
+          <div key={section.title} className="mb-4 flex flex-col">
+            <Text size="xsmall" weight="plus" className={groupTitle} role="heading" aria-level={2}>
               {section.title}
             </Text>
             {section.items.map((item) => (
