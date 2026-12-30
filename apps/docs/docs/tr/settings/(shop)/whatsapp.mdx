@@ -19,13 +19,13 @@ Onay ve kargo takibi gibi sipariş mesajları [e-posta ve SMS](/settings/notific
 ## Meta'daki uygulama nasıl kurulur?
 
 1. [developers.facebook.com/apps](https://developers.facebook.com/apps) adresini açıp **Create app** düğmesine basın. **Connect with customers through WhatsApp** kullanımını ve işletmenizi seçin.
-2. Uygulamada **WhatsApp → API Setup** sayfasını açın. Meta size bir test numarası verir. Bu numara yalnız orada eklediğiniz numaralara yazar ve ücretsizdir.
-3. Müşterilere yazmak için aynı sayfada kendi numaranızı, WhatsApp hesabına da ödeme kartınızı ekleyin.
+2. Uygulamada **Kullanım durumları** bölümünü açın, WhatsApp kullanımını özelleştirin ve **Step 1. Try it out** adımını seçin. Meta size bir test numarası verir. Bu numara yalnız orada eklediğiniz numaralara yazar ve ücretsizdir.
+3. Müşterilere yazmak için **Step 2. Production setup** adımında kendi numaranızı ve ödeme kartınızı ekleyin.
 4. [Business settings](https://business.facebook.com/settings) sayfasında **Users → System users** bölümünü açın. Bir kullanıcı ekleyin, ona uygulama ve WhatsApp hesabı için tam yetki verin, sonra **Generate token** düğmesine basın. `whatsapp_business_messaging` ve `whatsapp_business_management` yetkilerini işaretleyin, süreyi süresiz seçin.
 
 <Callout type="warning">
 
-**API Setup** sayfasındaki anahtarın süresi bir günde dolar. Yalnız ilk deneme için uygundur.
+**Step 1. Try it out** adımındaki **Generate token** düğmesinin verdiği anahtarın süresi kısa sürede dolar. Yalnız ilk deneme için uygundur.
 
 </Callout>
 
@@ -37,10 +37,10 @@ Onay ve kargo takibi gibi sipariş mesajları [e-posta ve SMS](/settings/notific
 
 | Alan | Nerede bulunur? |
 | --- | --- |
-| Telefon numarası kimliği | Uygulamada **WhatsApp → API Setup** sayfasında |
-| WhatsApp Business hesap kimliği | Aynı sayfada |
+| Telefon numarası kimliği | Uygulamada **Step 1. Try it out** adımında |
+| Mesajlaşma hesabı kimliği | Aynı sayfada |
 | Erişim anahtarı | Sistem kullanıcısının anahtarı |
-| Uygulama gizli anahtarı | Uygulamada **App settings → Basic** sayfasında |
+| Uygulama gizli anahtarı | Uygulamada **App settings → Temel (Basic)** sayfasında |
 
 ![Bağlı numara](../../../media/tr/whatsapp-1.webp)
 

@@ -19,13 +19,13 @@ Order mail such as confirmations and tracking stays with [e-mail and SMS](/setti
 ## How do you set up the app at Meta?
 
 1. Open [developers.facebook.com/apps](https://developers.facebook.com/apps) and choose **Create app**. Pick the use case **Connect with customers through WhatsApp** and your business.
-2. In the app, open **WhatsApp → API Setup**. Meta gives you a test number. It writes only to numbers you add there, and it costs nothing.
-3. To write to customers, add your own number on the same page and a payment card to the WhatsApp account.
+2. In the app, open **Use cases**, customize the one for WhatsApp and choose **Step 1. Try it out**. Meta gives you a test number. It writes only to numbers you add there, and it costs nothing.
+3. To write to customers, choose **Step 2. Production setup** and add your own number and a payment card.
 4. Open [Business settings](https://business.facebook.com/settings) and choose **Users → System users**. Add one, give it the app and the WhatsApp account with full control, and choose **Generate token**. Tick `whatsapp_business_messaging` and `whatsapp_business_management`, and let it never expire.
 
 <Callout type="warning">
 
-The key on the page **API Setup** runs out after a day. It is good for a first try only.
+The key from **Generate token** under **Step 1. Try it out** runs out soon. It is good for a first try only.
 
 </Callout>
 
@@ -37,8 +37,8 @@ Open **Settings → WhatsApp**, fill in four fields and choose **Connect**.
 
 | Field | Where it is |
 | --- | --- |
-| Phone number ID | In the app under **WhatsApp → API Setup** |
-| WhatsApp Business account ID | On the same page |
+| Phone number ID | In the app under **Step 1. Try it out** |
+| Messaging account ID | On the same page |
 | Access key | The token of the system user |
 | App secret | In the app under **App settings → Basic** |
 
