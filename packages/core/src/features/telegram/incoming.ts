@@ -101,5 +101,5 @@ export async function receiveTelegram(
     await p.atomic([telegramConsentStatement(p.db, { ...input, source: "account" }, now)])
   }
   const { lang, shopName } = await shopScene(p, channel.id, customer.locale)
-  return say(m.tg_welcome({ shop: shopName }, { locale: localeOf(lang) }))
+  return say(m.tg_welcome({ shop: shopName || bot.name }, { locale: localeOf(lang) }))
 }

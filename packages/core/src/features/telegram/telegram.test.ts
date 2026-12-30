@@ -76,7 +76,9 @@ describeOnTargets("Telegram", (getDb) => {
       chat_id: String(chatOf(1)),
       text: expect.stringContaining("Welcome"),
     })
-    await t.start(1)
+    // A shop without a name is called what its bot is called.
+    run(t.db, "UPDATE channels SET statement_name = NULL")
+    expect(await t.start(1)).toMatchObject({ text: expect.stringContaining("Atölye") })
     expect(await consent()).toMatchObject({ granted: true, source: "account" })
     expect(one(t.db, "SELECT count(*) FROM telegram_consents")).toBe(1)
     expect(await t.write(1, "please do not stop")).toBeNull()
