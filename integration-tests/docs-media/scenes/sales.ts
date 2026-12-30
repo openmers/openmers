@@ -147,6 +147,8 @@ export const sales: Scene[] = [
       await page.getByText(t("wa_on"), { exact: true }).waitFor()
       await cam.still(page.getByText(t("tg_be_owner"), { exact: true }).first())
       await cam.still(page.getByRole("textbox", { name: t("tg_text"), exact: true }))
+      await page.getByText(t("tg_note_who"), { exact: true }).scrollIntoViewIfNeeded()
+      await cam.still(page.getByText(t("tg_pic_change"), { exact: true }))
     },
   },
   {

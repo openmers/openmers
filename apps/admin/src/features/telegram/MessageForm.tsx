@@ -7,6 +7,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
 import { messageFields, toParagraphs } from "./messageFields"
+import { OrderButtonsPicture } from "./OrderButtonsPicture"
 import type { TelegramStatus } from "./TelegramPage"
 
 /** What the message about a new order says, and whether it can change the order. */
@@ -71,7 +72,7 @@ export function MessageForm({ status, canWrite }: { status: TelegramStatus; canW
           </div>
         ) : null}
       </form>
-      <Container>
+      <Container className="flex flex-col gap-4">
         <SwitchRow
           label={m.tg_buttons()}
           hint={m.tg_buttons_hint()}
@@ -79,6 +80,13 @@ export function MessageForm({ status, canWrite }: { status: TelegramStatus; canW
           disabled={!canWrite || save.isPending}
           onChange={(orderButtons) => save.mutate({ orderButtons })}
         />
+        <OrderButtonsPicture />
+        <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-muted-foreground">
+          <li>{m.tg_note_new()}</li>
+          <li>{m.tg_note_mail()}</li>
+          <li>{m.tg_note_cancel()}</li>
+          <li>{m.tg_note_who()}</li>
+        </ul>
       </Container>
     </>
   )
