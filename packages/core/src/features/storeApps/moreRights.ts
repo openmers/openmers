@@ -1,7 +1,7 @@
 import type { StoreAppManifest } from "./manifest"
 
 /** Everything a version may do that someone had to agree to. */
-function rightsIn({ permissions, services, buyers, checkout, storefront }: StoreAppManifest) {
+function rightsIn({ permissions, services, buyers, checkout, sms, storefront }: StoreAppManifest) {
   return [
     ...permissions,
     ...services.map(({ host, key }) => `sends data to ${host}${key ? ` with ${key}` : ""}`),
@@ -9,6 +9,7 @@ function rightsIn({ permissions, services, buyers, checkout, storefront }: Store
     ...(buyers.mail ? ["sends e-mail to buyers"] : []),
     ...(buyers.credit ? ["gives store credit"] : []),
     ...(checkout?.rule ? ["may refuse orders"] : []),
+    ...(sms ? ["sends the shop's text messages"] : []),
     ...(storefront?.cart ? ["sees the cart"] : []),
   ]
 }

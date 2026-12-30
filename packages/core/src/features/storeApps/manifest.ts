@@ -3,7 +3,7 @@ import { z } from "zod"
 import { isValidCron } from "../../lib/cron"
 import { CORE_PERMISSIONS } from "../auth"
 import { HOST, KEY_NAME } from "../serviceKeys"
-import { checkoutSchema } from "./checkoutManifest"
+import { checkoutSchema, localText } from "./checkoutManifest"
 import { loadName, loadsOf, placesOf, storefrontSchema } from "./storefrontManifest"
 import { StoreAppError } from "./types"
 
@@ -88,12 +88,21 @@ const manifestSchema = z.strictObject({
       credit: z.strictObject({ dailyMax: z.number().int().min(1).max(100_000_000) }).optional(),
     })
     .default({ orderInfo: false, mail: false }),
+  /** It sends the text messages of the shop: `send` gets one message at a time. */
+  sms: z.strictObject({ send: slug }).optional(),
   /** Function of the daily check: it reads, and throws when something it needs has changed. */
   health: slug.optional(),
   /** Outside services its functions talk to, and the saved key each one needs. */
   services: z
     .array(
-      z.strictObject({ host: z.string().regex(HOST), key: z.string().regex(KEY_NAME).optional() }),
+      z.strictObject({
+        host: z.string().regex(HOST),
+        key: z.string().regex(KEY_NAME).optional(),
+        /** What the person who saves the key reads, e.g. "User name". */
+        label: localText.optional(),
+        /** The app goes live without this key, e.g. when it works with one of several services. */
+        optional: z.boolean().optional(),
+      }),
     )
     .max(10)
     .default([]),
@@ -125,7 +134,7 @@ export function parseManifest(text: string, files: readonly string[]): StoreAppM
       throw new StoreAppError("INVALID_INPUT", `function ${name}: no file ${file}`)
     }
   }
-  const { events, schedules, checkout, health, storefront } = parsed.data
+  const { events, schedules, checkout, health, sms, storefront } = parsed.data
   const parts = [
     ...placesOf(parsed.data).map((place) => storefront?.[place]),
     ...(storefront?.pages ?? []),
@@ -141,7 +150,8 @@ export function parseManifest(text: string, files: readonly string[]): StoreAppM
     throw new StoreAppError("INVALID_INPUT", `${MANIFEST_FILE}: ${what}`)
   }
   const runs = [parsed.data.page?.load, ...[...events, ...schedules].map(({ run }) => run)]
-  for (const run of [...runs, ...(storefront?.functions ?? []), checkout?.rule, health]) {
+  runs.push(...(storefront?.functions ?? []), checkout?.rule, health, sms?.send)
+  for (const run of runs) {
     if (run === undefined) continue
     if (!Object.hasOwn(parsed.data.functions, run)) {
       throw new StoreAppError("INVALID_INPUT", `${MANIFEST_FILE}: no function ${run}`)

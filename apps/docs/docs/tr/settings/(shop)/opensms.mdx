@@ -1,0 +1,56 @@
+---
+title: "OpenSMS ile SMS nasıl gönderilir?"
+description: "OpenSMS uygulamasını ekleyin, Netgsm veya İleti Merkezi hesabınızın anahtarlarını girin, gönderici adını seçin ve kendinize bir deneme gönderin."
+sidebar:
+  label: "SMS (OpenSMS)"
+---
+
+OpenSMS, mağazanızın SMS'lerini kendi Netgsm veya İleti Merkezi hesabınızdan gönderen bir uygulamadır. Her mesajın ücretini SMS firması alır, Openmers bir şey almaz. Sunucuda ayar yapmanız gerekmez.
+
+![Hareketli görüntü: OpenSMS nasıl kurulur](../../../media/tr/opensms.webp)
+
+## Nasıl kurulur?
+
+1. **Ayarlar → Uygulamalar → Uygulama mağazası** sayfasını açıp **OpenSMS** uygulamasını ekleyin. Neler yapabileceğini okuyun ve **Uygula** düğmesine basın.
+2. Uygulamayı soldaki menüden açın ve SMS firmanızı seçin.
+3. **Anahtarları gir** düğmesine basın, anahtarları yapıştırın ve uygulamaya dönün.
+
+   ![Anahtarlar](../../../media/tr/opensms-1.webp)
+
+4. Müşterinin göreceği gönderici adını seçip **Göndermeye başla** deyin. Adlar hesabınızdan gelir, onları SMS firması onaylar.
+
+   ![Gönderici adı](../../../media/tr/opensms-2.webp)
+
+5. Kendinize bir mesaj gönderin.
+
+   ![Deneme mesajı](../../../media/tr/opensms-3.webp)
+
+## Anahtarlar nerede?
+
+<Tabs>
+<Tab title="İleti Merkezi">
+
+İleti Merkezi panelinde **Ayarlar → Güvenlik → Erişim İzinleri** sayfasını açın. API kullanımına izin verin, sabit IP sınırını kapalı bırakın. API anahtarını ve hash değerini oradan kopyalayın.
+
+</Tab>
+<Tab title="Netgsm">
+
+Netgsm'de **Abonelik İşlemleri → Alt Kullanıcı Hesapları** sayfasını açın. Türü API olan bir alt kullanıcı ekleyin ve SMS hizmetine izin verin. Anahtarlar `850…` gibi abone numaranız ve bu alt kullanıcının şifresidir.
+
+</Tab>
+</Tabs>
+
+Anahtarlar şifreli saklanır. Uygulamanın kendisi onları görmez ve yalnız ait oldukları firmaya giderler.
+
+## Hangi mesajlar gider?
+
+- Sipariş mesajları: alındı, gönderildi, teslim almaya hazır ve teslim edildi. Her birini **Ayarlar → Bildirimler** içinde e-postanın altından açıp kapatırsınız.
+- Ödeme yöntemi istiyorsa kapıda ödeme kodu.
+
+Uygulama son otuz günün listesini tutar ve mesajın ulaşıp ulaşmadığını birkaç dakika sonra gösterir. Telefon numaralarının ortası gizlidir.
+
+## Mesaj ulaşmazsa ne yapılır?
+
+Nedeni uygulamanın sayfasında yazar. Bakiye bittiyse veya anahtarlar artık çalışmıyorsa mağaza mesajı bir süre yeniden dener ve mağaza sahiplerine e-posta gider. Firmanın kabul etmediği numara yeniden denenmez.
+
+Hem uygulama hem [sunucudaki NetGSM ayarı](/settings/notifications) varsa mesajları uygulama gönderir. Uygulamadaki **Göndermeyi durdur** düğmesi işi sunucudaki ayara geri verir, öyle bir ayar yoksa SMS gitmez.

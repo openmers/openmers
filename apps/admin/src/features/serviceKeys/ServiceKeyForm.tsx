@@ -8,13 +8,15 @@ import { serverErrorMessage } from "../apps/appsForm"
 /** Takes the value of one key and sends it straight to the server; it is never shown or kept here. */
 export function ServiceKeyForm(props: {
   name: string
+  /** What is asked for, when the name alone says too little. */
+  label?: string | null
   hosts: readonly string[]
   saveLabel?: string
   disabled?: boolean
   onSaved: () => void
   children?: ReactNode
 }) {
-  const { name, hosts, saveLabel = m.save_key(), disabled, onSaved, children } = props
+  const { name, label, hosts, saveLabel = m.save_key(), disabled, onSaved, children } = props
   const [value, setValue] = useState("")
   const inputId = useId()
   const queryClient = useQueryClient()
@@ -35,7 +37,7 @@ export function ServiceKeyForm(props: {
       }}
     >
       <div className="flex flex-col gap-1">
-        <Label htmlFor={inputId}>{name}</Label>
+        <Label htmlFor={inputId}>{label ?? name}</Label>
         <Input
           id={inputId}
           type="password"

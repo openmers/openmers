@@ -48,6 +48,19 @@ describeOnTargets("keys of outside services", (getDb) => {
     expect(answer.text).toBe("echo [key] [key] [key] end")
   })
 
+  it("joins two keys to a user name and password, and takes them out of the answer", async () => {
+    const pair = btoa(`shop:${VALUE}`)
+    const t = setup({ text: `echo ${pair}` })
+    await t.save()
+    await t.save(["api.reloop.sh"], "USER", "shop")
+    const answer = await t.ask({ headers: { a: "Basic {{base64:USER:RELOOP_KEY}}" } })
+    expect(t.fetch.mock.calls[0]?.[1].headers).toMatchObject({ a: `Basic ${pair}` })
+    expect(answer.text).toBe("echo [key]")
+    await t.save(["other.test"], "USER", "shop")
+    const elsewhere = t.ask({ headers: { a: "Basic {{base64:USER:RELOOP_KEY}}" } })
+    await expect(elsewhere).rejects.toThrow(/USER may only be sent to other\.test/)
+  })
+
   it.each([
     ["another host", "https://evil.test/{{RELOOP_KEY}}", /may only be sent to api\.reloop\.sh/],
     ["a host with the key in it", "https://{{RELOOP_KEY}}.evil.test/", /not a valid address/],

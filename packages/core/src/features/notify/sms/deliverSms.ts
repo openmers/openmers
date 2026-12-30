@@ -4,20 +4,18 @@ import type { JobHandler } from "../../../jobs/types"
 import { errorReason } from "../../../lib/errorReason"
 import { safeError, writeLog } from "../handlers/deliveryLog"
 import { resolveChannel } from "../handlers/message"
-import type { SmsProvider, SmsSendResult } from "../ports/sms"
+import type { SmsSendResult, SmsSource } from "../ports/sms"
 import { toNotificationLang } from "../types"
 import { smsEnabled } from "./smsEnabled"
 import { codeText, isSmsType, type OrderSmsData, smsText } from "./texts"
 
 export type SmsOptions = {
-  sms?: SmsProvider
-  /** Sender name registered with the provider. */
-  smsFrom?: string
+  sms?: SmsSource
 }
 
 /** Sends one SMS row; the same rules as e-mail: `sent` never sends again, an error is retried. */
 export const deliverSms =
-  ({ sms, smsFrom = "" }: SmsOptions): JobHandler =>
+  ({ sms }: SmsOptions): JobHandler =>
   async (job, ctx) => {
     const p = ctx.platform
     const { type, recipient, data, salesChannelId, lang } = job.payload
@@ -51,15 +49,15 @@ export const deliverSms =
       providerId: null,
       error: null,
     }
-    if (!sms) {
+    const provider = await sms?.({ platform: p, now: ctx.now, channelId: channel.id })
+    if (!provider) {
       await writeLog(p, { ...log, status: "skipped_no_provider" })
       return
     }
     let result: SmsSendResult
     try {
-      result = await sms.send({
+      result = await provider.send({
         to: recipient,
-        from: smsFrom,
         text: isSmsType(type)
           ? smsText(type, toNotificationLang(lang), channel.name, data as OrderSmsData)
           : codeText(toNotificationLang(lang), channel.name, String(code)),

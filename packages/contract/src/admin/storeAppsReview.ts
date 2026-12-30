@@ -47,7 +47,19 @@ export const reviewSchema = z.object({
     credit: z.object({ dailyMax: z.number().int(), currency: z.string() }).nullable(),
   }),
   /** Outside services its functions talk to; `ready`: the key it needs is saved for that host. */
-  services: z.array(z.object({ host: z.string(), key: z.string().nullable(), ready: z.boolean() })),
+  services: z.array(
+    z.object({
+      host: z.string(),
+      key: z.string().nullable(),
+      ready: z.boolean(),
+      /** What to ask for, in the shop's language; NULL to show the key's name. */
+      label: z.string().nullable(),
+      /** The app goes live without it. */
+      optional: z.boolean(),
+    }),
+  ),
+  /** Whether it sends the shop's text messages. */
+  sms: z.boolean(),
   /** What it shows to visitors of the shop, and what anyone may run; NULL for nothing. */
   storefront: z
     .object({

@@ -4504,5 +4504,11 @@
   "tg_note_mail": "“Kargoya verildi” müşteriye kargo e-postasını gönderir.",
   "tg_note_cancel": "İptal bir kez daha sorar ve kart ödemesini iade eder.",
   "tg_note_who": "Yukarıda seçtiğiniz sohbetlerdeki herkes düğmelere basabilir.",
-  "tg_note_new": "Düğmeler yalnız ayarı açtıktan sonra gelen siparişlerde çıkar."
+  "tg_note_new": "Düğmeler yalnız ayarı açtıktan sonra gelen siparişlerde çıkar.",
+  "app_sends_sms": "Mağazanın SMS'lerini gönderir, alıcı numaralarını ve metinleri görür.",
+  "app_keys": "Anahtarlar",
+  "app_keys_hint": "Diğer servislerdeki hesaplarınızın anahtarları. Şifreli saklanır, uygulama bunları görmez.",
+  "app_keys_back": "Uygulamayı aç",
+  "app_key_saved": "Kaydedildi",
+  "app_key_missing": "Girilmedi"
 }

@@ -8,6 +8,7 @@ import {
   type RecordScope,
   removeRecord,
   type StoreAppCode,
+  setSmsReady,
   updateRecord,
 } from "@openmers/core"
 import { z } from "zod"
@@ -15,7 +16,7 @@ import { ignoredKeys } from "../../features/agent/tools/ignoredKeys"
 import type { Invoke } from "../../features/agent/tools/invoke"
 import { withIssues } from "../../features/agent/tools/registry"
 import type { AdminRouteMeta } from "../../rpc/adminRoute"
-import { appFetch } from "./services"
+import { appFetch, serviceStates } from "./services"
 import { BUYER_CALLS, toBuyer } from "./toBuyer"
 
 /** One run may ask the shop this many times; a loop gone wrong stops here. */
@@ -25,6 +26,8 @@ const type = z.string()
 const key = z.string()
 const data = z.unknown()
 const expiresAt = z.number().int().nullable().optional()
+
+const smsReady = z.strictObject({ ready: z.boolean() })
 
 const recordInputs = {
   get: z.strictObject({ type, key }),
@@ -112,6 +115,14 @@ export function shopGate(input: {
       return { currency: defaultCurrency, lang: defaultLang, timeZone: timezone }
     }
     if (path === "fetch") return appFetch(platform, app, value)
+    if (path === "services") {
+      const states = await serviceStates(platform, app.manifest.services)
+      return states.map(({ host, key, ready }) => ({ host, key, ready }))
+    }
+    if (path === "sms.ready") {
+      if (!app.manifest.sms) throw new Error('not allowed: sms.ready needs "sms" in app.json')
+      return setSmsReady(scope, parsed(smsReady, value).ready)
+    }
     if (BUYER_CALLS.has(path)) {
       if (readOnly && app.draftId === 0) throw new Error(`${path}: a checkout rule only reads`)
       return toBuyer(input.trial ? { ...app, draftId: 0 } : app, shop, path, value)

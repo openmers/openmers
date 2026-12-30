@@ -180,6 +180,39 @@ export const settings: Scene[] = [
     },
   },
   {
+    id: "opensms",
+    film: async ({ page, cam, menu, button, link, say, t }) => {
+      await menu("/settings/apps")
+      const folder = join(import.meta.dirname, "../../../templates/opensms")
+      page.once("filechooser", (chooser) => chooser.setFiles(folder))
+      await cam.click(button("upload_app"), 2500)
+      await cam.click(button("apply"), 800)
+      await cam.click(page.getByRole("alertdialog").getByRole("button", { name: t("apply") }), 2500)
+      await cam.click(page.locator('main a[href*="/admin/apps/"]').first(), 1500)
+      const view = page.frameLocator("main iframe").frameLocator("iframe")
+      await cam.click(view.getByRole("button", { name: say("Enter the keys", "Anahtarları gir") }))
+      for (const name of [
+        say("İleti Merkezi: API key", "İleti Merkezi: API anahtarı"),
+        "İleti Merkezi: hash",
+      ]) {
+        const field = page.getByLabel(name, { exact: true })
+        await cam.type(field, "1a2b3c4d5e6f")
+        await cam.click(
+          page.locator("form", { has: field }).getByRole("button", { name: t("save_key") }),
+          800,
+        )
+      }
+      await cam.still(link("app_keys_back"))
+      await cam.click(link("app_keys_back"), 1500)
+      const start = view.getByRole("button", { name: say("Start sending", "Göndermeye başla") })
+      await cam.still(start)
+      await cam.click(start, 1200)
+      await cam.type(view.getByRole("textbox"), "0555 111 22 33")
+      await cam.click(view.getByRole("button", { name: say("Send", "Gönder"), exact: true }), 1200)
+      await cam.still(view.getByRole("button", { name: say("Send", "Gönder"), exact: true }))
+    },
+  },
+  {
     id: "app-store",
     film: async ({ page, cam, menu, link, button }) => {
       await menu("/settings/apps")

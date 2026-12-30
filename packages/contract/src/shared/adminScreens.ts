@@ -74,6 +74,7 @@ export const ADMIN_SCREENS: Readonly<Record<string, string>> = {
   "/settings/api-keys/new": "",
   "/settings/apps": "",
   "/settings/apps/$appKey": "",
+  "/settings/apps/$appKey/keys": "",
   "/settings/apps/$appKey/versions": "",
   "/settings/apps/drafts/$draftId": "",
   "/settings/apps/store": "",

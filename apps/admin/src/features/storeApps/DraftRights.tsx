@@ -4,6 +4,7 @@ import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { ServiceKeyForm } from "../serviceKeys/ServiceKeyForm"
+import { keysOf } from "./keysOf"
 import type { DraftReview } from "./types"
 
 /** What the app may do and when it runs, read from its manifest rather than from anyone's summary. */
@@ -13,7 +14,9 @@ export function DraftRights({ review, live }: { review: DraftReview; live?: bool
       { added: [], removed: [], kept: [...review.permissions.kept, ...review.permissions.added] }
     : review.permissions
   const { orderInfo, mail, credit } = review.buyers
-  const none = added.length + removed.length + kept.length === 0 && !orderInfo && !mail && !credit
+  const { sms } = review
+  const none =
+    added.length + removed.length + kept.length === 0 && !orderInfo && !mail && !credit && !sms
   return (
     <Container className="flex flex-col gap-3">
       <Heading level="h2">{m.what_it_may_do()}</Heading>
@@ -23,6 +26,7 @@ export function DraftRights({ review, live }: { review: DraftReview; live?: bool
       <Rights label={m.given_up()} color="green" permissions={removed} />
       {orderInfo ? <Text size="small">{m.it_may_write_lines_on_orders_that_their()}</Text> : null}
       {mail ? <Text size="small">{m.it_may_send_e_mail_to_buyers_in()}</Text> : null}
+      {sms ? <Text size="small">{m.app_sends_sms()}</Text> : null}
       {credit ? (
         <Text size="small">
           {m.it_may_give_customers_store_credit_one_customer({
@@ -34,10 +38,10 @@ export function DraftRights({ review, live }: { review: DraftReview; live?: bool
         <>
           <Heading level="h2">{m.which_services_it_talks_to()}</Heading>
           <ul className="text-sm flex flex-col gap-1">
-            {review.services.map(({ host, key }) => (
+            {review.services.map(({ host, key, label }) => (
               <li key={`${host} ${key}`}>
                 {host}
-                {key ? m.with_your_saved_key({ key }) : null}
+                {key ? m.with_your_saved_key({ key: label ?? key }) : null}
               </li>
             ))}
           </ul>
@@ -95,12 +99,14 @@ function MissingKeys({ review }: { review: DraftReview }) {
   const { canGlobal } = usePermissions()
   const queryClient = useQueryClient()
   if (review.status !== "open" || !canGlobal("apps:write")) return null
-  const missing = review.services.flatMap(({ key, ready }) => (key && !ready ? [key] : []))
-  return [...new Set(missing)].map((name) => (
+  // the others can be typed in once the app is live
+  const missing = keysOf(review.services).filter(({ ready, optional }) => !ready && !optional)
+  return missing.map(({ name, label, hosts }) => (
     <ServiceKeyForm
       key={name}
       name={name}
-      hosts={review.services.filter(({ key }) => key === name).map(({ host }) => host)}
+      label={label}
+      hosts={hosts}
       onSaved={() => queryClient.invalidateQueries({ queryKey: rpc.admin.storeApps.key() })}
     />
   ))

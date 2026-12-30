@@ -26,7 +26,9 @@ export async function track(store: AppStore, number: string): Promise<{ state: s
 
 ## Anahtar nereden gelir?
 
-Uygulama yayına alınmadan önce taslağın sayfası anahtarı ister. Anahtar şifreli saklanır, o adrese bağlanır ve `{{EXAMPLE_KEY}}` yerine yalnız istek çıkarken konur. Kodunuzda ve günlüklerinde hiç görünmez. Temel kimlik doğrulama için `{{base64:EXAMPLE_KEY}}` yazın.
+Uygulama yayına alınmadan önce taslağın sayfası anahtarı ister. Anahtar şifreli saklanır, o adrese bağlanır ve `{{EXAMPLE_KEY}}` yerine yalnız istek çıkarken konur. Kodunuzda ve günlüklerinde hiç görünmez. Temel kimlik doğrulama için `{{base64:EXAMPLE_KEY}}`, kullanıcı adı ve şifre ayrı anahtarlarsa `{{base64:USER_KEY:PASSWORD_KEY}}` yazın.
+
+Servise anahtarın adı yerine gösterilecek bir `label` ve uygulamanın anahtarsız da yayına girmesi için `"optional": true` yazabilirsiniz. `store("services")` hangi anahtarların kayıtlı olduğunu söyler. Paneldeki sayfada `shop.open("/keys")` anahtarların girildiği sayfayı açar.
 
 Bütün anahtarlar **Ayarlar → Hizmet anahtarları ve şifreler** sayfasındadır.
 

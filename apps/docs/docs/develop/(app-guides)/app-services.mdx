@@ -26,7 +26,9 @@ export async function track(store: AppStore, number: string): Promise<{ state: s
 
 ## Where does the key come from?
 
-The page of the draft asks for it before the app can be applied. It is stored encrypted, bound to that address, and put in the place of `{{EXAMPLE_KEY}}` only when the request leaves. Your code and its logs never contain it. For basic authentication write `{{base64:EXAMPLE_KEY}}`.
+The page of the draft asks for it before the app can be applied. It is stored encrypted, bound to that address, and put in the place of `{{EXAMPLE_KEY}}` only when the request leaves. Your code and its logs never contain it. For basic authentication write `{{base64:EXAMPLE_KEY}}`, or `{{base64:USER_KEY:PASSWORD_KEY}}` when user name and password are two keys.
+
+A service can also have a `label`, shown instead of the name of its key, and `"optional": true`, so that the app goes live without the key. `store("services")` tells the app which keys are saved, and `shop.open("/keys")` in the admin page leads to the page where they are typed in.
 
 All keys are under **Settings → Service keys and passwords**.
 

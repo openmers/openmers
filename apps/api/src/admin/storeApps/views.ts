@@ -38,7 +38,11 @@ export function reviewView(
       mail: manifest?.buyers.mail ?? false,
       credit: manifest?.buyers.credit ? { ...manifest.buyers.credit, currency } : null,
     },
-    services,
+    services: services.map(({ label, ...service }) => ({
+      ...service,
+      label: label && textIn(label, langs),
+    })),
+    sms: manifest?.sms !== undefined,
     storefront: manifest?.storefront
       ? {
           pages: manifest.storefront.pages.map(({ path, title }) => ({

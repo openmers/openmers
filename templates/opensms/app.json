@@ -1,0 +1,51 @@
+{
+  "name": "OpenSMS",
+  "description": "Sends the text messages of your shop through your own Netgsm or İleti Merkezi account.",
+  "icon": { "glyph": "message", "color": "blue" },
+  "records": ["settings", "sent", "log", "waiting"],
+  "functions": {
+    "state": { "file": "functions/state.ts" },
+    "log": { "file": "functions/log.ts" },
+    "save": { "file": "functions/save.ts" },
+    "test": { "file": "functions/test.ts" },
+    "send": { "file": "functions/send.ts" },
+    "reports": { "file": "functions/reports.ts" },
+    "check": { "file": "functions/check.ts" }
+  },
+  "page": { "file": "admin/page.tsx", "load": "state" },
+  "schedules": [{ "cron": "*/5 * * * *", "run": "reports" }],
+  "sms": { "send": "send" },
+  "health": "check",
+  "services": [
+    {
+      "host": "api.iletimerkezi.com",
+      "key": "ILETIMERKEZI_KEY",
+      "label": { "en": "İleti Merkezi: API key", "tr": "İleti Merkezi: API anahtarı" },
+      "optional": true
+    },
+    {
+      "host": "api.iletimerkezi.com",
+      "key": "ILETIMERKEZI_HASH",
+      "label": { "en": "İleti Merkezi: hash", "tr": "İleti Merkezi: hash" },
+      "optional": true
+    },
+    {
+      "host": "api.netgsm.com.tr",
+      "key": "NETGSM_USER",
+      "label": {
+        "en": "Netgsm: subscriber number (850...)",
+        "tr": "Netgsm: abone numarası (850...)"
+      },
+      "optional": true
+    },
+    {
+      "host": "api.netgsm.com.tr",
+      "key": "NETGSM_PASSWORD",
+      "label": {
+        "en": "Netgsm: password of the API sub-user",
+        "tr": "Netgsm: API alt kullanıcısının şifresi"
+      },
+      "optional": true
+    }
+  ]
+}

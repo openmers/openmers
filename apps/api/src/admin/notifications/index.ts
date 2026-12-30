@@ -18,6 +18,7 @@ import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { auditActorOf } from "../auditActor"
+import { smsReady } from "../storeApps/sms"
 import { mailServiceRoutes } from "./service"
 
 const get = fromContract(contract.admin.notifications.templates.get)
@@ -57,7 +58,7 @@ export const notificationsRoutes = new Hono<RpcEnv>()
         ...(await listNotifications(c.var.rpc.platform, c.var.rpc.ctx.channel.id, Boolean(sender))),
         sender: sender?.from ?? null,
         staffEmails: await getStaffEmails(c.var.rpc.platform.db, c.var.rpc.ctx.channel.id),
-        smsConfigured: Boolean(c.var.rpc.notify?.sms),
+        smsConfigured: await smsReady(c.var.rpc),
         service: await serviceView(c.var.rpc),
       },
       200,

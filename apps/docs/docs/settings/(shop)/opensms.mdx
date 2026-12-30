@@ -1,0 +1,56 @@
+---
+title: "How do you send SMS with OpenSMS?"
+description: "Add the OpenSMS app, enter the keys of your Netgsm or İleti Merkezi account, choose a sender name and send yourself a test."
+sidebar:
+  label: "SMS (OpenSMS)"
+---
+
+OpenSMS is an app that sends the text messages of your shop through your own account at Netgsm or İleti Merkezi. The company charges you for each message, Openmers takes nothing. You need no server settings.
+
+![Moving picture: How do you set up OpenSMS](../../media/en/opensms.webp)
+
+## How do you set it up?
+
+1. Open **Settings → Apps → App store** and add **OpenSMS**. Read what it may do and choose **Apply**.
+2. Open the app from the menu on the left and choose your SMS company.
+3. Choose **Enter the keys**, paste them and go back to the app.
+
+   ![The keys](../../media/en/opensms-1.webp)
+
+4. Choose the sender name your customers see and **Start sending**. The names come from your account, where the company approves them.
+
+   ![The sender name](../../media/en/opensms-2.webp)
+
+5. Send yourself a message.
+
+   ![A test message](../../media/en/opensms-3.webp)
+
+## Where are the keys?
+
+<Tabs>
+<Tab title="İleti Merkezi">
+
+Open **Ayarlar → Güvenlik → Erişim İzinleri** in the panel of İleti Merkezi. Allow the use of the API and leave the limit to one IP address off. Copy the API key and the hash from there.
+
+</Tab>
+<Tab title="Netgsm">
+
+Open **Abonelik İşlemleri → Alt Kullanıcı Hesapları** at Netgsm. Add a sub-user of the type API and allow it the SMS service. The keys are your subscriber number, such as `850…`, and the password of that sub-user.
+
+</Tab>
+</Tabs>
+
+They are stored encrypted. The app itself never sees them, and they go only to the company they belong to.
+
+## Which messages go out?
+
+- Messages about an order: placed, shipped, ready to collect and delivered. Turn each on or off below the e-mail in **Settings → Notifications**.
+- The code for cash on delivery, when the payment method asks for one.
+
+The app keeps a list of the last thirty days and shows a few minutes later whether a message arrived. Phone numbers stand there without their middle.
+
+## What if a message does not arrive?
+
+The page of the app shows why. When the credit has run out or the keys no longer work, the shop tries the message again for a while and the owners get an e-mail. A number the company refuses is not tried again.
+
+If the app and a [server setting for NetGSM](/settings/notifications) are both there, the app sends. **Stop sending** in the app hands the messages back to the server setting, or stops them when there is none.

@@ -114,12 +114,13 @@ export async function openShop() {
       visitorOf({ ...opened, key }, await signedIn(opened, email), product),
     /** Something happened in the shop, e.g. `event("order.cancelled", { order: id })`. */
     event: opened.event,
-    /** Answers in the place of an outside service, and saves a made-up key when `app.json` lists one. */
+    /** Answers in the place of an outside service, and saves made-up values for the keys `app.json` lists for it. */
     async service(host: string, answer: (request: ServiceRequest) => ServiceAnswer) {
       services.set(host, answer)
-      const name = listed?.find((service) => service.host === host)?.key
-      if (name)
-        await opened.call("serviceKeys.save", { name, hosts: [host], value: `fake-${name}` })
+      for (const { key } of listed?.filter((service) => service.host === host) ?? []) {
+        if (!key) continue
+        await opened.call("serviceKeys.save", { name: key, hosts: [host], value: `fake-${key}` })
+      }
     },
     /** E-mails the app sent, oldest first. */
     mails: () =>

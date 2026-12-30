@@ -1,4 +1,4 @@
-import { createNotifyHandlers, type SmsMessage, type SmsSendResult } from "@openmers/core"
+import { createNotifyHandlers, type SmsSender, type SmsSendResult } from "@openmers/core"
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { jobFromRow, NOW, need, outboxRows, seedOrderPlaced } from "./helpers"
@@ -25,18 +25,17 @@ describeOnTargets("notify: order SMS", (getDb) => {
         )
         .run(seeded.channelId, NOW, NOW)
     }
-    const sent: SmsMessage[] = []
+    const sent: Parameters<SmsSender["send"]>[0][] = []
     const handlers = createNotifyHandlers(
       options.provider === false
         ? {}
         : {
-            smsFrom: "SHOP",
-            sms: {
+            sms: async () => ({
               send: async (message) => {
                 sent.push(message)
                 return options.answer?.() ?? { providerId: "job_1" }
               },
-            },
+            }),
           },
     )
     const ctx = { platform: seeded.s.p, now: NOW }
@@ -64,7 +63,7 @@ describeOnTargets("notify: order SMS", (getDb) => {
     await t.deliver()
     await t.deliver()
     expect(t.sent).toHaveLength(1)
-    expect(t.sent[0]).toMatchObject({ to: "+905551112233", from: "SHOP" })
+    expect(t.sent[0]).toMatchObject({ to: "+905551112233" })
     expect(t.sent[0]?.text).toContain("numaralı siparişinizi aldık")
     expect(t.log()).toEqual([
       { status: "sent", recipient: "***33", provider_id: "job_1", error: null },

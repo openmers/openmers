@@ -61,7 +61,7 @@ const CALL = /\bstore\(\s*(["'`])([A-Za-z]+(?:\.[A-Za-z]+)+)\1/g
 /** Calls to the shop that this version does not have, or that the manifest does not ask a right for. */
 function callProblems(name: string, code: string, manifest: StoreAppManifest, routes: Routes) {
   return [...code.matchAll(CALL)].flatMap(([, , path = ""]) => {
-    if (path.startsWith("records.") || BUYER_CALLS.has(path)) return []
+    if (path.startsWith("records.") || BUYER_CALLS.has(path) || path === "sms.ready") return []
     const route = routes.get(`POST /admin/${path.replaceAll(".", "/")}`)
     if (!route?.agentTool) return [`${name}: the shop has no call ${path}`]
     return manifest.permissions.includes(route.access)

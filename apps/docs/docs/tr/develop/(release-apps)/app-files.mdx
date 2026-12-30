@@ -56,6 +56,7 @@ Yalnız `name` zorunludur. Bu dosya tam bir [örnek uygulamadan](https://github.
 | `storefront` | `/apps/<ad>` adresindeki sayfalar, [mağaza sayfalarındaki](/develop/storefront-apps) bölümler (`home`, `collection`, `product`, `cart`, `order`, `footer`), her biri `file` ve `load` ile. Ayrıca ziyaretçilerin çalıştırabildiği `functions` |
 | `buyers` | `orderInfo`, `mail` veya `dailyMax` ile birlikte `credit` |
 | `services` | Dış adresler ve her birinin istediği anahtarın adı |
+| `sms` | `send`, [mağazanın SMS'lerini gönderen](#bir-uygulama-mağazanın-smslerini-nasıl-gönderir) işlev |
 | `health` | Uygulamanın hâlâ çalıştığını her gün denetleyen işlev |
 
 ## Simge nasıl seçilir?
@@ -78,6 +79,8 @@ Bir `glyph` (şekil) ve bir `color` (renk) seçin. Parlak kutuyu panel kendisi �
 | `mail.send` | Siparişin alıcısına veya bir müşteriye yazar |
 | `orderInfo.put` | Alıcının siparişte gördüğü satırlar ekler |
 | `credit.give` | Müşteriye mağaza kredisi verir |
+| `services` | `services` içindeki hangi anahtarların kayıtlı olduğu |
+| `sms.ready` | Mağazanın SMS'lerinin uygulamaya verilmesini başlatır veya durdurur |
 | `shop` | Para birimi, dil ve saat dilimi |
 | `me`, `customer` | Sayfayı panelde veya mağazada kullanan kişi |
 | `orders.get`, `products.list` ve diğerleri | [Admin API](/develop/api) çağrıları, her biri kendi yetkisiyle |
@@ -102,6 +105,33 @@ const answer = await store("fetch", {
 if (answer.status !== 200) throw new Error("The licence service did not answer.")
 const licence = JSON.parse(answer.text)
 ```
+
+## Bir uygulama mağazanın SMS'lerini nasıl gönderir?
+
+`sms` altına bir işlev adı yazın. Uygulama `store("sms.ready", { ready: true })` çağırdıktan sonra mağaza her SMS'i tek tek bu işleve verir.
+
+```ts title="functions/send.ts"
+import type { AppFunction, SmsAnswer, SmsInput } from "@openmers/app"
+
+const send: AppFunction<SmsInput, SmsAnswer> = async ({ id, to, text }, { store }) => {
+  const before = await store<{ ref: string }>("records.get", { type: "sent", key: id })
+  if (before) return { id: before.data.ref }
+  const answer = await store("fetch", {
+    method: "POST",
+    url: "https://api.example.com/messages",
+    body: { key: "{{EXAMPLE_KEY}}", to, text },
+  })
+  if (answer.status === 422) return { refused: "This number cannot get messages." }
+  if (answer.status !== 200) throw new Error("The SMS service did not answer.")
+  const { ref } = JSON.parse(answer.text)
+  await store("records.put", { type: "sent", key: id, data: { ref } })
+  return { id: ref }
+}
+
+export default send
+```
+
+Mesajın yeniden denenmesi için hata fırlatın. Aynı `id` iki kez gelebilir, bu yüzden daha önce gönderilip gönderilmediğine bakın. `kind` değeri `info` veya `marketing` olur. [OpenSMS](https://github.com/openmers/openmers/tree/main/templates/opensms) tam bir örnektir.
 
 ## Bir sipariş nasıl reddedilir?
 

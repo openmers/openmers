@@ -53,7 +53,9 @@ describeOnTargets("order_ready", (getDb) => {
       id,
       s.line,
     )
-    const handlers = createNotifyHandlers({ sms: true } as never)
+    const handlers = createNotifyHandlers({
+      sms: async () => ({ send: async () => ({ providerId: "sms_1" }) }),
+    })
     const deliver = async (event: string) =>
       handlerFor(handlers, event)(eventJob(db, event), { platform, now: NOW })
 

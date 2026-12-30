@@ -67,7 +67,10 @@ export function createShop(send: (message: FromFrame) => void) {
     share: (what: AppShare) => ask({ type: "openmers:app:share", ...what }) as Promise<AppShared>,
     /** Fills one of the app's hidden checkout fields for this visitor. */
     answer: (key: string, value: string): void => send({ type: "openmers:app:answer", key, value }),
-    /** Leads the visitor to a page of the shop, e.g. `/cart`. */
+    /**
+     * Leads the visitor to a page of the shop, e.g. `/cart`. In the admin only `/keys` works: the page where the
+     * keys of this app are typed in.
+     */
     open: (path: string): void => send({ type: "openmers:app:open", path }),
   }
   /** `openCalls`: calls the page still waits for. */

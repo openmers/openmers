@@ -27,9 +27,11 @@ const covered = (host: string, hosts: readonly string[]) =>
 export async function serviceStates(platform: Pick<Platform, "db">, services: Services) {
   if (services.length === 0) return []
   const saved = await listServiceKeys(platform)
-  return services.map(({ host, key }) => ({
+  return services.map(({ host, key, label, optional }) => ({
     host,
     key: key ?? null,
+    label: label ?? null,
+    optional: optional ?? false,
     ready: key === undefined || saved.some((s) => s.name === key && covered(host, s.hosts)),
   }))
 }
@@ -39,7 +41,7 @@ export async function serviceProblems(
   manifest: StoreAppManifest | null,
 ): Promise<string[]> {
   return (await serviceStates(platform, manifest?.services ?? []))
-    .filter(({ ready }) => !ready)
+    .filter(({ ready, optional }) => !ready && !optional)
     .map(({ host, key }) => `the key ${key} is not saved for ${host}; ask for it in the chat`)
 }
 

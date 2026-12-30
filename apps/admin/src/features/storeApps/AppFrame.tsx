@@ -22,6 +22,7 @@ export function AppFrame({
   onError,
   look,
   onSeen,
+  onOpen,
 }: {
   page: AppPage & { uploads: boolean; load: string | null }
   target: AppTarget
@@ -34,6 +35,8 @@ export function AppFrame({
   /** Asks the page for its text, after pressing these buttons. */
   look?: string[]
   onSeen?: (text: string) => void
+  /** The app wants to lead somewhere; only a page of the app itself is asked. */
+  onOpen?: (path: string) => void
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
   useEffect(() => {
@@ -45,6 +48,7 @@ export function AppFrame({
       load: page.load ?? undefined,
       onError,
       onSeen,
+      onOpen,
       upload: async (file) => {
         if (!page.uploads) throw new Error(m.uploads_work_once_the_app_is_applied())
         if (!file.type.startsWith("image/")) throw new Error(m.only_images_can_be_uploaded())
@@ -60,7 +64,7 @@ export function AppFrame({
         return result.output
       },
     })
-  }, [page, target, props, onError, look, onSeen])
+  }, [page, target, props, onError, look, onSeen, onOpen])
 
   return (
     <iframe

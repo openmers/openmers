@@ -6,21 +6,27 @@ import { trackingUrl } from "../../../lib/tracking"
 import { orderPickup } from "../../orders/queries/orderPickup"
 import { enqueueStatement } from "../../outbox"
 import { NOTIFY_SEND_TOPIC, notificationPublicId } from "../handlers/shared"
+import type { SmsSource } from "../ports/sms"
 import { smsEnabled } from "./smsEnabled"
 import type { OrderSmsData, SmsType } from "./texts"
 
 /** The e-mail fan-out of an order event, then one SMS row for the same event. */
 export const withOrderSms =
-  (type: SmsType, handler: JobHandler): JobHandler =>
+  (type: SmsType, handler: JobHandler, source: SmsSource): JobHandler =>
   async (job, ctx) => {
     await handler(job, ctx)
-    await enqueueOrderSms(type, job, ctx)
+    await enqueueOrderSms(type, job, ctx, source)
   }
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
 
 /** No usable phone number on the delivery address, or a digital shipment: nobody to write to. */
-async function enqueueOrderSms(event: SmsType, job: OutboxJob, ctx: JobContext): Promise<void> {
+async function enqueueOrderSms(
+  event: SmsType,
+  job: OutboxJob,
+  ctx: JobContext,
+  source: SmsSource,
+): Promise<void> {
   const { db } = ctx.platform
   const [order] = await db
     .select({
@@ -42,6 +48,9 @@ async function enqueueOrderSms(event: SmsType, job: OutboxJob, ctx: JobContext):
   if (pickup && event === "order_delivered") return
   const type = pickup ? "order_ready" : event
   if (!(await smsEnabled(ctx.platform, order.channelId, type))) return
+  // most shops never set one up, so nothing is written without somebody to send it
+  const { platform, now } = ctx
+  if (!(await source({ platform, now, channelId: order.channelId }))) return
 
   const data: OrderSmsData = { number: order.number, place: pickup?.name }
   if (type !== "order_placed") {

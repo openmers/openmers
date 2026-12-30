@@ -4504,5 +4504,11 @@
   "tg_note_mail": "“Shipped” sends the customer the usual mail.",
   "tg_note_cancel": "Cancelling asks once more and refunds card payments.",
   "tg_note_who": "Everybody in the chats chosen above can press the buttons.",
-  "tg_note_new": "They come only with orders placed after you turn this on."
+  "tg_note_new": "They come only with orders placed after you turn this on.",
+  "app_sends_sms": "It sends the shop's text messages and sees the numbers and texts of them.",
+  "app_keys": "Keys",
+  "app_keys_hint": "Keys of your accounts at other services. They are stored encrypted and the app never sees them.",
+  "app_keys_back": "Open the app",
+  "app_key_saved": "Saved",
+  "app_key_missing": "Not entered"
 }

@@ -145,6 +145,7 @@ import { Route as AppStockOrdersStockOrderIdRouteImport } from './routes/_app/st
 import { Route as AppStockOrdersNewRouteImport } from './routes/_app/stock/orders/new'
 import { Route as AppProductsProductIdVariantsVariantIdRouteImport } from './routes/_app/products/$productId_/variants/$variantId'
 import { Route as AppSettingsAppsAppKeyIndexRouteImport } from './routes/_app/settings/apps/$appKey/index'
+import { Route as AppSettingsAppsAppKeyKeysRouteImport } from './routes/_app/settings/apps/$appKey/keys'
 import { Route as AppSettingsAppsAppKeyVersionsRouteImport } from './routes/_app/settings/apps/$appKey/versions'
 import { Route as AppSettingsAppsDraftsDraftIdRouteImport } from './routes/_app/settings/apps/drafts/$draftId'
 import { Route as AppSettingsChannelsChannelIdIndexRouteImport } from './routes/_app/settings/channels/$channelId/index'
@@ -872,6 +873,12 @@ const AppSettingsAppsAppKeyIndexRoute =
     path: '/settings/apps/$appKey/',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsAppsAppKeyKeysRoute =
+  AppSettingsAppsAppKeyKeysRouteImport.update({
+    id: '/settings/apps/$appKey/keys',
+    path: '/settings/apps/$appKey/keys',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsAppsAppKeyVersionsRoute =
   AppSettingsAppsAppKeyVersionsRouteImport.update({
     id: '/settings/apps/$appKey/versions',
@@ -1121,6 +1128,7 @@ export interface FileRoutesByFullPath {
   '/settings/tax/': typeof AppSettingsTaxIndexRoute
   '/settings/theme/': typeof AppSettingsThemeIndexRoute
   '/products/$productId/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
+  '/settings/apps/$appKey/keys': typeof AppSettingsAppsAppKeyKeysRoute
   '/settings/apps/$appKey/versions': typeof AppSettingsAppsAppKeyVersionsRoute
   '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
   '/settings/channels/$channelId/currency': typeof AppSettingsChannelsChannelIdCurrencyRoute
@@ -1276,6 +1284,7 @@ export interface FileRoutesByTo {
   '/settings/tax': typeof AppSettingsTaxIndexRoute
   '/settings/theme': typeof AppSettingsThemeIndexRoute
   '/products/$productId/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
+  '/settings/apps/$appKey/keys': typeof AppSettingsAppsAppKeyKeysRoute
   '/settings/apps/$appKey/versions': typeof AppSettingsAppsAppKeyVersionsRoute
   '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
   '/settings/channels/$channelId/currency': typeof AppSettingsChannelsChannelIdCurrencyRoute
@@ -1434,6 +1443,7 @@ export interface FileRoutesById {
   '/_app/settings/tax/': typeof AppSettingsTaxIndexRoute
   '/_app/settings/theme/': typeof AppSettingsThemeIndexRoute
   '/_app/products/$productId_/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
+  '/_app/settings/apps/$appKey/keys': typeof AppSettingsAppsAppKeyKeysRoute
   '/_app/settings/apps/$appKey/versions': typeof AppSettingsAppsAppKeyVersionsRoute
   '/_app/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
   '/_app/settings/channels/$channelId/currency': typeof AppSettingsChannelsChannelIdCurrencyRoute
@@ -1591,6 +1601,7 @@ export interface FileRouteTypes {
     | '/settings/tax/'
     | '/settings/theme/'
     | '/products/$productId/variants/$variantId'
+    | '/settings/apps/$appKey/keys'
     | '/settings/apps/$appKey/versions'
     | '/settings/apps/drafts/$draftId'
     | '/settings/channels/$channelId/currency'
@@ -1746,6 +1757,7 @@ export interface FileRouteTypes {
     | '/settings/tax'
     | '/settings/theme'
     | '/products/$productId/variants/$variantId'
+    | '/settings/apps/$appKey/keys'
     | '/settings/apps/$appKey/versions'
     | '/settings/apps/drafts/$draftId'
     | '/settings/channels/$channelId/currency'
@@ -1903,6 +1915,7 @@ export interface FileRouteTypes {
     | '/_app/settings/tax/'
     | '/_app/settings/theme/'
     | '/_app/products/$productId_/variants/$variantId'
+    | '/_app/settings/apps/$appKey/keys'
     | '/_app/settings/apps/$appKey/versions'
     | '/_app/settings/apps/drafts/$draftId'
     | '/_app/settings/channels/$channelId/currency'
@@ -2889,6 +2902,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsAppsAppKeyIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/apps/$appKey/keys': {
+      id: '/_app/settings/apps/$appKey/keys'
+      path: '/settings/apps/$appKey/keys'
+      fullPath: '/settings/apps/$appKey/keys'
+      preLoaderRoute: typeof AppSettingsAppsAppKeyKeysRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/apps/$appKey/versions': {
       id: '/_app/settings/apps/$appKey/versions'
       path: '/settings/apps/$appKey/versions'
@@ -3152,6 +3172,7 @@ interface AppRouteChildren {
   AppSettingsTaxIndexRoute: typeof AppSettingsTaxIndexRoute
   AppSettingsThemeIndexRoute: typeof AppSettingsThemeIndexRoute
   AppProductsProductIdVariantsVariantIdRoute: typeof AppProductsProductIdVariantsVariantIdRoute
+  AppSettingsAppsAppKeyKeysRoute: typeof AppSettingsAppsAppKeyKeysRoute
   AppSettingsAppsAppKeyVersionsRoute: typeof AppSettingsAppsAppKeyVersionsRoute
   AppSettingsAppsDraftsDraftIdRoute: typeof AppSettingsAppsDraftsDraftIdRoute
   AppSettingsChannelsChannelIdCurrencyRoute: typeof AppSettingsChannelsChannelIdCurrencyRoute
@@ -3306,6 +3327,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsThemeIndexRoute: AppSettingsThemeIndexRoute,
   AppProductsProductIdVariantsVariantIdRoute:
     AppProductsProductIdVariantsVariantIdRoute,
+  AppSettingsAppsAppKeyKeysRoute: AppSettingsAppsAppKeyKeysRoute,
   AppSettingsAppsAppKeyVersionsRoute: AppSettingsAppsAppKeyVersionsRoute,
   AppSettingsAppsDraftsDraftIdRoute: AppSettingsAppsDraftsDraftIdRoute,
   AppSettingsChannelsChannelIdCurrencyRoute:

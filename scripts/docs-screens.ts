@@ -41,6 +41,7 @@ const SCREENS: Record<string, string> = {
   "settings/apps": "settings/(people)/apps",
   "settings/apps/drafts": "settings/(people)/apps",
   "settings/apps/store": "settings/(people)/apps",
+  "settings/apps/keys": "settings/(people)/apps",
   "settings/apps/versions": "settings/(people)/apps",
   "settings/audit": "features/(control)/audit-log",
   "settings/back-in-stock": "store/(customers)/engagement",

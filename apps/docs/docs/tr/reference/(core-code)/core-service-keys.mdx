@@ -123,7 +123,7 @@ type OutsideAnswer = {
 ```ts
 type OutsideRequest = {
   method: string;
-  /** `{{KEY_NAME}}`, or `{{base64:KEY_NAME}}`, stands for a saved key here, in a header and in the body. */
+  /** `{{KEY_NAME}}`, `{{base64:KEY_NAME}}` or `{{base64:USER_KEY:PASSWORD_KEY}}`, stands for a saved key here, in a header and in the body. */
   url: string;
   headers?: Readonly<Record<string, string>>;
   /** Text as it is, anything else as JSON. */

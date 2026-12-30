@@ -1,7 +1,6 @@
 import type { SmsModule, SmsProvider } from "@openmers/core"
 import { moduleFromEnv } from "./moduleFromEnv"
 
-/** Named as `createNotifyHandlers` takes them. */
 export type SmsConfig = { sms: SmsProvider; smsFrom: string; problem?: string }
 
 /** The store's SMS module whose variable is set (see `moduleFromEnv`). */

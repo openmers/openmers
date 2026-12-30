@@ -6,12 +6,14 @@ import { listServiceKeys, serviceKeyRef } from "./keys"
 
 const TIMEOUT_MS = 10_000
 const KEY = /\{\{\s*(base64:)?([A-Z][A-Z0-9_]{0,63})\s*\}\}/g
+/** User name and password of HTTP Basic, each a key of its own: `{{base64:USER:PASSWORD}}`. */
+const PAIR = /\{\{\s*base64:([A-Z][A-Z0-9_]{0,63}):([A-Z][A-Z0-9_]{0,63})\s*\}\}/g
 /** A key, or a value of the caller by its lowercase name. */
 const PLACE = /\{\{\s*(base64:)?([A-Za-z][A-Za-z0-9_]{0,63})\s*\}\}/g
 
 export type OutsideRequest = {
   method: string
-  /** `{{KEY_NAME}}`, or `{{base64:KEY_NAME}}`, stands for a saved key here, in a header and in the body. */
+  /** `{{KEY_NAME}}`, `{{base64:KEY_NAME}}` or `{{base64:USER_KEY:PASSWORD_KEY}}`, stands for a saved key here, in a header and in the body. */
   url: string
   headers?: Readonly<Record<string, string>>
   /** Text as it is, anything else as JSON. */
@@ -42,7 +44,9 @@ export function outsideTarget(request: OutsideRequest): { host: string; keys: st
     throw new ServiceError("INVALID_INPUT", "not a valid address")
   }
   const text = JSON.stringify([request.url, request.headers ?? {}, request.body ?? null])
-  return { host, keys: [...new Set([...text.matchAll(KEY)].map((match) => match[2] ?? ""))] }
+  const single = [...text.matchAll(KEY)].map((match) => match[2] ?? "")
+  const pairs = [...text.matchAll(PAIR)].flatMap(([, user = "", password = ""]) => [user, password])
+  return { host, keys: [...new Set([...single, ...pairs])] }
 }
 
 async function keyValues(
@@ -89,12 +93,22 @@ export async function requestOutside(
   if (!outside) throw new ServiceError("OFF", "this server is not set up to reach other services")
   const target = outsideTarget(request)
   const values = await keyValues(p, target)
+  const pairs: string[] = []
+  const pair = (match: string, user: string, password: string) => {
+    const [name, secret] = [values.get(user), values.get(password)]
+    if (name === undefined || secret === undefined) return match
+    const joined = btoa(`${name}:${secret}`)
+    pairs.push(joined)
+    return joined
+  }
   const fill = (text: string, encode: Encode) =>
-    text.replaceAll(PLACE, (match, base64: string | undefined, name: string) => {
-      const value = values.get(name) ?? (Object.hasOwn(content, name) ? content[name] : undefined)
-      if (value === undefined) return match
-      return encode(base64 ? btoa(value) : value)
-    })
+    text
+      .replaceAll(PAIR, (match, user, password) => encode(pair(match, user, password)))
+      .replaceAll(PLACE, (match, base64: string | undefined, name: string) => {
+        const value = values.get(name) ?? (Object.hasOwn(content, name) ? content[name] : undefined)
+        if (value === undefined) return match
+        return encode(base64 ? btoa(value) : value)
+      })
   const isText = typeof request.body === "string"
   const isForm = Object.entries(request.headers ?? {}).some(
     ([name, value]) => name.toLowerCase() === "content-type" && value.includes("urlencoded"),
@@ -125,12 +139,13 @@ export async function requestOutside(
       },
       addresses,
     )
+    const secrets = [...pairs, ...values.values()]
     const location = response.headers.get("location")
     return {
       status: response.status,
       contentType: response.headers.get("content-type") ?? "",
-      location: location && withoutValues(location, values.values()),
-      text: withoutValues(response.text, values.values()),
+      location: location && withoutValues(location, secrets),
+      text: withoutValues(response.text, secrets),
       cut: response.cut,
     }
   } catch (error) {

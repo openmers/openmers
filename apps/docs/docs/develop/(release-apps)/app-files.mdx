@@ -56,6 +56,7 @@ Only `name` is required. This is the `app.json` of a complete [example](https://
 | `storefront` | Pages at `/apps/<name>`, parts on [pages of the shop](/develop/storefront-apps) (`home`, `collection`, `product`, `cart`, `order`, `footer`), each with `file` and `load`, and the `functions` visitors may run |
 | `buyers` | `orderInfo`, `mail`, or `credit` with a `dailyMax` |
 | `services` | Outside addresses and the name of the key each one needs |
+| `sms` | `send`, the function that [sends the shop's text messages](#how-does-an-app-send-the-shops-sms) |
 | `health` | A function that checks every day whether the app still works |
 
 ## How do you choose an icon?
@@ -78,6 +79,8 @@ Pick a `glyph` and a `color`. The admin draws the glossy tile itself, so all app
 | `mail.send` | Writes to the buyer of an order or to a customer |
 | `orderInfo.put` | Adds lines the buyer sees on the order |
 | `credit.give` | Gives a customer store credit |
+| `services` | Which keys of `services` are saved |
+| `sms.ready` | Starts or stops handing the shop's text messages to the app |
 | `shop` | Currency, language and time zone |
 | `me`, `customer` | Who is using the page in the admin, or in the shop |
 | `orders.get`, `products.list` and so on | The calls of the [Admin API](/develop/api), with the permission each one needs |
@@ -102,6 +105,33 @@ const answer = await store("fetch", {
 if (answer.status !== 200) throw new Error("The licence service did not answer.")
 const licence = JSON.parse(answer.text)
 ```
+
+## How does an app send the shop's SMS?
+
+Name a function under `sms`. Once the app calls `store("sms.ready", { ready: true })`, the shop hands it every text message, one at a time.
+
+```ts title="functions/send.ts"
+import type { AppFunction, SmsAnswer, SmsInput } from "@openmers/app"
+
+const send: AppFunction<SmsInput, SmsAnswer> = async ({ id, to, text }, { store }) => {
+  const before = await store<{ ref: string }>("records.get", { type: "sent", key: id })
+  if (before) return { id: before.data.ref }
+  const answer = await store("fetch", {
+    method: "POST",
+    url: "https://api.example.com/messages",
+    body: { key: "{{EXAMPLE_KEY}}", to, text },
+  })
+  if (answer.status === 422) return { refused: "This number cannot get messages." }
+  if (answer.status !== 200) throw new Error("The SMS service did not answer.")
+  const { ref } = JSON.parse(answer.text)
+  await store("records.put", { type: "sent", key: id, data: { ref } })
+  return { id: ref }
+}
+
+export default send
+```
+
+Throw to have the message tried again. The same `id` can come twice, so look whether it was sent. `kind` is `info` or `marketing`. [OpenSMS](https://github.com/openmers/openmers/tree/main/templates/opensms) is a full example.
 
 ## How do you refuse an order?
 

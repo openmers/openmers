@@ -13,6 +13,7 @@ import { EMAIL_CONFIRM_EVENT } from "../../emailConfirm"
 import { PAYMENT_DUE_EVENT } from "../../orders/due/remindDuePayments"
 import { deliverSms, type SmsOptions } from "../sms/deliverSms"
 import { withOrderSms } from "../sms/orderSms"
+import type { SmsType } from "../sms/texts"
 import { createBackInStockHandler } from "./backInStock"
 import { createBlogCommentAdminHandler } from "./blogCommentAdmin"
 import { createCartReminderHandler } from "./cartReminder"
@@ -64,9 +65,8 @@ export function createNotifyHandlers(
 ): JobHandlers {
   const urls = options.urls ?? {}
   const deliver = createDeliveryHandler(options)
-  // Without a provider no SMS row is written at all: most shops never set one up.
-  const sms: typeof withOrderSms = (type, handler) =>
-    options.sms ? withOrderSms(type, handler) : handler
+  const sms = (type: SmsType, handler: JobHandler) =>
+    options.sms ? withOrderSms(type, handler, options.sms) : handler
   return defineHandlers({
     "order.placed": sms("order_placed", createOrderPlacedFanout(urls, options.onNewOrder)),
     "order.cancelled": async (job, ctx) => {

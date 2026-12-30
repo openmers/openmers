@@ -48,6 +48,7 @@ export {
 } from "./records"
 export { type DraftReview, type FileChange, reviewDraft } from "./review"
 export { readSeen, reportSeen } from "./seen"
+export { type SmsApp, setSmsReady, smsApp } from "./sms"
 export { listStorefrontApps } from "./storefront"
 export { placesOf, type StorefrontApp, storefrontView } from "./storefrontManifest"
 export {

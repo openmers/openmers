@@ -8,6 +8,7 @@ import {
 } from "@openmers/core"
 import { runAgentCronTick } from "./admin/agents/triggers"
 import { storeAppClock } from "./admin/storeApps/jobs"
+import { smsSource } from "./admin/storeApps/sms"
 import { createApp } from "./app"
 import { createCommerceConfig } from "./commerce/config"
 import { httpExternalTaxPort } from "./commerce/httpExternalTax"
@@ -206,10 +207,11 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
         logError("scheduled app tick failed", error)
       }
     }
+    const notify = { ...emailConfig(env), sms: smsSource(commerce, smsConfig(env)) }
     platform.holdPurges()
     const counters = await runOutboxOnce(
       platform,
-      workerJobHandlers(runtime, commerce, config, { ...emailConfig(env), ...smsConfig(env) }),
+      workerJobHandlers(runtime, commerce, config, notify),
       {
         now,
         limit: BATCH,

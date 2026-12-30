@@ -104,6 +104,9 @@ function summary(key: string, now: Folder, before: Folder | null): string {
     `- Sends data to: ${marked(hosts(manifest), old ? hosts(old) : undefined)}`,
     `- Buyers: ${buyers.join(", ") || "nothing"}`,
     `- Visitors of the shop can run: ${manifest.storefront?.functions.join(", ") || "nothing"}`,
+    manifest.sms
+      ? `- ${marked(["Sends the shop's text messages"], old?.sms || !old ? undefined : [])}`
+      : "",
     now.listing.withdrawn ? `- **Withdrawn:** ${now.listing.withdrawn}` : "",
   ]
     .filter(Boolean)

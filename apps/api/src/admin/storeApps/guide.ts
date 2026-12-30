@@ -99,6 +99,11 @@ are typed by their name. AppStore, AppRecord, AppEvent, CheckoutInput and Checko
   location, text }. Write {{EXAMPLE_KEY}} (or {{base64:EXAMPLE_KEY}}) where the saved key belongs; code never sees its
   value. First read the service's documentation (web_get), ask for the key (serviceKeys_request) and try one harmless
   read. A draft can only read, and only where a saved key may go. Check status, and say in the page what failed.
+  {{base64:USER_KEY:PASSWORD_KEY}} joins two keys for HTTP Basic. A service may have "label" (shown for the key, { en, tr })
+  and "optional": true (goes live without it). services answers [{ host, key, ready }]; shop.open("/keys") leads to its keys.
+- "sms": { "send": "deliver" } in app.json makes an app send the shop's text messages (order messages, phone codes,
+  campaigns, automations). It gets { id, to: "+90555...", text, kind: "info" | "marketing" } and answers { id }, or { refused }
+  with why this number never gets it; it throws to be asked again. An id can come twice: keep a record, send once. Nothing is handed over before store("sms.ready", { ready: true }).
 - "health": "check" in app.json names a function for the daily check of an app that depends on others: it reads
   (a harmless fetch), compares the fields it needs and throws a plain sentence when they changed. The owners are told
   after two failures in a row; after ten the app's events and schedules stop until someone resumes it.

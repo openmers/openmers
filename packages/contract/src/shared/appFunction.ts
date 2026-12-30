@@ -59,6 +59,10 @@ export type AppStore = {
     /** The answer was longer than what is read of it. */
     cut: boolean
   }>
+  /** Services of `app.json`, with whether the key of each one is saved. */
+  (call: "services"): Promise<{ host: string; key: string | null; ready: boolean }[]>
+  /** Whether the app can send the shop's text messages now; needs `sms` in `app.json`. */
+  (call: "sms.ready", input: { ready: boolean }): Promise<null>
   (
     call: "orderInfo.put",
     input: { order: string; info: { label: Words; value: string }[] },
@@ -89,6 +93,19 @@ export type AppFunction<Input = unknown, Output = unknown> = (
 
 /** What an event hands to a function; `data` holds public ids. */
 export type AppEvent<Data = { order: string }> = { id: string; event: string; data: Data }
+
+/** One message for the function named in `sms.send`. The same `id` can come twice and must be sent once. */
+export type SmsInput = {
+  id: string
+  /** E.164, e.g. `+905551112233`. */
+  to: string
+  text: string
+  /** Advertising goes only to people who agreed to it. */
+  kind: "info" | "marketing"
+}
+
+/** The provider's id of the message, or why this number never gets it. Throw to have it tried again. */
+export type SmsAnswer = { id: string } | { refused: string }
 
 /** The order a checkout rule is asked about. */
 export type CheckoutInput<Field extends string = string> = {

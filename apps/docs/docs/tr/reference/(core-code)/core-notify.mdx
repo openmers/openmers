@@ -2202,6 +2202,8 @@ interface SmsMessage {
   from: string;
   text: string;
   idempotencyKey: string;
+  /** Advertising goes only to people who agreed to it, which some countries check once more. */
+  kind?: "info" | "marketing";
 }
 ```
 
@@ -2237,6 +2239,28 @@ type SmsSendResult = {
 } | {
   rejected: string;
 };
+```
+
+### SmsSender
+
+A provider that knows its sender name.
+
+```ts
+type SmsSender = {
+  send: (message: Omit<SmsMessage, "from">) => Promise<SmsSendResult>;
+};
+```
+
+### SmsSource
+
+Who sends right now, asked for every message, as an app can take over while the shop runs. `null`: nobody.
+
+```ts
+type SmsSource = (context: {
+  platform: Platform;
+  now: number;
+  channelId: number;
+}) => Promise<SmsSender | null>;
 ```
 
 ### TemplateErrorCode

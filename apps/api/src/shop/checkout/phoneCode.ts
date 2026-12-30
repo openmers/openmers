@@ -1,5 +1,6 @@
 import { RpcError } from "@openmers/contract"
 import { confirmPhone, type PaymentMethod } from "@openmers/core"
+import { smsReady } from "../../admin/storeApps/sms"
 import type { ApiContext } from "../../rpc/base"
 
 /** Refusals by the answer of `confirmPhone`; the storefront tells them apart by these words. */
@@ -19,7 +20,8 @@ export async function requireConfirmedPhone(
   cart: { publicId: string; shippingAddress: Record<string, unknown> | null },
   code: string | undefined,
 ): Promise<void> {
-  if (method.args.phoneCode !== "sms" || !context.notify?.sms || !cart.shippingAddress) return
+  if (method.args.phoneCode !== "sms" || !cart.shippingAddress) return
+  if (!(await smsReady({ platform: context.ctx.platform, notify: context.notify }))) return
   const phone = cart.shippingAddress.phone
   if (typeof phone !== "string" || !phone.startsWith("+")) {
     throw new RpcError("INVALID_INPUT", { message: "required checkout field missing: phone" })

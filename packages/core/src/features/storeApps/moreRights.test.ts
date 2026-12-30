@@ -26,6 +26,7 @@ it.each([
   [{ buyers: { mail: true } }, "sends e-mail to buyers"],
   [{ buyers: { credit: { dailyMax: 1 } } }, "gives store credit"],
   [{ checkout: { rule: "a" } }, "may refuse orders"],
+  [{ sms: { send: "a" } }, "sends the shop's text messages"],
   [{ storefront: { cart: { file: "p.tsx" } } }, "sees the cart"],
 ])("names what is new in %j", (more, right) => {
   expect(moreRights(read({}), read(more))).toEqual([right])

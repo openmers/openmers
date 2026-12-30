@@ -23,6 +23,7 @@ import {
 } from "@openmers/core"
 import { agentEventHandlers, runAgentCronTick } from "./admin/agents/triggers"
 import { storeAppClock, storeAppHandlers } from "./admin/storeApps/jobs"
+import { smsSource } from "./admin/storeApps/sms"
 import { createApp } from "./app"
 import { runBootCompatibilityCheck } from "./boot/compat"
 import { createCommerceConfig } from "./commerce/config"
@@ -124,8 +125,7 @@ const poller = createPoller({
     catalogIndexHandlers,
     createNotifyHandlers({
       ...delivery,
-      sms: notifySms?.sms,
-      smsFrom: notifySms?.smsFrom,
+      sms: smsSource(commerce, notifySms),
       onNewOrder: telegramNewOrder,
     }),
     createTelegramHandlers(delivery),

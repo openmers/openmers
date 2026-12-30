@@ -1,5 +1,6 @@
 import { Alert, Skeleton } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
 import { serverErrorMessage } from "../apps/appsForm"
@@ -26,6 +27,16 @@ export function AppPageView({
   const addError = useCallback((message: string) => {
     setErrors((all) => (all.includes(message) ? all : [...all, message].slice(-5)))
   }, [])
+  const navigate = useNavigate()
+  /** The one place of the admin an app may lead to: where its own keys are typed in. */
+  const open = useCallback(
+    (path: string) => {
+      if (path === "/keys" && appKey && !view) {
+        void navigate({ to: "/settings/apps/$appKey/keys", params: { appKey } })
+      }
+    },
+    [navigate, appKey, view],
+  )
   // never from the cache: a draft changes under the same name
   const page = useQuery({
     ...rpc.admin.storeApps.page.queryOptions({ input: { target, view } }),
@@ -48,6 +59,7 @@ export function AppPageView({
         props={props}
         inShop={view !== undefined}
         onError={addError}
+        onOpen={open}
       />
     </div>
   )

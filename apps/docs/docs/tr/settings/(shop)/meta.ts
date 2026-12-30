@@ -11,6 +11,7 @@ export default defineMeta({
     "redirects",
     "notifications",
     "whatsapp",
+    "opensms",
     "telegram",
     "customer-events",
   ],
