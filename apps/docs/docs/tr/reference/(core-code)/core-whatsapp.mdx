@@ -1,44 +1,57 @@
 ---
 title: "Çekirdek: WhatsApp"
-description: "Mağazanın OpenWA sunucusundaki numarası, mesajları ve DUR yanıtları."
+description: "Mağazanın Meta'daki numarası, mesajlarının onayı ve DUR yanıtları."
 sidebar:
   label: "WhatsApp"
 ---
 
 ```ts
-import { connectWhatsapp } from "@openmers/core"
+import { previewWhatsapp } from "@openmers/core"
 ```
 
 ## İşlevler
 
 ### connectWhatsapp
 
-Opens a session on the owner's server; the phone still has to scan the code.
+Keeps the keys of the owner's Meta app once Meta took them.
 
 ```ts
-function connectWhatsapp(ctx: WhatsappCtx, input: {
-  url: string;
-  key: string;
+function connectWhatsapp(ctx: WhatsappCtx, input: WhatsappKeys & {
   shopUrl: string | null;
 }): Promise<WhatsappStatus>;
 ```
 
 ### disconnectWhatsapp
 
-Signs the phone out on the server and forgets it; a server that is gone is no obstacle.
+Forgets the number and its keys. Meta keeps the texts it approved.
 
 ```ts
 function disconnectWhatsapp(ctx: WhatsappCtx): Promise<void>;
 ```
 
+### previewWhatsapp
+
+The message as it would arrive, with what stands between it and going out.
+
+```ts
+function previewWhatsapp(p: RenderPlatform, channelId: number, blocks: readonly MessageBlock[], urls: Urls, now: number): Promise<{
+  text: string;
+  footer: string;
+  image: string | null;
+  buttons: string[];
+  problem: string | null;
+  approval: Approval;
+}>;
+```
+
 ### receiveWhatsapp
 
-What the WhatsApp server reports: an answer such as STOP takes the number off. Returns false when the report does not come from the server of this shop. Anything else that is written is not kept.
+What Meta reports: an answer such as STOP takes the number off, and a message that did not arrive is marked. Returns false when the report is not signed with the app secret of this shop. Anything else that is written is not kept.
 
 ```ts
 function receiveWhatsapp(ctx: CustomersCtx & {
   platform: WhatsappPlatform;
-}, report: {
+}, sent: {
   channel: string;
   raw: string;
   signature: string;
@@ -58,34 +71,53 @@ function sendWhatsappOnce(p: WhatsappPlatform, message: ChatDelivery): Promise<v
 One message to a number of the admin's own, to see how it looks.
 
 ```ts
-function sendWhatsappTest(p: WhatsappPlatform & Pick<Platform, "batch" | "storage">, channelId: number, phone: string | undefined, blocks: readonly MessageBlock[], urls: DeliveryOptions["urls"]): Promise<{
+function sendWhatsappTest(p: WhatsappPlatform & Pick<Platform, "batch" | "storage">, channelId: number, phone: string | undefined, blocks: readonly MessageBlock[], urls: DeliveryOptions["urls"], now?: number): Promise<{
   status: "sent" | "failed";
   error?: string;
 }>;
 ```
 
-### whatsappBlocker
+### submitWhatsapp
 
-Why no marketing message can go out on WhatsApp, in words for the admin; null when it can.
+Hands a text in for approval. One that is there already is not handed in twice.
 
 ```ts
-function whatsappBlocker(p: Pick<WhatsappPlatform, "db">, channelId: number, urls?: DeliveryOptions["urls"]): Promise<string | null>;
+function submitWhatsapp(ctx: WhatsappCtx & {
+  platform: RenderPlatform;
+}, blocks: readonly MessageBlock[], urls: Urls): Promise<Approval>;
 ```
 
-### whatsappCode
+### verifyWhatsappHook
 
-What the phone scans to link itself, as a PNG data URL; null while there is nothing to scan.
+Meta asks whether the address is ours before it reports there; the answer is what it sent along.
 
 ```ts
-function whatsappCode(p: WhatsappPlatform, channelId: number): Promise<string | null>;
+function verifyWhatsappHook(p: Pick<WhatsappPlatform, "db" | "secrets">, asked: {
+  channel: string;
+  mode: string;
+  token: string;
+  challenge: string;
+}): Promise<string | null>;
+```
+
+### whatsappBlocker
+
+Why these messages cannot go out, in words for the admin; null when they can.
+
+```ts
+function whatsappBlocker(p: RenderPlatform, channelId: number, messages: readonly (readonly MessageBlock[])[], options: {
+  urls: Urls;
+  now: number; /** One Meta still looks at waits by itself. */
+  mayWait?: true;
+}): Promise<string | null>;
 ```
 
 ### whatsappStatus
 
-Asks the server how the session is doing.
+Asks Meta whether the number still works for us.
 
 ```ts
-function whatsappStatus(p: WhatsappPlatform, channelId: number): Promise<WhatsappStatus>;
+function whatsappStatus(p: WhatsappPlatform, channelId: number, now: number): Promise<WhatsappStatus>;
 ```
 
 ## Hatalar ve sınıflar
@@ -109,13 +141,25 @@ const WHATSAPP_HOOK_PATH = "/hooks/whatsapp/";
 
 ### hasWhatsappConnection
 
-Whether the shop has a number to write from; says nothing about the phone being online now.
+Whether the shop has a number to write from; says nothing about Meta answering now.
 
 ```ts
 const hasWhatsappConnection: (p: Pick<WhatsappPlatform, "db">, channelId: number) => Promise<boolean>;
 ```
 
 ## Türler
+
+### Approval
+
+Meta writes to nobody first with a text it has not approved.
+
+```ts
+type Approval = {
+  state: "none" | "pending" | "approved" | "rejected" | "paused";
+  /** Meta's word for why it was rejected. */
+  reason: string | null;
+};
+```
 
 ### ChatDelivery
 
@@ -128,13 +172,12 @@ type ChatDelivery = {
   channelId: number;
   /** E.164. */
   phone: string;
-  text: string;
-  image: string | null;
+  chat: ChatMessage;
   now: number;
   /** Written together with the mark that it went out. */
   onSent: AtomicStatement;
-  /** Written when nobody uses WhatsApp with this number. */
-  onMissing?: AtomicStatement;
+  /** Written instead of sending while Meta still looks at the text. */
+  onWait?: AtomicStatement;
 };
 ```
 
@@ -150,18 +193,30 @@ type WhatsappCtx = {
 };
 ```
 
+### WhatsappKeys
+
+```ts
+type WhatsappKeys = {
+  phoneId: string;
+  accountId: string;
+  token: string;
+  appSecret: string;
+};
+```
+
 ### WhatsappStatus
 
 ```ts
 type WhatsappStatus = {
-  /** off: no server; waiting: the code has to be scanned, or the server is starting; on: messages go out. */
-  state: "off" | "waiting" | "on" | "error";
-  url: string | null;
-  /** Number the shop writes from. */
+  /** error: Meta does not take the key any more, or cannot be reached. */
+  state: "off" | "on" | "error";
+  /** Number the shop writes from, and the name Meta shows for it. */
   phone: string | null;
+  name: string | null;
   /** STOP answers reach the shop. */
   hears: boolean;
-  /** What the server said, when it says it does not work. */
   problem: string | null;
+  /** Why the last message that did not arrive today failed. */
+  failure: string | null;
 };
 ```

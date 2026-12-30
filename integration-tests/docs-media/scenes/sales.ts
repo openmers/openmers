@@ -1,5 +1,5 @@
 import type { Scene } from "../scene"
-import { FAKE_KEY, WHATSAPP_URL } from "../whatsappServer"
+import { FAKE_KEYS } from "../whatsappServer"
 
 /** Tasks of the pages about orders, customers and marketing. */
 export const sales: Scene[] = [
@@ -129,11 +129,11 @@ export const sales: Scene[] = [
     id: "whatsapp",
     from: "/settings/whatsapp",
     film: async ({ page, cam, button, id, t }) => {
-      await cam.type(id("whatsapp-url"), WHATSAPP_URL)
-      await cam.type(id("whatsapp-key"), FAKE_KEY)
+      for (const [name, value] of Object.entries(FAKE_KEYS))
+        await cam.type(id(`whatsapp-${name}`), value)
       await cam.click(button("wa_connect"), 1500)
-      await page.getByAltText(t("wa_scan_title")).waitFor()
-      await cam.still(page.getByAltText(t("wa_scan_title")))
+      await page.getByText(t("wa_on"), { exact: true }).waitFor()
+      await cam.still(button("wa_disconnect"))
     },
   },
   {

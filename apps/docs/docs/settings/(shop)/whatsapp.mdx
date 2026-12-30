@@ -1,53 +1,66 @@
 ---
 title: "How do you send messages on WhatsApp?"
-description: "Run an OpenWA server, link your number with a code, and send campaigns and automations to customers who agreed."
+description: "Make an app at Meta, connect your number, have your texts approved, and write to customers who agreed."
 sidebar:
   label: "WhatsApp"
 ---
 
-[Campaigns](/store/marketing) and [automations](/store/automations) can go out on WhatsApp as well as by e-mail. For this the shop talks to [OpenWA](https://github.com/rmyndharis/OpenWA), a free program that you run on a server of your own.
+[Campaigns](/store/marketing) and [automations](/store/automations) can go out on WhatsApp as well as by e-mail. The shop uses the official [WhatsApp Cloud API](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started) of Meta, the company behind WhatsApp. You need no server, only an app of your own at Meta.
 
 ## What should you know before you start?
 
-<Callout type="warning">
-
-OpenWA works like WhatsApp Web. It is not an official WhatsApp service, and WhatsApp can block a number that sends many messages. Use a number you keep only for this, never the main number of your business.
-
-</Callout>
+- **It costs money.** Meta charges your card for each marketing message. The price depends on the country of the customer. Openmers adds nothing to it.
+- **Meta approves each text.** Until then the message does not go out.
+- **There is a daily limit.** A new account reaches 250 different people within 24 hours. Meta raises the limit as you send good messages and verify your business.
+- **The number is used only for this.** Take a number that is not in use in the WhatsApp app, or give up the app for it.
 
 Order mail such as confirmations and tracking stays with [e-mail and SMS](/settings/notifications). WhatsApp is used only for marketing.
 
-## How do you set up the server?
+## How do you set up the app at Meta?
 
-You need a server with Docker and a web address that starts with `https://`.
+1. Open [developers.facebook.com/apps](https://developers.facebook.com/apps) and choose **Create app**. Pick the use case **Connect with customers through WhatsApp** and your business.
+2. In the app, open **WhatsApp → API Setup**. Meta gives you a test number. It writes only to numbers you add there, and it costs nothing.
+3. To write to customers, add your own number on the same page and a payment card to the WhatsApp account.
+4. Open [Business settings](https://business.facebook.com/settings) and choose **Users → System users**. Add one, give it the app and the WhatsApp account with full control, and choose **Generate token**. Tick `whatsapp_business_messaging` and `whatsapp_business_management`, and let it never expire.
 
-1. Start OpenWA on the server:
+<Callout type="warning">
 
-   ```bash
-   git clone https://github.com/rmyndharis/OpenWA.git
-   cd OpenWA
-   docker compose up -d
-   ```
+The key on the page **API Setup** runs out after a day. It is good for a first try only.
 
-2. Read its API key:
+</Callout>
 
-   ```bash
-   docker exec openwa-api cat /app/data/.api-key
-   ```
-
-3. Give port `2785` a web address with `https://`, for example with Caddy, nginx or a Cloudflare Tunnel. The shop does not connect to `localhost`, to plain `http://` or to an address inside your own network.
-
-## How do you link your number?
+## How do you connect the number?
 
 ![Moving picture: How do you connect WhatsApp](../../media/en/whatsapp.webp)
 
-1. Open **Settings → WhatsApp**, enter the address of the server and the key, and choose **Connect**.
-2. On the phone, open WhatsApp, then **Settings → Linked devices → Link a device**.
-3. Hold the phone in front of the code. The page changes to **Connected** by itself.
+Open **Settings → WhatsApp**, fill in four fields and choose **Connect**.
 
-![The code to scan](../../media/en/whatsapp-1.webp)
+| Field | Where it is |
+| --- | --- |
+| Phone number ID | In the app under **WhatsApp → API Setup** |
+| WhatsApp Business account ID | On the same page |
+| Access key | The token of the system user |
+| App secret | In the app under **App settings → Basic** |
 
-The key is kept encrypted and is never shown again. Every sales channel has a number of its own.
+![The connected number](../../media/en/whatsapp-1.webp)
+
+Both keys are kept encrypted and are never shown again. The shop also tells Meta where to report answers, so there is nothing to set up for that. Every sales channel has a number of its own.
+
+## How is a text approved?
+
+Write the message for [WhatsApp](/store/marketing) and choose **Send for approval** above the preview. The page shows one of these:
+
+| Status | What it means |
+| --- | --- |
+| Not approved | You have not asked yet |
+| Waiting for approval | Meta is looking at it, usually for a few minutes and at most a day |
+| Approved | The message can go out |
+| Rejected | Change the text and send it again |
+| Paused by Meta | Too many customers were bothered by it, so change the text |
+
+The approval belongs to the text and the buttons. The same text in another campaign or automation is approved too.
+
+WhatsApp takes a text of up to 1,024 characters, one JPEG or PNG picture of up to 5 MB and two buttons. The text cannot start or end with the name of the customer. The preview says so when something does not fit.
 
 ## How do customers agree?
 
@@ -61,8 +74,8 @@ Consent to e-mail does not count for WhatsApp, and the other way around.
 
 Every message ends with a line that says how. If a customer answers with a single word such as `STOP`, `UNSUBSCRIBE`, `DUR` or `İPTAL`, they get nothing more. They can also untick the box in their account.
 
-This needs a shop with a public address, because the server reports the answer to it. If that could not be set up, **Settings → WhatsApp** says so. Then you stop the messages by hand on the customer's page.
+This needs a shop with a public address, because Meta reports the answer to it. If that could not be set up, **Settings → WhatsApp** says so. Then you stop the messages by hand on the customer's page.
 
 ## What if it stops working?
 
-**Settings → WhatsApp** shows what is wrong. A message that cannot be sent is tried again later. If the phone was signed out, choose **Disconnect**, connect again and scan the new code. What customers agreed to stays.
+**Settings → WhatsApp** shows what is wrong, and why the last message did not arrive. The usual reasons are a key that ran out and a missing payment card. A message that Meta does not take is tried again later. For a new key, choose **Disconnect** and connect again. What customers agreed to stays, and texts that were approved need only one press on **Send for approval**.

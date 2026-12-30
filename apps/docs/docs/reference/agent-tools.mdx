@@ -5,7 +5,7 @@ sidebar:
   label: "Agent tools"
 ---
 
-The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 486 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
+The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 487 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
 
 ## Admins
 
@@ -809,7 +809,8 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | Tool | Risk | Permission | What it does |
 | --- | --- | --- | --- |
 | `whatsapp_status` | read | `settings:read` | Whether the shop is connected to WhatsApp and with which number. Connecting is done by the admin on the page /settings/whatsapp. |
-| `whatsapp_disconnect` | destructive | `settings:write` | Sign the shop's number out of WhatsApp; campaigns and automations on WhatsApp stop going out. |
+| `whatsapp_submit` | write | `customers:write` | Hand the blocks of a WhatsApp message to Meta for approval, which takes minutes up to a day; nothing is sent to customers. A campaign or automation on WhatsApp goes out only with approved blocks. Call it again with the same blocks to see how far the approval is. |
+| `whatsapp_disconnect` | destructive | `settings:write` | Forget the shop's WhatsApp number and its keys; campaigns and automations on WhatsApp stop going out. |
 
 ## Wishlist
 

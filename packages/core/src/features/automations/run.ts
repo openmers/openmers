@@ -7,7 +7,7 @@ import { HOUR_MS } from "./types"
 
 export const AUTOMATION_SEND_EVENT = "automation.send"
 /** Like campaigns: after order mail and shop events. */
-const PRIORITY = 2
+export const AUTOMATION_PRIORITY = 2
 /** Customers moved on per run; the rest follow in the next one. */
 const PAGE = 200
 /** Customers written in one transaction. */
@@ -63,7 +63,7 @@ function advance(
       statements.push(
         enqueueStatement(
           p.db,
-          { kind: "notify", event: AUTOMATION_SEND_EVENT, payload, priority: PRIORITY },
+          { kind: "notify", event: AUTOMATION_SEND_EVENT, payload, priority: AUTOMATION_PRIORITY },
           now,
           here,
         ),

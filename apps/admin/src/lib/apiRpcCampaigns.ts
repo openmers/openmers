@@ -17,8 +17,8 @@ export const campaignsRpc = {
   whatsapp: {
     key: () => [["admin", "whatsapp"]],
     status: procedure(["admin", "whatsapp", "status"], whatsapp.status),
-    code: procedure(["admin", "whatsapp", "code"], whatsapp.code),
     connect: procedure(["admin", "whatsapp", "connect"], whatsapp.connect),
+    submit: procedure(["admin", "whatsapp", "submit"], whatsapp.submit),
     disconnect: procedure(["admin", "whatsapp", "disconnect"], whatsapp.disconnect),
   },
   messageTemplates: {

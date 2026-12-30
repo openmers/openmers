@@ -6,17 +6,32 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
 
-/** Address and key of the shop owner's WhatsApp server; the phone is linked right after. */
+/** The two ids stand on the first page Meta shows for WhatsApp; the two keys are secret. */
+const FIELDS = [
+  { name: "phoneId", label: m.wa_phone_id(), hint: m.wa_ids_hint(), secret: false },
+  { name: "accountId", label: m.wa_account_id(), hint: m.wa_ids_hint(), secret: false },
+  { name: "token", label: m.wa_token(), hint: m.wa_token_hint(), secret: true },
+  { name: "appSecret", label: m.wa_app_secret(), hint: m.wa_app_secret_hint(), secret: true },
+] as const
+
+/** Ids and keys of the shop owner's Meta app. */
 export function ConnectForm() {
   const queryClient = useQueryClient()
   const connect = useMutation({
-    mutationFn: (input: { url: string; key: string }) => rpc.admin.whatsapp.connect(input),
+    mutationFn: (input: Record<(typeof FIELDS)[number]["name"], string>) =>
+      rpc.admin.whatsapp.connect(input),
     onSuccess: () => queryClient.invalidateQueries(),
   })
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    connect.mutate({ url: String(form.get("url")), key: String(form.get("key")) })
+    const read = (name: string) => String(form.get(name))
+    connect.mutate({
+      phoneId: read("phoneId"),
+      accountId: read("accountId"),
+      token: read("token"),
+      appSecret: read("appSecret"),
+    })
   }
   return (
     <SettingsSection
@@ -37,31 +52,21 @@ export function ConnectForm() {
     >
       <Container>
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="whatsapp-url">{m.wa_url()}</Label>
-            <Input
-              id="whatsapp-url"
-              name="url"
-              type="url"
-              autoComplete="off"
-              required
-              maxLength={300}
-              placeholder="https://whatsapp.example.com"
-            />
-            <Hint>{m.wa_url_hint()}</Hint>
-          </div>
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="whatsapp-key">{m.wa_key()}</Label>
-            <Input
-              id="whatsapp-key"
-              name="key"
-              type="password"
-              required
-              maxLength={500}
-              autoComplete="new-password"
-            />
-            <Hint>{m.wa_key_hint()}</Hint>
-          </div>
+          {FIELDS.map(({ name, label, hint, secret }) => (
+            <div key={name} className="flex flex-col gap-1">
+              <Label htmlFor={`whatsapp-${name}`}>{label}</Label>
+              <Input
+                id={`whatsapp-${name}`}
+                name={name}
+                type={secret ? "password" : "text"}
+                inputMode={secret ? undefined : "numeric"}
+                autoComplete={secret ? "new-password" : "off"}
+                required
+                maxLength={secret ? 1000 : 40}
+              />
+              <Hint>{hint}</Hint>
+            </div>
+          ))}
           {connect.error ? (
             <Alert variant="error">{toApiError(connect.error).message}</Alert>
           ) : null}

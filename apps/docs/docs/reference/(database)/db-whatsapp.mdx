@@ -1,9 +1,22 @@
 ---
 title: "Tables: WhatsApp"
-description: "whatsapp_connections, whatsapp_consents, whatsapp_sends"
+description: "whatsapp_accounts, whatsapp_connections, whatsapp_consents, whatsapp_sends, whatsapp_templates"
 sidebar:
   label: "WhatsApp"
 ---
+
+## whatsapp_accounts
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `phone_id` | text |  |  |
+| `account_id` | text |  |  |
+| `app_id` | text |  |  |
+| `phone` | text |  |  |
+| `hears` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
 
 ## whatsapp_connections
 
@@ -51,3 +64,16 @@ sidebar:
 
 - `whatsapp_sends_outbox_uq`: `outbox_public_id` (unique)
 - `whatsapp_sends_channel_idx`: `channel_id`, `created_at`
+- `whatsapp_sends_provider_idx`: `provider_id`
+
+## whatsapp_templates
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `channel_id` | integer | key, → `channels.id` |  |
+| `name` | text | key |  |
+| `meta_id` | text |  |  |
+| `status` | text |  | `pending`, `approved`, `rejected`, `paused` |
+| `reason` | text | may be empty |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |

@@ -93,7 +93,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   tax_external_get tax_external_update tax_presets_list tax_presets_use
   tax_rates_set themes_changeSettings themes_publishBuild themes_publishSettings themes_rollback
   themes_saveDraftSettings themes_state web_get web_send
-  whatsapp_disconnect whatsapp_status wishlist_settings_get wishlist_settings_update
+  whatsapp_disconnect whatsapp_status whatsapp_submit wishlist_settings_get wishlist_settings_update
 `
   .trim()
   .split(/\s+/)

@@ -1,9 +1,22 @@
 ---
 title: "Tablolar: WhatsApp"
-description: "whatsapp_connections, whatsapp_consents, whatsapp_sends"
+description: "whatsapp_accounts, whatsapp_connections, whatsapp_consents, whatsapp_sends, whatsapp_templates"
 sidebar:
   label: "WhatsApp"
 ---
+
+## whatsapp_accounts
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `phone_id` | text |  |  |
+| `account_id` | text |  |  |
+| `app_id` | text |  |  |
+| `phone` | text |  |  |
+| `hears` | integer |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
 
 ## whatsapp_connections
 
@@ -51,3 +64,16 @@ sidebar:
 
 - `whatsapp_sends_outbox_uq`: `outbox_public_id` (tek)
 - `whatsapp_sends_channel_idx`: `channel_id`, `created_at`
+- `whatsapp_sends_provider_idx`: `provider_id`
+
+## whatsapp_templates
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `channel_id` | integer | anahtar, → `channels.id` |  |
+| `name` | text | anahtar |  |
+| `meta_id` | text |  |  |
+| `status` | text |  | `pending`, `approved`, `rejected`, `paused` |
+| `reason` | text | boş olabilir |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |

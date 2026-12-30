@@ -241,6 +241,7 @@ export const COMMERCE_TOOL_NAMES = [
   "web_send",
   "whatsapp_disconnect",
   "whatsapp_status",
+  "whatsapp_submit",
   "wishlist_settings_get",
   "wishlist_settings_update",
 ]

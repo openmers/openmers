@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { messageBlocksSchema, messageChannelSchema } from "../shared/messageBlocks"
+import { whatsappApprovalSchema } from "./whatsapp"
 
 // Messages the shop keeps in the current sales channel to start campaigns and automations from.
 // Using one copies it: a later change of the template leaves the messages made from it as they are.
@@ -81,8 +82,19 @@ export const adminMessageTemplates = {
     .output(
       z.object({
         html: z.string(),
-        /** For WhatsApp: one text with at most one picture. */
-        chat: z.object({ text: z.string(), image: z.string().nullable() }).nullable(),
+        /** For WhatsApp: one text with at most one picture and two buttons. */
+        chat: z
+          .object({
+            text: z.string(),
+            /** How to get no more messages. */
+            footer: z.string(),
+            image: z.string().nullable(),
+            buttons: z.array(z.string()),
+            /** What WhatsApp would refuse about it. */
+            problem: z.string().nullable(),
+            approval: whatsappApprovalSchema,
+          })
+          .nullable(),
       }),
     ),
 }

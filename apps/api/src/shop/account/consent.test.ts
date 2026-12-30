@@ -34,8 +34,9 @@ describe("shop account consent", () => {
     const get = async () => (await c.call("shop/account/consent/get")).json
     expect(await get()).toEqual({ marketingEmail: false, whatsapp: null })
     h.run(
-      `INSERT INTO whatsapp_connections (channel_id, url, session_id, hears, created_at, updated_at)
-       SELECT id, 'https://wa.example', 's', 1, 1, 1 FROM channels`,
+      `INSERT INTO whatsapp_accounts
+        (channel_id, phone_id, account_id, app_id, phone, hears, created_at, updated_at)
+       SELECT id, '10001', '10002', '10003', '+90 555 000 00 00', 1, 1, 1 FROM channels`,
     )
     const set = (input: object) => c.call("shop/account/consent/setWhatsapp", input)
     expect((await set({ granted: true })).status).toBe(400)

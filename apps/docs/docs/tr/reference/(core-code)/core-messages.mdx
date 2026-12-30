@@ -11,6 +11,14 @@ import { checkedBlocks } from "@openmers/core"
 
 ## İşlevler
 
+### chatProblem
+
+What WhatsApp would refuse about a message, in words for the admin.
+
+```ts
+function chatProblem(chat: ChatMessage): string | null;
+```
+
 ### checkedBlocks
 
 The parts as they are kept: text without anything a mail must not carry, links that lead somewhere.
@@ -69,26 +77,20 @@ function renderBlocks(p: Pick<Platform, "batch" | "storage">, blocks: readonly M
 
 ### renderChat
 
-The same parts as an e-mail shows, as one chat message with at most one picture.
+The parts of a message for WhatsApp; the text is the same for everybody, so it can be approved.
 
 ```ts
-function renderChat(p: Pick<Platform, "db" | "batch" | "storage">, blocks: readonly MessageBlock[], scene: MessageScene, { urls, campaign }: Pick<DeliveryOptions, "urls"> & {
+function renderChat(p: Pick<Platform, "db" | "batch" | "storage">, blocks: readonly MessageBlock[], customer: MessageScene, { urls, campaign }: Pick<DeliveryOptions, "urls"> & {
   campaign?: string;
 }): Promise<ChatMessage>;
 ```
 
-### renderMessage
+### renderMail
 
-Parts as they would arrive: a mail in the shop's layout or a chat message, with products standing for the customer's own.
+A mail as it would arrive in the shop's layout, with products standing for the customer's own.
 
 ```ts
-function renderMessage(p: Pick<Platform, "db" | "batch" | "storage">, channelId: number, message: {
-  channel: MessageChannel;
-  blocks: readonly MessageBlock[];
-}, urls: DeliveryOptions["urls"]): Promise<{
-  html: string;
-  chat: ChatMessage | null;
-}>;
+function renderMail(p: Pick<Platform, "db" | "batch" | "storage">, channelId: number, blocks: readonly MessageBlock[], urls: DeliveryOptions["urls"]): Promise<string>;
 ```
 
 ### sampleScene
@@ -141,15 +143,39 @@ class MessageError extends DomainError<keyof typeof STATUS> {
 }
 ```
 
+## Değerler
+
+### chatText
+
+The text as one customer reads it.
+
+```ts
+const chatText: ({ body, values }: Pick<ChatMessage, "body" | "values">) => string;
+```
+
 ## Türler
 
 ### ChatMessage
 
+A message as WhatsApp wants it: a fixed text that was approved, and what differs by customer.
+
 ```ts
 type ChatMessage = {
-  text: string;
+  /** Language of the text: the shop's own. */
+  lang: string;
+  /** `{{1}}` stands where the first of `values` goes. */
+  body: string;
+  values: string[];
+  /** How to get no more of them. */
+  footer: string;
   /** Address of the picture above the text. */
   image: string | null;
+  /** An address with `{{1}}` at its end takes `tail`. */
+  buttons: {
+    label: string;
+    url: string;
+    tail: string | null;
+  }[];
 };
 ```
 

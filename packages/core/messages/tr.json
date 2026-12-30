@@ -304,5 +304,7 @@
   "at_new": "Yeni otomasyon",
   "at_copy": "{name} (kopya)",
   "wa_stop": "Mesaj almak istemiyorsanız DUR yazın.",
+  "wa_somebody": "değerli müşterimiz",
+  "wa_products": "Ürünler: {list}.",
   "at_birth_date": "Doğum tarihi"
 }

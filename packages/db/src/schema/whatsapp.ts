@@ -1,17 +1,51 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
+import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
 import { channels } from "./channels"
 import { createdAt, updatedAt } from "./columns"
 import { customers } from "./customers"
 
-// The WhatsApp number a shop writes from: a session on an OpenWA server the owner runs. Its key and
-// the secret of what it reports back are in the vault.
+// The number a shop writes from: a business number of the WhatsApp Cloud API. The access key and the
+// app secret are in the vault.
+export const whatsappAccounts = sqliteTable("whatsapp_accounts", {
+  channelId: integer("channel_id")
+    .primaryKey()
+    .references(() => channels.id),
+  /** Meta's ids of the number, of the WhatsApp Business account it belongs to and of the app. */
+  phoneId: text("phone_id").notNull(),
+  accountId: text("account_id").notNull(),
+  appId: text("app_id").notNull(),
+  /** The number as Meta writes it. */
+  phone: text("phone").notNull(),
+  /** Meta tells the shop about answers, so whoever writes STOP is taken off. */
+  hears: integer("hears", { mode: "boolean" }).notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+})
+
+// Texts handed in for approval. The name comes from the text, so one that changed is a new one.
+export const whatsappTemplates = sqliteTable(
+  "whatsapp_templates",
+  {
+    channelId: integer("channel_id")
+      .notNull()
+      .references(() => channels.id),
+    name: text("name").notNull(),
+    metaId: text("meta_id").notNull(),
+    status: text("status", { enum: ["pending", "approved", "rejected", "paused"] }).notNull(),
+    reason: text("reason"),
+    createdAt: createdAt(),
+    /** When Meta was asked last. */
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ name: "whatsapp_templates_pk", columns: [t.channelId, t.name] })],
+)
+
+// Former connection to a server of the owner's own; nothing reads it any more.
 export const whatsappConnections = sqliteTable("whatsapp_connections", {
   channelId: integer("channel_id")
     .primaryKey()
     .references(() => channels.id),
   url: text("url").notNull(),
   sessionId: text("session_id").notNull(),
-  /** The server tells the shop about answers, so whoever writes STOP is taken off. */
   hears: integer("hears", { mode: "boolean" }).notNull(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -58,5 +92,7 @@ export const whatsappSends = sqliteTable(
   (t) => [
     uniqueIndex("whatsapp_sends_outbox_uq").on(t.outboxPublicId),
     index("whatsapp_sends_channel_idx").on(t.channelId, t.createdAt),
+    // Meta reports later what became of a message
+    index("whatsapp_sends_provider_idx").on(t.providerId),
   ],
 )

@@ -3,10 +3,8 @@ import { channels } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { Platform } from "../../platform"
 import { type DeliveryOptions, previewMarketingMail } from "../notify"
-import { checkedBlocks } from "./check"
 import { type MessageScene, renderBlocks } from "./render"
-import { type ChatMessage, renderChat } from "./renderText"
-import { type MessageChannel, MessageError } from "./types"
+import { MessageError } from "./types"
 
 /** The shop a message is written for, in the customer's language when the shop speaks it. */
 export async function shopScene(p: Pick<Platform, "db">, channelId: number, locale: string | null) {
@@ -30,21 +28,13 @@ export async function sampleScene(
   return { ...shop, firstName: "Ada", trigger: "", about: null, sample: true }
 }
 
-/** Parts as they would arrive: a mail in the shop's layout or a chat message, with products standing
- * for the customer's own. */
-export async function renderMessage(
+/** A mail as it would arrive in the shop's layout, with products standing for the customer's own. */
+export async function renderMail(
   p: Pick<Platform, "db" | "batch" | "storage">,
   channelId: number,
-  message: { channel: MessageChannel; blocks: readonly MessageBlock[] },
+  blocks: readonly MessageBlock[],
   urls: DeliveryOptions["urls"],
-): Promise<{ html: string; chat: ChatMessage | null }> {
-  const blocks = checkedBlocks(message.blocks)
-  const scene = await sampleScene(p, channelId)
-  if (message.channel === "whatsapp")
-    return { html: "", chat: await renderChat(p, blocks, scene, { urls }) }
-  const html = await renderBlocks(p, blocks, scene)
-  return {
-    html: await previewMarketingMail(p, { salesChannelId: channelId, html }, urls),
-    chat: null,
-  }
+): Promise<string> {
+  const html = await renderBlocks(p, blocks, await sampleScene(p, channelId))
+  return previewMarketingMail(p, { salesChannelId: channelId, html }, urls)
 }

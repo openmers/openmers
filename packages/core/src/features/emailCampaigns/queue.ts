@@ -39,7 +39,7 @@ export async function queueCampaign(
   const blocker =
     channel === "email"
       ? await marketingMailBlocker(p, ref.channelId, delivery)
-      : await whatsappBlocker(p, ref.channelId, delivery.urls)
+      : await whatsappBlocker(p, ref.channelId, [blocksOf(campaign)], { urls: delivery.urls, now })
   if (blocker) throw new EmailCampaignError("INVALID_STATE", blocker)
   if (at !== undefined && (at <= now || at > now + MAX_AHEAD_MS))
     throw new EmailCampaignError("INVALID_INPUT", "choose a time within the next year")

@@ -17,25 +17,12 @@ No input.
 
 ```ts
 {
-  state: "off" | "waiting" | "on" | "error"
-  url: string | null
+  state: "off" | "on" | "error"
   phone: string | null
+  name: string | null
   hears: boolean
   problem: string | null
-}
-```
-
-## whatsapp.code
-
-`POST /rpc/admin/whatsapp/code` Permission: `settings:write`
-
-No input.
-
-**Answer**
-
-```ts
-{
-  image: string | null
+  failure: string | null
 }
 ```
 
@@ -47,16 +34,76 @@ No input.
 
 ```ts
 {
-  url: string // up to 300 characters
-  key: string // up to 500 characters
+  phoneId: string // up to 40 characters
+  accountId: string // up to 40 characters
+  token: string // up to 1000 characters
+  appSecret: string // up to 1000 characters
 }
 ```
 
 **Answer**: Same as [`whatsapp.status`](#whatsappstatus)
 
+## whatsapp.submit
+
+Hand the blocks of a WhatsApp message to Meta for approval, which takes minutes up to a day; nothing is sent to customers. A campaign or automation on WhatsApp goes out only with approved blocks. Call it again with the same blocks to see how far the approval is.
+
+`POST /rpc/admin/whatsapp/submit` Permission: `customers:write`
+
+**Input**
+
+```ts
+{
+  blocks: {
+    type: "text"
+    html: string // up to 100000 characters
+  } | {
+    type: "image"
+    src: string // up to 2000 characters
+    alt?: string // up to 200 characters
+    url?: string // up to 2000 characters
+  } | {
+    type: "button"
+    label: string // up to 80 characters
+    url: string // up to 2000 characters
+  } | {
+    type: "products"
+    pick: {
+      from: "bestsellers"
+    } | {
+      from: "newest"
+    } | {
+      from: "collection"
+      collection: string // up to 64 characters
+    } | {
+      from: "picked"
+      products: string[] // up to 12
+    }
+    count?: number // 1 to 12
+  } | {
+    type: "discount"
+    title: string // up to 120 characters
+    text?: string // up to 300 characters
+    code: string // up to 64 characters
+  } | {
+    type: "cart"
+  } | {
+    type: "divider"
+  }[] // up to 40
+}
+```
+
+**Answer**
+
+```ts
+{
+  state: "none" | "pending" | "approved" | "rejected" | "paused"
+  reason: string | null
+}
+```
+
 ## whatsapp.disconnect
 
-Sign the shop's number out of WhatsApp; campaigns and automations on WhatsApp stop going out.
+Forget the shop's WhatsApp number and its keys; campaigns and automations on WhatsApp stop going out.
 
 `POST /rpc/admin/whatsapp/disconnect` Permission: `settings:write`
 

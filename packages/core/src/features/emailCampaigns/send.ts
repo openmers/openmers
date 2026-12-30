@@ -14,10 +14,8 @@ import { type CampaignRef, type CampaignSendPlatform, EmailCampaignError } from 
 export const EMAIL_CAMPAIGN_FANOUT_EVENT = "email_campaign.fanout"
 /** After order mail (0) and shop events (1), so a big campaign holds nobody's order mail up. */
 export const CAMPAIGN_PRIORITY = 2
-/** Mails handed out per minute: slow enough for the limits of the usual mail services. */
+/** Messages handed out per minute: slow enough for the limits of the usual mail services. */
 export const CAMPAIGN_PAGE = 100
-/** Each is two requests to a server that takes 1,000 an hour; a slow pace also keeps the number safe. */
-export const WHATSAPP_PAGE = 8
 const MINUTE_MS = 60_000
 
 async function queuedCampaign(p: CampaignSendPlatform, publicId: unknown) {
@@ -36,9 +34,13 @@ const fanOut: JobHandler = async (job, { platform: p, now }) => {
   const campaign = await queuedCampaign(p, job.payload.campaign)
   // A job left from a schedule that was taken back must not start the campaign early.
   if (!campaign || (job.payload.at ?? null) !== campaign.scheduledAt) return
-  const size = campaign.channel === "email" ? CAMPAIGN_PAGE : WHATSAPP_PAGE
-  const page = await campaignRecipientsAfter(p, { ...campaign, now }, campaign.queuedTo, size)
-  const last = page.length === size ? page.at(-1) : undefined
+  const page = await campaignRecipientsAfter(
+    p,
+    { ...campaign, now },
+    campaign.queuedTo,
+    CAMPAIGN_PAGE,
+  )
+  const last = page.length === CAMPAIGN_PAGE ? page.at(-1) : undefined
   // A job that runs twice finds the mark moved and hands nobody out again.
   const unmoved = sql`EXISTS (SELECT 1 FROM ${emailCampaigns} WHERE ${emailCampaigns.id} = ${campaign.id}
     AND ${emailCampaigns.queuedTo} = ${campaign.queuedTo}
@@ -104,9 +106,8 @@ const sendOne =
         channelId,
         now,
         phone: customer.phone ?? "",
-        ...(await renderChat(p, blocksOf(campaign), scene, links)),
+        chat: await renderChat(p, blocksOf(campaign), scene, links),
         onSent: count("sent_count"),
-        onMissing: count("skipped_count"),
       })
       return
     }

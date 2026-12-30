@@ -128,7 +128,7 @@ export const CORE: Record<string, string> = {
   tax: "Tax | Vergi | Zones, rates and splitting tax from prices. | Bölgeler, oranlar ve verginin fiyattan ayrılması.",
   themes: "Themes | Temalar | Look and texts of the storefront. | Vitrinin görünüşü ve metinleri.",
   whatsapp:
-    "WhatsApp | WhatsApp | The shop's number on an OpenWA server, its messages and STOP answers. | Mağazanın OpenWA sunucusundaki numarası, mesajları ve DUR yanıtları.",
+    "WhatsApp | WhatsApp | The shop's number at Meta, the approval of its messages and STOP answers. | Mağazanın Meta'daki numarası, mesajlarının onayı ve DUR yanıtları.",
   wishlist:
     "Wishlist | Favoriler | Products a customer keeps for later. | Müşterinin sonraya sakladığı ürünler.",
 }

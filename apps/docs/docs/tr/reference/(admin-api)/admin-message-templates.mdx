@@ -333,7 +333,14 @@ Delete a message template; messages made from it stay.
   html: string
   chat: {
     text: string
+    footer: string
     image: string | null
+    buttons: string[]
+    problem: string | null
+    approval: {
+      state: "none" | "pending" | "approved" | "rejected" | "paused"
+      reason: string | null
+    }
   } | null
 }
 ```

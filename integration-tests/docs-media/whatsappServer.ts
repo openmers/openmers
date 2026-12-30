@@ -1,22 +1,20 @@
-import {
-  FAKE_KEY,
-  fakeWhatsapp,
-} from "../../packages/core/src/features/whatsapp/__testing__/fakeServer"
+import { FAKE_KEYS, fakeMeta } from "../../packages/core/src/features/whatsapp/__testing__/fakeMeta"
+import { GRAPH_URL } from "../../packages/core/src/features/whatsapp/graph"
 import type { Outside } from "../money/support/outside"
 
-/** A name that exists, so it can be looked up; nothing is sent there. */
-export const WHATSAPP_URL = "https://example.com"
-export { FAKE_KEY }
+export { FAKE_KEYS }
 
-/** Puts a WhatsApp server into the outside world of a demo shop; its phone is linked by `state.status`. */
+/** Puts Meta with a WhatsApp number into the outside world of a demo shop. */
 export function withWhatsapp(outside: Outside) {
-  const server = fakeWhatsapp()
+  const meta = fakeMeta()
   const answer = async (request: Request): Promise<Response> => {
-    if (!request.url.startsWith(`${WHATSAPP_URL}/api/`)) return outside.answer(request)
-    const text = await request.text()
-    const path = request.url.slice(`${WHATSAPP_URL}/api`.length)
-    const [status, body] = server.answer(request.method, path, text ? JSON.parse(text) : {})
+    if (!request.url.startsWith(GRAPH_URL)) return outside.answer(request)
+    const key = (request.headers.get("authorization") ?? "").replace(/^(Bearer|OAuth) /, "")
+    const json = request.headers.get("content-type") === "application/json"
+    const path = request.url.slice(GRAPH_URL.length)
+    const sent = json ? await request.json() : {}
+    const [status, body] = meta.answer(request.method, path, key, sent as Record<string, unknown>)
     return Response.json(body, { status })
   }
-  return { state: server.state, outside: { ...outside, answer } }
+  return { state: meta.state, outside: { ...outside, answer } }
 }

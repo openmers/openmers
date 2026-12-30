@@ -862,6 +862,13 @@
       "when": 1798585272093,
       "tag": "0122_whatsapp",
       "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "6",
+      "when": 1798619198542,
+      "tag": "0123_whatsapp-cloud",
+      "breakpoints": true
     }
   ]
 }

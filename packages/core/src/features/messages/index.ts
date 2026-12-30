@@ -1,7 +1,7 @@
 export { checkedBlocks, whyNotReady } from "./check"
 export { fillNames, type MessageScene, renderBlocks } from "./render"
-export { type ChatMessage, renderChat } from "./renderText"
-export { renderMessage, sampleScene, shopScene } from "./scene"
+export { type ChatMessage, chatProblem, chatText, renderChat } from "./renderText"
+export { renderMail, sampleScene, shopScene } from "./scene"
 export {
   createMessageTemplate,
   deleteMessageTemplate,

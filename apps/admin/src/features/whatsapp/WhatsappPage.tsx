@@ -7,24 +7,16 @@ import { usePermissions } from "../../lib/permissions"
 import { serverText } from "../../lib/serverText"
 import { m } from "../../paraglide/messages.js"
 import { ConnectForm } from "./ConnectForm"
-import { ScanCode } from "./ScanCode"
 
 type Status = Awaited<ReturnType<typeof rpc.admin.whatsapp.status>>
 
 /** Settings → WhatsApp: the number the shop writes marketing messages from. */
 export function WhatsappPage() {
   const canWrite = usePermissions().can("settings:write")
-  const query = useQuery({
-    ...rpc.admin.whatsapp.status.queryOptions(),
-    // The phone is being linked right now.
-    refetchInterval: ({ state }) => (state.data?.state === "waiting" ? 3_000 : false),
-  })
+  const query = useQuery(rpc.admin.whatsapp.status.queryOptions())
   const status = query.data
   return (
     <SettingsPage title="WhatsApp" hint={m.wa_page_hint()}>
-      <Alert variant="warning">
-        <Text size="small">{m.wa_risk()}</Text>
-      </Alert>
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !status ? (
@@ -38,10 +30,7 @@ export function WhatsappPage() {
           </Container>
         )
       ) : (
-        <>
-          <Connected status={status} canWrite={canWrite} />
-          {status.state === "waiting" && canWrite ? <ScanCode /> : null}
-        </>
+        <Connected status={status} canWrite={canWrite} />
       )}
     </SettingsPage>
   )
@@ -49,7 +38,6 @@ export function WhatsappPage() {
 
 const LOOKS = {
   on: { color: "green", label: m.wa_on() },
-  waiting: { color: "orange", label: m.wa_waiting() },
   error: { color: "red", label: m.wa_error() },
 } as const
 
@@ -64,8 +52,8 @@ function Connected({ status, canWrite }: { status: Status; canWrite: boolean }) 
     },
     onError: (error) => toast.error(toApiError(error).message),
   })
-  const { phone, url, hears, problem } = status
-  const look = LOOKS[status.state === "off" ? "waiting" : status.state]
+  const { phone, name, hears, problem, failure } = status
+  const look = LOOKS[status.state === "error" ? "error" : "on"]
   async function ask() {
     const title = m.wa_disconnect_title()
     const description = m.wa_disconnect_hint()
@@ -76,17 +64,16 @@ function Connected({ status, canWrite }: { status: Status; canWrite: boolean }) 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Text weight="plus">
-            <bdi>{phone ?? m.wa_no_number()}</bdi>
+            <bdi>{phone}</bdi>
           </Text>
           <Text size="small" className="break-words text-muted-foreground">
-            {url}
+            {name}
           </Text>
         </div>
         <StatusBadge color={look.color}>{look.label}</StatusBadge>
       </div>
-      {problem ? (
-        <Alert variant="error">{serverText(problem) ?? m.wa_problem({ problem })}</Alert>
-      ) : null}
+      {problem ? <Alert variant="error">{serverText(problem) ?? problem}</Alert> : null}
+      {failure ? <Alert variant="warning">{m.wa_failure({ reason: failure })}</Alert> : null}
       {hears ? null : <Alert variant="warning">{m.wa_deaf()}</Alert>}
       {canWrite ? (
         <div className="flex flex-wrap justify-end gap-2">

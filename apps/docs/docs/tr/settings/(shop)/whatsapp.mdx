@@ -1,53 +1,66 @@
 ---
 title: "WhatsApp'tan nasıl mesaj gönderilir?"
-description: "OpenWA sunucusunu çalıştırın, numaranızı kodla bağlayın, izin veren müşterilere kampanya ve otomasyon gönderin."
+description: "Meta'da uygulama açın, numaranızı bağlayın, metinlerinizi onaylatın ve izin veren müşterilere yazın."
 sidebar:
   label: "WhatsApp"
 ---
 
-[Kampanyalar](/store/marketing) ve [otomasyonlar](/store/automations) e-postanın yanında WhatsApp'tan da gidebilir. Mağaza bunun için [OpenWA](https://github.com/rmyndharis/OpenWA) ile konuşur. OpenWA, kendi sunucunuzda çalıştırdığınız ücretsiz bir programdır.
+[Kampanyalar](/store/marketing) ve [otomasyonlar](/store/automations) e-postanın yanında WhatsApp'tan da gidebilir. Mağaza bunun için WhatsApp'ın sahibi Meta'nın resmi [WhatsApp Cloud API](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started) hizmetini kullanır. Sunucu gerekmez, yalnız Meta'da size ait bir uygulama gerekir.
 
 ## Başlamadan önce ne bilmelisiniz?
 
-<Callout type="warning">
-
-OpenWA, WhatsApp Web gibi çalışır. WhatsApp'ın resmi bir hizmeti değildir ve WhatsApp çok mesaj gönderen bir numarayı engelleyebilir. İşletmenizin ana numarasını değil, yalnız bu iş için ayırdığınız bir numarayı kullanın.
-
-</Callout>
+- **Ücretlidir.** Meta her pazarlama mesajı için kartınızdan ücret alır. Fiyat müşterinin ülkesine göre değişir. Openmers üstüne bir şey eklemez.
+- **Her metni Meta onaylar.** Onaydan önce mesaj gitmez.
+- **Günlük sınır vardır.** Yeni bir hesap 24 saatte 250 farklı kişiye ulaşır. İyi mesajlar gönderdikçe ve işletmenizi doğruladıkça Meta sınırı yükseltir.
+- **Numara yalnız bu iş için kullanılır.** WhatsApp uygulamasında kullanılmayan bir numara seçin ya da o numarada uygulamayı bırakın.
 
 Onay ve kargo takibi gibi sipariş mesajları [e-posta ve SMS](/settings/notifications) ile gitmeye devam eder. WhatsApp yalnız pazarlama için kullanılır.
 
-## Sunucu nasıl kurulur?
+## Meta'daki uygulama nasıl kurulur?
 
-Docker kurulu bir sunucu ve `https://` ile başlayan bir web adresi gerekir.
+1. [developers.facebook.com/apps](https://developers.facebook.com/apps) adresini açıp **Create app** düğmesine basın. **Connect with customers through WhatsApp** kullanımını ve işletmenizi seçin.
+2. Uygulamada **WhatsApp → API Setup** sayfasını açın. Meta size bir test numarası verir. Bu numara yalnız orada eklediğiniz numaralara yazar ve ücretsizdir.
+3. Müşterilere yazmak için aynı sayfada kendi numaranızı, WhatsApp hesabına da ödeme kartınızı ekleyin.
+4. [Business settings](https://business.facebook.com/settings) sayfasında **Users → System users** bölümünü açın. Bir kullanıcı ekleyin, ona uygulama ve WhatsApp hesabı için tam yetki verin, sonra **Generate token** düğmesine basın. `whatsapp_business_messaging` ve `whatsapp_business_management` yetkilerini işaretleyin, süreyi süresiz seçin.
 
-1. OpenWA'yı sunucuda başlatın:
+<Callout type="warning">
 
-   ```bash
-   git clone https://github.com/rmyndharis/OpenWA.git
-   cd OpenWA
-   docker compose up -d
-   ```
+**API Setup** sayfasındaki anahtarın süresi bir günde dolar. Yalnız ilk deneme için uygundur.
 
-2. API anahtarını okuyun:
-
-   ```bash
-   docker exec openwa-api cat /app/data/.api-key
-   ```
-
-3. `2785` portuna `https://` ile başlayan bir adres verin. Caddy, nginx veya Cloudflare Tunnel kullanabilirsiniz. Mağaza `localhost` adresine, düz `http://` adresine ve kendi ağınızın içindeki bir adrese bağlanmaz.
+</Callout>
 
 ## Numara nasıl bağlanır?
 
 ![Hareketli görüntü: WhatsApp nasıl bağlanır](../../../media/tr/whatsapp.webp)
 
-1. **Ayarlar → WhatsApp** sayfasını açın, sunucunun adresini ve anahtarı girip **Bağla** düğmesine basın.
-2. Telefonda WhatsApp'ı açın ve **Ayarlar → Bağlı cihazlar → Cihaz bağla** yolunu izleyin.
-3. Telefonu koda tutun. Sayfa kendiliğinden **Bağlı** durumuna geçer.
+**Ayarlar → WhatsApp** sayfasını açın, dört alanı doldurup **Bağla** düğmesine basın.
 
-![Okutulacak kod](../../../media/tr/whatsapp-1.webp)
+| Alan | Nerede bulunur? |
+| --- | --- |
+| Telefon numarası kimliği | Uygulamada **WhatsApp → API Setup** sayfasında |
+| WhatsApp Business hesap kimliği | Aynı sayfada |
+| Erişim anahtarı | Sistem kullanıcısının anahtarı |
+| Uygulama gizli anahtarı | Uygulamada **App settings → Basic** sayfasında |
 
-Anahtar şifreli saklanır ve bir daha gösterilmez. Her satış kanalının kendi numarası olur.
+![Bağlı numara](../../../media/tr/whatsapp-1.webp)
+
+İki anahtar da şifreli saklanır ve bir daha gösterilmez. Yanıtların bildirileceği adresi Meta'ya mağaza kendisi yazar, sizin ayrıca bir şey ayarlamanız gerekmez. Her satış kanalının kendi numarası olur.
+
+## Metin nasıl onaylanır?
+
+[WhatsApp mesajını](/store/marketing) yazın ve önizlemenin üstündeki **Onaya gönder** düğmesine basın. Sayfa şu durumlardan birini gösterir:
+
+| Durum | Anlamı |
+| --- | --- |
+| Onaya gönderilmedi | Henüz onay istemediniz |
+| Onay bekliyor | Meta inceliyor, genellikle birkaç dakika ve en çok bir gün sürer |
+| Onaylandı | Mesaj gidebilir |
+| Reddedildi | Metni değiştirip yeniden gönderin |
+| Meta durdurdu | Çok sayıda müşteri rahatsız oldu, metni değiştirin |
+
+Onay metne ve düğmelere verilir. Aynı metin başka bir kampanyada veya otomasyonda da onaylıdır.
+
+WhatsApp en çok 1.024 karakterlik metin, en çok 5 MB büyüklüğünde bir JPEG veya PNG resim ve iki düğme kabul eder. Metin müşterinin adıyla başlayamaz ve bitemez. Uymayan bir şey olursa önizleme bunu söyler.
 
 ## Müşteri nasıl izin verir?
 
@@ -61,8 +74,8 @@ E-posta izni WhatsApp için, WhatsApp izni de e-posta için geçerli değildir.
 
 Her mesajın sonunda bunun nasıl yapılacağı yazar. Müşteri `DUR`, `İPTAL`, `STOP` veya `UNSUBSCRIBE` gibi tek bir kelimeyle yanıt verirse bir daha mesaj almaz. Hesabındaki kutunun işaretini de kaldırabilir.
 
-Sunucu yanıtı mağazaya bildirdiği için mağazanın herkese açık bir adresi olmalıdır. Bu kurulamadıysa **Ayarlar → WhatsApp** sayfası bunu söyler. O durumda mesajları müşterinin sayfasından elle durdurursunuz.
+Meta yanıtı mağazaya bildirdiği için mağazanın herkese açık bir adresi olmalıdır. Bu kurulamadıysa **Ayarlar → WhatsApp** sayfası bunu söyler. O durumda mesajları müşterinin sayfasından elle durdurursunuz.
 
 ## Çalışmazsa ne yapılır?
 
-**Ayarlar → WhatsApp** sayfası sorunu gösterir. Gönderilemeyen mesaj sonra yeniden denenir. Telefonun oturumu kapandıysa **Bağlantıyı kes** düğmesine basın, yeniden bağlanıp yeni kodu okutun. Müşterilerin verdiği izinler kalır.
+**Ayarlar → WhatsApp** sayfası sorunu ve son mesajın neden ulaşmadığını gösterir. En sık nedenler süresi dolan anahtar ve eksik ödeme kartıdır. Meta'nın kabul etmediği mesaj sonra yeniden denenir. Anahtarı yenilemek için **Bağlantıyı kes** düğmesine basıp yeniden bağlanın. Müşterilerin verdiği izinler kalır, onaylı metinler için **Onaya gönder** düğmesine bir kez basmak yeter.

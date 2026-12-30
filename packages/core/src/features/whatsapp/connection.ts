@@ -1,25 +1,19 @@
-import { channels, secrets, whatsappConnections } from "@openmers/db"
-import { and, eq, inArray } from "drizzle-orm"
-import type { AuditActor } from "../audit"
+import { channels, secrets, whatsappAccounts, whatsappSends, whatsappTemplates } from "@openmers/db"
+import { and, desc, eq, gt, inArray } from "drizzle-orm"
+import { z } from "zod"
+import { hmacHex } from "../apps"
 import { auditStatement } from "../audit"
 import { auditActorOf } from "../customers/account/auditActor"
-import { type DeliveryOptions, shopLink } from "../notify"
 import { type SecretRef, setSecret, useSecret } from "../secrets"
-import {
-  endSession,
-  getSession,
-  listenTo,
-  openSession,
-  type Server,
-  sessionCode,
-  startSession,
-} from "./server"
+import { graph, metaId } from "./graph"
+import { listen, type WhatsappKeys } from "./listen"
 import { type WhatsappCtx, WhatsappError, type WhatsappPlatform } from "./types"
 
 export const WHATSAPP_HOOK_PATH = "/hooks/whatsapp/"
 
-const KEY = "whatsapp.key"
-const HOOK = "whatsapp.hook"
+const TOKEN = "whatsapp.token"
+const APP_SECRET = "whatsapp.app_secret"
+const DAY_MS = 86_400_000
 const secretOf = (channelId: number, key: string): SecretRef => ({
   scope: "channel",
   scopeId: channelId,
@@ -27,72 +21,58 @@ const secretOf = (channelId: number, key: string): SecretRef => ({
 })
 
 export type WhatsappStatus = {
-  /** off: no server; waiting: the code has to be scanned, or the server is starting; on: messages go out. */
-  state: "off" | "waiting" | "on" | "error"
-  url: string | null
-  /** Number the shop writes from. */
+  /** error: Meta does not take the key any more, or cannot be reached. */
+  state: "off" | "on" | "error"
+  /** Number the shop writes from, and the name Meta shows for it. */
   phone: string | null
+  name: string | null
   /** STOP answers reach the shop. */
   hears: boolean
-  /** What the server said, when it says it does not work. */
   problem: string | null
+  /** Why the last message that did not arrive today failed. */
+  failure: string | null
 }
 
 const OFF: WhatsappStatus = {
   state: "off",
-  url: null,
   phone: null,
+  name: null,
   hears: false,
   problem: null,
+  failure: null,
 }
+
+type Vault = Pick<WhatsappPlatform, "db" | "secrets">
 
 export async function whatsappRow(p: Pick<WhatsappPlatform, "db">, channelId: number) {
   const [row] = await p.db
     .select()
-    .from(whatsappConnections)
-    .where(eq(whatsappConnections.channelId, channelId))
+    .from(whatsappAccounts)
+    .where(eq(whatsappAccounts.channelId, channelId))
     .limit(1)
   return row ?? null
 }
 
-const PROBLEMS: Readonly<Record<string, string>> = {
-  failed: "The phone could not be linked. Disconnect and try again.",
-  action_required: "WhatsApp wants a confirmation. Open it on the phone.",
-}
-
-/** Whether the shop has a number to write from; says nothing about the phone being online now. */
+/** Whether the shop has a number to write from; says nothing about Meta answering now. */
 export const hasWhatsappConnection = async (p: Pick<WhatsappPlatform, "db">, channelId: number) =>
   (await whatsappRow(p, channelId)) !== null
 
-/** Why no marketing message can go out on WhatsApp, in words for the admin; null when it can. */
-export async function whatsappBlocker(
-  p: Pick<WhatsappPlatform, "db">,
-  channelId: number,
-  urls: DeliveryOptions["urls"] = {},
-): Promise<string | null> {
-  if (!(await hasWhatsappConnection(p, channelId))) return "Connect WhatsApp first"
-  if (!(await shopLink(p, urls, channelId, "/")))
-    return "The shop has no web address yet, so the links would not work"
-  return null
-}
-
-/** The server of a shop and its session, with the key that is in the vault. */
-export async function whatsappServer(
-  p: Pick<WhatsappPlatform, "db" | "secrets">,
-  channelId: number,
-) {
+/** The number of a shop with the key that is in the vault. */
+export async function whatsappAccount(p: Vault, channelId: number) {
   const row = await whatsappRow(p, channelId)
   if (!row) throw new WhatsappError("INVALID_STATE", "Connect WhatsApp first")
-  const key = await useSecret(p, secretOf(channelId, KEY), (value) => value)
-  return { server: { url: row.url, key } satisfies Server, sessionId: row.sessionId }
+  const token = await useSecret(p, secretOf(channelId, TOKEN), (value) => value)
+  return { ...row, token }
 }
 
-export const whatsappHookSecret = (
-  p: Pick<WhatsappPlatform, "db" | "secrets">,
-  channelId: number,
-) => useSecret(p, secretOf(channelId, HOOK), (value) => value)
+export const whatsappAppSecret = (p: Vault, channelId: number) =>
+  useSecret(p, secretOf(channelId, APP_SECRET), (value) => value)
 
-const audit = (ctx: WhatsappCtx, action: string, url: string) =>
+/** What Meta has to say when it asks whether the address for its reports is ours. */
+export const verifyToken = async (p: Vault, channelId: number) =>
+  hmacHex(await whatsappAppSecret(p, channelId), `verify:${channelId}`)
+
+const audit = (ctx: WhatsappCtx, action: string, phone: string) =>
   auditStatement(
     ctx.platform.db,
     {
@@ -101,113 +81,147 @@ const audit = (ctx: WhatsappCtx, action: string, url: string) =>
       entityType: "whatsapp",
       entityPublicId: String(ctx.channelId),
       channelId: ctx.channelId,
-      after: { url },
+      after: { phone },
       requestId: ctx.requestId,
     },
     ctx.now,
   )
 
-/** Opens a session on the owner's server; the phone still has to scan the code. */
+const number = z.object({
+  id: z.string(),
+  display_phone_number: z.string(),
+  verified_name: z.string().nullish(),
+})
+
+/** Keeps the keys of the owner's Meta app once Meta took them. */
 export async function connectWhatsapp(
   ctx: WhatsappCtx,
-  input: { url: string; key: string; shopUrl: string | null },
+  input: WhatsappKeys & { shopUrl: string | null },
 ): Promise<WhatsappStatus> {
   const { platform: p, channelId, now } = ctx
   if (await whatsappRow(p, channelId))
     throw new WhatsappError("INVALID_STATE", "disconnect the other WhatsApp number first")
-  const server = { url: input.url.trim().replace(/\/+(api\/?)?$/, ""), key: input.key.trim() }
-  if (!/^[\x21-\x7e]{8,500}$/.test(server.key))
-    throw new WhatsappError("INVALID_INPUT", "the key is one line without spaces")
+  const [token, appSecret] = [input.token.trim(), input.appSecret.trim()]
+  if (![token, appSecret].every((key) => /^[\x21-\x7e]{16,1000}$/.test(key)))
+    throw new WhatsappError("INVALID_INPUT", "a key is one line without spaces")
+  const keys = {
+    phoneId: input.phoneId.trim(),
+    accountId: input.accountId.trim(),
+    token,
+    appSecret,
+  }
+  if (![keys.phoneId, keys.accountId].every((id) => metaId.safeParse(id).success))
+    throw new WhatsappError("INVALID_INPUT", "the ids have only digits")
   const [channel] = await p.db
     .select({ publicId: channels.publicId })
     .from(channels)
     .where(eq(channels.id, channelId))
     .limit(1)
   if (!channel) throw new WhatsappError("NOT_FOUND", "sales channel not found")
-  const name = `openmers-${channel.publicId.replace(/[^a-zA-Z0-9]+/g, "-")}`.slice(0, 50)
-  const session = await openSession(p, server, name)
-  await startSession(p, server, session.id)
 
-  const secret = crypto.randomUUID() + crypto.randomUUID()
-  let hears = false
-  if (input.shopUrl) {
-    const url = new URL(WHATSAPP_HOOK_PATH + channel.publicId, input.shopUrl).toString()
-    // Without it messages still go out; the page says that STOP is not heard.
-    hears = await listenTo(p, server, session.id, { url, secret }).then(
-      () => true,
-      () => false,
-    )
-  }
-  const actor: AuditActor = auditActorOf(ctx.actor)
-  await setSecret(p, secretOf(channelId, KEY), server.key, now, actor)
-  await setSecret(p, secretOf(channelId, HOOK), secret, now, actor)
+  const { data } = await graph(
+    p,
+    token,
+    `${keys.accountId}/phone_numbers?fields=id,display_phone_number,verified_name&limit=100`,
+    z.object({ data: z.array(number) }),
+  )
+  const found = data.find((one) => one.id === keys.phoneId)
+  if (!found)
+    throw new WhatsappError("INVALID_INPUT", "this WhatsApp Business account has no such number")
+  const app = z.object({ id: metaId })
+  const { id: appId } = await graph(p, token, "app?fields=id", app)
+  await graph(p, `${appId}|${appSecret}`, `${appId}?fields=id`, app).catch((error: Error) => {
+    if (error instanceof WhatsappError && error.code === "INVALID_INPUT")
+      throw new WhatsappError("INVALID_INPUT", "the app secret does not belong to the access key")
+    throw error
+  })
+
+  const actor = auditActorOf(ctx.actor)
+  await setSecret(p, secretOf(channelId, TOKEN), token, now, actor)
+  await setSecret(p, secretOf(channelId, APP_SECRET), appSecret, now, actor)
+  const phone = found.display_phone_number
+  const { phoneId, accountId } = keys
+  // First the row: Meta calls the address back at once, and that looks here.
   await p.atomic([
     p.db
-      .insert(whatsappConnections)
+      .insert(whatsappAccounts)
       .values({
         channelId,
-        url: server.url,
-        sessionId: session.id,
-        hears,
+        phoneId,
+        accountId,
+        appId,
+        phone,
+        hears: false,
         createdAt: now,
         updatedAt: now,
       })
       .toSQL(),
-    audit(ctx, "connect", server.url),
+    audit(ctx, "connect", phone),
   ])
-  return whatsappStatus(p, channelId)
+  if (input.shopUrl) {
+    const url = new URL(WHATSAPP_HOOK_PATH + channel.publicId, input.shopUrl).toString()
+    // Without it messages still go out; the page says that STOP is not heard.
+    await listen(p, keys, appId, { url, word: await verifyToken(p, channelId) }).then(
+      () =>
+        p.db
+          .update(whatsappAccounts)
+          .set({ hears: true })
+          .where(eq(whatsappAccounts.channelId, channelId)),
+      (error: Error) => console.warn(`[whatsapp] no reports: ${error.message}`),
+    )
+  }
+  return whatsappStatus(p, channelId, now)
 }
 
-/** Asks the server how the session is doing. */
+/** Asks Meta whether the number still works for us. */
 export async function whatsappStatus(
   p: WhatsappPlatform,
   channelId: number,
+  now: number,
 ): Promise<WhatsappStatus> {
   const row = await whatsappRow(p, channelId)
   if (!row) return OFF
-  const base = { ...OFF, url: row.url, hears: row.hears }
+  const [failed] = await p.db
+    .select({ error: whatsappSends.error })
+    .from(whatsappSends)
+    .where(
+      and(
+        eq(whatsappSends.channelId, channelId),
+        eq(whatsappSends.status, "failed"),
+        gt(whatsappSends.createdAt, now - DAY_MS),
+      ),
+    )
+    .orderBy(desc(whatsappSends.createdAt), desc(whatsappSends.id))
+    .limit(1)
+  const base = { ...OFF, phone: row.phone, hears: row.hears, failure: failed?.error ?? null }
   try {
-    const { server, sessionId } = await whatsappServer(p, channelId)
-    const session = await getSession(p, server, sessionId)
-    if (session.status === "ready")
-      return { ...base, state: "on", phone: session.phone ? `+${session.phone}` : null }
-    const problem = PROBLEMS[session.status]
-    if (problem) return { ...base, state: "error", problem }
-    // A server that was restarted waits to be told.
-    if (session.status === "created" || session.status === "disconnected")
-      await startSession(p, server, sessionId)
-    return { ...base, state: "waiting" }
+    const { token, phoneId } = await whatsappAccount(p, channelId)
+    const path = `${phoneId}?fields=id,display_phone_number,verified_name`
+    const { verified_name } = await graph(p, token, path, number)
+    return { ...base, state: "on", name: verified_name ?? null }
   } catch (error) {
     return { ...base, state: "error", problem: (error as Error).message }
   }
 }
 
-/** What the phone scans to link itself, as a PNG data URL; null while there is nothing to scan. */
-export async function whatsappCode(p: WhatsappPlatform, channelId: number): Promise<string | null> {
-  const { server, sessionId } = await whatsappServer(p, channelId)
-  return sessionCode(p, server, sessionId)
-}
-
-/** Signs the phone out on the server and forgets it; a server that is gone is no obstacle. */
+/** Forgets the number and its keys. Meta keeps the texts it approved. */
 export async function disconnectWhatsapp(ctx: WhatsappCtx): Promise<void> {
   const { platform: p, channelId } = ctx
   const row = await whatsappRow(p, channelId)
   if (!row) return
-  await whatsappServer(p, channelId)
-    .then(({ server, sessionId }) => endSession(p, server, sessionId))
-    .catch(() => undefined)
   await p.atomic([
-    p.db.delete(whatsappConnections).where(eq(whatsappConnections.channelId, channelId)).toSQL(),
+    p.db.delete(whatsappTemplates).where(eq(whatsappTemplates.channelId, channelId)).toSQL(),
+    p.db.delete(whatsappAccounts).where(eq(whatsappAccounts.channelId, channelId)).toSQL(),
     p.db
       .delete(secrets)
       .where(
         and(
           eq(secrets.scope, "channel"),
           eq(secrets.scopeId, channelId),
-          inArray(secrets.key, [KEY, HOOK]),
+          inArray(secrets.key, [TOKEN, APP_SECRET]),
         ),
       )
       .toSQL(),
-    audit(ctx, "disconnect", row.url),
+    audit(ctx, "disconnect", row.phone),
   ])
 }

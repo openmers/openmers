@@ -1,5 +1,6 @@
 import { contract } from "@openmers/contract"
 import {
+  checkedBlocks,
   createMessageTemplate,
   deleteMessageTemplate,
   duplicateMessageTemplate,
@@ -7,7 +8,8 @@ import {
   hasWhatsappConnection,
   listMessageTemplates,
   type MessageTemplatesCtx,
-  renderMessage,
+  previewWhatsapp,
+  renderMail,
   updateMessageTemplate,
 } from "@openmers/core"
 import { Hono } from "hono"
@@ -63,8 +65,12 @@ export const messageTemplatesRoutes = new Hono<RpcEnv>()
     return c.json({ ok: true as const }, 200)
   })
   .post("/render", render.guard, render.input, async (c) => {
-    const { platform, ctx } = c.var.rpc
-    const { blocks, channel = "email" } = c.req.valid("json")
+    const { platform, now, ctx } = c.var.rpc
+    const { channel } = c.req.valid("json")
+    const blocks = checkedBlocks(c.req.valid("json").blocks)
     const { urls } = deliveryOf(c.var.rpc)
-    return c.json(await renderMessage(platform, ctx.channel.id, { channel, blocks }, urls), 200)
+    const { id } = ctx.channel
+    return channel === "whatsapp"
+      ? c.json({ html: "", chat: await previewWhatsapp(platform, id, blocks, urls, now) }, 200)
+      : c.json({ html: await renderMail(platform, id, blocks, urls), chat: null }, 200)
   })

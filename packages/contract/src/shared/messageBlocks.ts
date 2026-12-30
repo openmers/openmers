@@ -1,7 +1,8 @@
 import { z } from "zod"
 
 // The parts a marketing message is built from. Products, the discount and the cart are filled in when
-// it is sent, for the customer it goes to. WhatsApp shows the same parts as text with one picture.
+// it is sent, for the customer it goes to. WhatsApp shows the same parts as a text
+// with one picture and two buttons, and products only by name.
 
 const link = z.string().trim().max(2000)
 

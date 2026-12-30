@@ -18,7 +18,7 @@ import {
 import { NOW, one, run } from "../notify/__testing__/notifyHarness"
 import { numberOf, whatsappSetup } from "./__testing__/setup"
 import { saysStop } from "./incoming"
-import { disconnectWhatsapp, whatsappCode, whatsappStatus } from "./index"
+import { disconnectWhatsapp, previewWhatsapp, verifyWhatsappHook, whatsappStatus } from "./index"
 
 const HOUR = 3_600_000
 const blocks = [
@@ -34,39 +34,38 @@ it("takes only a whole STOP for one", () => {
 })
 
 describeOnTargets("WhatsApp", (getDb) => {
-  it("links a number, says how it is doing and lets go of it", async () => {
+  it("connects a number, says how it is doing and lets go of it", async () => {
     const t = await whatsappSetup(getDb)
-    const status = () => whatsappStatus(t.platform, t.channelId)
+    const status = () => whatsappStatus(t.platform, t.channelId, NOW)
     expect(await status()).toMatchObject({ state: "off" })
-    await expect(t.connect("owa_wrong_key")).rejects.toMatchObject({ code: "INVALID_INPUT" })
-    await expect(t.connect(undefined, "http://wa.example")).rejects.toMatchObject({
-      code: "INVALID_INPUT",
-    })
+    const wrong = { code: "INVALID_INPUT" }
+    await expect(t.connect({ token: "another-token-of-them" })).rejects.toMatchObject(wrong)
+    await expect(t.connect({ appSecret: "another-app-secret" })).rejects.toThrow("app secret")
+    await expect(t.connect({ phoneId: "12345678" })).rejects.toThrow("no such number")
+    await expect(t.connect({ accountId: "../me" })).rejects.toMatchObject(wrong)
     expect(await status()).toMatchObject({ state: "off" })
 
-    expect(await t.connect()).toMatchObject({ state: "waiting", hears: true })
-    expect(t.server.name).toMatch(/^openmers-[a-zA-Z0-9-]+$/)
-    expect(await whatsappCode(t.platform, t.channelId)).toMatch(/^data:image\/png/)
+    const phone = "+90 555 000 00 00"
+    expect(await t.connect()).toMatchObject({ state: "on", phone, name: "Atölye", hears: true })
     await expect(t.connect()).rejects.toMatchObject({ code: "INVALID_STATE" })
-    t.server.status = "ready"
-    expect(await status()).toMatchObject({ state: "on", phone: "+905550000000" })
-    t.server.down = true
-    expect(await status()).toMatchObject({ state: "error" })
-    t.server.down = false
-    expect(one(t.db, "SELECT group_concat(url) FROM whatsapp_connections")).toBe(
-      "https://wa.example",
-    )
+    const check = (token = t.meta.hook?.verify_token ?? "", mode = "subscribe") =>
+      verifyWhatsappHook(t.platform, { channel: t.hook(), mode, token, challenge: "1158201444" })
+    expect(await check()).toBe("1158201444")
+    expect(await check("guess")).toBeNull()
+    expect(await check(undefined, "other")).toBeNull()
+    t.meta.down = true
+    expect(await status()).toMatchObject({ state: "error", phone })
+    t.meta.down = false
 
     await disconnectWhatsapp(t.ctx)
-    expect(t.server.status).toBe("gone")
     expect(await status()).toMatchObject({ state: "off" })
     expect(one(t.db, "SELECT count(*) FROM secrets WHERE key LIKE 'whatsapp.%'")).toBe(0)
   })
 
-  it("sends a campaign only to those who agreed to WhatsApp, once, and stops at STOP", async () => {
+  it("sends an approved campaign only to those who agreed, once, and stops at STOP", async () => {
     const t = await whatsappSetup(getDb, 4)
     const made = await createCampaign(t.platform, {
-      name: "Spring",
+      name: "Spring sale",
       channel: "whatsapp",
       blocks,
       channelId: t.channelId,
@@ -76,20 +75,23 @@ describeOnTargets("WhatsApp", (getDb) => {
     const queue = () => queueCampaign(t.platform, ref, NOW, t.delivery)
     await expect(queue()).rejects.toThrow("Connect WhatsApp first")
     await t.connect()
-    t.server.status = "ready"
+    await expect(queue()).rejects.toThrow("for approval first")
+    await t.submit(blocks)
+    await expect(queue()).rejects.toThrow("not approved")
+    for (const template of t.meta.templates) template.status = "APPROVED"
     await expect(queue()).rejects.toThrow("agreed to messages on WhatsApp")
     for (const n of [1, 2, 3]) await t.agree(n)
     // A dead mailbox does not matter here.
     run(t.db, "UPDATE customers SET email_bounced_at = 1, first_name = 'Ada' WHERE id = ?", t.id(1))
-    t.server.unknown.add("905551110002")
+    run(t.db, "UPDATE customers SET first_name = NULL WHERE id = ?", t.id(2))
     expect(await previewCampaignRecipients(t.platform, ref, NOW)).toMatchObject({
       count: 3,
       sample: [numberOf(1), numberOf(2), numberOf(3)],
     })
 
     await queue()
-    // Said after it was queued, by an id of WhatsApp's own instead of the number.
-    expect(await t.write("905551110003@c.us", "Dur")).toBe(true)
+    // Said after it was queued.
+    expect(await t.write(3, "Dur")).toBe(true)
     const handlers = createCampaignHandlers(t.delivery)
     const tick = async () => {
       while ((await runOutboxOnce(t.platform, handlers, { now: NOW, limit: 50 })).claimed > 0);
@@ -97,19 +99,43 @@ describeOnTargets("WhatsApp", (getDb) => {
     await tick()
     run(t.db, "UPDATE outbox SET status = 'pending' WHERE event = 'email_campaign.send'")
     await tick()
-    expect(t.server.sent).toEqual([
-      {
-        chatId: "905551110001@c.us",
-        text: expect.stringMatching(
-          /^\*Spring\*\n+Hi Ada, see \*this\*\n+Shop: https:\/\/shop\.example\/c\/spring\?utm_source=whatsapp&utm_campaign=Spring\n\nReply STOP/,
-        ),
+    const message = (to: string, name: string) => ({
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to,
+      type: "template",
+      template: {
+        name: t.meta.templates[0]?.name,
+        language: { code: "en" },
+        components: [
+          { type: "body", parameters: [{ type: "text", text: name }] },
+          {
+            type: "button",
+            sub_type: "url",
+            index: "0",
+            parameters: [{ type: "text", text: "Spring%20sale" }],
+          },
+        ],
       },
-    ])
+    })
+    expect(t.meta.sent).toEqual([message("905551110001", "Ada"), message("905551110002", "there")])
     expect(t.sent).toEqual([])
-    expect(await getCampaign(t.platform, ref)).toMatchObject({ sentCount: 1 })
+    expect(await getCampaign(t.platform, ref)).toMatchObject({ sentCount: 2 })
+
+    // Meta takes a message first and says later that it did not arrive.
+    const failed = (id: string, code: number, details: string) =>
+      t.report({
+        statuses: [{ id, status: "failed", errors: [{ code, error_data: { details } }] }],
+      })
+    await failed("wamid.1", 131042, "No payment method")
+    await failed("wamid.2", 131026, "Not on WhatsApp")
     expect(one(t.db, "SELECT group_concat(status || recipient) FROM whatsapp_sends")).toBe(
-      "sent***01,no_account***02",
+      "failed***01,no_account***02",
     )
+    expect(await whatsappStatus(t.platform, t.channelId, NOW)).toMatchObject({
+      state: "on",
+      failure: "No payment method",
+    })
 
     const test = (phone?: string) =>
       sendCampaignTest(t.platform, ref, { email: "me@shop.example", phone }, t.delivery)
@@ -117,25 +143,25 @@ describeOnTargets("WhatsApp", (getDb) => {
     await expect(test()).rejects.toMatchObject({ code: "INVALID_INPUT" })
   })
 
-  it("believes only its own server and finds the number behind an id", async () => {
+  it("believes only what is signed with its own secret", async () => {
     const t = await whatsappSetup(getDb)
     await t.connect()
     await t.agree(1)
-    const agreed = async () => (await whatsappConsent(t.platform, t.id(1)))?.granted
-    expect(await t.write("905551110001@c.us", "STOP", "forged")).toBe(false)
-    await t.write("905551110001@c.us", "please do not stop")
-    expect(await agreed()).toBe(true)
-    await t.write("77@lid", "stop")
-    expect(await whatsappConsent(t.platform, t.id(1))).toMatchObject({
-      granted: false,
-      source: "reply",
+    const consent = () => whatsappConsent(t.platform, t.id(1))
+    expect(await t.write(1, "STOP", "forged")).toBe(false)
+    await t.write(1, "please do not stop")
+    await t.report({
+      metadata: { phone_number_id: "1" },
+      messages: [{ from: "905551110001", text: { body: "STOP" } }],
     })
+    expect((await consent())?.granted).toBe(true)
+    await t.write(1, "stop")
+    expect(await consent()).toMatchObject({ granted: false, source: "reply" })
   })
 
-  it("starts an automation for whom its messages reach", async () => {
+  it("holds a message of an automation until Meta approved it", async () => {
     const t = await whatsappSetup(getDb, 3)
     await t.connect()
-    t.server.status = "ready"
     const message = {
       channel: "whatsapp" as const,
       active: true,
@@ -146,11 +172,19 @@ describeOnTargets("WhatsApp", (getDb) => {
       previewText: "",
       blocks,
     }
+    await expect(t.on("welcome", { messages: [message] })).rejects.toThrow("for approval first")
+    await t.submit(blocks)
     await t.on("welcome", { messages: [message] })
     t.consent(1, NOW + 1)
     await t.agree(2, NOW + 1)
-    expect(await t.at(NOW + HOUR)).toEqual([])
-    expect(t.server.sent.map((one) => one.chatId)).toEqual(["905551110002@c.us"])
+    await t.at(NOW + HOUR)
+    expect(t.meta.sent).toEqual([])
+    for (const template of t.meta.templates) template.status = "APPROVED"
+    await t.at(NOW + HOUR + 1)
+    expect(t.meta.sent).toEqual([])
+    expect(await t.at(NOW + 2 * HOUR)).toEqual([])
+    await t.at(NOW + 4 * HOUR)
+    expect(t.meta.sent.map((one) => one.to)).toEqual(["905551110002"])
     expect(one(t.db, "SELECT count(*) FROM automation_runs")).toBe(1)
     expect(one(t.db, "SELECT count(*) FROM automation_sends")).toBe(1)
   })

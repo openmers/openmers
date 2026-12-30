@@ -1,5 +1,11 @@
 import type { MessageBlock } from "@openmers/contract/messageBlocks"
-import { automationMessages, automationRuns, automations, customers } from "@openmers/db"
+import {
+  automationMessages,
+  automationRuns,
+  automationSends,
+  automations,
+  customers,
+} from "@openmers/db"
 import { and, eq, isNotNull, sql } from "drizzle-orm"
 import type { JobHandler, JobHandlers } from "../../jobs/types"
 import { type Platform, sqlStatement } from "../../platform"
@@ -14,10 +20,11 @@ import {
   shopScene,
 } from "../messages"
 import { type DeliveryOptions, marketingMailBlocker, safeError, sendMarketingMail } from "../notify"
+import { enqueueStatement } from "../outbox"
 import { sendWhatsappOnce, sendWhatsappTest } from "../whatsapp"
 import { automationRow, messageRows } from "./read"
-import { AUTOMATION_SEND_EVENT } from "./run"
-import { type AutomationCtx, AutomationError, messageCampaign } from "./types"
+import { AUTOMATION_PRIORITY, AUTOMATION_SEND_EVENT } from "./run"
+import { type AutomationCtx, AutomationError, HOUR_MS, messageCampaign } from "./types"
 
 const sendOne =
   (delivery: DeliveryOptions): JobHandler =>
@@ -67,9 +74,28 @@ const sendOne =
       VALUES (${message.id}, ${run.id}, ${now}) ON CONFLICT DO NOTHING`)
     if (message.channel === "whatsapp") {
       const { channelId } = automation
+      // One that waited for Meta is a job of its own, so this is what tells that it went out.
+      const [done] = await p.db
+        .select({ at: automationSends.sentAt })
+        .from(automationSends)
+        .where(and(eq(automationSends.messageId, message.id), eq(automationSends.runId, run.id)))
+        .limit(1)
+      if (done) return
       const chat = await renderChat(p, blocks, scene, { urls: delivery.urls, campaign })
       const phone = customer.phone ?? ""
-      await sendWhatsappOnce(p, { job, now, channelId, phone, ...chat, onSent })
+      // Meta may take a day; the consent is looked at again then.
+      const onWait = enqueueStatement(
+        p.db,
+        {
+          kind: "notify",
+          event: AUTOMATION_SEND_EVENT,
+          payload: job.payload,
+          priority: AUTOMATION_PRIORITY,
+          availableAt: now + HOUR_MS,
+        },
+        now,
+      )
+      await sendWhatsappOnce(p, { job, now, channelId, phone, chat, onSent, onWait })
       return
     }
     await mailOnce(

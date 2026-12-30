@@ -53,7 +53,13 @@ export async function assertReady(
   const uses = (channel: MessageInput["channel"]) => active.some((one) => one.channel === channel)
   const blocker =
     (uses("email") && (await marketingMailBlocker(p, channelId, delivery))) ||
-    (uses("whatsapp") && (await whatsappBlocker(p, channelId, delivery.urls)))
+    (uses("whatsapp") &&
+      (await whatsappBlocker(
+        p,
+        channelId,
+        active.filter((one) => one.channel === "whatsapp").map((one) => one.blocks),
+        { urls: delivery.urls, now: ctx.now, mayWait: true },
+      )))
   if (blocker) refuse(blocker)
 }
 

@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useDebouncedValue } from "../../lib/useDebouncedValue"
 import { m } from "../../paraglide/messages.js"
+import { ApprovalBar } from "./ApprovalBar"
 import { messageTitle } from "./ChannelField"
 import type { SavedContent } from "./ContentFields"
 
@@ -20,9 +21,15 @@ export function BlocksPreview({
       input: JSON.parse(shown) as Pick<SavedContent, "channel" | "blocks">,
     }),
     placeholderData: keepPreviousData,
+    // Meta decides within minutes, sometimes within a day.
+    refetchInterval: ({ state }) =>
+      state.data?.chat?.approval.state === "pending" ? 30_000 : false,
   })
   return (
     <section aria-label={m.wa_preview()} className={cn(rowCardClass, "flex flex-col")}>
+      {mail.data?.chat && !mail.error ? (
+        <ApprovalBar chat={mail.data.chat} blocks={blocks} stale={mail.isPlaceholderData} />
+      ) : null}
       <p className="truncate border-b border-border px-4 py-3 text-sm font-medium">
         {messageTitle({ channel, subject: subject.trim() })}
       </p>
@@ -39,6 +46,16 @@ export function BlocksPreview({
             <p className="whitespace-pre-wrap break-words px-1 text-sm">
               <ChatText text={mail.data.chat.text} />
             </p>
+            <p className="px-1 text-xs text-muted-foreground">{mail.data.chat.footer}</p>
+            {mail.data.chat.buttons.map((label, index) => (
+              <p
+                // biome-ignore lint/suspicious/noArrayIndexKey: two buttons may have the same text
+                key={index}
+                className="border-t border-border pt-2 text-center text-sm font-medium"
+              >
+                {label}
+              </p>
+            ))}
           </div>
         </div>
       ) : mail.data ? (
