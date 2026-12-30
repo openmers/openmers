@@ -4489,5 +4489,6 @@
   "server_tg_buttons": "Düğmeler için mağazanın https ile başlayan, herkese açık bir adresi olmalı",
   "server_tg_nobody": "Önce siparişlerin kime gideceğini seçin",
   "server_tg_unreached": "Telegram mağazaya ulaşamıyor: {a}",
-  "tg_fields_hint": "Birine tıklayın ya da metinde @ yazın. Mesajda yerine siparişin gerçek değeri gelir."
+  "tg_fields_hint": "Birine tıklayın ya da metinde @ yazın. Mesajda yerine siparişin gerçek değeri gelir.",
+  "tg_f_status": "Sipariş durumu"
 }

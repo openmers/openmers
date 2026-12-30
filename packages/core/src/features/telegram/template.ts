@@ -27,6 +27,8 @@ export function defaultTemplate(locale: ReturnType<typeof localeOf>): string {
     m.tg_note({ note: "{{note}}" }, write),
     "",
     `${m.mail_delivery_address({}, write)} {{address}}`,
+    "",
+    m.tg_status({ status: "{{status}}" }, write),
   ].join("\n")
 }
 

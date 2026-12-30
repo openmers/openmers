@@ -25,6 +25,8 @@ export function fakeTelegram() {
     waiting: [] as { update_id: number }[],
     /** The buttons under the message that was changed last. */
     buttons: [] as Button[][],
+    /** Its text now. */
+    edited: "",
     down: false,
   }
   /** `call` is what stands after `/bot` in the address. */
@@ -65,7 +67,8 @@ export function fakeTelegram() {
       state.waiting = state.waiting.filter((one) => one.update_id >= Number(read.offset ?? 0))
       return ok(state.waiting)
     }
-    if (method === "editMessageReplyMarkup") {
+    if (method === "editMessageText") {
+      state.edited = String(read.text)
       state.buttons = (read as Pick<Sent, "reply_markup">).reply_markup?.inline_keyboard ?? []
       return ok(true)
     }

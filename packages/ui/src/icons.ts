@@ -74,6 +74,7 @@ export {
   Phone,
   Plus,
   QrCode,
+  RefreshCw,
   RotateCw,
   ScrollText,
   Search,

@@ -127,7 +127,9 @@ describeOnTargets("new orders on the owner's Telegram", (getDb) => {
       "o:menu:ord_auto1",
     ])
     expect(await press("cancel", 2)).toMatchObject({ show_alert: true })
+    expect(message?.text).toContain("Status: Processing")
     await press("menu")
+    expect(t.telegram.edited).toBe(message?.text)
     expect(steps()).toEqual([undefined, "o:ship:ord_auto1", "o:ask:ord_auto1", "o:close:ord_auto1"])
     await press("ask")
     expect(steps()).toEqual([undefined, "o:cancel:ord_auto1", "o:close:ord_auto1"])
@@ -141,6 +143,7 @@ describeOnTargets("new orders on the owner's Telegram", (getDb) => {
       callback_query_id: "q1",
     })
     expect(state()).toBe("cancelled")
+    expect(t.telegram.edited).toContain("Status: Cancelled")
     expect(t.telegram.sent.at(-1)?.text).toContain("cancelled (Ada)")
     expect(one(t.db, "SELECT after FROM audit_log WHERE action = 'telegram:order'")).toContain(
       "Ada",
@@ -150,7 +153,14 @@ describeOnTargets("new orders on the owner's Telegram", (getDb) => {
 })
 
 it("cuts a long order without breaking its last sign", () => {
-  const empty = { order_number: "1", total: "", payment: "", shipping: "", customer: "" }
+  const empty = {
+    order_number: "1",
+    total: "",
+    payment: "",
+    shipping: "",
+    status: "",
+    customer: "",
+  }
   const rest = { email: "", phone: "", address: "", note: "", shop: "" }
   const values = { ...empty, ...rest, products: "<".repeat(5000) }
   expect(fillTemplate("{{order_number}}\n{{products}}", values)).toMatch(/(&lt;){3000,}…$/)

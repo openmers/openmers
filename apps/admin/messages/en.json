@@ -4489,5 +4489,6 @@
   "server_tg_buttons": "Buttons need a shop with a public address that starts with https",
   "server_tg_nobody": "Choose first who gets the new orders",
   "server_tg_unreached": "Telegram cannot reach the shop: {a}",
-  "tg_fields_hint": "Click one or type @ in the text. The message has the real value of the order in its place."
+  "tg_fields_hint": "Click one or type @ in the text. The message has the real value of the order in its place.",
+  "tg_f_status": "Order status"
 }

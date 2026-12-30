@@ -16,7 +16,40 @@ import { m } from "../../paraglide/messages.js"
 import type { Platform } from "../../platform"
 import { shopScene } from "../messages"
 import { readableLines } from "../notify"
-import type { TelegramValues } from "./template"
+import type { telegramRow } from "./bot"
+import { defaultTemplate, fillTemplate, type TelegramValues } from "./template"
+
+type Locale = ReturnType<typeof localeOf>
+type Progress = Pick<typeof orders.$inferSelect, "state"> & {
+  sent: (typeof orders.$inferSelect)["fulfillmentStatus"]
+}
+
+const SENT = {
+  unfulfilled: m.tg_s_open,
+  partially_fulfilled: m.tg_s_partly,
+  fulfilled: m.tg_s_shipped,
+  delivered: m.tg_s_delivered,
+  returned: m.tg_s_returned,
+} as const
+
+/** Where the order stands, in one or two words. */
+function statusName({ state, sent }: Progress, locale: Locale): string {
+  if (state === "cancelled") return m.tg_s_cancelled({}, { locale })
+  if (state === "completed" && sent !== "returned") return m.tg_s_completed({}, { locale })
+  return SENT[sent]({}, { locale })
+}
+
+/** The message about an order as it stands now. */
+export async function orderHtml(
+  p: Pick<Platform, "db">,
+  bot: NonNullable<Awaited<ReturnType<typeof telegramRow>>>,
+  publicId: string,
+  locale: Locale,
+): Promise<string | null> {
+  const order = await orderValues(p, publicId)
+  if (!order || order.channelId !== bot.channelId) return null
+  return fillTemplate(bot.template ?? defaultTemplate(locale), order.values)
+}
 
 /** What was bought, what it comes to, who bought it and where it goes. */
 export async function orderValues(
@@ -27,6 +60,8 @@ export async function orderValues(
     .select({
       id: orders.id,
       number: orders.number,
+      state: orders.state,
+      sent: orders.fulfillmentStatus,
       channelId: orders.channelId,
       currency: orders.currency,
       totalGross: orders.totalGross,
@@ -84,6 +119,7 @@ export async function orderValues(
       total: formatPrice(order.totalGross, order.currency, lang),
       payment: order.payment ?? "",
       shipping: order.shipping ?? "",
+      status: statusName(order, localeOf(lang)),
       customer,
       email: email === customer ? "" : email,
       phone: String(order.address?.phone ?? order.customerPhone ?? ""),
@@ -112,6 +148,7 @@ export async function sampleValues(
     total: formatPrice(25_000, channel?.currency ?? "USD", lang),
     payment: m.tg_sample_payment({}, write),
     shipping: m.tg_sample_shipping({}, write),
+    status: m.tg_s_open({}, write),
     customer: "Ada Lovelace",
     email: "ada@example.com",
     phone: "+15550100000",

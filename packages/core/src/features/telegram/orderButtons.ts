@@ -12,6 +12,7 @@ import { shopScene } from "../messages"
 import { cancelOrder, transitionOrder } from "../orders"
 import { type TelegramBot, telegramAudit, telegramChatsOf } from "./bot"
 import { telegram } from "./client"
+import { orderHtml } from "./orderValues"
 import { sendTelegram, type TelegramButton } from "./send"
 import type { TelegramPlatform, TelegramReply } from "./types"
 
@@ -118,24 +119,28 @@ export async function pressOrderButton(
   if (!order) return answer(m.tg_failed({}, { locale }))
 
   const link = tap.message.reply_markup?.inline_keyboard.flat().find((one) => one.url)
-  /** Puts other buttons under the message; the one that opens the order stays. */
-  const show = (rows: TelegramButton[][]) =>
-    telegram(
+  /** Writes the message anew with where the order stands now; the button that opens it stays. */
+  const show = async (rows: TelegramButton[][]) => {
+    const html = await orderHtml(p, bot, publicId, locale)
+    if (!html) return
+    const reply_markup = {
+      inline_keyboard: [...(link?.url ? [[{ text: link.text, url: link.url }]] : []), ...rows],
+    }
+    await telegram(
       p,
       bot.token,
       (api) =>
-        api.editMessageReplyMarkup({
+        api.editMessageText({
           chat_id: chatId,
           message_id: tap.message.message_id,
-          reply_markup: {
-            inline_keyboard: [
-              ...(link?.url ? [[{ text: link.text, url: link.url }]] : []),
-              ...rows,
-            ],
-          },
+          text: html,
+          parse_mode: "HTML",
+          link_preview_options: { is_disabled: true },
+          reply_markup,
         }),
-      // Pressed twice: the buttons are there already.
+      // Pressed twice: the message looks like that already.
     ).catch((error: Error) => console.warn(`[telegram] buttons: ${error.message}`))
+  }
   const back = press("close", publicId, m.tg_back({}, { locale }))
 
   if (step === "close") {

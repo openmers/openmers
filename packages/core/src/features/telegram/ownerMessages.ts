@@ -8,9 +8,8 @@ import { adminLink, type DeliveryOptions, notificationPublicId } from "../notify
 import { enqueueStatement } from "../outbox"
 import { telegramChatsOf, telegramRow } from "./bot"
 import { menuButton } from "./orderButtons"
-import { orderValues } from "./orderValues"
+import { orderHtml } from "./orderValues"
 import { sendTelegramOnce, type TelegramButton } from "./send"
-import { defaultTemplate, fillTemplate } from "./template"
 
 export const TELEGRAM_NEW_ORDER_EVENT = "telegram.new_order"
 
@@ -47,13 +46,13 @@ export const createTelegramHandlers = ({ urls = {} }: DeliveryOptions): JobHandl
       .from(telegramChats)
       .where(eq(telegramChats.id, Number(job.payload.chat)))
       .limit(1)
-    const order = chat && (await orderValues(p, publicId))
     const bot = chat && (await telegramRow(p, chat.channelId))
-    if (!order || !bot || order.channelId !== chat.channelId) return
-    const { channelId } = order
+    if (!bot) return
+    const { channelId } = bot
     const { lang } = await shopScene(p, channelId, null)
     const locale = localeOf(lang)
-    const html = fillTemplate(bot.template ?? defaultTemplate(locale), order.values)
+    const html = await orderHtml(p, bot, publicId, locale)
+    if (!html) return
     const url = await adminLink(p, urls, channelId, `/admin/orders/${publicId}`)
     const buttons: TelegramButton[][] = []
     // Telegram refuses a button without a whole address.

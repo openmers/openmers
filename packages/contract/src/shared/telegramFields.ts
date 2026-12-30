@@ -5,6 +5,7 @@ export const TELEGRAM_FIELDS = [
   "total",
   "payment",
   "shipping",
+  "status",
   "customer",
   "email",
   "phone",
