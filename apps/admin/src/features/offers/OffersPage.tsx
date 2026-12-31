@@ -1,4 +1,4 @@
-import { OFFER_TEMPLATES, type OfferKind } from "@openmers/contract/offers"
+import type { OfferKind } from "@openmers/contract/offers"
 import { Alert, Badge, buttonVariants, StatusBadge, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -7,7 +7,6 @@ import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
-import { getLocale } from "../../paraglide/runtime.js"
 import { OFFER_LOOKS, OFFER_ORDER } from "./kinds"
 import { TemplatePicture } from "./TemplatePicture"
 
@@ -17,13 +16,23 @@ const PLACES = {
   after: m.offers_at_after(),
   store: m.offers_at_store(),
 }
+/** The ready one whose picture stands for its kind. */
+const COVERS: Record<OfferKind, string> = {
+  bundle: "quantity",
+  upsell: "together",
+  after: "one",
+  cart: "minimal",
+  gift: "withProduct",
+  banner: "countdown",
+  popup: "wheel",
+}
 const FILTERS = [
   { id: "all", label: m.all() },
   { id: "live", label: m.offers_live() },
   ...Object.entries(PLACES).map(([id, label]) => ({ id, label })),
 ]
 
-/** Every kind of sales tool as a card with a drawing of it, and whether it is live. */
+/** Every kind of sales tool as a card with a picture of it, and whether it is live. */
 export function OffersPage() {
   const query = useQuery(rpc.admin.offers.list.queryOptions({ input: {} }))
   const [filter, setFilter] = useState("all")
@@ -54,14 +63,13 @@ export function OffersPage() {
         {OFFER_ORDER.filter((kind) => passes(kind, filter)).map((kind) => {
           const { many, hint, icon: Icon, at } = OFFER_LOOKS[kind]
           const count = live(kind)
-          const [first] = OFFER_TEMPLATES[kind](getLocale())
           const started = of(kind).length > 0
           return (
             <li
               key={kind}
               className="squircle flex flex-col gap-3 rounded-(--radius-card) bg-card p-3 shadow-(--elevation-card)"
             >
-              <TemplatePicture kind={kind} config={first?.config ?? {}} />
+              <TemplatePicture kind={kind} id={COVERS[kind]} />
               <div className="flex items-center gap-3 px-1">
                 <span className="squircle grid size-9 shrink-0 place-items-center rounded-(--radius-item) bg-muted text-muted-foreground">
                   <Icon aria-hidden className="size-4" />

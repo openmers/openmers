@@ -48,7 +48,7 @@ export function NewOfferPage({ kind }: { kind: OfferKind }) {
                 onClick={() => create.mutate({ kind, name: id === "blank" ? title : name, config })}
                 className="flex w-full cursor-pointer flex-col gap-3 squircle rounded-(--radius-card) bg-card p-3 text-start shadow-(--elevation-card) outline-ring hover:bg-muted focus-visible:outline-2 disabled:cursor-default disabled:opacity-60"
               >
-                <TemplatePicture kind={kind} config={config} />
+                <TemplatePicture kind={kind} id={id} />
                 <Text size="small" weight="plus" className="px-1">
                   {name}
                 </Text>

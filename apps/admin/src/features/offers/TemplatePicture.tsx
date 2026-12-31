@@ -1,31 +1,29 @@
-import { type OfferConfig, type OfferKind, parseOfferConfig } from "@openmers/contract/offers"
-import type { ReactNode } from "react"
-import { AfterPicture } from "./AfterPicture"
-import { BannerPicture } from "./BannerPicture"
-import { BundlePicture } from "./BundlePicture"
-import { CartPicture } from "./CartPicture"
-import { GiftPicture } from "./GiftPicture"
-import { PopupPicture } from "./PopupPicture"
-import { UpsellPicture } from "./UpsellPicture"
+import type { OfferKind } from "@openmers/contract/offers"
+import { Plus } from "@openmers/ui/icons"
 
-const PICTURES: { [K in OfferKind]: (config: OfferConfig<K>) => ReactNode } = {
-  banner: (config) => <BannerPicture config={config} />,
-  cart: (config) => <CartPicture config={config} />,
-  bundle: (config) => <BundlePicture config={config} />,
-  upsell: (config) => <UpsellPicture config={config} />,
-  gift: (config) => <GiftPicture config={config} />,
-  after: (config) => <AfterPicture config={config} />,
-  popup: (config) => <PopupPicture config={config} />,
-}
+/** One picture for each ready sales tool, `<kind>-<template>.webp`. */
+const PICTURES = import.meta.glob<string>("../../assets/offers/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+})
 
-/** A drawing of a ready sales tool, so it is known at a glance. */
-export function TemplatePicture({
-  kind,
-  config,
-}: {
-  kind: OfferKind
-  config: Record<string, unknown>
-}) {
-  const draw = PICTURES[kind] as (config: unknown) => ReactNode
-  return draw(parseOfferConfig(kind, config))
+/** Picture of a ready sales tool, so it is known at a glance; a plus for one without. */
+export function TemplatePicture({ kind, id }: { kind: OfferKind; id: string }) {
+  const src = PICTURES[`../../assets/offers/${kind}-${id}.webp`]
+  return src ? (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      className="aspect-video w-full rounded-lg bg-muted object-cover"
+    />
+  ) : (
+    <span
+      aria-hidden
+      className="grid aspect-video w-full place-items-center rounded-lg border border-dashed bg-muted/50 text-muted-foreground"
+    >
+      <Plus className="size-10" />
+    </span>
+  )
 }
