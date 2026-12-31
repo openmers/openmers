@@ -5011,7 +5011,7 @@
   "pic_mug": "Mug",
   "pic_bottle": "Water bottle",
   "pic_candle": "Candle",
-  "pic_pieces": "{count} pieces",
+  "pic_pieces": "{count} pcs",
   "pic_standard": "Standard price",
   "pic_save": "You save {percent}%",
   "pic_from": "From {count} pieces: {percent}% off",
