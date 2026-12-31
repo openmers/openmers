@@ -58,7 +58,7 @@ export const promotionAmounts = (rules: Rules, change: Change): Rules =>
 export function offerAmounts(config: Json, change: Change): Json {
   const at = config.basis === "amount" ? ["at"] : []
   const own = config.reward === "amount" ? ["amount"] : []
-  const steps = (key: "tiers" | "items" | "prizes") =>
+  const steps = (key: "tiers" | "items" | "prizes" | "steps") =>
     Array.isArray(config[key])
       ? {
           [key]: config[key].map((step: Json) => {
@@ -73,6 +73,7 @@ export function offerAmounts(config: Json, change: Change): Json {
     ...steps("tiers"),
     ...steps("items"),
     ...steps("prizes"),
+    ...steps("steps"),
   }
 }
 

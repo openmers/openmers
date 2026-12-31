@@ -16,6 +16,7 @@ import {
 } from "./accountRoutes"
 import { createShopApi, getChannelInfo } from "./api"
 import { signInTo } from "./nextPath"
+import { afterOrder } from "./offers/afterOrder"
 import * as downloads from "./orderDownloads"
 import { toGiftCardModels } from "./orderGiftCards"
 import { langInPath, visiblePath } from "./pageAddress"
@@ -152,8 +153,9 @@ export async function handleAccountOrder(
   try {
     const { order } = await api.orders.get({ id })
     const lines = order.lines.map((line) => ({ id: line.id, quantity: line.quantity }))
-    if (Astro.request.method === "POST") {
-      const formData = await Astro.request.formData()
+    const formData = Astro.request.method === "POST" ? await Astro.request.formData() : null
+    const answer = formData?.get("action") === "after" ? formData : null
+    if (formData && !answer) {
       if (formData.get("action") === "reorder") {
         const cartPath = buildPath({ lang, section: "cart" }, defaultLang)
         return {
@@ -201,9 +203,12 @@ export async function handleAccountOrder(
       api.returns.list({ orderId: id }),
       api.downloads.list({ orderId: id }),
     ])
+    const offered = await afterOrder(api, visitor, { orderId: id }, answer, { lang, defaultLang })
+    if ("response" in offered) return offered
     copyResponseCookies(visitor, Astro.response.headers)
     const props: AccountOrderDetailProps = {
       ...toOrderDetailModel(order, lang, defaultLang),
+      ...offered,
       lang,
       defaultLang,
       canonicalPath: actionPath,

@@ -1,9 +1,23 @@
 ---
 title: "Tables: Sales tools"
-description: "offer_signups, offer_stats, offers"
+description: "offer_answers, offer_signups, offer_stats, offers"
 sidebar:
   label: "Sales tools"
 ---
+
+## offer_answers
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `offer_id` | integer | key, → `offers.id` |  |
+| `order_id` | integer | key, → `orders.id` |  |
+| `step` | integer | key | its place in the settings |
+| `accepted` | integer |  |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `offer_answers_order_idx`: `order_id`
 
 ## offer_signups
 

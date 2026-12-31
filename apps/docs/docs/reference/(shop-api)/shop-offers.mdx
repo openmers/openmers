@@ -25,7 +25,7 @@ One sales tool by its id, live or not, for a preview.
 {
   item: {
     id: string
-    kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup"
+    kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup" | "after"
     startsAt: number | null
     endsAt: number | null
     config: Record<string, unknown>
@@ -71,6 +71,78 @@ Signs an e-mail address up in a pop-up and answers with a code of its own.
   expiresAt: number | null
 }
 ```
+
+## offers.after
+
+The product offered on the page of an order right now, if any.
+
+`POST /rpc/shop/offers/after`
+
+**Input**
+
+```ts
+{
+  token: string // up to 200 characters
+} | {
+  orderId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  item: {
+    offer: {
+      id: string
+      kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup" | "after"
+      startsAt: number | null
+      endsAt: number | null
+      config: Record<string, unknown>
+      audience: {
+        pages: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+        paths: string[] // up to 50
+        hiddenPaths: string[] // up to 50
+        device: "all" | "desktop" | "mobile"
+        visitors: "all" | "new" | "returning"
+        countries: string[] // up to 250
+        langs: string[] // up to 50
+      }
+      products: {
+        id: string
+        slug: string
+      }[]
+    }
+    step: number
+    until: number
+  } | null
+  accepted: number
+}
+```
+
+## offers.answer
+
+Takes or refuses that product. A yes puts it into the cart with its discount.
+
+`POST /rpc/shop/offers/answer`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  step: number // 0 to 10
+  variant?: string // up to 64 characters
+  token: string // up to 200 characters
+} | {
+  id: string // up to 64 characters
+  step: number // 0 to 10
+  variant?: string // up to 64 characters
+  orderId: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`offers.after`](#offersafter)
 
 ## offers.record
 

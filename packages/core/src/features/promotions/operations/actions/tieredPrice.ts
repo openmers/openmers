@@ -30,6 +30,8 @@ type Args = ProductFilter & {
   /** product: every product counts by itself; all: units of all of them together. */
   per: "product" | "all"
   tiers: Tier[]
+  /** With `bp` or `amount`: only so many units of a product get it, the others keep their price. */
+  maxUnits?: number
 }
 type Entry = ActionState["lines"][number]
 
@@ -55,20 +57,20 @@ function units(lines: Entry[], count: number) {
     const n = Math.min(left, entry.line.quantity)
     left -= n
     const weight = Math.round((entry.remaining * n) / entry.line.quantity)
-    return n > 0 ? [{ entry, weight, room: weight }] : []
+    return n > 0 ? [{ entry, weight, room: weight, count: n }] : []
   })
 }
 
 const unit = ({ line }: Entry) => line.amount / line.quantity
 
-function discount(lines: Entry[], { quantity, bp, amount, price, free }: Tier) {
+function discount(lines: Entry[], { quantity, bp, amount, price, free }: Tier, most = Infinity) {
   if (bp !== undefined) {
-    return lines.map((entry) => ({ entry, amount: percentOf(entry.remaining, bp) }))
+    return units(lines, most).map(({ entry, weight }) => ({ entry, amount: percentOf(weight, bp) }))
   }
   if (amount !== undefined) {
-    return lines.map((entry) => ({
+    return units(lines, most).map(({ entry, weight, count }) => ({
       entry,
-      amount: Math.min(entry.remaining, amount * entry.line.quantity),
+      amount: Math.min(weight, amount * count),
     }))
   }
   const packs = Math.floor(lines.reduce((n, { line }) => n + line.quantity, 0) / quantity)
@@ -97,6 +99,7 @@ export const tieredPrice: ActionDef<Args> = {
     exceptProductIds: ids,
     per: z.enum(["product", "all"]).default("product"),
     tiers: z.array(tier).min(1).max(10),
+    maxUnits: z.number().int().min(1).max(10_000).optional(),
   }) as z.ZodType<Args>,
   run: (args, state) => {
     const groups = new Map<number, Entry[]>()
@@ -112,7 +115,7 @@ export const tieredPrice: ActionDef<Args> = {
       const quantity = lines.reduce((n, { line }) => n + line.quantity, 0)
       const reached = steps.find((step) => step.quantity <= quantity)
       if (!reached) return []
-      return discount(lines, reached)
+      return discount(lines, reached, args.maxUnits)
         .filter(({ amount }) => amount > 0)
         .map(({ entry, amount }) => ({ target: "line", lineKey: entry.line.key, amount }))
     })

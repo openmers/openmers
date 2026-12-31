@@ -6,6 +6,7 @@ import { previewedOffer } from "../../../lib/offers/pageOffers"
 import { isShown, visitorCountry } from "../../../lib/offers/shownOffers"
 import { buildPath } from "../../../lib/routes"
 import { m } from "../../../paraglide/messages.js"
+import AfterOffer from "../../../themes/default/components/offers/AfterOffer.astro"
 import BundleOffer from "../../../themes/default/components/offers/BundleOffer.astro"
 import Alert from "../../../themes/default/components/ui/Alert.astro"
 import Layout from "../../../themes/default/Layout.astro"
@@ -24,6 +25,13 @@ const live = (await loadOffers(Astro.request)).filter(
   (offer) => offer.id === Astro.params.id && isShown(offer, place),
 )
 const all = previewed ? [previewed] : live
+// what comes after an order is only here for the admin to look at
+const [after] = previewed ? offersOf([previewed], "after") : []
+const asked = Number(Astro.url.searchParams.get("om_step") ?? 0)
+const state = after && {
+  item: { offer: after, step: asked, until: Date.now() + after.config.minutes * 60_000 },
+  accepted: 0,
+}
 const [offer] = offersOf(all, "bundle")
 const [beside] =
   offer?.config.mode === "quantity"
@@ -34,12 +42,20 @@ if (beside) {
   if (path) return Astro.redirect(`${path}${Astro.url.search}`, 302)
 }
 const { currency: shopCurrency = "USD" } = await getChannelInfo()
-if (!offer && !beside) return new Response(null, { status: 404 })
+if (!offer && !beside && !after) return new Response(null, { status: 404 })
 const set = beside ? null : offer
-const title = Astro.locals.own((set ?? beside)?.config.heading ?? "") || m.in_this_set()
+const title = after
+  ? m.offer_your_order()
+  : Astro.locals.own((set ?? beside)?.config.heading ?? "") || m.in_this_set()
 ---
 
 <Layout title={title} canonicalPath={buildPath({ lang }, defaultLang)} robots="noindex">
+  {state && (
+    <>
+      <h1 class="mb-6 font-semibold text-3xl">{m.offer_your_order()}</h1>
+      <AfterOffer after={state} checkoutPath="#" lang={lang} defaultLang={defaultLang} />
+    </>
+  )}
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
     {set && (
       <BundleOffer
@@ -50,6 +66,6 @@ const title = Astro.locals.own((set ?? beside)?.config.heading ?? "") || m.in_th
         defaultLang={defaultLang}
       />
     )}
-    {previewed && <Alert class="[form~&]:hidden">{m.offer_not_ready()}</Alert>}
+    {previewed && <Alert class={after ? "in-[div:is(form~*)]:hidden" : "[form~&]:hidden"}>{m.offer_not_ready()}</Alert>}
   </div>
 </Layout>

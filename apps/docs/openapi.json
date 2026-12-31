@@ -2193,7 +2193,8 @@
                     "bundle",
                     "upsell",
                     "gift",
-                    "popup"
+                    "popup",
+                    "after"
                   ]
                 },
                 "startsAt": {

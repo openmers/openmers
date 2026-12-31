@@ -656,5 +656,12 @@
   "offer_code_until": "صالح حتى",
   "offer_start_shopping": "ابدأ التسوق",
   "offer_check_mail": "أرسلنا لك بريدًا: أكّد فيه رغبتك في تلقي أخبارنا.",
-  "offer_your_code": "رمزك"
+  "offer_your_code": "رمزك",
+  "offer_take_it": "نعم، أضفه",
+  "offer_no_thanks": "لا، شكرًا",
+  "offer_only_for": "فقط لمدة",
+  "offer_pay_next": "تدفع ثمنه في الخطوة التالية. يبقى طلبك الأول كما هو.",
+  "offer_in_cart_pay": "في سلتك الآن: {count}. انتقل إلى الدفع",
+  "offer_take_failed": "تعذرت الإضافة. ربما نفد للتو.",
+  "offer_your_order": "شكرًا على طلبك"
 }

@@ -1,4 +1,5 @@
 import {
+  afterGives,
   type BundleTier,
   OFFER_CONFIGS,
   type OfferConfig,
@@ -114,6 +115,27 @@ const WANTED: { [K in OfferKind]?: (config: OfferConfig<K>, name: string) => Wan
       combinesWith: reward === "shipping" ? ["product", "order"] : ["product", "shipping"],
       uniqueCodes: true,
     })),
+  after: ({ steps }, name) =>
+    steps
+      .filter(afterGives)
+      .map(({ product, quantity, discount, bp, amount, shipping, heading }) => {
+        const off = discount === "percent" ? { bp } : { amount }
+        const price = {
+          productIds: [product],
+          tiers: [{ quantity: 1, ...off }],
+          maxUnits: quantity,
+        }
+        return {
+          name: heading || name,
+          conditions: [{ code: "containsProducts", args: { productIds: [product] } }],
+          actions: [
+            ...(discount === "none" ? [] : [{ code: "tieredPrice", args: price }]),
+            ...(shipping ? [REWARDS.shipping()] : []),
+          ],
+          combinesWith: ["product", "order", "shipping"],
+          uniqueCodes: true,
+        }
+      }),
   upsell: ({ products, collections, items, discountName, heading }, name) => {
     const bought = {
       buyQuantity: 1,
@@ -141,7 +163,7 @@ const WANTED: { [K in OfferKind]?: (config: OfferConfig<K>, name: string) => Wan
   },
 }
 
-const byCode = (kind: string) => kind === "popup"
+const byCode = (kind: string) => kind === "popup" || kind === "after"
 
 export function wantedPromotions(
   kind: OfferKind,

@@ -47,6 +47,10 @@ it("converts a gift's amount and the extras' discounts", () => {
     { discount: "amount", amount: 3000 },
     { discount: "percent", amount: 100 },
   ])
+  expect(offerAmounts({ steps: items }, times30).steps).toEqual([
+    { discount: "amount", amount: 3000 },
+    { discount: "percent", amount: 100 },
+  ])
   const popup = { reward: "amount", amount: 100, minAmount: 500, prizes: items.slice(0, 1) }
   expect(offerAmounts(popup, times30)).toMatchObject({ amount: 3000, minAmount: 15_000 })
   const prizes = [{ reward: "percent", amount: 100 }]

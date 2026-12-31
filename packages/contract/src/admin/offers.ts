@@ -29,6 +29,8 @@ const stats = z.object({
   closes: z.number().int(),
   /** E-mail addresses left in a pop-up. */
   signups: z.number().int(),
+  /** Of a tool that offers products after the order: what buyers said to each. */
+  answers: z.array(z.object({ accepted: z.number().int(), declined: z.number().int() })).optional(),
 })
 
 export const offerSchema = z.object({

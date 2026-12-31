@@ -1,4 +1,5 @@
 import type { OrderDetailModel, OrderListModel, ReturnSummaryModel } from "./accountOrders"
+import type { AfterProps } from "./offers/afterOrder"
 import type { DownloadModel } from "./orderDownloads"
 import type { GiftCardModel } from "./orderGiftCards"
 import type { ReturnSettingsModel } from "./returnSettings"
@@ -18,24 +19,25 @@ export type AccountOrdersListProps = {
   orders: OrderListModel
 }
 
-export type AccountOrderDetailProps = OrderDetailModel & {
-  lang: string
-  defaultLang: string
-  canonicalPath: string
-  title: string
-  description: string
-  ordersPath: string
-  accountPath: string
-  signInPath: string
-  returnSettings: ReturnSettingsModel
-  returns: ReturnSummaryModel[]
-  returnActionPath: string
-  downloads: DownloadModel[]
-  giftCards: GiftCardModel[]
-  idempotencyKey: string
-  statusMessage: string | null
-  errorMessage: string | null
-}
+export type AccountOrderDetailProps = OrderDetailModel &
+  AfterProps & {
+    lang: string
+    defaultLang: string
+    canonicalPath: string
+    title: string
+    description: string
+    ordersPath: string
+    accountPath: string
+    signInPath: string
+    returnSettings: ReturnSettingsModel
+    returns: ReturnSummaryModel[]
+    returnActionPath: string
+    downloads: DownloadModel[]
+    giftCards: GiftCardModel[]
+    idempotencyKey: string
+    statusMessage: string | null
+    errorMessage: string | null
+  }
 
 export type AccountOrdersResult =
   | { response: Response }

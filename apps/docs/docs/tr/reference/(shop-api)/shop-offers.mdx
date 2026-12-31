@@ -25,7 +25,7 @@ Kimliği verilen satış aracı. Yayında olmasa da önizleme için gelir.
 {
   item: {
     id: string
-    kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup"
+    kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup" | "after"
     startsAt: number | null
     endsAt: number | null
     config: Record<string, unknown>
@@ -71,6 +71,78 @@ Açılır penceredeki e-posta adresini kaydeder ve ona özel bir kod verir.
   expiresAt: number | null
 }
 ```
+
+## offers.after
+
+Sipariş sayfasında şu an önerilen ürün. Yoksa boş gelir.
+
+`POST /rpc/shop/offers/after`
+
+**Girdi**
+
+```ts
+{
+  token: string // up to 200 characters
+} | {
+  orderId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  item: {
+    offer: {
+      id: string
+      kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup" | "after"
+      startsAt: number | null
+      endsAt: number | null
+      config: Record<string, unknown>
+      audience: {
+        pages: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+        paths: string[] // up to 50
+        hiddenPaths: string[] // up to 50
+        device: "all" | "desktop" | "mobile"
+        visitors: "all" | "new" | "returning"
+        countries: string[] // up to 250
+        langs: string[] // up to 50
+      }
+      products: {
+        id: string
+        slug: string
+      }[]
+    }
+    step: number
+    until: number
+  } | null
+  accepted: number
+}
+```
+
+## offers.answer
+
+O ürünü kabul veya reddeder. Kabul edilen ürün indirimiyle sepete girer.
+
+`POST /rpc/shop/offers/answer`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  step: number // 0 to 10
+  variant?: string // up to 64 characters
+  token: string // up to 200 characters
+} | {
+  id: string // up to 64 characters
+  step: number // 0 to 10
+  variant?: string // up to 64 characters
+  orderId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`offers.after`](#offersafter)
 
 ## offers.record
 

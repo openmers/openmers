@@ -6,10 +6,22 @@ sidebar:
 ---
 
 ```ts
-import { loadGiftRules } from "@openmers/core"
+import { answerAfterOffer } from "@openmers/core"
 ```
 
 ## İşlevler
+
+### answerAfterOffer
+
+Keeps the answer to the offer that is open right now. `null` when it was a no, or when a second press came after the first; another offer than the open one is refused.
+
+```ts
+function answerAfterOffer(ctx: AfterCtx, input: OrderRef & {
+  publicId: string;
+  step: number;
+  variant?: string;
+}): Promise<AfterTaken | null>;
+```
 
 ### createOffer
 
@@ -146,7 +158,43 @@ class OfferError extends DomainError<OfferErrorCode> {
 }
 ```
 
+## Değerler
+
+### afterOffer
+
+What is offered after this order now.
+
+```ts
+const afterOffer: (ctx: AfterCtx, ref: OrderRef) => Promise<AfterOffer>;
+```
+
 ## Türler
+
+### AfterOffer
+
+```ts
+type AfterOffer = {
+  item: {
+    offer: ShopOffer;
+    step: number;
+    until: number;
+  } | null;
+  accepted: number;
+};
+```
+
+### AfterTaken
+
+A taken offer, for the cart: what to put in, the code of its discount, and where the order went.
+
+```ts
+type AfterTaken = Pick<OrderFacts, "email" | "shippingAddress" | "billingAddress"> & {
+  quantity: number;
+  code: string | null;
+  /** Forgets the answer, for when the product could not be put into the cart. */
+  undo: () => Promise<void>;
+};
+```
 
 ### OfferErrorCode
 
@@ -191,6 +239,7 @@ type ShopOffer = Shown & {
   products: {
     id: string;
     slug: string;
+    soldOut: boolean;
   }[];
 };
 ```

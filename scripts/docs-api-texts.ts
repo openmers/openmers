@@ -128,6 +128,14 @@ export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
     "Signs an e-mail address up in a pop-up and answers with a code of its own.",
     "Açılır penceredeki e-posta adresini kaydeder ve ona özel bir kod verir.",
   ],
+  "offers.after": [
+    "The product offered on the page of an order right now, if any.",
+    "Sipariş sayfasında şu an önerilen ürün. Yoksa boş gelir.",
+  ],
+  "offers.answer": [
+    "Takes or refuses that product. A yes puts it into the cart with its discount.",
+    "O ürünü kabul veya reddeder. Kabul edilen ürün indirimiyle sepete girer.",
+  ],
   "offers.record": [
     "Counts that a sales tool was seen, clicked or closed.",
     "Satış aracının görüldüğünü, tıklandığını veya kapatıldığını sayar.",

@@ -10,6 +10,7 @@ import {
 } from "drizzle-orm/sqlite-core"
 import { channels } from "./channels"
 import { createdAt, publicId, updatedAt } from "./columns"
+import { orders } from "./orders"
 
 /** What a shop shows to sell more, such as an announcement banner; `kind` says how to read `config`. */
 export const offers = sqliteTable(
@@ -85,5 +86,26 @@ export const offerSignups = sqliteTable(
   (t) => [
     uniqueIndex("offer_signups_email_uq").on(t.offerId, t.email),
     index("offer_signups_who_idx").on(t.email),
+  ],
+)
+
+/** What a buyer said to each product offered after an order; the order's own row says who it was. */
+export const offerAnswers = sqliteTable(
+  "offer_answers",
+  {
+    offerId: integer("offer_id")
+      .notNull()
+      .references(() => offers.id, { onDelete: "cascade" }),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    // its place in the settings
+    step: integer("step").notNull(),
+    accepted: integer("accepted", { mode: "boolean" }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.offerId, t.orderId, t.step] }),
+    index("offer_answers_order_idx").on(t.orderId),
   ],
 )

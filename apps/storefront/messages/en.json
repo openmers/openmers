@@ -636,5 +636,12 @@
   "offer_code_until": "Works until",
   "offer_start_shopping": "Start shopping",
   "offer_check_mail": "We sent you an e-mail: confirm in it that you want our news.",
-  "offer_your_code": "Your code"
+  "offer_your_code": "Your code",
+  "offer_take_it": "Yes, add it",
+  "offer_no_thanks": "No, thanks",
+  "offer_only_for": "Only for",
+  "offer_pay_next": "You pay for it in the next step. Your first order stays as it is.",
+  "offer_in_cart_pay": "Already in your cart: {count}. Go to payment",
+  "offer_take_failed": "This could not be added. It may just have sold out.",
+  "offer_your_order": "Thank you for your order"
 }

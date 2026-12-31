@@ -37,8 +37,9 @@ export function OfferFlow({
         {steps.map((item, index) => (
           <Fragment key={item.id}>
             {index > 0 ? (
-              <li aria-hidden className="flex shrink-0 items-center text-muted-foreground">
-                <ChevronRight className="size-4 rtl:rotate-180" />
+              <li className="flex shrink-0 flex-col items-center justify-center text-muted-foreground text-xs">
+                {item.after}
+                <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
               </li>
             ) : null}
             <li className="flex min-w-36 flex-1">

@@ -16,6 +16,25 @@ export const shopOffer = z.object({
   products: z.array(z.object({ id: z.string(), slug: z.string() })),
 })
 
+const token = z.string().min(5).max(200)
+/** A guest's order by the token of its link, or the signed-in customer's own. */
+const order = z.union([z.object({ token }), z.object({ orderId: id })])
+
+/** Where an order stands with the products offered after it. */
+const after = z.object({
+  /** The offer to answer now; `null` when there is none, or none left. */
+  item: z
+    .object({
+      offer: shopOffer,
+      step: z.number().int(),
+      /** Last moment it can be taken. */
+      until: z.number().int(),
+    })
+    .nullable(),
+  /** How many were taken and wait in the cart. */
+  accepted: z.number().int(),
+})
+
 /** The sales tools that are live, or start within ten minutes; the shop looks at the times itself. */
 export const shopCatalogOffers = procedure.output(z.object({ items: z.array(shopOffer) }))
 
@@ -40,6 +59,21 @@ export const shopOffers = {
         expiresAt: z.number().int().nullable(),
       }),
     ),
+  /** The product offered after this order, if any. */
+  after: procedure.input(order).output(after),
+  /** Takes it or not. A yes puts it into the cart with its discount, ready to be paid. */
+  answer: procedure
+    .input(
+      order.and(
+        z.object({
+          id,
+          step: z.number().int().min(0).max(10),
+          /** The variant taken; without it the answer is no. */
+          variant: id.optional(),
+        }),
+      ),
+    )
+    .output(after),
   /** Counts a look, a click or a close; nothing about the visitor is kept. */
   record: procedure
     .input(z.object({ id, event: z.enum(OFFER_EVENTS) }))

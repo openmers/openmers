@@ -5,6 +5,7 @@ import AppParts from "../components/AppParts.astro"
 import DownloadSection from "../components/DownloadSection.astro"
 import GiftCardSection from "../components/GiftCardSection.astro"
 import OrderDetail from "../components/OrderDetail.astro"
+import AfterOffer from "../components/offers/AfterOffer.astro"
 import ReturnSection from "../components/ReturnSection.astro"
 import Alert from "../components/ui/Alert.astro"
 import Button from "../components/ui/Button.astro"
@@ -38,6 +39,8 @@ const {
   idempotencyKey,
   statusMessage,
   errorMessage,
+  after,
+  checkoutPath,
 } = Astro.props
 const { t } = Astro.locals
 ---
@@ -83,6 +86,8 @@ const { t } = Astro.locals
       </Alert>
     )
   }
+
+  {after && <AfterOffer after={after} checkoutPath={checkoutPath} lang={lang} defaultLang={defaultLang} />}
 
   <OrderDetail
     state={state}

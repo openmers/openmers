@@ -15,7 +15,7 @@ The kinds of sales tools the shop has, such as an announcement banner, with ever
 
 ```ts
 {
-  kind?: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup"
+  kind?: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup" | "after"
 }
 ```
 
@@ -24,7 +24,7 @@ The kinds of sales tools the shop has, such as an announcement banner, with ever
 ```ts
 {
   items: {
-    kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup"
+    kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup" | "after"
     settings: Record<string, unknown>
     templates: {
       id: string
@@ -45,7 +45,7 @@ List the shop's sales tools, newest first.
 
 ```ts
 {
-  kind?: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup"
+  kind?: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup" | "after"
 }
 ```
 
@@ -55,7 +55,7 @@ List the shop's sales tools, newest first.
 {
   items: {
     publicId: string
-    kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup"
+    kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup" | "after"
     name: string
     status: "draft" | "scheduled" | "live" | "paused" | "ended"
     startsAt: number | null
@@ -75,6 +75,10 @@ List the shop's sales tools, newest first.
       clicks: number
       closes: number
       signups: number
+      answers?: {
+        accepted: number
+        declined: number
+      }[]
     }
     createdAt: number
     updatedAt: number
@@ -101,7 +105,7 @@ Read one sales tool with its settings.
 ```ts
 {
   publicId: string
-  kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup"
+  kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup" | "after"
   name: string
   status: "draft" | "scheduled" | "live" | "paused" | "ended"
   startsAt: number | null
@@ -121,6 +125,10 @@ Read one sales tool with its settings.
     clicks: number
     closes: number
     signups: number
+    answers?: {
+      accepted: number
+      declined: number
+    }[]
   }
   createdAt: number
   updatedAt: number
@@ -137,7 +145,7 @@ Create a sales tool as a draft; visitors see nothing before it is published. The
 
 ```ts
 {
-  kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup"
+  kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup" | "after"
   name: string // up to 200 characters
   startsAt?: number | null
   endsAt?: number | null

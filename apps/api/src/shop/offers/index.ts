@@ -3,12 +3,14 @@ import { findShopOffer, recordOfferEvent, signUpOffer } from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput } from "../../rpc/shopRoute"
+import { afterRoutes } from "./after"
 
 const shape = contract.shop.offers
 
 /** Sales tools of the shop (`/rpc/shop/offers/*`); the live ones are in `GET /api/catalog/offers`. */
 export const shopOffersRoutes = new Hono<RpcEnv>()
   .use(shopContext)
+  .route("/", afterRoutes)
   .post("/preview", shopInput(shape.preview), async (c) => {
     const { id } = c.req.valid("json")
     return c.json({ item: await findShopOffer(c.var.rpc.ctx, id) }, 200)

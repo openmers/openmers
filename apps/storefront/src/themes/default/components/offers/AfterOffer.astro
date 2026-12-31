@@ -1,0 +1,125 @@
+---
+import type { AfterConfig } from "@openmers/contract/offers"
+import { getChannelInfo } from "../../../../lib/api"
+import { formatPrice } from "../../../../lib/money"
+import type { AfterState } from "../../../../lib/offers/afterOrder"
+import { discounted } from "../../../../lib/offers/discounted"
+import { loadOfferProducts } from "../../../../lib/offers/offerProducts"
+import { m } from "../../../../paraglide/messages.js"
+import Alert from "../ui/Alert.astro"
+import Badge from "../ui/Badge.astro"
+import Button from "../ui/Button.astro"
+import NativeSelect from "../ui/NativeSelect.astro"
+import Countdown from "./Countdown.astro"
+
+/** A product offered once the order is placed: a yes puts it into the cart, a no goes on. */
+type Props = { after: AfterState; checkoutPath: string; lang: string; defaultLang: string }
+const { after, checkoutPath, lang, defaultLang } = Astro.props
+const { item, accepted, failed } = after
+const { own } = Astro.locals
+const config = item?.offer.config as AfterConfig | undefined
+const step = item && config?.steps[item.step]
+const [product] =
+  item && step
+    ? await loadOfferProducts(
+        item.offer.products.filter(({ id }) => id === step.product),
+        lang,
+        defaultLang,
+      )
+    : []
+const { currency: shopCurrency = "USD" } = await getChannelInfo()
+const variants =
+  step && product && !product.personalization
+    ? product.variants.flatMap((variant) => {
+        if (!variant.inStock || variant.price == null) return []
+        const { currency } = product.price
+        const money = (amount: number) => formatPrice(amount * step.quantity, currency, lang)
+        const price = discounted(step, variant.price, currency, shopCurrency)
+        const was = price < variant.price ? money(variant.price) : null
+        return [{ variant, price: money(price), was }]
+      })
+    : []
+const [first] = variants
+const image = first?.variant.images[0] ?? product?.images[0]
+const strong = "bg-(--offer-accent) text-(--offer-accent-text) hover:opacity-90"
+---
+
+{failed && <Alert variant="destructive" class="mb-6">{m.offer_take_failed()}</Alert>}
+{item && config && step && product && first && (
+  <form
+    method="post"
+    data-offer={item.offer.id}
+    data-after
+    class="mb-8 grid items-center gap-6 rounded-xl border p-6 shadow-sm sm:grid-cols-[14rem_1fr]"
+    style={{
+      background: config.background ?? undefined,
+      color: config.color ?? undefined,
+      "--offer-accent": config.accent ?? "var(--primary)",
+      "--offer-accent-text": config.accentText ?? "var(--primary-foreground)",
+    }}
+  >
+    <input type="hidden" name="action" value="after" />
+    <input type="hidden" name="offer" value={item.offer.id} />
+    <input type="hidden" name="step" value={item.step} />
+    {image ? (
+      <img data-offer-part="image" src={image.src} srcset={image.srcset ?? undefined} sizes="14rem" alt="" class="aspect-square w-full rounded-lg bg-muted object-cover max-sm:max-w-56 max-sm:justify-self-center" />
+    ) : <span />}
+    <div class="flex min-w-0 flex-col gap-4">
+      <div class="flex flex-wrap items-center gap-3 text-sm">
+        {step.badge && <Badge data-offer-part="badge" class="bg-(--offer-accent) text-(--offer-accent-text)">{own(step.badge)}</Badge>}
+        {config.clock && (
+          <span class="flex items-baseline gap-1.5">
+            {m.offer_only_for()} <Countdown offer={`${item.offer.id}-after`} countdown={{ kind: "date", until: item.until, minutes: 1 }} />
+          </span>
+        )}
+      </div>
+      <h2 data-offer-part="heading" class="text-balance font-semibold text-2xl">{own(step.heading) || product.title}</h2>
+      {step.text && <p data-offer-part="text" class="text-pretty opacity-80">{own(step.text)}</p>}
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span class="font-medium">{step.quantity > 1 && `${step.quantity} × `}{product.title}</span>
+        <span data-offer-part="price" class="flex items-baseline gap-2">
+          <span data-after-price class="font-semibold text-lg">{first.price}</span>
+          {first.was && <s data-after-was class="text-sm opacity-70">{first.was}</s>}
+        </span>
+        {step.shipping && <span class="text-sm">{m.offer_free_shipping()}</span>}
+      </div>
+      {variants.length > 1 ? (
+        <NativeSelect name="variant" aria-label={m.options()} class="text-foreground sm:max-w-72">
+          {variants.map(({ variant, price, was }) => (
+            <option value={variant.id} data-price={price} data-was={was}>{variant.label}</option>
+          ))}
+        </NativeSelect>
+      ) : <input type="hidden" name="variant" value={first.variant.id} />}
+      <div class="flex flex-wrap items-center gap-3">
+        <Button type="submit" name="take" value="1" size="lg" data-offer-part="button" class={strong}>{own(step.acceptLabel) || m.offer_take_it()}</Button>
+        <button type="submit" name="take" value="0" data-offer-part="decline" class="cursor-pointer text-sm underline opacity-80 hover:opacity-100">{own(step.declineLabel) || m.offer_no_thanks()}</button>
+      </div>
+      <p class="text-xs opacity-70">{m.offer_pay_next()}</p>
+    </div>
+  </form>
+)}
+{accepted > 0 && item && (
+  <p class="mb-8">
+    <a href={checkoutPath} class="text-primary underline underline-offset-4">{m.offer_in_cart_pay({ count: accepted })}</a>
+  </p>
+)}
+<script>
+  import { runCountdown } from "../../../../lib/offers/banner"
+  import { sendOfferEvent } from "../../../../lib/offers/offerEvents"
+  for (const form of document.querySelectorAll<HTMLFormElement>("[data-after]")) {
+    const { offer = "" } = form.dataset
+    sendOfferEvent(offer, "view")
+    for (const clock of form.querySelectorAll<HTMLElement>("[data-countdown]")) runCountdown(clock)
+    form.querySelector("select")?.addEventListener("change", ({ currentTarget }) => {
+      const chosen = (currentTarget as HTMLSelectElement).selectedOptions[0]
+      const price = form.querySelector("[data-after-price]")
+      const was = form.querySelector("[data-after-was]")
+      if (price) price.textContent = chosen?.dataset.price ?? ""
+      if (was) was.textContent = chosen?.dataset.was ?? ""
+    })
+    // the admin looks at it: nothing there may be sent
+    if (new URLSearchParams(location.search).has("om_pick")) {
+      form.addEventListener("submit", (event) => event.preventDefault())
+    }
+  }
+</script>

@@ -9,6 +9,7 @@ import {
 import { createShopApi, getChannelInfo, type ShopClient, type ShopVisitor } from "./api"
 import { type FindOrderProps, submitFindOrder } from "./findOrder"
 import { pageLang } from "./i18n"
+import { type AfterProps, afterOrder } from "./offers/afterOrder"
 import {
   claimDownload,
   type DownloadModel,
@@ -85,19 +86,20 @@ export type GuestOrderContext = VisitorContext & {
   response: { status: number; headers: Headers }
 }
 
-export type GuestOrderProps = OrderDetailModel & {
-  lang: string
-  defaultLang: string
-  title: string
-  canonicalPath: string
-  returnSettings: ReturnSettingsModel
-  returns: ReturnSummaryModel[]
-  downloads: DownloadModel[]
-  giftCards: GiftCardModel[]
-  idempotencyKey: string
-  statusMessage: string | null
-  errorMessage: string | null
-}
+export type GuestOrderProps = OrderDetailModel &
+  AfterProps & {
+    lang: string
+    defaultLang: string
+    title: string
+    canonicalPath: string
+    returnSettings: ReturnSettingsModel
+    returns: ReturnSummaryModel[]
+    downloads: DownloadModel[]
+    giftCards: GiftCardModel[]
+    idempotencyKey: string
+    statusMessage: string | null
+    errorMessage: string | null
+  }
 
 export type GuestOrderResult =
   | { view: "missing" }
@@ -193,8 +195,9 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
   // checkout sends a guest here once the order is placed
   const placed = Astro.url.searchParams.get("status") === "order_placed"
   let outcome: Outcome = { status: placed ? "order_placed" : null, error: null }
-  if (Astro.request.method === "POST") {
-    const formData = await Astro.request.formData()
+  const formData = Astro.request.method === "POST" ? await Astro.request.formData() : null
+  const answer = formData?.get("action") === "after" ? formData : null
+  if (formData && !answer) {
     if (formData.get("action") === "reorder") {
       const cartPath = buildPath({ lang, section: "cart" }, defaultLang)
       const result = await submitGuestReorder(api, visitor, token, cartPath)
@@ -212,6 +215,9 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
       }
     }
   }
+  const offered = await afterOrder(api, visitor, { token }, answer, { lang, defaultLang })
+  if ("response" in offered) return offered
+  copyResponseCookies(visitor, Astro.response.headers)
   delete extraHeaders["Idempotency-Key"]
   // A new return changes what is still returnable; the order read before the submit is stale.
   const fresh = outcome.status ? ((await loadGuestOrder(api, token)) ?? order) : order
@@ -224,6 +230,7 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
     view: "order",
     props: {
       ...toOrderDetailModel(fresh, lang, defaultLang),
+      ...offered,
       lang,
       defaultLang,
       title: m.order({ number: order.number }),

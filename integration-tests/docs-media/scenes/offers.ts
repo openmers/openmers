@@ -142,4 +142,36 @@ export const offers: Scene[] = [
       await cam.still()
     },
   },
+  {
+    id: "after-order",
+    film: async ({ page, cam, menu, button, link, t, say }) => {
+      const shop = page.frameLocator("iframe").first()
+      const product = page.getByRole("combobox", { name: t("offers_product"), exact: true })
+      const pick = async (at: number, typed: string, name: string) => {
+        await cam.type(product.nth(at), typed)
+        await cam.settle()
+        await cam.click(page.getByRole("option", { name }).first())
+      }
+      await menu("/offers")
+      await menu("/offers/after")
+      await cam.click(link("offers_new"), 1200)
+      await cam.still()
+      await cam.click(
+        page.getByRole("button", { name: /^(If not, a cheaper one|Hayır diyene daha uygunu)$/ }),
+        2500,
+      )
+      await pick(0, "Moka", "Moka pot")
+      await pick(1, say("mug", "kupa"), say("Stoneware mug", "Seramik kupa"))
+      await cam.still(product.first())
+      await cam.click(button("save"), 2500)
+      await shop.locator("[data-after]").waitFor()
+      const flow = page.getByRole("list", { name: t("offers_flow") })
+      await cam.click(flow.getByRole("button").nth(2), 2500)
+      await cam.still(flow)
+      await cam.click(button("offers_publish"))
+      const ask = page.getByRole("alertdialog")
+      await cam.click(ask.getByRole("button", { name: t("offers_publish"), exact: true }), 1500)
+      await cam.still()
+    },
+  },
 ]

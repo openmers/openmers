@@ -1,5 +1,6 @@
 import { type OfferConfig, type OfferKind, parseOfferConfig } from "@openmers/contract/offers"
 import type { ReactNode } from "react"
+import { AfterPicture } from "./AfterPicture"
 import { BannerPicture } from "./BannerPicture"
 import { BundlePicture } from "./BundlePicture"
 import { CartPicture } from "./CartPicture"
@@ -13,6 +14,7 @@ const PICTURES: { [K in OfferKind]: (config: OfferConfig<K>) => ReactNode } = {
   bundle: (config) => <BundlePicture config={config} />,
   upsell: (config) => <UpsellPicture config={config} />,
   gift: (config) => <GiftPicture config={config} />,
+  after: (config) => <AfterPicture config={config} />,
   popup: (config) => <PopupPicture config={config} />,
 }
 

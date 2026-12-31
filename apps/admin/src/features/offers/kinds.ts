@@ -1,5 +1,6 @@
 import type { OfferAudience, OfferKind } from "@openmers/contract/offers"
 import {
+  CircleCheck,
   Gift,
   Layers,
   ListChecks,
@@ -80,6 +81,15 @@ export const OFFER_LOOKS: Record<OfferKind, Look> = {
     forAll: true,
     previewPath: (publicId) => `/offer/${publicId}`,
     asks: [m.offers_ask_colors(), m.offers_ask_gift_from(), m.offers_ask_season()],
+  },
+  after: {
+    title: m.offers_after(),
+    many: m.offers_afters(),
+    hint: m.offers_after_hint(),
+    icon: CircleCheck,
+    forAll: true,
+    previewPath: (publicId) => `/offer/${publicId}`,
+    asks: [m.offers_ask_colors(), m.offers_ask_after_items(), m.offers_ask_after_second()],
   },
   popup: {
     title: m.offers_popup(),

@@ -5,6 +5,10 @@ import { ConfigFields } from "./ConfigFields"
 import type { OfferField } from "./fields"
 import type { Config } from "./fields/types"
 
+/** What a row says itself, to tell it from the others. */
+const titleOf = ({ label, title, heading, text }: Config) =>
+  String(label || title || heading || text || "")
+
 /** Rows of the same few settings, such as the rewards of a cart. */
 export function ListField({
   field,
@@ -27,10 +31,10 @@ export function ListField({
         <div key={index} className="flex flex-col gap-3 border-b border-border pb-4">
           <div className="flex items-center justify-between gap-3">
             <Text size="small" weight="plus">
-              {index + 1}. {String(row.label ?? row.title ?? row.text ?? "")}
+              {index + 1}. {titleOf(row)}
             </Text>
             <RemoveButton
-              name={String(row.label || row.title || row.text || index + 1)}
+              name={titleOf(row) || String(index + 1)}
               onClick={() => onChange(value.filter((_, other) => other !== index))}
             />
           </div>

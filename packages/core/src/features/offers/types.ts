@@ -30,7 +30,14 @@ export type OfferFields = {
   audience: Partial<OfferAudience>
 }
 
-export type OfferStatsView = { views: number; clicks: number; closes: number; signups: number }
+export type OfferStatsView = {
+  views: number
+  clicks: number
+  closes: number
+  signups: number
+  /** What buyers said to each product offered after the order. */
+  answers?: { accepted: number; declined: number }[]
+}
 
 export type OfferView = {
   publicId: string

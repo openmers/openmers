@@ -1,12 +1,15 @@
-import { asksEmail, type OfferKind, popupConfig } from "@openmers/contract/offers"
+import { afterConfig, asksEmail, type OfferKind, popupConfig } from "@openmers/contract/offers"
 import {
   Bell,
   CalendarClock,
   CircleCheck,
+  CreditCard,
+  Gift,
   type LucideIcon,
   Mail,
   MessageSquareText,
   MousePointerClick,
+  ShoppingBag,
 } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import type { Offer } from "./kinds"
@@ -25,6 +28,8 @@ export type FlowStep = {
   /** Name of the group of settings it is set in. */
   group: string
   count?: string
+  /** What was said on the way to it. */
+  after?: string
 }
 
 function popupFlow({ config, stats }: Offer): FlowStep[] {
@@ -105,7 +110,52 @@ function popupFlow({ config, stats }: Offer): FlowStep[] {
   ]
 }
 
-const FLOWS: { [K in OfferKind]?: (offer: Offer) => FlowStep[] } = { popup: popupFlow }
+const SAID = {
+  always: undefined,
+  accepted: m.offers_flow_yes(),
+  declined: m.offers_flow_no(),
+}
+
+function afterFlow({ config, stats }: Offer): FlowStep[] {
+  const { steps, products, collections, minAmount, customers, countries } =
+    afterConfig.parse(config)
+  const narrow =
+    products.length + collections.length + countries.length + minAmount > 0 || customers !== "all"
+  return [
+    {
+      id: "order",
+      icon: ShoppingBag,
+      title: m.offers_flow_order(),
+      text: narrow ? m.offers_flow_some() : m.offers_flow_every(),
+      on: true,
+      group: m.offers_orders(),
+    },
+    ...steps.map((step, index) => ({
+      id: String(index),
+      icon: Gift,
+      title: m.offers_flow_offer({ number: index + 1 }),
+      text: step.product ? step.heading : m.offers_flow_no_product(),
+      on: Boolean(step.product),
+      shows: true,
+      group: m.offers_steps(),
+      count: m.offers_flow_answers(stats.answers?.[index] ?? { accepted: 0, declined: 0 }),
+      after: index > 0 ? SAID[step.when] : undefined,
+    })),
+    {
+      id: "pay",
+      icon: CreditCard,
+      title: m.offers_flow_pay(),
+      text: m.offers_flow_pay_text(),
+      on: true,
+      group: m.offers_steps(),
+    },
+  ]
+}
+
+const FLOWS: { [K in OfferKind]?: (offer: Offer) => FlowStep[] } = {
+  popup: popupFlow,
+  after: afterFlow,
+}
 
 /** The way through one, for the kinds that have more than one step. */
 export const flowOf = (offer: Offer): FlowStep[] => FLOWS[offer.kind]?.(offer) ?? []

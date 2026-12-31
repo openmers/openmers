@@ -47,7 +47,7 @@ export const ADMIN_SCREENS: Readonly<Record<string, string>> = {
   "/message-templates/new": "",
   "/offers": "sales tools: banners and more, each with a live preview",
   "/offers/$kind":
-    "banner, cart (the cart that slides in), bundle (quantity offers, sets, mixes), upsell (extras to tick beside a product), gift (added to the cart for nothing) or popup (a window: sign-up for a code, wheel, scratch card, message, products, quiz, age)",
+    "banner, cart (the cart that slides in), bundle (quantity offers, sets, mixes), upsell (extras to tick beside a product), gift (added to the cart for nothing), popup (a window: sign-up for a code, wheel, scratch card, message, products, quiz, age) or after (products offered on the page after an order)",
   "/offers/$kind/$offerId": "",
   "/offers/$kind/new": "ready ones to start from",
   "/orders": "",

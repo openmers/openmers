@@ -1,4 +1,4 @@
-import type { OfferAudience } from "@openmers/contract/offers"
+import type { OfferAudience, OfferKind } from "@openmers/contract/offers"
 import { Alert, Button, Container, Hint, Input, Label, SkeletonPage, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
@@ -28,6 +28,13 @@ export function OfferPage({ offerId }: { offerId: string }) {
   return query.data ? <OfferEditor offer={query.data} /> : <SkeletonPage />
 }
 
+/** The step the preview opens at. */
+const FIRST: { [K in OfferKind]?: string } = { popup: "window", after: "0" }
+const STATS: { [K in OfferKind]?: (stats: Offer["stats"]) => string } = {
+  popup: m.offers_stats_signups,
+  after: m.offers_stats_after,
+}
+
 function OfferEditor({ offer }: { offer: Offer }) {
   const canWrite = usePermissions().can("promotions:write")
   const queryClient = useQueryClient()
@@ -42,8 +49,8 @@ function OfferEditor({ offer }: { offer: Offer }) {
   }
   const { publicId, kind, stats } = offer
   const steps = flowOf(offer)
-  const [step, setStep] = useState("window")
-  const [showing, setShowing] = useState("window")
+  const [step, setStep] = useState(FIRST[kind] ?? "")
+  const [showing, setShowing] = useState(FIRST[kind])
   const groups = OFFER_FIELDS[kind].filter(({ when }) => !when || when(shown.config))
   usePageTitle(offer.name)
   useUnsavedGuard(dirty, m.your_changes_have_not_been_saved())
@@ -77,7 +84,7 @@ function OfferEditor({ offer }: { offer: Offer }) {
     <SettingsPage
       wide
       title={offer.name}
-      hint={kind === "popup" ? m.offers_stats_signups(stats) : m.offers_stats(stats)}
+      hint={(STATS[kind] ?? m.offers_stats)(stats)}
       action={
         <>
           <OfferStatus status={offer.status} />
@@ -99,7 +106,7 @@ function OfferEditor({ offer }: { offer: Offer }) {
           }}
         />
       ) : null}
-      <OfferPreview offer={offer} step={steps.length > 0 ? showing : undefined} />
+      <OfferPreview offer={offer} step={showing} />
       <form
         noValidate
         onSubmit={(event: FormEvent) => {

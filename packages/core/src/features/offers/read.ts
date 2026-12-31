@@ -7,9 +7,9 @@ import {
   offerProducts,
 } from "@openmers/contract"
 import { catalogIndex, offers } from "@openmers/db"
-import { and, desc, eq, gt, inArray, isNull, lte, or } from "drizzle-orm"
+import { and, desc, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm"
 import { inChunks } from "../../platform"
-import { NO_STATS, statsOf } from "./stats"
+import { answersOf, NO_STATS, statsOf } from "./stats"
 import { type OfferCtx, OfferError, type OfferStatsView, type OfferView } from "./types"
 
 export type OfferRow = typeof offers.$inferSelect
@@ -79,8 +79,10 @@ export async function listOffers(ctx: OfferCtx, kind?: OfferKind): Promise<Offer
 
 export async function getOffer(ctx: OfferCtx, publicId: string): Promise<OfferView> {
   const row = await loadOffer(ctx, publicId)
-  const stats = await statsOf(ctx.platform.db, [row.id], ctx.now)
-  const view = viewOf(row, stats.get(row.id) ?? NO_STATS, ctx.now)
+  const { db } = ctx.platform
+  const stats = await statsOf(db, [row.id], ctx.now)
+  const answers = row.kind === "after" ? await answersOf(db, row.id, ctx.now) : undefined
+  const view = viewOf(row, { ...(stats.get(row.id) ?? NO_STATS), answers }, ctx.now)
   if (!view) throw new OfferError("INVALID_STATE", "this version cannot read the sales tool")
   return view
 }
@@ -90,7 +92,7 @@ const shopView = (row: OfferRow) => {
   return read && { id: row.publicId, startsAt: row.startsAt, endsAt: row.endsAt, ...read }
 }
 type Shown = NonNullable<ReturnType<typeof shopView>>
-export type ShopOffer = Shown & { products: { id: string; slug: string }[] }
+export type ShopOffer = Shown & { products: { id: string; slug: string; soldOut: boolean }[] }
 
 type ShopCtx = Pick<OfferCtx, "platform" | "channel" | "lang">
 
@@ -99,7 +101,13 @@ async function withProducts(ctx: ShopCtx, shown: Shown[]): Promise<ShopOffer[]> 
   const wanted = shown.map(({ kind, config }) => offerProducts(kind, config))
   const rows = await inChunks([...new Set(wanted.flat())], (ids) =>
     ctx.platform.db
-      .select({ id: catalogIndex.productPublicId, slug: catalogIndex.slug })
+      .select({
+        id: catalogIndex.productPublicId,
+        slug: catalogIndex.slug,
+        soldOut: sql<number>`NOT EXISTS (SELECT 1 FROM "catalog_index" other
+          WHERE other."channel_id" = ${catalogIndex.channelId} AND other."lang" = ${catalogIndex.lang}
+            AND other."product_id" = ${catalogIndex.productId} AND other."stock_bucket" <> 'out')`,
+      })
       .from(catalogIndex)
       .where(
         and(
@@ -110,13 +118,10 @@ async function withProducts(ctx: ShopCtx, shown: Shown[]): Promise<ShopOffer[]> 
         ),
       ),
   )
-  const slugs = new Map(rows.map(({ id, slug }) => [id, slug]))
+  const found = new Map(rows.map((row) => [row.id, { ...row, soldOut: Number(row.soldOut) === 1 }]))
   return shown.map((offer, index) => ({
     ...offer,
-    products: (wanted[index] ?? []).flatMap((id) => {
-      const slug = slugs.get(id)
-      return slug ? [{ id, slug }] : []
-    }),
+    products: (wanted[index] ?? []).flatMap((id) => found.get(id) ?? []),
   }))
 }
 
@@ -150,6 +155,10 @@ export async function findShopOffer(ctx: ShopCtx, publicId: string): Promise<Sho
     .select()
     .from(offers)
     .where(and(eq(offers.publicId, publicId), eq(offers.channelId, ctx.channel.id)))
-  const shown = row && shopView(row)
+  return row ? shopOfferOf(ctx, row) : null
+}
+
+export async function shopOfferOf(ctx: ShopCtx, row: OfferRow): Promise<ShopOffer | null> {
+  const shown = shopView(row)
   return shown ? ((await withProducts(ctx, [shown]))[0] ?? null) : null
 }

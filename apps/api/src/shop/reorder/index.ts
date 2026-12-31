@@ -1,16 +1,10 @@
 import { contract, RpcError } from "@openmers/contract"
-import {
-  addLine,
-  CartError,
-  getCheckoutOptions,
-  getGuestOrder,
-  loadReorderLines,
-} from "@openmers/core"
+import { addLine, CartError, getCheckoutOptions, loadReorderLines } from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
-import { requireCustomer } from "../account/requireCustomer"
 import { currentCart } from "../cart/current"
+import { orderOf } from "../orders/orderOf"
 
 const shape = contract.shop.reorder
 const applyOut = shopOutput(shape.apply)
@@ -33,19 +27,7 @@ export const reorderRoutes = new Hono<RpcEnv>()
   .post("/apply", shopInput(shape.apply), async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")
-    let orderId: string
-    let customerId: number | undefined
-    if ("token" in input) {
-      const order = await getGuestOrder(context.platform, {
-        token: input.token,
-        channelId: context.ctx.channel.id,
-      })
-      if (!order) throw new RpcError("NOT_FOUND")
-      orderId = order.publicId
-    } else {
-      customerId = requireCustomer(context).id
-      orderId = input.orderId
-    }
+    const { orderId, customerId } = await orderOf(context, input)
     const existing = await currentCart(context)
     const lines = await loadReorderLines(context.platform, {
       orderPublicId: orderId,

@@ -1,4 +1,5 @@
 import type { OfferKind } from "@openmers/contract/offers"
+import { afterFields } from "./after"
 import { bannerFields } from "./banner"
 import { bundleFields } from "./bundle"
 import { cartFields } from "./cart"
@@ -17,4 +18,5 @@ export const OFFER_FIELDS: Record<OfferKind, OfferFieldGroup[]> = {
   upsell: upsellFields,
   gift: giftFields,
   popup: popupFields,
+  after: afterFields,
 }

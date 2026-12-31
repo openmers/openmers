@@ -591,5 +591,12 @@
   "offer_code_until": "Son gün:",
   "offer_start_shopping": "Alışverişe başla",
   "offer_check_mail": "Sana bir e-posta gönderdik. Haber almak istediğini oradan onayla.",
-  "offer_your_code": "Kodun"
+  "offer_your_code": "Kodun",
+  "offer_take_it": "Evet, ekle",
+  "offer_no_thanks": "Hayır, teşekkürler",
+  "offer_only_for": "Yalnız",
+  "offer_pay_next": "Ödemesini bir sonraki adımda yaparsın. İlk siparişin aynen kalır.",
+  "offer_in_cart_pay": "Sepetinde bekleyen: {count}. Ödemeye geç",
+  "offer_take_failed": "Eklenemedi. Az önce tükenmiş olabilir.",
+  "offer_your_order": "Siparişin için teşekkürler"
 }

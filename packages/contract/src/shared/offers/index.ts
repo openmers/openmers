@@ -1,4 +1,6 @@
 import type { z } from "zod"
+import { afterConfig } from "./after"
+import { afterTemplates } from "./afterTemplates"
 import { bannerConfig } from "./banner"
 import { bannerTemplates } from "./bannerTemplates"
 import { bundleConfig } from "./bundle"
@@ -12,6 +14,7 @@ import { popupTemplates } from "./popupTemplates"
 import { upsellConfig } from "./upsell"
 import { upsellTemplates } from "./upsellTemplates"
 
+export * from "./after"
 export * from "./banner"
 export * from "./bundle"
 export * from "./bundlePrice"
@@ -29,6 +32,7 @@ export const OFFER_CONFIGS = {
   upsell: upsellConfig,
   gift: giftConfig,
   popup: popupConfig,
+  after: afterConfig,
 } as const
 
 export type OfferKind = keyof typeof OFFER_CONFIGS
@@ -52,6 +56,7 @@ export const OFFER_TEMPLATES: {
   upsell: upsellTemplates,
   gift: giftTemplates,
   popup: popupTemplates,
+  after: afterTemplates,
 }
 
 /** The texts of each kind that visitors read, so they can be translated. */
@@ -92,6 +97,14 @@ const TEXTS: { [K in OfferKind]: (config: OfferConfig<K>) => string[] } = {
     config.successText,
     config.successLabel,
   ],
+  after: ({ steps }) =>
+    steps.flatMap((step) => [
+      step.heading,
+      step.text,
+      step.badge,
+      step.acceptLabel,
+      step.declineLabel,
+    ]),
 }
 
 /** Products each kind shows, by public id. */
@@ -106,6 +119,7 @@ const PRODUCTS: { [K in OfferKind]?: (config: OfferConfig<K>) => string[] } = {
     ...products.slice(0, 1),
   ],
   popup: ({ type, products }) => (type === "products" ? products : []),
+  after: ({ steps }) => steps.map(({ product }) => product).filter(Boolean),
   gift: ({ product, products }) => [...(product ? [product] : []), ...products.slice(0, 1)],
 }
 

@@ -1,6 +1,6 @@
-import type { OfferEvent } from "@openmers/contract"
-import { offerStats, offers } from "@openmers/db"
-import { and, eq, gte, inArray, sql, sum } from "drizzle-orm"
+import { AFTER_STEPS, type OfferEvent } from "@openmers/contract"
+import { offerAnswers, offerStats, offers } from "@openmers/db"
+import { and, count, eq, gte, inArray, sql, sum } from "drizzle-orm"
 import { type Db, inChunks, type Platform } from "../../platform"
 import type { OfferStatsView } from "./types"
 
@@ -34,6 +34,24 @@ export async function statsOf(
     if (field) found.set(id, { ...(found.get(id) ?? NO_STATS), [field]: count })
   }
   return found
+}
+
+/** What buyers said to each offer of one in the last 30 days, by its place. */
+export async function answersOf(db: Db, offerId: number, now: number) {
+  const rows = await db
+    .select({
+      step: offerAnswers.step,
+      accepted: sum(offerAnswers.accepted).mapWith(Number),
+      all: count(),
+    })
+    .from(offerAnswers)
+    .where(and(eq(offerAnswers.offerId, offerId), gte(offerAnswers.createdAt, now - 30 * DAY_MS)))
+    .groupBy(offerAnswers.step)
+  const found = new Map(rows.map((row) => [row.step, row]))
+  return Array.from({ length: AFTER_STEPS }, (_, step) => {
+    const { accepted = 0, all = 0 } = found.get(step) ?? {}
+    return { accepted, declined: all - accepted }
+  })
 }
 
 /** One more of `event` today. */

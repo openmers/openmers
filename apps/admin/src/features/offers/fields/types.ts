@@ -23,7 +23,11 @@ export type OfferField =
   /** Basis points, asked in percent. */
   | (Base & { type: "percent" })
   | (Base & { type: "choice"; options: { value: string; label: string }[] })
-  | (Base & { type: "records"; of: "product" | "variant" | "collection"; single?: boolean })
+  | (Base & {
+      type: "records"
+      of: "product" | "variant" | "collection" | "country"
+      single?: boolean
+    })
   | (Base & { type: "list"; fields: OfferField[]; add: string; start: Config; max: number })
 
 export type OfferFieldGroup = {

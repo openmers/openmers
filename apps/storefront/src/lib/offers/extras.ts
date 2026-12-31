@@ -1,6 +1,7 @@
 import type { UpsellItem } from "@openmers/contract/offers"
 import { formatPrice } from "../money"
 import type { VariantModel } from "../present"
+import { discounted } from "./discounted"
 import type { OfferOf } from "./loadOffers"
 import type { OfferProduct } from "./offerProducts"
 
@@ -12,13 +13,6 @@ export type ExtraModel = {
   /** What can be bought of it, each with what it costs along with the product. */
   variants: { variant: VariantModel; price: number; priceText: string; wasText?: string }[]
 }
-
-const priceWith = ({ discount, bp, amount }: UpsellItem, unit: number) =>
-  discount === "percent"
-    ? unit - Math.round((unit * bp) / 10_000)
-    : discount === "amount"
-      ? Math.max(0, unit - amount)
-      : unit
 
 /** The extras that can be added beside a product: in stock, and nothing to be written on them. */
 export function extrasOf(
@@ -32,12 +26,10 @@ export function extrasOf(
     const product = products.find(({ id }) => id === item.product)
     if (!product || product.id === beside || product.personalization) return []
     const { currency } = product.price
-    // an amount is in the shop's own currency only
-    const off = item.discount === "amount" && currency !== shopCurrency
     const variants = product.variants.flatMap((variant) => {
       const rule = variant.quantityRule
       if (!variant.inStock || variant.price == null || (rule && rule.min > 1)) return []
-      const price = off ? variant.price : priceWith(item, variant.price)
+      const price = discounted(item, variant.price, currency, shopCurrency)
       const money = (amount: number) => formatPrice(amount, currency, lang)
       return [
         {
