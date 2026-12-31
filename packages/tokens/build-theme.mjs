@@ -57,6 +57,10 @@ ${vars(tokens.radius, "radius-")}
 
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-dot: dot 0.85s linear infinite;
+  --animate-float: float 4.6s ease-in-out infinite;
+  --animate-blink: blink 5s infinite;
+  --animate-glance: glance 10s ease-in-out infinite;
+  --animate-ponder: glance 2.4s ease-in-out infinite;
 
   @keyframes shimmer {
     to {
@@ -64,6 +68,37 @@ ${vars(tokens.radius, "radius-")}
     }
   }
 
+  @keyframes float {
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+  @keyframes blink {
+    0%,
+    94%,
+    100% {
+      transform: scaleY(1);
+    }
+    97% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes glance {
+    0%,
+    18%,
+    76%,
+    100% {
+      transform: translateX(0);
+    }
+    24%,
+    44% {
+      transform: translateX(-8px);
+    }
+    50%,
+    70% {
+      transform: translateX(8px);
+    }
+  }
   @keyframes dot {
     0%,
     40%,

@@ -143,8 +143,8 @@ export function Sidebar({
                 className={cn(railLink, inSettings && railDim)}
               >
                 {item.to === "/home" ? (
-                  <span className="-mx-1 shrink-0">
-                    <Mascot still className="size-6" />
+                  <span className="-mx-px shrink-0">
+                    <Mascot className="size-4.5" />
                   </span>
                 ) : item.icon ? (
                   <item.icon />
