@@ -5,6 +5,10 @@ import type { ToolResult } from "./registry"
 /** Not a store operation: the chat in the admin's browser sees this call and shows the page beside it. */
 export const SCREEN_TOOL = "admin_open"
 
+/** Without it the model describes buttons it made up. */
+const UNSEEN =
+  "You do not see this page. Name a button or field only if the page list or a guide mentions it."
+
 const screens = Object.entries(ADMIN_SCREENS)
   .map(([path, about]) => (about ? `${path} (${about})` : path))
   .join(", ")
@@ -38,5 +42,6 @@ export function openScreen(args: string): ToolResult {
       summary: "error: INVALID_INPUT",
     }
   }
-  return { ok: true, content: JSON.stringify({ data: { opened: path } }), summary: path }
+  const data = { opened: path, note: UNSEEN }
+  return { ok: true, content: JSON.stringify({ data }), summary: path }
 }
