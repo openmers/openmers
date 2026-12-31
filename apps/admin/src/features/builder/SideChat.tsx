@@ -1,21 +1,14 @@
 import { useStore } from "@nanostores/react"
-import {
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  IconButton,
-} from "@openmers/ui"
-import { History, Maximize2, Plus, X } from "@openmers/ui/icons"
+import { IconButton } from "@openmers/ui"
+import { Maximize2, X } from "@openmers/ui/icons"
 import { useLocation, useNavigate } from "@tanstack/react-router"
 import logo from "../../assets/logo.png"
 import { setAdminMode } from "../../lib/adminMode"
 import { m } from "../../paraglide/messages.js"
 import { useCurrentPageTitle } from "../shell/usePageTitle"
 import { Conversation } from "./Conversation"
-import { $sideChat, closeSideChat, newSideChat, openSideChat } from "./sideChatState"
+import { RecentChats } from "./RecentChats"
+import { $sideChat, closeSideChat, openSideChat } from "./sideChatState"
 import { useAgent } from "./useAgent"
 import { useFollowAgent } from "./useFollowAgent"
 
@@ -29,7 +22,6 @@ export function SideChat() {
   const path = useLocation({ select: ({ pathname }) => pathname })
   const title = useCurrentPageTitle()?.title
   useFollowAgent()
-  const sessions = agent.sessions.data?.items ?? []
 
   function expand() {
     setAdminMode("agent")
@@ -42,26 +34,7 @@ export function SideChat() {
       className="flex h-full w-full min-w-0 flex-col overflow-hidden bg-background md:rounded-2xl"
     >
       <div className="flex shrink-0 items-center gap-2 p-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button type="button" size="small" variant="secondary">
-              <History aria-hidden />
-              {m.side_recent()}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-72">
-            <DropdownMenuItem onSelect={newSideChat}>
-              <Plus aria-hidden />
-              {m.side_new()}
-            </DropdownMenuItem>
-            {sessions.length > 0 ? <DropdownMenuSeparator /> : null}
-            {sessions.slice(0, 20).map(({ id, title }) => (
-              <DropdownMenuItem key={id} onSelect={() => openSideChat(id)}>
-                <span className="truncate">{title}</span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <RecentChats variant="secondary" />
         <IconButton
           type="button"
           className="ms-auto"

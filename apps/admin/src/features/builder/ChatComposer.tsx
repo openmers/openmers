@@ -27,6 +27,7 @@ export function ChatComposer({
   pending,
   disabled,
   topic,
+  actions,
   placeholder = m.ask_the_agent(),
 }: {
   draft: string
@@ -41,6 +42,8 @@ export function ChatComposer({
   disabled: boolean
   /** A picked wish above the text; with one the message may go without a text. */
   topic?: ReactNode
+  /** More buttons before the send button. */
+  actions?: ReactNode
   placeholder?: string
 }) {
   return (
@@ -82,7 +85,10 @@ export function ChatComposer({
               </SelectContent>
             </Select>
           )}
-          <PromptComposerSubmit className="ms-auto" aria-label={pending ? m.working() : m.send()} />
+          <div className="ms-auto flex items-center gap-1">
+            {actions}
+            <PromptComposerSubmit aria-label={pending ? m.working() : m.send()} />
+          </div>
         </PromptComposerToolbar>
       </PromptComposer>
     </div>

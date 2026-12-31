@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
@@ -155,4 +155,44 @@ it("puts a common wish into the box and sends it with the details", async () => 
   )
   // needs a right this admin does not have
   expect(screen.queryByRole("button", { name: "Add a product" })).not.toBeInTheDocument()
+})
+
+it("opens an earlier chat or the empty side chat straight from the box", async () => {
+  mockApi({
+    "admin.me": me(["agent:use", "products:write", "promotions:write", "reports:read"]),
+    "admin.agent.status": () => ({ configured: true, models: ["m"], defaultModel: "m" }),
+    "admin.agent.sessions.list": () => ({
+      items: [
+        { id: "ags_7", title: "Tax", status: "idle", model: "m", createdAt: 1, updatedAt: 1 },
+      ],
+    }),
+    "admin.agent.sessions.get": () => ({
+      session: {
+        id: "ags_7",
+        title: "Tax",
+        status: "idle",
+        model: "m",
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      messages: [{ seq: 1, role: "user", text: "Which rate?", reasoning: null }],
+      toolCalls: [],
+    }),
+  })
+  renderApp("/home")
+
+  // what does not fit in the row waits in its menu
+  const more = await screen.findByRole("button", { name: "More" })
+  await waitFor(() => expect(more).toBeEnabled())
+  await userEvent.click(more)
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Collection" }))
+  expect(screen.getByRole("button", { name: "Remove Collection" })).toBeVisible()
+
+  await userEvent.click(screen.getByRole("button", { name: "Open the assistant" }))
+  expect(await screen.findByRole("complementary", { name: "Chat" })).toBeVisible()
+  act(() => closeSideChat())
+
+  await userEvent.click(await screen.findByRole("button", { name: "Chats" }))
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Tax" }))
+  expect(await screen.findByText("Which rate?")).toBeVisible()
 })

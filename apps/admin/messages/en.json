@@ -4594,5 +4594,6 @@
   "side_new": "New chat",
   "side_expand": "Open in full size",
   "side_close": "Close the chat",
-  "start_details": "Add details, or send it as it is"
+  "start_details": "Add details, or send it as it is",
+  "side_open": "Open the assistant"
 }

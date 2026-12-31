@@ -73,6 +73,7 @@ export {
   Package,
   Palette,
   PanelLeft,
+  PanelRight,
   Percent,
   Phone,
   Plus,
