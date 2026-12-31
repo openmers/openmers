@@ -6,8 +6,9 @@ import { previewedOffer } from "../../../lib/offers/pageOffers"
 import { isShown, visitorCountry } from "../../../lib/offers/shownOffers"
 import { buildPath } from "../../../lib/routes"
 import { m } from "../../../paraglide/messages.js"
-import AfterOffer from "../../../themes/default/components/offers/AfterOffer.astro"
+import AfterPreview from "../../../themes/default/components/offers/AfterPreview.astro"
 import BundleOffer from "../../../themes/default/components/offers/BundleOffer.astro"
+import OfferSlot from "../../../themes/default/components/offers/OfferSlot.astro"
 import Alert from "../../../themes/default/components/ui/Alert.astro"
 import Layout from "../../../themes/default/Layout.astro"
 
@@ -27,14 +28,9 @@ const live = (await loadOffers(Astro.request)).filter(
 const all = previewed ? [previewed] : live
 // what comes after an order is only here for the admin to look at
 const [after] = previewed ? offersOf([previewed], "after") : []
-const asked = Number(Astro.url.searchParams.get("om_step") ?? 0)
-const state = after && {
-  item: { offer: after, step: asked, until: Date.now() + after.config.minutes * 60_000 },
-  accepted: 0,
-}
 const [offer] = offersOf(all, "bundle")
 const [beside] =
-  offer?.config.mode === "quantity"
+  offer && (previewed || offer.config.mode === "quantity")
     ? [offer]
     : [...offersOf(all, "upsell"), ...offersOf(all, "gift")]
 if (beside) {
@@ -43,17 +39,19 @@ if (beside) {
 }
 const { currency: shopCurrency = "USD" } = await getChannelInfo()
 if (!offer && !beside && !after) return new Response(null, { status: 404 })
-const set = beside ? null : offer
+const set = offer?.config.mode === "quantity" ? null : offer
 const title = after
   ? m.offer_your_order()
   : Astro.locals.own((set ?? beside)?.config.heading ?? "") || m.in_this_set()
 ---
 
 <Layout title={title} canonicalPath={buildPath({ lang }, defaultLang)} robots="noindex">
-  {state && (
+  {after && (
     <>
       <h1 class="mb-6 font-semibold text-3xl">{m.offer_your_order()}</h1>
-      <AfterOffer after={state} checkoutPath="#" lang={lang} defaultLang={defaultLang} />
+      <OfferSlot kinds={["after"]}>
+        <AfterPreview offer={after} step={Astro.url.searchParams.get("om_step")} lang={lang} defaultLang={defaultLang} />
+      </OfferSlot>
     </>
   )}
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
@@ -66,6 +64,6 @@ const title = after
         defaultLang={defaultLang}
       />
     )}
-    {previewed && <Alert class={after ? "in-[div:is(form~*)]:hidden" : "[form~&]:hidden"}>{m.offer_not_ready()}</Alert>}
+    {previewed && !after && <Alert class="[form~&]:hidden">{m.offer_not_ready()}</Alert>}
   </div>
 </Layout>

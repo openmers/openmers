@@ -18,7 +18,7 @@ import type { FlowPlace } from "./flow/types"
 import { OfferAnalytics } from "./OfferAnalytics"
 import { AudienceCards, NameCard, OfferCards } from "./OfferCards"
 import { OfferTabs, type TabItem } from "./OfferTabs"
-import { usePreviewUrl } from "./previewUrl"
+import { usePreview } from "./previewUrl"
 import { ShopFrame } from "./ShopFrame"
 import { StepEditor } from "./StepEditor"
 import type { OfferDraft } from "./useOfferDraft"
@@ -101,7 +101,7 @@ function FlowOverview({
   onOpen: (place: FlowPlace) => void
 }) {
   const [all, setAll] = useState(false)
-  const urlOf = usePreviewUrl(draft)
+  const previewOf = usePreview(draft)
   const steps = (draft.shown.config.steps ?? []) as unknown[]
   const discount = flow.nodes.some(({ id }) => id === "success")
   return (
@@ -165,7 +165,7 @@ function FlowOverview({
                   {number}. {title}
                 </span>
                 <div className="h-72 overflow-hidden rounded-lg border">
-                  {text ? null : <ShopFrame url={urlOf(id)} width={840} still />}
+                  {text ? null : <ShopFrame preview={previewOf(id)} width={840} still />}
                 </div>
                 <button
                   type="button"
@@ -180,7 +180,7 @@ function FlowOverview({
       ) : (
         <FlowCanvas
           flow={flow}
-          urlOf={urlOf}
+          previewOf={previewOf}
           locked={draft.locked}
           onOpen={onOpen}
           onToggle={draft.setConfig}

@@ -19,20 +19,22 @@ const view = info && (await cartDrawerView(offer, sampleCart(info), info, lang))
   data-offer={offer.id}
   data-cart-drawer
   data-preview={preview ? "" : undefined}
+  open={preview}
   data-cart-path={buildPath({ lang, section: "cart" }, defaultLang)}
   data-drawer-path={cartDrawerPath(lang, defaultLang)}
   data-opens-on-add={offer.config.opensOnAdd ? "" : undefined}
   aria-labelledby="cart-drawer-title"
-  class="fixed inset-y-0 start-auto end-0 m-0 h-dvh max-h-none w-full max-w-md bg-background text-foreground shadow-xl duration-300 backdrop:bg-black/50 aria-busy:cursor-progress motion-safe:open:animate-in ltr:slide-in-from-right rtl:slide-in-from-left"
+  class="fixed inset-y-0 start-auto end-0 m-0 h-dvh max-h-none w-full max-w-md bg-background text-foreground shadow-xl duration-300 backdrop:bg-black/50 aria-busy:cursor-progress motion-safe:open:animate-in ltr:slide-in-from-right rtl:slide-in-from-left data-preview:z-50"
   style={{ background: background ?? undefined, color: color ?? undefined }}
 >
-  <div data-drawer-body tabindex="-1" autofocus class="outline-none flex h-full flex-col [[aria-busy]>&]:opacity-60">
+  <div data-drawer-body tabindex="-1" autofocus={!preview} class="outline-none flex h-full flex-col [[aria-busy]>&]:opacity-60">
     {view && <CartDrawerBody offer={offer} view={view} lang={lang} defaultLang={defaultLang} />}
   </div>
 </dialog>
+{preview && <div aria-hidden="true" class="fixed inset-0 z-40 bg-black/50" />}
 <script>
   import { runCartDrawer } from "../../../../lib/offers/cartDrawer"
   const drawer = document.querySelector<HTMLDialogElement>("[data-cart-drawer]")
-  if (drawer?.dataset.preview !== undefined) drawer.showModal()
-  else if (drawer) runCartDrawer(drawer)
+  // the admin's preview is open from the start, and takes no focus from the field typed in
+  if (drawer && drawer.dataset.preview === undefined) runCartDrawer(drawer)
 </script>

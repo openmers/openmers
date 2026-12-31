@@ -1,0 +1,65 @@
+---
+import { bundleHolds, offerCovers } from "@openmers/contract/offers"
+import { createShopApi } from "../../lib/api"
+import { loadLegalPages } from "../../lib/legalPages"
+import { offersOf } from "../../lib/offers/loadOffers"
+import { previewedOffer } from "../../lib/offers/pageOffers"
+import { toProduct } from "../../lib/present"
+import { buildPath } from "../../lib/routes"
+import { pickVariant } from "../../lib/variantPicker"
+import BuyBox from "../../themes/default/components/BuyBox.astro"
+import AfterPreview from "../../themes/default/components/offers/AfterPreview.astro"
+import Banners from "../../themes/default/components/offers/Banners.astro"
+import CartDrawer from "../../themes/default/components/offers/CartDrawer.astro"
+import Popups from "../../themes/default/components/offers/Popups.astro"
+
+export const partial = true
+
+/** The sales tool of the admin's preview alone, put in place of the one on the page. */
+const { lang, defaultLang } = Astro.locals
+const { searchParams } = Astro.url
+const slug = searchParams.get("om_product")
+const [previewed, product] = await Promise.all([
+  previewedOffer(Astro),
+  slug
+    ? createShopApi(lang)
+        .catalog.product({ slug })
+        .then(
+          (found) => toProduct(found.product, lang),
+          () => null,
+        )
+    : null,
+])
+if (!previewed) return new Response(null, { status: 404 })
+const all = [previewed]
+const place = { id: product?.id ?? "", collections: product?.collections ?? [] }
+const [bundle] = offersOf(all, "bundle")
+const [beside] = [...offersOf(all, "upsell"), ...offersOf(all, "gift")]
+const [cart] = offersOf(all, "cart")
+const [after] = offersOf(all, "after")
+// a set or a mix shows the same beside any product, the others only beside their own
+const fits = bundle
+  ? bundle.config.mode !== "quantity" || bundleHolds(bundle.config, place)
+  : beside && offerCovers(beside.config, place)
+if ((bundle || beside) && !(product && fits)) return new Response(null, { status: 409 })
+const privacy =
+  previewed.kind === "popup"
+    ? (await loadLegalPages(Astro.request, lang, defaultLang)).find(
+        ({ role }) => role === "privacy",
+      )
+    : null
+---
+
+{product && (
+  <BuyBox
+    product={product}
+    current={pickVariant(product, searchParams).current}
+    cartPath={buildPath({ lang, section: "cart" }, defaultLang)}
+    lang={lang}
+    defaultLang={defaultLang}
+  />
+)}
+<Banners banners={offersOf(all, "banner")} />
+{cart && <CartDrawer offer={cart} preview lang={lang} defaultLang={defaultLang} />}
+{after && <AfterPreview offer={after} step={searchParams.get("om_step")} lang={lang} defaultLang={defaultLang} />}
+<Popups popups={offersOf(all, "popup")} preview lang={lang} defaultLang={defaultLang} privacyHref={privacy?.href ?? null} />

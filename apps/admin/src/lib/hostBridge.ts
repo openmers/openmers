@@ -24,8 +24,10 @@ export type StoreElement = { selector: string; text: string; path: string }
 export type StoreMessage =
   | { type: "openmers:pick:start" }
   | { type: "openmers:pick:stop" }
-  /** Settings of a sales tool as they are typed. */
-  | { type: "openmers:offer"; config: Record<string, unknown> }
+  /** Settings of a sales tool as they are typed, when the others were saved, and the step to show. */
+  | { type: "openmers:offer"; config: Record<string, unknown>; at: number; step?: string }
+  /** The page in the frame cannot show them; it has to be loaded with them. */
+  | { type: "openmers:offer:load" }
   | ({ type: "openmers:pick" } & StoreElement)
 
 export const EMBEDDED_PARAM = "embedded"
@@ -37,6 +39,7 @@ const storeValidators: Record<StoreMessage["type"], (data: Record<string, unknow
   "openmers:pick:start": () => true,
   "openmers:pick:stop": () => true,
   "openmers:offer": (data) => typeof data.config === "object" && data.config !== null,
+  "openmers:offer:load": () => true,
   "openmers:pick": (data) =>
     typeof data.selector === "string" &&
     data.selector.length > 0 &&

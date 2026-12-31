@@ -1,0 +1,19 @@
+---
+import type { OfferKind } from "@openmers/contract/offers"
+import { offerPartPath } from "../../../../lib/offers/offerPartPath"
+import { previewedOffer } from "../../../../lib/offers/pageOffers"
+
+/** Where a sales tool stands. In the admin's preview its contents are drawn again as they are typed. */
+type Props = {
+  kinds: OfferKind[]
+  /** Address word of the product it stands beside. */
+  product?: string
+}
+const { kinds, product } = Astro.props
+const { lang, defaultLang } = Astro.locals
+const previewed = await previewedOffer(Astro)
+---
+
+{previewed && kinds.includes(previewed.kind) ? (
+  <div data-offer-slot={offerPartPath(lang, defaultLang)} data-product={product} class="contents"><slot /></div>
+) : <slot />}

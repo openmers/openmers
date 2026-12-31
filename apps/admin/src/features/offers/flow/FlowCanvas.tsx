@@ -2,6 +2,7 @@ import { IconButton } from "@openmers/ui"
 import { ChevronRight, Clock, Maximize2, Minus, Plus } from "@openmers/ui/icons"
 import { useEffect, useRef, useState } from "react"
 import { m } from "../../../paraglide/messages.js"
+import type { Preview } from "../previewUrl"
 import { FlowCard } from "./FlowCard"
 import { canvasSize, lineOf, NODE, placeOf, TRIGGER_HEIGHT } from "./geometry"
 import type { Flow, FlowPlace } from "./types"
@@ -13,13 +14,13 @@ const within = (zoom: number) => Math.min(MOST, Math.max(LEAST, zoom))
 /** The way of a visitor as cards with arrows between them, to be zoomed and scrolled. */
 export function FlowCanvas({
   flow,
-  urlOf,
+  previewOf,
   locked,
   onOpen,
   onToggle,
 }: {
   flow: Flow
-  urlOf: (step: string) => string
+  previewOf: (step: string) => Preview
   locked: boolean
   onOpen: (place: FlowPlace) => void
   onToggle: (key: string, on: boolean) => void
@@ -129,7 +130,7 @@ export function FlowCanvas({
                 <FlowCard
                   key={node.id}
                   node={node}
-                  url={urlOf(node.id)}
+                  preview={previewOf(node.id)}
                   locked={locked}
                   onOpen={onOpen}
                   onToggle={onToggle}

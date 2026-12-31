@@ -7,9 +7,10 @@ type Page = Frame & { originPathname: string }
 
 const previews = new WeakMap<Request, Promise<ShopOffer | null>>()
 
-/** Whether the page is in the frame of the admin's preview. */
+/** Whether the page is in the frame of the admin's preview, or a part of it that the frame asks for. */
 export const inPreview = ({ request, url }: Frame) =>
-  url.searchParams.get("om_pick") === "1" && request.headers.get("sec-fetch-dest") === "iframe"
+  url.searchParams.get("om_pick") === "1" &&
+  ["iframe", "empty"].includes(request.headers.get("sec-fetch-dest") ?? "")
 
 /** What the admin typed and has not saved yet. */
 function typedConfig(url: URL): Record<string, unknown> | undefined {

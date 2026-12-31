@@ -8,7 +8,7 @@ import { m } from "../../paraglide/messages.js"
 import { askSideChat } from "../builder/sideChatState"
 import { DeviceSwitch } from "./DeviceSwitch"
 import { OFFER_LOOKS } from "./kinds"
-import { usePreviewUrl } from "./previewUrl"
+import { usePreview } from "./previewUrl"
 import { ShopFrame } from "./ShopFrame"
 import type { OfferDraft } from "./useOfferDraft"
 
@@ -33,10 +33,13 @@ export function OfferPreview({
   const frame = useRef<HTMLIFrameElement>(null)
   const [picking, setPicking] = useState(false)
   const [device, setDevice] = useState<keyof typeof WIDTH>(narrow ? "mobile" : "desktop")
-  const url = usePreviewUrl(draft)(step)
+  const previewAt = usePreview(draft)
+  const preview = previewAt(step)
+  const [firstStep] = useState(step)
+  // another step of what comes after an order is told to the page, too
+  const { url } = draft.offer.kind === "after" ? previewAt(firstStep) : preview
   const { origin } = new URL(url)
   const canAsk = usePermissions().can("agent:use")
-  const [loads, setLoads] = useState(0)
   const tell = (message: StoreMessage) =>
     sendStoreBridge(frame.current?.contentWindow, origin, message)
 
@@ -56,13 +59,6 @@ export function OfferPreview({
       ),
     [origin],
   )
-
-  // seen at once; the shop draws the rest a moment later
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new page hears it again
-  useEffect(() => {
-    // oxlint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- tells the page inside the frame
-    if (draft.typed) tell({ type: "openmers:offer", config: draft.typed })
-  }, [draft.typed, loads])
 
   function pick() {
     tell({ type: picking ? "openmers:pick:stop" : "openmers:pick:start" })
@@ -101,13 +97,10 @@ export function OfferPreview({
         )}
       >
         <ShopFrame
-          url={url}
+          preview={{ ...preview, url }}
           width={WIDTH[device]}
           frame={frame}
-          onLoad={() => {
-            setLoads((count) => count + 1)
-            if (picking) tell({ type: "openmers:pick:start" })
-          }}
+          onLoad={() => picking && tell({ type: "openmers:pick:start" })}
         />
       </div>
       {needsSamples(draft.offer.kind, draft.shown.config) ? (

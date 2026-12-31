@@ -1,4 +1,4 @@
-import { showTyped } from "./offers/showTyped"
+import { livePreview, showPlace } from "./offers/livePreview"
 
 const HIGHLIGHT_CLASSES = ["outline", "outline-2", "outline-offset-2", "outline-primary"]
 
@@ -127,22 +127,29 @@ export function installPicker(win: Window = window) {
 
   // the sales tool being looked at may stand far down the page
   const offer = new URLSearchParams(win.location.search).get("om_offer")
-  if (offer) {
-    // not scrollIntoView, which would scroll the admin around the frame too
-    const box = doc.querySelector(`main [data-offer="${escapeId(offer)}"]`)?.getBoundingClientRect()
-    if (box) win.scrollBy(0, box.top + box.height / 2 - win.innerHeight / 2)
-  }
+  if (offer) showPlace(win, escapeId(offer))
+  const show = offer
+    ? livePreview(win, escapeId(offer), () => {
+        const admin = adminOriginFor(win)
+        if (admin) win.parent.postMessage({ type: "openmers:offer:load" }, admin)
+      })
+    : null
 
   win.addEventListener("message", (event: MessageEvent) => {
     if (event.source !== win.parent) return
     const expectedOrigin = adminOriginFor(win)
     if (expectedOrigin && event.origin !== expectedOrigin) return
-    const data = event.data as { type?: unknown; config?: unknown } | null
+    const data = event.data as {
+      type?: unknown
+      config?: object
+      at?: number
+      step?: string
+    } | null
     if (!data || typeof data !== "object") return
     if (data.type === "openmers:pick:start") start()
     else if (data.type === "openmers:pick:stop") stop()
-    else if (data.type === "openmers:offer" && offer && data.config) {
-      showTyped(doc, escapeId(offer), data.config)
+    else if (data.type === "openmers:offer" && data.config) {
+      show?.({ config: data.config, at: data.at, step: data.step })
     }
   })
 }

@@ -7,11 +7,13 @@ import { offersOf } from "../../../lib/offers/loadOffers"
 import { loadOfferProducts } from "../../../lib/offers/offerProducts"
 import { pageOffers } from "../../../lib/offers/pageOffers"
 import type { ProductModel, VariantModel } from "../../../lib/present"
+import { m } from "../../../paraglide/messages.js"
 import BuyForm from "./BuyForm.astro"
 import BundleOffer from "./offers/BundleOffer.astro"
 import BundleQuantity from "./offers/BundleQuantity.astro"
 import Extras from "./offers/Extras.astro"
 import GiftCard from "./offers/GiftCard.astro"
+import Alert from "./ui/Alert.astro"
 
 /** Puts the product into the cart: how many, or the choices of an offer, and what goes with it. */
 type Props = {
@@ -23,8 +25,12 @@ type Props = {
 }
 const { product, current, cartPath, lang, defaultLang } = Astro.props
 const shopCurrency = (await getChannelInfo()).currency ?? "USD"
-const { offers } = await pageOffers(Astro, { kind: "product", lang })
-const { quantity, others } = bundlesFor(offersOf(offers, "bundle"), product)
+const { offers, previewed } = await pageOffers(Astro, { kind: "product", lang })
+const bundles = offersOf(offers, "bundle")
+const { quantity, others } = bundlesFor(bundles, product)
+// the admin sees a set or a mix it is working on beside any product
+const own = bundles.find(({ id, config }) => id === previewed?.id && config.mode !== "quantity")
+const sets = own ? [own, ...others.filter(({ id }) => id !== own.id)] : others
 const currencies = { currency: product.price.currency, shop: shopCurrency }
 // a product with a text to engrave is asked about piece by piece
 const rows =
@@ -64,6 +70,9 @@ const gifts = offersOf(offers, "gift").filter(
   </BuyForm>
 ))}
 {gifts.map((offer) => <GiftCard offer={offer} shopCurrency={shopCurrency} lang={lang} defaultLang={defaultLang} />)}
-{others.map((offer) => (
-  <BundleOffer offer={offer} cartPath={cartPath} shopCurrency={shopCurrency} lang={lang} defaultLang={defaultLang} />
-))}
+<div class="contents">
+  {sets.map((offer) => (
+    <BundleOffer offer={offer} cartPath={cartPath} shopCurrency={shopCurrency} lang={lang} defaultLang={defaultLang} />
+  ))}
+  {own && <Alert class="[form~&]:hidden">{m.offer_not_ready()}</Alert>}
+</div>

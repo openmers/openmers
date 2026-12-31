@@ -1,0 +1,15 @@
+---
+import type { OfferOf } from "../../../../lib/offers/loadOffers"
+import { m } from "../../../../paraglide/messages.js"
+import Alert from "../ui/Alert.astro"
+import AfterOffer from "./AfterOffer.astro"
+
+/** What comes after an order, for the admin to look at without one. */
+type Props = { offer: OfferOf<"after">; step: string | null; lang: string; defaultLang: string }
+const { offer, step, lang, defaultLang } = Astro.props
+const until = Date.now() + offer.config.minutes * 60_000
+const after = { item: { offer, step: Number(step ?? 0), until }, accepted: 0 }
+---
+
+<AfterOffer after={after} checkoutPath="#" lang={lang} defaultLang={defaultLang} />
+<Alert class="[form~&]:hidden">{m.offer_not_ready()}</Alert>

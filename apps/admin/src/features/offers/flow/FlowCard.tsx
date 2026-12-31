@@ -1,6 +1,7 @@
 import { Badge, cn, Switch } from "@openmers/ui"
 import { Pencil } from "@openmers/ui/icons"
 import { m } from "../../../paraglide/messages.js"
+import type { Preview } from "../previewUrl"
 import { ShopFrame } from "../ShopFrame"
 import { NODE, placeOf } from "./geometry"
 import type { FlowNode, FlowPlace } from "./types"
@@ -8,14 +9,14 @@ import type { FlowNode, FlowPlace } from "./types"
 /** One step on the canvas: a small live picture of it, and when it comes. */
 export function FlowCard({
   node,
-  url,
+  preview,
   locked,
   onOpen,
   onToggle,
 }: {
   node: FlowNode
   /** The shop at this step. */
-  url: string
+  preview: Preview
   locked: boolean
   onOpen: (place: FlowPlace) => void
   onToggle: (key: string, on: boolean) => void
@@ -62,7 +63,7 @@ export function FlowCard({
             {on ? text : (text ?? m.offers_off())}
           </p>
         ) : (
-          <ShopFrame url={url} width={640} still />
+          <ShopFrame preview={preview} width={640} still />
         )}
       </div>
       <div className="flex h-5 shrink-0 items-center justify-between gap-2 text-muted-foreground text-xs">

@@ -18,6 +18,7 @@ import AppParts from "./components/AppParts.astro"
 import CustomerEvents from "./components/CustomerEvents.astro"
 import Banners from "./components/offers/Banners.astro"
 import CartDrawer from "./components/offers/CartDrawer.astro"
+import OfferSlot from "./components/offers/OfferSlot.astro"
 import Popups from "./components/offers/Popups.astro"
 import ShopFooter from "./components/ShopFooter.astro"
 import ShopHeader from "./components/ShopHeader.astro"
@@ -137,7 +138,7 @@ const others = languages
       <main id="main" tabindex="-1" class="focus:outline-none"><slot /></main>
     ) : (
       <>
-      <Banners banners={offersOf(offers, "banner")} />
+      <OfferSlot kinds={["banner"]}><Banners banners={offersOf(offers, "banner")} /></OfferSlot>
       <ShopHeader
         lang={lang}
         defaultLang={defaultLang}
@@ -157,20 +158,24 @@ const others = languages
       </>
     )}
     {cartOffer && (
-      <CartDrawer
-        offer={cartOffer}
-        preview={cartOffer.id === previewed?.id}
+      <OfferSlot kinds={["cart"]}>
+        <CartDrawer
+          offer={cartOffer}
+          preview={cartOffer.id === previewed?.id}
+          lang={lang}
+          defaultLang={defaultLang}
+        />
+      </OfferSlot>
+    )}
+    <OfferSlot kinds={["popup"]}>
+      <Popups
+        popups={offersOf(offers, "popup").filter(({ id }) => !pickEnabled || id === previewed?.id)}
+        preview={previewed !== null}
         lang={lang}
         defaultLang={defaultLang}
+        privacyHref={legalLinks.find(({ role }) => role === "privacy")?.href ?? null}
       />
-    )}
-    <Popups
-      popups={offersOf(offers, "popup").filter(({ id }) => !pickEnabled || id === previewed?.id)}
-      preview={previewed !== null}
-      lang={lang}
-      defaultLang={defaultLang}
-      privacyHref={legalLinks.find(({ role }) => role === "privacy")?.href ?? null}
-    />
+    </OfferSlot>
     {!pickEnabled && <VisitBeacon event={event} />}
     {(info?.customerEvents?.pixels.length ?? 0) > 0 && !pickEnabled && (
       <CustomerEvents events={info.customerEvents} event={event} privacyHref={legalLinks.find(({ role }) => role === "privacy")?.href ?? null} />

@@ -1,8 +1,9 @@
-import { cn, Hint, Input, Popover, PopoverAnchor, PopoverContent } from "@openmers/ui"
+import { cn, Hint, Input, Popover, PopoverAnchor, PopoverContent, Skeleton } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { type ComponentProps, type KeyboardEvent, useId, useRef, useState } from "react"
 import { toApiError } from "../lib/apiError"
 import type { NamedRecord } from "../lib/recordLookup"
+import { useDebouncedValue } from "../lib/useDebouncedValue"
 import { m } from "../paraglide/messages.js"
 import { RecordImage } from "./RecordImage"
 
@@ -34,17 +35,26 @@ export function RecordSearch<R extends NamedRecord>({
   const field = useRef<HTMLDivElement>(null)
   const listId = useId()
   const text = q.trim()
-  const found = useQuery({
-    queryKey: ["record-search", kind, text],
-    queryFn: () => search(text),
-    enabled: open && !input.disabled,
-    placeholderData: keepPreviousData,
-  })
-  const rows = (found.data ?? []).filter((record) => !chosen.includes(record.id))
+  const settled = useDebouncedValue(text, 150)
   // variants are only searched by text, so an empty field has nothing to say about them
   const asked = text !== "" || kind !== "variant"
-  const nothing = asked && found.isSuccess && !found.isPlaceholderData && rows.length === 0
-  const shown = open && (rows.length > 0 || nothing || found.isError)
+  const found = useQuery({
+    queryKey: ["record-search", kind, settled],
+    queryFn: () => search(settled),
+    // the first ones are there before the field is clicked
+    enabled: (open || (settled === "" && asked)) && !input.disabled,
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
+  })
+  const waiting = found.isPlaceholderData || settled !== text
+  // until the answer is there, those already known that have the text
+  const rows = (found.data ?? []).filter(
+    ({ id, name }) =>
+      !chosen.includes(id) &&
+      (!waiting || name.toLocaleLowerCase().includes(text.toLocaleLowerCase())),
+  )
+  const nothing = found.isSuccess && !waiting && rows.length === 0
+  const shown = open && asked
   const index = Math.min(active, rows.length - 1)
 
   function pick(record: R) {
@@ -63,7 +73,7 @@ export function RecordSearch<R extends NamedRecord>({
       // never sends the form around the field
       event.preventDefault()
       const record = rows[index]
-      if (shown && record && !found.isPlaceholderData) pick(record)
+      if (shown && record && !waiting) pick(record)
     } else if (event.key === "Tab") setOpen(false)
   }
 
@@ -107,6 +117,12 @@ export function RecordSearch<R extends NamedRecord>({
           </Hint>
         ) : nothing ? (
           <Hint className="px-2 py-1">{empty}</Hint>
+        ) : rows.length === 0 ? (
+          <div aria-hidden className="flex flex-col gap-2 p-2">
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-5 w-2/3" />
+          </div>
         ) : null}
         <div id={listId} role="listbox" aria-label={input["aria-label"] ?? input.placeholder}>
           {rows.map((record, position) => (

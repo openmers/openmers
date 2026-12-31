@@ -7,21 +7,34 @@ import {
   useRef,
   useState,
 } from "react"
+import { listenStoreBridge, sendStoreBridge } from "../../lib/hostBridge"
 import { m } from "../../paraglide/messages.js"
+import type { Preview } from "./previewUrl"
 
-/** One page of the shop. Another `hash` goes to the page as it is, without loading it again. */
+const STALE = ["openmers:offer:load"] as const
+
+/** One page of the shop. Another `hash` and what it `says` go to the page as it is, without loading it again. */
 function Page({
   page,
   hash,
   frame,
+  says,
+  onStale,
+  onLoad,
   ...rest
-}: { page: string; hash: string; frame?: RefObject<HTMLIFrameElement | null> } & Omit<
-  ComponentProps<"iframe">,
-  "ref" | "src"
->) {
+}: {
+  page: string
+  hash: string
+  frame?: RefObject<HTMLIFrameElement | null>
+  onLoad: () => void
+} & Omit<Preview, "url"> &
+  Omit<ComponentProps<"iframe">, "ref" | "src" | "onLoad">) {
   const own = useRef<HTMLIFrameElement>(null)
   const [src] = useState(hash ? `${page}#${hash}` : page)
   const at = useRef(hash)
+  const [loaded, setLoaded] = useState(false)
+  const { origin } = new URL(page)
+  const said = JSON.stringify(says)
   useEffect(() => {
     // oxlint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- the address belongs to the page inside the frame
     if (at.current === hash) return
@@ -29,11 +42,29 @@ function Page({
     // not a new `src`, which the browser's back button would stop at
     own.current?.contentWindow?.location.replace(`${page}#${hash}`)
   }, [page, hash])
+  useEffect(() => {
+    // oxlint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- tells the page inside the frame
+    if (loaded) sendStoreBridge(own.current?.contentWindow, origin, JSON.parse(said))
+  }, [loaded, origin, said])
+  useEffect(
+    () => listenStoreBridge(window, () => own.current?.contentWindow, origin, STALE, onStale),
+    [origin, onStale],
+  )
   useLayoutEffect(() => {
     if (frame) frame.current = own.current
   }, [frame])
   // biome-ignore lint/a11y/useIframeTitle: named by whoever shows it
-  return <iframe ref={own} src={src} {...rest} />
+  return (
+    <iframe
+      ref={own}
+      src={src}
+      onLoad={() => {
+        setLoaded(true)
+        onLoad()
+      }}
+      {...rest}
+    />
+  )
 }
 
 /**
@@ -41,13 +72,13 @@ function Page({
  * old one and takes its place when it is there, so nothing blinks.
  */
 export function ShopFrame({
-  url,
+  preview: { url, says, onStale },
   width,
   frame,
   onLoad,
   still = false,
 }: {
-  url: string
+  preview: Preview
   /** Of the shop's window; `null` = as wide as there is room. */
   width: number | null
   frame?: RefObject<HTMLIFrameElement | null>
@@ -83,6 +114,8 @@ export function ShopFrame({
           key={address}
           page={address}
           hash={hash}
+          says={says}
+          onStale={onStale}
           frame={address === (ready ?? page) ? frame : undefined}
           title={still ? undefined : m.store_preview()}
           aria-hidden={still || address !== ready || undefined}

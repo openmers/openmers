@@ -104,22 +104,6 @@ const strong = "bg-(--offer-accent) text-(--offer-accent-text) hover:opacity-90"
   </p>
 )}
 <script>
-  import { runCountdown } from "../../../../lib/offers/banner"
-  import { sendOfferEvent } from "../../../../lib/offers/offerEvents"
-  for (const form of document.querySelectorAll<HTMLFormElement>("[data-after]")) {
-    const { offer = "" } = form.dataset
-    sendOfferEvent(offer, "view")
-    for (const clock of form.querySelectorAll<HTMLElement>("[data-countdown]")) runCountdown(clock)
-    form.querySelector("select")?.addEventListener("change", ({ currentTarget }) => {
-      const chosen = (currentTarget as HTMLSelectElement).selectedOptions[0]
-      const price = form.querySelector("[data-after-price]")
-      const was = form.querySelector("[data-after-was]")
-      if (price) price.textContent = chosen?.dataset.price ?? ""
-      if (was) was.textContent = chosen?.dataset.was ?? ""
-    })
-    // the admin looks at it: nothing there may be sent
-    if (new URLSearchParams(location.search).has("om_pick")) {
-      form.addEventListener("submit", (event) => event.preventDefault())
-    }
-  }
+  import { runAfter } from "../../../../lib/offers/afterForm"
+  for (const form of document.querySelectorAll<HTMLFormElement>("[data-after]")) runAfter(form)
 </script>

@@ -16,6 +16,7 @@ import AppParts from "../components/AppParts.astro"
 import BackInStockForm from "../components/BackInStockForm.astro"
 import BuyBox from "../components/BuyBox.astro"
 import CustomFields from "../components/CustomFields.astro"
+import OfferSlot from "../components/offers/OfferSlot.astro"
 import Price from "../components/Price.astro"
 import ProductCard from "../components/ProductCard.astro"
 import ProductGallery from "../components/ProductGallery.astro"
@@ -164,13 +165,15 @@ const breadcrumbLd = jsonLdScript(
           />
         )
       }
-      <BuyBox
-        product={product}
-        current={current}
-        cartPath={cartPath}
-        lang={lang}
-        defaultLang={defaultLang}
-      />
+      <OfferSlot kinds={["bundle", "upsell", "gift"]} product={product.hreflang.find((one) => one.lang === lang)?.slug}>
+        <BuyBox
+          product={product}
+          current={current}
+          cartPath={cartPath}
+          lang={lang}
+          defaultLang={defaultLang}
+        />
+      </OfferSlot>
       <AppParts
         place="product"
         lang={lang}
