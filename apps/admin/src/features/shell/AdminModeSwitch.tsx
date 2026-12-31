@@ -1,9 +1,15 @@
+import { useStore } from "@nanostores/react"
 import { Button, cn } from "@openmers/ui"
 import { useNavigate } from "@tanstack/react-router"
 import { type AdminMode, setAdminMode } from "../../lib/adminMode"
+import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
+import { $sideChat, openSideChat } from "../builder/sideChatState"
 
-/** Bottom-right switch between the plain admin and the agent shell; hidden inside the embedded frame. */
+/**
+ * Bottom right: opens the chat beside the plain admin, or leads back from the agent shell. Hidden inside
+ * the embedded frame, while that chat is open and from admins who may not use the agent.
+ */
 export function AdminModeSwitch({
   mode,
   embedded = false,
@@ -12,12 +18,14 @@ export function AdminModeSwitch({
   embedded?: boolean
 }) {
   const navigate = useNavigate()
-  if (embedded) return null
+  const { can } = usePermissions()
+  const { open } = useStore($sideChat)
+  if (embedded || (mode === "plain" && (open || !can("agent:use")))) return null
 
   function toggle() {
-    const next: AdminMode = mode === "plain" ? "agent" : "plain"
-    setAdminMode(next)
-    void navigate({ to: next === "agent" ? "/" : "/home" })
+    if (mode === "plain") return openSideChat()
+    setAdminMode("plain")
+    void navigate({ to: "/home" })
   }
 
   return (

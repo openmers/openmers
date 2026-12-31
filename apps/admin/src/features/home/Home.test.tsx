@@ -3,8 +3,12 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
+import { closeSideChat } from "../builder/sideChatState"
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  closeSideChat()
+  vi.unstubAllGlobals()
+})
 
 it("links the orders to ship to the filtered list and leaves out what does not wait", async () => {
   const order = {
@@ -61,7 +65,11 @@ it("opens a chat with the question asked", async () => {
   const message = await screen.findByLabelText("Message")
   await waitFor(() => expect(message).toBeEnabled())
   await userEvent.type(message, "What sells best?{Enter}")
-  await waitFor(() => expect(router.state.location.pathname).toBe("/s/ags_1"))
+  // the chat opens beside the screen and its box takes over
+  const chat = await screen.findByRole("complementary", { name: "Chat" })
+  await waitFor(() => expect(screen.getAllByLabelText("Message")).toHaveLength(1))
+  expect(chat).toContainElement(screen.getByLabelText("Message"))
+  expect(router.state.location.pathname).toBe("/home")
   expect(api.callsTo("admin.agent.send")[0]?.input).toEqual({
     sessionId: "ags_1",
     text: "What sells best?",
@@ -117,7 +125,7 @@ it("shows the numbers of the main currency and what runs out, until it is waved 
   expect(screen.queryByText("Restock Mug: 2 left.")).not.toBeInTheDocument()
 })
 
-it("sends a common wish to a new chat", async () => {
+it("puts a common wish into the box and sends it with the details", async () => {
   const api = mockApi({
     "admin.me": me(["agent:use", "reports:read"]),
     "admin.agent.status": () => ({ configured: true, models: ["m"], defaultModel: "m" }),
@@ -127,11 +135,22 @@ it("sends a common wish to a new chat", async () => {
   })
   renderApp("/home")
 
-  await userEvent.click(await screen.findByRole("button", { name: "Sales report" }))
+  const wish = await screen.findByRole("button", { name: "Sales report" })
+  await waitFor(() => expect(wish).toBeEnabled())
+  const send = screen.getByRole("button", { name: "Send" })
+  expect(send).toBeDisabled()
+  await userEvent.click(wish)
+  expect(send).toBeEnabled()
+  await userEvent.click(screen.getByRole("button", { name: "Remove Sales report" }))
+  expect(send).toBeDisabled()
+
+  await userEvent.click(wish)
+  expect(api.callsTo("admin.agent.send")).toHaveLength(0)
+  await userEvent.type(screen.getByLabelText("Message"), "Only mugs{Enter}")
   await waitFor(() =>
     expect(api.callsTo("admin.agent.send")[0]?.input).toMatchObject({
       sessionId: "ags_1",
-      text: expect.stringContaining("last 30 days"),
+      text: expect.stringMatching(/last 30 days.*\n\nOnly mugs$/s),
     }),
   )
   // needs a right this admin does not have

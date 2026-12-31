@@ -43,12 +43,15 @@ function PromptComposer(props: Omit<ComponentProps<"form">, "onSubmit"> & Pick<{
   onValueChange: (value: string) => void;
   pending: boolean;
   disabled: boolean;
+  ready: boolean;
 }, "value" | "onValueChange"> & {
   /** Runs with the trimmed text. */
   onSubmit: (value: string) => void;
   /** An answer is on its way: the next text can be written, not sent. */
   pending?: boolean;
   disabled?: boolean;
+  /** It says enough without a text, for example because a topic is picked. */
+  ready?: boolean;
 }): JSX.Element;
 ```
 

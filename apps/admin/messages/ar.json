@@ -4648,5 +4648,11 @@
   "step_screen_now": "يفتح صفحة",
   "step_screen_done": "فتح صفحة",
   "step_tasks_now": "يخطط للأجزاء",
-  "step_tasks_done": "خطط للأجزاء"
+  "step_tasks_done": "خطط للأجزاء",
+  "side_begin": "من أين نبدأ؟",
+  "side_recent": "المحادثات",
+  "side_new": "محادثة جديدة",
+  "side_expand": "فتح بالحجم الكامل",
+  "side_close": "إغلاق المحادثة",
+  "start_details": "أضف تفاصيل أو أرسله كما هو"
 }

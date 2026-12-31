@@ -4,6 +4,15 @@ import { rpc } from "../../lib/api"
 import type { StoreElement } from "../../lib/hostBridge"
 import { noteAgentChange } from "./agentChanges"
 
+/** What the admin sends: the words, and what they are about. */
+export type ChatMessageInput = {
+  text: string
+  model?: string
+  page?: { path: string; title?: string }
+  element?: StoreElement
+  attachment?: { name: string; csv: string }
+}
+
 /** Text and reasoning streamed by the running loop, not yet persisted. */
 export type LiveTurn = { text: string; reasoning: string }
 
@@ -59,13 +68,8 @@ export function useAgent(sessionId?: string) {
   }, [sessionId, running, queryClient])
 
   const send = useMutation({
-    mutationFn: (input: {
-      text: string
-      model?: string
-      page?: { path: string; title?: string }
-      element?: StoreElement
-      attachment?: { name: string; csv: string }
-    }) => rpc.admin.agent.send({ sessionId: sessionId ?? "", ...input }),
+    mutationFn: (input: ChatMessageInput) =>
+      rpc.admin.agent.send({ sessionId: sessionId ?? "", ...input }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: rpc.admin.agent.key() }),
   })
   const undo = useMutation({

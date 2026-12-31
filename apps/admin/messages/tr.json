@@ -4588,5 +4588,11 @@
   "step_screen_now": "Sayfa açılıyor",
   "step_screen_done": "Sayfa açıldı",
   "step_tasks_now": "Plan yapılıyor",
-  "step_tasks_done": "Plan yapıldı"
+  "step_tasks_done": "Plan yapıldı",
+  "side_begin": "Nereden başlayalım?",
+  "side_recent": "Sohbetler",
+  "side_new": "Yeni sohbet",
+  "side_expand": "Tam boy aç",
+  "side_close": "Sohbeti kapat",
+  "start_details": "Ayrıntı ekleyin ya da böyle gönderin"
 }

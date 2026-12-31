@@ -4588,5 +4588,11 @@
   "step_screen_now": "Opening a page",
   "step_screen_done": "Opened a page",
   "step_tasks_now": "Planning the parts",
-  "step_tasks_done": "Planned the parts"
+  "step_tasks_done": "Planned the parts",
+  "side_begin": "Where should we begin?",
+  "side_recent": "Chats",
+  "side_new": "New chat",
+  "side_expand": "Open in full size",
+  "side_close": "Close the chat",
+  "start_details": "Add details, or send it as it is"
 }

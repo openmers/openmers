@@ -2,6 +2,7 @@ import { useStore } from "@nanostores/react"
 import { Outlet, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import { $channel } from "../../lib/channel"
+import { SideChatSlot } from "../builder/SideChatSlot"
 import { AdminModeSwitch } from "./AdminModeSwitch"
 import { GlobalSearch } from "./GlobalSearch"
 import { MobileNav } from "./MobileNav"
@@ -50,6 +51,7 @@ export function AppShell() {
           </div>
         </main>
       </div>
+      {embedded ? null : <SideChatSlot />}
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
       <AdminModeSwitch mode="plain" embedded={embedded} />
     </div>

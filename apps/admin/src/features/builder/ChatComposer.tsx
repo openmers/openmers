@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@openmers/ui"
 import { Plus } from "@openmers/ui/icons"
+import type { ReactNode } from "react"
 import { m } from "../../paraglide/messages.js"
 import { CsvAttachmentBar, CsvFileInput, type useCsvAttachment } from "./ChatAttachment"
 
@@ -25,6 +26,8 @@ export function ChatComposer({
   onModel,
   pending,
   disabled,
+  topic,
+  placeholder = m.ask_the_agent(),
 }: {
   draft: string
   onDraft: (draft: string) => void
@@ -36,6 +39,9 @@ export function ChatComposer({
   /** The agent is answering. */
   pending: boolean
   disabled: boolean
+  /** A picked wish above the text; with one the message may go without a text. */
+  topic?: ReactNode
+  placeholder?: string
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -46,12 +52,10 @@ export function ChatComposer({
         onSubmit={onSubmit}
         pending={pending}
         disabled={disabled}
+        ready={topic !== undefined}
       >
-        <PromptComposerInput
-          aria-label={m.message()}
-          maxLength={8000}
-          placeholder={m.ask_the_agent()}
-        />
+        {topic ? <div className="flex px-3 pt-3">{topic}</div> : null}
+        <PromptComposerInput aria-label={m.message()} maxLength={8000} placeholder={placeholder} />
         <PromptComposerToolbar>
           <CsvFileInput inputRef={csv.inputRef} onPick={(file) => void csv.pick(file)} />
           <IconButton

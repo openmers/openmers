@@ -1,18 +1,9 @@
-import { Alert, Button, Text } from "@openmers/ui"
+import { Button, Text } from "@openmers/ui"
 import { useNavigate } from "@tanstack/react-router"
-import { useState } from "react"
-import { toApiError } from "../../lib/apiError"
 import type { StoreElement } from "../../lib/hostBridge"
 import { m } from "../../paraglide/messages.js"
-import { useCsvAttachment } from "./ChatAttachment"
-import { ChatComposer } from "./ChatComposer"
-import { ElementChip, Thinking } from "./ChatParts"
-import { DraftLook } from "./DraftLook"
-import { Transcript } from "./Transcript"
+import { Conversation } from "./Conversation"
 import { useAgent } from "./useAgent"
-import { useShowDraft } from "./useShowDraft"
-import { useShowScreen } from "./useShowScreen"
-import { useStickToBottom } from "./useStickToBottom"
 
 /** Left column: sessions, transcript, composer. Store and Admin tabs keep working without an agent. */
 export function ChatPanel({
@@ -26,21 +17,9 @@ export function ChatPanel({
   element?: StoreElement
   onDismissElement?: () => void
 }) {
-  const [draft, setDraft] = useState("")
-  const [picked, setPicked] = useState<{ sessionId?: string; model: string }>()
-  const csv = useCsvAttachment()
   const navigate = useNavigate()
   const agent = useAgent(sessionId)
-  const { configured, running } = agent
-  useShowDraft(agent.transcript.data)
-  useShowScreen(agent.transcript.data)
-  const list = useStickToBottom(agent.transcript.data, agent.live)
-  const models = agent.status.data?.models ?? []
-  const sessionModel =
-    agent.transcript.data?.session.model ?? agent.status.data?.defaultModel ?? models[0] ?? ""
-  const model = picked && picked.sessionId === sessionId ? picked.model : sessionModel
-  const working = agent.transcript.data?.toolCalls.some(({ status }) => status === "running")
-  const awaiting = agent.transcript.data?.session.status === "awaiting_approval"
+  const { configured } = agent
   const sessions = agent.sessions.data?.items ?? []
   const current = sessions.find((s) => s.id === sessionId)
 
@@ -53,23 +32,8 @@ export function ChatPanel({
     await navigate({ to: "/s/$sessionId", params: { sessionId: id }, search: (prev) => prev })
   }
 
-  function submit(text: string) {
-    const input = {
-      text,
-      model,
-      ...(page ? { page } : {}),
-      ...(element ? { element } : {}),
-      ...(csv.attachment ? { attachment: csv.attachment } : {}),
-    }
-    agent.send.mutate(input, {
-      onSuccess: () => {
-        // what was typed meanwhile stays
-        setDraft((now) => (now.trim() === text ? "" : now))
-        csv.clear()
-        onDismissElement?.()
-      },
-    })
-  }
+  const show = (id: string) =>
+    void navigate({ to: "/s/$sessionId", params: { sessionId: id }, search: (prev) => prev })
 
   return (
     <section aria-label={m.chat()} className="flex min-h-0 flex-1 flex-col">
@@ -116,78 +80,19 @@ export function ChatPanel({
           ))}
         </nav>
       )}
-      <div
-        {...list}
-        role="log"
-        aria-label={m.messages()}
-        aria-busy={running}
-        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3"
-      >
-        {!agent.status.isPending && !configured && (
-          <Alert variant="warning">
-            <Text size="small" weight="plus">
-              {m.no_llm_key_configured()}
-            </Text>
-            <Text size="small" className="text-muted-foreground">
-              {m.the_agent_needs_an_openai_compatible_endpoint_and()}
-            </Text>
-          </Alert>
-        )}
-        {configured && !sessionId && (
+      <Conversation
+        agent={agent}
+        sessionId={sessionId}
+        page={page}
+        element={element}
+        onDismissElement={onDismissElement}
+        onStarted={show}
+        empty={
           <Text size="small" className="text-muted-foreground">
             {m.start_a_new_session_to_ask_about_your()}
           </Text>
-        )}
-        {agent.transcript.data && (
-          <Transcript
-            view={agent.transcript.data}
-            live={agent.live}
-            onUndo={(messageSeq) => agent.undo.mutate(messageSeq)}
-            undoPending={agent.undo.isPending}
-            onApprove={(callId) => agent.approve.mutate({ callId, decision: "approve" })}
-            onReject={(callId) => agent.approve.mutate({ callId, decision: "reject" })}
-            approvalPending={agent.approve.isPending}
-          />
-        )}
-        {running && !agent.live.text && !working ? <Thinking /> : null}
-        {running && agent.transcript.data ? (
-          <DraftLook calls={agent.transcript.data.toolCalls} />
-        ) : null}
-        {awaiting && (
-          <Text size="small" className="text-muted-foreground">
-            {m.review_the_pending_action_below_to_continue()}
-          </Text>
-        )}
-        {agent.transcript.data?.session.status === "error" && (
-          <Alert variant="error">
-            <Text size="small">{m.the_agent_stopped_with_an_error_send_a()}</Text>
-          </Alert>
-        )}
-        {agent.create.isError && (
-          <Alert variant="error">
-            <Text size="small">{m.a_new_session_could_not_be_started()}</Text>
-          </Alert>
-        )}
-        {agent.send.isError && (
-          <Alert variant="error">
-            <Text size="small">{toApiError(agent.send.error).message}</Text>
-          </Alert>
-        )}
-      </div>
-      {element && <ElementChip element={element} onDismiss={() => onDismissElement?.()} />}
-      <div className="p-3">
-        <ChatComposer
-          draft={draft}
-          onDraft={setDraft}
-          onSubmit={submit}
-          csv={csv}
-          models={models}
-          model={model}
-          onModel={(next) => setPicked({ sessionId, model: next })}
-          pending={running || agent.send.isPending}
-          disabled={!configured || !sessionId || awaiting}
-        />
-      </div>
+        }
+      />
     </section>
   )
 }

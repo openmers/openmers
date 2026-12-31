@@ -8,6 +8,7 @@ type Composer = {
   onValueChange: (value: string) => void
   pending: boolean
   disabled: boolean
+  ready: boolean
 }
 
 const Context = createContext<Composer | null>(null)
@@ -29,6 +30,7 @@ export function PromptComposer({
   onSubmit,
   pending = false,
   disabled = false,
+  ready = false,
   ...props
 }: Omit<ComponentProps<"form">, "onSubmit"> &
   Pick<Composer, "value" | "onValueChange"> & {
@@ -37,14 +39,16 @@ export function PromptComposer({
     /** An answer is on its way: the next text can be written, not sent. */
     pending?: boolean
     disabled?: boolean
+    /** It says enough without a text, for example because a topic is picked. */
+    ready?: boolean
   }) {
   return (
-    <Context value={{ value, onValueChange, pending, disabled }}>
+    <Context value={{ value, onValueChange, pending, disabled, ready }}>
       <form
         data-slot="prompt-composer"
         onSubmit={(event) => {
           event.preventDefault()
-          if (value.trim() && !pending && !disabled) onSubmit(value.trim())
+          if ((value.trim() || ready) && !pending && !disabled) onSubmit(value.trim())
         }}
         className={cn(
           "squircle flex w-full flex-col rounded-(--radius-card) bg-card text-sm shadow-(--elevation-card) transition-shadow duration-150 has-[textarea:focus-visible]:shadow-(--elevation-input-focus)",
@@ -99,13 +103,13 @@ export function PromptComposerToolbar({ className, ...props }: ComponentProps<"d
 export function PromptComposerSubmit(
   props: Omit<ComponentProps<typeof Button>, "children" | "type"> & { "aria-label": string },
 ) {
-  const { value, pending, disabled } = useComposer()
+  const { value, pending, disabled, ready } = useComposer()
   return (
     <Button
       type="submit"
       size="icon"
       loading={pending}
-      disabled={disabled || !value.trim()}
+      disabled={disabled || (!value.trim() && !ready)}
       {...props}
     >
       <ArrowUp aria-hidden />

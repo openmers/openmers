@@ -62,6 +62,7 @@ export {
   Lock,
   Mail,
   MapPin,
+  Maximize2,
   Megaphone,
   Menu,
   MessageCircle,

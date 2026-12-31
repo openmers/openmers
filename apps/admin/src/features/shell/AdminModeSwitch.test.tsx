@@ -1,19 +1,25 @@
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ADMIN_MODE_STORAGE_KEY, getAdminMode } from "../../lib/adminMode"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
+import { closeSideChat } from "../builder/sideChatState"
 
 beforeEach(() => localStorage.clear())
 afterEach(() => {
+  closeSideChat()
   localStorage.clear()
   vi.unstubAllGlobals()
 })
 
 describe("AdminModeSwitch", () => {
-  it("defaults to the plain admin and toggles to the agent shell, remembering the choice", async () => {
-    mockApi({ "admin.me": me([]) })
+  it("opens the chat beside the plain admin, in full size and back, remembering the choice", async () => {
+    mockApi({
+      "admin.me": me(["agent:use"]),
+      "admin.agent.status": () => ({ configured: true, models: ["m"], defaultModel: "m" }),
+      "admin.agent.sessions.list": () => ({ items: [] }),
+    })
     const user = userEvent.setup()
     const { router } = renderApp("/")
 
@@ -21,6 +27,12 @@ describe("AdminModeSwitch", () => {
     expect(getAdminMode()).toBe("plain")
 
     await user.click(await screen.findByRole("button", { name: "Agent" }))
+    const chat = await screen.findByRole("complementary", { name: "Chat" })
+    expect(within(chat).getByText("Where should we begin?")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Agent" })).not.toBeInTheDocument()
+    expect(router.state.location.pathname).toBe("/home")
+
+    await user.click(within(chat).getByRole("button", { name: "Open in full size" }))
     await screen.findByRole("tab", { name: "Store" })
     await waitFor(() => expect(router.state.location.pathname).toBe("/"))
     expect(localStorage.getItem(ADMIN_MODE_STORAGE_KEY)).toBe("agent")
@@ -28,6 +40,17 @@ describe("AdminModeSwitch", () => {
     await user.click(await screen.findByRole("button", { name: "Admin" }))
     await waitFor(() => expect(router.state.location.pathname).toBe("/home"))
     expect(localStorage.getItem(ADMIN_MODE_STORAGE_KEY)).toBe("plain")
+
+    await user.click(await screen.findByRole("button", { name: "Close the chat" }))
+    expect(await screen.findByRole("button", { name: "Agent" })).toBeInTheDocument()
+  })
+
+  it("offers no chat to an admin who may not use the agent", async () => {
+    mockApi({ "admin.me": me(["orders:read"]) })
+    renderApp("/home")
+
+    await screen.findByRole("navigation", { name: "Main" })
+    expect(screen.queryByRole("button", { name: "Agent" })).not.toBeInTheDocument()
   })
 
   it("renders the switch only outside the embedded frame", async () => {
