@@ -5029,8 +5029,5 @@
   "pic_gift_now": "Sepete kendiliğinden eklenir",
   "offers_choose": "Seç",
   "offers_blank_hint": "Yazı ve renk olmadan başlar, hepsini siz ayarlarsınız.",
-  "ask_label": "Asistanla çalışın",
-  "ask_dictate": "Sesle yaz",
-  "ask_listening": "Dinliyorum…",
-  "ask_no_microphone": "Tarayıcı bu sayfaya mikrofon izni vermiyor. İzni adres çubuğundan verebilirsiniz."
+  "ask_label": "Asistanla çalışın"
 }

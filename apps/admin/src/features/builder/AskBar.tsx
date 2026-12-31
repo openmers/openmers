@@ -1,6 +1,6 @@
 import { useStore } from "@nanostores/react"
 import { Button, cn, IconButton, toast } from "@openmers/ui"
-import { ArrowUp, Mic, PanelRight, Plus } from "@openmers/ui/icons"
+import { ArrowUp, PanelRight, Plus } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { useLocation } from "@tanstack/react-router"
 import { AnimatePresence, useReducedMotion } from "motion/react"
@@ -14,7 +14,6 @@ import { useCurrentPageTitle } from "../shell/usePageTitle"
 import { CsvAttachmentBar, CsvFileInput, useCsvAttachment } from "./ChatAttachment"
 import { Mascot } from "./Mascot"
 import { $sideChat, askSideChat, openSideChat } from "./sideChatState"
-import { useDictation } from "./useDictation"
 import { useStartChat } from "./useStartChat"
 
 /**
@@ -51,12 +50,10 @@ function Bar() {
   const title = useCurrentPageTitle()?.title
   const csv = useCsvAttachment()
   const chat = useStartChat()
-  const voice = useDictation(() => toast.error(m.ask_no_microphone()))
   const text = draft.trim()
 
   function ask() {
     if (!text || chat.isPending) return
-    voice.stop()
     // without a model the chat says what is missing
     if (status.data?.configured === false) return askSideChat({ text })
     chat.mutate(
@@ -81,7 +78,7 @@ function Bar() {
       }}
       className={cn(
         "pointer-events-auto flex w-full flex-col gap-2 rounded-3xl border bg-background p-2 shadow-(--elevation-dialog) transition-all duration-500 ease-(--ease-emphasized) focus-within:max-w-120 motion-reduce:transition-none",
-        text || csv.attachment || voice.listening ? "max-w-120" : "max-w-96",
+        text || csv.attachment ? "max-w-120" : "max-w-96",
       )}
     >
       {csv.attachment || csv.error ? (
@@ -96,7 +93,7 @@ function Bar() {
             rows={1}
             maxLength={8000}
             aria-label={m.message()}
-            placeholder={voice.listening ? m.ask_listening() : m.ask_label()}
+            placeholder={m.ask_label()}
             value={draft}
             disabled={chat.isPending}
             onChange={(event) => setDraft(event.target.value)}
@@ -119,23 +116,6 @@ function Bar() {
           >
             <Plus aria-hidden />
           </IconButton>
-          {voice.supported ? (
-            <IconButton
-              type="button"
-              variant="transparent"
-              aria-label={m.ask_dictate()}
-              title={m.ask_dictate()}
-              aria-pressed={voice.listening}
-              onClick={() =>
-                voice.toggle((said) => setDraft([text, said.trim()].filter(Boolean).join(" ")))
-              }
-            >
-              <Mic
-                aria-hidden
-                className={cn(voice.listening && "animate-pulse text-destructive")}
-              />
-            </IconButton>
-          ) : null}
           {text || chat.isPending ? (
             <Button
               type="submit"

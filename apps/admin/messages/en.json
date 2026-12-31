@@ -5029,8 +5029,5 @@
   "pic_gift_now": "Added to the cart by itself",
   "offers_choose": "Choose",
   "offers_blank_hint": "No texts and colors yet. You set everything yourself.",
-  "ask_label": "Work with the assistant",
-  "ask_dictate": "Dictate",
-  "ask_listening": "Listening…",
-  "ask_no_microphone": "The browser does not allow the microphone for this page. You can allow it in the address bar."
+  "ask_label": "Work with the assistant"
 }

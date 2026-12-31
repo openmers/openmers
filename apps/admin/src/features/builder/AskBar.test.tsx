@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
@@ -40,29 +40,4 @@ it("asks the assistant about the open page, then gives way to the chat", async (
   const chat = await screen.findByRole("complementary", { name: "Chat" })
   await within(chat).findByText("Which wait?")
   await waitFor(() => expect(bar).not.toBeInTheDocument())
-})
-
-it("writes what is said after what was typed", async () => {
-  let heard: { onresult: (event: unknown) => void } | undefined
-  vi.stubGlobal(
-    "SpeechRecognition",
-    class {
-      onresult = () => {}
-      start() {
-        heard = this
-      }
-      stop() {}
-      abort() {}
-    },
-  )
-  const user = userEvent.setup()
-  mockApi(answers)
-  renderApp("/orders")
-  const box = within(
-    await screen.findByRole("form", { name: "Work with the assistant" }),
-  ).getByLabelText("Message")
-  await user.type(box, "Show")
-  await user.click(screen.getByRole("button", { name: "Dictate" }))
-  act(() => heard?.onresult({ results: [[{ transcript: "late " }], [{ transcript: "orders" }]] }))
-  expect(box).toHaveValue("Show late orders")
 })

@@ -70,7 +70,6 @@ export {
   Menu,
   MessageCircle,
   MessageSquareText,
-  Mic,
   Minus,
   Monitor,
   MousePointerClick,
