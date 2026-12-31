@@ -11,13 +11,16 @@ const { own } = Astro.locals
 ---
 
 <div class="flex flex-col gap-3 text-center">
-  <h2 data-offer-part="successHeading" data-won class="text-balance font-semibold text-2xl">{own(config.successHeading) || m.offer_thanks()}</h2>
+  <span data-won aria-hidden="true" class="mx-auto mb-1 grid size-16 place-items-center rounded-full bg-(--offer-accent) text-(--offer-accent-text) shadow-lg ring-8 ring-(--offer-accent)/15">
+    <svg viewBox="0 0 24 24" class="size-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8h16v-8M3 8h18v4H3zM12 8v12M12 8c-2 0-5-.7-5-3s4-2 5 3c1-5 5-5.3 5-3s-3 3-5 3z" /></svg>
+  </span>
+  <h2 data-offer-part="successHeading" data-won class="text-balance font-bold text-3xl tracking-tight">{own(config.successHeading) || m.offer_thanks()}</h2>
   <h2 data-lost hidden class="text-balance font-semibold text-2xl">{m.offer_no_luck()}</h2>
-  <p data-prize hidden class="font-medium text-lg"></p>
+  <p data-prize hidden class="font-semibold text-(--offer-accent) text-xl"></p>
   {config.successText && <p data-offer-part="successText" class="opacity-80">{own(config.successText)}</p>}
 </div>
 <div data-code hidden class="relative self-center overflow-hidden rounded-md">
-  <button type="button" data-copy="" data-offer-part="code" class="cursor-pointer rounded-md border border-current border-dashed px-6 py-4 font-mono font-semibold text-xl">
+  <button type="button" data-copy="" data-offer-part="code" class="cursor-pointer rounded-md border-(--offer-accent) border-2 border-dashed bg-(--offer-accent)/10 px-6 py-4 font-bold font-mono text-2xl">
     <span data-code-text></span>
     <span class="ms-2 font-normal font-sans text-sm">{m.offer_copy()}</span>
   </button>

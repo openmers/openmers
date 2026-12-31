@@ -1,6 +1,7 @@
 import {
   Badge,
   Button,
+  cn,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -32,8 +33,9 @@ export function ListField({
   root: Config
   onChange: (value: Config[]) => void
 }) {
-  const { label, row: singular, hint, fields, add, start, max, badges } = field
+  const { label, row: singular, hint, fields, add, start, max, badges, color } = field
   const [open, setOpen] = useState(0)
+  const accent = typeof root.accent === "string" ? root.accent : "var(--primary)"
   const put = (index: number, row: Config) =>
     onChange(value.map((item, other) => (other === index ? row : item)))
   function move(from: number, to: number) {
@@ -47,12 +49,18 @@ export function ListField({
       <legend className="sr-only">{label}</legend>
       {hint ? <Hint>{hint}</Hint> : null}
       {value.map((row, index) => {
+        const chip = color && { "--offer-accent": accent, background: color(index), color: "white" }
         const name = titleOf(row) || `${singular} ${index + 1}`
         return (
           <div
             // biome-ignore lint/suspicious/noArrayIndexKey: rows have no name of their own
             key={index}
-            className="flex flex-col rounded-(--radius-item) border"
+            className={cn(
+              "flex flex-col rounded-(--radius-item) border transition-colors",
+              open === index
+                ? "border-foreground/25 bg-card shadow-(--elevation-card)"
+                : "bg-muted/60 hover:bg-muted",
+            )}
           >
             <div className="flex items-center gap-2 p-1.5 ps-3">
               <button
@@ -65,9 +73,18 @@ export function ListField({
                   aria-hidden
                   className={`size-4 shrink-0 text-muted-foreground transition-transform ${open === index ? "" : "-rotate-90 rtl:rotate-90"}`}
                 />
+                <span
+                  aria-hidden
+                  style={chip}
+                  className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground text-xs tabular-nums"
+                >
+                  {index + 1}
+                </span>
                 <span className="truncate">{name}</span>
                 {badges?.(row, root).map((badge) => (
-                  <Badge key={badge}>{badge}</Badge>
+                  <Badge key={badge} color={badge.startsWith("-") ? "green" : "grey"}>
+                    {badge}
+                  </Badge>
                 ))}
               </button>
               <DropdownMenu>

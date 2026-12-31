@@ -62,7 +62,7 @@ export function FlowCard({
             {on ? text : (text ?? m.offers_off())}
           </p>
         ) : (
-          <ShopFrame url={url} width={1100} still />
+          <ShopFrame url={url} width={640} still />
         )}
       </div>
       <div className="flex h-5 shrink-0 items-center justify-between gap-2 text-muted-foreground text-xs">

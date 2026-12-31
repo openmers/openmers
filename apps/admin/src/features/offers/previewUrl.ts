@@ -17,12 +17,14 @@ function useSettled<T>(value: T, ms: number): T {
 export function usePreviewUrl({ offer, typed }: OfferDraft): (step?: string) => string {
   const shop = useShopUrl()
   const { kind, publicId, updatedAt } = offer
-  const config = useSettled(typed ? JSON.stringify(typed) : "", 500)
+  const config = useSettled(typed ? JSON.stringify(typed) : "", 250)
   return (step) => {
     const url = new URL(OFFER_LOOKS[kind].previewPath?.(publicId) ?? "/", shop)
     url.searchParams.set("om_pick", "1")
     url.searchParams.set("om_offer", publicId)
-    if (step) url.searchParams.set("om_step", step)
+    // every step of a pop-up is in the page already, so another one needs no new page
+    if (step && kind === "popup") url.hash = `om_step=${step}`
+    else if (step) url.searchParams.set("om_step", step)
     if (config) url.searchParams.set("om_config", config)
     // another address when it was saved, so the frame loads again
     url.searchParams.set("om_at", String(updatedAt))

@@ -16,9 +16,11 @@ type Props = {
   offer: OfferOf<"popup">
   products: OfferProduct[]
   cartPath: string
+  /** The wheel between the text and the form; otherwise it stands beside them. */
+  wheel: boolean
   privacyHref: string | null
 }
-const { offer, products, cartPath, privacyHref } = Astro.props
+const { offer, products, cartPath, wheel, privacyHref } = Astro.props
 const { config, id } = offer
 const { own } = Astro.locals
 const strong = "bg-(--offer-accent) text-(--offer-accent-text) hover:bg-(--offer-accent)/90"
@@ -26,11 +28,11 @@ const strong = "bg-(--offer-accent) text-(--offer-accent-text) hover:bg-(--offer
 
 <div class="flex flex-col gap-3 text-center">
   {config.badge && <Badge data-offer-part="badge" class="self-center bg-(--offer-accent) text-(--offer-accent-text)">{own(config.badge)}</Badge>}
-  <h2 id={`popup-${id}`} data-offer-part="heading" class="text-balance font-semibold text-2xl">{own(config.heading)}</h2>
+  <h2 id={`popup-${id}`} data-offer-part="heading" class="text-balance font-bold text-3xl tracking-tight">{own(config.heading)}</h2>
   {config.text && <p data-offer-part="text" class="text-pretty opacity-80">{own(config.text)}</p>}
   <div class="self-center text-xl"><Countdown offer={id} countdown={config.countdown} /></div>
 </div>
-{config.type === "wheel" && <PopupWheel prizes={config.prizes} />}
+{config.type === "wheel" && wheel && <PopupWheel prizes={config.prizes} />}
 {asksEmail(config.type) && (
   <form data-signup class="flex flex-col gap-3">
     {config.askName && (

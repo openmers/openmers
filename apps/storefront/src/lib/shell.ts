@@ -1,6 +1,7 @@
 import { type LegalLink, loadLegalPages } from "./legalPages"
 import { loadMenus, type Menus } from "./menus"
 import { loadOffers } from "./offers/loadOffers"
+import { previewedOffer } from "./offers/pageOffers"
 
 type Shell = Promise<[Menus, LegalLink[]]>
 
@@ -15,8 +16,9 @@ export function loadShell(request: Request, lang: string, defaultLang: string): 
   const key = `${lang}|${defaultLang}`
   const started = loads.get(request)
   if (started?.key === key) return started.shell
-  // on its way too; the layout waits for it
+  // on their way too; the layout waits for them
   void loadOffers(request)
+  void previewedOffer({ request, url: new URL(request.url) })
   const shell: Shell = Promise.all([
     loadMenus(request, lang),
     loadLegalPages(request, lang, defaultLang),

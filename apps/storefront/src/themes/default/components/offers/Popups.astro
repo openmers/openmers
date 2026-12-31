@@ -5,7 +5,7 @@ import Popup from "./Popup.astro"
 /** The pop-ups a page may open; at most one of them does. */
 type Props = {
   popups: OfferOf<"popup">[]
-  step: string | null
+  preview: boolean
   lang: string
   defaultLang: string
   privacyHref: string | null

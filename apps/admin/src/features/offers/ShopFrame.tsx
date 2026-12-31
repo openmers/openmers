@@ -1,6 +1,40 @@
-import { cn } from "@openmers/ui"
-import { type RefObject, useLayoutEffect, useRef, useState } from "react"
+import { cn, Skeleton } from "@openmers/ui"
+import {
+  type ComponentProps,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import { m } from "../../paraglide/messages.js"
+
+/** One page of the shop. Another `hash` goes to the page as it is, without loading it again. */
+function Page({
+  page,
+  hash,
+  frame,
+  ...rest
+}: { page: string; hash: string; frame?: RefObject<HTMLIFrameElement | null> } & Omit<
+  ComponentProps<"iframe">,
+  "ref" | "src"
+>) {
+  const own = useRef<HTMLIFrameElement>(null)
+  const [src] = useState(hash ? `${page}#${hash}` : page)
+  const at = useRef(hash)
+  useEffect(() => {
+    // oxlint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- the address belongs to the page inside the frame
+    if (at.current === hash) return
+    at.current = hash
+    // not a new `src`, which the browser's back button would stop at
+    own.current?.contentWindow?.location.replace(`${page}#${hash}`)
+  }, [page, hash])
+  useLayoutEffect(() => {
+    if (frame) frame.current = own.current
+  }, [frame])
+  // biome-ignore lint/a11y/useIframeTitle: named by whoever shows it
+  return <iframe ref={own} src={src} {...rest} />
+}
 
 /**
  * The shop as wide as `width` says, made smaller until it fits its box. A new address loads behind the
@@ -23,7 +57,8 @@ export function ShopFrame({
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [room, setRoom] = useState({ width: 0, height: 0 })
-  const [ready, setReady] = useState(url)
+  const [page = url, hash = ""] = url.split("#")
+  const [ready, setReady] = useState<string | null>(null)
   useLayoutEffect(() => {
     if (!box.current) return
     const watch = new ResizeObserver(([entry]) => {
@@ -42,18 +77,20 @@ export function ShopFrame({
   }
   return (
     <div ref={box} inert={still} className="relative size-full overflow-hidden bg-muted">
-      {(ready === url ? [url] : [ready, url]).map((address) => (
-        <iframe
+      {ready ? null : <Skeleton className="absolute inset-0 size-full rounded-none" />}
+      {(ready && ready !== page ? [ready, page] : [page]).map((address) => (
+        <Page
           key={address}
-          ref={address === ready ? frame : undefined}
+          page={address}
+          hash={hash}
+          frame={address === (ready ?? page) ? frame : undefined}
           title={still ? undefined : m.store_preview()}
           aria-hidden={still || address !== ready || undefined}
           loading={still ? "lazy" : undefined}
           tabIndex={still ? -1 : undefined}
-          src={address}
           style={size}
           onLoad={() => {
-            if (address === url) setReady(url)
+            if (address === page) setReady(page)
             onLoad?.()
           }}
           className={cn(

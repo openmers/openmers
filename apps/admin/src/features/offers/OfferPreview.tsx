@@ -13,7 +13,7 @@ import { ShopFrame } from "./ShopFrame"
 import type { OfferDraft } from "./useOfferDraft"
 
 const PICK_TYPES = ["openmers:pick"] as const
-const WIDTH = { desktop: 1024, mobile: null }
+const WIDTH = { desktop: 840, mobile: null }
 
 /**
  * The shop with the sales tool in it, live or not, with what is typed beside it. A part picked here
@@ -36,6 +36,7 @@ export function OfferPreview({
   const url = usePreviewUrl(draft)(step)
   const { origin } = new URL(url)
   const canAsk = usePermissions().can("agent:use")
+  const [loads, setLoads] = useState(0)
   const tell = (message: StoreMessage) =>
     sendStoreBridge(frame.current?.contentWindow, origin, message)
 
@@ -55,6 +56,13 @@ export function OfferPreview({
       ),
     [origin],
   )
+
+  // seen at once; the shop draws the rest a moment later
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new page hears it again
+  useEffect(() => {
+    // oxlint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- tells the page inside the frame
+    if (draft.typed) tell({ type: "openmers:offer", config: draft.typed })
+  }, [draft.typed, loads])
 
   function pick() {
     tell({ type: picking ? "openmers:pick:stop" : "openmers:pick:start" })
@@ -97,6 +105,7 @@ export function OfferPreview({
           width={WIDTH[device]}
           frame={frame}
           onLoad={() => {
+            setLoads((count) => count + 1)
             if (picking) tell({ type: "openmers:pick:start" })
           }}
         />

@@ -1,3 +1,5 @@
+import { showTyped } from "./offers/showTyped"
+
 const HIGHLIGHT_CLASSES = ["outline", "outline-2", "outline-offset-2", "outline-primary"]
 
 function escapeId(id: string): string {
@@ -135,9 +137,12 @@ export function installPicker(win: Window = window) {
     if (event.source !== win.parent) return
     const expectedOrigin = adminOriginFor(win)
     if (expectedOrigin && event.origin !== expectedOrigin) return
-    const data = event.data as { type?: unknown } | null
+    const data = event.data as { type?: unknown; config?: unknown } | null
     if (!data || typeof data !== "object") return
     if (data.type === "openmers:pick:start") start()
     else if (data.type === "openmers:pick:stop") stop()
+    else if (data.type === "openmers:offer" && offer && data.config) {
+      showTyped(doc, escapeId(offer), data.config)
+    }
   })
 }

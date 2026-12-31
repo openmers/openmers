@@ -18,7 +18,8 @@ function showSuccess(root: HTMLElement, rules: PopupRules, { prize, code, expire
   }
   const lost = prize !== null && !code
   for (const [selector, hidden] of [
-    ["[data-won]", lost],
+    ["h2[data-won]", lost],
+    ["span[data-won]", lost],
     ["[data-lost]", !lost],
     ["[data-code]", !code],
     ["[data-reveal]", !code],
@@ -69,7 +70,9 @@ function control(root: HTMLElement, rules: PopupRules, preview: boolean) {
     if (teaser) teaser.hidden = true
     if (reminder) reminder.hidden = true
     panel(root, step)
-    if (dialog.classList.contains("fixed")) dialog.show()
+    // opened in any other way it takes the focus, which belongs to the field the admin types in
+    if (preview) dialog.open = true
+    else if (dialog.classList.contains("fixed")) dialog.show()
     else dialog.showModal()
     if (step === "window") sendOfferEvent(id, "view")
   }
@@ -80,7 +83,7 @@ function control(root: HTMLElement, rules: PopupRules, preview: boolean) {
   dialog?.addEventListener("close", () => {
     remember({})
     if (!memory.done && !preview) sendOfferEvent(id, "close")
-    if (!memory.done && teaser) teaser.hidden = false
+    if (!memory.done && teaser && root.dataset.step !== "reminder") teaser.hidden = false
     remind()
   })
   root.addEventListener("click", (event) => {
@@ -198,13 +201,22 @@ export function runPopups(roots: HTMLElement[]): void {
 /** The step the admin looks at, with a made-up code. */
 function preview(root: HTMLElement, rules: PopupRules): void {
   const one = control(root, rules, true)
-  const { step } = root.dataset
   const lucky = rules.type === "wheel" ? 0 : null
   showSuccess(root, rules, { prize: lucky, code: "HI7KQ2MX9P4T", expiresAt: null })
-  if (step === "teaser" && one.teaser) one.teaser.hidden = false
-  else if (step === "reminder" && one.reminder) one.reminder.hidden = false
-  else {
-    one.open(step === "success" ? "success" : "window")
+  const dialog = root.querySelector("dialog")
+  const show = () => {
+    const step = new URLSearchParams(location.hash.slice(1)).get("om_step") ?? "window"
+    root.dataset.step = step
+    if (one.teaser) one.teaser.hidden = step !== "teaser"
+    if (one.reminder) one.reminder.hidden = step !== "reminder"
+    if (step !== "window" && step !== "success") {
+      dialog?.close()
+      return
+    }
+    if (dialog?.open) panel(root, step)
+    else one.open(step)
     if (step === "success") scratch(root)
   }
+  show()
+  addEventListener("hashchange", show)
 }

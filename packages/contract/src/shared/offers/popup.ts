@@ -26,6 +26,12 @@ const reward = {
   amount: z.number().int().min(1).default(1000).describe("For amount, in minor units."),
 }
 
+/** Color of a slice of the wheel: neighbors of the accent, dark enough for white letters on any of them. */
+export function sliceColor(index: number): string {
+  const turn = [0, 45, -45, 90, -90, 20, 65, -65][index % 8]
+  return `oklch(from var(--offer-accent) ${index % 2 === 0 ? 0.5 : 0.57} c calc(h + ${turn}))`
+}
+
 export const popupPrize = z.object({
   label: offerText(40).default("").describe("On the slice, such as 10% off or Next time."),
   ...reward,

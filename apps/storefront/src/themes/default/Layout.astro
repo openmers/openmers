@@ -166,7 +166,7 @@ const others = languages
     )}
     <Popups
       popups={offersOf(offers, "popup").filter(({ id }) => !pickEnabled || id === previewed?.id)}
-      step={previewed ? (Astro.url.searchParams.get("om_step") ?? "window") : null}
+      preview={previewed !== null}
       lang={lang}
       defaultLang={defaultLang}
       privacyHref={legalLinks.find(({ role }) => role === "privacy")?.href ?? null}

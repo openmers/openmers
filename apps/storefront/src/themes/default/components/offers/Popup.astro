@@ -5,18 +5,19 @@ import { buildPath } from "../../../../lib/routes"
 import { m } from "../../../../paraglide/messages.js"
 import BannerDecor from "./BannerDecor.astro"
 import PopupSuccess from "./PopupSuccess.astro"
+import PopupWheel from "./PopupWheel.astro"
 import PopupWindow from "./PopupWindow.astro"
 
 /** One pop-up with all its steps; `lib/offers/popup.ts` decides which one shows, and when. */
 type Props = {
   offer: OfferOf<"popup">
-  /** Step the admin looks at. */
-  step: string | null
+  /** Whether the admin looks at it. */
+  preview: boolean
   lang: string
   defaultLang: string
   privacyHref: string | null
 }
-const { offer, step, lang, defaultLang, privacyHref } = Astro.props
+const { offer, preview, lang, defaultLang, privacyHref } = Astro.props
 const { config, audience, id } = offer
 const { own } = Astro.locals
 const cartPath = buildPath({ lang, section: "cart" }, defaultLang)
@@ -46,12 +47,15 @@ const SIZE = { small: "max-w-sm", normal: "max-w-lg", large: "max-w-2xl" }
 const { image, imagePlace } = config
 const side = image && imagePlace === "side" && config.place !== "corner"
 const corner = config.place === "corner"
+const wheel = config.type === "wheel" && !corner && !side
+/** Without a background of its own the window takes a breath of the accent. */
+const plain = config.accent && !config.background && !(image && imagePlace === "back")
 const tab =
-  "fixed bottom-4 z-40 cursor-pointer rounded-full bg-(--offer-accent) px-4 py-2.5 font-medium text-(--offer-accent-text) text-sm shadow-lg"
+  "fixed bottom-4 z-40 cursor-pointer rounded-full bg-(--offer-accent) px-5 py-3 font-semibold text-(--offer-accent-text) shadow-xl"
 ---
 
-{(config.type !== "products" || products.length > 0 || step) && (
-  <div data-offer={id} data-popup={JSON.stringify(rules)} data-step={step ?? undefined} style={look}>
+{(config.type !== "products" || products.length > 0 || preview) && (
+  <div data-offer={id} data-popup={JSON.stringify(rules)} data-step={preview ? "window" : undefined} style={look}>
     {config.teaser && (
       <button type="button" data-teaser hidden data-offer-part="teaser" class:list={[tab, config.teaserSide === "start" ? "start-4" : "end-4"]}>
         {own(config.teaserText) || own(config.heading)}
@@ -65,12 +69,14 @@ const tab =
           ? "m-0 h-dvh max-h-none w-screen max-w-none"
           : corner
             ? "fixed start-auto top-auto end-4 bottom-4 z-40 m-0 w-[calc(100vw-2rem)] rounded-xl"
-            : "m-auto w-[calc(100vw-2rem)] rounded-xl",
-        config.place !== "full" && (corner ? "max-w-sm" : SIZE[config.size]),
+            : ["m-auto w-[calc(100vw-2rem)] rounded-xl", preview && "h-fit"],
+        preview && !corner && "peer fixed inset-0 z-50",
+        config.place !== "full" && (corner ? "max-w-sm" : (wheel ? "max-w-3xl" : SIZE[config.size])),
       ]}
       style={panel}
     >
       <div class:list={["relative isolate", config.place === "full" && "grid min-h-full place-items-center"]}>
+        {plain && <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-(--offer-accent)/20 via-(--offer-accent)/5 to-transparent" />}
         <BannerDecor decor={config.decor} />
         {image && imagePlace === "back" && (
           <img data-offer-part="image" src={image} alt="" class="absolute inset-0 -z-10 size-full object-cover opacity-30" />
@@ -80,12 +86,15 @@ const tab =
             <svg viewBox="0 0 24 24" aria-hidden="true" class="mx-auto size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         )}
-        <div class:list={["w-full", side && "sm:grid sm:grid-cols-2", config.place === "full" && "max-w-2xl"]}>
+        <div class:list={["w-full", side && "sm:grid sm:grid-cols-2", config.place === "full" && (wheel ? "max-w-4xl" : "max-w-2xl")]}>
           {image && imagePlace !== "back" && (
             <img data-offer-part="image" src={image} alt="" class:list={["w-full object-cover", side ? "h-40 sm:h-full" : "h-44"]} />
           )}
-          <div data-panel="window" class="flex flex-col justify-center gap-5 px-6 py-10">
-            <PopupWindow offer={offer} products={products} cartPath={cartPath} privacyHref={privacyHref} />
+          <div data-panel="window" class:list={["flex flex-col justify-center gap-5 px-6 py-10", wheel && "sm:grid sm:grid-cols-2 sm:items-center sm:gap-10 sm:px-10"]}>
+            {wheel && <PopupWheel prizes={config.prizes} />}
+            <div class="flex min-w-0 flex-col justify-center gap-5">
+              <PopupWindow offer={offer} products={products} cartPath={cartPath} wheel={!wheel} privacyHref={privacyHref} />
+            </div>
           </div>
           <div data-panel="success" hidden class="flex flex-col justify-center gap-5 px-6 py-10">
             <PopupSuccess offer={offer} />
@@ -93,6 +102,7 @@ const tab =
         </div>
       </div>
     </dialog>
+    {preview && !corner && <div aria-hidden="true" class="fixed inset-0 z-40 hidden bg-black/50 peer-open:block" />}
     {config.reminder && (
       <button type="button" data-reminder hidden data-offer-part="reminder" class:list={[tab, config.teaserSide === "start" ? "start-4" : "end-4"]}>
         {m.offer_your_code()}: <span data-reminder-code class="font-mono"></span>

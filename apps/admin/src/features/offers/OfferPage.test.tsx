@@ -156,9 +156,8 @@ it("shows the way through a pop-up, and the chosen step in the preview", async (
   expect(screen.getByRole("button", { name: "Save" })).toBeVisible()
   await user.click(screen.getByRole("button", { name: "Window" }))
   await user.click(screen.getByRole("button", { name: "Open After the sign-up" }))
-  const step = () =>
-    new URL(screen.getByTitle<HTMLIFrameElement>("Store preview").src).searchParams.get("om_step")
-  expect(step()).toBe("success")
+  const step = () => new URL(screen.getByTitle<HTMLIFrameElement>("Store preview").src).hash
+  expect(step()).toBe("#om_step=success")
   await user.click(screen.getByRole("button", { name: "Tell the assistant" }))
   expect($sideAsk.get().text).toBe('In the step "After the sign-up": ')
   await user.click(screen.getByRole("button", { name: /Back to the flow/ }))

@@ -9,6 +9,7 @@ import { primaryLocation } from "./lib/domainRedirect"
 import { errorAnswer } from "./lib/errorAnswer"
 import { localeOf, pageLang, requestLocale, t } from "./lib/i18n"
 import { localPath, marketCookieHeader, moveCart, pathInMarket, resolveMarket } from "./lib/market"
+import { inPreview } from "./lib/offers/pageOffers"
 import { pageOf } from "./lib/pageAddress"
 import {
   requestAddresses,
@@ -88,6 +89,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     )
     .catch(errorAnswer)
   for (const cookie of client.responseCookies ?? []) response.headers.append("set-cookie", cookie)
+  // the admin shows the same page in several small frames, and again in the editor
+  if (response.ok && inPreview(context)) {
+    response.headers.set("cache-control", "private, max-age=120")
+  }
   if (needsNoStore(request, response)) response.headers.set("cache-control", "private, no-store")
   applyBaseSecurityHeaders(request, response)
   response.headers.set("Content-Security-Policy", `frame-ancestors 'self' ${adminOrigin}`)

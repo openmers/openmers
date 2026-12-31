@@ -24,6 +24,8 @@ export type StoreElement = { selector: string; text: string; path: string }
 export type StoreMessage =
   | { type: "openmers:pick:start" }
   | { type: "openmers:pick:stop" }
+  /** Settings of a sales tool as they are typed. */
+  | { type: "openmers:offer"; config: Record<string, unknown> }
   | ({ type: "openmers:pick" } & StoreElement)
 
 export const EMBEDDED_PARAM = "embedded"
@@ -34,6 +36,7 @@ const isPath = (value: unknown): value is string =>
 const storeValidators: Record<StoreMessage["type"], (data: Record<string, unknown>) => boolean> = {
   "openmers:pick:start": () => true,
   "openmers:pick:stop": () => true,
+  "openmers:offer": (data) => typeof data.config === "object" && data.config !== null,
   "openmers:pick": (data) =>
     typeof data.selector === "string" &&
     data.selector.length > 0 &&

@@ -1,6 +1,7 @@
-import { asksEmail, type PopupKind } from "@openmers/contract/offers"
+import { asksEmail, type PopupKind, sliceColor } from "@openmers/contract/offers"
 import { Gift, Ticket } from "@openmers/ui/icons"
 import { m } from "../../../paraglide/messages.js"
+import { getLocale } from "../../../paraglide/runtime.js"
 import { type Config, is, type OfferField, type OfferFieldGroup, percentOff } from "./types"
 
 const asks = ({ type }: Config) => asksEmail(type as PopupKind)
@@ -8,6 +9,13 @@ const one = ({ type }: Config) => type === "signup" || type === "scratch"
 /** Something is won, so there is a code to set up. */
 const gives = (config: Config) =>
   config.type === "wheel" || (one(config) && config.reward !== "none")
+
+/** How often a slice comes, out of all that are drawn. */
+function chance({ weight }: Config, { prizes }: Config): string {
+  const all = (prizes as Config[]).reduce((sum, prize) => sum + Number(prize.weight), 0)
+  const share = all > 0 ? Number(weight) / all : 0
+  return share.toLocaleString(getLocale(), { style: "percent", maximumFractionDigits: 1 })
+}
 
 const REWARD: OfferField[] = [
   {
@@ -42,7 +50,11 @@ export const popupDiscount: OfferFieldGroup[] = [
         label: m.offers_prizes(),
         row: m.offers_slice(),
         hint: m.offers_prizes_hint(),
-        badges: (row) => [...percentOff(row, "reward"), `${m.offers_weight()}: ${row.weight}`],
+        badges: (row, root) => [
+          ...percentOff(row, "reward"),
+          `${m.offers_weight()}: ${chance(row, root)}`,
+        ],
+        color: sliceColor,
         add: m.offers_add_prize(),
         start: { label: "", reward: "percent", bp: 1000, amount: 1000, weight: 10 },
         max: 8,

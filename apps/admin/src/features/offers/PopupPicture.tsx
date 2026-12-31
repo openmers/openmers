@@ -1,17 +1,17 @@
-import type { PopupConfig } from "@openmers/contract/offers"
+import { type PopupConfig, sliceColor } from "@openmers/contract/offers"
 import { Gift } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 
-/** Slices of a drawn wheel, from the colors of the pop-up. */
-const wheel = (accent: string) =>
-  `repeating-conic-gradient(${accent} 0 45deg, color-mix(in srgb, ${accent} 25%, transparent) 45deg 90deg)`
+/** Slices of a drawn wheel, in the colors they have in the shop. */
+const WHEEL = `conic-gradient(${[0, 1, 2, 3, 4, 5].map((slice) => `${sliceColor(slice)} ${slice * 60}deg ${(slice + 1) * 60}deg`).join(", ")})`
 
 /** The window over a drawn shop. */
 export function PopupPicture({ config }: { config: PopupConfig }) {
   const { type, badge, heading, buttonLabel, background, color, accent, accentText, place } = config
-  const box = { background: background ?? undefined, color: color ?? undefined }
+  const tint = accent && `linear-gradient(color-mix(in srgb, ${accent} 20%, white), white 80%)`
+  const box = { background: background ?? tint ?? undefined, color: color ?? undefined }
   const strong = { background: accent ?? undefined, color: accentText ?? undefined }
-  const slices = { background: wheel(accent ?? "var(--primary)") }
+  const slices = { "--offer-accent": accent ?? "var(--primary)", background: WHEEL }
   const field = type === "signup" || type === "wheel" || type === "scratch"
   return (
     <span
@@ -22,7 +22,9 @@ export function PopupPicture({ config }: { config: PopupConfig }) {
         className="flex w-52 flex-col items-center gap-2 rounded-lg border bg-background p-3 text-center shadow-md"
         style={box}
       >
-        {type === "wheel" ? <span className="size-14 rounded-full" style={slices} /> : null}
+        {type === "wheel" ? (
+          <span className="size-14 rounded-full border-2 border-white shadow-sm" style={slices} />
+        ) : null}
         {type === "scratch" ? (
           <span className="grid h-10 w-full place-items-center rounded bg-current/15">
             <Gift className="size-4" />

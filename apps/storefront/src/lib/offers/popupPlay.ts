@@ -14,7 +14,8 @@ export async function spin(root: HTMLElement, slice: number): Promise<void> {
 export function scratch(root: HTMLElement): void {
   const canvas = root.querySelector<HTMLCanvasElement>("[data-scratch]")
   const paint = canvas?.getContext("2d")
-  if (!canvas || !paint) return
+  if (!canvas || !paint || canvas.dataset.scratch) return
+  canvas.dataset.scratch = "on"
   const button = root.querySelector<HTMLElement>("[data-reveal]")
   const reveal = () => {
     canvas.remove()

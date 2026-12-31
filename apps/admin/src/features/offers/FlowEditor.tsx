@@ -165,7 +165,7 @@ function FlowOverview({
                   {number}. {title}
                 </span>
                 <div className="h-72 overflow-hidden rounded-lg border">
-                  {text ? null : <ShopFrame url={urlOf(id)} width={1100} still />}
+                  {text ? null : <ShopFrame url={urlOf(id)} width={840} still />}
                 </div>
                 <button
                   type="button"

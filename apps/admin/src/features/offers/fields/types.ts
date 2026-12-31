@@ -41,6 +41,8 @@ export type OfferField =
       max: number
       /** What a closed row tells beside its name. */
       badges?: (row: Config, root: Config) => string[]
+      /** Color the row has in the shop. */
+      color?: (index: number) => string
     })
 
 /** The parts an editor is divided into. */

@@ -5,6 +5,8 @@ import { say, type Texts } from "./texts"
 type Look = Partial<z.input<typeof popupConfig>>
 type Template = {
   id: string
+  /** Dark enough for white letters. */
+  accent: string
   name: Texts
   heading: Texts
   text: Texts
@@ -21,6 +23,7 @@ const LUCK: Texts = ["Next time", "Bir dahaki sefere", "في المرة القا
 const TEMPLATES: readonly Template[] = [
   {
     id: "welcome",
+    accent: "#0f766e",
     name: ["Welcome discount", "Hoş geldin indirimi", "خصم ترحيبي"],
     heading: ["10% off your first order", "İlk siparişine %10 indirim", "خصم 10% على طلبك الأول"],
     text: [
@@ -39,6 +42,7 @@ const TEMPLATES: readonly Template[] = [
   },
   {
     id: "newsletter",
+    accent: "#1d4ed8",
     name: ["Newsletter", "E-bülten", "النشرة البريدية"],
     heading: ["Be the first to know", "İlk sen haberdar ol", "كن أول من يعلم"],
     text: [
@@ -51,6 +55,7 @@ const TEMPLATES: readonly Template[] = [
   },
   {
     id: "wheel",
+    accent: "#7c3aed",
     name: ["Wheel of fortune", "Çarkıfelek", "عجلة الحظ"],
     heading: ["Spin and win", "Çevir, kazan", "أدِر العجلة واربح"],
     text: [
@@ -63,8 +68,6 @@ const TEMPLATES: readonly Template[] = [
     make: (lang) => ({
       type: "wheel",
       size: "large",
-      accent: "#7c3aed",
-      accentText: "#ffffff",
       codePrefix: "WIN",
       codeDays: 7,
       prizes: [
@@ -79,6 +82,7 @@ const TEMPLATES: readonly Template[] = [
   },
   {
     id: "scratch",
+    accent: "#b45309",
     name: ["Scratch card", "Kazı kazan", "بطاقة الخدش"],
     heading: ["Scratch your discount free", "İndirimini kazı", "اخدش واكتشف خصمك"],
     text: [
@@ -87,10 +91,11 @@ const TEMPLATES: readonly Template[] = [
       "أدخل بريدك ثم اخدش البطاقة.",
     ],
     button: ["Get my card", "Kartımı al", "احصل على بطاقتي"],
-    make: () => ({ type: "scratch", accent: "#b45309", accentText: "#ffffff", codeDays: 7 }),
+    make: () => ({ type: "scratch", codeDays: 7 }),
   },
   {
     id: "added",
+    accent: "#15803d",
     name: ["After adding to the cart", "Sepete ekleyince öneri", "بعد الإضافة إلى السلة"],
     heading: ["Goes well with it", "Yanına yakışır", "يناسبه"],
     text: ["", "", ""],
@@ -98,6 +103,7 @@ const TEMPLATES: readonly Template[] = [
   },
   {
     id: "exit",
+    accent: "#be123c",
     name: ["Before they leave", "Çıkmadan önce", "قبل المغادرة"],
     heading: ["Wait, here is 10% off", "Dur, %10 indirimin var", "انتظر، لديك خصم 10%"],
     text: [
@@ -116,6 +122,7 @@ const TEMPLATES: readonly Template[] = [
   },
   {
     id: "quiz",
+    accent: "#6d28d9",
     name: ["Find the right one", "Doğru ürünü bul", "اعثر على المناسب"],
     heading: ["What are you looking for?", "Ne arıyorsun?", "عمّ تبحث؟"],
     text: ["We take you there.", "Seni oraya götürelim.", "سنأخذك إليه."],
@@ -130,6 +137,7 @@ const TEMPLATES: readonly Template[] = [
   },
   {
     id: "member",
+    accent: "#0e7490",
     name: ["Become a member", "Üye ol", "كن عضوًا"],
     heading: ["Members shop faster", "Üyeler daha hızlı alışveriş yapar", "الأعضاء يتسوقون أسرع"],
     text: [
@@ -143,6 +151,7 @@ const TEMPLATES: readonly Template[] = [
   },
   {
     id: "announcement",
+    accent: "#a21caf",
     name: ["Announcement", "Duyuru", "إعلان"],
     heading: ["The new season is here", "Yeni sezon geldi", "وصل الموسم الجديد"],
     text: ["Have a look before it is gone.", "Tükenmeden göz at.", "ألقِ نظرة قبل نفادها."],
@@ -151,6 +160,7 @@ const TEMPLATES: readonly Template[] = [
   },
   {
     id: "age",
+    accent: "#1f2937",
     name: ["Age question", "Yaş sorusu", "سؤال العمر"],
     heading: ["Are you old enough?", "Yaşın uygun mu?", "هل عمرك مناسب؟"],
     text: [
@@ -166,10 +176,12 @@ const TEMPLATES: readonly Template[] = [
 
 /** Ready pop-ups to start from. */
 export const popupTemplates = (lang: string) =>
-  TEMPLATES.map(({ id, name, heading, text, button, decline, make }) => ({
+  TEMPLATES.map(({ id, accent, name, heading, text, button, decline, make }) => ({
     id,
     name: say(lang, name),
     config: popupConfig.parse({
+      accent,
+      accentText: "#ffffff",
       heading: say(lang, heading),
       text: say(lang, text),
       ...(button ? { buttonLabel: say(lang, button) } : {}),
