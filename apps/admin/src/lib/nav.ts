@@ -101,6 +101,7 @@ const coreNavItems: NavItem[] = [
     icon: Megaphone,
     children: [
       { to: "/offers/banner", label: m.offers_banners(), permission: "promotions:read" },
+      { to: "/offers/bundle", label: m.offers_bundles(), permission: "promotions:read" },
       { to: "/offers/cart", label: m.offers_carts(), permission: "promotions:read" },
     ],
   },

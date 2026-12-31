@@ -7,6 +7,8 @@ const PARTS: Record<string, string> = {
   countdown: m.offers_part_countdown(),
   close: m.offers_part_close(),
   title: m.offers_title_field(),
+  heading: m.offers_title_field(),
+  price: m.price(),
   topText: m.offers_top_text(),
   progress: m.offers_rewards(),
   empty: m.offers_empty_text(),
@@ -23,5 +25,7 @@ const PARTS: Record<string, string> = {
 export function offerPart(selector: string): string | null {
   if (!selector.startsWith("[data-offer=")) return null
   const part = /\[data-offer-part="([^"]+)"\]/.exec(selector)?.[1]
+  const tier = /^tiers\.(\d+)$/.exec(part ?? "")?.[1]
+  if (tier) return m.offers_part_tier({ number: Number(tier) + 1 })
   return part ? (PARTS[part] ?? part) : m.offers_part_whole()
 }

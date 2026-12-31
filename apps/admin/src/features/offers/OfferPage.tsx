@@ -14,6 +14,7 @@ import { AudienceFields } from "./AudienceFields"
 import { ConfigFields } from "./ConfigFields"
 import { OFFER_FIELDS } from "./fields"
 import type { Offer, OfferPatch } from "./kinds"
+import { OFFER_LOOKS } from "./kinds"
 import { OfferActions } from "./OfferActions"
 import { OfferPreview } from "./OfferPreview"
 import { OfferStatus } from "./OfferStatus"
@@ -106,11 +107,13 @@ function OfferEditor({ offer }: { offer: Offer }) {
               </Container>
             </SettingsSection>
           ))}
-          <SettingsSection title={m.offers_where()}>
-            <Container className="flex flex-col gap-4">
-              <AudienceFields value={shown.audience} onSet={setAudience} />
-            </Container>
-          </SettingsSection>
+          {OFFER_LOOKS[kind].forAll ? null : (
+            <SettingsSection title={m.offers_where()}>
+              <Container className="flex flex-col gap-4">
+                <AudienceFields value={shown.audience} onSet={setAudience} />
+              </Container>
+            </SettingsSection>
+          )}
           <SettingsSection title={m.offers_when()}>
             <Container className="grid gap-3 sm:grid-cols-2">
               {date("startsAt", m.starts_at(), m.offers_starts_hint())}

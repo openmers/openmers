@@ -46,7 +46,8 @@ export const ADMIN_SCREENS: Readonly<Record<string, string>> = {
   "/message-templates/$templateId": "",
   "/message-templates/new": "",
   "/offers": "sales tools: banners and more, each with a live preview",
-  "/offers/$kind": "banner or cart (the cart that slides in)",
+  "/offers/$kind":
+    "banner, cart (the cart that slides in) or bundle (quantity offers, sets, mixes)",
   "/offers/$kind/$offerId": "",
   "/offers/$kind/new": "ready ones to start from",
   "/orders": "",

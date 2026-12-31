@@ -17,6 +17,7 @@ const timestamp = z.number().int().min(0).nullish()
 const RULES =
   "Condition codes: minAmount {amount, productIds?, variantIds?, collectionIds?} (counts only the products named, else the whole cart), containsProducts {productIds?, variantIds?, collectionIds?, minQuantity?}, customerGroup {groupIds}, company {companyIds}, personalized {required}, firstOrder {}, customers {customerIds}, shipsTo {countries: two-letter codes}. " +
   "Action codes: linePercent {bp, productIds?, variantIds?, collectionIds?} (percent off products, all when none is named), lineAmount {amount, productIds?, variantIds?, collectionIds?, oncePerOrder?} (off each unit, or once per order), orderAmount {amount}, shippingPercent {bp, maxFee?} (bp 10000 = free shipping; not when it costs more than maxFee), buyXGetY {buyQuantity | buyAmount, buyProductIds?, buyVariantIds?, buyCollectionIds?, getQuantity, getProductIds?, getVariantIds?, getCollectionIds?, bp | amount, maxUses?} (bp 10000 = free; amount off each unit got; maxUses per order). " +
+  "tieredPrice {tiers: [{quantity, bp | amount | price | free}], per: product | all, productIds?, variantIds?, collectionIds?, exceptProductIds?} (the more units, the better: amount off each, price for quantity units together, free = that many cheapest units), productSet {setProductIds, setQuantities, bp | amount | price} (products bought together). " +
   "bp is basis points (10% = 1000); amount is in minor units."
 const ruleSchema = z.object({
   code: z.string().trim().min(1).max(100).describe(RULES),
@@ -159,7 +160,15 @@ export const adminPromotionsList = adminProcedure("promotions:read")
 export const adminPromotionsGet = adminProcedure("promotions:read")
   .meta(agentTool({ risk: "read", summary: "Read one promotion with its rules and channels." }))
   .input(z.object({ publicId: publicIdSchema }))
-  .output(promotionDetailSchema)
+  .output(
+    promotionDetailSchema.extend({
+      offer: z
+        .object({ publicId: z.string(), kind: z.string(), name: z.string() })
+        .nullable()
+        .optional()
+        .describe("The sales tool that sets this promotion; change it there, not here."),
+    }),
+  )
 
 /** `admin.promotions.create`: linked to the caller's channel by default. */
 export const adminPromotionsCreate = adminProcedure("promotions:write")

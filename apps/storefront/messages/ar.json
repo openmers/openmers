@@ -624,5 +624,14 @@
   "offer_add": "أضف {name} إلى السلة",
   "offer_add_short": "أضف",
   "offer_choose": "اختر",
-  "offer_you_save": "توفيرك"
+  "offer_you_save": "توفيرك",
+  "offer_pieces": "{count} قطع",
+  "offer_piece": "القطعة {number}",
+  "offer_save_percent": "وفّر {percent}%",
+  "offer_each": "{price} للقطعة",
+  "offer_off_each": "خصم {price} على كل قطعة",
+  "offer_free_pieces": "{count} منها مجانًا",
+  "offer_free_shipping": "شحن مجاني",
+  "offer_add_set": "أضف الكل إلى السلة",
+  "offer_not_ready": "لا توجد منتجات في هذا العرض بعد."
 }

@@ -5,7 +5,6 @@ import { signInTo } from "../../../lib/nextPath"
 import type { CardModel, ProductModel } from "../../../lib/present"
 import { productGrid } from "../../../lib/productGrid"
 import { productPageJsonLd } from "../../../lib/productGroupJsonLd"
-import { quantityRuleText } from "../../../lib/quantityRule"
 import type { ReviewsModel } from "../../../lib/reviews"
 import { type Alternate, buildPath } from "../../../lib/routes"
 import { productEvent } from "../../../lib/shopEvents"
@@ -15,17 +14,14 @@ import type { WishlistToggleModel } from "../../../lib/wishlist"
 import { m } from "../../../paraglide/messages.js"
 import AppParts from "../components/AppParts.astro"
 import BackInStockForm from "../components/BackInStockForm.astro"
+import BuyBox from "../components/BuyBox.astro"
 import CustomFields from "../components/CustomFields.astro"
-import PersonalizationFields from "../components/PersonalizationFields.astro"
 import Price from "../components/Price.astro"
 import ProductCard from "../components/ProductCard.astro"
 import ProductGallery from "../components/ProductGallery.astro"
 import ReviewsSection from "../components/ReviewsSection.astro"
 import RichText from "../components/RichText.astro"
 import Alert from "../components/ui/Alert.astro"
-import Button from "../components/ui/Button.astro"
-import Input from "../components/ui/Input.astro"
-import Label from "../components/ui/Label.astro"
 import VariantPicker from "../components/VariantPicker.astro"
 import WishlistToggle from "../components/WishlistToggle.astro"
 import Layout from "../Layout.astro"
@@ -168,50 +164,13 @@ const breadcrumbLd = jsonLdScript(
           />
         )
       }
-      {
-        current?.inStock && (
-          <form
-            method="post"
-            action={cartPath}
-            enctype={
-              product.personalization?.fields.some((f) => f.type === "image")
-                ? "multipart/form-data"
-                : undefined
-            }
-            class="flex flex-col gap-3"
-          >
-            <input type="hidden" name="action" value="add" />
-            <input type="hidden" name="variant" value={current.id} />
-            {product.personalization && (
-              <PersonalizationFields fields={product.personalization.fields} suffix={current.id} />
-            )}
-            <div class="flex items-end gap-2">
-              <Label for="quantity" class="flex-col items-stretch gap-2">
-                {m.quantity()}
-                <Input
-                  id="quantity"
-                  name="quantity"
-                  type="number"
-                  min={current.quantityRule?.min ?? 1}
-                  step={current.quantityRule?.step ?? 1}
-                  max="9999"
-                  value={current.quantityRule?.min ?? 1}
-                  class="w-20"
-                />
-              </Label>
-              <Button
-                type="submit"
-                class="px-6"
-              >
-                {m.add_to_cart()}
-              </Button>
-            </div>
-            {current.quantityRule && (
-              <p class="text-sm text-muted-foreground">{quantityRuleText(current.quantityRule)}</p>
-            )}
-          </form>
-        )
-      }
+      <BuyBox
+        product={product}
+        current={current}
+        cartPath={cartPath}
+        lang={lang}
+        defaultLang={defaultLang}
+      />
       <AppParts
         place="product"
         lang={lang}

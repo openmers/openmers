@@ -8,6 +8,7 @@ import {
   getPromotion,
   listPromotionCodes,
   listPromotions,
+  offerOfPromotion,
   setPromotionChannels,
   updatePromotion,
 } from "@openmers/core"
@@ -27,6 +28,15 @@ const createCodes = fromContract(contract.admin.promotions.createCodes)
 const deleteCodes = fromContract(contract.admin.promotions.deleteCodes)
 const setChannels = fromContract(contract.admin.promotions.setChannels)
 
+/** What a sales tool sets would be undone by it at its next change, so it is changed there. */
+async function assertOwn(ctx: RpcEnv["Variables"]["rpc"]["ctx"], publicId: string) {
+  const offer = await offerOfPromotion(ctx, publicId)
+  if (!offer) return
+  throw new RpcError("INVALID_INPUT", {
+    message: `the sales tool "${offer.name}" (${offer.publicId}) sets this promotion; change it there`,
+  })
+}
+
 /** Admin promotions (`/rpc/admin/promotions/*`): thin handlers over `core`, scoped to the current channel. */
 export const promotionsRoutes = new Hono<RpcEnv>()
   .post("/list", list.guard, list.input, async (c) =>
@@ -37,7 +47,7 @@ export const promotionsRoutes = new Hono<RpcEnv>()
     await assertRecordAccess(c.var.rpc, contract.admin.promotions.get, "promotions", publicId)
     const promotion = await getPromotion(c.var.rpc.ctx, publicId)
     if (!promotion) throw new RpcError("NOT_FOUND", { message: "promotion not found" })
-    return c.json(promotion, 200)
+    return c.json({ ...promotion, offer: await offerOfPromotion(c.var.rpc.ctx, publicId) }, 200)
   })
   .post("/create", create.guard, create.input, async (c) => {
     const created = await createPromotion(c.var.rpc.ctx, c.req.valid("json"))
@@ -52,6 +62,7 @@ export const promotionsRoutes = new Hono<RpcEnv>()
       "promotions",
       input.publicId,
     )
+    await assertOwn(c.var.rpc.ctx, input.publicId)
     const updated = await updatePromotion(c.var.rpc.ctx, input)
     c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, ...updated }, 200)
@@ -71,6 +82,7 @@ export const promotionsRoutes = new Hono<RpcEnv>()
       "promotions",
       input.publicId,
     )
+    await assertOwn(c.var.rpc.ctx, input.publicId)
     const deleted = await deletePromotion(c.var.rpc.ctx, input)
     c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, ...deleted }, 200)

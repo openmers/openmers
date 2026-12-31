@@ -1,0 +1,106 @@
+---
+import { createShopApi } from "../../../../lib/api"
+import { formatPrice } from "../../../../lib/money"
+import { type BundleOffer, fitsCurrency } from "../../../../lib/offers/bundleView"
+import { loadOfferProducts } from "../../../../lib/offers/offerProducts"
+import { m } from "../../../../paraglide/messages.js"
+import Badge from "../ui/Badge.astro"
+import Button from "../ui/Button.astro"
+import Input from "../ui/Input.astro"
+import OfferForm from "./OfferForm.astro"
+
+/** Any of several products, counted together: the more, the better the price. */
+type Props = {
+  offer: BundleOffer
+  cartPath: string
+  shopCurrency: string
+  lang: string
+  defaultLang: string
+}
+const { offer, cartPath, shopCurrency, lang, defaultLang } = Astro.props
+const { own } = Astro.locals
+const { config } = offer
+const ofCollections = await Promise.all(
+  config.collections.slice(0, 3).map((collection) =>
+    createShopApi(lang)
+      .catalog.list({ collection, limit: 24 })
+      .then(
+        ({ items }) => items.map(({ product, slug }) => ({ id: product, slug })),
+        () => [],
+      ),
+  ),
+)
+const wanted = new Map([...offer.products, ...ofCollections.flat()].map((one) => [one.id, one]))
+for (const id of config.hiddenProducts) wanted.delete(id)
+const products = await loadOfferProducts([...wanted.values()].slice(0, 24), lang, defaultLang)
+const choices = products.flatMap((product) =>
+  product.personalization
+    ? []
+    : product.variants
+        .filter(({ inStock, price }) => inStock && price != null)
+        .map((variant) => ({
+          product,
+          variant,
+          name: product.variants.length > 1 ? `${product.title}, ${variant.label}` : product.title,
+          image: variant.images[0] ?? product.images[0],
+        })),
+)
+const currency = products[0]?.price.currency ?? shopCurrency
+const tiers = config.tiers
+  .map((tier, index) => ({ ...tier, index }))
+  .filter((tier) => tier.discount !== "none" || tier.shipping)
+  .filter((tier) => fitsCurrency(tier, currency, shopCurrency))
+const money = (amount: number) => formatPrice(amount, currency, lang)
+const gain = (tier: (typeof tiers)[number]) =>
+  own(tier.title) ||
+  {
+    percent: m.offer_save_percent({ percent: tier.bp / 100 }),
+    amount: m.offer_off_each({ price: money(tier.amount) }),
+    price: money(tier.price),
+    free: m.offer_free_pieces({ count: tier.free }),
+    none: m.offer_free_shipping(),
+  }[tier.discount]
+---
+
+{choices.length > 0 && (
+  <OfferForm offer={offer} cartPath={cartPath} framed>
+    <ol class="flex flex-wrap justify-center gap-2 text-sm">
+      {tiers.map((tier) => (
+        <li
+          data-offer-part={`tiers.${tier.index}`}
+          data-step={tier.quantity}
+          class="flex items-center gap-2 rounded-full border px-3 py-1 data-reached:border-(--offer-accent) data-reached:font-medium"
+        >
+          <span>{m.offer_pieces({ count: tier.quantity })}: {gain(tier)}</span>
+          {tier.badge && <Badge style={{ background: config.badgeColor ?? undefined, color: config.badgeTextColor ?? undefined }}>{own(tier.badge)}</Badge>}
+        </li>
+      ))}
+    </ol>
+    <ul data-offer-part="items" class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+      {choices.map(({ product, variant, name, image }) => (
+        <li class="flex items-center gap-3">
+          {image && <img src={image.src} srcset={image.srcset ?? undefined} sizes="3.5rem" alt="" loading="lazy" class="size-14 shrink-0 rounded-md bg-muted object-cover" />}
+          <div class="flex min-w-0 flex-1 flex-col text-sm">
+            <a href={product.href} class="truncate font-medium hover:underline">{name}</a>
+            <span class="text-muted-foreground">{variant.priceText}</span>
+          </div>
+          <Input type="number" name={`count-${variant.id}`} value="0" min="0" max="99" aria-label={`${m.quantity()}: ${name}`} class="w-16 text-center" />
+        </li>
+      ))}
+    </ul>
+    <Button type="submit" data-offer-part="button" style={{ background: config.accent ?? undefined, color: config.accentText ?? undefined }}>
+      {own(config.buttonLabel) || m.add_to_cart()}
+    </Button>
+  </OfferForm>
+)}
+<script>
+  // marks the steps that the chosen pieces reach
+  document.addEventListener("input", ({ target }) => {
+    if (!(target instanceof HTMLInputElement) || !target.name.startsWith("count-")) return
+    const counts = target.form?.querySelectorAll<HTMLInputElement>('input[name^="count-"]') ?? []
+    const sum = [...counts].reduce((total, { value }) => total + (Number(value) || 0), 0)
+    for (const step of target.form?.querySelectorAll<HTMLElement>("[data-step]") ?? []) {
+      step.toggleAttribute("data-reached", sum >= Number(step.dataset.step))
+    }
+  })
+</script>

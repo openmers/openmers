@@ -1,6 +1,16 @@
-import { Alert, Button, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
+import {
+  Alert,
+  Button,
+  buttonVariants,
+  Container,
+  Heading,
+  SkeletonCard,
+  Text,
+  toast,
+} from "@openmers/ui"
 import { Pencil, RefreshCw } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
@@ -29,7 +39,29 @@ export function PromotionEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.promotions.get.queryOptions({ input: { publicId: id } }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <SkeletonCard className="h-48" />
+  if (query.data.offer) return <OfOffer name={query.data.name} offer={query.data.offer} />
   return <EditForm key={query.data.publicId} promotion={query.data} />
+}
+
+/** A sales tool sets this one, so it is changed there. */
+function OfOffer({ name, offer }: { name: string; offer: NonNullable<PromotionDetail["offer"]> }) {
+  usePageTitle(name)
+  return (
+    <PageContainer>
+      <Container className="flex flex-col items-start gap-4">
+        <Heading level="h1">{name}</Heading>
+        <Text>{m.offers_sets_promotion({ name: offer.name })}</Text>
+        <Link
+          to="/offers/$kind/$offerId"
+          params={{ kind: offer.kind, offerId: offer.publicId }}
+          className={buttonVariants({ size: "small", variant: "secondary" })}
+        >
+          <Pencil aria-hidden />
+          {m.offers_open()}
+        </Link>
+      </Container>
+    </PageContainer>
+  )
 }
 
 /** Edits against `base`; `setChannels` runs only when the channel set changed. */

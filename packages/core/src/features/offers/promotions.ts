@@ -1,4 +1,9 @@
-import { OFFER_CONFIGS, type OfferConfig, type OfferKind } from "@openmers/contract"
+import {
+  type BundleTier,
+  OFFER_CONFIGS,
+  type OfferConfig,
+  type OfferKind,
+} from "@openmers/contract"
 import {
   createPromotion,
   deletePromotion,
@@ -26,6 +31,16 @@ const REWARDS = {
   amount: ({ amount }: { amount: number }) => ({ code: "orderAmount", args: { amount } }),
 }
 
+function tierDiscount(tier: BundleTier): Record<string, number> | null {
+  if (tier.discount === "none") return null
+  if (tier.discount === "percent") return { bp: tier.bp }
+  if (tier.discount === "free") return { free: tier.free }
+  return { [tier.discount]: tier[tier.discount] }
+}
+
+/** A set is one of each, so a free piece says nothing there. */
+const setDiscount = (tier: BundleTier) => (tier.discount === "free" ? null : tierDiscount(tier))
+
 const WANTED: { [K in OfferKind]?: (config: OfferConfig<K>, name: string) => WantedPromotion[] } = {
   cart: ({ basis, tiers }) =>
     tiers.map((tier) => ({
@@ -39,6 +54,50 @@ const WANTED: { [K in OfferKind]?: (config: OfferConfig<K>, name: string) => Wan
       // Two rewards off the order do not add up: the buyer gets the better one.
       combinesWith: tier.reward === "shipping" ? ["product", "order"] : ["product", "shipping"],
     })),
+  bundle: (config, name) => {
+    const called = config.discountName || config.heading || name
+    const { products, collections, hiddenProducts, tiers, items } = config
+    if (config.mode === "set") {
+      const [tier] = tiers
+      const off = tier && setDiscount(tier)
+      if (!off || items.length === 0) return []
+      const set = {
+        setProductIds: items.map(({ product }) => product),
+        setQuantities: items.map(({ quantity }) => quantity),
+      }
+      const actions = [{ code: "productSet", args: { ...set, ...off } }]
+      return [{ name: called, actions, combinesWith: ["product", "order", "shipping"] }]
+    }
+    // a mix without its products is not for the whole shop
+    if (config.mode === "mix" && products.length + collections.length === 0) return []
+    const filter = {
+      ...(products.length > 0 ? { productIds: products } : {}),
+      ...(collections.length > 0 ? { collectionIds: collections } : {}),
+    }
+    const steps = tiers.flatMap((tier) => {
+      const off = tierDiscount(tier)
+      return off ? [{ quantity: tier.quantity, ...off }] : []
+    })
+    const wanted: WantedPromotion[] = []
+    if (steps.length > 0) {
+      const except = hiddenProducts.length > 0 ? { exceptProductIds: hiddenProducts } : {}
+      const per = config.mode === "mix" ? "all" : "product"
+      const args = { ...filter, ...except, per, tiers: steps }
+      const actions = [{ code: "tieredPrice", args }]
+      wanted.push({ name: called, actions, combinesWith: ["order", "shipping"] })
+    }
+    const freeFrom = tiers.filter(({ shipping }) => shipping).map(({ quantity }) => quantity)
+    if (freeFrom.length > 0) {
+      const args = { ...filter, minQuantity: Math.min(...freeFrom) }
+      wanted.push({
+        name: called,
+        conditions: [{ code: "containsProducts", args }],
+        actions: [{ code: "shippingPercent", args: { bp: 10_000 } }],
+        combinesWith: ["product", "order"],
+      })
+    }
+    return wanted
+  },
 }
 
 export function wantedPromotions(

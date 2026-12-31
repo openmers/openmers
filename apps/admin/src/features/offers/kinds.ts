@@ -1,5 +1,5 @@
 import type { OfferAudience, OfferKind } from "@openmers/contract/offers"
-import { type LucideIcon, Megaphone, ShoppingCart } from "@openmers/ui/icons"
+import { Layers, type LucideIcon, Megaphone, ShoppingCart } from "@openmers/ui/icons"
 import type { rpc } from "../../lib/api"
 import { m } from "../../paraglide/messages.js"
 
@@ -15,8 +15,10 @@ type Look = {
   many: string
   hint: string
   icon: LucideIcon
-  /** Page of the shop the preview opens. */
-  previewPath: string
+  /** Page of the shop the preview opens; the front page unless it says another. */
+  previewPath?: (publicId: string) => string
+  /** Its discount is for every buyer, so there is nobody to choose. */
+  forAll?: boolean
   /** A strip needs less room to be seen. */
   low?: boolean
   /** What the assistant can be asked, to start with. */
@@ -30,7 +32,6 @@ export const OFFER_LOOKS: Record<OfferKind, Look> = {
     hint: m.offers_banner_hint(),
     icon: Megaphone,
     low: true,
-    previewPath: "/",
     asks: [
       m.offers_ask_colors(),
       m.offers_ask_season(),
@@ -43,8 +44,16 @@ export const OFFER_LOOKS: Record<OfferKind, Look> = {
     many: m.offers_carts(),
     hint: m.offers_cart_hint(),
     icon: ShoppingCart,
-    previewPath: "/",
     asks: [m.offers_ask_colors(), m.offers_ask_shipping(), m.offers_ask_suggest()],
+  },
+  bundle: {
+    title: m.offers_bundle(),
+    many: m.offers_bundles(),
+    hint: m.offers_bundle_hint(),
+    icon: Layers,
+    forAll: true,
+    previewPath: (publicId) => `/offer/${publicId}`,
+    asks: [m.offers_ask_colors(), m.offers_ask_bundle_best(), m.offers_ask_bundle_step()],
   },
 }
 

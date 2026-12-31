@@ -5,8 +5,9 @@ import { adminOrigin } from "../../lib/adminOrigin"
 import { getChannelInfo } from "../../lib/api"
 import { directionOf } from "../../lib/i18n"
 import { marketCookie, pageMarket } from "../../lib/market"
-import { loadOffers, offersOf, previewOffer } from "../../lib/offers/loadOffers"
-import { isShown, offerPage, visitorCountry } from "../../lib/offers/shownOffers"
+import { offersOf } from "../../lib/offers/loadOffers"
+import { inPreview, pageOffers } from "../../lib/offers/pageOffers"
+import { offerPage } from "../../lib/offers/shownOffers"
 import { previewLook } from "../../lib/previewLook"
 import { type Alternate, buildPath } from "../../lib/routes"
 import { loadShell } from "../../lib/shell"
@@ -46,9 +47,7 @@ type Props = {
   /** Without the top and the bottom of the shop: nothing leads away from a checkout. */
   bare?: boolean
 }
-const pickEnabled =
-  Astro.url.searchParams.get("om_pick") === "1" &&
-  Astro.request.headers.get("sec-fetch-dest") === "iframe"
+const pickEnabled = inPreview(Astro)
 const {
   title,
   lang = Astro.locals.lang,
@@ -68,22 +67,11 @@ const {
 const { t } = Astro.locals
 
 const [menus, legalLinks] = await loadShell(Astro.request, lang, defaultLang)
-const previewId = pickEnabled ? Astro.url.searchParams.get("om_offer") : null
-const previewed = previewId && !bare ? await previewOffer(previewId) : null
-const place = {
-  page: offerPage(event, canonicalPath === buildPath({ lang }, defaultLang)),
-  path: Astro.originPathname,
-  lang,
-  country: visitorCountry(Astro.request.headers),
-  now: Date.now(),
-}
-const offers = bare
-  ? []
-  : (await loadOffers(Astro.request)).filter(
-      (offer) => offer.kind !== previewed?.kind && isShown(offer, place),
-    )
-if (previewed) offers.push(previewed)
-const [cartOffer] = place.page === "cart" && !previewed ? [] : offersOf(offers, "cart")
+const kind = offerPage(event, canonicalPath === buildPath({ lang }, defaultLang))
+const { offers, previewed } = bare
+  ? { offers: [], previewed: null }
+  : await pageOffers(Astro, { kind, lang })
+const [cartOffer] = kind === "cart" && !previewed ? [] : offersOf(offers, "cart")
 const origin = siteOrigin(Astro.request)
 const info = await getChannelInfo().catch(() => null)
 const siteName = siteNameProp?.trim() || info?.name?.trim() || null

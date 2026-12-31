@@ -10,6 +10,7 @@ export function runCartDrawer(dialog: HTMLDialogElement): void {
   const body = dialog.querySelector<HTMLElement>("[data-drawer-body]")
   if (!body) return
 
+  const adds = (action: FormDataEntryValue | null) => action === "add" || action === "bundle"
   // not `form.action`: these forms have a field of that name
   const isCartForm = (form: HTMLFormElement) => form.getAttribute("action") === cartPath
 
@@ -52,7 +53,7 @@ export function runCartDrawer(dialog: HTMLDialogElement): void {
     if (!(form instanceof HTMLFormElement) || event.defaultPrevented || !isCartForm(form)) return
     const data = new FormData(form, event.submitter)
     const inside = dialog.contains(form)
-    if (!inside && (opensOnAdd === undefined || data.get("action") !== "add")) return
+    if (!inside && (opensOnAdd === undefined || !adds(data.get("action")))) return
     event.preventDefault()
     data.set("drawer", "1")
     const files = [...data.values()].some((value) => value instanceof File)

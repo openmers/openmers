@@ -1,11 +1,13 @@
 import { type OfferConfig, type OfferKind, parseOfferConfig } from "@openmers/contract/offers"
 import type { ReactNode } from "react"
 import { BannerPicture } from "./BannerPicture"
+import { BundlePicture } from "./BundlePicture"
 import { CartPicture } from "./CartPicture"
 
 const PICTURES: { [K in OfferKind]: (config: OfferConfig<K>) => ReactNode } = {
   banner: (config) => <BannerPicture config={config} />,
   cart: (config) => <CartPicture config={config} />,
+  bundle: (config) => <BundlePicture config={config} />,
 }
 
 /** A drawing of a ready sales tool, so it is known at a glance. */

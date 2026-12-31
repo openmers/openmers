@@ -18,6 +18,7 @@
     "./messageBlocks": "./src/shared/messageBlocks.ts",
     "./countries": "./src/shared/countries.ts",
     "./offers": "./src/shared/offers/index.ts",
+    "./bundlePrice": "./src/shared/offers/bundlePrice.ts",
     "./shortAddress": "./src/shared/shortAddress.ts",
     "./slug": "./src/shared/slug.ts",
     "./telegramFields": "./src/shared/telegramFields.ts",

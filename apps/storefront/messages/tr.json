@@ -559,5 +559,14 @@
   "offer_add": "{name} ürününü sepete ekle",
   "offer_add_short": "Ekle",
   "offer_choose": "Seç",
-  "offer_you_save": "Kazancın"
+  "offer_you_save": "Kazancın",
+  "offer_pieces": "{count} adet",
+  "offer_piece": "{number}. ürün",
+  "offer_save_percent": "%{percent} indirim",
+  "offer_each": "Tanesi {price}",
+  "offer_off_each": "Tanesinde {price} indirim",
+  "offer_free_pieces": "{count} tanesi bedava",
+  "offer_free_shipping": "Ücretsiz kargo",
+  "offer_add_set": "Hepsini sepete ekle",
+  "offer_not_ready": "Bu teklifte henüz gösterilecek ürün yok."
 }

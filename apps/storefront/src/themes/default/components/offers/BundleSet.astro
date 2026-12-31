@@ -1,0 +1,72 @@
+---
+import { type BundleOffer, setPrice } from "../../../../lib/offers/bundleView"
+import { loadOfferProducts } from "../../../../lib/offers/offerProducts"
+import { m } from "../../../../paraglide/messages.js"
+import Button from "../ui/Button.astro"
+import NativeSelect from "../ui/NativeSelect.astro"
+import OfferForm from "./OfferForm.astro"
+
+/** Products that cost less together, added with one press. */
+type Props = {
+  offer: BundleOffer
+  cartPath: string
+  shopCurrency: string
+  lang: string
+  defaultLang: string
+}
+const { offer, cartPath, shopCurrency, lang, defaultLang } = Astro.props
+const { own } = Astro.locals
+const { config } = offer
+const products = await loadOfferProducts(offer.products, lang, defaultLang)
+const set = setPrice(config, products, shopCurrency, lang)
+---
+
+{set && (
+  <OfferForm offer={offer} cartPath={cartPath} framed>
+    <ul data-offer-part="items" data-set={JSON.stringify({ tier: set.tier, currency: set.currency })} class="flex flex-col gap-3">
+      {set.parts.map(({ product, quantity, variants, priceText }) => (
+        <li class="flex items-center gap-3">
+          {product.images[0] && (
+            <img src={product.images[0].src} srcset={product.images[0].srcset ?? undefined} sizes="4rem" alt="" class="size-16 shrink-0 rounded-md bg-muted object-cover" />
+          )}
+          <div class="flex min-w-0 flex-1 flex-col gap-1 text-sm">
+            <a href={product.href} class="font-medium hover:underline">
+              {quantity > 1 && `${quantity} × `}{product.title}
+            </a>
+            {variants.length > 1 ? (
+              <NativeSelect name="unit" aria-label={`${m.options()}: ${product.title}`}>
+                {variants.map((variant) => <option value={variant.id} data-price={variant.price}>{variant.label} · {variant.priceText}</option>)}
+              </NativeSelect>
+            ) : (
+              <input type="hidden" name="unit" value={variants[0]?.id} data-price={variants[0]?.price} />
+            )}
+            <input type="hidden" name="unit-quantity" value={quantity} />
+          </div>
+          <span data-part-price class="shrink-0 text-sm">{priceText}</span>
+        </li>
+      ))}
+    </ul>
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+      <div data-offer-part="price" class="flex flex-col">
+        <span class="flex items-baseline gap-2">
+          <span data-set-price class="font-semibold text-lg">{set.priceText}</span>
+          {set.wasText && <s data-set-was class="text-muted-foreground text-sm">{set.wasText}</s>}
+        </span>
+        {set.savedText && <span class="text-sm">{m.offer_you_save()}: <span data-set-saved>{set.savedText}</span></span>}
+      </div>
+      <Button
+        type="submit"
+        data-offer-part="button"
+        style={{ background: config.accent ?? undefined, color: config.accentText ?? undefined }}
+      >
+        {own(config.buttonLabel) || m.offer_add_set()}
+      </Button>
+    </div>
+  </OfferForm>
+)}
+<script>
+  import { priceSet } from "../../../../lib/offers/setPrices"
+  for (const list of document.querySelectorAll<HTMLElement>("[data-set]")) {
+    list.addEventListener("change", () => priceSet(list))
+  }
+</script>

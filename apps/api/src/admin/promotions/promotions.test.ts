@@ -128,4 +128,30 @@ describe("admin promotion endpoints", () => {
       404,
     )
   })
+
+  it("leaves the promotions of a sales tool to that tool", async () => {
+    const h = await harness()
+    const { promotions, offers } = rpcTestClient(h.app, HOST, await setupAndLogin(h)).admin
+    const tiers = [{ quantity: 2, discount: "percent", bp: 1000 }]
+    const made = await offers.create.$post({
+      json: { kind: "bundle", name: "Buy more", config: { tiers } },
+    })
+    const offer = (await made.json()) as { publicId: string }
+    expect((await offers.publish.$post({ json: { publicId: offer.publicId } })).status).toBe(200)
+    const { items } = (await (await promotions.list.$post({ json: {} })).json()) as {
+      items: { publicId: string; version: number }[]
+    }
+    const [promotion] = items
+    if (!promotion) throw new Error("no promotion")
+    const { publicId, version } = promotion
+    const got = await promotions.get.$post({ json: { publicId } })
+    expect(await got.json()).toMatchObject({
+      actions: [{ code: "tieredPrice" }],
+      offer: { publicId: offer.publicId, kind: "bundle" },
+    })
+    const patch = { enabled: false }
+    const update = await promotions.update.$post({ json: { publicId, version, patch } })
+    expect(update.status).toBe(400)
+    expect((await promotions.delete.$post({ json: { publicId } })).status).toBe(400)
+  })
 })

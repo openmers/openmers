@@ -1,0 +1,44 @@
+---
+import type { OfferOf } from "../../../../lib/offers/loadOffers"
+import Countdown from "./Countdown.astro"
+
+/** Form of a sales tool that puts several items into the cart, under its heading and countdown. */
+type Props = {
+  offer: OfferOf<"bundle">
+  cartPath: string
+  /** Framed when it stands beside the form of the product. */
+  framed?: boolean
+  class?: string
+}
+const { offer, cartPath, framed = false, class: own } = Astro.props
+const { heading, countdown, background, accent } = offer.config
+const { own: text } = Astro.locals
+const DEVICE = { all: "", desktop: "max-md:hidden", mobile: "md:hidden" }
+---
+
+<form
+  method="post"
+  action={cartPath}
+  data-offer={offer.id}
+  data-offer-form
+  class:list={["flex flex-col gap-4", framed && "rounded-lg border p-4", DEVICE[offer.audience.device], own]}
+  style={{
+    background: framed ? (background ?? undefined) : undefined,
+    "--offer-accent": accent ?? "var(--primary)",
+  }}
+>
+  <input type="hidden" name="action" value="bundle" />
+  {(heading || countdown.kind !== "none") && (
+    <div class="flex items-center gap-3">
+      <span class="h-px flex-1 bg-border"></span>
+      {heading && <h2 data-offer-part="heading" class="font-semibold text-base">{text(heading)}</h2>}
+      <Countdown offer={offer.id} countdown={countdown} />
+      <span class="h-px flex-1 bg-border"></span>
+    </div>
+  )}
+  <slot />
+</form>
+<script>
+  import { trackForm } from "../../../../lib/offers/trackForm"
+  for (const form of document.querySelectorAll<HTMLFormElement>("[data-offer-form]")) trackForm(form)
+</script>

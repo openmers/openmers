@@ -1,0 +1,49 @@
+---
+import { createShopApi, getChannelInfo } from "../../../lib/api"
+import { loadOffers, offersOf } from "../../../lib/offers/loadOffers"
+import { offerProductPath } from "../../../lib/offers/offerProductPath"
+import { previewedOffer } from "../../../lib/offers/pageOffers"
+import { isShown, visitorCountry } from "../../../lib/offers/shownOffers"
+import { buildPath } from "../../../lib/routes"
+import { m } from "../../../paraglide/messages.js"
+import BundleOffer from "../../../themes/default/components/offers/BundleOffer.astro"
+import Alert from "../../../themes/default/components/ui/Alert.astro"
+import Layout from "../../../themes/default/Layout.astro"
+
+/** Page of its own for a set or a mix; more of one product is offered on the page of that product. */
+const { lang, defaultLang } = Astro.locals
+const previewed = await previewedOffer(Astro)
+const place = {
+  page: "other",
+  path: Astro.originPathname,
+  lang,
+  country: visitorCountry(Astro.request.headers),
+  now: Date.now(),
+} as const
+const live = (await loadOffers(Astro.request)).filter(
+  (offer) => offer.id === Astro.params.id && isShown(offer, place),
+)
+const [offer] = offersOf(previewed ? [previewed] : live, "bundle")
+if (!offer) return new Response(null, { status: 404 })
+if (offer.config.mode === "quantity") {
+  const path = await offerProductPath(offer, createShopApi(lang), lang, defaultLang)
+  if (path) return Astro.redirect(`${path}${Astro.url.search}`, 302)
+}
+const { currency: shopCurrency = "USD" } = await getChannelInfo()
+const title = Astro.locals.own(offer.config.heading) || m.in_this_set()
+---
+
+<Layout title={title} canonicalPath={buildPath({ lang }, defaultLang)} robots="noindex">
+  <div class="mx-auto flex max-w-2xl flex-col gap-4">
+    {offer.config.mode !== "quantity" && (
+      <BundleOffer
+        offer={offer}
+        cartPath={buildPath({ lang, section: "cart" }, defaultLang)}
+        shopCurrency={shopCurrency}
+        lang={lang}
+        defaultLang={defaultLang}
+      />
+    )}
+    {previewed && <Alert class="[form~&]:hidden">{m.offer_not_ready()}</Alert>}
+  </div>
+</Layout>

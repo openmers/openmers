@@ -6,7 +6,7 @@ sidebar:
 ---
 
 ```ts
-import { findShopOffer } from "@openmers/core"
+import { offerOfPromotion } from "@openmers/core"
 ```
 
 ## Functions
@@ -64,6 +64,18 @@ What the shop may show now or within ten minutes, so an answer kept that long mi
 
 ```ts
 function listShopOffers(ctx: ShopCtx, now: number): Promise<ShopOffer[]>;
+```
+
+### offerOfPromotion
+
+The sales tool a promotion belongs to, which sets it; `null` for one a person made.
+
+```ts
+function offerOfPromotion(ctx: OfferCtx, promotion: string): Promise<{
+  publicId: string;
+  kind: string;
+  name: string;
+} | null>;
 ```
 
 ### pauseOffer

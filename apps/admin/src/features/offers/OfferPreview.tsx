@@ -22,7 +22,7 @@ export function OfferPreview({ offer }: { offer: Offer }) {
   const { origin } = new URL(shop)
   const canAsk = usePermissions().can("agent:use")
   const { previewPath, asks, low } = OFFER_LOOKS[offer.kind]
-  const url = new URL(previewPath, shop)
+  const url = new URL(previewPath?.(offer.publicId) ?? "/", shop)
   url.searchParams.set("om_pick", "1")
   url.searchParams.set("om_offer", offer.publicId)
   const tell = (message: StoreMessage) =>

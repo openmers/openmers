@@ -1,0 +1,54 @@
+---
+import type { ProductModel, VariantModel } from "../../../lib/present"
+import { quantityRuleText } from "../../../lib/quantityRule"
+import { m } from "../../../paraglide/messages.js"
+import PersonalizationFields from "./PersonalizationFields.astro"
+import Button from "./ui/Button.astro"
+import Input from "./ui/Input.astro"
+import Label from "./ui/Label.astro"
+
+/** How many, what to write on it, and the button. */
+type Props = { product: ProductModel; current: VariantModel; cartPath: string }
+const { product, current, cartPath } = Astro.props
+---
+
+<form
+  method="post"
+  action={cartPath}
+  enctype={
+    product.personalization?.fields.some((f) => f.type === "image")
+      ? "multipart/form-data"
+      : undefined
+  }
+  class="flex flex-col gap-3"
+>
+  <input type="hidden" name="action" value="add" />
+  <input type="hidden" name="variant" value={current.id} />
+  {product.personalization && (
+    <PersonalizationFields fields={product.personalization.fields} suffix={current.id} />
+  )}
+  <div class="flex items-end gap-2">
+    <Label for="quantity" class="flex-col items-stretch gap-2">
+      {m.quantity()}
+      <Input
+        id="quantity"
+        name="quantity"
+        type="number"
+        min={current.quantityRule?.min ?? 1}
+        step={current.quantityRule?.step ?? 1}
+        max="9999"
+        value={current.quantityRule?.min ?? 1}
+        class="w-20"
+      />
+    </Label>
+    <Button
+      type="submit"
+      class="px-6"
+    >
+      {m.add_to_cart()}
+    </Button>
+  </div>
+  {current.quantityRule && (
+    <p class="text-sm text-muted-foreground">{quantityRuleText(current.quantityRule)}</p>
+  )}
+</form>

@@ -1,0 +1,94 @@
+---
+import type { BundleOffer, TierModel } from "../../../../lib/offers/bundleView"
+import type { ProductModel, VariantModel } from "../../../../lib/present"
+import { m } from "../../../../paraglide/messages.js"
+import Badge from "../ui/Badge.astro"
+import Button from "../ui/Button.astro"
+import NativeSelect from "../ui/NativeSelect.astro"
+import OfferForm from "./OfferForm.astro"
+
+/** Choices of how many to buy, in place of the quantity field of the product page. */
+type Props = {
+  offer: BundleOffer
+  rows: TierModel[]
+  product: ProductModel
+  current: VariantModel
+  cartPath: string
+}
+const { offer, rows, product, current, cartPath } = Astro.props
+const { own } = Astro.locals
+const { config } = offer
+const grid = config.layout === "grid"
+const choices = product.variants.filter(({ inStock }) => inStock)
+const picks = config.chooseVariants && choices.length > 1
+const badge = {
+  background: config.badgeColor ?? "var(--offer-accent)",
+  color: config.badgeTextColor ?? "var(--primary-foreground)",
+}
+---
+
+<OfferForm offer={offer} cartPath={cartPath}>
+  <input type="hidden" name="variant" value={current.id} />
+  <div role="radiogroup" aria-label={own(config.heading) || m.quantity()} class:list={["gap-4", grid ? "grid grid-cols-2" : "flex flex-col"]}>
+    {rows.map(({ tier, index, priceText, wasText, eachText, savedPercent, selected }) => {
+      const pieces = picks && tier.quantity > 1 && tier.quantity <= 10 ? tier.quantity : 0
+      return (
+        <div
+          data-offer-part={`tiers.${index}`}
+          class="group relative rounded-lg border-2 border-border p-4 has-[input:checked]:border-(--offer-accent)"
+          style={{ background: config.background ?? undefined }}
+        >
+          {tier.badge && (
+            <Badge class="absolute end-3 -top-3" style={badge}>{own(tier.badge)}</Badge>
+          )}
+          <label class:list={["flex cursor-pointer gap-3", grid ? "flex-col items-center text-center" : "items-center"]}>
+            <input type="radio" name="tier" value={String(index)} checked={selected} class="size-4 shrink-0 accent-(--offer-accent)" />
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class:list={["flex flex-wrap items-center gap-2 font-medium", grid && "justify-center"]}>
+                {own(tier.title) || m.offer_pieces({ count: tier.quantity })}
+                {savedPercent > 0 && (
+                  <span class="rounded border border-(--offer-accent) px-1.5 text-xs">
+                    {m.offer_save_percent({ percent: savedPercent })}
+                  </span>
+                )}
+              </span>
+              {tier.subtitle && <span class="text-muted-foreground text-sm">{own(tier.subtitle)}</span>}
+              {config.showEach && tier.quantity > 1 && (
+                <span class="text-muted-foreground text-sm">{m.offer_each({ price: eachText })}</span>
+              )}
+            </span>
+            <span class:list={["flex shrink-0 flex-col", !grid && "items-end"]}>
+              <span class="font-semibold">{priceText}</span>
+              {wasText && <s class="text-muted-foreground text-sm">{wasText}</s>}
+            </span>
+          </label>
+          <input type="hidden" name={`quantity-${index}`} value={tier.quantity} />
+          {pieces > 0 && (
+            <fieldset disabled={!selected} data-units class="mt-3 hidden flex-wrap gap-2 group-has-[input:checked]:flex">
+              <legend class="sr-only">{m.options()}</legend>
+              {Array.from({ length: pieces }, (_, piece) => (
+                <NativeSelect class="min-w-32 flex-1" name={`unit-${index}`} aria-label={m.offer_piece({ number: piece + 1 })}>
+                  {choices.map((variant) => (
+                    <option value={variant.id} selected={variant.id === current.id}>{variant.label}</option>
+                  ))}
+                </NativeSelect>
+              ))}
+            </fieldset>
+          )}
+        </div>
+      )
+    })}
+  </div>
+  <Button type="submit" size="lg" data-offer-part="button" style={{ background: config.accent ?? undefined, color: config.accentText ?? undefined }}>
+    {own(config.buttonLabel) || m.add_to_cart()}
+  </Button>
+</OfferForm>
+<script>
+  // the pieces of a choice that is not taken are not sent
+  document.addEventListener("change", ({ target }) => {
+    if (!(target instanceof HTMLInputElement) || target.name !== "tier") return
+    for (const units of target.form?.querySelectorAll<HTMLFieldSetElement>("[data-units]") ?? []) {
+      units.disabled = !units.parentElement?.querySelector("input:checked")
+    }
+  })
+</script>

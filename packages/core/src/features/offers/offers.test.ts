@@ -144,4 +144,24 @@ describeOnTargets("offers", (getDb) => {
     await deleteOffer(ctx, publicId)
     expect(await rules()).toEqual([])
   })
+
+  it("prices bundles through promotions, each kind its own way", async () => {
+    const { ctx } = await setup()
+    const rules = async (config: Record<string, unknown>) => {
+      const { publicId } = await createOffer(ctx, { kind: "bundle", name: "Bundle", config })
+      await publishOffer(ctx, publicId)
+      const { items } = await listPromotions(ctx, {})
+      await deleteOffer(ctx, publicId)
+      return items.map(({ name, actionCodes }) => [name, ...actionCodes]).sort()
+    }
+    const off = { discount: "percent", bp: 1000 }
+    const tiers = [{ quantity: 1 }, { quantity: 2, ...off }, { quantity: 3, shipping: true }]
+    expect(await rules({ heading: "Buy more", tiers })).toEqual([
+      ["Buy more", "shippingPercent"],
+      ["Buy more", "tieredPrice"],
+    ])
+    // neither has products yet, so nothing is given
+    expect(await rules({ mode: "set", tiers: [off] })).toEqual([])
+    expect(await rules({ mode: "mix", tiers })).toEqual([])
+  })
 })

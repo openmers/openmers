@@ -2189,7 +2189,8 @@
                   "type": "string",
                   "enum": [
                     "banner",
-                    "cart"
+                    "cart",
+                    "bundle"
                   ]
                 },
                 "startsAt": {

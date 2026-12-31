@@ -604,5 +604,14 @@
   "offer_add": "Add {name} to the cart",
   "offer_add_short": "Add",
   "offer_choose": "Choose",
-  "offer_you_save": "You save"
+  "offer_you_save": "You save",
+  "offer_pieces": "{count} pcs",
+  "offer_piece": "Piece {number}",
+  "offer_save_percent": "Save {percent}%",
+  "offer_each": "{price} each",
+  "offer_off_each": "{price} off each",
+  "offer_free_pieces": "{count} of them free",
+  "offer_free_shipping": "Free shipping",
+  "offer_add_set": "Add all to cart",
+  "offer_not_ready": "This offer has no products to show yet."
 }

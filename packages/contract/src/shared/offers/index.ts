@@ -1,10 +1,14 @@
 import type { z } from "zod"
 import { bannerConfig } from "./banner"
 import { bannerTemplates } from "./bannerTemplates"
+import { bundleConfig } from "./bundle"
+import { bundleTemplates } from "./bundleTemplates"
 import { cartConfig } from "./cart"
 import { cartTemplates } from "./cartTemplates"
 
 export * from "./banner"
+export * from "./bundle"
+export * from "./bundlePrice"
 export * from "./cart"
 export * from "./fields"
 
@@ -12,6 +16,7 @@ export * from "./fields"
 export const OFFER_CONFIGS = {
   banner: bannerConfig,
   cart: cartConfig,
+  bundle: bundleConfig,
 } as const
 
 export type OfferKind = keyof typeof OFFER_CONFIGS
@@ -31,6 +36,7 @@ export const OFFER_TEMPLATES: {
 } = {
   banner: bannerTemplates,
   cart: cartTemplates,
+  bundle: bundleTemplates,
 }
 
 /** The texts of each kind that visitors read, so they can be translated. */
@@ -47,11 +53,18 @@ const TEXTS: { [K in OfferKind]: (config: OfferConfig<K>) => string[] } = {
     config.checkoutLabel,
     config.emptyText,
   ],
+  bundle: ({ heading, buttonLabel, tiers }) => [
+    heading,
+    buttonLabel,
+    ...tiers.flatMap(({ title, subtitle, badge }) => [title, subtitle, badge]),
+  ],
 }
 
 /** Products each kind shows, by public id. */
 const PRODUCTS: { [K in OfferKind]?: (config: OfferConfig<K>) => string[] } = {
   cart: ({ suggestions }) => suggestions,
+  bundle: ({ mode, products, items }) =>
+    mode === "set" ? items.map(({ product }) => product) : products.slice(0, 24),
 }
 
 function read<T>(

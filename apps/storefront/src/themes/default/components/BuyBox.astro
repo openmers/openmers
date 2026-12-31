@@ -1,0 +1,38 @@
+---
+import { getChannelInfo } from "../../../lib/api"
+import { bundlesFor, tierModels } from "../../../lib/offers/bundleView"
+import { offersOf } from "../../../lib/offers/loadOffers"
+import { pageOffers } from "../../../lib/offers/pageOffers"
+import type { ProductModel, VariantModel } from "../../../lib/present"
+import BuyForm from "./BuyForm.astro"
+import BundleOffer from "./offers/BundleOffer.astro"
+import BundleQuantity from "./offers/BundleQuantity.astro"
+
+/** Puts the product into the cart: how many, or the choices of an offer, and what goes with it. */
+type Props = {
+  product: ProductModel
+  current: VariantModel | null | undefined
+  cartPath: string
+  lang: string
+  defaultLang: string
+}
+const { product, current, cartPath, lang, defaultLang } = Astro.props
+const shopCurrency = (await getChannelInfo()).currency ?? "USD"
+const { offers } = await pageOffers(Astro, { kind: "product", lang })
+const { quantity, others } = bundlesFor(offersOf(offers, "bundle"), product)
+const currencies = { currency: product.price.currency, shop: shopCurrency }
+// a product with a text to engrave is asked about piece by piece
+const rows =
+  quantity && current?.inStock && !product.personalization
+    ? tierModels(quantity.config, current, currencies, lang)
+    : []
+---
+
+{current?.inStock && (quantity && rows.length > 0 ? (
+  <BundleQuantity offer={quantity} rows={rows} product={product} current={current} cartPath={cartPath} />
+) : (
+  <BuyForm product={product} current={current} cartPath={cartPath} />
+))}
+{others.map((offer) => (
+  <BundleOffer offer={offer} cartPath={cartPath} shopCurrency={shopCurrency} lang={lang} defaultLang={defaultLang} />
+))}

@@ -98,6 +98,11 @@ Read one promotion with its rules and channels.
     args: Record<string, unknown>
   }[]
   channelIds: string[]
+  offer?: {
+    publicId: string
+    kind: string
+    name: string
+  } | null
 }
 ```
 

@@ -233,3 +233,15 @@ describe("PromotionForm priority error", () => {
     expect(api.callsTo("admin.promotions.create")).toHaveLength(0)
   })
 })
+
+it("sends a promotion of a sales tool to that tool", async () => {
+  const offer = { publicId: "off_1", kind: "bundle", name: "Buy more" }
+  mockApi({
+    "admin.me": me(["promotions:read", "promotions:write"]),
+    "admin.promotions.get": () => ({ ...promotion(), offer }),
+  })
+  renderApp("/promotions/prm_1")
+  const link = await screen.findByRole("link", { name: "Open the sales tool" })
+  expect(link).toHaveAttribute("href", expect.stringContaining("/offers/bundle/off_1"))
+  expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
+})

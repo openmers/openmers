@@ -1,0 +1,17 @@
+---
+import type { BundleOffer } from "../../../../lib/offers/bundleView"
+import BundleMix from "./BundleMix.astro"
+import BundleSet from "./BundleSet.astro"
+
+/** A set or a mix, whichever the offer is. */
+type Props = {
+  offer: BundleOffer
+  cartPath: string
+  shopCurrency: string
+  lang: string
+  defaultLang: string
+}
+const Shown = Astro.props.offer.config.mode === "set" ? BundleSet : BundleMix
+---
+
+<Shown {...Astro.props} />

@@ -40,7 +40,7 @@ export type VariantModel = {
   /** Minor units; `null` without a price. */
   price?: number | null
   /** What each piece costs from a quantity on; only where more pieces cost less or more each. */
-  quantityPrices?: { from: number; priceText: string }[]
+  quantityPrices?: { from: number; amount: number; priceText: string }[]
   /** Price per litre, kilogram…; only for a variant with a unit measure. */
   unitPriceText?: string
   inStock: boolean

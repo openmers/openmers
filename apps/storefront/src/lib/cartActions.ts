@@ -1,6 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import type { ShopClient } from "./api"
 import { createShopApi, getChannelInfo } from "./api"
+import { addBundle } from "./offers/bundlePost"
 import { cartDrawerPath } from "./offers/cartDrawerPath"
 import { visiblePath } from "./pageAddress"
 import { personalizationFromFormData } from "./personalization"
@@ -100,6 +101,11 @@ export async function runCartAction(
       }
       return fail(FAILURES[action])
     }
+  }
+
+  if (action === "bundle") {
+    const added = await addBundle(formData, api).catch(() => false)
+    return added ? cartPath : fail("add_failed")
   }
 
   if (action === "coupon-apply" || action === "coupon-remove") {
