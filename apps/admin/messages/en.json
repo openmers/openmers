@@ -4582,5 +4582,11 @@
   "start_report_ask": "How were my sales in the last 30 days, compared with the 30 days before?",
   "start_app": "Build an app",
   "start_app_ask": "I want a small app for my shop. Ask me what it should do.",
-  "start_with": "Start with"
+  "start_with": "Start with",
+  "step_tools_now": "Getting its tools ready",
+  "step_tools_done": "Got its tools ready",
+  "step_screen_now": "Opening a page",
+  "step_screen_done": "Opened a page",
+  "step_tasks_now": "Planning the parts",
+  "step_tasks_done": "Planned the parts"
 }

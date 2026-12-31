@@ -4582,5 +4582,11 @@
   "start_report_ask": "Son 30 günde satışlarım nasıl gitti? Önceki 30 günle karşılaştır.",
   "start_app": "Uygulama yap",
   "start_app_ask": "Mağazam için küçük bir uygulama istiyorum. Ne yapması gerektiğini bana sor.",
-  "start_with": "Şununla başlayın"
+  "start_with": "Şununla başlayın",
+  "step_tools_now": "Araçlarını hazırlıyor",
+  "step_tools_done": "Araçlarını hazırladı",
+  "step_screen_now": "Sayfa açılıyor",
+  "step_screen_done": "Sayfa açıldı",
+  "step_tasks_now": "Plan yapılıyor",
+  "step_tasks_done": "Plan yapıldı"
 }

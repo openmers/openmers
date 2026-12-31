@@ -1,5 +1,5 @@
 import { Badge, Button, cn, DotLoader, GlintText, Text } from "@openmers/ui"
-import { Check, ChevronRight, X } from "@openmers/ui/icons"
+import { Check, ChevronRight, Sparkles, X } from "@openmers/ui/icons"
 import type { ReactNode } from "react"
 import { Rise } from "../../components/Rise"
 import { statusLabel } from "../../lib/statusLabel"
@@ -21,25 +21,45 @@ export function ChatMessage({ role, children }: { role: "user" | "agent"; childr
   )
 }
 
-function Collapsible({ summary, children }: { summary: ReactNode; children: ReactNode }) {
+const mark = "grid size-4.5 shrink-0 place-items-center rounded-full"
+
+/** A line of the agent's work that opens to show what is behind it. */
+function Step({ summary, children }: { summary: ReactNode; children: ReactNode }) {
   return (
-    <details className="group rounded-lg border bg-card">
-      <summary className="text-sm font-medium flex cursor-pointer items-center gap-2 px-3 py-2 text-muted-foreground">
+    <details className="group text-sm">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm text-muted-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
         {summary}
+        <ChevronRight
+          aria-hidden
+          className="size-3 opacity-0 transition group-open:rotate-90 group-open:opacity-100 group-hover:opacity-100 rtl:-scale-x-100"
+        />
       </summary>
-      <div className="text-sm border-t px-3 py-2">{children}</div>
+      <div className="ms-6.5 mt-1 flex flex-col gap-1 border-s ps-3 text-muted-foreground">
+        {children}
+      </div>
     </details>
   )
 }
 
 /** The model's reasoning summary, collapsed by default. */
 export function ReasoningCard({ children }: { children: ReactNode }) {
-  return <Collapsible summary={m.reasoning()}>{children}</Collapsible>
+  return (
+    <Step
+      summary={
+        <>
+          <span className={mark}>
+            <Sparkles aria-hidden className="size-3.5" />
+          </span>
+          <span>{m.reasoning()}</span>
+        </>
+      }
+    >
+      <div className="whitespace-pre-wrap">{children}</div>
+    </Step>
+  )
 }
 
 type ToolStatus = "running" | "done" | "failed"
-
-const mark = "grid size-4.5 shrink-0 place-items-center rounded-full"
 
 /** What the agent does before it writes. */
 export function Thinking() {
@@ -68,55 +88,52 @@ export function ToolCallCard({
   return (
     // an old step just stands there; only one that starts now comes up
     <Rise {...(status === "running" ? {} : { initial: false })}>
-      <details className="group text-sm">
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
-          {status === "running" ? (
-            <span className={mark}>
-              <DotLoader />
-            </span>
-          ) : (
-            <span
-              className={cn(
-                mark,
-                status === "done"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-destructive text-destructive-foreground",
-              )}
-            >
-              {status === "done" ? (
-                <Check aria-hidden className="size-3" />
-              ) : (
-                <X aria-hidden className="size-3" />
-              )}
-            </span>
-          )}
-          {status === "running" ? (
-            <GlintText>{toolStep(name, false)}</GlintText>
-          ) : (
-            <span className="text-muted-foreground">{toolStep(name, status === "done")}</span>
-          )}
-          {status === "failed" ? (
-            <span className="text-destructive">{statusLabel(status)}</span>
-          ) : (
-            <span className="sr-only">{statusLabel(status)}</span>
-          )}
-          <ChevronRight
-            aria-hidden
-            className="size-3 text-muted-foreground opacity-0 transition group-open:rotate-90 group-open:opacity-100 group-hover:opacity-100"
-          />
-        </summary>
-        <div className="ms-6.5 mt-1 flex flex-col gap-1 border-s ps-3 text-muted-foreground">
-          <Text size="xsmall" family="mono">
-            {name}
+      <Step
+        summary={
+          <>
+            {status === "running" ? (
+              <span className={mark}>
+                <DotLoader />
+              </span>
+            ) : (
+              <span
+                className={cn(
+                  mark,
+                  status === "done"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-destructive text-destructive-foreground",
+                )}
+              >
+                {status === "done" ? (
+                  <Check aria-hidden className="size-3" />
+                ) : (
+                  <X aria-hidden className="size-3" />
+                )}
+              </span>
+            )}
+            {status === "running" ? (
+              <GlintText>{toolStep(name, false)}</GlintText>
+            ) : (
+              <span>{toolStep(name, status === "done")}</span>
+            )}
+            {status === "failed" ? (
+              <span className="text-destructive">{statusLabel(status)}</span>
+            ) : (
+              <span className="sr-only">{statusLabel(status)}</span>
+            )}
+          </>
+        }
+      >
+        <Text size="xsmall" family="mono">
+          {name}
+        </Text>
+        {input && (
+          <Text size="xsmall" family="mono" className="break-all">
+            {input}
           </Text>
-          {input && (
-            <Text size="xsmall" family="mono" className="break-all">
-              {input}
-            </Text>
-          )}
-          {children}
-        </div>
-      </details>
+        )}
+        {children}
+      </Step>
     </Rise>
   )
 }

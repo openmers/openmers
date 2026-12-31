@@ -71,6 +71,13 @@ const AREAS: Record<string, () => string> = {
 
 const NAMES: Record<string, string> = { telegram: "Telegram", whatsapp: "WhatsApp" }
 
+/** Tools of the chat itself, which touch no part of the shop. */
+const OWN: Record<string, { now: () => string; done: () => string }> = {
+  tools_open: { now: m.step_tools_now, done: m.step_tools_done },
+  admin_open: { now: m.step_screen_now, done: m.step_screen_done },
+  tasks_set: { now: m.step_tasks_now, done: m.step_tasks_done },
+}
+
 /** Read top down: the first that fits the rest of the name says what the tool does. */
 const KINDS = [
   [
@@ -95,6 +102,8 @@ const TEXTS = {
 
 /** A tool call in the words of the panel, "Read products"; a tool nobody named here keeps its own name. */
 export function toolStep(name: string, done: boolean): string {
+  const own = Object.hasOwn(OWN, name) ? OWN[name] : undefined
+  if (own) return done ? own.done() : own.now()
   const word = name.split("_", 1)[0] ?? ""
   const area = NAMES[word] ?? AREAS[word]?.()
   if (!area) return name

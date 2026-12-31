@@ -4642,5 +4642,11 @@
   "start_report_ask": "كيف كانت مبيعاتي في آخر 30 يومًا مقارنة بالثلاثين يومًا السابقة؟",
   "start_app": "أنشئ تطبيقًا",
   "start_app_ask": "أريد تطبيقًا صغيرًا لمتجري. اسألني عما يجب أن يفعله.",
-  "start_with": "ابدأ بـ"
+  "start_with": "ابدأ بـ",
+  "step_tools_now": "يجهّز أدواته",
+  "step_tools_done": "جهّز أدواته",
+  "step_screen_now": "يفتح صفحة",
+  "step_screen_done": "فتح صفحة",
+  "step_tasks_now": "يخطط للأجزاء",
+  "step_tasks_done": "خطط للأجزاء"
 }

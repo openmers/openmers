@@ -9,6 +9,7 @@ it.each([
   ["customers_deleteAddress", "Removed from customers"],
   ["orders_amend", "Changed orders"],
   ["campaigns_testSend", "Sent: campaigns"],
+  ["tools_open", "Got its tools ready"],
   ["telegram_status", "Read Telegram"],
 ])("says what %s did", (name, text) => {
   expect(toolStep(name, true)).toBe(text)
