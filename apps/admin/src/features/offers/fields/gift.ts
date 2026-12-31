@@ -1,11 +1,14 @@
+import { Eye, Gift, Palette, ShoppingCart, Type } from "@openmers/ui/icons"
 import { m } from "../../../paraglide/messages.js"
 import { is, type OfferFieldGroup } from "./types"
 
 export const giftFields: OfferFieldGroup[] = [
   {
-    title: m.offers_content(),
+    title: m.offers_given(),
+    icon: Gift,
+    tab: "content",
     fields: [
-      { type: "records", key: "product", of: "product", single: true, label: m.offers_given() },
+      { type: "records", key: "product", of: "product", single: true, label: m.offers_product() },
       {
         type: "records",
         key: "variant",
@@ -14,6 +17,13 @@ export const giftFields: OfferFieldGroup[] = [
         label: m.offers_given_variant(),
         hint: m.offers_given_variant_hint(),
       },
+    ],
+  },
+  {
+    title: m.offers_texts(),
+    icon: Type,
+    tab: "content",
+    fields: [
       {
         type: "text",
         key: "heading",
@@ -40,6 +50,8 @@ export const giftFields: OfferFieldGroup[] = [
   },
   {
     title: m.offers_earned(),
+    icon: ShoppingCart,
+    tab: "visibility",
     fields: [
       {
         type: "choice",
@@ -75,10 +87,20 @@ export const giftFields: OfferFieldGroup[] = [
     ],
   },
   {
-    title: m.offers_look(),
+    title: m.offers_visible(),
+    icon: Eye,
+    tab: "style",
     fields: [
       { type: "switch", key: "showOnProduct", label: m.offers_show_on_product() },
       { type: "switch", key: "showWorth", label: m.offers_show_worth() },
+    ],
+  },
+  {
+    title: m.offers_colors(),
+    hint: m.offers_colors_hint(),
+    icon: Palette,
+    tab: "style",
+    fields: [
       { type: "color", key: "background", label: m.offers_background() },
       { type: "color", key: "color", label: m.offers_color() },
       { type: "color", key: "accent", label: m.offers_accent() },

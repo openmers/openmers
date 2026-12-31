@@ -22,6 +22,7 @@ export * from "./cart"
 export * from "./fields"
 export * from "./gift"
 export * from "./popup"
+export * from "./samples"
 export * from "./upsell"
 
 /** Kind of a sales tool → what it can be set to. The admin, the agent, the shop and `core` read this one list. */

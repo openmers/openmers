@@ -124,3 +124,16 @@ it("goes on to the next offer after a no, and ends with its time", async () => {
   expect(await later()).toBeNull()
   expect((await client.call("shop/offers/after", { token: "otk_unknown" })).status).toBe(404)
 })
+
+it("previews settings that are not saved, and the saved ones when they do not fit", async () => {
+  const { h, client, product } = await setup()
+  const config = { steps: [{ product, heading: "Saved" }] }
+  const { publicId: id } = await createOffer(h.ctx, { kind: "after", name: "After", config })
+  const heading = async (typed?: object) => {
+    const { json } = await client.call("shop/offers/preview", { id, config: typed })
+    return json.item.config.steps[0].heading
+  }
+  expect(await heading()).toBe("Saved")
+  expect(await heading({ steps: [{ product, heading: "Typed" }] })).toBe("Typed")
+  expect(await heading({ steps: "nothing like that" })).toBe("Saved")
+})

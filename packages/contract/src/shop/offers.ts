@@ -40,7 +40,15 @@ export const shopCatalogOffers = procedure.output(z.object({ items: z.array(shop
 
 export const shopOffers = {
   /** Any one of them by its id, live or not: what the admin's preview shows. */
-  preview: procedure.input(z.object({ id })).output(z.object({ item: shopOffer.nullable() })),
+  preview: procedure
+    .input(
+      z.object({
+        id,
+        /** Settings that are typed but not saved yet; what does not fit is left out as a whole. */
+        config: z.record(z.string().max(60), z.unknown()).optional(),
+      }),
+    )
+    .output(z.object({ item: shopOffer.nullable() })),
   /** Leaves an e-mail address in a pop-up; the same address gets the same answer again. */
   signUp: procedure
     .input(

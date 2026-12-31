@@ -1,31 +1,41 @@
+import { needsSamples } from "@openmers/contract/offers"
 import { Button, Container, cn, Text } from "@openmers/ui"
-import { MousePointerClick, Sparkles } from "@openmers/ui/icons"
-import { useEffect, useRef, useState } from "react"
+import { Eye, Info, MousePointerClick, Sparkles } from "@openmers/ui/icons"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 import { listenStoreBridge, type StoreMessage, sendStoreBridge } from "../../lib/hostBridge"
 import { usePermissions } from "../../lib/permissions"
-import { useShopUrl } from "../../lib/useShopUrl"
 import { m } from "../../paraglide/messages.js"
 import { askSideChat } from "../builder/sideChatState"
-import { OFFER_LOOKS, type Offer } from "./kinds"
+import { DeviceSwitch } from "./DeviceSwitch"
+import { OFFER_LOOKS } from "./kinds"
+import { usePreviewUrl } from "./previewUrl"
+import { ShopFrame } from "./ShopFrame"
+import type { OfferDraft } from "./useOfferDraft"
 
 const PICK_TYPES = ["openmers:pick"] as const
+const WIDTH = { desktop: 1024, mobile: null }
 
 /**
- * The shop with the saved state of a sales tool in it, live or not. A part picked here goes to the
- * assistant beside the page, which makes the change; the frame loads again when the record changed.
+ * The shop with the sales tool in it, live or not, with what is typed beside it. A part picked here
+ * goes to the assistant, which makes the change.
  */
-export function OfferPreview({ offer, step }: { offer: Offer; step?: string }) {
+export function OfferPreview({
+  draft,
+  step,
+  head,
+}: {
+  draft: OfferDraft
+  step?: string
+  /** Stands in place of the title. */
+  head?: ReactNode
+}) {
+  const { asks, narrow } = OFFER_LOOKS[draft.offer.kind]
   const frame = useRef<HTMLIFrameElement>(null)
   const [picking, setPicking] = useState(false)
-  const [mobile, setMobile] = useState(false)
-  const shop = useShopUrl()
-  const { origin } = new URL(shop)
+  const [device, setDevice] = useState<keyof typeof WIDTH>(narrow ? "mobile" : "desktop")
+  const url = usePreviewUrl(draft)(step)
+  const { origin } = new URL(url)
   const canAsk = usePermissions().can("agent:use")
-  const { previewPath, asks, low } = OFFER_LOOKS[offer.kind]
-  const url = new URL(previewPath?.(offer.publicId) ?? "/", shop)
-  url.searchParams.set("om_pick", "1")
-  url.searchParams.set("om_offer", offer.publicId)
-  if (step) url.searchParams.set("om_step", step)
   const tell = (message: StoreMessage) =>
     sendStoreBridge(frame.current?.contentWindow, origin, message)
 
@@ -54,22 +64,15 @@ export function OfferPreview({ offer, step }: { offer: Offer; step?: string }) {
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Text size="small" weight="plus" className="me-auto">
-          {m.offers_preview()}
-        </Text>
-        {[false, true].map((item) => (
-          <Button
-            key={String(item)}
-            type="button"
-            size="small"
-            variant={mobile === item ? "secondary" : "transparent"}
-            aria-pressed={mobile === item}
-            className="max-md:hidden"
-            onClick={() => setMobile(item)}
-          >
-            {item ? m.mobile() : m.desktop()}
-          </Button>
-        ))}
+        <div className="me-auto min-w-0">
+          {head ?? (
+            <Text size="small" weight="plus" className="flex items-center gap-2">
+              <Eye aria-hidden className="size-4" />
+              {m.preview()}
+            </Text>
+          )}
+        </div>
+        <DeviceSwitch value={device} onChange={setDevice} />
         {canAsk ? (
           <Button
             type="button"
@@ -85,24 +88,32 @@ export function OfferPreview({ offer, step }: { offer: Offer; step?: string }) {
       </div>
       <div
         className={cn(
-          "flex justify-center overflow-hidden rounded-lg border bg-muted",
-          low ? "h-96" : "h-160",
+          "overflow-hidden rounded-lg border",
+          device === "desktop" ? "aspect-4/3" : "h-144",
         )}
       >
-        <iframe
-          key={offer.updatedAt}
-          ref={frame}
-          title={m.store_preview()}
-          src={url.href}
+        <ShopFrame
+          url={url}
+          width={WIDTH[device]}
+          frame={frame}
           onLoad={() => {
             if (picking) tell({ type: "openmers:pick:start" })
           }}
-          className={cn("h-full border-0 bg-background", mobile ? "w-97.5" : "w-full")}
         />
       </div>
+      {needsSamples(draft.offer.kind, draft.shown.config) ? (
+        <Text size="small" className="text-muted-foreground">
+          {m.offers_sample_products()}
+        </Text>
+      ) : null}
       {canAsk ? (
         <>
-          <Text size="small" className="text-muted-foreground" aria-live="polite">
+          <Text
+            size="small"
+            className="flex items-start gap-2 text-muted-foreground"
+            aria-live="polite"
+          >
+            <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             {picking ? m.offers_picking() : m.offers_guide()}
           </Text>
           <div className="flex flex-wrap gap-2">

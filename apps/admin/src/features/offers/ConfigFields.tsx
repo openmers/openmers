@@ -1,12 +1,13 @@
 import type { OfferCountdown } from "@openmers/contract/offers"
-import { ColorInput, Hint, Input, Label, NumberInput, Textarea } from "@openmers/ui"
+import { ColorInput, cn, Hint, Input, NumberInput, Textarea } from "@openmers/ui"
 import { useId } from "react"
-import { ChoiceField } from "../../components/ChoiceField"
 import { RecordListField } from "../../components/RecordListField"
 import { MoneyField, ScaledInput } from "../../components/ScaledInput"
 import { SwitchRow } from "../../components/SettingsPage"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
+import { ChoiceSetting } from "./ChoiceSetting"
 import { CountdownField } from "./CountdownField"
+import { FieldLabel } from "./FieldLabel"
 import type { OfferField } from "./fields"
 import type { Config } from "./fields/types"
 import { ImageField } from "./ImageField"
@@ -15,7 +16,12 @@ import { ListField } from "./ListField"
 
 type Set = (key: string, value: unknown) => void
 
-/** Settings of one group; a field whose `when` does not hold is left out. */
+/** Settings that need the whole width of their card. */
+const isWide = (field: OfferField) =>
+  ["switch", "lines", "list", "records", "countdown", "image"].includes(field.type) ||
+  (field.type === "text" && Boolean(field.long || field.wide))
+
+/** Settings of one card, two in a row where they are short; one whose `when` does not hold is left out. */
 export function ConfigFields({
   fields,
   config,
@@ -29,24 +35,19 @@ export function ConfigFields({
   onSet: Set
 }) {
   const shown = fields.filter(({ when }) => !when || when(config, root))
-  const colors = shown.filter(({ type }) => type === "color")
-  const others = shown.filter(({ type }) => type !== "color")
-  const one = (field: OfferField) => (
-    <ConfigField
-      key={`${field.type}-${field.key}`}
-      field={field}
-      value={config[field.key]}
-      root={root}
-      onSet={onSet}
-    />
-  )
   return (
-    <>
-      {colors.length > 0 ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{colors.map(one)}</div>
-      ) : null}
-      {others.map(one)}
-    </>
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-x-3 gap-y-4 @sm:grid-cols-2">
+        {shown.map((field) => (
+          <div
+            key={`${field.type}-${field.key}`}
+            className={cn("min-w-0", isWide(field) && "@sm:col-span-2")}
+          >
+            <ConfigField field={field} value={config[field.key]} root={root} onSet={onSet} />
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -77,12 +78,12 @@ function ConfigField({
       return <SwitchRow label={label} hint={hint} checked={value === true} onChange={set} />
     case "choice":
       return (
-        <ChoiceField
+        <ChoiceSetting
           id={id}
           label={label}
+          hint={hint}
           value={text}
           options={field.options}
-          disabled={false}
           onChange={set}
         />
       )
@@ -96,7 +97,7 @@ function ConfigField({
       return <ImageField id={id} label={label} value={text} onChange={set} />
     case "money":
       return (
-        <div className="flex flex-col gap-1 sm:w-72">
+        <div className="flex flex-col gap-1">
           <MoneyField
             id={id}
             label={label}
@@ -129,14 +130,13 @@ function ConfigField({
   }
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>{label}</Label>
+      <FieldLabel id={id} label={label} hint={hint} />
       {field.type === "color" ? (
         <ColorInput id={id} value={text} onValueChange={(next) => set(next || null)} />
       ) : field.type === "number" ? (
         <NumberInput
           id={id}
           type="number"
-          className="sm:w-72"
           min={field.min}
           max={field.max}
           value={field.optional && value === null ? "" : number}
@@ -150,7 +150,6 @@ function ConfigField({
         <ScaledInput
           id={id}
           digits={2}
-          className="sm:w-72"
           value={String(number)}
           onChange={(next) => amount(next, set)}
         />
@@ -170,7 +169,6 @@ function ConfigField({
           onChange={(event) => set(event.target.value)}
         />
       )}
-      {hint ? <Hint>{hint}</Hint> : null}
     </div>
   )
 }

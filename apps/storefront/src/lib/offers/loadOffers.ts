@@ -22,9 +22,12 @@ export function loadOffers(request: Request, api: ShopClient = createShopApi()) 
 }
 
 /** The one the admin looks at right now, live or not; only its preview frame asks. */
-export async function previewOffer(id: string): Promise<ShopOffer | null> {
+export async function previewOffer(
+  id: string,
+  config?: Record<string, unknown>,
+): Promise<ShopOffer | null> {
   return createShopApi()
-    .offers.preview({ id })
+    .offers.preview({ id, config })
     .then(
       ({ item }) => item,
       () => null,

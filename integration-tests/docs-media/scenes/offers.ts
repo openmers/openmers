@@ -37,6 +37,7 @@ export const offers: Scene[] = [
       )
       await shop.locator("[data-offer-form]").waitFor()
       await cam.still()
+      await cam.click(page.getByRole("button", { name: `${t("offers_choice")} 2` }).first())
       await cam.still(page.getByLabel(t("percentage")).first())
       await cam.click(button("offers_publish"))
       const ask = page.getByRole("alertdialog")
@@ -55,6 +56,7 @@ export const offers: Scene[] = [
       await cam.click(page.getByRole("button", { name: /^(Elegant|Zarif)$/ }), 2500)
       await shop.locator("[data-cart-drawer]").waitFor()
       await cam.still()
+      await cam.click(button("offers_rewards"))
       await cam.still(page.getByLabel(t("offers_reward_at_items")).first())
       await cam.click(button("offers_publish"))
       const ask = page.getByRole("alertdialog")
@@ -97,7 +99,7 @@ export const offers: Scene[] = [
     id: "gift",
     film: async ({ page, cam, menu, button, link, t, say }) => {
       const shop = page.frameLocator("iframe").first()
-      const given = page.getByRole("combobox", { name: t("offers_given"), exact: true })
+      const given = page.getByRole("combobox", { name: t("offers_product"), exact: true })
       await menu("/offers")
       await menu("/offers/gift")
       await cam.click(link("offers_new"), 1200)
@@ -112,6 +114,7 @@ export const offers: Scene[] = [
         page.getByRole("option", { name: say("Stoneware mug", "Seramik kupa") }).first(),
       )
       await cam.still(given)
+      await cam.click(button("visibility"))
       await cam.click(button("save"), 2500)
       await shop.locator("[data-offer-gift]").waitFor()
       await cam.still(button("offers_pick"))
@@ -124,16 +127,17 @@ export const offers: Scene[] = [
   {
     id: "popup",
     film: async ({ page, cam, menu, button, link, t }) => {
-      const shop = page.frameLocator("iframe").first()
+      const shop = page.frameLocator(`iframe[title="${t("store_preview")}"]`)
       await menu("/offers")
       await menu("/offers/popup")
       await cam.click(link("offers_new"), 1200)
       await cam.still()
       await cam.click(page.getByRole("button", { name: /^(Wheel of fortune|Çarkıfelek)$/ }), 2500)
-      await shop.locator("dialog[open]").waitFor()
-      await cam.still()
       const flow = page.getByRole("list", { name: t("offers_flow") })
-      await cam.click(flow.getByText(t("offers_success")), 2500)
+      await flow.getByRole("button").first().waitFor()
+      await page.waitForTimeout(2500)
+      await cam.still()
+      await cam.click(flow.getByRole("button", { name: t("offers_success") }), 2500)
       await shop.locator('[data-panel="success"]').waitFor()
       await cam.still()
       await cam.click(button("offers_publish"))
@@ -145,10 +149,11 @@ export const offers: Scene[] = [
   {
     id: "after-order",
     film: async ({ page, cam, menu, button, link, t, say }) => {
-      const shop = page.frameLocator("iframe").first()
+      const shop = page.frameLocator(`iframe[title="${t("store_preview")}"]`).first()
+      const flow = page.getByRole("list", { name: t("offers_flow") })
       const product = page.getByRole("combobox", { name: t("offers_product"), exact: true })
-      const pick = async (at: number, typed: string, name: string) => {
-        await cam.type(product.nth(at), typed)
+      const pick = async (typed: string, name: string) => {
+        await cam.type(product, typed)
         await cam.settle()
         await cam.click(page.getByRole("option", { name }).first())
       }
@@ -160,13 +165,15 @@ export const offers: Scene[] = [
         page.getByRole("button", { name: /^(If not, a cheaper one|Hayır diyene daha uygunu)$/ }),
         2500,
       )
-      await pick(0, "Moka", "Moka pot")
-      await pick(1, say("mug", "kupa"), say("Stoneware mug", "Seramik kupa"))
-      await cam.still(product.first())
-      await cam.click(button("save"), 2500)
+      await cam.click(flow.getByRole("button").first(), 1500)
+      await pick("Moka", "Moka pot")
+      await cam.click(flow.getByRole("button").nth(1), 1500)
+      await pick(say("mug", "kupa"), say("Stoneware mug", "Seramik kupa"))
       await shop.locator("[data-after]").waitFor()
-      const flow = page.getByRole("list", { name: t("offers_flow") })
-      await cam.click(flow.getByRole("button").nth(2), 2500)
+      await page.waitForTimeout(1500)
+      await cam.still(product)
+      await cam.click(button("save"), 1500)
+      await cam.click(button("offers_flow_back"), 3000)
       await cam.still(flow)
       await cam.click(button("offers_publish"))
       const ask = page.getByRole("alertdialog")

@@ -1,11 +1,30 @@
+import {
+  Gift,
+  ListChecks,
+  Palette,
+  ShoppingCart,
+  SlidersHorizontal,
+  Type,
+} from "@openmers/ui/icons"
 import { m } from "../../../paraglide/messages.js"
-import { is, type OfferFieldGroup } from "./types"
+import { is, type OfferFieldGroup, percentOff } from "./types"
 
 export const cartFields: OfferFieldGroup[] = [
   {
-    title: m.offers_content(),
+    title: m.offers_cart(),
+    icon: ShoppingCart,
+    tab: "content",
     fields: [
       { type: "switch", key: "opensOnAdd", label: m.offers_opens_on_add() },
+      { type: "switch", key: "coupon", label: m.offers_coupon_field() },
+      { type: "switch", key: "savings", label: m.offers_savings() },
+    ],
+  },
+  {
+    title: m.offers_texts(),
+    icon: Type,
+    tab: "content",
+    fields: [
       {
         type: "text",
         key: "title",
@@ -14,7 +33,6 @@ export const cartFields: OfferFieldGroup[] = [
         max: 80,
       },
       { type: "text", key: "topText", label: m.offers_top_text(), max: 200 },
-      { type: "text", key: "note", label: m.offers_note(), max: 300 },
       {
         type: "text",
         key: "checkoutLabel",
@@ -22,13 +40,36 @@ export const cartFields: OfferFieldGroup[] = [
         hint: m.offers_empty_ready(),
         max: 60,
       },
+      { type: "text", key: "note", label: m.offers_note(), max: 300 },
       { type: "text", key: "emptyText", label: m.offers_empty_text(), max: 200 },
-      { type: "switch", key: "coupon", label: m.offers_coupon_field() },
-      { type: "switch", key: "savings", label: m.offers_savings() },
+    ],
+  },
+  {
+    title: m.offers_suggestions(),
+    icon: ListChecks,
+    tab: "content",
+    fields: [
+      {
+        type: "text",
+        key: "suggestTitle",
+        label: m.offers_title_field(),
+        hint: m.offers_empty_ready(),
+        max: 80,
+      },
+      {
+        type: "records",
+        key: "suggestions",
+        of: "product",
+        label: m.products(),
+        hint: m.offers_suggestions_hint(),
+      },
     ],
   },
   {
     title: m.offers_rewards(),
+    hint: m.offers_rewards_hint(),
+    icon: Gift,
+    tab: "rewards",
     fields: [
       {
         type: "choice",
@@ -43,7 +84,11 @@ export const cartFields: OfferFieldGroup[] = [
         type: "list",
         key: "tiers",
         label: m.offers_rewards(),
-        hint: m.offers_rewards_hint(),
+        row: m.offers_reward(),
+        badges: (row, root) =>
+          [root.basis === "quantity" ? `${row.at}×` : "", ...percentOff(row, "reward")].filter(
+            Boolean,
+          ),
         add: m.offers_add_reward(),
         max: 4,
         start: { at: 2, reward: "shipping", bp: 1000, amount: 1000, product: "", label: "" },
@@ -86,6 +131,13 @@ export const cartFields: OfferFieldGroup[] = [
           { type: "text", key: "label", label: m.offers_reward_label(), max: 60 },
         ],
       },
+    ],
+  },
+  {
+    title: m.offers_progress_look(),
+    icon: SlidersHorizontal,
+    tab: "rewards",
+    fields: [
       {
         type: "choice",
         key: "progressLook",
@@ -113,26 +165,10 @@ export const cartFields: OfferFieldGroup[] = [
     ],
   },
   {
-    title: m.offers_suggestions(),
-    fields: [
-      {
-        type: "text",
-        key: "suggestTitle",
-        label: m.offers_title_field(),
-        hint: m.offers_empty_ready(),
-        max: 80,
-      },
-      {
-        type: "records",
-        key: "suggestions",
-        of: "product",
-        label: m.products(),
-        hint: m.offers_suggestions_hint(),
-      },
-    ],
-  },
-  {
-    title: m.offers_look(),
+    title: m.offers_colors(),
+    hint: m.offers_colors_hint(),
+    icon: Palette,
+    tab: "style",
     fields: [
       { type: "color", key: "background", label: m.offers_background() },
       { type: "color", key: "color", label: m.offers_color() },

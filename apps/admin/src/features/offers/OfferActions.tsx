@@ -1,5 +1,15 @@
-import { Button, formatDate, prompt, toast } from "@openmers/ui"
-import { CircleCheck, Copy, EyeOff, Trash2 } from "@openmers/ui/icons"
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  formatDate,
+  IconButton,
+  prompt,
+  toast,
+} from "@openmers/ui"
+import { CircleCheck, Copy, Ellipsis, EyeOff, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -60,32 +70,31 @@ export function OfferActions({ offer, dirty }: { offer: Offer; dirty: boolean })
     if (agreed) publish.mutate()
   }
 
+  async function askDelete() {
+    const title = m.delete_2({ name })
+    const description = m.this_cannot_be_undone()
+    if (await prompt({ title, description, confirmText: m.delete() })) remove.mutate()
+  }
+
   return (
     <>
-      <Button
-        type="button"
-        size="small"
-        variant="transparent"
-        disabled={pending || dirty}
-        onClick={() => duplicate.mutate()}
-      >
-        <Copy aria-hidden />
-        {m.duplicate()}
-      </Button>
-      <Button
-        type="button"
-        size="small"
-        variant="danger"
-        disabled={pending}
-        onClick={async () => {
-          const title = m.delete_2({ name })
-          const description = m.this_cannot_be_undone()
-          if (await prompt({ title, description, confirmText: m.delete() })) remove.mutate()
-        }}
-      >
-        <Trash2 aria-hidden />
-        {m.delete()}
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton type="button" size="small" aria-label={m.offers_more()} disabled={pending}>
+            <Ellipsis aria-hidden />
+          </IconButton>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem disabled={dirty} onSelect={() => duplicate.mutate()}>
+            <Copy aria-hidden />
+            {m.duplicate()}
+          </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onSelect={() => void askDelete()}>
+            <Trash2 aria-hidden />
+            {m.delete()}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       {on ? (
         <Button
           type="button"

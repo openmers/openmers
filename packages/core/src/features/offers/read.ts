@@ -1,13 +1,15 @@
 import {
+  needsSamples,
   OFFER_CONFIGS,
   OFFER_KINDS,
   type OfferKind,
   type OfferStatus,
   offerAudience,
   offerProducts,
+  withSamples,
 } from "@openmers/contract"
 import { catalogIndex, offers } from "@openmers/db"
-import { and, desc, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm"
+import { and, desc, eq, gt, inArray, isNull, lte, ne, or, sql } from "drizzle-orm"
 import { inChunks } from "../../platform"
 import { answersOf, NO_STATS, statsOf } from "./stats"
 import { type OfferCtx, OfferError, type OfferStatsView, type OfferView } from "./types"
@@ -149,13 +151,43 @@ export async function listShopOffers(ctx: ShopCtx, now: number): Promise<ShopOff
   )
 }
 
-/** One by its id, live or not, for the preview in the admin. */
-export async function findShopOffer(ctx: ShopCtx, publicId: string): Promise<ShopOffer | null> {
+/** A few products of the shop, to show a tool with before its own are chosen. */
+async function someProducts({ platform, channel, lang }: ShopCtx): Promise<string[]> {
+  const rows = await platform.db
+    .selectDistinct({ id: catalogIndex.productPublicId })
+    .from(catalogIndex)
+    .where(
+      and(
+        eq(catalogIndex.channelId, channel.id),
+        eq(catalogIndex.lang, lang),
+        eq(catalogIndex.groupFirst, true),
+        ne(catalogIndex.stockBucket, "out"),
+      ),
+    )
+    .limit(4)
+  return rows.map(({ id }) => id)
+}
+
+/** One by its id, live or not, for the preview in the admin; `config` is what is not saved yet. */
+export async function findShopOffer(
+  ctx: ShopCtx,
+  publicId: string,
+  config: Record<string, unknown> = {},
+): Promise<ShopOffer | null> {
   const [row] = await ctx.platform.db
     .select()
     .from(offers)
     .where(and(eq(offers.publicId, publicId), eq(offers.channelId, ctx.channel.id)))
-  return row ? shopOfferOf(ctx, row) : null
+  if (!row) return null
+  for (const wanted of [{ ...row.config, ...config }, row.config]) {
+    const read = readable({ ...row, config: wanted })
+    if (!read) continue
+    const full = needsSamples(read.kind, read.config)
+      ? withSamples(read.kind, read.config, await someProducts(ctx))
+      : read.config
+    return shopOfferOf(ctx, { ...row, config: full })
+  }
+  return null
 }
 
 export async function shopOfferOf(ctx: ShopCtx, row: OfferRow): Promise<ShopOffer | null> {

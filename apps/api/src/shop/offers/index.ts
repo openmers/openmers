@@ -12,8 +12,8 @@ export const shopOffersRoutes = new Hono<RpcEnv>()
   .use(shopContext)
   .route("/", afterRoutes)
   .post("/preview", shopInput(shape.preview), async (c) => {
-    const { id } = c.req.valid("json")
-    return c.json({ item: await findShopOffer(c.var.rpc.ctx, id) }, 200)
+    const { id, config } = c.req.valid("json")
+    return c.json({ item: await findShopOffer(c.var.rpc.ctx, id, config) }, 200)
   })
   .post("/signUp", shopInput(shape.signUp), async (c) => {
     const { ctx, customer } = c.var.rpc

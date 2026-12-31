@@ -1,5 +1,6 @@
+import { Layers, Package, Palette, SlidersHorizontal, Tag, Type } from "@openmers/ui/icons"
 import { m } from "../../../paraglide/messages.js"
-import { type Config, is, type OfferFieldGroup } from "./types"
+import { type Config, is, type OfferFieldGroup, percentOff } from "./types"
 
 const inMode =
   (...modes: string[]) =>
@@ -8,12 +9,14 @@ const inMode =
 
 export const bundleFields: OfferFieldGroup[] = [
   {
-    title: m.offers_content(),
+    title: m.offers_mode(),
+    icon: Layers,
+    tab: "content",
     fields: [
       {
         type: "choice",
         key: "mode",
-        label: m.offers_mode(),
+        label: m.type(),
         options: [
           { value: "quantity", label: m.offers_mode_quantity() },
           { value: "set", label: m.offers_mode_set() },
@@ -24,6 +27,8 @@ export const bundleFields: OfferFieldGroup[] = [
         type: "list",
         key: "items",
         label: m.offers_set_items(),
+        row: m.offers_product(),
+        hint: m.offers_set_hint(),
         add: m.offers_add_product(),
         max: 8,
         start: { product: "", quantity: 1 },
@@ -39,62 +44,21 @@ export const bundleFields: OfferFieldGroup[] = [
           { type: "number", key: "quantity", label: m.quantity(), min: 1, max: 99 },
         ],
       },
-      {
-        type: "records",
-        key: "products",
-        of: "product",
-        label: m.offers_for_products(),
-        when: inMode("quantity", "mix"),
-      },
-      {
-        type: "records",
-        key: "collections",
-        of: "collection",
-        label: m.offers_for_collections(),
-        hint: m.offers_for_hint(),
-        when: is("mode", "quantity"),
-      },
-      {
-        type: "records",
-        key: "collections",
-        of: "collection",
-        label: m.offers_for_collections(),
-        hint: m.offers_mix_hint(),
-        when: is("mode", "mix"),
-      },
-      {
-        type: "records",
-        key: "hiddenProducts",
-        of: "product",
-        label: m.offers_not_for(),
-        when: inMode("quantity", "mix"),
-      },
-      { type: "text", key: "heading", label: m.offers_title_field(), max: 120 },
-      {
-        type: "text",
-        key: "buttonLabel",
-        label: m.offers_button(),
-        hint: m.offers_empty_ready(),
-        max: 60,
-      },
-      {
-        type: "text",
-        key: "discountName",
-        label: m.offers_discount_name(),
-        hint: m.offers_discount_name_hint(),
-        max: 80,
-      },
-      { type: "countdown", key: "countdown", label: m.offers_countdown() },
     ],
   },
   {
     title: m.offers_choices(),
+    hint: m.offers_choices_hint(),
+    icon: Tag,
+    tab: "content",
     fields: [
       {
         type: "list",
         key: "tiers",
         label: m.offers_choices(),
-        hint: `${m.offers_choices_hint()} ${m.offers_set_hint()}`,
+        row: m.offers_choice(),
+        badges: (row, root) =>
+          [root.mode === "set" ? "" : `${row.quantity}×`, ...percentOff(row)].filter(Boolean),
         add: m.offers_add_choice(),
         max: 6,
         start: { quantity: 2, discount: "percent", bp: 1000, title: "" },
@@ -177,7 +141,49 @@ export const bundleFields: OfferFieldGroup[] = [
     ],
   },
   {
-    title: m.offers_look(),
+    title: m.products(),
+    hint: m.offers_products_hint(),
+    icon: Package,
+    tab: "visibility",
+    when: ({ mode }) => mode !== "set",
+    fields: [
+      {
+        type: "records",
+        key: "products",
+        of: "product",
+        label: m.offers_for_products(),
+        when: inMode("quantity", "mix"),
+      },
+      {
+        type: "records",
+        key: "collections",
+        of: "collection",
+        label: m.offers_for_collections(),
+        hint: m.offers_for_hint(),
+        when: is("mode", "quantity"),
+      },
+      {
+        type: "records",
+        key: "collections",
+        of: "collection",
+        label: m.offers_for_collections(),
+        hint: m.offers_mix_hint(),
+        when: is("mode", "mix"),
+      },
+      {
+        type: "records",
+        key: "hiddenProducts",
+        of: "product",
+        label: m.offers_not_for(),
+        when: inMode("quantity", "mix"),
+      },
+    ],
+  },
+  {
+    title: m.offers_layout(),
+    icon: SlidersHorizontal,
+    tab: "style",
+    when: is("mode", "quantity"),
     fields: [
       {
         type: "choice",
@@ -201,11 +207,42 @@ export const bundleFields: OfferFieldGroup[] = [
         label: m.offers_show_each(),
         when: is("mode", "quantity"),
       },
+    ],
+  },
+  {
+    title: m.offers_colors(),
+    hint: m.offers_colors_hint(),
+    icon: Palette,
+    tab: "style",
+    fields: [
       { type: "color", key: "accent", label: m.offers_accent() },
       { type: "color", key: "accentText", label: m.offers_button_text_color() },
       { type: "color", key: "background", label: m.offers_background() },
       { type: "color", key: "badgeColor", label: m.offers_badge_color() },
       { type: "color", key: "badgeTextColor", label: m.offers_badge_text_color() },
+    ],
+  },
+  {
+    title: m.offers_texts(),
+    icon: Type,
+    tab: "more",
+    fields: [
+      { type: "text", key: "heading", label: m.offers_title_field(), max: 120 },
+      {
+        type: "text",
+        key: "buttonLabel",
+        label: m.offers_button(),
+        hint: m.offers_empty_ready(),
+        max: 60,
+      },
+      {
+        type: "text",
+        key: "discountName",
+        label: m.offers_discount_name(),
+        hint: m.offers_discount_name_hint(),
+        max: 80,
+      },
+      { type: "countdown", key: "countdown", label: m.offers_countdown() },
     ],
   },
 ]

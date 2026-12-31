@@ -28,33 +28,15 @@ type Look = {
   previewPath?: (publicId: string) => string
   /** Its discount is for every buyer, so there is nobody to choose. */
   forAll?: boolean
-  /** A strip needs less room to be seen. */
-  low?: boolean
+  /** Best seen as wide as a phone; the others from afar. */
+  narrow?: boolean
+  /** Where in the shop it is. */
+  at: "product" | "cart" | "after" | "store"
   /** What the assistant can be asked, to start with. */
   asks: string[]
 }
 
 export const OFFER_LOOKS: Record<OfferKind, Look> = {
-  banner: {
-    title: m.offers_banner(),
-    many: m.offers_banners(),
-    hint: m.offers_banner_hint(),
-    icon: Megaphone,
-    low: true,
-    asks: [
-      m.offers_ask_colors(),
-      m.offers_ask_season(),
-      m.offers_ask_countdown(),
-      m.offers_ask_shorter(),
-    ],
-  },
-  cart: {
-    title: m.offers_cart(),
-    many: m.offers_carts(),
-    hint: m.offers_cart_hint(),
-    icon: ShoppingCart,
-    asks: [m.offers_ask_colors(), m.offers_ask_shipping(), m.offers_ask_suggest()],
-  },
   bundle: {
     title: m.offers_bundle(),
     many: m.offers_bundles(),
@@ -62,6 +44,8 @@ export const OFFER_LOOKS: Record<OfferKind, Look> = {
     icon: Layers,
     forAll: true,
     previewPath: (publicId) => `/offer/${publicId}`,
+    at: "product",
+    narrow: true,
     asks: [m.offers_ask_colors(), m.offers_ask_bundle_best(), m.offers_ask_bundle_step()],
   },
   upsell: {
@@ -71,16 +55,9 @@ export const OFFER_LOOKS: Record<OfferKind, Look> = {
     icon: ListChecks,
     forAll: true,
     previewPath: (publicId) => `/offer/${publicId}`,
+    at: "product",
+    narrow: true,
     asks: [m.offers_ask_colors(), m.offers_ask_upsell_items(), m.offers_ask_upsell_off()],
-  },
-  gift: {
-    title: m.offers_gift(),
-    many: m.offers_gifts(),
-    hint: m.offers_gift_hint(),
-    icon: Gift,
-    forAll: true,
-    previewPath: (publicId) => `/offer/${publicId}`,
-    asks: [m.offers_ask_colors(), m.offers_ask_gift_from(), m.offers_ask_season()],
   },
   after: {
     title: m.offers_after(),
@@ -89,13 +66,48 @@ export const OFFER_LOOKS: Record<OfferKind, Look> = {
     icon: CircleCheck,
     forAll: true,
     previewPath: (publicId) => `/offer/${publicId}`,
+    at: "after",
     asks: [m.offers_ask_colors(), m.offers_ask_after_items(), m.offers_ask_after_second()],
+  },
+  cart: {
+    title: m.offers_cart(),
+    many: m.offers_carts(),
+    hint: m.offers_cart_hint(),
+    icon: ShoppingCart,
+    at: "cart",
+    narrow: true,
+    asks: [m.offers_ask_colors(), m.offers_ask_shipping(), m.offers_ask_suggest()],
+  },
+  gift: {
+    title: m.offers_gift(),
+    many: m.offers_gifts(),
+    hint: m.offers_gift_hint(),
+    icon: Gift,
+    forAll: true,
+    previewPath: (publicId) => `/offer/${publicId}`,
+    at: "product",
+    narrow: true,
+    asks: [m.offers_ask_colors(), m.offers_ask_gift_from(), m.offers_ask_season()],
+  },
+  banner: {
+    title: m.offers_banner(),
+    many: m.offers_banners(),
+    hint: m.offers_banner_hint(),
+    icon: Megaphone,
+    at: "store",
+    asks: [
+      m.offers_ask_colors(),
+      m.offers_ask_season(),
+      m.offers_ask_countdown(),
+      m.offers_ask_shorter(),
+    ],
   },
   popup: {
     title: m.offers_popup(),
     many: m.offers_popups(),
     hint: m.offers_popup_hint(),
     icon: MessageSquareText,
+    at: "store",
     asks: [
       m.offers_ask_colors(),
       m.offers_ask_popup_off(),
@@ -104,5 +116,8 @@ export const OFFER_LOOKS: Record<OfferKind, Look> = {
     ],
   },
 }
+
+/** In the order they are shown. */
+export const OFFER_ORDER = Object.keys(OFFER_LOOKS) as OfferKind[]
 
 export const isOfferKind = (kind: string): kind is OfferKind => Object.hasOwn(OFFER_LOOKS, kind)

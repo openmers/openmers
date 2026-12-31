@@ -1,44 +1,20 @@
+import { ListChecks, Package, Palette, SlidersHorizontal, Type } from "@openmers/ui/icons"
 import { m } from "../../../paraglide/messages.js"
-import { is, type OfferFieldGroup } from "./types"
+import { is, type OfferFieldGroup, percentOff } from "./types"
 
 export const upsellFields: OfferFieldGroup[] = [
   {
-    title: m.offers_content(),
-    fields: [
-      {
-        type: "text",
-        key: "heading",
-        label: m.offers_title_field(),
-        hint: m.offers_empty_ready(),
-        max: 120,
-      },
-      { type: "records", key: "products", of: "product", label: m.offers_for_products() },
-      {
-        type: "records",
-        key: "collections",
-        of: "collection",
-        label: m.offers_for_collections(),
-        hint: m.offers_for_hint(),
-      },
-      { type: "records", key: "hiddenProducts", of: "product", label: m.offers_not_for() },
-      {
-        type: "text",
-        key: "discountName",
-        label: m.offers_discount_name(),
-        hint: m.offers_discount_name_hint(),
-        max: 80,
-      },
-      { type: "countdown", key: "countdown", label: m.offers_countdown() },
-    ],
-  },
-  {
     title: m.offers_extras(),
+    hint: m.offers_extras_hint(),
+    icon: ListChecks,
+    tab: "content",
     fields: [
       {
         type: "list",
         key: "items",
         label: m.offers_extras(),
-        hint: m.offers_extras_hint(),
+        row: m.offers_product(),
+        badges: (row) => percentOff(row),
         add: m.offers_add_product(),
         max: 8,
         start: { product: "", title: "", discount: "none", bp: 1000, amount: 100 },
@@ -82,7 +58,48 @@ export const upsellFields: OfferFieldGroup[] = [
     ],
   },
   {
-    title: m.offers_look(),
+    title: m.offers_block(),
+    icon: Type,
+    tab: "content",
+    fields: [
+      {
+        type: "text",
+        key: "heading",
+        label: m.offers_title_field(),
+        hint: m.offers_empty_ready(),
+        max: 120,
+      },
+      {
+        type: "text",
+        key: "discountName",
+        label: m.offers_discount_name(),
+        hint: m.offers_discount_name_hint(),
+        max: 80,
+      },
+      { type: "countdown", key: "countdown", label: m.offers_countdown() },
+    ],
+  },
+  {
+    title: m.products(),
+    hint: m.offers_products_hint(),
+    icon: Package,
+    tab: "visibility",
+    fields: [
+      { type: "records", key: "products", of: "product", label: m.offers_for_products() },
+      {
+        type: "records",
+        key: "collections",
+        of: "collection",
+        label: m.offers_for_collections(),
+        hint: m.offers_for_hint(),
+      },
+      { type: "records", key: "hiddenProducts", of: "product", label: m.offers_not_for() },
+    ],
+  },
+  {
+    title: m.offers_layout(),
+    icon: SlidersHorizontal,
+    tab: "style",
     fields: [
       {
         type: "choice",
@@ -104,6 +121,14 @@ export const upsellFields: OfferFieldGroup[] = [
       },
       { type: "switch", key: "images", label: m.offers_images() },
       { type: "switch", key: "showTotal", label: m.offers_show_total() },
+    ],
+  },
+  {
+    title: m.offers_colors(),
+    hint: m.offers_colors_hint(),
+    icon: Palette,
+    tab: "style",
+    fields: [
       { type: "color", key: "accent", label: m.offers_accent() },
       { type: "color", key: "background", label: m.offers_background() },
       { type: "color", key: "badgeColor", label: m.offers_badge_color() },

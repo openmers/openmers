@@ -50,10 +50,10 @@ function duplicateOffer(ctx: OfferCtx, publicId: string): Promise<OfferView>;
 
 ### findShopOffer
 
-One by its id, live or not, for the preview in the admin.
+One by its id, live or not, for the preview in the admin; `config` is what is not saved yet.
 
 ```ts
-function findShopOffer(ctx: ShopCtx, publicId: string): Promise<ShopOffer | null>;
+function findShopOffer(ctx: ShopCtx, publicId: string, config?: Record<string, unknown>): Promise<ShopOffer | null>;
 ```
 
 ### getOffer

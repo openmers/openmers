@@ -80,6 +80,7 @@ function control(root: HTMLElement, rules: PopupRules, preview: boolean) {
   dialog?.addEventListener("close", () => {
     remember({})
     if (!memory.done && !preview) sendOfferEvent(id, "close")
+    if (!memory.done && teaser) teaser.hidden = false
     remind()
   })
   root.addEventListener("click", (event) => {
@@ -154,7 +155,8 @@ export function runPopups(roots: HTMLElement[]): void {
   let shown: (typeof all)[number] | undefined
   // `now` is a moment that does not come back, so the window opens without its small button
   const start = (one: (typeof all)[number], now = false) => {
-    const waits = now && shown === one && one.teaser?.hidden === false
+    const closed = (one.memory().at ?? 0) >= visitor.now
+    const waits = now && shown === one && !closed && one.teaser?.hidden === false
     if ((shown && !waits) || document.querySelector("dialog[open]")) return
     shown = one
     if (one.teaser && !now) one.teaser.hidden = false

@@ -10,11 +10,21 @@ const previews = new WeakMap<Request, Promise<ShopOffer | null>>()
 export const inPreview = ({ request, url }: Page) =>
   url.searchParams.get("om_pick") === "1" && request.headers.get("sec-fetch-dest") === "iframe"
 
+/** What the admin typed and has not saved yet. */
+function typedConfig(url: URL): Record<string, unknown> | undefined {
+  try {
+    const config: unknown = JSON.parse(url.searchParams.get("om_config") ?? "")
+    return config && typeof config === "object" ? (config as Record<string, unknown>) : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** The sales tool the admin looks at in its preview; asked once per request. */
 export function previewedOffer(page: Page): Promise<ShopOffer | null> {
   const id = inPreview(page) ? page.url.searchParams.get("om_offer") : null
   if (!id) return Promise.resolve(null)
-  const load = previews.get(page.request) ?? previewOffer(id)
+  const load = previews.get(page.request) ?? previewOffer(id, typedConfig(page.url))
   previews.set(page.request, load)
   return load
 }

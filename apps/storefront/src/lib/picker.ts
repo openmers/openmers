@@ -123,6 +123,14 @@ export function installPicker(win: Window = window) {
     highlight(null)
   }
 
+  // the sales tool being looked at may stand far down the page
+  const offer = new URLSearchParams(win.location.search).get("om_offer")
+  if (offer) {
+    // not scrollIntoView, which would scroll the admin around the frame too
+    const box = doc.querySelector(`main [data-offer="${escapeId(offer)}"]`)?.getBoundingClientRect()
+    if (box) win.scrollBy(0, box.top + box.height / 2 - win.innerHeight / 2)
+  }
+
   win.addEventListener("message", (event: MessageEvent) => {
     if (event.source !== win.parent) return
     const expectedOrigin = adminOriginFor(win)

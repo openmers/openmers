@@ -54,6 +54,8 @@ it("saves only what was changed, then asks before it goes live", async () => {
   renderApp("/offers/banner/off_1?embedded=1")
   expect(await screen.findByText("12 views · 3 clicks in 30 days")).toBeInTheDocument()
   await user.type(screen.getByLabelText("Code to copy"), "NEW")
+  expect(screen.getByRole("status")).toHaveTextContent("Unsaved changes")
+  await user.click(screen.getByRole("button", { name: "Visibility" }))
   await user.click(screen.getByRole("checkbox", { name: "Home" }))
   expect(screen.getByRole("button", { name: "Publish" })).toBeDisabled()
   await user.click(screen.getByRole("button", { name: "Save" }))
@@ -114,7 +116,7 @@ it("makes a draft from a ready one and opens it", async () => {
   const user = userEvent.setup()
   renderApp("/offers/banner/new?embedded=1")
   await user.click(await screen.findByRole("button", { name: "New Year" }))
-  expect(await screen.findByText("Preview in your shop")).toBeInTheDocument()
+  expect(await screen.findByTitle("Store preview")).toBeInTheDocument()
   expect(api.callsTo("admin.offers.create")[0]?.input).toEqual({
     kind: "banner",
     name: "New Year",
@@ -147,16 +149,18 @@ it("shows the way through a pop-up, and the chosen step in the preview", async (
   renderApp("/offers/popup/off_1?embedded=1")
   expect(await screen.findByText("12 views · 4 sign-ups in 30 days")).toBeInTheDocument()
   const flow = screen.getByRole("list", { name: "Flow" })
-  expect(within(flow).getAllByRole("button")).toHaveLength(6)
-  expect(within(flow).getByText(/^5 s after the page opens · When the visitor/)).toBeVisible()
-  const step = () =>
-    new URL(screen.getByTitle<HTMLIFrameElement>("Store preview").src).searchParams.get("om_step")
-  expect(step()).toBe("window")
-  await user.click(within(flow).getByRole("button", { name: /^After the sign-up/ }))
-  expect(step()).toBe("success")
-  await user.click(screen.getAllByRole("button", { name: "Tell the assistant" })[0] as HTMLElement)
-  expect($sideAsk.get().text).toBe('In the step "After the sign-up": ')
+  expect(within(flow).getAllByRole("listitem")).toHaveLength(6)
+  await user.click(screen.getByRole("button", { name: /5 s after the page opens/ }))
   // an empty number means it does not open that way
   await user.clear(screen.getByLabelText("Seconds after the page opens"))
   expect(screen.getByRole("button", { name: "Save" })).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "Window" }))
+  await user.click(screen.getByRole("button", { name: "Open After the sign-up" }))
+  const step = () =>
+    new URL(screen.getByTitle<HTMLIFrameElement>("Store preview").src).searchParams.get("om_step")
+  expect(step()).toBe("success")
+  await user.click(screen.getByRole("button", { name: "Tell the assistant" }))
+  expect($sideAsk.get().text).toBe('In the step "After the sign-up": ')
+  await user.click(screen.getByRole("button", { name: /Back to the flow/ }))
+  expect(screen.getByRole("list", { name: "Flow" })).toBeVisible()
 })
