@@ -340,5 +340,8 @@
   "tg_s_returned": "Returned",
   "tg_s_completed": "Completed",
   "tg_s_cancelled": "Cancelled",
-  "sms_stop": "Stop: {link}"
+  "sms_stop": "Stop: {link}",
+  "mail_your_discount_code": "Your discount code: {code}",
+  "mail_here_is_your_discount": "Thank you for signing up. Here is your discount.",
+  "mail_enter_the_code_in_the_cart": "Enter the code in your cart."
 }

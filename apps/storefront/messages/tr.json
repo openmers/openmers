@@ -575,5 +575,21 @@
   "offer_free": "Ücretsiz",
   "offer_gift_with_it": "Sepete kendiliğinden eklenir.",
   "offer_gift_from_items": "Sepette {count} ürün olunca.",
-  "offer_gift_from_amount": "{amount} ve üzeri alışverişte."
+  "offer_gift_from_amount": "{amount} ve üzeri alışverişte.",
+  "offer_your_name": "Adın",
+  "offer_signup_failed": "Olmadı. E-posta adresini kontrol edip yeniden dene.",
+  "offer_sign_up": "Kaydet",
+  "offer_consent": "Kaydolarak e-postayla haber ve fırsat almayı kabul edersin. İstediğin an durdurabilirsin.",
+  "offer_privacy": "Gizlilik",
+  "offer_copy": "Kopyala",
+  "offer_age_yes": "{age} yaşında veya daha büyüğüm",
+  "offer_age_no": "Daha küçüğüm",
+  "offer_age_sorry": "O zaman bu mağaza henüz sana göre değil.",
+  "offer_thanks": "Teşekkürler!",
+  "offer_no_luck": "Bu sefer olmadı",
+  "offer_reveal": "Kazımadan göster",
+  "offer_code_until": "Son gün:",
+  "offer_start_shopping": "Alışverişe başla",
+  "offer_check_mail": "Sana bir e-posta gönderdik. Haber almak istediğini oradan onayla.",
+  "offer_your_code": "Kodun"
 }

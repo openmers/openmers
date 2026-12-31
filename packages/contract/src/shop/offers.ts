@@ -22,6 +22,24 @@ export const shopCatalogOffers = procedure.output(z.object({ items: z.array(shop
 export const shopOffers = {
   /** Any one of them by its id, live or not: what the admin's preview shows. */
   preview: procedure.input(z.object({ id })).output(z.object({ item: shopOffer.nullable() })),
+  /** Leaves an e-mail address in a pop-up; the same address gets the same answer again. */
+  signUp: procedure
+    .input(
+      z.object({
+        id,
+        email: z.string().trim().max(254),
+        name: z.string().trim().max(100).optional(),
+      }),
+    )
+    .output(
+      z.object({
+        /** The slice of a wheel, from 0. */
+        prize: z.number().int().nullable(),
+        code: z.string().nullable(),
+        /** Last moment the code works. */
+        expiresAt: z.number().int().nullable(),
+      }),
+    ),
   /** Counts a look, a click or a close; nothing about the visitor is kept. */
   record: procedure
     .input(z.object({ id, event: z.enum(OFFER_EVENTS) }))

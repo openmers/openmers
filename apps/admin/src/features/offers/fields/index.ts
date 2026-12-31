@@ -3,6 +3,7 @@ import { bannerFields } from "./banner"
 import { bundleFields } from "./bundle"
 import { cartFields } from "./cart"
 import { giftFields } from "./gift"
+import { popupFields } from "./popup"
 import type { OfferFieldGroup } from "./types"
 import { upsellFields } from "./upsell"
 
@@ -15,4 +16,5 @@ export const OFFER_FIELDS: Record<OfferKind, OfferFieldGroup[]> = {
   bundle: bundleFields,
   upsell: upsellFields,
   gift: giftFields,
+  popup: popupFields,
 }

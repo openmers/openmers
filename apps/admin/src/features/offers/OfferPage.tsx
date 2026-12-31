@@ -13,9 +13,11 @@ import { usePageTitle } from "../shell/usePageTitle"
 import { AudienceFields } from "./AudienceFields"
 import { ConfigFields } from "./ConfigFields"
 import { OFFER_FIELDS } from "./fields"
+import { flowOf } from "./flows"
 import type { Offer, OfferPatch } from "./kinds"
 import { OFFER_LOOKS } from "./kinds"
 import { OfferActions } from "./OfferActions"
+import { OfferFlow } from "./OfferFlow"
 import { OfferPreview } from "./OfferPreview"
 import { OfferStatus } from "./OfferStatus"
 
@@ -38,7 +40,11 @@ function OfferEditor({ offer }: { offer: Offer }) {
     config: { ...offer.config, ...patch.config },
     audience: { ...offer.audience, ...patch.audience } as OfferAudience,
   }
-  const { publicId, kind } = offer
+  const { publicId, kind, stats } = offer
+  const steps = flowOf(offer)
+  const [step, setStep] = useState("window")
+  const [showing, setShowing] = useState("window")
+  const groups = OFFER_FIELDS[kind].filter(({ when }) => !when || when(shown.config))
   usePageTitle(offer.name)
   useUnsavedGuard(dirty, m.your_changes_have_not_been_saved())
   const save = useMutation({
@@ -71,7 +77,7 @@ function OfferEditor({ offer }: { offer: Offer }) {
     <SettingsPage
       wide
       title={offer.name}
-      hint={m.offers_stats(offer.stats)}
+      hint={kind === "popup" ? m.offers_stats_signups(stats) : m.offers_stats(stats)}
       action={
         <>
           <OfferStatus status={offer.status} />
@@ -79,7 +85,21 @@ function OfferEditor({ offer }: { offer: Offer }) {
         </>
       }
     >
-      <OfferPreview offer={offer} />
+      {steps.length > 0 ? (
+        <OfferFlow
+          steps={steps}
+          chosen={step}
+          onChoose={({ id, shows }) => {
+            setStep(id)
+            if (shows) setShowing(id)
+          }}
+          onSettings={(group) => {
+            const index = groups.findIndex(({ title }) => title === group)
+            document.getElementById(`offer-group-${index}`)?.scrollIntoView({ block: "start" })
+          }}
+        />
+      ) : null}
+      <OfferPreview offer={offer} step={steps.length > 0 ? showing : undefined} />
       <form
         noValidate
         onSubmit={(event: FormEvent) => {
@@ -88,8 +108,8 @@ function OfferEditor({ offer }: { offer: Offer }) {
         }}
       >
         <fieldset disabled={!canWrite || save.isPending} className="flex min-w-0 flex-col gap-8">
-          {OFFER_FIELDS[kind].map(({ title, fields }, index) => (
-            <SettingsSection key={title} title={title}>
+          {groups.map(({ title, fields }, index) => (
+            <SettingsSection key={title} id={`offer-group-${index}`} title={title}>
               <Container className="flex flex-col gap-4">
                 {index === 0 ? (
                   <div className="flex flex-col gap-1">

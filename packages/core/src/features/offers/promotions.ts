@@ -3,6 +3,7 @@ import {
   OFFER_CONFIGS,
   type OfferConfig,
   type OfferKind,
+  popupRewards,
 } from "@openmers/contract"
 import {
   createPromotion,
@@ -23,6 +24,8 @@ export type WantedPromotion = {
   conditions?: PromotionRuleInput[]
   actions: PromotionRuleInput[]
   combinesWith: NonNullable<PromotionPatch["combinesWith"]>
+  /** Works only with codes, and goes on when the sales tool is paused or over: people hold them. */
+  uniqueCodes?: true
 }
 
 const REWARDS = {
@@ -102,6 +105,15 @@ const WANTED: { [K in OfferKind]?: (config: OfferConfig<K>, name: string) => Wan
     }
     return wanted
   },
+  popup: (config, name) =>
+    popupRewards(config).map(({ reward, bp, amount }) => ({
+      name,
+      conditions:
+        config.minAmount > 0 ? [{ code: "minAmount", args: { amount: config.minAmount } }] : [],
+      actions: [REWARDS[reward === "none" ? "percent" : reward]({ bp, amount })],
+      combinesWith: reward === "shipping" ? ["product", "order"] : ["product", "shipping"],
+      uniqueCodes: true,
+    })),
   upsell: ({ products, collections, items, discountName, heading }, name) => {
     const bought = {
       buyQuantity: 1,
@@ -128,6 +140,8 @@ const WANTED: { [K in OfferKind]?: (config: OfferConfig<K>, name: string) => Wan
     return [{ name: called, actions, combinesWith: ["product", "order", "shipping"] }]
   },
 }
+
+const byCode = (kind: string) => kind === "popup"
 
 export function wantedPromotions(
   kind: OfferKind,
@@ -160,11 +174,13 @@ export async function syncPromotions(
   ctx: OfferCtx,
   offer: Pick<OfferRow, "kind" | "name" | "config" | "startsAt" | "endsAt" | "promotions">,
   on: boolean,
+  deleted = false,
 ): Promise<string[]> {
+  if (!on && !deleted && byCode(offer.kind)) return offer.promotions
   const wanted = on ? wantedPromotions(offer.kind as OfferKind, offer.config, offer.name) : []
-  const { startsAt, endsAt } = offer
+  const { startsAt, endsAt } = byCode(offer.kind) ? { startsAt: null, endsAt: null } : offer
   const kept: string[] = []
-  for (const [index, promotion] of wanted.entries()) {
+  for (const [index, { uniqueCodes, ...promotion }] of wanted.entries()) {
     const patch = { conditions: [], ...promotion, startsAt, endsAt, enabled: true }
     const publicId = offer.promotions[index]
     const found = publicId ? await getPromotion(ctx, publicId) : null
@@ -172,7 +188,7 @@ export async function syncPromotions(
       const { version } = found
       await updatePromotion(ctx, { publicId: found.publicId, version, patch })
       kept.push(found.publicId)
-    } else kept.push((await createPromotion(ctx, patch)).publicId)
+    } else kept.push((await createPromotion(ctx, { ...patch, uniqueCodes })).publicId)
   }
   for (const publicId of offer.promotions) if (!kept.includes(publicId)) await drop(ctx, publicId)
   return kept

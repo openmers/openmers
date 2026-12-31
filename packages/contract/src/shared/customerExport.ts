@@ -132,4 +132,13 @@ export const customerDataExportSchema = z.object({
       notifiedAt: at.nullable(),
     }),
   ),
+  /** What the customer's address got in the shop's pop-ups. */
+  popupSignups: z.array(
+    z.object({
+      prize: z.number().int().nullable(),
+      code: z.string().nullable(),
+      expiresAt: at.nullable(),
+      createdAt: at,
+    }),
+  ),
 })

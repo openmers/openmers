@@ -149,6 +149,18 @@ Normalized read for admin: the promotion row plus its channel `public_id`s.
 function getPromotion(ctx: Pick<PromotionAdminCtx, "platform">, publicId: string): Promise<PromotionDetail | null>;
 ```
 
+### givePromotionCode
+
+One more code of a promotion that already takes them, for one person; `null` when it is gone.
+
+```ts
+function givePromotionCode(p: Pick<Platform, "atomic">, input: {
+  publicId: string;
+  prefix: string;
+  expiresAt: number | null;
+}, now: number): Promise<string | null>;
+```
+
 ### listPromotionCodes
 
 One-time codes in the order they were made, with the order that spent each.

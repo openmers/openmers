@@ -112,6 +112,19 @@ function recordOfferEvent(p: Pick<Platform, "db" | "atomic">, input: {
 }, now: number): Promise<void>;
 ```
 
+### signUpOffer
+
+An e-mail address left in a live pop-up. The person becomes a customer who still has to agree by the link in a mail, and gets a code of their own when the pop-up promises one.
+
+```ts
+function signUpOffer(ctx: SignUpCtx, input: {
+  publicId: string;
+  email: string;
+  name?: string;
+  customerId?: number | null;
+}): Promise<OfferSignup>;
+```
+
 ### updateOffer
 
 Settings that are left out stay; a nested one is given whole.

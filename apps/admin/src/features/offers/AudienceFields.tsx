@@ -1,9 +1,10 @@
 import { OFFER_PAGES, type OfferAudience, type OfferPage } from "@openmers/contract/offers"
-import { Checkbox, Hint, Label, Textarea } from "@openmers/ui"
-import { useId, useState } from "react"
+import { Checkbox, Hint, Label } from "@openmers/ui"
+import { useId } from "react"
 import { ChoiceField } from "../../components/ChoiceField"
 import { RecordListField } from "../../components/RecordListField"
 import { m } from "../../paraglide/messages.js"
+import { LinesField } from "./LinesField"
 
 const PAGES: Record<OfferPage, string> = {
   home: m.offers_page_home(),
@@ -93,44 +94,5 @@ export function AudienceFields({
         <Hint>{m.offers_countries_hint()}</Hint>
       </div>
     </>
-  )
-}
-
-const lines = (text: string) => text.split(/[\n,]/).flatMap((line) => line.trim() || [])
-
-/** A list typed one per line, or with commas. */
-function LinesField({
-  label,
-  hint,
-  value,
-  onChange,
-}: {
-  label: string
-  hint?: string
-  value: string[]
-  onChange: (value: string[]) => void
-}) {
-  const id = useId()
-  const [text, setText] = useState(value.join("\n"))
-  const [shown, setShown] = useState(value)
-  // the assistant changed it meanwhile
-  if (shown !== value) {
-    setShown(value)
-    if (value.join() !== lines(text).join()) setText(value.join("\n"))
-  }
-  return (
-    <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>{label}</Label>
-      <Textarea
-        id={id}
-        rows={2}
-        value={text}
-        onChange={(event) => {
-          setText(event.target.value)
-          onChange(lines(event.target.value))
-        }}
-      />
-      {hint ? <Hint>{hint}</Hint> : null}
-    </div>
   )
 }

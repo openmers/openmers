@@ -1,9 +1,26 @@
 ---
 title: "Tablolar: Satış araçları"
-description: "offer_stats, offers"
+description: "offer_signups, offer_stats, offers"
 sidebar:
   label: "Satış araçları"
 ---
+
+## offer_signups
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `offer_id` | integer | → `offers.id` |  |
+| `email` | text |  | normalized |
+| `prize` | integer | boş olabilir | slice of a wheel |
+| `code` | text | boş olabilir |  |
+| `expires_at` | integer | boş olabilir |  |
+| `created_at` | integer |  |  |
+
+**Dizinler**
+
+- `offer_signups_email_uq`: `offer_id`, `email` (tek)
+- `offer_signups_who_idx`: `email`
 
 ## offer_stats
 

@@ -22,6 +22,16 @@ const PARTS: Record<string, string> = {
   subtotal: m.subtotal(),
   note: m.offers_note(),
   checkout: m.offers_checkout_label(),
+  teaser: m.offers_teaser(),
+  email: m.offers_part_email(),
+  legal: m.offers_legal(),
+  prizes: m.offers_prizes(),
+  answers: m.offers_answers(),
+  decline: m.offers_decline(),
+  successHeading: m.offers_part_success_heading(),
+  successText: m.offers_part_success_text(),
+  successButton: m.offers_part_success_button(),
+  reminder: m.offers_reminder(),
 }
 
 /** What the admin calls a picked part of a sales tool; `null` for anything else of the shop. */

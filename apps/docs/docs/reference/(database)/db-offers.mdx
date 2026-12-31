@@ -1,9 +1,26 @@
 ---
 title: "Tables: Sales tools"
-description: "offer_stats, offers"
+description: "offer_signups, offer_stats, offers"
 sidebar:
   label: "Sales tools"
 ---
+
+## offer_signups
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `offer_id` | integer | → `offers.id` |  |
+| `email` | text |  | normalized |
+| `prize` | integer | may be empty | slice of a wheel |
+| `code` | text | may be empty |  |
+| `expires_at` | integer | may be empty |  |
+| `created_at` | integer |  |  |
+
+**Indexes**
+
+- `offer_signups_email_uq`: `offer_id`, `email` (unique)
+- `offer_signups_who_idx`: `email`
 
 ## offer_stats
 

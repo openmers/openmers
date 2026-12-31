@@ -4,6 +4,7 @@ import { BannerPicture } from "./BannerPicture"
 import { BundlePicture } from "./BundlePicture"
 import { CartPicture } from "./CartPicture"
 import { GiftPicture } from "./GiftPicture"
+import { PopupPicture } from "./PopupPicture"
 import { UpsellPicture } from "./UpsellPicture"
 
 const PICTURES: { [K in OfferKind]: (config: OfferConfig<K>) => ReactNode } = {
@@ -12,6 +13,7 @@ const PICTURES: { [K in OfferKind]: (config: OfferConfig<K>) => ReactNode } = {
   bundle: (config) => <BundlePicture config={config} />,
   upsell: (config) => <UpsellPicture config={config} />,
   gift: (config) => <GiftPicture config={config} />,
+  popup: (config) => <PopupPicture config={config} />,
 }
 
 /** A drawing of a ready sales tool, so it is known at a glance. */

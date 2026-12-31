@@ -54,10 +54,11 @@ export const promotionAmounts = (rules: Rules, change: Change): Rules =>
     ),
   }))
 
-/** Settings of a sales tool: of a step, only the amount its reward or discount uses. */
+/** Settings of a sales tool: of a reward, only the amount it uses. */
 export function offerAmounts(config: Json, change: Change): Json {
   const at = config.basis === "amount" ? ["at"] : []
-  const steps = (key: "tiers" | "items") =>
+  const own = config.reward === "amount" ? ["amount"] : []
+  const steps = (key: "tiers" | "items" | "prizes") =>
     Array.isArray(config[key])
       ? {
           [key]: config[key].map((step: Json) => {
@@ -67,7 +68,12 @@ export function offerAmounts(config: Json, change: Change): Json {
           }),
         }
       : {}
-  return { ...keysOf(config, at, change), ...steps("tiers"), ...steps("items") }
+  return {
+    ...keysOf(config, [...at, ...own, "minAmount"], change),
+    ...steps("tiers"),
+    ...steps("items"),
+    ...steps("prizes"),
+  }
 }
 
 /** Price conditions of a collection that fills itself; they are kept as text. */

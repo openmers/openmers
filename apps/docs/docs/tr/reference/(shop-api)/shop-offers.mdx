@@ -25,7 +25,7 @@ Kimliği verilen satış aracı. Yayında olmasa da önizleme için gelir.
 {
   item: {
     id: string
-    kind: "banner" | "cart" | "bundle" | "upsell" | "gift"
+    kind: "banner" | "cart" | "bundle" | "upsell" | "gift" | "popup"
     startsAt: number | null
     endsAt: number | null
     config: Record<string, unknown>
@@ -43,6 +43,32 @@ Kimliği verilen satış aracı. Yayında olmasa da önizleme için gelir.
       slug: string
     }[]
   } | null
+}
+```
+
+## offers.signUp
+
+Açılır penceredeki e-posta adresini kaydeder ve ona özel bir kod verir.
+
+`POST /rpc/shop/offers/signUp`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  email: string // up to 254 characters
+  name?: string // up to 100 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  prize: number | null
+  code: string | null
+  expiresAt: number | null
 }
 ```
 

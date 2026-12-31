@@ -35,7 +35,7 @@ const banner = (change = {}) => ({
     countries: [],
     langs: [],
   },
-  stats: { views: 12, clicks: 3, closes: 0 },
+  stats: { views: 12, clicks: 3, closes: 0, signups: 0 },
   createdAt: 1,
   updatedAt: 1,
   ...change,
@@ -120,4 +120,43 @@ it("makes a draft from a ready one and opens it", async () => {
     name: "New Year",
     config: { text: "Gifts" },
   })
+})
+
+it("shows the way through a pop-up, and the chosen step in the preview", async () => {
+  const config = {
+    type: "signup",
+    heading: "10% off",
+    afterSeconds: 5,
+    onExit: true,
+    prizes: [],
+    answers: [],
+    sources: [],
+    products: [],
+    countdown: { kind: "none", until: null, minutes: 15 },
+  }
+  mockApi({
+    "admin.me": all,
+    "admin.offers.get": () =>
+      banner({
+        kind: "popup",
+        config,
+        stats: { views: 12, clicks: 0, closes: 0, signups: 4 },
+      }),
+  })
+  const user = userEvent.setup()
+  renderApp("/offers/popup/off_1?embedded=1")
+  expect(await screen.findByText("12 views · 4 sign-ups in 30 days")).toBeInTheDocument()
+  const flow = screen.getByRole("list", { name: "Flow" })
+  expect(within(flow).getAllByRole("button")).toHaveLength(6)
+  expect(within(flow).getByText(/^5 s after the page opens · When the visitor/)).toBeVisible()
+  const step = () =>
+    new URL(screen.getByTitle<HTMLIFrameElement>("Store preview").src).searchParams.get("om_step")
+  expect(step()).toBe("window")
+  await user.click(within(flow).getByRole("button", { name: /^After the sign-up/ }))
+  expect(step()).toBe("success")
+  await user.click(screen.getAllByRole("button", { name: "Tell the assistant" })[0] as HTMLElement)
+  expect($sideAsk.get().text).toBe('In the step "After the sign-up": ')
+  // an empty number means it does not open that way
+  await user.clear(screen.getByLabelText("Seconds after the page opens"))
+  expect(screen.getByRole("button", { name: "Save" })).toBeVisible()
 })

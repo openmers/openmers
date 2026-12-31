@@ -18,6 +18,7 @@ import AppParts from "./components/AppParts.astro"
 import CustomerEvents from "./components/CustomerEvents.astro"
 import Banners from "./components/offers/Banners.astro"
 import CartDrawer from "./components/offers/CartDrawer.astro"
+import Popups from "./components/offers/Popups.astro"
 import ShopFooter from "./components/ShopFooter.astro"
 import ShopHeader from "./components/ShopHeader.astro"
 import ThemeLook from "./components/ThemeLook.astro"
@@ -163,6 +164,13 @@ const others = languages
         defaultLang={defaultLang}
       />
     )}
+    <Popups
+      popups={offersOf(offers, "popup").filter(({ id }) => !pickEnabled || id === previewed?.id)}
+      step={previewed ? (Astro.url.searchParams.get("om_step") ?? "window") : null}
+      lang={lang}
+      defaultLang={defaultLang}
+      privacyHref={legalLinks.find(({ role }) => role === "privacy")?.href ?? null}
+    />
     {!pickEnabled && <VisitBeacon event={event} />}
     {(info?.customerEvents?.pixels.length ?? 0) > 0 && !pickEnabled && (
       <CustomerEvents events={info.customerEvents} event={event} privacyHref={legalLinks.find(({ role }) => role === "privacy")?.href ?? null} />

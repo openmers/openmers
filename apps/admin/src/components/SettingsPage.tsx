@@ -38,9 +38,9 @@ export function SettingsPage({ children, wide, ...title }: Block & { wide?: bool
 }
 
 /** A titled part of a settings page; the cards are its children. */
-export function SettingsSection({ children, ...title }: Block) {
+export function SettingsSection({ children, id, ...title }: Block & { id?: string }) {
   return (
-    <section className="flex flex-col gap-3">
+    <section id={id} className="flex scroll-mt-16 flex-col gap-3">
       <Title level="h2" {...title} />
       {children}
     </section>

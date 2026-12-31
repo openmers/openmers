@@ -65,3 +65,25 @@ export const offerStats = sqliteTable(
     check("offer_stats_count_ck", sql`${t.count} >= 0`),
   ],
 )
+
+/** Who left an e-mail address in a pop-up, and what they got for it: once per address. */
+export const offerSignups = sqliteTable(
+  "offer_signups",
+  {
+    id: integer("id").primaryKey(),
+    offerId: integer("offer_id")
+      .notNull()
+      .references(() => offers.id, { onDelete: "cascade" }),
+    // normalized
+    email: text("email").notNull(),
+    // slice of a wheel
+    prize: integer("prize"),
+    code: text("code"),
+    expiresAt: integer("expires_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("offer_signups_email_uq").on(t.offerId, t.email),
+    index("offer_signups_who_idx").on(t.email),
+  ],
+)

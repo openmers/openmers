@@ -1,0 +1,102 @@
+---
+import type { OfferOf } from "../../../../lib/offers/loadOffers"
+import { loadOfferProducts } from "../../../../lib/offers/offerProducts"
+import { buildPath } from "../../../../lib/routes"
+import { m } from "../../../../paraglide/messages.js"
+import BannerDecor from "./BannerDecor.astro"
+import PopupSuccess from "./PopupSuccess.astro"
+import PopupWindow from "./PopupWindow.astro"
+
+/** One pop-up with all its steps; `lib/offers/popup.ts` decides which one shows, and when. */
+type Props = {
+  offer: OfferOf<"popup">
+  /** Step the admin looks at. */
+  step: string | null
+  lang: string
+  defaultLang: string
+  privacyHref: string | null
+}
+const { offer, step, lang, defaultLang, privacyHref } = Astro.props
+const { config, audience, id } = offer
+const { own } = Astro.locals
+const cartPath = buildPath({ lang, section: "cart" }, defaultLang)
+const products =
+  config.type === "products" ? await loadOfferProducts(offer.products, lang, defaultLang) : []
+const rules = {
+  after: config.afterSeconds,
+  scroll: config.onScroll,
+  exit: config.onExit,
+  add: config.onAdd,
+  again: config.again,
+  days: config.againDays,
+  sources: config.sources,
+  device: audience.device,
+  visitors: audience.visitors,
+  teaser: config.teaser,
+  reminder: config.reminder,
+  type: config.type,
+  prizes: config.prizes.map(({ label }) => own(label)),
+}
+const look = {
+  "--offer-accent": config.accent ?? "var(--primary)",
+  "--offer-accent-text": config.accentText ?? "var(--primary-foreground)",
+}
+const panel = { background: config.background ?? undefined, color: config.color ?? undefined }
+const SIZE = { small: "max-w-sm", normal: "max-w-lg", large: "max-w-2xl" }
+const { image, imagePlace } = config
+const side = image && imagePlace === "side" && config.place !== "corner"
+const corner = config.place === "corner"
+const tab =
+  "fixed bottom-4 z-40 cursor-pointer rounded-full bg-(--offer-accent) px-4 py-2.5 font-medium text-(--offer-accent-text) text-sm shadow-lg"
+---
+
+{(config.type !== "products" || products.length > 0 || step) && (
+  <div data-offer={id} data-popup={JSON.stringify(rules)} data-step={step ?? undefined} style={look}>
+    {config.teaser && (
+      <button type="button" data-teaser hidden data-offer-part="teaser" class:list={[tab, config.teaserSide === "start" ? "start-4" : "end-4"]}>
+        {own(config.teaserText) || own(config.heading)}
+      </button>
+    )}
+    <dialog
+      aria-labelledby={`popup-${id}`}
+      class:list={[
+        "overflow-y-auto bg-background text-foreground shadow-xl duration-300 backdrop:bg-black/50 motion-safe:open:animate-in motion-safe:open:fade-in motion-safe:open:zoom-in-95",
+        config.place === "full"
+          ? "m-0 h-dvh max-h-none w-screen max-w-none"
+          : corner
+            ? "fixed start-auto top-auto end-4 bottom-4 z-40 m-0 w-[calc(100vw-2rem)] rounded-xl"
+            : "m-auto w-[calc(100vw-2rem)] rounded-xl",
+        config.place !== "full" && (corner ? "max-w-sm" : SIZE[config.size]),
+      ]}
+      style={panel}
+    >
+      <div class:list={["relative isolate", config.place === "full" && "grid min-h-full place-items-center"]}>
+        <BannerDecor decor={config.decor} />
+        {image && imagePlace === "back" && (
+          <img data-offer-part="image" src={image} alt="" class="absolute inset-0 -z-10 size-full object-cover opacity-30" />
+        )}
+        {config.type !== "age" && (
+          <button type="button" data-close aria-label={m.offer_close()} data-offer-part="close" class="absolute end-3 top-3 z-10 size-8 cursor-pointer rounded-md hover:opacity-70">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="mx-auto size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        )}
+        <div class:list={["w-full", side && "sm:grid sm:grid-cols-2", config.place === "full" && "max-w-2xl"]}>
+          {image && imagePlace !== "back" && (
+            <img data-offer-part="image" src={image} alt="" class:list={["w-full object-cover", side ? "h-40 sm:h-full" : "h-44"]} />
+          )}
+          <div data-panel="window" class="flex flex-col justify-center gap-5 px-6 py-10">
+            <PopupWindow offer={offer} products={products} cartPath={cartPath} privacyHref={privacyHref} />
+          </div>
+          <div data-panel="success" hidden class="flex flex-col justify-center gap-5 px-6 py-10">
+            <PopupSuccess offer={offer} />
+          </div>
+        </div>
+      </div>
+    </dialog>
+    {config.reminder && (
+      <button type="button" data-reminder hidden data-offer-part="reminder" class:list={[tab, config.teaserSide === "start" ? "start-4" : "end-4"]}>
+        {m.offer_your_code()}: <span data-reminder-code class="font-mono"></span>
+      </button>
+    )}
+  </div>
+)}

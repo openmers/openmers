@@ -1,6 +1,7 @@
 export { loadGiftRules } from "./gifts"
 export { offerOfPromotion } from "./offerOfPromotion"
 export { findShopOffer, getOffer, listOffers, listShopOffers, type ShopOffer } from "./read"
+export { signUpOffer } from "./signUp"
 export { recordOfferEvent } from "./stats"
 export { OfferError, type OfferErrorCode, type OfferFields, type OfferView } from "./types"
 export {

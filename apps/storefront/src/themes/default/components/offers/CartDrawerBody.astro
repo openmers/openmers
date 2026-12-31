@@ -2,16 +2,15 @@
 import { checkoutPath } from "../../../../lib/checkoutRoutes"
 import type { CartDrawerView } from "../../../../lib/offers/cartDrawerView"
 import type { OfferOf } from "../../../../lib/offers/loadOffers"
-import { onlyVariant } from "../../../../lib/offers/offerProducts"
 import { buildPath } from "../../../../lib/routes"
 import { m } from "../../../../paraglide/messages.js"
 import DiscountRows from "../DiscountRows.astro"
-import Price from "../Price.astro"
 import Alert from "../ui/Alert.astro"
 import Button from "../ui/Button.astro"
 import Input from "../ui/Input.astro"
 import CartDrawerLine from "./CartDrawerLine.astro"
 import CartProgress from "./CartProgress.astro"
+import OfferProductRow from "./OfferProductRow.astro"
 
 /** What stands in the cart that slides in; drawn again after every change. */
 type Props = {
@@ -66,32 +65,7 @@ const button = {
     <section data-offer-part="suggestions" class="flex flex-col gap-3 border-t py-4">
       <h3 class="font-medium text-sm">{own(config.suggestTitle) || m.you_may_also_like()}</h3>
       <ul class="flex flex-col gap-3">
-        {suggestions.map((product) => {
-          const variant = onlyVariant(product)
-          return (
-            <li class="flex items-center gap-3">
-              {product.images[0] && (
-                <img src={product.images[0].src} srcset={product.images[0].srcset ?? undefined} sizes="3.5rem" alt="" class="size-14 shrink-0 rounded-md bg-muted object-cover" />
-              )}
-              <div class="flex min-w-0 flex-1 flex-col text-sm">
-                <a href={product.href} class="truncate font-medium hover:underline">{product.title}</a>
-                <span class="opacity-70"><Price priceText={product.priceText} wasText={product.wasText} /></span>
-              </div>
-              {variant ? (
-                <form method="post" action={cartPath}>
-                  <input type="hidden" name="action" value="add" />
-                  <input type="hidden" name="variant" value={variant.id} />
-                  <input type="hidden" name="quantity" value={variant.quantityRule?.min ?? 1} />
-                  <Button type="submit" size="sm" variant="outline" class="text-foreground" aria-label={m.offer_add({ name: product.title })}>
-                    {m.offer_add_short()}
-                  </Button>
-                </form>
-              ) : (
-                <Button href={product.href} size="sm" variant="outline" class="text-foreground">{m.offer_choose()}</Button>
-              )}
-            </li>
-          )
-        })}
+        {suggestions.map((product) => <OfferProductRow product={product} cartPath={cartPath} />)}
       </ul>
     </section>
   )}

@@ -12,9 +12,12 @@ type Base = {
 export type OfferField =
   | (Base & { type: "text"; max: number; long?: boolean })
   | (Base & { type: "switch" })
+  /** A list of short texts, one per line. */
+  | (Base & { type: "lines" })
+  | (Base & { type: "image" })
   | (Base & { type: "color" })
   | (Base & { type: "countdown" })
-  | (Base & { type: "number"; min: number; max: number })
+  | (Base & { type: "number"; min: number; max: number; optional?: boolean })
   /** Minor units of the shop's own currency. */
   | (Base & { type: "money" })
   /** Basis points, asked in percent. */
@@ -23,7 +26,11 @@ export type OfferField =
   | (Base & { type: "records"; of: "product" | "variant" | "collection"; single?: boolean })
   | (Base & { type: "list"; fields: OfferField[]; add: string; start: Config; max: number })
 
-export type OfferFieldGroup = { title: string; fields: OfferField[] }
+export type OfferFieldGroup = {
+  title: string
+  fields: OfferField[]
+  when?: (config: Config) => boolean
+}
 
 export const filled = (key: string) => (config: Config) => Boolean(config[key])
 export const is = (key: string, value: unknown) => (config: Config) => config[key] === value

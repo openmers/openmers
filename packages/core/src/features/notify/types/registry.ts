@@ -22,6 +22,7 @@ import { exportReadyType } from "./export_ready"
 import { giftCardType } from "./gift_card"
 import { lowStockAdminType } from "./low_stock_admin"
 import { newOrderAdminType } from "./new_order_admin"
+import { offerCodeType } from "./offer_code"
 import { orderCancelledType } from "./order_cancelled"
 import { orderCancelledAdminType } from "./order_cancelled_admin"
 import { orderDeliveredType } from "./order_delivered"
@@ -77,6 +78,7 @@ export const NOTIFICATION_TYPES = {
   payment_pending: paymentPendingType,
   payment_due: paymentDueType,
   gift_card: giftCardType,
+  offer_code: offerCodeType,
   bank_transfer: bankTransferType,
   new_order_admin: newOrderAdminType,
   order_cancelled_admin: orderCancelledAdminType,

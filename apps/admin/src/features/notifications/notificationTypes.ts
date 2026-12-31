@@ -35,6 +35,7 @@ export type NotificationType =
   | "cart_reminder"
   | "draft_order"
   | "gift_card"
+  | "offer_code"
   | "back_in_stock"
   | "alert_admin"
   | "company_approved"
@@ -72,7 +73,10 @@ export const NOTIFICATION_GROUPS: Record<
         "company_approval_decided",
       ],
     },
-    { title: m.notify_marketing(), types: ["cart_reminder", "back_in_stock", "email_confirm"] },
+    {
+      title: m.notify_marketing(),
+      types: ["cart_reminder", "back_in_stock", "email_confirm", "offer_code"],
+    },
     { title: m.apps(), types: ["app_message"] },
   ],
   staff: [
@@ -130,6 +134,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   cart_reminder: m.abandoned_cart_reminder(),
   draft_order: m.prepared_order_with_payment_link(),
   gift_card: m.gift_card_from_the_shop(),
+  offer_code: m.code_from_a_popup(),
   back_in_stock: m.back_in_stock(),
   alert_admin: m.staff_mail_alert(),
   company_approved: m.company_approved(),
@@ -151,6 +156,7 @@ export const NOTIFICATION_HINTS: Record<NotificationType, string> = {
   payment_due: m.when_payment_due(),
   refund_settled: m.when_refund_settled(),
   gift_card: m.when_gift_card(),
+  offer_code: m.when_code_from_a_popup(),
   order_cancelled: m.when_order_cancelled(),
   order_link: m.when_order_link(),
   return_approved: m.when_return_approved(),

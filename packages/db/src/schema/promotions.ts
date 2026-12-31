@@ -69,6 +69,8 @@ export const promotionCodes = sqliteTable(
       .references(() => promotions.id),
     // upper-case, as carts compare it
     code: text("code").notNull(),
+    // works until then; without it as long as the promotion does
+    expiresAt: integer("expires_at"),
     createdAt: createdAt(),
   },
   (t) => [

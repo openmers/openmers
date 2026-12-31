@@ -27,10 +27,10 @@ export function ListField({
         <div key={index} className="flex flex-col gap-3 border-b border-border pb-4">
           <div className="flex items-center justify-between gap-3">
             <Text size="small" weight="plus">
-              {index + 1}. {String(row.label ?? row.title ?? "")}
+              {index + 1}. {String(row.label ?? row.title ?? row.text ?? "")}
             </Text>
             <RemoveButton
-              name={String(row.label || row.title || index + 1)}
+              name={String(row.label || row.title || row.text || index + 1)}
               onClick={() => onChange(value.filter((_, other) => other !== index))}
             />
           </div>

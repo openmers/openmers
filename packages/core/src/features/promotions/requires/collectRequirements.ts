@@ -7,7 +7,7 @@ import {
   sqlStatement,
 } from "../../../platform"
 import { CUSTOMER_ORDER_COUNT } from "../operations/conditions/firstOrder"
-import { oneTimeCode } from "../queries/promotionCodes"
+import { codeHoldsSql, oneTimeCode } from "../queries/promotionCodes"
 import type { CompiledPromotion } from "../types"
 
 export type RequirementCtx = {
@@ -79,7 +79,7 @@ const REQUIREMENTS: Record<string, Requirement> = {
       const codes = ctx.couponCodes?.map(oneTimeCode) ?? []
       if (codes.length === 0) return null
       return sqlStatement(sql`SELECT c."promotion_id", min(c."id") AS "id", c."code" FROM "promotion_codes" c
-        WHERE c."code" IN (SELECT "value" FROM json_each(${JSON.stringify(codes)}))
+        WHERE c."code" IN (SELECT "value" FROM json_each(${JSON.stringify(codes)})) AND ${codeHoldsSql}
           AND NOT EXISTS (SELECT 1 FROM "promotion_usage" u
             JOIN "checkout_reservations" r ON r."id" = u."reservation_id"
             WHERE u."code_id" = c."id"

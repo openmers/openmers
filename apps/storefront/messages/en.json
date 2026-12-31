@@ -620,5 +620,21 @@
   "offer_free": "Free",
   "offer_gift_with_it": "Added to your cart by itself.",
   "offer_gift_from_items": "With {count} items in the cart.",
-  "offer_gift_from_amount": "From {amount} on."
+  "offer_gift_from_amount": "From {amount} on.",
+  "offer_your_name": "Your name",
+  "offer_signup_failed": "That did not work. Check your e-mail address and try again.",
+  "offer_sign_up": "Sign me up",
+  "offer_consent": "By signing up you agree to receive news and offers by e-mail. You can stop them at any time.",
+  "offer_privacy": "Privacy",
+  "offer_copy": "Copy",
+  "offer_age_yes": "I am {age} or older",
+  "offer_age_no": "I am younger",
+  "offer_age_sorry": "Then this shop is not for you yet.",
+  "offer_thanks": "Thank you!",
+  "offer_no_luck": "No luck this time",
+  "offer_reveal": "Show it without scratching",
+  "offer_code_until": "Works until",
+  "offer_start_shopping": "Start shopping",
+  "offer_check_mail": "We sent you an e-mail: confirm in it that you want our news.",
+  "offer_your_code": "Your code"
 }

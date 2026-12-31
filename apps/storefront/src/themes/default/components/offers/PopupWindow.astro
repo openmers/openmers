@@ -1,0 +1,84 @@
+---
+import { asksEmail } from "@openmers/contract/offers"
+import type { OfferOf } from "../../../../lib/offers/loadOffers"
+import type { OfferProduct } from "../../../../lib/offers/offerProducts"
+import { m } from "../../../../paraglide/messages.js"
+import Badge from "../ui/Badge.astro"
+import Button from "../ui/Button.astro"
+import Input from "../ui/Input.astro"
+import Label from "../ui/Label.astro"
+import Countdown from "./Countdown.astro"
+import OfferProductRow from "./OfferProductRow.astro"
+import PopupWheel from "./PopupWheel.astro"
+
+/** What a pop-up says and asks before the visitor answered. */
+type Props = {
+  offer: OfferOf<"popup">
+  products: OfferProduct[]
+  cartPath: string
+  privacyHref: string | null
+}
+const { offer, products, cartPath, privacyHref } = Astro.props
+const { config, id } = offer
+const { own } = Astro.locals
+const strong = "bg-(--offer-accent) text-(--offer-accent-text) hover:bg-(--offer-accent)/90"
+---
+
+<div class="flex flex-col gap-3 text-center">
+  {config.badge && <Badge data-offer-part="badge" class="self-center bg-(--offer-accent) text-(--offer-accent-text)">{own(config.badge)}</Badge>}
+  <h2 id={`popup-${id}`} data-offer-part="heading" class="text-balance font-semibold text-2xl">{own(config.heading)}</h2>
+  {config.text && <p data-offer-part="text" class="text-pretty opacity-80">{own(config.text)}</p>}
+  <div class="self-center text-xl"><Countdown offer={id} countdown={config.countdown} /></div>
+</div>
+{config.type === "wheel" && <PopupWheel prizes={config.prizes} />}
+{asksEmail(config.type) && (
+  <form data-signup class="flex flex-col gap-3">
+    {config.askName && (
+      <Label class="flex-col items-stretch gap-1.5">
+        {m.offer_your_name()}
+        <Input name="name" autocomplete="given-name" maxlength={100} />
+      </Label>
+    )}
+    <Label data-offer-part="email" class="flex-col items-stretch gap-1.5">
+      {m.email()}
+      <Input name="email" type="email" required maxlength={254} autocomplete="email" />
+    </Label>
+    <p data-error hidden role="alert" class="text-destructive text-sm">{m.offer_signup_failed()}</p>
+    <Button type="submit" size="lg" data-offer-part="button" class={strong}>{own(config.buttonLabel) || m.offer_sign_up()}</Button>
+    <p data-offer-part="legal" class="text-xs opacity-70">
+      {own(config.legalText) || m.offer_consent()}
+      {privacyHref && <a href={privacyHref} class="underline">{m.offer_privacy()}</a>}
+    </p>
+  </form>
+)}
+{config.type === "message" && config.code && (
+  <button type="button" data-copy={config.code} data-offer-part="code" class="cursor-pointer rounded-md border border-current border-dashed px-4 py-3 font-mono font-semibold text-lg">
+    {config.code}
+    <span class="ms-2 font-normal font-sans text-sm">{m.offer_copy()}</span>
+  </button>
+)}
+{config.type === "message" && config.buttonLabel && (
+  <Button href={config.buttonHref || "/"} size="lg" data-used data-offer-part="button" class={strong}>{own(config.buttonLabel)}</Button>
+)}
+{config.type === "products" && (
+  <ul data-offer-part="items" class="flex flex-col gap-3">
+    {products.map((product) => <OfferProductRow product={product} cartPath={cartPath} />)}
+  </ul>
+)}
+{config.type === "quiz" && (
+  <ul data-offer-part="answers" class="flex flex-col gap-2">
+    {config.answers.map(({ text, href }) => (
+      <li><Button href={href || "/"} variant="outline" size="lg" data-used class="w-full text-foreground">{own(text)}</Button></li>
+    ))}
+  </ul>
+)}
+{config.type === "age" && (
+  <div class="flex flex-col gap-2">
+    <Button type="button" size="lg" data-confirm data-offer-part="button" class={strong}>{own(config.buttonLabel) || m.offer_age_yes({ age: config.minAge })}</Button>
+    <Button type="button" size="lg" variant="outline" data-refuse data-offer-part="decline" class="text-foreground">{own(config.declineLabel) || m.offer_age_no()}</Button>
+    <p data-sorry hidden role="alert" class="text-center text-sm">{m.offer_age_sorry()}</p>
+  </div>
+)}
+{config.type !== "age" && config.declineLabel && (
+  <button type="button" data-close data-offer-part="decline" class="cursor-pointer self-center text-sm underline opacity-70 hover:opacity-100">{own(config.declineLabel)}</button>
+)}

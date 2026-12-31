@@ -9,6 +9,8 @@ import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { CountdownField } from "./CountdownField"
 import type { OfferField } from "./fields"
 import type { Config } from "./fields/types"
+import { ImageField } from "./ImageField"
+import { LinesField } from "./LinesField"
 import { ListField } from "./ListField"
 
 type Set = (key: string, value: unknown) => void
@@ -88,6 +90,10 @@ function ConfigField({
       return <CountdownField label={label} value={value as OfferCountdown} onChange={set} />
     case "list":
       return <ListField field={field} value={value as Config[]} root={root} onChange={set} />
+    case "lines":
+      return <LinesField label={label} hint={hint} value={value as string[]} onChange={set} />
+    case "image":
+      return <ImageField id={id} label={label} value={text} onChange={set} />
     case "money":
       return (
         <div className="flex flex-col gap-1 sm:w-72">
@@ -133,8 +139,12 @@ function ConfigField({
           className="sm:w-72"
           min={field.min}
           max={field.max}
-          value={number}
-          onChange={(event) => amount(event.target.value, set)}
+          value={field.optional && value === null ? "" : number}
+          onChange={(event) =>
+            field.optional && event.target.value === ""
+              ? set(null)
+              : amount(event.target.value, set)
+          }
         />
       ) : field.type === "percent" ? (
         <ScaledInput

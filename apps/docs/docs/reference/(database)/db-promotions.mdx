@@ -12,6 +12,7 @@ sidebar:
 | `id` | integer | key |  |
 | `promotion_id` | integer | → `promotions.id` |  |
 | `code` | text |  | upper-case, as carts compare it |
+| `expires_at` | integer | may be empty | works until then; without it as long as the promotion does |
 | `created_at` | integer |  |  |
 
 **Indexes**

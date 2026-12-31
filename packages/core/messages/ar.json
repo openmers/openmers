@@ -340,5 +340,8 @@
   "tg_s_returned": "مُرتجع",
   "tg_s_completed": "مكتمل",
   "tg_s_cancelled": "ملغى",
-  "sms_stop": "للإيقاف: {link}"
+  "sms_stop": "للإيقاف: {link}",
+  "mail_your_discount_code": "رمز الخصم الخاص بك: {code}",
+  "mail_here_is_your_discount": "شكرًا لاشتراكك. إليك خصمك.",
+  "mail_enter_the_code_in_the_cart": "أدخل الرمز في سلتك."
 }

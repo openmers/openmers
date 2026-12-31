@@ -27,6 +27,8 @@ const stats = z.object({
   views: z.number().int(),
   clicks: z.number().int(),
   closes: z.number().int(),
+  /** E-mail addresses left in a pop-up. */
+  signups: z.number().int(),
 })
 
 export const offerSchema = z.object({

@@ -1,0 +1,43 @@
+---
+import type { PopupPrize } from "@openmers/contract/offers"
+
+/** The wheel; every other slice is lighter, and the pointer stands at the top. */
+type Props = { prizes: PopupPrize[] }
+const { prizes } = Astro.props
+const { own } = Astro.locals
+const angle = 360 / Math.max(1, prizes.length)
+const point = (degrees: number) => {
+  const radians = ((degrees - 90) * Math.PI) / 180
+  return `${(100 + 96 * Math.cos(radians)).toFixed(2)} ${(100 + 96 * Math.sin(radians)).toFixed(2)}`
+}
+---
+
+<div data-offer-part="prizes" class="relative mx-auto aspect-square w-full max-w-72">
+  <svg
+    viewBox="0 0 200 200"
+    data-wheel
+    data-angle={angle}
+    aria-hidden="true"
+    class="size-full rounded-full border-4 border-(--offer-accent) transition-transform duration-4000 ease-out motion-reduce:duration-0"
+  >
+    {prizes.map(({ label }, index) => (
+      <g class={index % 2 === 0 ? "fill-(--offer-accent)" : "fill-(--offer-accent)/20"}>
+        {prizes.length === 1 ? (
+          <circle cx="100" cy="100" r="96" />
+        ) : (
+          <path d={`M100 100L${point(index * angle)}A96 96 0 ${angle > 180 ? 1 : 0} 1 ${point((index + 1) * angle)}Z`} />
+        )}
+        <text
+          x="100"
+          y="26"
+          text-anchor="middle"
+          transform={`rotate(${(index + 0.5) * angle} 100 100)`}
+          class:list={["font-semibold", index % 2 === 0 ? "fill-(--offer-accent-text)" : "fill-current"]}
+          font-size={prizes.length > 6 ? 7 : 9}
+        >{own(label)}</text>
+      </g>
+    ))}
+    <circle cx="100" cy="100" r="12" class="fill-background" />
+  </svg>
+  <svg viewBox="0 0 24 24" aria-hidden="true" class="absolute -top-2 left-1/2 size-8 -translate-x-1/2 fill-foreground stroke-background"><path d="M12 22 4 4h16z" /></svg>
+</div>

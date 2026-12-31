@@ -1,0 +1,38 @@
+---
+import type { OfferOf } from "../../../../lib/offers/loadOffers"
+import { m } from "../../../../paraglide/messages.js"
+import Button from "../ui/Button.astro"
+
+/** After the sign-up: the code, under a layer to scratch away on a scratch card. */
+type Props = { offer: OfferOf<"popup"> }
+const { offer } = Astro.props
+const { config } = offer
+const { own } = Astro.locals
+---
+
+<div class="flex flex-col gap-3 text-center">
+  <h2 data-offer-part="successHeading" data-won class="text-balance font-semibold text-2xl">{own(config.successHeading) || m.offer_thanks()}</h2>
+  <h2 data-lost hidden class="text-balance font-semibold text-2xl">{m.offer_no_luck()}</h2>
+  <p data-prize hidden class="font-medium text-lg"></p>
+  {config.successText && <p data-offer-part="successText" class="opacity-80">{own(config.successText)}</p>}
+</div>
+<div data-code hidden class="relative self-center overflow-hidden rounded-md">
+  <button type="button" data-copy="" data-offer-part="code" class="cursor-pointer rounded-md border border-current border-dashed px-6 py-4 font-mono font-semibold text-xl">
+    <span data-code-text></span>
+    <span class="ms-2 font-normal font-sans text-sm">{m.offer_copy()}</span>
+  </button>
+  {config.type === "scratch" && <canvas data-scratch class="absolute inset-0 size-full cursor-grab touch-none"></canvas>}
+</div>
+{config.type === "scratch" && (
+  <button type="button" data-reveal class="cursor-pointer self-center text-sm underline opacity-70">{m.offer_reveal()}</button>
+)}
+<p data-expires hidden class="text-center text-sm opacity-70">{m.offer_code_until()} <span></span></p>
+<Button
+  href={config.successHref || "/"}
+  size="lg"
+  data-use={config.successHref ? undefined : ""}
+  data-used
+  data-offer-part="successButton"
+  class="bg-(--offer-accent) text-(--offer-accent-text) hover:bg-(--offer-accent)/90"
+>{own(config.successLabel) || m.offer_start_shopping()}</Button>
+<p data-confirm-mail class="text-center text-xs opacity-70">{m.offer_check_mail()}</p>

@@ -2192,7 +2192,8 @@
                     "cart",
                     "bundle",
                     "upsell",
-                    "gift"
+                    "gift",
+                    "popup"
                   ]
                 },
                 "startsAt": {

@@ -9,6 +9,7 @@ import {
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { exportCustomerBackInStock } from "../../backInStock"
+import { exportSignups } from "../../offerSignups"
 import { exportCustomerReviews } from "../../reviews"
 import { listAccountAddresses } from "../account/getAccount"
 import { exportAutomationTraces } from "../automationTraces"
@@ -26,6 +27,7 @@ export const CUSTOMER_EXPORT_LIMITS = {
   favourites: 500,
   reviews: 500,
   backInStock: 500,
+  popupSignups: 500,
   automationMessages: 500,
   whatsappConsents: 500,
   ...LEDGER_EXPORT_LIMITS,
@@ -35,9 +37,8 @@ export const CUSTOMER_EXPORT_LIMITS = {
 export type ExportCustomerDataInput = { customerId: number; channelId: number; now: number }
 
 /**
- * Personal data copy (`11-musteriler`, right of access) of one customer, built from an allow-list of
- * columns: credentials, session or token values, payment provider tokens, admin notes, tags and
- * internal metadata never enter it. Orders (and their returns) are limited to the given channel.
+ * Personal data copy of one customer, from an allow-list of columns: credentials, tokens, admin notes,
+ * tags and internal metadata never enter it. Orders and returns are those of the given channel.
  */
 export async function exportCustomerData(
   platform: Pick<Platform, "db">,
@@ -81,6 +82,7 @@ export async function exportCustomerData(
     favouriteRows,
     reviewRows,
     backInStockRows,
+    signupRows,
     traces,
     whatsappConsentRows,
     [storeCreditRows, giftCardRows, couponUsageRows, companyRows],
@@ -176,6 +178,7 @@ export async function exportCustomerData(
     exportFavourites(db, customerId, channelId, CUSTOMER_EXPORT_LIMITS.favourites + 1),
     exportCustomerReviews(db, customerId, CUSTOMER_EXPORT_LIMITS.reviews + 1),
     exportCustomerBackInStock(db, customerId, channelId, CUSTOMER_EXPORT_LIMITS.backInStock + 1),
+    exportSignups(db, profile.email, CUSTOMER_EXPORT_LIMITS.popupSignups + 1),
     exportAutomationTraces(
       db,
       customerId,
@@ -226,6 +229,7 @@ export async function exportCustomerData(
     favourites: cap("favourites", favouriteRows),
     reviews: cap("reviews", reviewRows),
     backInStock: cap("backInStock", backInStockRows),
+    popupSignups: cap("popupSignups", signupRows),
     automationMessages: cap("automationMessages", traces.messages),
     viewedProducts: traces.viewedProducts,
     whatsappConsents: cap("whatsappConsents", whatsappConsentRows),

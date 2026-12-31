@@ -1,6 +1,6 @@
 import { promotions } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
-import { affected, sqlStatement } from "../../../platform"
+import { affected, type Platform, sqlStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { enqueueStatement } from "../../outbox"
 import { oneTimeCode } from "../queries/promotionCodes"
@@ -13,6 +13,21 @@ const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 const randomPart = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(10)), (byte) => LETTERS[byte % 32]).join("")
+
+/** One more code of a promotion that already takes them, for one person; `null` when it is gone. */
+export async function givePromotionCode(
+  p: Pick<Platform, "atomic">,
+  input: { publicId: string; prefix: string; expiresAt: number | null },
+  now: number,
+): Promise<string | null> {
+  const code = oneTimeCode(input.prefix) + randomPart()
+  const [added] = await p.atomic([
+    sqlStatement(sql`INSERT INTO "promotion_codes" ("promotion_id", "code", "expires_at", "created_at")
+      SELECT "id", ${code}, ${input.expiresAt}, ${now} FROM "promotions"
+      WHERE "public_id" = ${input.publicId} AND "unique_codes" = 1`),
+  ])
+  return added ? code : null
+}
 
 /** Adds random codes that each work once; from then on the promotion needs a code. */
 export async function createPromotionCodes(

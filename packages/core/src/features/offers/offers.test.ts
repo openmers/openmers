@@ -108,7 +108,12 @@ describeOnTargets("offers", (getDb) => {
     await count("view")
     await count("view")
     await count("click")
-    expect((await getOffer(ctx, publicId)).stats).toEqual({ views: 2, clicks: 1, closes: 0 })
+    expect((await getOffer(ctx, publicId)).stats).toEqual({
+      views: 2,
+      clicks: 1,
+      closes: 0,
+      signups: 0,
+    })
 
     const copy = await duplicateOffer(ctx, publicId)
     expect(copy).toMatchObject({ name: "A (2)", status: "draft", stats: { views: 0 } })

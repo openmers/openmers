@@ -5,6 +5,7 @@ import {
   ListChecks,
   type LucideIcon,
   Megaphone,
+  MessageSquareText,
   ShoppingCart,
 } from "@openmers/ui/icons"
 import type { rpc } from "../../lib/api"
@@ -79,6 +80,18 @@ export const OFFER_LOOKS: Record<OfferKind, Look> = {
     forAll: true,
     previewPath: (publicId) => `/offer/${publicId}`,
     asks: [m.offers_ask_colors(), m.offers_ask_gift_from(), m.offers_ask_season()],
+  },
+  popup: {
+    title: m.offers_popup(),
+    many: m.offers_popups(),
+    hint: m.offers_popup_hint(),
+    icon: MessageSquareText,
+    asks: [
+      m.offers_ask_colors(),
+      m.offers_ask_popup_off(),
+      m.offers_ask_popup_exit(),
+      m.offers_ask_popup_teaser(),
+    ],
   },
 }
 

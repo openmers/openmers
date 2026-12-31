@@ -16,6 +16,7 @@ const GROUPS: readonly [RegExp, string][] = [
   [/\/search(\/|$)/i, "search"],
   [/\/uploads(\/|$)/i, "upload"],
   [/\/backInStock\/subscribe(\/|$)/i, "form"],
+  [/\/shop\/offers\/signUp$/, "form"],
   [/\/shop\/apps\/(run|view)$/, "appRun"],
   // Its own bucket: counting pages must not eat into what a visitor may do.
   [/\/shop\/visits\/record$/, "visit"],

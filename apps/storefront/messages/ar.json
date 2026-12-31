@@ -640,5 +640,21 @@
   "offer_free": "مجاني",
   "offer_gift_with_it": "تُضاف إلى سلتك تلقائيًا.",
   "offer_gift_from_items": "عند وجود {count} منتجات في السلة.",
-  "offer_gift_from_amount": "ابتداءً من {amount}."
+  "offer_gift_from_amount": "ابتداءً من {amount}.",
+  "offer_your_name": "اسمك",
+  "offer_signup_failed": "لم ينجح ذلك. تحقق من بريدك وحاول مجددًا.",
+  "offer_sign_up": "اشترك",
+  "offer_consent": "بالاشتراك توافق على تلقي الأخبار والعروض بالبريد. يمكنك إيقافها في أي وقت.",
+  "offer_privacy": "الخصوصية",
+  "offer_copy": "نسخ",
+  "offer_age_yes": "عمري {age} أو أكثر",
+  "offer_age_no": "أنا أصغر",
+  "offer_age_sorry": "إذًا هذا المتجر ليس لك بعد.",
+  "offer_thanks": "شكرًا لك!",
+  "offer_no_luck": "لم يحالفك الحظ هذه المرة",
+  "offer_reveal": "أظهره دون خدش",
+  "offer_code_until": "صالح حتى",
+  "offer_start_shopping": "ابدأ التسوق",
+  "offer_check_mail": "أرسلنا لك بريدًا: أكّد فيه رغبتك في تلقي أخبارنا.",
+  "offer_your_code": "رمزك"
 }

@@ -1,0 +1,22 @@
+---
+import type { OfferOf } from "../../../../lib/offers/loadOffers"
+import Popup from "./Popup.astro"
+
+/** The pop-ups a page may open; at most one of them does. */
+type Props = {
+  popups: OfferOf<"popup">[]
+  step: string | null
+  lang: string
+  defaultLang: string
+  privacyHref: string | null
+}
+const { popups, ...rest } = Astro.props
+---
+
+{popups.slice(0, 5).map((offer) => <Popup offer={offer} {...rest} />)}
+{popups.length > 0 && (
+  <script>
+    import { runPopups } from "../../../../lib/offers/popup"
+    runPopups([...document.querySelectorAll<HTMLElement>("[data-popup]")])
+  </script>
+)}

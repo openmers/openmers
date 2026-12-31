@@ -1,6 +1,16 @@
 import { m } from "../../../paraglide/messages.js"
 import { filled, type OfferFieldGroup } from "./types"
 
+export const DECORS = [
+  { value: "none", label: m.offers_decor_none() },
+  { value: "sparkles", label: m.offers_decor_sparkles() },
+  { value: "snow", label: m.offers_decor_snow() },
+  { value: "hearts", label: m.offers_decor_hearts() },
+  { value: "confetti", label: m.offers_decor_confetti() },
+  { value: "stars", label: m.offers_decor_stars() },
+  { value: "leaves", label: m.offers_decor_leaves() },
+]
+
 export const bannerFields: OfferFieldGroup[] = [
   {
     title: m.offers_content(),
@@ -46,15 +56,7 @@ export const bannerFields: OfferFieldGroup[] = [
         type: "choice",
         key: "decor",
         label: m.offers_decor(),
-        options: [
-          { value: "none", label: m.offers_decor_none() },
-          { value: "sparkles", label: m.offers_decor_sparkles() },
-          { value: "snow", label: m.offers_decor_snow() },
-          { value: "hearts", label: m.offers_decor_hearts() },
-          { value: "confetti", label: m.offers_decor_confetti() },
-          { value: "stars", label: m.offers_decor_stars() },
-          { value: "leaves", label: m.offers_decor_leaves() },
-        ],
+        options: DECORS,
       },
       {
         type: "choice",

@@ -340,5 +340,8 @@
   "tg_s_returned": "İade edildi",
   "tg_s_completed": "Tamamlandı",
   "tg_s_cancelled": "İptal edildi",
-  "sms_stop": "Çıkmak için: {link}"
+  "sms_stop": "Çıkmak için: {link}",
+  "mail_your_discount_code": "İndirim kodunuz: {code}",
+  "mail_here_is_your_discount": "Kaydolduğunuz için teşekkürler. İndiriminiz burada.",
+  "mail_enter_the_code_in_the_cart": "Kodu sepetinizde girin."
 }

@@ -7,6 +7,8 @@ import { cartConfig } from "./cart"
 import { cartTemplates } from "./cartTemplates"
 import { giftConfig } from "./gift"
 import { giftTemplates } from "./giftTemplates"
+import { popupConfig } from "./popup"
+import { popupTemplates } from "./popupTemplates"
 import { upsellConfig } from "./upsell"
 import { upsellTemplates } from "./upsellTemplates"
 
@@ -16,6 +18,7 @@ export * from "./bundlePrice"
 export * from "./cart"
 export * from "./fields"
 export * from "./gift"
+export * from "./popup"
 export * from "./upsell"
 
 /** Kind of a sales tool → what it can be set to. The admin, the agent, the shop and `core` read this one list. */
@@ -25,6 +28,7 @@ export const OFFER_CONFIGS = {
   bundle: bundleConfig,
   upsell: upsellConfig,
   gift: giftConfig,
+  popup: popupConfig,
 } as const
 
 export type OfferKind = keyof typeof OFFER_CONFIGS
@@ -47,6 +51,7 @@ export const OFFER_TEMPLATES: {
   bundle: bundleTemplates,
   upsell: upsellTemplates,
   gift: giftTemplates,
+  popup: popupTemplates,
 }
 
 /** The texts of each kind that visitors read, so they can be translated. */
@@ -73,6 +78,20 @@ const TEXTS: { [K in OfferKind]: (config: OfferConfig<K>) => string[] } = {
     ...items.flatMap(({ title, subtitle, badge }) => [title, subtitle, badge]),
   ],
   gift: ({ heading, subtitle, badge }) => [heading, subtitle, badge],
+  popup: (config) => [
+    config.teaserText,
+    config.badge,
+    config.heading,
+    config.text,
+    config.buttonLabel,
+    config.declineLabel,
+    config.legalText,
+    ...config.answers.map(({ text }) => text),
+    ...config.prizes.map(({ label }) => label),
+    config.successHeading,
+    config.successText,
+    config.successLabel,
+  ],
 }
 
 /** Products each kind shows, by public id. */
@@ -86,6 +105,7 @@ const PRODUCTS: { [K in OfferKind]?: (config: OfferConfig<K>) => string[] } = {
     ...items.map(({ product }) => product),
     ...products.slice(0, 1),
   ],
+  popup: ({ type, products }) => (type === "products" ? products : []),
   gift: ({ product, products }) => [...(product ? [product] : []), ...products.slice(0, 1)],
 }
 

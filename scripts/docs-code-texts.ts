@@ -92,6 +92,8 @@ export const CORE: Record<string, string> = {
     "Logs and health | Kayıtlar ve sağlık | Logs, error reports and health checks. | Günlükler, hata bildirimleri ve sağlık denetimi.",
   offers:
     "Sales tools | Satış araçları | What the shop shows to sell more, such as banners. | Mağazanın daha çok satmak için gösterdikleri, örneğin duyuru şeridi.",
+  offerSignups:
+    "Pop-up sign-ups | Açılır pencere kayıtları | The e-mail addresses left in pop-ups and their codes. | Açılır pencerelere bırakılan e-posta adresleri ve kodları.",
   onboarding:
     "First steps | İlk adımlar | The list of tasks of a new shop. | Yeni mağazanın yapılacaklar listesi.",
   orders:

@@ -17,6 +17,7 @@ import { ANONYMOUS_ACTOR, type CtxActor } from "../../../ctx"
 import type { Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { backInStockErasureStatement } from "../../backInStock"
+import { signupErasureStatement } from "../../offerSignups"
 import { ANONYMOUS_REVIEWER, reviewAnonymizeStatement } from "../../reviews"
 import { auditActorOf } from "../account/auditActor"
 import { automationErasureStatements } from "../automationTraces"
@@ -215,6 +216,7 @@ export async function anonymizeCustomer(
       .where(gate(sql`lower(${blogComments.authorEmail}) = lower(${row.email})`))
       .toSQL(),
     backInStockErasureStatement(db, row.id, row.email, erased),
+    signupErasureStatement(db, row.email, erased),
     promotionUsageErasureStatement(db, row.id, row.email, erased),
     ...(userId === null
       ? []

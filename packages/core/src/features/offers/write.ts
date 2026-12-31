@@ -162,7 +162,7 @@ export async function duplicateOffer(ctx: OfferCtx, publicId: string): Promise<O
 
 export async function deleteOffer(ctx: OfferCtx, publicId: string): Promise<void> {
   const row = await loadOffer(ctx, publicId)
-  await syncPromotions(ctx, row, false)
+  await syncPromotions(ctx, row, false, true)
   const { platform: p } = ctx
   await p.atomic([
     p.db.delete(offers).where(eq(offers.id, row.id)).toSQL(),

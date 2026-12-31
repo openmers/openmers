@@ -14,7 +14,7 @@ const PICK_TYPES = ["openmers:pick"] as const
  * The shop with the saved state of a sales tool in it, live or not. A part picked here goes to the
  * assistant beside the page, which makes the change; the frame loads again when the record changed.
  */
-export function OfferPreview({ offer }: { offer: Offer }) {
+export function OfferPreview({ offer, step }: { offer: Offer; step?: string }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const [picking, setPicking] = useState(false)
   const [mobile, setMobile] = useState(false)
@@ -25,6 +25,7 @@ export function OfferPreview({ offer }: { offer: Offer }) {
   const url = new URL(previewPath?.(offer.publicId) ?? "/", shop)
   url.searchParams.set("om_pick", "1")
   url.searchParams.set("om_offer", offer.publicId)
+  if (step) url.searchParams.set("om_step", step)
   const tell = (message: StoreMessage) =>
     sendStoreBridge(frame.current?.contentWindow, origin, message)
 

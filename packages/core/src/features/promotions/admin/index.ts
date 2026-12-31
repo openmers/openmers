@@ -11,6 +11,7 @@ export {
 export {
   createPromotionCodes,
   deletePromotionCodes,
+  givePromotionCode,
   listPromotionCodes,
   PROMOTION_CODES_MAX,
   type PromotionCodesPage,

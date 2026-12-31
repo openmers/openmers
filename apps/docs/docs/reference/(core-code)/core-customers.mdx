@@ -343,7 +343,7 @@ function editCustomerNote(ctx: CustomerNoteCtx, input: EditCustomerNoteInput): P
 
 ### exportCustomerData
 
-Personal data copy of one customer, built from an allow-list of columns: credentials, session or token values, payment provider tokens, admin notes, tags and internal metadata never enter it. Orders (and their returns) are limited to the given channel.
+Personal data copy of one customer, from an allow-list of columns: credentials, tokens, admin notes, tags and internal metadata never enter it. Orders and returns are those of the given channel.
 
 ```ts
 function exportCustomerData(platform: Pick<Platform, "db">, input: ExportCustomerDataInput): Promise<{
@@ -960,6 +960,7 @@ const CUSTOMER_EXPORT_LIMITS: {
   readonly favourites: 500;
   readonly reviews: 500;
   readonly backInStock: 500;
+  readonly popupSignups: 500;
   readonly automationMessages: 500;
   readonly whatsappConsents: 500;
 };

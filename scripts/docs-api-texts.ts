@@ -124,6 +124,10 @@ export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
     "One sales tool by its id, live or not, for a preview.",
     "Kimliği verilen satış aracı. Yayında olmasa da önizleme için gelir.",
   ],
+  "offers.signUp": [
+    "Signs an e-mail address up in a pop-up and answers with a code of its own.",
+    "Açılır penceredeki e-posta adresini kaydeder ve ona özel bir kod verir.",
+  ],
   "offers.record": [
     "Counts that a sales tool was seen, clicked or closed.",
     "Satış aracının görüldüğünü, tıklandığını veya kapatıldığını sayar.",

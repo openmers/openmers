@@ -1,0 +1,33 @@
+---
+import { type OfferProduct, onlyVariant } from "../../../../lib/offers/offerProducts"
+import { m } from "../../../../paraglide/messages.js"
+import Price from "../Price.astro"
+import Button from "../ui/Button.astro"
+
+/** A product to put into the cart at once, or to look at when something has to be chosen. */
+type Props = { product: OfferProduct; cartPath: string }
+const { product, cartPath } = Astro.props
+const variant = onlyVariant(product)
+---
+
+<li class="flex items-center gap-3">
+  {product.images[0] && (
+    <img src={product.images[0].src} srcset={product.images[0].srcset ?? undefined} sizes="3.5rem" alt="" class="size-14 shrink-0 rounded-md bg-muted object-cover" />
+  )}
+  <div class="flex min-w-0 flex-1 flex-col text-sm">
+    <a href={product.href} class="truncate font-medium hover:underline">{product.title}</a>
+    <span class="opacity-70"><Price priceText={product.priceText} wasText={product.wasText} /></span>
+  </div>
+  {variant ? (
+    <form method="post" action={cartPath}>
+      <input type="hidden" name="action" value="add" />
+      <input type="hidden" name="variant" value={variant.id} />
+      <input type="hidden" name="quantity" value={variant.quantityRule?.min ?? 1} />
+      <Button type="submit" size="sm" variant="outline" class="text-foreground" aria-label={m.offer_add({ name: product.title })}>
+        {m.offer_add_short()}
+      </Button>
+    </form>
+  ) : (
+    <Button href={product.href} size="sm" variant="outline" class="text-foreground">{m.offer_choose()}</Button>
+  )}
+</li>

@@ -121,4 +121,25 @@ export const offers: Scene[] = [
       await cam.still()
     },
   },
+  {
+    id: "popup",
+    film: async ({ page, cam, menu, button, link, t }) => {
+      const shop = page.frameLocator("iframe").first()
+      await menu("/offers")
+      await menu("/offers/popup")
+      await cam.click(link("offers_new"), 1200)
+      await cam.still()
+      await cam.click(page.getByRole("button", { name: /^(Wheel of fortune|Çarkıfelek)$/ }), 2500)
+      await shop.locator("dialog[open]").waitFor()
+      await cam.still()
+      const flow = page.getByRole("list", { name: t("offers_flow") })
+      await cam.click(flow.getByText(t("offers_success")), 2500)
+      await shop.locator('[data-panel="success"]').waitFor()
+      await cam.still()
+      await cam.click(button("offers_publish"))
+      const ask = page.getByRole("alertdialog")
+      await cam.click(ask.getByRole("button", { name: t("offers_publish"), exact: true }), 1500)
+      await cam.still()
+    },
+  },
 ]
