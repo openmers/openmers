@@ -609,5 +609,11 @@
   "sms_number": "رقم الجوال للرسائل النصية",
   "send_me_news_by_sms_at": "أرسلوا لي الأخبار والعروض برسائل نصية على {phone}",
   "unsubscribe_from_news": "أوقف أخبار هذا المتجر وعروضه.",
-  "you_get_no_more_news": "تم. لن تصلك هذه الرسائل بعد الآن."
+  "you_get_no_more_news": "تم. لن تصلك هذه الرسائل بعد الآن.",
+  "offer_time_left": "الوقت المتبقي",
+  "offer_days": "يوم",
+  "offer_announcement": "إعلان",
+  "offer_copy_code": "نسخ الرمز {code}",
+  "offer_copied": "تم النسخ",
+  "offer_close": "إغلاق"
 }

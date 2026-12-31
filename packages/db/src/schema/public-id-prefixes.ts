@@ -48,6 +48,7 @@ export const PUBLIC_ID_PREFIXES = {
   documents: "doc_",
   email_campaigns: "cmp_",
   launches: "lch_",
+  offers: "off_",
   marketing_campaigns: "mcm_",
   automations: "aut_",
   automation_messages: "aum_",

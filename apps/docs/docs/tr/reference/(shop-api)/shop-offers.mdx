@@ -1,0 +1,66 @@
+---
+title: "Shop API: Offers"
+description: "Shop API'nin offers altındaki çağrıları, girdileri ve yanıtları."
+sidebar:
+  label: "Offers"
+---
+
+## offers.preview
+
+Kimliği verilen satış aracı. Yayında olmasa da önizleme için gelir.
+
+`POST /rpc/shop/offers/preview`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  item: {
+    id: string
+    kind: "banner"
+    startsAt: number | null
+    endsAt: number | null
+    config: Record<string, unknown>
+    audience: {
+      pages: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+      paths: string[] // up to 50
+      hiddenPaths: string[] // up to 50
+      device: "all" | "desktop" | "mobile"
+      visitors: "all" | "new" | "returning"
+      countries: string[] // up to 250
+      langs: string[] // up to 50
+    }
+  } | null
+}
+```
+
+## offers.record
+
+Satış aracının görüldüğünü, tıklandığını veya kapatıldığını sayar.
+
+`POST /rpc/shop/offers/record`
+
+**Girdi**
+
+```ts
+{
+  id: string // up to 64 characters
+  event: "view" | "click" | "close"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```

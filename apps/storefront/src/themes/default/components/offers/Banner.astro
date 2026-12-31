@@ -1,0 +1,99 @@
+---
+import type { OfferOf } from "../../../../lib/offers/loadOffers"
+import { m } from "../../../../paraglide/messages.js"
+import BannerDecor from "./BannerDecor.astro"
+import Countdown from "./Countdown.astro"
+
+/** One announcement strip; `data-offer-part` names what the admin can point at. */
+type Props = { offer: OfferOf<"banner"> }
+const { offer } = Astro.props
+const { config, audience } = offer
+const { own } = Astro.locals
+const text = own(config.text)
+const PADDING = { slim: "py-1.5 text-xs", normal: "py-2.5 text-sm", large: "py-4 text-base" }
+const DEVICE = { all: "", desktop: "max-md:hidden", mobile: "md:hidden" }
+const copies = config.ticker ? [0, 1, 2, 3, 4, 5, 6, 7] : [0]
+---
+
+<aside
+  aria-label={m.offer_announcement()}
+  data-offer={offer.id}
+  data-banner
+  data-closable={config.closable ? "" : undefined}
+  data-visitors={audience.visitors}
+  class:list={[
+    "isolate overflow-hidden bg-primary text-primary-foreground",
+    DEVICE[audience.device],
+    config.place === "bottom"
+      ? "fixed inset-x-0 bottom-0 z-40"
+      : config.sticky
+        ? "sticky top-0 z-40"
+        : "relative",
+  ]}
+  style={{
+    background: config.background
+      ? config.backgroundEnd
+        ? `linear-gradient(90deg, ${config.background}, ${config.backgroundEnd})`
+        : config.background
+      : undefined,
+    color: config.color ?? undefined,
+  }}
+>
+  <BannerDecor decor={config.decor} />
+  <div
+    class:list={[
+      "relative mx-auto flex max-w-(--page-width) flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 text-center",
+      config.closable && "pe-12",
+      PADDING[config.size],
+    ]}
+  >
+    {text && (config.ticker ? (
+      <div data-offer-part="text" class="flex min-w-0 flex-1 basis-full overflow-hidden md:basis-0">
+        <div dir="ltr" class="flex w-max shrink-0 motion-safe:animate-ticker">
+          {copies.map((copy) => (
+            <span dir="auto" aria-hidden={copy > 0 ? "true" : undefined} class="shrink-0 px-8 font-medium">{text}</span>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <span data-offer-part="text" class="font-medium">{text}</span>
+    ))}
+    <Countdown offer={offer.id} countdown={config.countdown} />
+    {config.code && (
+      <button
+        type="button"
+        data-copy={config.code}
+        data-offer-part="code"
+        aria-label={m.offer_copy_code({ code: config.code })}
+        class="group cursor-pointer rounded-md border border-current border-dashed px-2.5 py-1 font-semibold tracking-wide"
+      >
+        <span class="group-data-copied:hidden">{config.code}</span>
+        <span aria-live="polite" class="hidden group-data-copied:inline">{m.offer_copied()}</span>
+      </button>
+    )}
+    {config.buttonLabel && (
+      <a
+        href={config.buttonHref || "/"}
+        data-offer-part="button"
+        class="rounded-md bg-primary-foreground px-3 py-1 font-medium text-primary hover:opacity-90"
+        style={{
+          background: config.buttonColor ?? undefined,
+          color: config.buttonTextColor ?? undefined,
+        }}
+      >
+        {own(config.buttonLabel)}
+      </a>
+    )}
+  </div>
+  {config.closable && (
+    <button
+      type="button"
+      data-close
+      data-offer-part="close"
+      aria-label={m.offer_close()}
+      class="absolute inset-y-0 end-2 my-auto size-8 cursor-pointer rounded-md hover:opacity-70"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="mx-auto size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+  )}
+</aside>

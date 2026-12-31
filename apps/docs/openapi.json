@@ -555,6 +555,38 @@
         "summary": "Menu"
       }
     },
+    "/catalog/offers": {
+      "get": {
+        "operationId": "catalogOffers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalogOffersOutput"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Endpoints"
+        ],
+        "summary": "Offers"
+      }
+    },
     "/catalog/legal-pages": {
       "get": {
         "operationId": "catalogLegalPages",
@@ -2138,6 +2170,167 @@
         },
         "required": [
           "handle",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "catalogOffersOutput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "banner"
+                  ]
+                },
+                "startsAt": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "endsAt": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "config": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
+                "audience": {
+                  "type": "object",
+                  "properties": {
+                    "pages": {
+                      "default": [],
+                      "description": "Kinds of pages it shows on; empty = every page. The checkout never shows any.",
+                      "maxItems": 5,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "home",
+                          "product",
+                          "collection",
+                          "cart",
+                          "other"
+                        ]
+                      }
+                    },
+                    "paths": {
+                      "default": [],
+                      "description": "Also on these addresses, such as /products/mug; a * at the end takes all below.",
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 300,
+                        "format": "starts_with",
+                        "pattern": "^\\/.*"
+                      }
+                    },
+                    "hiddenPaths": {
+                      "default": [],
+                      "description": "Never on these addresses.",
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 300,
+                        "format": "starts_with",
+                        "pattern": "^\\/.*"
+                      }
+                    },
+                    "device": {
+                      "default": "all",
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop",
+                        "mobile"
+                      ]
+                    },
+                    "visitors": {
+                      "default": "all",
+                      "description": "new: on the first visit of the browser.",
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "new",
+                        "returning"
+                      ]
+                    },
+                    "countries": {
+                      "default": [],
+                      "description": "Two-letter codes; empty = everywhere.",
+                      "maxItems": 250,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "langs": {
+                      "default": [],
+                      "description": "Languages; empty = all.",
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 16
+                      }
+                    }
+                  },
+                  "required": [
+                    "pages",
+                    "paths",
+                    "hiddenPaths",
+                    "device",
+                    "visitors",
+                    "countries",
+                    "langs"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "startsAt",
+                "endsAt",
+                "config",
+                "audience"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
           "items"
         ],
         "additionalProperties": false

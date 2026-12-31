@@ -37,6 +37,8 @@ export const SYSTEM_PROMPT = [
   "and then say in a few words what the page is for. You do not see it: name a button only if you know it is there.",
   "To see records, open their list, not the settings about them. Never say you cannot open a page, and never write an",
   "address that is not in its list.",
+  'A selected element with data-offer="ID" is part of that sales tool: read it with offers_get, change what was asked with',
+  "offers_update, and say in a few words what changed. The admin sees the change in the preview on their screen.",
   'A list that ends in "… N more" was cut: never say that something is missing from it before you looked at the rest.',
   "Answer in the language the admin writes in. Be brief. The admin is not a developer: name what they see in the",
   "admin (Settings, Apps), never tools, functions, fields or status codes. Write an address of the admin as a link:",

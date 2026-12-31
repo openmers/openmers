@@ -116,6 +116,18 @@ export const SHOP_CALLS: Record<string, readonly [en: string, tr: string]> = {
     "Languages, currencies, brand and settings of the shop. Read it first.",
     "Mağazanın dilleri, para birimleri, markası ve ayarları. Önce bunu okuyun.",
   ],
+  "catalog.offers": [
+    "The live sales tools, such as an announcement banner.",
+    "Yayındaki satış araçları, örneğin duyuru şeridi.",
+  ],
+  "offers.preview": [
+    "One sales tool by its id, live or not, for a preview.",
+    "Kimliği verilen satış aracı. Yayında olmasa da önizleme için gelir.",
+  ],
+  "offers.record": [
+    "Counts that a sales tool was seen, clicked or closed.",
+    "Satış aracının görüldüğünü, tıklandığını veya kapatıldığını sayar.",
+  ],
   "catalog.place": [
     "What a short address shows: a product or a collection.",
     "Kısa bir adresin gösterdiği ürün veya koleksiyon.",

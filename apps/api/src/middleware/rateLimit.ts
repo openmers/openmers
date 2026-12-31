@@ -19,6 +19,7 @@ const GROUPS: readonly [RegExp, string][] = [
   [/\/shop\/apps\/(run|view)$/, "appRun"],
   // Its own bucket: counting pages must not eat into what a visitor may do.
   [/\/shop\/visits\/record$/, "visit"],
+  [/\/shop\/offers\/record$/, "visit"],
   // What a product or list page reads for everyone: a full bucket here takes the page down.
   [/^\/api\/catalog\/|\/shop\/(reviews\/(list|summaries)|wishlist\/list)$/, "catalog"],
 ]

@@ -5,6 +5,8 @@ import { adminOrigin } from "../../lib/adminOrigin"
 import { getChannelInfo } from "../../lib/api"
 import { directionOf } from "../../lib/i18n"
 import { marketCookie, pageMarket } from "../../lib/market"
+import { loadOffers, offersOf, previewOffer } from "../../lib/offers/loadOffers"
+import { isShown, offerPage, visitorCountry } from "../../lib/offers/shownOffers"
 import { previewLook } from "../../lib/previewLook"
 import { type Alternate, buildPath } from "../../lib/routes"
 import { loadShell } from "../../lib/shell"
@@ -13,6 +15,7 @@ import { siteOrigin } from "../../lib/siteOrigin"
 import { absoluteUrl } from "../../lib/structuredData"
 import AppParts from "./components/AppParts.astro"
 import CustomerEvents from "./components/CustomerEvents.astro"
+import Banners from "./components/offers/Banners.astro"
 import ShopFooter from "./components/ShopFooter.astro"
 import ShopHeader from "./components/ShopHeader.astro"
 import ThemeLook from "./components/ThemeLook.astro"
@@ -64,6 +67,21 @@ const {
 const { t } = Astro.locals
 
 const [menus, legalLinks] = await loadShell(Astro.request, lang, defaultLang)
+const previewId = pickEnabled ? Astro.url.searchParams.get("om_offer") : null
+const previewed = previewId && !bare ? await previewOffer(previewId) : null
+const place = {
+  page: offerPage(event, canonicalPath === buildPath({ lang }, defaultLang)),
+  path: Astro.originPathname,
+  lang,
+  country: visitorCountry(Astro.request.headers),
+  now: Date.now(),
+}
+const offers = bare
+  ? []
+  : (await loadOffers(Astro.request)).filter(
+      (offer) => offer.kind !== previewed?.kind && isShown(offer, place),
+    )
+if (previewed) offers.push(previewed)
 const origin = siteOrigin(Astro.request)
 const info = await getChannelInfo().catch(() => null)
 const siteName = siteNameProp?.trim() || info?.name?.trim() || null
@@ -128,6 +146,7 @@ const others = languages
       <main id="main" tabindex="-1" class="focus:outline-none"><slot /></main>
     ) : (
       <>
+      <Banners banners={offersOf(offers, "banner")} />
       <ShopHeader
         lang={lang}
         defaultLang={defaultLang}

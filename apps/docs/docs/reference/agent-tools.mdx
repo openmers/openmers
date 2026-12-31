@@ -5,7 +5,7 @@ sidebar:
   label: "Agent tools"
 ---
 
-The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 493 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
+The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 502 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
 
 ## Admins
 
@@ -421,6 +421,20 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | `notifications_service_stop` | destructive | `apps:write` | Stop sending e-mail through the outside service; the server's own sender takes over if there is one. |
 | `notifications_settings_update` | write | `settings:write` | Enable or disable a notification type. |
 | `notifications_settings_staff` | destructive | `settings:write` | Replace the extra addresses that get the shop's own mails (new order, cancelled order, return request…); owners always get them. |
+
+## Offers
+
+| Tool | Risk | Permission | What it does |
+| --- | --- | --- | --- |
+| `offers_kinds` | read | `promotions:read` | The kinds of sales tools the shop has, such as an announcement banner, with every setting of each and ready ones to start from. Read it before creating or changing one. |
+| `offers_list` | read | `promotions:read` | List the shop's sales tools, newest first. |
+| `offers_get` | read | `promotions:read` | Read one sales tool with its settings. |
+| `offers_create` | write | `promotions:write` | Create a sales tool as a draft; visitors see nothing before it is published. Then open /offers/&#60;kind&#62;/&#60;publicId&#62; with admin_open: the admin sees it there in their shop. |
+| `offers_update` | write | `promotions:write` | Change a sales tool; send only the settings that change. A live one changes in the shop at once. |
+| `offers_publish` | destructive | `promotions:write` | Put a sales tool live in the shop, at its start if it has one. |
+| `offers_pause` | write | `promotions:write` | Take a sales tool out of the shop; it is kept. |
+| `offers_duplicate` | write | `promotions:write` | Copy a sales tool as a new draft. |
+| `offers_delete` | destructive | `promotions:write` | Delete a sales tool and its counts. |
 
 ## Onboarding
 

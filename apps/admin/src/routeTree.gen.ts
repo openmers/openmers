@@ -53,6 +53,7 @@ import { Route as AppMediaIndexRouteImport } from './routes/_app/media/index'
 import { Route as AppMessageTemplatesIndexRouteImport } from './routes/_app/message-templates/index'
 import { Route as AppMessageTemplatesTemplateIdRouteImport } from './routes/_app/message-templates/$templateId'
 import { Route as AppMessageTemplatesNewRouteImport } from './routes/_app/message-templates/new'
+import { Route as AppOffersIndexRouteImport } from './routes/_app/offers/index'
 import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders/index'
 import { Route as AppOrdersOrderIdRouteImport } from './routes/_app/orders/$orderId'
 import { Route as AppPagesIndexRouteImport } from './routes/_app/pages/index'
@@ -93,6 +94,9 @@ import { Route as AppBlogTagsNewRouteImport } from './routes/_app/blog/tags/new'
 import { Route as AppCollectionsCollectionIdFilterPagesRouteImport } from './routes/_app/collections/$collectionId_/filter-pages'
 import { Route as AppContentTypeIdIndexRouteImport } from './routes/_app/content/$typeId/index'
 import { Route as AppContentTypeIdFieldRouteImport } from './routes/_app/content/$typeId/$field'
+import { Route as AppOffersKindIndexRouteImport } from './routes/_app/offers/$kind/index'
+import { Route as AppOffersKindOfferIdRouteImport } from './routes/_app/offers/$kind/$offerId'
+import { Route as AppOffersKindNewRouteImport } from './routes/_app/offers/$kind/new'
 import { Route as AppOrdersDraftsIndexRouteImport } from './routes/_app/orders/drafts/index'
 import { Route as AppOrdersDraftsDraftIdRouteImport } from './routes/_app/orders/drafts/$draftId'
 import { Route as AppOrdersDraftsNewRouteImport } from './routes/_app/orders/drafts/new'
@@ -387,6 +391,11 @@ const AppMessageTemplatesNewRoute = AppMessageTemplatesNewRouteImport.update({
   path: '/message-templates/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOffersIndexRoute = AppOffersIndexRouteImport.update({
+  id: '/offers/',
+  path: '/offers/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppOrdersIndexRoute = AppOrdersIndexRouteImport.update({
   id: '/orders/',
   path: '/orders/',
@@ -590,6 +599,21 @@ const AppContentTypeIdIndexRoute = AppContentTypeIdIndexRouteImport.update({
 const AppContentTypeIdFieldRoute = AppContentTypeIdFieldRouteImport.update({
   id: '/content/$typeId/$field',
   path: '/content/$typeId/$field',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOffersKindIndexRoute = AppOffersKindIndexRouteImport.update({
+  id: '/offers/$kind/',
+  path: '/offers/$kind/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOffersKindOfferIdRoute = AppOffersKindOfferIdRouteImport.update({
+  id: '/offers/$kind/$offerId',
+  path: '/offers/$kind/$offerId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOffersKindNewRoute = AppOffersKindNewRouteImport.update({
+  id: '/offers/$kind/new',
+  path: '/offers/$kind/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppOrdersDraftsIndexRoute = AppOrdersDraftsIndexRouteImport.update({
@@ -1062,6 +1086,7 @@ export interface FileRoutesByFullPath {
   '/marketing/': typeof AppMarketingIndexRoute
   '/media/': typeof AppMediaIndexRoute
   '/message-templates/': typeof AppMessageTemplatesIndexRoute
+  '/offers/': typeof AppOffersIndexRoute
   '/orders/': typeof AppOrdersIndexRoute
   '/pages/': typeof AppPagesIndexRoute
   '/products/': typeof AppProductsIndexRoute
@@ -1074,6 +1099,8 @@ export interface FileRoutesByFullPath {
   '/blog/tags/new': typeof AppBlogTagsNewRoute
   '/collections/$collectionId/filter-pages': typeof AppCollectionsCollectionIdFilterPagesRoute
   '/content/$typeId/$field': typeof AppContentTypeIdFieldRoute
+  '/offers/$kind/$offerId': typeof AppOffersKindOfferIdRoute
+  '/offers/$kind/new': typeof AppOffersKindNewRoute
   '/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
   '/orders/drafts/new': typeof AppOrdersDraftsNewRoute
   '/settings/admins/$adminId': typeof AppSettingsAdminsAdminIdRoute
@@ -1105,6 +1132,7 @@ export interface FileRoutesByFullPath {
   '/automations/$automationId/': typeof AppAutomationsAutomationIdIndexRoute
   '/blog/tags/': typeof AppBlogTagsIndexRoute
   '/content/$typeId/': typeof AppContentTypeIdIndexRoute
+  '/offers/$kind/': typeof AppOffersKindIndexRoute
   '/orders/drafts/': typeof AppOrdersDraftsIndexRoute
   '/settings/admins/': typeof AppSettingsAdminsIndexRoute
   '/settings/agent-memory/': typeof AppSettingsAgentMemoryIndexRoute
@@ -1218,6 +1246,7 @@ export interface FileRoutesByTo {
   '/marketing': typeof AppMarketingIndexRoute
   '/media': typeof AppMediaIndexRoute
   '/message-templates': typeof AppMessageTemplatesIndexRoute
+  '/offers': typeof AppOffersIndexRoute
   '/orders': typeof AppOrdersIndexRoute
   '/pages': typeof AppPagesIndexRoute
   '/products': typeof AppProductsIndexRoute
@@ -1230,6 +1259,8 @@ export interface FileRoutesByTo {
   '/blog/tags/new': typeof AppBlogTagsNewRoute
   '/collections/$collectionId/filter-pages': typeof AppCollectionsCollectionIdFilterPagesRoute
   '/content/$typeId/$field': typeof AppContentTypeIdFieldRoute
+  '/offers/$kind/$offerId': typeof AppOffersKindOfferIdRoute
+  '/offers/$kind/new': typeof AppOffersKindNewRoute
   '/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
   '/orders/drafts/new': typeof AppOrdersDraftsNewRoute
   '/settings/admins/$adminId': typeof AppSettingsAdminsAdminIdRoute
@@ -1261,6 +1292,7 @@ export interface FileRoutesByTo {
   '/automations/$automationId': typeof AppAutomationsAutomationIdIndexRoute
   '/blog/tags': typeof AppBlogTagsIndexRoute
   '/content/$typeId': typeof AppContentTypeIdIndexRoute
+  '/offers/$kind': typeof AppOffersKindIndexRoute
   '/orders/drafts': typeof AppOrdersDraftsIndexRoute
   '/settings/admins': typeof AppSettingsAdminsIndexRoute
   '/settings/agent-memory': typeof AppSettingsAgentMemoryIndexRoute
@@ -1377,6 +1409,7 @@ export interface FileRoutesById {
   '/_app/marketing/': typeof AppMarketingIndexRoute
   '/_app/media/': typeof AppMediaIndexRoute
   '/_app/message-templates/': typeof AppMessageTemplatesIndexRoute
+  '/_app/offers/': typeof AppOffersIndexRoute
   '/_app/orders/': typeof AppOrdersIndexRoute
   '/_app/pages/': typeof AppPagesIndexRoute
   '/_app/products/': typeof AppProductsIndexRoute
@@ -1389,6 +1422,8 @@ export interface FileRoutesById {
   '/_app/blog/tags/new': typeof AppBlogTagsNewRoute
   '/_app/collections/$collectionId_/filter-pages': typeof AppCollectionsCollectionIdFilterPagesRoute
   '/_app/content/$typeId/$field': typeof AppContentTypeIdFieldRoute
+  '/_app/offers/$kind/$offerId': typeof AppOffersKindOfferIdRoute
+  '/_app/offers/$kind/new': typeof AppOffersKindNewRoute
   '/_app/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
   '/_app/orders/drafts/new': typeof AppOrdersDraftsNewRoute
   '/_app/settings/admins/$adminId': typeof AppSettingsAdminsAdminIdRoute
@@ -1420,6 +1455,7 @@ export interface FileRoutesById {
   '/_app/automations/$automationId/': typeof AppAutomationsAutomationIdIndexRoute
   '/_app/blog/tags/': typeof AppBlogTagsIndexRoute
   '/_app/content/$typeId/': typeof AppContentTypeIdIndexRoute
+  '/_app/offers/$kind/': typeof AppOffersKindIndexRoute
   '/_app/orders/drafts/': typeof AppOrdersDraftsIndexRoute
   '/_app/settings/admins/': typeof AppSettingsAdminsIndexRoute
   '/_app/settings/agent-memory/': typeof AppSettingsAgentMemoryIndexRoute
@@ -1535,6 +1571,7 @@ export interface FileRouteTypes {
     | '/marketing/'
     | '/media/'
     | '/message-templates/'
+    | '/offers/'
     | '/orders/'
     | '/pages/'
     | '/products/'
@@ -1547,6 +1584,8 @@ export interface FileRouteTypes {
     | '/blog/tags/new'
     | '/collections/$collectionId/filter-pages'
     | '/content/$typeId/$field'
+    | '/offers/$kind/$offerId'
+    | '/offers/$kind/new'
     | '/orders/drafts/$draftId'
     | '/orders/drafts/new'
     | '/settings/admins/$adminId'
@@ -1578,6 +1617,7 @@ export interface FileRouteTypes {
     | '/automations/$automationId/'
     | '/blog/tags/'
     | '/content/$typeId/'
+    | '/offers/$kind/'
     | '/orders/drafts/'
     | '/settings/admins/'
     | '/settings/agent-memory/'
@@ -1691,6 +1731,7 @@ export interface FileRouteTypes {
     | '/marketing'
     | '/media'
     | '/message-templates'
+    | '/offers'
     | '/orders'
     | '/pages'
     | '/products'
@@ -1703,6 +1744,8 @@ export interface FileRouteTypes {
     | '/blog/tags/new'
     | '/collections/$collectionId/filter-pages'
     | '/content/$typeId/$field'
+    | '/offers/$kind/$offerId'
+    | '/offers/$kind/new'
     | '/orders/drafts/$draftId'
     | '/orders/drafts/new'
     | '/settings/admins/$adminId'
@@ -1734,6 +1777,7 @@ export interface FileRouteTypes {
     | '/automations/$automationId'
     | '/blog/tags'
     | '/content/$typeId'
+    | '/offers/$kind'
     | '/orders/drafts'
     | '/settings/admins'
     | '/settings/agent-memory'
@@ -1849,6 +1893,7 @@ export interface FileRouteTypes {
     | '/_app/marketing/'
     | '/_app/media/'
     | '/_app/message-templates/'
+    | '/_app/offers/'
     | '/_app/orders/'
     | '/_app/pages/'
     | '/_app/products/'
@@ -1861,6 +1906,8 @@ export interface FileRouteTypes {
     | '/_app/blog/tags/new'
     | '/_app/collections/$collectionId_/filter-pages'
     | '/_app/content/$typeId/$field'
+    | '/_app/offers/$kind/$offerId'
+    | '/_app/offers/$kind/new'
     | '/_app/orders/drafts/$draftId'
     | '/_app/orders/drafts/new'
     | '/_app/settings/admins/$adminId'
@@ -1892,6 +1939,7 @@ export interface FileRouteTypes {
     | '/_app/automations/$automationId/'
     | '/_app/blog/tags/'
     | '/_app/content/$typeId/'
+    | '/_app/offers/$kind/'
     | '/_app/orders/drafts/'
     | '/_app/settings/admins/'
     | '/_app/settings/agent-memory/'
@@ -2258,6 +2306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMessageTemplatesNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/offers/': {
+      id: '/_app/offers/'
+      path: '/offers'
+      fullPath: '/offers/'
+      preLoaderRoute: typeof AppOffersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/orders/': {
       id: '/_app/orders/'
       path: '/orders'
@@ -2536,6 +2591,27 @@ declare module '@tanstack/react-router' {
       path: '/content/$typeId/$field'
       fullPath: '/content/$typeId/$field'
       preLoaderRoute: typeof AppContentTypeIdFieldRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/offers/$kind/': {
+      id: '/_app/offers/$kind/'
+      path: '/offers/$kind'
+      fullPath: '/offers/$kind/'
+      preLoaderRoute: typeof AppOffersKindIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/offers/$kind/$offerId': {
+      id: '/_app/offers/$kind/$offerId'
+      path: '/offers/$kind/$offerId'
+      fullPath: '/offers/$kind/$offerId'
+      preLoaderRoute: typeof AppOffersKindOfferIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/offers/$kind/new': {
+      id: '/_app/offers/$kind/new'
+      path: '/offers/$kind/new'
+      fullPath: '/offers/$kind/new'
+      preLoaderRoute: typeof AppOffersKindNewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/orders/drafts/': {
@@ -3106,6 +3182,7 @@ interface AppRouteChildren {
   AppMarketingIndexRoute: typeof AppMarketingIndexRoute
   AppMediaIndexRoute: typeof AppMediaIndexRoute
   AppMessageTemplatesIndexRoute: typeof AppMessageTemplatesIndexRoute
+  AppOffersIndexRoute: typeof AppOffersIndexRoute
   AppOrdersIndexRoute: typeof AppOrdersIndexRoute
   AppPagesIndexRoute: typeof AppPagesIndexRoute
   AppProductsIndexRoute: typeof AppProductsIndexRoute
@@ -3118,6 +3195,8 @@ interface AppRouteChildren {
   AppBlogTagsNewRoute: typeof AppBlogTagsNewRoute
   AppCollectionsCollectionIdFilterPagesRoute: typeof AppCollectionsCollectionIdFilterPagesRoute
   AppContentTypeIdFieldRoute: typeof AppContentTypeIdFieldRoute
+  AppOffersKindOfferIdRoute: typeof AppOffersKindOfferIdRoute
+  AppOffersKindNewRoute: typeof AppOffersKindNewRoute
   AppOrdersDraftsDraftIdRoute: typeof AppOrdersDraftsDraftIdRoute
   AppOrdersDraftsNewRoute: typeof AppOrdersDraftsNewRoute
   AppSettingsAdminsAdminIdRoute: typeof AppSettingsAdminsAdminIdRoute
@@ -3149,6 +3228,7 @@ interface AppRouteChildren {
   AppAutomationsAutomationIdIndexRoute: typeof AppAutomationsAutomationIdIndexRoute
   AppBlogTagsIndexRoute: typeof AppBlogTagsIndexRoute
   AppContentTypeIdIndexRoute: typeof AppContentTypeIdIndexRoute
+  AppOffersKindIndexRoute: typeof AppOffersKindIndexRoute
   AppOrdersDraftsIndexRoute: typeof AppOrdersDraftsIndexRoute
   AppSettingsAdminsIndexRoute: typeof AppSettingsAdminsIndexRoute
   AppSettingsAgentMemoryIndexRoute: typeof AppSettingsAgentMemoryIndexRoute
@@ -3256,6 +3336,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMarketingIndexRoute: AppMarketingIndexRoute,
   AppMediaIndexRoute: AppMediaIndexRoute,
   AppMessageTemplatesIndexRoute: AppMessageTemplatesIndexRoute,
+  AppOffersIndexRoute: AppOffersIndexRoute,
   AppOrdersIndexRoute: AppOrdersIndexRoute,
   AppPagesIndexRoute: AppPagesIndexRoute,
   AppProductsIndexRoute: AppProductsIndexRoute,
@@ -3270,6 +3351,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppCollectionsCollectionIdFilterPagesRoute:
     AppCollectionsCollectionIdFilterPagesRoute,
   AppContentTypeIdFieldRoute: AppContentTypeIdFieldRoute,
+  AppOffersKindOfferIdRoute: AppOffersKindOfferIdRoute,
+  AppOffersKindNewRoute: AppOffersKindNewRoute,
   AppOrdersDraftsDraftIdRoute: AppOrdersDraftsDraftIdRoute,
   AppOrdersDraftsNewRoute: AppOrdersDraftsNewRoute,
   AppSettingsAdminsAdminIdRoute: AppSettingsAdminsAdminIdRoute,
@@ -3303,6 +3386,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAutomationsAutomationIdIndexRoute: AppAutomationsAutomationIdIndexRoute,
   AppBlogTagsIndexRoute: AppBlogTagsIndexRoute,
   AppContentTypeIdIndexRoute: AppContentTypeIdIndexRoute,
+  AppOffersKindIndexRoute: AppOffersKindIndexRoute,
   AppOrdersDraftsIndexRoute: AppOrdersDraftsIndexRoute,
   AppSettingsAdminsIndexRoute: AppSettingsAdminsIndexRoute,
   AppSettingsAgentMemoryIndexRoute: AppSettingsAgentMemoryIndexRoute,

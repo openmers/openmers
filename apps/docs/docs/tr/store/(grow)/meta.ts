@@ -8,6 +8,7 @@ export default defineMeta({
     "content",
     "blog",
     "content-types",
+    "sales-tools",
     "marketing",
     "automations",
     "abandoned-carts",

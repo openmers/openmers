@@ -589,5 +589,11 @@
   "sms_number": "Mobile number for SMS",
   "send_me_news_by_sms_at": "Send me news and offers by SMS at {phone}",
   "unsubscribe_from_news": "Stop news and offers from this shop.",
-  "you_get_no_more_news": "Done. You will not get these messages any more."
+  "you_get_no_more_news": "Done. You will not get these messages any more.",
+  "offer_time_left": "Time left",
+  "offer_days": "days",
+  "offer_announcement": "Announcement",
+  "offer_copy_code": "Copy the code {code}",
+  "offer_copied": "Copied",
+  "offer_close": "Close"
 }

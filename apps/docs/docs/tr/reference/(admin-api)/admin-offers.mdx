@@ -1,0 +1,254 @@
+---
+title: "Admin API: Offers"
+description: "Admin API'nin offers altındaki çağrıları, yetkileri, girdileri ve yanıtları."
+sidebar:
+  label: "Offers"
+---
+
+## offers.kinds
+
+The kinds of sales tools the shop has, such as an announcement banner, with every setting of each and ready ones to start from. Read it before creating or changing one.
+
+`POST /rpc/admin/offers/kinds` Yetki: `promotions:read`
+
+**Girdi**
+
+```ts
+{
+  kind?: "banner"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    kind: "banner"
+    settings: Record<string, unknown>
+    templates: {
+      id: string
+      name: string
+      config: Record<string, unknown>
+    }[]
+  }[]
+}
+```
+
+## offers.list
+
+List the shop's sales tools, newest first.
+
+`POST /rpc/admin/offers/list` Yetki: `promotions:read`
+
+**Girdi**
+
+```ts
+{
+  kind?: "banner"
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    publicId: string
+    kind: "banner"
+    name: string
+    status: "draft" | "scheduled" | "live" | "paused" | "ended"
+    startsAt: number | null
+    endsAt: number | null
+    config: Record<string, unknown>
+    audience: {
+      pages: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+      paths: string[] // up to 50
+      hiddenPaths: string[] // up to 50
+      device: "all" | "desktop" | "mobile"
+      visitors: "all" | "new" | "returning"
+      countries: string[] // up to 250
+      langs: string[] // up to 50
+    }
+    stats: {
+      views: number
+      clicks: number
+      closes: number
+    }
+    createdAt: number
+    updatedAt: number
+  }[]
+}
+```
+
+## offers.get
+
+Read one sales tool with its settings.
+
+`POST /rpc/admin/offers/get` Yetki: `promotions:read`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  publicId: string
+  kind: "banner"
+  name: string
+  status: "draft" | "scheduled" | "live" | "paused" | "ended"
+  startsAt: number | null
+  endsAt: number | null
+  config: Record<string, unknown>
+  audience: {
+    pages: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+    paths: string[] // up to 50
+    hiddenPaths: string[] // up to 50
+    device: "all" | "desktop" | "mobile"
+    visitors: "all" | "new" | "returning"
+    countries: string[] // up to 250
+    langs: string[] // up to 50
+  }
+  stats: {
+    views: number
+    clicks: number
+    closes: number
+  }
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## offers.create
+
+Create a sales tool as a draft; visitors see nothing before it is published. Then open /offers/&#60;kind&#62;/&#60;publicId&#62; with admin_open: the admin sees it there in their shop.
+
+`POST /rpc/admin/offers/create` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  kind: "banner"
+  name: string // up to 200 characters
+  startsAt?: number | null
+  endsAt?: number | null
+  config?: Record<string, unknown>
+  audience?: {
+    pages?: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+    paths?: string[] // up to 50
+    hiddenPaths?: string[] // up to 50
+    device?: "all" | "desktop" | "mobile"
+    visitors?: "all" | "new" | "returning"
+    countries?: string[] // up to 250
+    langs?: string[] // up to 50
+  }
+}
+```
+
+**Yanıt**: Şununla aynı: [`offers.get`](#offersget)
+
+## offers.update
+
+Change a sales tool; send only the settings that change. A live one changes in the shop at once.
+
+`POST /rpc/admin/offers/update` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  name?: string // up to 200 characters
+  startsAt?: number | null
+  endsAt?: number | null
+  config?: Record<string, unknown>
+  audience?: {
+    pages?: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+    paths?: string[] // up to 50
+    hiddenPaths?: string[] // up to 50
+    device?: "all" | "desktop" | "mobile"
+    visitors?: "all" | "new" | "returning"
+    countries?: string[] // up to 250
+    langs?: string[] // up to 50
+  }
+}
+```
+
+**Yanıt**: Şununla aynı: [`offers.get`](#offersget)
+
+## offers.publish
+
+Put a sales tool live in the shop, at its start if it has one.
+
+`POST /rpc/admin/offers/publish` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`offers.get`](#offersget)
+
+## offers.pause
+
+Take a sales tool out of the shop; it is kept.
+
+`POST /rpc/admin/offers/pause` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`offers.get`](#offersget)
+
+## offers.duplicate
+
+Copy a sales tool as a new draft.
+
+`POST /rpc/admin/offers/duplicate` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**: Şununla aynı: [`offers.get`](#offersget)
+
+## offers.delete
+
+Delete a sales tool and its counts.
+
+`POST /rpc/admin/offers/delete` Yetki: `promotions:write`
+
+**Girdi**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Yanıt**
+
+```ts
+{
+  ok: true
+}
+```

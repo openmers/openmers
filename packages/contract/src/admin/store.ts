@@ -113,7 +113,16 @@ export const adminStoreAddressesUpdate = adminProcedure("settings:write")
 const shopTexts = z.object({
   items: z.array(
     z.object({
-      kind: z.enum(["menu", "shipping", "pickup", "payment", "market", "product", "closed"]),
+      kind: z.enum([
+        "menu",
+        "shipping",
+        "pickup",
+        "payment",
+        "market",
+        "product",
+        "closed",
+        "offer",
+      ]),
       /** As the merchant wrote it. */
       text: z.string(),
       /** Language code → translation, only the ones written so far. */

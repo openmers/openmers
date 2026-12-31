@@ -465,6 +465,37 @@ A menu with finished links. An unknown one is empty.
 }
 ```
 
+## catalog.offers
+
+The live sales tools, such as an announcement banner.
+
+`GET /api/catalog/offers`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  items: {
+    id: string
+    kind: "banner"
+    startsAt: number | null
+    endsAt: number | null
+    config: Record<string, unknown>
+    audience: {
+      pages: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+      paths: string[] // up to 50
+      hiddenPaths: string[] // up to 50
+      device: "all" | "desktop" | "mobile"
+      visitors: "all" | "new" | "returning"
+      countries: string[] // up to 250
+      langs: string[] // up to 50
+    }
+  }[]
+}
+```
+
 ## catalog.legalPages
 
 Pages for terms, privacy and the like.

@@ -1,0 +1,38 @@
+---
+title: "Tablolar: Satış araçları"
+description: "offer_stats, offers"
+sidebar:
+  label: "Satış araçları"
+---
+
+## offer_stats
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `offer_id` | integer | anahtar, → `offers.id` |  |
+| `day` | text | anahtar | YYYY-MM-DD, UTC |
+| `event` | text | anahtar |  |
+| `count` | integer | varsayılanı var |  |
+
+## offers
+
+| Sütun | Tür | Kurallar | Not |
+| --- | --- | --- | --- |
+| `id` | integer | anahtar |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `kind` | text |  | no check: later versions add kinds |
+| `name` | text |  |  |
+| `state` | text | varsayılanı var | draft: never was live; with `active` the dates decide · `draft`, `active`, `paused` |
+| `starts_at` | integer | boş olabilir |  |
+| `ends_at` | integer | boş olabilir |  |
+| `config` | json |  |  |
+| `audience` | json |  |  |
+| `promotions` | json |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Dizinler**
+
+- `offers_public_id_uq`: `public_id` (tek)
+- `offers_channel_idx`: `channel_id`, `state`, `kind`

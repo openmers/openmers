@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { Rise } from "../../components/Rise"
 import { statusLabel } from "../../lib/statusLabel"
 import { m } from "../../paraglide/messages.js"
+import { offerPart } from "../offers/offerParts"
 import { Mascot } from "./Mascot"
 import { toolStep } from "./toolStep"
 
@@ -176,7 +177,7 @@ export function ElementChip({
       <div className="flex min-w-0 items-center gap-2">
         <Badge color="blue">{m.element()}</Badge>
         <Text size="small" className="truncate">
-          {element.selector}
+          {offerPart(element.selector) ?? element.selector}
           {element.text ? ` — ${element.text}` : ""}
         </Text>
       </div>

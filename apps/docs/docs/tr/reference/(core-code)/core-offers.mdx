@@ -1,0 +1,158 @@
+---
+title: "Çekirdek: Satış araçları"
+description: "Mağazanın daha çok satmak için gösterdikleri, örneğin duyuru şeridi."
+sidebar:
+  label: "Satış araçları"
+---
+
+```ts
+import { findShopOffer } from "@openmers/core"
+```
+
+## İşlevler
+
+### createOffer
+
+A draft; the shop shows nothing of it before it is published.
+
+```ts
+function createOffer(ctx: OfferCtx, input: {
+  kind: OfferKind;
+  name: string;
+} & Partial<OfferFields>): Promise<OfferView>;
+```
+
+### deleteOffer
+
+```ts
+function deleteOffer(ctx: OfferCtx, publicId: string): Promise<void>;
+```
+
+### duplicateOffer
+
+A draft with the same settings and no dates.
+
+```ts
+function duplicateOffer(ctx: OfferCtx, publicId: string): Promise<OfferView>;
+```
+
+### findShopOffer
+
+One by its id, live or not, for the preview in the admin.
+
+```ts
+function findShopOffer({ db }: Pick<Platform, "db">, channelId: number, publicId: string): Promise<ShopOffer | null>;
+```
+
+### getOffer
+
+```ts
+function getOffer(ctx: OfferCtx, publicId: string): Promise<OfferView>;
+```
+
+### listOffers
+
+Newest first; the 200 latest of the channel.
+
+```ts
+function listOffers(ctx: OfferCtx, kind?: OfferKind): Promise<OfferView[]>;
+```
+
+### listShopOffers
+
+What the shop may show now or within ten minutes, so an answer kept that long misses no start.
+
+```ts
+function listShopOffers({ db }: Pick<Platform, "db">, channelId: number, now: number): Promise<ShopOffer[]>;
+```
+
+### pauseOffer
+
+```ts
+function pauseOffer(ctx: OfferCtx, publicId: string): Promise<OfferView>;
+```
+
+### publishOffer
+
+Live from its start; at once without one, or when the start is past.
+
+```ts
+function publishOffer(ctx: OfferCtx, publicId: string): Promise<OfferView>;
+```
+
+### recordOfferEvent
+
+Counts one event of an offer that is live; anything else is left out.
+
+```ts
+function recordOfferEvent(p: Pick<Platform, "db" | "atomic">, input: {
+  channelId: number;
+  publicId: string;
+  event: OfferEvent;
+}, now: number): Promise<void>;
+```
+
+### updateOffer
+
+Settings that are left out stay; a nested one is given whole.
+
+```ts
+function updateOffer(ctx: OfferCtx, input: {
+  publicId: string;
+} & Partial<OfferFields>): Promise<OfferView>;
+```
+
+## Hatalar ve sınıflar
+
+### OfferError
+
+```ts
+class OfferError extends DomainError<OfferErrorCode> {
+  readonly code: OfferErrorCode;
+  constructor(code: OfferErrorCode, message: string);
+}
+```
+
+## Türler
+
+### OfferErrorCode
+
+```ts
+type OfferErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "INVALID_STATE";
+```
+
+### OfferFields
+
+```ts
+type OfferFields = {
+  name: string;
+  startsAt: number | null;
+  endsAt: number | null;
+  config: Record<string, unknown>;
+  audience: Partial<OfferAudience>;
+};
+```
+
+### OfferView
+
+```ts
+type OfferView = {
+  publicId: string;
+  kind: OfferKind;
+  name: string;
+  status: OfferStatus;
+  startsAt: number | null;
+  endsAt: number | null;
+  config: Record<string, unknown>;
+  audience: OfferAudience;
+  stats: OfferStatsView;
+  createdAt: number;
+  updatedAt: number;
+};
+```
+
+### ShopOffer
+
+```ts
+type ShopOffer = NonNullable<ReturnType<typeof shopView>>;
+```

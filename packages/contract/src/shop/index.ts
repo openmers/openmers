@@ -11,6 +11,7 @@ import { shopCheckout } from "./checkout"
 import { shopDownloads } from "./downloads"
 import { shopHealth } from "./health"
 import { shopLock } from "./lock"
+import { shopOffers } from "./offers"
 import { shopOrders } from "./orders"
 import { shopReorder } from "./reorder"
 import { shopReturns } from "./returns"
@@ -27,6 +28,7 @@ export const shop = {
   catalog: shopCatalog,
   cart: shopCart,
   checkout: shopCheckout,
+  offers: shopOffers,
   orders: shopOrders,
   reorder: shopReorder,
   downloads: shopDownloads,
@@ -73,6 +75,7 @@ export {
 export { type CheckoutRefusal, shopCheckout, TERMS_CONSENT } from "./checkout"
 export { downloadSchema, shopDownloads } from "./downloads"
 export { shopHealth, shopHealthOutput } from "./health"
+export { shopCatalogOffers, shopOffer, shopOffers } from "./offers"
 export {
   orderRefSchema,
   orderSummarySchema,

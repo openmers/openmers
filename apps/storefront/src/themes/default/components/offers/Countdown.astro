@@ -1,0 +1,31 @@
+---
+import type { OfferCountdown } from "@openmers/contract/offers"
+import { clockParts, countdownLeft } from "../../../../lib/offers/countdown"
+import { requestTimezone } from "../../../../lib/requestHost"
+import { m } from "../../../../paraglide/messages.js"
+
+type Props = { offer: string; countdown: OfferCountdown }
+const { offer, countdown } = Astro.props
+const left = countdownLeft(countdown, Date.now(), requestTimezone.getStore() ?? "UTC")
+const parts = left === null ? null : clockParts(left)
+---
+
+{parts && (
+  <span
+    role="timer"
+    aria-label={m.offer_time_left()}
+    data-countdown
+    data-offer-part="countdown"
+    data-offer={offer}
+    data-left={left}
+    data-per-visitor={countdown.kind === "visitor" ? "" : undefined}
+    class="inline-flex items-baseline gap-1.5 font-semibold tabular-nums"
+  >
+    {parts.days > 0 && (
+      <span>
+        <span data-days>{parts.days}</span> {m.offer_days()}
+      </span>
+    )}
+    <span data-clock>{parts.clock}</span>
+  </span>
+)}

@@ -7,8 +7,18 @@ function escapeId(id: string): string {
     : id.replace(/[^a-zA-Z0-9_-]/g, "\\$&")
 }
 
+/** The named part of a sales tool the element is in, such as the button of a banner. */
+function offerSelector(element: Element): string | null {
+  const offer = element.closest("[data-offer]:not([data-offer-part])")?.getAttribute("data-offer")
+  if (!offer) return null
+  const part = element.closest("[data-offer-part]")?.getAttribute("data-offer-part")
+  return `[data-offer="${offer}"]${part ? ` [data-offer-part="${part}"]` : ""}`
+}
+
 /** Stable CSS selector: the element's own id, else a tag + nth-child chain up to four levels. */
 export function buildSelector(element: Element): string {
+  const offer = offerSelector(element)
+  if (offer) return offer
   if (element.id) return `#${escapeId(element.id)}`
   const parts: string[] = []
   let current: Element | null = element

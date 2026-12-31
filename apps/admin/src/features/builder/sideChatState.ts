@@ -1,4 +1,5 @@
 import { atom } from "nanostores"
+import type { StoreElement } from "../../lib/hostBridge"
 import { readStored, writeStored } from "../../lib/storage"
 
 const KEY = "openmers.admin.sideChat"
@@ -22,3 +23,15 @@ export const openSideChat = (sessionId = $sideChat.get().sessionId) =>
 export const newSideChat = () => $sideChat.set({ open: true })
 
 export const closeSideChat = () => $sideChat.set({ ...$sideChat.get(), open: false })
+
+type SideAsk = { id: number; element?: StoreElement; text?: string }
+
+/** What a screen brings into the box of the side chat: a part of the shop, or words to start from. */
+export const $sideAsk = atom<SideAsk>({ id: 0 })
+
+export function askSideChat(ask: Omit<SideAsk, "id">) {
+  $sideAsk.set({ ...ask, id: $sideAsk.get().id + 1 })
+  openSideChat()
+}
+
+export const dropSideElement = () => $sideAsk.set({ id: $sideAsk.get().id })

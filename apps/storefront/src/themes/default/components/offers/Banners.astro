@@ -1,0 +1,35 @@
+---
+import type { OfferOf } from "../../../../lib/offers/loadOffers"
+import Banner from "./Banner.astro"
+
+/** The announcement strips of the page; those the browser has to decide about go before they are painted. */
+type Props = { banners: OfferOf<"banner">[] }
+const { banners } = Astro.props
+---
+
+{banners.map((offer) => <Banner offer={offer} />)}
+{banners.length > 0 && (
+  <>
+    <script is:inline>
+      try {
+        if (window.top === window) {
+          const first = !localStorage.getItem("om-seen")
+          if (first) {
+            localStorage.setItem("om-seen", "1")
+            sessionStorage.setItem("om-new", "1")
+          }
+          const visitor = sessionStorage.getItem("om-new") ? "new" : "returning"
+          for (const banner of document.querySelectorAll("[data-banner]")) {
+            const { offer, visitors, closable } = banner.dataset
+            const closed = closable !== undefined && localStorage.getItem(`om-offer-closed-${offer}`)
+            if (closed || (visitors !== "all" && visitors !== visitor)) banner.remove()
+          }
+        }
+      } catch {}
+    </script>
+    <script>
+      import { runBanner } from "../../../../lib/offers/banner"
+      for (const banner of document.querySelectorAll<HTMLElement>("[data-banner]")) runBanner(banner)
+    </script>
+  </>
+)}

@@ -1,0 +1,38 @@
+---
+title: "Tables: Sales tools"
+description: "offer_stats, offers"
+sidebar:
+  label: "Sales tools"
+---
+
+## offer_stats
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `offer_id` | integer | key, → `offers.id` |  |
+| `day` | text | key | YYYY-MM-DD, UTC |
+| `event` | text | key |  |
+| `count` | integer | has a default |  |
+
+## offers
+
+| Column | Type | Rules | Note |
+| --- | --- | --- | --- |
+| `id` | integer | key |  |
+| `public_id` | text |  |  |
+| `channel_id` | integer | → `channels.id` |  |
+| `kind` | text |  | no check: later versions add kinds |
+| `name` | text |  |  |
+| `state` | text | has a default | draft: never was live; with `active` the dates decide · `draft`, `active`, `paused` |
+| `starts_at` | integer | may be empty |  |
+| `ends_at` | integer | may be empty |  |
+| `config` | json |  |  |
+| `audience` | json |  |  |
+| `promotions` | json |  |  |
+| `created_at` | integer |  |  |
+| `updated_at` | integer |  |  |
+
+**Indexes**
+
+- `offers_public_id_uq`: `public_id` (unique)
+- `offers_channel_idx`: `channel_id`, `state`, `kind`

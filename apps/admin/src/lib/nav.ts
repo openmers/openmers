@@ -4,6 +4,7 @@ import {
   House,
   Image,
   type LucideIcon,
+  Megaphone,
   Newspaper,
   Package,
   Percent,
@@ -91,6 +92,14 @@ const coreNavItems: NavItem[] = [
       { to: "/automations", label: m.automations(), permission: "customers:read" },
       { to: "/message-templates", label: m.tpl_title(), permission: "customers:read" },
     ],
+  },
+  {
+    to: "/offers",
+    label: m.offers_title(),
+    permission: "promotions:read",
+    group: SALES,
+    icon: Megaphone,
+    children: [{ to: "/offers/banner", label: m.offers_banners(), permission: "promotions:read" }],
   },
   {
     to: "/pages",

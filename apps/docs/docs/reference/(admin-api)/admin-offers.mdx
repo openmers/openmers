@@ -1,0 +1,254 @@
+---
+title: "Admin API: Offers"
+description: "Calls of the Admin API under offers, with permission, input and answer."
+sidebar:
+  label: "Offers"
+---
+
+## offers.kinds
+
+The kinds of sales tools the shop has, such as an announcement banner, with every setting of each and ready ones to start from. Read it before creating or changing one.
+
+`POST /rpc/admin/offers/kinds` Permission: `promotions:read`
+
+**Input**
+
+```ts
+{
+  kind?: "banner"
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    kind: "banner"
+    settings: Record<string, unknown>
+    templates: {
+      id: string
+      name: string
+      config: Record<string, unknown>
+    }[]
+  }[]
+}
+```
+
+## offers.list
+
+List the shop's sales tools, newest first.
+
+`POST /rpc/admin/offers/list` Permission: `promotions:read`
+
+**Input**
+
+```ts
+{
+  kind?: "banner"
+}
+```
+
+**Answer**
+
+```ts
+{
+  items: {
+    publicId: string
+    kind: "banner"
+    name: string
+    status: "draft" | "scheduled" | "live" | "paused" | "ended"
+    startsAt: number | null
+    endsAt: number | null
+    config: Record<string, unknown>
+    audience: {
+      pages: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+      paths: string[] // up to 50
+      hiddenPaths: string[] // up to 50
+      device: "all" | "desktop" | "mobile"
+      visitors: "all" | "new" | "returning"
+      countries: string[] // up to 250
+      langs: string[] // up to 50
+    }
+    stats: {
+      views: number
+      clicks: number
+      closes: number
+    }
+    createdAt: number
+    updatedAt: number
+  }[]
+}
+```
+
+## offers.get
+
+Read one sales tool with its settings.
+
+`POST /rpc/admin/offers/get` Permission: `promotions:read`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  publicId: string
+  kind: "banner"
+  name: string
+  status: "draft" | "scheduled" | "live" | "paused" | "ended"
+  startsAt: number | null
+  endsAt: number | null
+  config: Record<string, unknown>
+  audience: {
+    pages: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+    paths: string[] // up to 50
+    hiddenPaths: string[] // up to 50
+    device: "all" | "desktop" | "mobile"
+    visitors: "all" | "new" | "returning"
+    countries: string[] // up to 250
+    langs: string[] // up to 50
+  }
+  stats: {
+    views: number
+    clicks: number
+    closes: number
+  }
+  createdAt: number
+  updatedAt: number
+}
+```
+
+## offers.create
+
+Create a sales tool as a draft; visitors see nothing before it is published. Then open /offers/&#60;kind&#62;/&#60;publicId&#62; with admin_open: the admin sees it there in their shop.
+
+`POST /rpc/admin/offers/create` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  kind: "banner"
+  name: string // up to 200 characters
+  startsAt?: number | null
+  endsAt?: number | null
+  config?: Record<string, unknown>
+  audience?: {
+    pages?: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+    paths?: string[] // up to 50
+    hiddenPaths?: string[] // up to 50
+    device?: "all" | "desktop" | "mobile"
+    visitors?: "all" | "new" | "returning"
+    countries?: string[] // up to 250
+    langs?: string[] // up to 50
+  }
+}
+```
+
+**Answer**: Same as [`offers.get`](#offersget)
+
+## offers.update
+
+Change a sales tool; send only the settings that change. A live one changes in the shop at once.
+
+`POST /rpc/admin/offers/update` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+  name?: string // up to 200 characters
+  startsAt?: number | null
+  endsAt?: number | null
+  config?: Record<string, unknown>
+  audience?: {
+    pages?: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+    paths?: string[] // up to 50
+    hiddenPaths?: string[] // up to 50
+    device?: "all" | "desktop" | "mobile"
+    visitors?: "all" | "new" | "returning"
+    countries?: string[] // up to 250
+    langs?: string[] // up to 50
+  }
+}
+```
+
+**Answer**: Same as [`offers.get`](#offersget)
+
+## offers.publish
+
+Put a sales tool live in the shop, at its start if it has one.
+
+`POST /rpc/admin/offers/publish` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`offers.get`](#offersget)
+
+## offers.pause
+
+Take a sales tool out of the shop; it is kept.
+
+`POST /rpc/admin/offers/pause` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`offers.get`](#offersget)
+
+## offers.duplicate
+
+Copy a sales tool as a new draft.
+
+`POST /rpc/admin/offers/duplicate` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**: Same as [`offers.get`](#offersget)
+
+## offers.delete
+
+Delete a sales tool and its counts.
+
+`POST /rpc/admin/offers/delete` Permission: `promotions:write`
+
+**Input**
+
+```ts
+{
+  publicId: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```

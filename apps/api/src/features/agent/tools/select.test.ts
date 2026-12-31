@@ -23,7 +23,7 @@ describe("tools sent to the model", () => {
     const sent = toolsToSend(tools, [user("hello")])
     expect(sent.length).toBeLessThan(10)
     // Measured before this change: about 125,000 characters on every request.
-    expect(JSON.stringify(sent).length).toBeLessThan(20_000)
+    expect(JSON.stringify(sent).length).toBeLessThan(21_000)
     const index = sent[0]?.function.description ?? ""
     expect(tools.filter((tool) => !index.includes(tool.name))).toEqual([])
   })

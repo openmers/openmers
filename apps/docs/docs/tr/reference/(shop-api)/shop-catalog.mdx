@@ -465,6 +465,37 @@ Bağlantıları hazır bir menü. Bilinmeyen menü boş döner.
 }
 ```
 
+## catalog.offers
+
+Yayındaki satış araçları, örneğin duyuru şeridi.
+
+`GET /api/catalog/offers`
+
+Girdi yok.
+
+**Yanıt**
+
+```ts
+{
+  items: {
+    id: string
+    kind: "banner"
+    startsAt: number | null
+    endsAt: number | null
+    config: Record<string, unknown>
+    audience: {
+      pages: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+      paths: string[] // up to 50
+      hiddenPaths: string[] // up to 50
+      device: "all" | "desktop" | "mobile"
+      visitors: "all" | "new" | "returning"
+      countries: string[] // up to 250
+      langs: string[] // up to 50
+    }
+  }[]
+}
+```
+
 ## catalog.legalPages
 
 Koşullar ve gizlilik gibi yasal sayfalar.

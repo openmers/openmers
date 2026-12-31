@@ -19,6 +19,7 @@ export function Conversation({
   agent,
   sessionId,
   page,
+  ask,
   element,
   onDismissElement,
   onStarted,
@@ -27,13 +28,20 @@ export function Conversation({
   agent: ReturnType<typeof useAgent>
   sessionId?: string
   page?: { path: string; title?: string }
+  /** Words another screen puts into the box; each new `id` once. */
+  ask?: { id: number; text?: string }
   element?: StoreElement
   onDismissElement?: () => void
   onStarted: (sessionId: string) => void
   /** Shown while there is no chat yet. */
   empty: ReactNode
 }) {
-  const [draft, setDraft] = useState("")
+  const [draft, setDraft] = useState(ask?.text ?? "")
+  const [asked, setAsked] = useState(ask?.id)
+  if (ask && ask.id !== asked) {
+    setAsked(ask.id)
+    if (ask.text) setDraft(ask.text)
+  }
   const [picked, setPicked] = useState<{ sessionId?: string; model: string }>()
   const csv = useCsvAttachment()
   const start = useStartChat()

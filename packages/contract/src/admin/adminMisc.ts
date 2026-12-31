@@ -6,6 +6,7 @@ import { adminCampaigns } from "./emailCampaigns"
 import { adminLaunches } from "./launches"
 import { adminMarketing } from "./marketing"
 import { adminMessageTemplates } from "./messageTemplates"
+import { adminOffers } from "./offers"
 import { adminReviews } from "./reviews"
 import { adminSavedViews } from "./savedViews"
 import { adminTelegram } from "./telegram"
@@ -24,6 +25,7 @@ export const adminMisc = {
   messageTemplates: adminMessageTemplates,
   launches: adminLaunches,
   marketing: adminMarketing,
+  offers: adminOffers,
   telegram: adminTelegram,
   whatsapp: adminWhatsapp,
 }

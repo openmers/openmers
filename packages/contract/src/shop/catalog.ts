@@ -10,6 +10,7 @@ import { storefrontAppSchema } from "./apps"
 import { shopBlog, shopCover } from "./blog"
 import { shopFeedItem } from "./feedItem"
 import { shopImage } from "./image"
+import { shopCatalogOffers } from "./offers"
 import { shopPageRedirect, shopRedirect } from "./redirects"
 
 // Storefront catalog (02-katalog §4): reads only the read model (`catalog_index`, `product_view`).
@@ -194,6 +195,7 @@ export const shopCatalog = {
       z.object({ handle: z.string().min(1).max(40), lang: z.string().min(1).max(16).optional() }),
     )
     .output(shopMenu),
+  offers: shopCatalogOffers,
   /** Published, channel-linked pages assigned to legal roles, in role order. */
   legalPages: procedure.output(
     z.object({

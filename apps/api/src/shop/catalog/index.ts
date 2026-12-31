@@ -7,6 +7,7 @@ import { feedRoute } from "./feed"
 import { legalPagesRoute } from "./legalPages"
 import { listRoute } from "./list"
 import { menuRoute } from "./menu"
+import { offersRoute } from "./offers"
 import { pageRoute } from "./page"
 import { placeRoute } from "./place"
 import { postRoute } from "./post"
@@ -34,6 +35,7 @@ export const catalogRoutes = new Hono<RpcEnv>()
   .route("/", collectionRoute)
   .route("/", pageRoute)
   .route("/", menuRoute)
+  .route("/", offersRoute)
   .route("/", legalPagesRoute)
   .route("/", postRoute)
   .route("/", postsRoute)

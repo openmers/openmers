@@ -1,8 +1,10 @@
+import { OFFER_KINDS, type OfferKind, offerTexts } from "@openmers/contract"
 import {
   channelStockLocations,
   markets,
   menuItems,
   menus,
+  offers,
   paymentMethodChannels,
   paymentMethods,
   products,
@@ -37,6 +39,7 @@ export type ShopTextKind =
   | "market"
   | "product"
   | "closed"
+  | "offer"
 export type ShopText = {
   kind: ShopTextKind
   text: string
@@ -80,8 +83,8 @@ function askedTexts(definition: unknown): string[] {
 
 /** Every such text the shop shows right now, each once, with its translations. */
 export async function listShopTexts(db: Db, channelId: number): Promise<ShopText[]> {
-  const [saved, labels, shipping, payment, places, market, asks, lock, renamed] = await Promise.all(
-    [
+  const [saved, labels, shipping, payment, places, market, asks, lock, renamed, tools] =
+    await Promise.all([
       loadShopTexts(db, channelId),
       db
         .select({ text: menuItems.label })
@@ -140,8 +143,12 @@ export async function listShopTexts(db: Db, channelId: number): Promise<ShopText
         ),
       getStoreLock(db, channelId),
       renamedMethods(db, channelId),
-    ],
-  )
+      db
+        .select({ kind: offers.kind, config: offers.config })
+        .from(offers)
+        .where(eq(offers.channelId, channelId))
+        .orderBy(asc(offers.id)),
+    ])
   const found: [ShopTextKind, string | null][] = [
     ...labels.map(({ text }) => ["menu", text] as [ShopTextKind, string]),
     ...shipping.flatMap(({ name, note }): [ShopTextKind, string | null][] => [
@@ -156,6 +163,13 @@ export async function listShopTexts(db: Db, channelId: number): Promise<ShopText
       askedTexts(asks).map((text) => ["product", text] as [ShopTextKind, string]),
     ),
     ["closed", lock.message],
+    ...tools
+      .filter(({ kind }) => OFFER_KINDS.includes(kind as OfferKind))
+      .flatMap(({ kind, config }) =>
+        offerTexts(kind as OfferKind, config).map(
+          (text) => ["offer", text] as [ShopTextKind, string],
+        ),
+      ),
   ]
   const items = new Map<string, ShopText>()
   for (const [kind, text] of found) {

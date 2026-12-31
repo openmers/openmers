@@ -37,6 +37,7 @@ const AREAS: Record<string, () => string> = {
   menus: m.menus,
   messageTemplates: m.tpl_title,
   notifications: m.notifications,
+  offers: m.offers_title,
   onboarding: m.area_setup,
   orders: m.orders,
   outbox: m.outbox,
@@ -82,7 +83,7 @@ const OWN: Record<string, { now: () => string; done: () => string }> = {
 const KINDS = [
   [
     "read",
-    /^(reports|audit|web)_|(^|_)(list\w*|\w+List|get|search\w*|\w*preview\w*|\w*status|overview|templates|checklist|history|breakdown|variables|handlers|audience|look|review|rehearse|usage|runs|goals|state|steps|catalog|permissions|folders|visits|versions|own|contact|codes|noPrice|check|export\w*|labels|\w*Label|batch|demand|events|missingTranslations|agreement|recoverable|\w+Preview|methodMismatches|paymentMethods|pendingTransfers|legalTemplates|forCustomer|filter_pages)$/,
+    /^(reports|audit|web)_|(^|_)(list\w*|\w+List|get|search\w*|\w*preview\w*|\w*status|overview|templates|checklist|history|breakdown|variables|handlers|kinds|audience|look|review|rehearse|usage|runs|goals|state|steps|catalog|permissions|folders|visits|versions|own|contact|codes|noPrice|check|export\w*|labels|\w*Label|batch|demand|events|missingTranslations|agreement|recoverable|\w+Preview|methodMismatches|paymentMethods|pendingTransfers|legalTemplates|forCustomer|filter_pages)$/,
   ],
   ["send", /_(send|testSend|sendTest|remind|resendMessage|queue|submit)$/],
   ["delete", /_(delete\w*|remove\w*|revoke|void|clear\w*|uninstall|anonymize|smartDelete)$/],

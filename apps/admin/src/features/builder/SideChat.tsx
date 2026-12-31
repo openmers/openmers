@@ -8,13 +8,14 @@ import { useCurrentPageTitle } from "../shell/usePageTitle"
 import { Conversation } from "./Conversation"
 import { Mascot } from "./Mascot"
 import { RecentChats } from "./RecentChats"
-import { $sideChat, closeSideChat, openSideChat } from "./sideChatState"
+import { $sideAsk, $sideChat, closeSideChat, dropSideElement, openSideChat } from "./sideChatState"
 import { useAgent } from "./useAgent"
 import { useFollowAgent } from "./useFollowAgent"
 
 /** The assistant beside the screen that is open: it knows the page, and opens others in its place. */
 export function SideChat() {
   const stored = useStore($sideChat).sessionId
+  const ask = useStore($sideAsk)
   const agent = useAgent(stored)
   // the stored chat may be another admin's of this browser
   const sessionId = agent.transcript.isError ? undefined : stored
@@ -55,6 +56,9 @@ export function SideChat() {
       </div>
       <Conversation
         key={sessionId}
+        ask={ask}
+        element={ask.element}
+        onDismissElement={dropSideElement}
         agent={agent}
         sessionId={sessionId}
         page={title ? { path, title } : { path }}

@@ -37,6 +37,7 @@ const KINDS: Record<ShopText["kind"], string> = {
   market: m.markets(),
   product: m.products(),
   closed: m.close_the_store(),
+  offer: m.offers_title(),
 }
 
 /** Short shop texts with no language tabs of their own, in each of the shop's other languages. */

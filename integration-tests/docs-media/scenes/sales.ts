@@ -95,6 +95,27 @@ export const sales: Scene[] = [
     },
   },
   {
+    id: "banner",
+    film: async ({ page, cam, menu, button, link, t }) => {
+      const shop = page.frameLocator("iframe").first()
+      await menu("/offers")
+      await menu("/offers/banner")
+      await cam.click(link("offers_new"), 1200)
+      await cam.still()
+      await cam.click(page.getByRole("button", { name: /^(New Year|Yılbaşı)$/ }), 2500)
+      await shop.locator("[data-banner]").waitFor()
+      await cam.still()
+      await cam.click(button("offers_pick"))
+      await cam.click(shop.locator('[data-offer-part="text"]'), 1200)
+      await cam.still()
+      await cam.click(button("side_close"), 1200)
+      await cam.click(button("offers_publish"))
+      const ask = page.getByRole("alertdialog")
+      await cam.click(ask.getByRole("button", { name: t("offers_publish"), exact: true }), 1500)
+      await cam.still()
+    },
+  },
+  {
     id: "tracking",
     film: async ({ cam, menu, link, button, page, t, say }) => {
       await menu("/promotions")

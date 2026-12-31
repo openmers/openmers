@@ -35,6 +35,7 @@ import { mediaRoutes } from "../admin/media"
 import { menusRoutes } from "../admin/menus"
 import { messageTemplatesRoutes } from "../admin/messageTemplates"
 import { notificationsRoutes } from "../admin/notifications"
+import { offersRoutes } from "../admin/offers"
 import { onboardingRoutes } from "../admin/onboarding"
 import { ordersRoutes } from "../admin/orders"
 import { outboxRoutes } from "../admin/outbox"
@@ -79,6 +80,7 @@ import { checkoutRoutes } from "../shop/checkout"
 import { downloadsRoutes } from "../shop/downloads"
 import { getHealth } from "../shop/health/get"
 import { lockRoutes } from "../shop/lock"
+import { shopOffersRoutes } from "../shop/offers"
 import { ordersRoutes as shopOrdersRoutes } from "../shop/orders"
 import { reorderRoutes } from "../shop/reorder"
 import { returnsRoutes as shopReturnsRoutes } from "../shop/returns"
@@ -110,6 +112,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/shop/backInStock", backInStockRoutes)
   .route("/shop/blogComments", blogCommentsRoutes)
   .route("/shop/visits", visitsRoutes)
+  .route("/shop/offers", shopOffersRoutes)
   .route("/shop/lock", lockRoutes)
   .route("/admin/admins", adminsRoutes)
   .route("/admin/audit", auditRoutes)
@@ -122,6 +125,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/whatsapp", whatsappRoutes)
   .route("/admin/campaigns", campaignsRoutes)
   .route("/admin/launches", launchesRoutes)
+  .route("/admin/offers", offersRoutes)
   .route("/admin/marketing", marketingRoutes)
   .route("/admin/customers", customersRoutes)
   .route("/admin/invites", invitesRoutes)

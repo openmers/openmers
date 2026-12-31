@@ -544,5 +544,11 @@
   "sms_number": "SMS için cep telefonu",
   "send_me_news_by_sms_at": "Yenilikleri ve fırsatları {phone} numarama SMS ile gönder",
   "unsubscribe_from_news": "Bu mağazanın yenilik ve fırsat mesajlarını durdur.",
-  "you_get_no_more_news": "Tamam. Bu mesajlar artık gelmeyecek."
+  "you_get_no_more_news": "Tamam. Bu mesajlar artık gelmeyecek.",
+  "offer_time_left": "Kalan süre",
+  "offer_days": "gün",
+  "offer_announcement": "Duyuru",
+  "offer_copy_code": "{code} kodunu kopyala",
+  "offer_copied": "Kopyalandı",
+  "offer_close": "Kapat"
 }

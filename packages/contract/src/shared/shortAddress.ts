@@ -28,7 +28,7 @@ const TAKEN = new Set(
   `products urunler produkte produits productos collections koleksiyonlar kollektionen colecciones
   pages sayfalar seiten paginas blog cart sepet warenkorb panier carrito
   checkout account search quick-order order apps discount s unsubscribe confirm-email store-closed
-  visit app-code app-run app-items app-add admin api rpc hooks healthz readyz uploads storage
+  visit offer-event app-code app-run app-items app-add admin api rpc hooks healthz readyz uploads storage
   feed sitemap robots llms index 404 500`.split(/\s+/),
 )
 

@@ -1,0 +1,66 @@
+---
+title: "Shop API: Offers"
+description: "Calls of the Shop API under offers, with input and answer."
+sidebar:
+  label: "Offers"
+---
+
+## offers.preview
+
+One sales tool by its id, live or not, for a preview.
+
+`POST /rpc/shop/offers/preview`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+}
+```
+
+**Answer**
+
+```ts
+{
+  item: {
+    id: string
+    kind: "banner"
+    startsAt: number | null
+    endsAt: number | null
+    config: Record<string, unknown>
+    audience: {
+      pages: ("home" | "product" | "collection" | "cart" | "other")[] // up to 5
+      paths: string[] // up to 50
+      hiddenPaths: string[] // up to 50
+      device: "all" | "desktop" | "mobile"
+      visitors: "all" | "new" | "returning"
+      countries: string[] // up to 250
+      langs: string[] // up to 50
+    }
+  } | null
+}
+```
+
+## offers.record
+
+Counts that a sales tool was seen, clicked or closed.
+
+`POST /rpc/shop/offers/record`
+
+**Input**
+
+```ts
+{
+  id: string // up to 64 characters
+  event: "view" | "click" | "close"
+}
+```
+
+**Answer**
+
+```ts
+{
+  ok: true
+}
+```

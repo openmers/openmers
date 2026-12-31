@@ -1,0 +1,22 @@
+import { contract } from "@openmers/contract"
+import { findShopOffer, recordOfferEvent } from "@openmers/core"
+import { Hono } from "hono"
+import { type RpcEnv, shopContext } from "../../rpc/context"
+import { shopInput } from "../../rpc/shopRoute"
+
+const shape = contract.shop.offers
+
+/** Sales tools of the shop (`/rpc/shop/offers/*`); the live ones are in `GET /api/catalog/offers`. */
+export const shopOffersRoutes = new Hono<RpcEnv>()
+  .use(shopContext)
+  .post("/preview", shopInput(shape.preview), async (c) => {
+    const { platform, ctx } = c.var.rpc
+    const { id } = c.req.valid("json")
+    return c.json({ item: await findShopOffer(platform, ctx.channel.id, id) }, 200)
+  })
+  .post("/record", shopInput(shape.record), async (c) => {
+    const { platform, ctx } = c.var.rpc
+    const { id: publicId, event } = c.req.valid("json")
+    await recordOfferEvent(platform, { channelId: ctx.channel.id, publicId, event }, ctx.now)
+    return c.json({ ok: true as const }, 200)
+  })

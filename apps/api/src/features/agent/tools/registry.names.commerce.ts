@@ -3,6 +3,15 @@ import { LAST_TOOL_NAMES } from "./registry.names.last"
 // Second part of the expected agent tool names (see registry.names.ts).
 export const COMMERCE_TOOL_NAMES = [
   "notifications_testSend",
+  "offers_create",
+  "offers_delete",
+  "offers_duplicate",
+  "offers_get",
+  "offers_kinds",
+  "offers_list",
+  "offers_pause",
+  "offers_publish",
+  "offers_update",
   "onboarding_checklist",
   "onboarding_goals",
   "orders_amend",

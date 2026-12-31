@@ -46,6 +46,8 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
   "/automations": () => [read(admin.automations.list.queryOptions({ input: {} }))],
   "/launches": () => [read(admin.launches.list.queryOptions({ input: {} }))],
   "/message-templates": () => [read(admin.messageTemplates.list.queryOptions())],
+  "/offers": () => [read(admin.offers.list.queryOptions({ input: {} }))],
+  "/offers/banner": () => [read(admin.offers.list.queryOptions({ input: { kind: "banner" } }))],
   "/campaigns": () => [read(admin.campaigns.list.queryOptions({ input: {} }))],
   "/orders": () => [
     read(admin.orders.list.queryOptions({ input: { limit: 20 } })),
