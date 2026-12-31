@@ -36,6 +36,8 @@ export async function updateLine(
   assertQuantity(input.quantity)
   const { cart, variant, line, sellable, inCart } = await loadForWrite(ctx, input)
   if (!line) throw new CartError("NOT_FOUND", "cart line not found")
+  // there is one of a gift, as it is
+  if (line.fixed) throw new CartError("INVALID_INPUT", "a gift cannot be changed")
   // A line whose product left the catalog may only shrink, so the customer can still clean up.
   if (!sellable && (input.personalization !== undefined || input.quantity > line.quantity)) {
     throw new CartError("NOT_FOUND", "variant not found")

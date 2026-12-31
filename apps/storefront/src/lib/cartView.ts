@@ -22,6 +22,8 @@ export type CartLineModel = {
   href: string | null
   image: ImageModel | null
   quantity: number
+  /** Given by the shop; it goes when the cart no longer earns it. */
+  gift: boolean
   /** What may be ordered of it, where not every quantity can; `broken`: this quantity cannot. */
   quantityRule: (QuantityRule & { text: string; broken: boolean }) | null
   personalization: PersonalizationLine[]
@@ -79,6 +81,7 @@ export function toCartModel(
         : null,
       image: line.thumb ? { src: line.thumb.url, srcset: line.thumb.srcset, alt: line.name } : null,
       quantity: line.quantity,
+      gift: line.gift === true,
       quantityRule: line.quantityRule
         ? {
             ...line.quantityRule,
@@ -87,7 +90,11 @@ export function toCartModel(
           }
         : null,
       personalization: personalizationLines(line.personalization, line.images, line.labels),
-      unitPriceText: line.available && line.unitPrice !== null ? money(line.unitPrice) : "—",
+      unitPriceText: line.gift
+        ? m.offer_free()
+        : line.available && line.unitPrice !== null
+          ? money(line.unitPrice)
+          : "—",
       ...wasText(line.unitPriceBefore, data.currency, lang),
       lineTotalText: line.available && line.amount !== null ? money(line.amount) : "—",
       available: line.available,

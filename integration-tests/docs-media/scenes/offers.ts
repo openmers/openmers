@@ -62,4 +62,63 @@ export const offers: Scene[] = [
       await cam.still()
     },
   },
+  {
+    id: "extras",
+    film: async ({ page, cam, menu, button, link, t, say }) => {
+      const shop = page.frameLocator("iframe").first()
+      const product = page.getByRole("combobox", { name: t("offers_product"), exact: true })
+      const pick = (name: string) => page.getByRole("option", { name }).first()
+      await menu("/offers")
+      await menu("/offers/upsell")
+      await cam.click(link("offers_new"), 1200)
+      await cam.still()
+      await cam.click(
+        page.getByRole("button", { name: /^(Goes well with it|Yanına yakışır)$/ }),
+        2500,
+      )
+      const add = button("offers_add_product")
+      for (const name of [say("mug", "kupa"), say("Moka pot", "Moka pot")]) {
+        await cam.click(add)
+        await cam.type(product.last(), name)
+        await cam.settle()
+        await cam.click(pick(name === "Moka pot" ? name : say("Stoneware mug", "Seramik kupa")))
+      }
+      await cam.still(product.last())
+      await cam.click(button("save"), 2500)
+      await shop.locator("[data-extras]").waitFor()
+      await cam.still(button("offers_pick"))
+      await cam.click(button("offers_publish"))
+      const ask = page.getByRole("alertdialog")
+      await cam.click(ask.getByRole("button", { name: t("offers_publish"), exact: true }), 1500)
+      await cam.still()
+    },
+  },
+  {
+    id: "gift",
+    film: async ({ page, cam, menu, button, link, t, say }) => {
+      const shop = page.frameLocator("iframe").first()
+      const given = page.getByRole("combobox", { name: t("offers_given"), exact: true })
+      await menu("/offers")
+      await menu("/offers/gift")
+      await cam.click(link("offers_new"), 1200)
+      await cam.still()
+      await cam.click(
+        page.getByRole("button", { name: /^(Gift from three items|Üç ürüne hediye)$/ }),
+        2500,
+      )
+      await cam.type(given, say("mug", "kupa"))
+      await cam.settle()
+      await cam.click(
+        page.getByRole("option", { name: say("Stoneware mug", "Seramik kupa") }).first(),
+      )
+      await cam.still(given)
+      await cam.click(button("save"), 2500)
+      await shop.locator("[data-offer-gift]").waitFor()
+      await cam.still(button("offers_pick"))
+      await cam.click(button("offers_publish"))
+      const ask = page.getByRole("alertdialog")
+      await cam.click(ask.getByRole("button", { name: t("offers_publish"), exact: true }), 1500)
+      await cam.still()
+    },
+  },
 ]

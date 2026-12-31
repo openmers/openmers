@@ -5,18 +5,26 @@ import { bundleConfig } from "./bundle"
 import { bundleTemplates } from "./bundleTemplates"
 import { cartConfig } from "./cart"
 import { cartTemplates } from "./cartTemplates"
+import { giftConfig } from "./gift"
+import { giftTemplates } from "./giftTemplates"
+import { upsellConfig } from "./upsell"
+import { upsellTemplates } from "./upsellTemplates"
 
 export * from "./banner"
 export * from "./bundle"
 export * from "./bundlePrice"
 export * from "./cart"
 export * from "./fields"
+export * from "./gift"
+export * from "./upsell"
 
 /** Kind of a sales tool → what it can be set to. The admin, the agent, the shop and `core` read this one list. */
 export const OFFER_CONFIGS = {
   banner: bannerConfig,
   cart: cartConfig,
   bundle: bundleConfig,
+  upsell: upsellConfig,
+  gift: giftConfig,
 } as const
 
 export type OfferKind = keyof typeof OFFER_CONFIGS
@@ -37,6 +45,8 @@ export const OFFER_TEMPLATES: {
   banner: bannerTemplates,
   cart: cartTemplates,
   bundle: bundleTemplates,
+  upsell: upsellTemplates,
+  gift: giftTemplates,
 }
 
 /** The texts of each kind that visitors read, so they can be translated. */
@@ -58,13 +68,25 @@ const TEXTS: { [K in OfferKind]: (config: OfferConfig<K>) => string[] } = {
     buttonLabel,
     ...tiers.flatMap(({ title, subtitle, badge }) => [title, subtitle, badge]),
   ],
+  upsell: ({ heading, items }) => [
+    heading,
+    ...items.flatMap(({ title, subtitle, badge }) => [title, subtitle, badge]),
+  ],
+  gift: ({ heading, subtitle, badge }) => [heading, subtitle, badge],
 }
 
 /** Products each kind shows, by public id. */
 const PRODUCTS: { [K in OfferKind]?: (config: OfferConfig<K>) => string[] } = {
   cart: ({ suggestions }) => suggestions,
-  bundle: ({ mode, products, items }) =>
-    mode === "set" ? items.map(({ product }) => product) : products.slice(0, 24),
+  bundle: ({ mode, products, items, tiers }) =>
+    mode === "set"
+      ? items.map(({ product }) => product)
+      : [...products.slice(0, 24), ...tiers.map(({ gift }) => gift).filter(Boolean)],
+  upsell: ({ products, items }) => [
+    ...items.map(({ product }) => product),
+    ...products.slice(0, 1),
+  ],
+  gift: ({ product, products }) => [...(product ? [product] : []), ...products.slice(0, 1)],
 }
 
 function read<T>(

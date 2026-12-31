@@ -180,6 +180,7 @@ export async function commerceHarness(
 
   return {
     app,
+    ctx,
     platform,
     storage,
     sqlite,

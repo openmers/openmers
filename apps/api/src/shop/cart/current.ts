@@ -1,41 +1,22 @@
 import {
   adoptCart,
   type CartData,
-  type CartTotals,
-  calculateWithExternalTax,
   createCart,
-  externalTaxEnabled,
   findCustomerCart,
-  loadCartData,
   mergeIntoGuestCart,
-  resolveBuyingCompany,
-  selectPriceLists,
   setCartCurrency,
 } from "@openmers/core"
 import { CART_COOKIE, cartCookie, readCookie } from "../../auth/cartToken"
-import { type CommerceConfig, sessionPriceLists } from "../../commerce/config"
-import type { ApiContext } from "../../rpc/base"
+import { syncGifts } from "./gifts"
+import { type Context, type LoadCartOptions, type LoadedCart, loadCart } from "./load"
 
-export type LoadedCart = { config: CommerceConfig; data: CartData; totals: CartTotals }
-
-type Ctx = Pick<
-  ApiContext,
-  | "ctx"
-  | "customer"
-  | "platform"
-  | "commerce"
-  | "cartSigner"
-  | "reqHeaders"
-  | "resHeaders"
-  | "https"
-  | "now"
->
+export { type LoadedCart, loadCart } from "./load"
 
 /**
  * A cart this caller may use: active, this channel, and its own (guest cart ↔ no session). An order
  * the shop prepared is for whoever holds its link.
  */
-function usable(context: Ctx, data: CartData): boolean {
+function usable(context: Context, data: CartData): boolean {
   return (
     data.cart.status === "active" &&
     data.cart.channelId === context.ctx.channel.id &&
@@ -44,7 +25,7 @@ function usable(context: Ctx, data: CartData): boolean {
 }
 
 /** The order goes to the one who pays it: the signed-in customer, or the e-mail given as a guest. */
-const forPayer = (context: Ctx, loaded: LoadedCart): LoadedCart => ({
+const forPayer = (context: Context, loaded: LoadedCart): LoadedCart => ({
   ...loaded,
   data: {
     ...loaded.data,
@@ -52,76 +33,14 @@ const forPayer = (context: Ctx, loaded: LoadedCart): LoadedCart => ({
   },
 })
 
-export async function setCartCookie(context: Ctx, publicId: string): Promise<void> {
+export async function setCartCookie(context: Context, publicId: string): Promise<void> {
   const value = await context.cartSigner.sign(publicId)
   context.resHeaders?.append("set-cookie", cartCookie(value, context.https))
 }
 
-export type LoadCartOptions = {
-  /** Chosen order company (`resolveOrderCompany`); its prices and promotions count. */
-  companyId?: number | null
-  /** Fee of the payment method being used (`paymentFee`). */
-  paymentFee?: number
-}
-
-/** Cart data (two rounds, `loadCartData`) + totals from in-memory configuration. */
-export async function loadCart(
-  context: Ctx,
-  cartPublicId: string,
-  opts: LoadCartOptions = {},
-): Promise<LoadedCart | null> {
-  const config = await context.commerce.get(context.now)
-  const { channel } = context.ctx
-  const promotions = config.promotions.get(channel.id) ?? []
-  const data = await loadCartData(context.platform, {
-    cartPublicId,
-    lang: context.ctx.lang,
-    promotions,
-  })
-  if (!data) return null
-  // the setting is read only when a port is registered, so the default path adds no round
-  const port =
-    config.externalTax && (await externalTaxEnabled(context.platform.db, channel.id))
-      ? config.externalTax
-      : undefined
-  const customerId = context.customer?.id ?? data.cart.customerId
-  const company =
-    customerId === null
-      ? null
-      : await resolveBuyingCompany(context.platform, { customerId, companyId: opts.companyId })
-  // Company list first, then customer-group lists; `sessionPriceLists` preserves this order and
-  // `resolvePrice` breaks same-type/priority ties by it, so the company list wins equal priority.
-  const ownPriceLists = selectPriceLists({
-    companyPriceListId: company?.priceListId,
-    groupPriceListIds: context.customer?.priceListIds ?? [],
-  })
-  const totals = await calculateWithExternalTax(
-    {
-      ...data,
-      cart: { ...data.cart, companyId: company?.companyId ?? null },
-      ...(opts.paymentFee ? { paymentFee: opts.paymentFee } : {}),
-    },
-    {
-      channel: {
-        id: channel.id,
-        defaultTaxZoneId: channel.defaultTaxZoneId,
-        pricesIncludeTax: channel.pricesIncludeTax,
-      },
-      promotions,
-      shippingMethods: config.shippingMethods,
-      tax: config.tax,
-      customerGroupIds: context.customer?.groupIds,
-      priceLists: sessionPriceLists(config.priceLists, channel.id, ownPriceLists),
-      now: context.now,
-    },
-    port,
-  )
-  return { config, data, totals }
-}
-
 /** The cart priced again with the fee of the chosen payment method, when it has one. */
 export async function withPaymentFee(
-  context: Ctx,
+  context: Context,
   cart: LoadedCart,
   paymentFee: number,
   companyId: number | null,
@@ -134,7 +53,7 @@ export async function withPaymentFee(
 
 /** An empty cart follows the visitor's currency; one with items only when the shop no longer sells in its own. */
 async function syncCartCurrency(
-  context: Ctx,
+  context: Context,
   loaded: LoadedCart,
   opts: LoadCartOptions,
 ): Promise<LoadedCart> {
@@ -159,7 +78,7 @@ const unpriced = (cart: LoadedCart) =>
  * The shopper picked another market: their cart is priced in its currency from now on. A cart with a
  * line that has no price there keeps its currency, so picking a market never breaks a checkout.
  */
-export async function followMarketCurrency(context: Ctx): Promise<void> {
+export async function followMarketCurrency(context: Context): Promise<void> {
   const cart = await currentCart(context)
   const { currency } = context.ctx
   if (!cart || cart.data.cart.draft || cart.data.cart.currency === currency) return
@@ -178,7 +97,7 @@ export async function followMarketCurrency(context: Ctx): Promise<void> {
  * makes an empty cart.
  */
 export async function currentCart(
-  context: Ctx,
+  context: Context,
   opts: { create?: boolean } & LoadCartOptions = {},
 ): Promise<LoadedCart | null> {
   const raw = readCookie(context.reqHeaders, CART_COOKIE)
@@ -190,15 +109,19 @@ export async function currentCart(
       if (!opts.create) return forPayer(context, cookieCart)
       return ownCart(context, null, null, opts)
     }
-    return syncCartCurrency(context, cookieCart, opts)
+    return settled(context, cookieCart, opts)
   }
 
   return ownCart(context, cookieCart, fromCookie, opts)
 }
 
+/** In the visitor's currency, with the gifts it earns. */
+const settled = async (context: Context, loaded: LoadedCart, opts: LoadCartOptions) =>
+  syncGifts(context, await syncCartCurrency(context, loaded, opts), opts)
+
 /** The signed-in customer's cart, the guest cart taken over, or a new one. */
 async function ownCart(
-  context: Ctx,
+  context: Context,
   cookieCart: LoadedCart | null,
   fromCookie: string | null,
   opts: { create?: boolean } & LoadCartOptions,
@@ -244,5 +167,5 @@ async function ownCart(
   if (!publicId) return null
   if (publicId !== fromCookie) await setCartCookie(context, publicId)
   const loaded = await loadCart(context, publicId, opts)
-  return loaded ? syncCartCurrency(context, loaded, opts) : null
+  return loaded ? settled(context, loaded, opts) : null
 }

@@ -1,9 +1,11 @@
-import { bundleConfig } from "@openmers/contract/offers"
+import { bundleConfig, upsellConfig } from "@openmers/contract/offers"
 import { expect, it, vi } from "vitest"
 import type { ShopClient } from "../api"
 import type { ProductModel, VariantModel } from "../present"
-import { addBundle, bundleLines } from "./bundlePost"
+import { addBundle, bundleLines, extraLines } from "./bundlePost"
 import { type BundleOffer, bundlesFor, setPrice, tierModels } from "./bundleView"
+import { extrasOf } from "./extras"
+import type { OfferOf } from "./loadOffers"
 import type { OfferProduct } from "./offerProducts"
 
 const variant = (id: string, price: number, more: Partial<VariantModel> = {}) =>
@@ -113,4 +115,43 @@ it("reads the pieces of a form and says when one was not added", async () => {
   expect(await addBundle(set, api)).toBe(false)
   expect(await addBundle(form([]), api)).toBe(false)
   expect(addLines).toHaveBeenCalledOnce()
+})
+
+it("offers extras that can be added at once, at their price beside the product", () => {
+  const config = upsellConfig.parse({
+    items: [
+      { product: "a", discount: "percent", bp: 1000 },
+      { product: "b" },
+      { product: "c", discount: "amount", amount: 300 },
+    ],
+  })
+  const products = [
+    product("a", [variant("a1", 1000), variant("a2", 2000, { inStock: false })]),
+    product("b", [variant("b1", 500)]),
+    product("c", [variant("c1", 200)]),
+  ]
+  const upsell = { config } as OfferOf<"upsell">
+  const extras = (beside: string, currency = "USD") =>
+    extrasOf(upsell, products, beside, currency, "en").map(({ index, variants }) => [
+      index,
+      ...variants.map(({ price, wasText }) => [price, wasText]),
+    ])
+  expect(extras("b")).toEqual([
+    [0, [900, "$10.00"]],
+    [2, [0, "$2.00"]],
+  ])
+  // the shop's own currency is another one
+  expect(extras("a", "EUR")).toEqual([
+    [1, [500, undefined]],
+    [2, [200, undefined]],
+  ])
+  const form = new FormData()
+  for (const [name, value] of [
+    ["extra", "2"],
+    ["extra-0", "a1"],
+    ["extra-2", "c1"],
+  ] as const) {
+    form.append(name, value)
+  }
+  expect(extraLines(form)).toEqual([{ variant: "c1", quantity: 1 }])
 })

@@ -26,7 +26,7 @@ export function assertLimit(inCart: number, max: number | null | undefined): voi
 }
 
 export type CartState = { id: number; version: number }
-type LineState = { id: number; quantity: number }
+type LineState = { id: number; quantity: number; fixed: boolean }
 type VariantState = { id: number; product: unknown; variant: unknown }
 
 const json = (raw: unknown): unknown => {
@@ -70,7 +70,7 @@ export async function loadForWrite(
             WHERE vc."variant_id" = v."id" AND k."public_id" = ${input.cartPublicId})) AS in_channel
       FROM "product_variants" v JOIN "products" p ON p."id" = v."product_id"
       WHERE v."public_id" = ${input.variantPublicId}`),
-    sqlStatement(sql`SELECT l."id", l."quantity", l."line_key" FROM "cart_lines" l
+    sqlStatement(sql`SELECT l."id", l."quantity", l."line_key", l."custom_price" FROM "cart_lines" l
       JOIN "carts" c ON c."id" = l."cart_id" JOIN "product_variants" v ON v."id" = l."variant_id"
       WHERE c."public_id" = ${input.cartPublicId} AND v."public_id" = ${input.variantPublicId}`),
   ])
@@ -86,7 +86,9 @@ export async function loadForWrite(
   return {
     cart,
     variant: { id: Number(v.id), product: json(v.pp), variant: json(v.vp) },
-    line: l ? { id: Number(l.id), quantity: Number(l.quantity) } : null,
+    line: l
+      ? { id: Number(l.id), quantity: Number(l.quantity), fixed: l.custom_price !== null }
+      : null,
     inCart: lineRows.reduce((n, r) => n + Number(r.quantity), 0),
     sellable: Number(v.sellable) === 1,
     inChannel: Number(v.in_channel) === 1,

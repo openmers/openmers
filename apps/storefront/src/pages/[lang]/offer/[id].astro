@@ -10,7 +10,7 @@ import BundleOffer from "../../../themes/default/components/offers/BundleOffer.a
 import Alert from "../../../themes/default/components/ui/Alert.astro"
 import Layout from "../../../themes/default/Layout.astro"
 
-/** Page of its own for a set or a mix; more of one product is offered on the page of that product. */
+/** Page of its own for a set or a mix; what is offered beside a product leads to that product. */
 const { lang, defaultLang } = Astro.locals
 const previewed = await previewedOffer(Astro)
 const place = {
@@ -23,21 +23,27 @@ const place = {
 const live = (await loadOffers(Astro.request)).filter(
   (offer) => offer.id === Astro.params.id && isShown(offer, place),
 )
-const [offer] = offersOf(previewed ? [previewed] : live, "bundle")
-if (!offer) return new Response(null, { status: 404 })
-if (offer.config.mode === "quantity") {
-  const path = await offerProductPath(offer, createShopApi(lang), lang, defaultLang)
+const all = previewed ? [previewed] : live
+const [offer] = offersOf(all, "bundle")
+const [beside] =
+  offer?.config.mode === "quantity"
+    ? [offer]
+    : [...offersOf(all, "upsell"), ...offersOf(all, "gift")]
+if (beside) {
+  const path = await offerProductPath(beside, createShopApi(lang), lang, defaultLang)
   if (path) return Astro.redirect(`${path}${Astro.url.search}`, 302)
 }
 const { currency: shopCurrency = "USD" } = await getChannelInfo()
-const title = Astro.locals.own(offer.config.heading) || m.in_this_set()
+if (!offer && !beside) return new Response(null, { status: 404 })
+const set = beside ? null : offer
+const title = Astro.locals.own((set ?? beside)?.config.heading ?? "") || m.in_this_set()
 ---
 
 <Layout title={title} canonicalPath={buildPath({ lang }, defaultLang)} robots="noindex">
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
-    {offer.config.mode !== "quantity" && (
+    {set && (
       <BundleOffer
-        offer={offer}
+        offer={set}
         cartPath={buildPath({ lang, section: "cart" }, defaultLang)}
         shopCurrency={shopCurrency}
         lang={lang}

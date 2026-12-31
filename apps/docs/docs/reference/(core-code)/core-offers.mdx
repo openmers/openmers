@@ -6,7 +6,7 @@ sidebar:
 ---
 
 ```ts
-import { offerOfPromotion } from "@openmers/core"
+import { loadGiftRules } from "@openmers/core"
 ```
 
 ## Functions
@@ -64,6 +64,14 @@ What the shop may show now or within ten minutes, so an answer kept that long mi
 
 ```ts
 function listShopOffers(ctx: ShopCtx, now: number): Promise<ShopOffer[]>;
+```
+
+### loadGiftRules
+
+What the live sales tools of every channel give away.
+
+```ts
+function loadGiftRules(platform: Pick<Platform, "db" | "batch">): Promise<Map<number, GiftRule[]>>;
 ```
 
 ### offerOfPromotion

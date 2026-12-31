@@ -22,7 +22,8 @@ export function priceLines(
       continue
     }
     if (line.customPrice != null) {
-      lines.push(agreedLine(line, line.customPrice, config))
+      const agreed = agreedLine(line, line.customPrice, config)
+      lines.push(line.gift ? { ...agreed, gift: true, ...worth(line, data, config) } : agreed)
       continue
     }
     const candidates = data.prices.filter((p) => p.variantId === line.variantId)
@@ -70,6 +71,18 @@ export function priceLines(
     })
   }
   return { lines, unavailable }
+}
+
+/** What a gift costs when it is bought; shown only. */
+function worth(line: CartLineData, data: CartData, config: CalcConfig) {
+  const resolved = resolvePrice({
+    candidates: data.prices.filter((price) => price.variantId === line.variantId),
+    priceLists: config.priceLists,
+    quantity: line.quantity,
+    currency: data.cart.currency,
+    now: config.now,
+  })
+  return resolved.ok ? { unitPriceBefore: resolved.price.amount } : {}
 }
 
 /** A draft order's line at the price the shop agreed; it takes no price list and no surcharge. */

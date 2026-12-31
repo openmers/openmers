@@ -115,7 +115,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
     "stock",
   ],
   observability: ["extend", "settings"],
-  offers: ["audit", "ids", "promotions"],
+  offers: ["cart", "audit", "ids", "promotions"],
   onboarding: ["cart"],
   orders: [
     "apps",

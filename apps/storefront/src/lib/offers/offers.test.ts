@@ -70,8 +70,8 @@ it("takes only known events of a sales tool", () => {
 
 it("shows how far the cart is from its next reward", () => {
   const tiers = [
-    { at: 9000, reward: "percent", bp: 1000, amount: 1, label: "10%" },
-    { at: 5000, reward: "shipping", bp: 1, amount: 1, label: "Free shipping" },
+    { at: 9000, reward: "percent", bp: 1000, amount: 1, product: "", label: "10%" },
+    { at: 5000, reward: "shipping", bp: 1, amount: 1, product: "", label: "Free shipping" },
   ] as const
   const progress = (subtotal: number, currency = "USD") =>
     cartProgress({ basis: "amount", tiers: [...tiers] }, { subtotal, quantity: 1, currency }, "USD")

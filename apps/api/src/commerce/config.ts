@@ -6,6 +6,8 @@ import {
   createPaymentRegistry,
   type ExternalTaxPort,
   fakePayment,
+  type GiftRule,
+  loadGiftRules,
   loadPaymentMethods,
   loadPromotions,
   loadShippingMethods,
@@ -35,6 +37,8 @@ export type CommerceConfig = {
   tax: TaxConfig
   payments: PaymentRegistry
   priceLists: PriceListRow[]
+  /** What the sales tools of each channel give away. */
+  gifts: Map<number, GiftRule[]>
   /** External tax service; used only when a channel turns on `tax.externalEnabled`. */
   externalTax?: ExternalTaxPort
 }
@@ -78,12 +82,13 @@ async function load(
   handlers: Readonly<Record<string, PaymentHandler>>,
   lists: Promise<PriceListRow[]>,
 ): Promise<CommerceConfig> {
-  const [{ rows, links }, shippingMethods, tax, methods, priceLists] = await Promise.all([
+  const [{ rows, links }, shippingMethods, tax, methods, priceLists, gifts] = await Promise.all([
     loadPromotions(platform),
     loadShippingMethods(platform),
     loadTaxConfig(platform),
     loadPaymentMethods(platform),
     lists,
+    loadGiftRules(platform),
   ])
   return {
     promotions: compilePromotions(rows, links).byChannel,
@@ -91,6 +96,7 @@ async function load(
     tax,
     payments: createPaymentRegistry(methods, handlers),
     priceLists,
+    gifts,
   }
 }
 

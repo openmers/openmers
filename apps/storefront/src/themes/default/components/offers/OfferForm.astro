@@ -40,5 +40,5 @@ const DEVICE = { all: "", desktop: "max-md:hidden", mobile: "md:hidden" }
 </form>
 <script>
   import { trackForm } from "../../../../lib/offers/trackForm"
-  for (const form of document.querySelectorAll<HTMLFormElement>("[data-offer-form]")) trackForm(form)
+  for (const form of document.querySelectorAll<HTMLElement>("form[data-offer-form]")) trackForm(form)
 </script>

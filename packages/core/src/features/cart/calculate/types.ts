@@ -36,6 +36,8 @@ export type PricedLine = {
   amount: number
   taxCategoryId: number
   personalized: boolean
+  /** Given for nothing; no promotion counts it. */
+  gift?: boolean
 }
 
 export type TotalsLine = PricedLine & {

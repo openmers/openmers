@@ -3,6 +3,7 @@ import type { CartLineModel } from "../../../../lib/cartView"
 import { m } from "../../../../paraglide/messages.js"
 import PersonalizationLines from "../PersonalizationLines.astro"
 import Price from "../Price.astro"
+import Badge from "../ui/Badge.astro"
 import Button from "../ui/Button.astro"
 import Input from "../ui/Input.astro"
 
@@ -38,7 +39,9 @@ const key = `${line.variant}-${line.lineKey}`
     <span class="text-sm opacity-70"><Price priceText={line.unitPriceText} wasText={line.wasText} /></span>
     {line.quantityRule && <span class="text-xs opacity-70">{line.quantityRule.text}</span>}
     {!line.available && <span class="text-destructive text-sm">{m.unavailable()}</span>}
-    {prepared ? (
+    {line.gift ? (
+      <Badge class="self-start">{m.offer_gift()}</Badge>
+    ) : prepared ? (
       <span class="text-sm">&times; {line.quantity}</span>
     ) : (
       <div class="flex items-center justify-between gap-3">

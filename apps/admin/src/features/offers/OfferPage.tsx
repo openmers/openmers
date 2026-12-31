@@ -122,7 +122,7 @@ function OfferEditor({ offer }: { offer: Offer }) {
           </SettingsSection>
           {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}
           {dirty ? (
-            <div className="sticky bottom-4 flex justify-end gap-2">
+            <div className="sticky bottom-14 flex justify-end gap-2">
               <Button type="button" variant="secondary" onClick={() => setPatch({})}>
                 {m.cancel()}
               </Button>

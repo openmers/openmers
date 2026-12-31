@@ -633,5 +633,12 @@
   "offer_free_pieces": "{count} منها مجانًا",
   "offer_free_shipping": "شحن مجاني",
   "offer_add_set": "أضف الكل إلى السلة",
-  "offer_not_ready": "لا توجد منتجات في هذا العرض بعد."
+  "offer_not_ready": "لا توجد منتجات في هذا العرض بعد.",
+  "offer_extras": "أضف معه",
+  "offer_extras_total": "الإضافات",
+  "offer_gift": "هدية مجانية",
+  "offer_free": "مجاني",
+  "offer_gift_with_it": "تُضاف إلى سلتك تلقائيًا.",
+  "offer_gift_from_items": "عند وجود {count} منتجات في السلة.",
+  "offer_gift_from_amount": "ابتداءً من {amount}."
 }

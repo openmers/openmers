@@ -1,12 +1,17 @@
 ---
+import { offerCovers } from "@openmers/contract/offers"
 import { getChannelInfo } from "../../../lib/api"
 import { bundlesFor, tierModels } from "../../../lib/offers/bundleView"
+import { extrasOf } from "../../../lib/offers/extras"
 import { offersOf } from "../../../lib/offers/loadOffers"
+import { loadOfferProducts } from "../../../lib/offers/offerProducts"
 import { pageOffers } from "../../../lib/offers/pageOffers"
 import type { ProductModel, VariantModel } from "../../../lib/present"
 import BuyForm from "./BuyForm.astro"
 import BundleOffer from "./offers/BundleOffer.astro"
 import BundleQuantity from "./offers/BundleQuantity.astro"
+import Extras from "./offers/Extras.astro"
+import GiftCard from "./offers/GiftCard.astro"
 
 /** Puts the product into the cart: how many, or the choices of an offer, and what goes with it. */
 type Props = {
@@ -26,13 +31,39 @@ const rows =
   quantity && current?.inStock && !product.personalization
     ? tierModels(quantity.config, current, currencies, lang)
     : []
+const place = { id: product.id ?? "", collections: product.collections }
+const upsell = offersOf(offers, "upsell").find(({ config }) => offerCovers(config, place))
+const extras =
+  upsell && current?.inStock
+    ? extrasOf(
+        upsell,
+        await loadOfferProducts(
+          upsell.products.filter(({ id }) =>
+            upsell.config.items.some((item) => item.product === id),
+          ),
+          lang,
+          defaultLang,
+        ),
+        product.id,
+        shopCurrency,
+        lang,
+      )
+    : []
+const gifts = offersOf(offers, "gift").filter(
+  ({ config }) => config.showOnProduct && config.product && offerCovers(config, place),
+)
 ---
 
 {current?.inStock && (quantity && rows.length > 0 ? (
-  <BundleQuantity offer={quantity} rows={rows} product={product} current={current} cartPath={cartPath} />
+  <BundleQuantity offer={quantity} rows={rows} product={product} current={current} cartPath={cartPath}>
+    {upsell && extras.length > 0 && <Extras offer={upsell} extras={extras} currency={currencies.currency} />}
+  </BundleQuantity>
 ) : (
-  <BuyForm product={product} current={current} cartPath={cartPath} />
+  <BuyForm product={product} current={current} cartPath={cartPath}>
+    {upsell && extras.length > 0 && <Extras offer={upsell} extras={extras} currency={currencies.currency} />}
+  </BuyForm>
 ))}
+{gifts.map((offer) => <GiftCard offer={offer} shopCurrency={shopCurrency} lang={lang} defaultLang={defaultLang} />)}
 {others.map((offer) => (
   <BundleOffer offer={offer} cartPath={cartPath} shopCurrency={shopCurrency} lang={lang} defaultLang={defaultLang} />
 ))}

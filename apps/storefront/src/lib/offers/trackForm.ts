@@ -1,15 +1,21 @@
 import { runCountdown } from "./banner"
 import { sendOfferEvent } from "./offerEvents"
 
-/** Browser side: counts a form of a sales tool when it is seen and sent, and runs its clock. */
-export function trackForm(form: HTMLFormElement): void {
-  const { offer = "" } = form.dataset
+/**
+ * Browser side: counts a form of a sales tool, or its part of the product's form, when it is seen and
+ * used, and runs its clock.
+ */
+export function trackForm(part: HTMLElement): void {
+  const { offer = "" } = part.dataset
   const seen = new IntersectionObserver((entries) => {
     if (!entries.some(({ isIntersecting }) => isIntersecting)) return
     seen.disconnect()
     sendOfferEvent(offer, "view")
   })
-  seen.observe(form)
-  for (const clock of form.querySelectorAll<HTMLElement>("[data-countdown]")) runCountdown(clock)
-  form.addEventListener("submit", () => sendOfferEvent(offer, "click"))
+  seen.observe(part)
+  for (const clock of part.querySelectorAll<HTMLElement>("[data-countdown]")) runCountdown(clock)
+  const whole = part instanceof HTMLFormElement
+  part.closest("form")?.addEventListener("submit", () => {
+    if (whole || part.querySelector("input:checked")) sendOfferEvent(offer, "click")
+  })
 }

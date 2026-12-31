@@ -1,5 +1,6 @@
 ---
 import type { BundleOffer, TierModel } from "../../../../lib/offers/bundleView"
+import { loadOfferProducts } from "../../../../lib/offers/offerProducts"
 import type { ProductModel, VariantModel } from "../../../../lib/present"
 import { m } from "../../../../paraglide/messages.js"
 import Badge from "../ui/Badge.astro"
@@ -21,6 +22,11 @@ const { config } = offer
 const grid = config.layout === "grid"
 const choices = product.variants.filter(({ inStock }) => inStock)
 const picks = config.chooseVariants && choices.length > 1
+const gifts = await loadOfferProducts(
+  offer.products.filter(({ id }) => config.tiers.some(({ gift }) => gift === id)),
+  Astro.locals.lang,
+  Astro.locals.defaultLang,
+)
 const badge = {
   background: config.badgeColor ?? "var(--offer-accent)",
   color: config.badgeTextColor ?? "var(--primary-foreground)",
@@ -53,6 +59,9 @@ const badge = {
                 )}
               </span>
               {tier.subtitle && <span class="text-muted-foreground text-sm">{own(tier.subtitle)}</span>}
+              {gifts.filter(({ id }) => id === tier.gift).map((gift) => (
+                <span class="text-sm">+ {m.offer_gift()}: {gift.title}</span>
+              ))}
               {config.showEach && tier.quantity > 1 && (
                 <span class="text-muted-foreground text-sm">{m.offer_each({ price: eachText })}</span>
               )}
@@ -79,6 +88,7 @@ const badge = {
       )
     })}
   </div>
+  <slot />
   <Button type="submit" size="lg" data-offer-part="button" style={{ background: config.accent ?? undefined, color: config.accentText ?? undefined }}>
     {own(config.buttonLabel) || m.add_to_cart()}
   </Button>

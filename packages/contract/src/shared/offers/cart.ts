@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { offerColor, offerText } from "./fields"
 
-export const CART_REWARDS = ["shipping", "percent", "amount"] as const
+export const CART_REWARDS = ["shipping", "percent", "amount", "gift"] as const
 export const CART_PROGRESS_LOOKS = ["bar", "steps", "segments"] as const
 
 /** What the buyer gets once the cart is worth, or holds, this much. */
@@ -11,9 +11,12 @@ export const cartTier = z.object({
     .int()
     .min(1)
     .describe("Subtotal in minor units of the shop's own currency, or a number of items."),
-  reward: z.enum(CART_REWARDS).describe("shipping: free; percent or amount: off the order."),
+  reward: z
+    .enum(CART_REWARDS)
+    .describe("shipping: free; percent or amount: off the order; gift: `product`."),
   bp: z.number().int().min(1).max(10_000).default(1000).describe("For percent: 1000 = 10%."),
   amount: z.number().int().min(1).default(1000).describe("For amount, in minor units."),
+  product: z.string().max(64).default("").describe("For gift: public id of what is given."),
   label: offerText(60).min(1).describe("What buyers read, such as Free shipping."),
 })
 export type CartTier = z.infer<typeof cartTier>

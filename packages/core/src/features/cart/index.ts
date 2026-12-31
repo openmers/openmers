@@ -21,6 +21,12 @@ export {
   updateCart,
 } from "./carts/carts"
 export {
+  type GiftChanges,
+  type GiftRule,
+  settleGifts,
+} from "./gifts/settleGifts"
+export { giftKey, writeGifts } from "./gifts/writeGifts"
+export {
   PURGE_EXPIRED_CARTS_LIMIT,
   type PurgeExpiredCartsInput,
   purgeExpiredCarts,

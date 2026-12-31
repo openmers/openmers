@@ -1,0 +1,105 @@
+---
+import type { ExtraModel } from "../../../../lib/offers/extras"
+import type { OfferOf } from "../../../../lib/offers/loadOffers"
+import { m } from "../../../../paraglide/messages.js"
+import Badge from "../ui/Badge.astro"
+import NativeSelect from "../ui/NativeSelect.astro"
+import Countdown from "./Countdown.astro"
+
+/** Extras to tick, inside the form that puts the product into the cart. */
+type Props = { offer: OfferOf<"upsell">; extras: ExtraModel[]; currency: string }
+const { offer, extras, currency } = Astro.props
+const { config } = offer
+const { own } = Astro.locals
+const scroll = config.layout === "scroll"
+const badge = {
+  background: config.badgeColor ?? "var(--offer-accent)",
+  color: config.badgeTextColor ?? "var(--primary-foreground)",
+}
+const DEVICE = { all: "", desktop: "max-md:hidden", mobile: "md:hidden" }
+const TICK = {
+  checkbox: "size-4 accent-(--offer-accent)",
+  switch:
+    "relative h-5 w-9 cursor-pointer appearance-none rounded-full bg-input transition-colors before:absolute before:top-0.5 before:start-0.5 before:size-4 before:rounded-full before:bg-background before:shadow-xs before:transition-[inset-inline-start] checked:bg-(--offer-accent) checked:before:start-4.5",
+}
+---
+
+<fieldset
+  data-offer={offer.id}
+  data-offer-form
+  data-extras
+  data-currency={currency}
+  class:list={["flex min-w-0 flex-col gap-3", DEVICE[offer.audience.device]]}
+  style={{ "--offer-accent": config.accent ?? "var(--primary)" }}
+>
+  <legend class:list={["mb-3 flex w-full items-center justify-between gap-3 text-sm", !config.heading && "sr-only"]}>
+    <span data-offer-part="heading" class="font-semibold">{own(config.heading) || m.offer_extras()}</span>
+    <Countdown offer={offer.id} countdown={config.countdown} />
+  </legend>
+  <ul class:list={["gap-2", scroll ? "flex snap-x overflow-x-auto pb-2" : "flex flex-col"]}>
+    {extras.map(({ index, item, product, variants }) => {
+      const id = `extra-${offer.id}-${index}`
+      const [first] = variants
+      const image = first?.variant.images[0] ?? product.images[0]
+      return (
+        <li
+          data-extra
+          data-price={first?.price}
+          data-offer-part={`items.${index}`}
+          class:list={[
+            "relative flex gap-3 rounded-lg border p-3 has-[input:checked]:border-(--offer-accent)",
+            scroll ? "w-44 shrink-0 snap-start flex-col" : "items-center",
+          ]}
+          style={{ background: config.background ?? undefined }}
+        >
+          {config.images && image && (
+            <img src={image.src} srcset={image.srcset ?? undefined} sizes={scroll ? "11rem" : "3.5rem"} alt="" loading="lazy" class:list={["shrink-0 rounded-md bg-muted object-cover", scroll ? "aspect-square w-full" : "size-14"]} />
+          )}
+          <div class="flex min-w-0 flex-1 flex-col gap-1 text-sm">
+            <label for={id} class="cursor-pointer font-medium before:absolute before:inset-0">{own(item.title) || product.title}</label>
+            {item.subtitle && <span class="text-muted-foreground">{own(item.subtitle)}</span>}
+            {item.badge && <Badge class="self-start" style={badge}>{own(item.badge)}</Badge>}
+            {variants.length > 1 ? (
+              <NativeSelect class="z-10" name={`extra-${index}`} aria-label={`${m.options()}: ${product.title}`}>
+                {variants.map(({ variant, price }) => (
+                  <option value={variant.id} data-price={price} data-was={variant.price}>{variant.label}</option>
+                ))}
+              </NativeSelect>
+            ) : (
+              <input type="hidden" name={`extra-${index}`} value={first?.variant.id} />
+            )}
+          </div>
+          <div class:list={["flex shrink-0 gap-3", scroll ? "items-center justify-between" : "flex-row items-center"]}>
+            <span class:list={["flex text-sm", scroll ? "flex-row items-baseline gap-2" : "flex-col items-end"]}>
+              <span data-extra-price class="font-medium">{first?.priceText}</span>
+              {first?.wasText && <s data-extra-was class="text-muted-foreground text-xs">{first.wasText}</s>}
+            </span>
+            <input
+              id={id}
+              type="checkbox"
+              role={config.control === "switch" ? "switch" : undefined}
+              name="extra"
+              value={String(index)}
+              checked={item.selected}
+              class:list={["relative z-10 shrink-0", TICK[config.control]]}
+            />
+          </div>
+        </li>
+      )
+    })}
+  </ul>
+  {config.showTotal && (
+    <p data-extras-total hidden data-offer-part="price" class="flex justify-between text-sm">
+      <span>{m.offer_extras_total()}</span>
+      <span data-amount class="font-medium"></span>
+    </p>
+  )}
+</fieldset>
+<script>
+  import { runExtras } from "../../../../lib/offers/extrasTotal"
+  import { trackForm } from "../../../../lib/offers/trackForm"
+  for (const list of document.querySelectorAll<HTMLElement>("[data-extras]")) {
+    runExtras(list)
+    trackForm(list)
+  }
+</script>

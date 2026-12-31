@@ -88,9 +88,11 @@ export type CartLineData = {
   unitFactor?: number
   /** Components when the variant is a set; they are reserved instead of the variant. */
   parts?: SetPart[] | null
-  /** Agreed unit price and name of a draft order's line. */
+  /** Agreed unit price and name of a draft order's line; 0 on a gift in any other cart. */
   customPrice?: number | null
   customName?: string | null
+  /** Given by the shop, see `settleGifts`. */
+  gift?: boolean
   weight: number | null
   length: number | null
   width: number | null

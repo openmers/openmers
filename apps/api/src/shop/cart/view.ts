@@ -66,6 +66,7 @@ export async function cartView(
           slug: card?.slug ?? null,
           thumb: card?.image ? imageView(ctx.platform.storage, card.image) : null,
           quantity: l.quantity,
+          ...(l.gift ? { gift: true } : {}),
           quantityRule: quantityRule(l.minOrderQty, l.orderMultiple),
           personalization: l.personalization,
           labels: l.personalization ? fieldLabels(l, lang) : {},

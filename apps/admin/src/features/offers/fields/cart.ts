@@ -46,7 +46,7 @@ export const cartFields: OfferFieldGroup[] = [
         hint: m.offers_rewards_hint(),
         add: m.offers_add_reward(),
         max: 4,
-        start: { at: 2, reward: "shipping", bp: 1000, amount: 1000, label: "" },
+        start: { at: 2, reward: "shipping", bp: 1000, amount: 1000, product: "", label: "" },
         fields: [
           {
             type: "money",
@@ -70,10 +70,19 @@ export const cartFields: OfferFieldGroup[] = [
               { value: "shipping", label: m.offers_reward_shipping() },
               { value: "percent", label: m.offers_reward_percent() },
               { value: "amount", label: m.offers_reward_amount() },
+              { value: "gift", label: m.offers_gift() },
             ],
           },
           { type: "percent", key: "bp", label: m.percentage(), when: is("reward", "percent") },
           { type: "money", key: "amount", label: m.fixed_amount(), when: is("reward", "amount") },
+          {
+            type: "records",
+            key: "product",
+            of: "product",
+            single: true,
+            label: m.offers_given(),
+            when: is("reward", "gift"),
+          },
           { type: "text", key: "label", label: m.offers_reward_label(), max: 60 },
         ],
       },

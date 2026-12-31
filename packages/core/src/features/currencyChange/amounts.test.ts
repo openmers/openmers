@@ -32,3 +32,19 @@ it("converts the steps of a quantity price", () => {
     { quantity: 3, price: 75_000 },
   ])
 })
+
+it("converts a gift's amount and the extras' discounts", () => {
+  expect(offerAmounts({ basis: "amount", at: 5000 }, times30)).toEqual({
+    basis: "amount",
+    at: 150_000,
+  })
+  expect(offerAmounts({ basis: "quantity", at: 3 }, times30)).toEqual({ basis: "quantity", at: 3 })
+  const items = [
+    { discount: "amount", amount: 100 },
+    { discount: "percent", amount: 100 },
+  ]
+  expect(offerAmounts({ items }, times30).items).toEqual([
+    { discount: "amount", amount: 3000 },
+    { discount: "percent", amount: 100 },
+  ])
+})

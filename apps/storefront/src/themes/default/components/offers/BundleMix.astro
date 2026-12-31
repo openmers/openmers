@@ -30,7 +30,11 @@ const ofCollections = await Promise.all(
       ),
   ),
 )
-const wanted = new Map([...offer.products, ...ofCollections.flat()].map((one) => [one.id, one]))
+const wanted = new Map(
+  [...offer.products.filter(({ id }) => config.products.includes(id)), ...ofCollections.flat()].map(
+    (one) => [one.id, one],
+  ),
+)
 for (const id of config.hiddenProducts) wanted.delete(id)
 const products = await loadOfferProducts([...wanted.values()].slice(0, 24), lang, defaultLang)
 const choices = products.flatMap((product) =>
@@ -48,7 +52,7 @@ const choices = products.flatMap((product) =>
 const currency = products[0]?.price.currency ?? shopCurrency
 const tiers = config.tiers
   .map((tier, index) => ({ ...tier, index }))
-  .filter((tier) => tier.discount !== "none" || tier.shipping)
+  .filter((tier) => tier.discount !== "none" || tier.shipping || tier.gift)
   .filter((tier) => fitsCurrency(tier, currency, shopCurrency))
 const money = (amount: number) => formatPrice(amount, currency, lang)
 const gain = (tier: (typeof tiers)[number]) =>
@@ -58,7 +62,7 @@ const gain = (tier: (typeof tiers)[number]) =>
     amount: m.offer_off_each({ price: money(tier.amount) }),
     price: money(tier.price),
     free: m.offer_free_pieces({ count: tier.free }),
-    none: m.offer_free_shipping(),
+    none: tier.shipping ? m.offer_free_shipping() : m.offer_gift(),
   }[tier.discount]
 ---
 

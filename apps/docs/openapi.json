@@ -2190,7 +2190,9 @@
                   "enum": [
                     "banner",
                     "cart",
-                    "bundle"
+                    "bundle",
+                    "upsell",
+                    "gift"
                   ]
                 },
                 "startsAt": {

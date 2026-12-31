@@ -137,6 +137,14 @@ export const bundleFields: OfferFieldGroup[] = [
             when: inMode("quantity", "mix"),
           },
           {
+            type: "records",
+            key: "gift",
+            of: "product",
+            single: true,
+            label: m.offers_with_gift(),
+            when: inMode("quantity", "mix"),
+          },
+          {
             type: "text",
             key: "title",
             label: m.offers_title_field(),

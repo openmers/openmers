@@ -12,7 +12,7 @@ export async function cartDrawerView(
   info: ChannelInfo,
   lang: string,
 ) {
-  const quantity = data?.lines.reduce((sum, line) => sum + line.quantity, 0) ?? 0
+  const quantity = data?.lines.reduce((sum, line) => sum + (line.gift ? 0 : line.quantity), 0) ?? 0
   const { config } = offer
   const { currency: shopCurrency = "USD" } = info
   const currency = data?.currency ?? shopCurrency

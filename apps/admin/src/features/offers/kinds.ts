@@ -1,5 +1,12 @@
 import type { OfferAudience, OfferKind } from "@openmers/contract/offers"
-import { Layers, type LucideIcon, Megaphone, ShoppingCart } from "@openmers/ui/icons"
+import {
+  Gift,
+  Layers,
+  ListChecks,
+  type LucideIcon,
+  Megaphone,
+  ShoppingCart,
+} from "@openmers/ui/icons"
 import type { rpc } from "../../lib/api"
 import { m } from "../../paraglide/messages.js"
 
@@ -54,6 +61,24 @@ export const OFFER_LOOKS: Record<OfferKind, Look> = {
     forAll: true,
     previewPath: (publicId) => `/offer/${publicId}`,
     asks: [m.offers_ask_colors(), m.offers_ask_bundle_best(), m.offers_ask_bundle_step()],
+  },
+  upsell: {
+    title: m.offers_upsell(),
+    many: m.offers_upsells(),
+    hint: m.offers_upsell_hint(),
+    icon: ListChecks,
+    forAll: true,
+    previewPath: (publicId) => `/offer/${publicId}`,
+    asks: [m.offers_ask_colors(), m.offers_ask_upsell_items(), m.offers_ask_upsell_off()],
+  },
+  gift: {
+    title: m.offers_gift(),
+    many: m.offers_gifts(),
+    hint: m.offers_gift_hint(),
+    icon: Gift,
+    forAll: true,
+    previewPath: (publicId) => `/offer/${publicId}`,
+    asks: [m.offers_ask_colors(), m.offers_ask_gift_from(), m.offers_ask_season()],
   },
 }
 

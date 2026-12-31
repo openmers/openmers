@@ -4,5 +4,5 @@ export default defineMeta({
   title: "Sales tools",
   icon: "megaphone",
   collapsed: false,
-  pages: ["sales-tools", "bundles", "side-cart"],
+  pages: ["sales-tools", "bundles", "extras", "gifts", "side-cart"],
 })

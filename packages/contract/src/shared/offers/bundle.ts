@@ -21,6 +21,7 @@ export const bundleTier = z
     price: z.number().int().min(1).default(1000).describe("For price, in minor units."),
     free: z.number().int().min(1).max(998).default(1).describe("For free; less than `quantity`."),
     shipping: z.boolean().default(false).describe("Free shipping with this choice."),
+    gift: z.string().max(64).default("").describe("Public id of a product given with this choice."),
     title: offerText(80).default("").describe("Empty = the number of pieces."),
     subtitle: offerText(120).default(""),
     badge: offerText(40).default("").describe("Small label such as Most popular; empty = none."),
@@ -85,13 +86,24 @@ export const bundleConfig = z.object({
 })
 export type BundleConfig = z.infer<typeof bundleConfig>
 
-/** Whether a quantity offer or a pool is for this product. */
-export function bundleHolds(
-  { mode, products, collections, hiddenProducts, items }: BundleConfig,
-  product: { id: string; collections: readonly string[] },
+type Scoped = { id: string; collections: readonly string[] }
+
+/** Whether a list of products and collections takes this product in; empty lists take every one. */
+export function offerCovers(
+  config: { products: string[]; collections: string[]; hiddenProducts?: string[] },
+  product: Scoped,
 ): boolean {
-  if (mode === "set") return items.some((item) => item.product === product.id)
-  if (hiddenProducts.includes(product.id)) return false
-  if (products.length === 0 && collections.length === 0) return mode === "quantity"
+  const { products, collections, hiddenProducts } = config
+  if (hiddenProducts?.includes(product.id)) return false
+  if (products.length === 0 && collections.length === 0) return true
   return products.includes(product.id) || product.collections.some((id) => collections.includes(id))
+}
+
+/** Whether a quantity offer, a set or a mix is for this product. */
+export function bundleHolds(config: BundleConfig, product: Scoped): boolean {
+  const { mode, products, collections, items } = config
+  if (mode === "set") return items.some((item) => item.product === product.id)
+  // a mix without its products is not for the whole shop
+  if (mode === "mix" && products.length + collections.length === 0) return false
+  return offerCovers(config, product)
 }

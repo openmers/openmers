@@ -56,16 +56,18 @@ export const promotionAmounts = (rules: Rules, change: Change): Rules =>
 
 /** Settings of a sales tool: of a step, only the amount its reward or discount uses. */
 export function offerAmounts(config: Json, change: Change): Json {
-  if (!Array.isArray(config.tiers)) return config
-  const tiers = config.tiers.map((tier: Json) => {
-    const used = [String(tier.reward ?? tier.discount), config.basis === "amount" ? "at" : ""]
-    return keysOf(
-      tier,
-      ["amount", "price", "at"].filter((key) => used.includes(key)),
-      change,
-    )
-  })
-  return { ...config, tiers }
+  const at = config.basis === "amount" ? ["at"] : []
+  const steps = (key: "tiers" | "items") =>
+    Array.isArray(config[key])
+      ? {
+          [key]: config[key].map((step: Json) => {
+            const used = String(step.reward ?? step.discount)
+            const own = ["amount", "price"].filter((name) => name === used)
+            return keysOf(step, [...own, ...at], change)
+          }),
+        }
+      : {}
+  return { ...keysOf(config, at, change), ...steps("tiers"), ...steps("items") }
 }
 
 /** Price conditions of a collection that fills itself; they are kept as text. */

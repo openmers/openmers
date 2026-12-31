@@ -1,7 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import type { ShopClient } from "./api"
 import { createShopApi, getChannelInfo } from "./api"
-import { addBundle } from "./offers/bundlePost"
+import { addAll, addBundle, extraLines } from "./offers/bundlePost"
 import { cartDrawerPath } from "./offers/cartDrawerPath"
 import { visiblePath } from "./pageAddress"
 import { personalizationFromFormData } from "./personalization"
@@ -91,6 +91,7 @@ export async function runCartAction(
             view: false,
             ...(personalization ? { personalization } : {}),
           })
+          if (!(await addAll(extraLines(formData), api))) return fail("add_failed")
         } else await api.cart.updateLine({ variant, lineKey, quantity, view: false })
       }
       return cartPath

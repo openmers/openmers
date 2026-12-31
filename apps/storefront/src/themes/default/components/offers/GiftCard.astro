@@ -1,0 +1,63 @@
+---
+import { formatPrice } from "../../../../lib/money"
+import type { OfferOf } from "../../../../lib/offers/loadOffers"
+import { loadOfferProducts } from "../../../../lib/offers/offerProducts"
+import { m } from "../../../../paraglide/messages.js"
+import Badge from "../ui/Badge.astro"
+import Countdown from "./Countdown.astro"
+
+/** Tells on a product page what the shop gives along with it. */
+type Props = { offer: OfferOf<"gift">; shopCurrency: string; lang: string; defaultLang: string }
+const { offer, shopCurrency, lang, defaultLang } = Astro.props
+const { config } = offer
+const { own } = Astro.locals
+const given = offer.products.filter(({ id }) => id === config.product)
+const [product] = await loadOfferProducts(given, lang, defaultLang)
+const variant = product?.variants.find(({ id }) => !config.variant || id === config.variant)
+const image = variant?.images[0] ?? product?.images[0]
+const foreign = config.basis === "amount" && product?.price.currency !== shopCurrency
+const shown = product && variant?.inStock && !foreign
+const when =
+  config.basis === "amount"
+    ? m.offer_gift_from_amount({ amount: formatPrice(config.at, shopCurrency, lang) })
+    : config.at === 1
+      ? m.offer_gift_with_it()
+      : m.offer_gift_from_items({ count: config.at })
+const DEVICE = { all: "", desktop: "max-md:hidden", mobile: "md:hidden" }
+---
+
+{shown && (
+  <section
+    data-offer={offer.id}
+    data-offer-gift
+    aria-label={own(config.heading) || m.offer_gift()}
+    class:list={["flex items-center gap-3 rounded-lg border p-3", DEVICE[offer.audience.device]]}
+    style={{
+      background: config.background ?? undefined,
+      color: config.color ?? undefined,
+      borderColor: config.accent ?? undefined,
+    }}
+  >
+    {image && <img data-offer-part="image" src={image.src} srcset={image.srcset ?? undefined} sizes="4rem" alt="" loading="lazy" class="size-16 shrink-0 rounded-md bg-muted object-cover" />}
+    <div class="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
+      <span class="flex flex-wrap items-center gap-2">
+        <span data-offer-part="heading" class="font-semibold">{own(config.heading) || m.offer_gift()}</span>
+        <Countdown offer={offer.id} countdown={config.countdown} />
+      </span>
+      <a href={product.href} class="hover:underline">{product.title}</a>
+      <span data-offer-part="subtitle" class="opacity-70">{own(config.subtitle) || when}</span>
+    </div>
+    <div class="flex shrink-0 flex-col items-end gap-1 text-sm">
+      <Badge
+        data-offer-part="badge"
+        variant="default"
+        style={{ background: config.accent ?? undefined, color: config.accentText ?? undefined }}
+      >{own(config.badge) || m.offer_free()}</Badge>
+      {config.showWorth && <s class="opacity-70">{variant.priceText}</s>}
+    </div>
+  </section>
+)}
+<script>
+  import { trackForm } from "../../../../lib/offers/trackForm"
+  for (const card of document.querySelectorAll<HTMLElement>("[data-offer-gift]")) trackForm(card)
+</script>

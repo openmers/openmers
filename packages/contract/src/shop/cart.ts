@@ -4,8 +4,7 @@ import { customerEmailSchema, shopAddressInput } from "./account"
 import { shopImage } from "./image"
 import { personalizationInput } from "./personalizationInput"
 
-// Shop cart (05-sepet §1-2): RPC only (POST), `no-store`. The cart comes from the signed `om_c`
-// cookie (guest) or the `om_s` session; amounts are never stored, every response is recalculated.
+// RPC only (POST), `no-store`. The cart comes from the signed `om_c` cookie or the `om_s` session.
 
 const money = z.number().int()
 const version = z.number().int().min(0).optional()
@@ -48,6 +47,7 @@ export const shopCartView = z.object({
           slug: z.string().nullable(),
           thumb: shopImage.nullable(),
           quantity: z.number().int(),
+          gift: z.boolean().optional().describe("Given for nothing; it cannot be changed."),
           /** Smallest quantity and the steps it goes up in; checkout refuses any other. */
           quantityRule: z.object({ min: z.number().int(), step: z.number().int() }).nullable(),
           /** Submitted values; `null` when the line has none. `labels`: field key → label. */

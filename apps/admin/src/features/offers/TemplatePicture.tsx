@@ -3,11 +3,15 @@ import type { ReactNode } from "react"
 import { BannerPicture } from "./BannerPicture"
 import { BundlePicture } from "./BundlePicture"
 import { CartPicture } from "./CartPicture"
+import { GiftPicture } from "./GiftPicture"
+import { UpsellPicture } from "./UpsellPicture"
 
 const PICTURES: { [K in OfferKind]: (config: OfferConfig<K>) => ReactNode } = {
   banner: (config) => <BannerPicture config={config} />,
   cart: (config) => <CartPicture config={config} />,
   bundle: (config) => <BundlePicture config={config} />,
+  upsell: (config) => <UpsellPicture config={config} />,
+  gift: (config) => <GiftPicture config={config} />,
 }
 
 /** A drawing of a ready sales tool, so it is known at a glance. */

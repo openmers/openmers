@@ -29,10 +29,23 @@ export function bundleLines(form: FormData): { variant: string; quantity: number
   return [...lines].map(([variant, quantity]) => ({ variant, quantity }))
 }
 
+/** The extras ticked beside a product: `extra` names a row, `extra-<row>` its variant. */
+export function extraLines(form: FormData): { variant: string; quantity: number }[] {
+  const variants = form.getAll("extra").map((row) => text(form.get(`extra-${text(row)}`)))
+  return [...new Set(variants)].filter(Boolean).map((variant) => ({ variant, quantity: 1 }))
+}
+
 /** Puts them into the cart; false when one of them could not be added. */
 export async function addBundle(form: FormData, api: ShopClient): Promise<boolean> {
   const lines = bundleLines(form)
-  if (lines.length === 0) return false
+  return lines.length > 0 && addAll([...lines, ...extraLines(form)], api)
+}
+
+export async function addAll(
+  lines: { variant: string; quantity: number }[],
+  api: ShopClient,
+): Promise<boolean> {
+  if (lines.length === 0) return true
   const { results } = await api.cart.addLines({ lines: lines.slice(0, 50) })
   return results.every(({ status }) => status === "added")
 }

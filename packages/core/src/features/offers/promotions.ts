@@ -43,17 +43,21 @@ const setDiscount = (tier: BundleTier) => (tier.discount === "free" ? null : tie
 
 const WANTED: { [K in OfferKind]?: (config: OfferConfig<K>, name: string) => WantedPromotion[] } = {
   cart: ({ basis, tiers }) =>
-    tiers.map((tier) => ({
-      name: tier.label,
-      conditions: [
-        basis === "amount"
-          ? { code: "minAmount", args: { amount: tier.at } }
-          : { code: "containsProducts", args: { minQuantity: tier.at } },
-      ],
-      actions: [REWARDS[tier.reward](tier)],
-      // Two rewards off the order do not add up: the buyer gets the better one.
-      combinesWith: tier.reward === "shipping" ? ["product", "order"] : ["product", "shipping"],
-    })),
+    tiers.flatMap((tier) => {
+      // a gift is a line of the cart, see `gifts.ts`
+      if (tier.reward === "gift") return []
+      return {
+        name: tier.label,
+        conditions: [
+          basis === "amount"
+            ? { code: "minAmount", args: { amount: tier.at } }
+            : { code: "containsProducts", args: { minQuantity: tier.at } },
+        ],
+        actions: [REWARDS[tier.reward](tier)],
+        // Two rewards off the order do not add up: the buyer gets the better one.
+        combinesWith: tier.reward === "shipping" ? ["product", "order"] : ["product", "shipping"],
+      }
+    }),
   bundle: (config, name) => {
     const called = config.discountName || config.heading || name
     const { products, collections, hiddenProducts, tiers, items } = config
@@ -97,6 +101,31 @@ const WANTED: { [K in OfferKind]?: (config: OfferConfig<K>, name: string) => Wan
       })
     }
     return wanted
+  },
+  upsell: ({ products, collections, items, discountName, heading }, name) => {
+    const bought = {
+      buyQuantity: 1,
+      ...(products.length > 0 ? { buyProductIds: products } : {}),
+      ...(collections.length > 0 ? { buyCollectionIds: collections } : {}),
+    }
+    const actions = items.flatMap(({ product, discount, bp, amount }) =>
+      discount === "none"
+        ? []
+        : [
+            {
+              code: "buyXGetY",
+              args: {
+                ...bought,
+                getProductIds: [product],
+                getQuantity: 1,
+                ...(discount === "percent" ? { bp } : { amount }),
+              },
+            },
+          ],
+    )
+    if (actions.length === 0) return []
+    const called = discountName || heading || name
+    return [{ name: called, actions, combinesWith: ["product", "order", "shipping"] }]
   },
 }
 

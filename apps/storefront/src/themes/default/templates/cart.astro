@@ -6,6 +6,7 @@ import CartSummary from "../components/CartSummary.astro"
 import PersonalizationLines from "../components/PersonalizationLines.astro"
 import Price from "../components/Price.astro"
 import Alert from "../components/ui/Alert.astro"
+import Badge from "../components/ui/Badge.astro"
 import Button from "../components/ui/Button.astro"
 import Card from "../components/ui/Card.astro"
 import Empty from "../components/ui/Empty.astro"
@@ -119,7 +120,9 @@ const empty = !cart || cart.lines.length === 0
                   </div>
                 </div>
                 <div class="flex items-center gap-3">
-                  {cart.prepared ? (
+                  {line.gift ? (
+                    <Badge>{m.offer_gift()}</Badge>
+                  ) : cart.prepared ? (
                     <span class="text-sm">&times; {line.quantity}</span>
                   ) : (
                   <>

@@ -613,5 +613,12 @@
   "offer_free_pieces": "{count} of them free",
   "offer_free_shipping": "Free shipping",
   "offer_add_set": "Add all to cart",
-  "offer_not_ready": "This offer has no products to show yet."
+  "offer_not_ready": "This offer has no products to show yet.",
+  "offer_extras": "Add with it",
+  "offer_extras_total": "Extras",
+  "offer_gift": "Free gift",
+  "offer_free": "Free",
+  "offer_gift_with_it": "Added to your cart by itself.",
+  "offer_gift_from_items": "With {count} items in the cart.",
+  "offer_gift_from_amount": "From {amount} on."
 }

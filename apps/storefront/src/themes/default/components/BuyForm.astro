@@ -27,6 +27,7 @@ const { product, current, cartPath } = Astro.props
   {product.personalization && (
     <PersonalizationFields fields={product.personalization.fields} suffix={current.id} />
   )}
+  <slot />
   <div class="flex items-end gap-2">
     <Label for="quantity" class="flex-col items-stretch gap-2">
       {m.quantity()}

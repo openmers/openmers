@@ -138,6 +138,14 @@ function findCustomerCart(p: Pick<Platform, "batch">, input: {
 }): Promise<string | null>;
 ```
 
+### giftKey
+
+Line key of a gift; 32 hex like every other line's, and the same for the same `source`.
+
+```ts
+function giftKey(source: string): Promise<string>;
+```
+
 ### lineKey
 
 `line_key`: first 16 bytes of SHA-256 over the canonical `personalization` JSON, 32 lowercase hex. `""` for a line without personalization. Web Crypto: same on Workers and Node.
@@ -287,6 +295,17 @@ function setCartCurrency(ctx: CartCtx, input: {
 }): Promise<boolean>;
 ```
 
+### settleGifts
+
+The cart with only the gifts it earns right now, and what has to be written for the stored one to be the same. A line with a price of its own is a gift in any cart but a draft order.
+
+```ts
+function settleGifts(data: CartData, rules: readonly GiftRule[], config: CalcConfig): {
+  data: CartData;
+  changes: GiftChanges | null;
+};
+```
+
 ### surchargePerUnit
 
 Per-unit surcharge: rules bound to filled fields are summed. Fixed amounts are per currency; if a rule has no amount in this currency the result is `null` (line counts as unpriced, never sold undercharged). Percent is of the list price, rounded half up.
@@ -338,6 +357,16 @@ Server-side validation, rule order: non-empty input with a disabled/missing defi
 
 ```ts
 function validatePersonalization(def: EnabledDefinition | null, input: unknown, media?: MediaLookup): PersonalizationValue | null;
+```
+
+### writeGifts
+
+Puts earned gifts into the cart and takes the others out. One that is sold out is left out. False when the cart changed meanwhile: the next look at it settles that.
+
+```ts
+function writeGifts(ctx: CartCtx, cart: CartState & {
+  channelId: number;
+}, { add, remove }: GiftChanges): Promise<boolean>;
 ```
 
 ## Errors and classes
@@ -685,9 +714,11 @@ type CartLineData = {
   unitFactor?: number;
   /** Components when the variant is a set; they are reserved instead of the variant. */
   parts?: SetPart[] | null;
-  /** Agreed unit price and name of a draft order's line. */
+  /** Agreed unit price and name of a draft order's line; 0 on a gift in any other cart. */
   customPrice?: number | null;
   customName?: string | null;
+  /** Given by the shop, see `settleGifts`. */
+  gift?: boolean;
   weight: number | null;
   length: number | null;
   width: number | null;
@@ -819,6 +850,38 @@ type CreateCartInput = {
 };
 ```
 
+### GiftChanges
+
+```ts
+type GiftChanges = {
+  add: GiftRule[];
+  remove: number[];
+};
+```
+
+### GiftRule
+
+One piece the shop adds for nothing once the cart earns it.
+
+```ts
+type GiftRule = {
+  /** The cart line it becomes, see `giftKey`. */
+  lineKey: string;
+  variantId: number;
+  /** What the cart has to be worth, in the shop's own currency, or how many items it holds. */
+  basis: "amount" | "quantity";
+  at: number;
+  /** product: all of it from one product; all: everything that counts together. */
+  per: "product" | "all";
+  /** What counts; everything when both are absent. */
+  productIds?: number[];
+  collectionIds?: number[];
+  exceptProductIds?: number[];
+  startsAt: number | null;
+  endsAt: number | null;
+};
+```
+
 ### MediaInfo
 
 The image field's `media` row (ownership is checked by the caller); `undefined` if missing.
@@ -881,6 +944,8 @@ type PricedLine = {
   amount: number;
   taxCategoryId: number;
   personalized: boolean;
+  /** Given for nothing; no promotion counts it. */
+  gift?: boolean;
 };
 ```
 

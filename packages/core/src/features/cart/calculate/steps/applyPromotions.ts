@@ -23,16 +23,18 @@ export function promoteLines(
       channelId: data.cart.channelId,
       currency: data.cart.currency,
       defaultCurrency: data.defaultCurrency,
-      lines: lines.map((l) => ({
-        key: l.key,
-        variantId: l.variantId,
-        productId: l.productId,
-        collectionIds: l.collectionIds,
-        quantity: l.quantity,
-        amount: l.amount,
-        priceType: l.priceType,
-        personalized: l.personalized,
-      })),
+      lines: lines
+        .filter((l) => !l.gift)
+        .map((l) => ({
+          key: l.key,
+          variantId: l.variantId,
+          productId: l.productId,
+          collectionIds: l.collectionIds,
+          quantity: l.quantity,
+          amount: l.amount,
+          priceType: l.priceType,
+          personalized: l.personalized,
+        })),
       shipping,
       customerId: data.cart.customerId,
       customerGroupIds: config.customerGroupIds ?? [],

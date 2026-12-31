@@ -68,7 +68,7 @@ export async function mergeIntoGuestCart(
         "personalization", "line_key", "created_at", "updated_at")
       SELECT ${guest}, "variant_id", "quantity", "custom_fields", "personalization", "line_key",
         "created_at", ${ctx.now}
-      FROM "cart_lines" WHERE "cart_id" = ${earlier} AND ${both}
+      FROM "cart_lines" WHERE "cart_id" = ${earlier} AND "custom_price" IS NULL AND ${both}
       ON CONFLICT ("cart_id", "variant_id", "line_key") DO NOTHING`),
     // uploaded personalization images follow their lines
     sqlStatement(sql`UPDATE "media" SET "owner_id" = ${guest}

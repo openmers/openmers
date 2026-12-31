@@ -15,7 +15,7 @@ The kinds of sales tools the shop has, such as an announcement banner, with ever
 
 ```ts
 {
-  kind?: "banner" | "cart" | "bundle"
+  kind?: "banner" | "cart" | "bundle" | "upsell" | "gift"
 }
 ```
 
@@ -24,7 +24,7 @@ The kinds of sales tools the shop has, such as an announcement banner, with ever
 ```ts
 {
   items: {
-    kind: "banner" | "cart" | "bundle"
+    kind: "banner" | "cart" | "bundle" | "upsell" | "gift"
     settings: Record<string, unknown>
     templates: {
       id: string
@@ -45,7 +45,7 @@ List the shop's sales tools, newest first.
 
 ```ts
 {
-  kind?: "banner" | "cart" | "bundle"
+  kind?: "banner" | "cart" | "bundle" | "upsell" | "gift"
 }
 ```
 
@@ -55,7 +55,7 @@ List the shop's sales tools, newest first.
 {
   items: {
     publicId: string
-    kind: "banner" | "cart" | "bundle"
+    kind: "banner" | "cart" | "bundle" | "upsell" | "gift"
     name: string
     status: "draft" | "scheduled" | "live" | "paused" | "ended"
     startsAt: number | null
@@ -100,7 +100,7 @@ Read one sales tool with its settings.
 ```ts
 {
   publicId: string
-  kind: "banner" | "cart" | "bundle"
+  kind: "banner" | "cart" | "bundle" | "upsell" | "gift"
   name: string
   status: "draft" | "scheduled" | "live" | "paused" | "ended"
   startsAt: number | null
@@ -135,7 +135,7 @@ Create a sales tool as a draft; visitors see nothing before it is published. The
 
 ```ts
 {
-  kind: "banner" | "cart" | "bundle"
+  kind: "banner" | "cart" | "bundle" | "upsell" | "gift"
   name: string // up to 200 characters
   startsAt?: number | null
   endsAt?: number | null

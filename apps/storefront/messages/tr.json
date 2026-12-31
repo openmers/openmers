@@ -568,5 +568,12 @@
   "offer_free_pieces": "{count} tanesi bedava",
   "offer_free_shipping": "Ücretsiz kargo",
   "offer_add_set": "Hepsini sepete ekle",
-  "offer_not_ready": "Bu teklifte henüz gösterilecek ürün yok."
+  "offer_not_ready": "Bu teklifte henüz gösterilecek ürün yok.",
+  "offer_extras": "Yanına ekle",
+  "offer_extras_total": "Ek ürünler",
+  "offer_gift": "Hediye",
+  "offer_free": "Ücretsiz",
+  "offer_gift_with_it": "Sepete kendiliğinden eklenir.",
+  "offer_gift_from_items": "Sepette {count} ürün olunca.",
+  "offer_gift_from_amount": "{amount} ve üzeri alışverişte."
 }

@@ -102,6 +102,8 @@ const coreNavItems: NavItem[] = [
     children: [
       { to: "/offers/banner", label: m.offers_banners(), permission: "promotions:read" },
       { to: "/offers/bundle", label: m.offers_bundles(), permission: "promotions:read" },
+      { to: "/offers/upsell", label: m.offers_upsells(), permission: "promotions:read" },
+      { to: "/offers/gift", label: m.offers_gifts(), permission: "promotions:read" },
       { to: "/offers/cart", label: m.offers_carts(), permission: "promotions:read" },
     ],
   },

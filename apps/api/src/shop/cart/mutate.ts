@@ -2,6 +2,7 @@ import { contract, RpcError } from "@openmers/contract"
 import { type CartDraft, getCheckoutOptions } from "@openmers/core"
 import { shopOutput } from "../../rpc/shopRoute"
 import { currentCart, type LoadedCart, loadCart } from "./current"
+import { syncGifts } from "./gifts"
 import { cartView } from "./view"
 
 export const viewOut = shopOutput(contract.shop.cart.get)
@@ -28,6 +29,7 @@ export async function mutate(
   }
   await write(cart)
   if (!view) return viewOut({ cart: null })
-  const reloaded = await loadCart(context, cart.data.cart.publicId)
+  const written = await loadCart(context, cart.data.cart.publicId)
+  const reloaded = written && (await syncGifts(context, written))
   return viewOut(await cartView(context, reloaded, context.ctx.channel, context.ctx.lang))
 }
