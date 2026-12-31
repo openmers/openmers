@@ -10,7 +10,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
-import { KeyRound } from "@openmers/ui/icons"
+import { KeyRound, Plus } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -122,6 +122,7 @@ export function ApiKeysPage() {
             to="/settings/api-keys/new"
             className={buttonVariants({ size: "small", variant: "secondary" })}
           >
+            <Plus aria-hidden />
             {m.create_api_key()}
           </Link>
         ) : null

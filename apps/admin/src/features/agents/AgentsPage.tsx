@@ -10,6 +10,7 @@ import {
   TabsTrigger,
   Text,
 } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -80,6 +81,7 @@ export function AgentsPage() {
               setTab("custom")
             }}
           >
+            <Plus aria-hidden />
             {m.new_agent_2()}
           </Button>
         </div>

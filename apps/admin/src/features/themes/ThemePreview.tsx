@@ -1,4 +1,5 @@
 import { buttonVariants } from "@openmers/ui"
+import { ExternalLink } from "@openmers/ui/icons"
 import { useDebouncedValue } from "../../lib/useDebouncedValue"
 import { useShopUrl } from "../../lib/useShopUrl"
 import { m } from "../../paraglide/messages.js"
@@ -30,6 +31,7 @@ export function ThemePreview({
         rel="noreferrer"
         className={buttonVariants({ size: "small", variant: "secondary" })}
       >
+        <ExternalLink aria-hidden />
         {m.open_the_preview()}
       </a>
     </div>

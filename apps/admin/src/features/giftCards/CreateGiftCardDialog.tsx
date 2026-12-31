@@ -14,6 +14,7 @@ import {
   Input,
   Label,
 } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { CurrencySelect } from "../../components/CurrencySelect"
@@ -105,6 +106,7 @@ export function CreateGiftCardDialog() {
   return (
     <>
       <Button size="small" variant="secondary" onClick={() => setOpen(true)}>
+        <Plus aria-hidden />
         {m.create_gift_card()}
       </Button>
       <FocusModal open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
@@ -224,6 +226,7 @@ export function CreateGiftCardDialog() {
                   </Button>
                 </FocusModalClose>
                 <Button type="submit" isLoading={create.isPending} disabled={!valid}>
+                  <Plus aria-hidden />
                   {m.create_gift_card()}
                 </Button>
               </FocusModalFooter>

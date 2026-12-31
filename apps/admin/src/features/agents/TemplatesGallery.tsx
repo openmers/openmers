@@ -1,4 +1,5 @@
 import { Badge, Button, Text, toast } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useMutation } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -42,6 +43,7 @@ export function TemplatesGallery({ items, onChanged }: Props) {
               isLoading={add.isPending && add.variables === template.key}
               onClick={() => add.mutate(template.key)}
             >
+              <Plus aria-hidden />
               {m.add_2()}
             </Button>
           </div>

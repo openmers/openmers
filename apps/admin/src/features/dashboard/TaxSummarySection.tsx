@@ -11,6 +11,7 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
+import { Download } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import { getLocale } from "../../paraglide/runtime.js"
 import { buildTaxSummaryCsv, type TaxSummaryCurrencyRow } from "./taxSummaryCsv"
@@ -48,6 +49,7 @@ export function TaxSummarySection({
           disabled={currencies.length === 0}
           onClick={() => downloadCsv(currencies, range.from, range.to)}
         >
+          <Download aria-hidden />
           {m.download_csv()}
         </Button>
       </div>

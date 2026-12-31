@@ -12,6 +12,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useMemo, useState } from "react"
@@ -199,6 +200,7 @@ export function PolicyForm(props: Props) {
             isLoading={remove.isPending}
             onClick={askRemove}
           >
+            <Trash2 aria-hidden />
             {m.remove_2()}
           </Button>
         ) : null}

@@ -17,10 +17,11 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
-import { Newspaper } from "@openmers/ui/icons"
+import { Newspaper, Plus } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { OptionIcon } from "../../components/OptionIcon"
 import { ScheduledBadge } from "../../components/ScheduledBadge"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -101,6 +102,7 @@ export function PostsPage() {
   const empty = query.data?.items.length === 0
   const create = can("pages:write") ? (
     <Link to="/blog/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
+      <Plus aria-hidden />
       {m.new_post()}
     </Link>
   ) : null
@@ -124,9 +126,18 @@ export function PostsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
-            <SelectItem value="draft">{m.draft()}</SelectItem>
-            <SelectItem value="published">{m.published()}</SelectItem>
+            <SelectItem value={ALL}>
+              <OptionIcon of="all" />
+              {m.all_statuses()}
+            </SelectItem>
+            <SelectItem value="draft">
+              <OptionIcon of="draft" />
+              {m.draft()}
+            </SelectItem>
+            <SelectItem value="published">
+              <OptionIcon of="published" />
+              {m.published()}
+            </SelectItem>
           </SelectContent>
         </Select>
         {empty ? null : create}

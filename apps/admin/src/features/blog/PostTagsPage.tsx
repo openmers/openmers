@@ -10,7 +10,7 @@ import {
   Heading,
   useDataTable,
 } from "@openmers/ui"
-import { Tag } from "@openmers/ui/icons"
+import { Plus, Tag } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -57,6 +57,7 @@ export function PostTagsPage() {
       to="/blog/tags/new"
       className={cn(buttonVariants({ size: "small", variant: "secondary" }), "ms-auto")}
     >
+      <Plus aria-hidden />
       {m.new_tag()}
     </Link>
   ) : null

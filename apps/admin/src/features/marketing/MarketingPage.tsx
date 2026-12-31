@@ -1,5 +1,5 @@
 import { Alert, buttonVariants, Container, SkeletonCard } from "@openmers/ui"
-import { Megaphone } from "@openmers/ui/icons"
+import { Megaphone, Plus } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { EmptyCard, SettingsPage, SettingsSection } from "../../components/SettingsPage"
@@ -21,6 +21,7 @@ export function MarketingPage() {
   const report = query.data
   const create = canWrite ? (
     <Link to="/marketing/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
+      <Plus aria-hidden />
       {m.new_marketing_campaign()}
     </Link>
   ) : null

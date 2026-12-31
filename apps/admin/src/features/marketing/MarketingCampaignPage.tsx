@@ -1,4 +1,5 @@
 import { Alert, Button, Hint, Input, Label, prompt, SkeletonPage, toast } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -110,6 +111,7 @@ function CampaignForm({ campaign, code }: { campaign?: Campaign; code?: string }
                 }
               }}
             >
+              <Trash2 aria-hidden />
               {m.delete()}
             </Button>
           ) : null

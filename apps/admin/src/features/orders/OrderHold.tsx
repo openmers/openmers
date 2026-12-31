@@ -11,6 +11,7 @@ import {
   Textarea,
   toast,
 } from "@openmers/ui"
+import { Clock } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -59,6 +60,7 @@ export function HoldDialog({ orderId, onClose }: { orderId: string; onClose: () 
             isLoading={hold.isPending}
             onClick={() => hold.mutate()}
           >
+            <Clock aria-hidden />
             {m.put_on_hold()}
           </Button>
         </FocusModalFooter>

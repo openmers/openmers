@@ -12,7 +12,7 @@ import {
   TabsTrigger,
   toast,
 } from "@openmers/ui"
-import { Code, Eye } from "@openmers/ui/icons"
+import { Code, Eye, Send, Undo2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rowCardClass } from "../../components/LinkRows"
@@ -116,6 +116,7 @@ export function TemplateEditor({
               isLoading={testSend.isPending}
               onClick={() => testSend.mutate({ type, lang, ...draft })}
             >
+              <Send aria-hidden />
               {m.send_test_to_me()}
             </Button>
           ) : null}
@@ -158,6 +159,7 @@ export function TemplateEditor({
                 isLoading={reset.isPending}
                 onClick={() => void askReset()}
               >
+                <Undo2 aria-hidden />
                 {m.reset_to_default()}
               </Button>
             ) : null}

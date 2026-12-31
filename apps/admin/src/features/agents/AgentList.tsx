@@ -1,4 +1,5 @@
 import { Badge, Button, Switch, Text, toast } from "@openmers/ui"
+import { Pencil, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -127,6 +128,7 @@ function AgentRow({
           {m.run_now()}
         </Button>
         <Button type="button" size="small" variant="secondary" onClick={onEdit}>
+          <Pencil aria-hidden />
           {m.edit()}
         </Button>
         <Button
@@ -136,6 +138,7 @@ function AgentRow({
           isLoading={remove.isPending}
           onClick={() => remove.mutate()}
         >
+          <Trash2 aria-hidden />
           {m.delete()}
         </Button>
       </div>

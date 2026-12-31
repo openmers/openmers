@@ -18,10 +18,11 @@ import {
   SelectValue,
   useDataTable,
 } from "@openmers/ui"
-import { Percent } from "@openmers/ui/icons"
+import { Download, Percent, Plus } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
+import { OptionIcon } from "../../components/OptionIcon"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -100,6 +101,7 @@ export function PromotionsPage() {
   const empty = query.data?.items.length === 0
   const create = canWrite ? (
     <Link to="/promotions/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
+      <Plus aria-hidden />
       {m.new_promotion()}
     </Link>
   ) : null
@@ -126,9 +128,18 @@ export function PromotionsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>{m.all_promotions()}</SelectItem>
-            <SelectItem value="true">{m.enabled()}</SelectItem>
-            <SelectItem value="false">{m.disabled()}</SelectItem>
+            <SelectItem value={ALL}>
+              <OptionIcon of="all" />
+              {m.all_promotions()}
+            </SelectItem>
+            <SelectItem value="true">
+              <OptionIcon of="enabled" />
+              {m.enabled()}
+            </SelectItem>
+            <SelectItem value="false">
+              <OptionIcon of="disabled" />
+              {m.disabled()}
+            </SelectItem>
           </SelectContent>
         </Select>
         {can("reports:read") ? (
@@ -138,6 +149,7 @@ export function PromotionsPage() {
             isLoading={exportCsv.isPending}
             onClick={() => exportCsv.mutate({ kind: "promotions" })}
           >
+            <Download aria-hidden />
             {m.export_csv()}
           </Button>
         ) : null}

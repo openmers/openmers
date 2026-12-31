@@ -1,5 +1,5 @@
 import { Alert, buttonVariants, Heading, SkeletonCard, Text } from "@openmers/ui"
-import { Truck } from "@openmers/ui/icons"
+import { Plus, Truck } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { CursorPager } from "../../components/CursorPager"
@@ -37,6 +37,7 @@ export function ShippingMethodsPage() {
 
   const create = can("settings:write") ? (
     <Link to="/settings/shipping/new" className={buttonVariants({ size: "small" })}>
+      <Plus aria-hidden />
       {m.new_shipping_method()}
     </Link>
   ) : null

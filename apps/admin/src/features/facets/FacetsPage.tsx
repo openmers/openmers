@@ -12,7 +12,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
-import { ListFilter } from "@openmers/ui/icons"
+import { ListFilter, Plus } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -82,6 +82,7 @@ export function FacetsPage() {
       to="/settings/facets/new"
       className={buttonVariants({ size: "small", variant: "secondary" })}
     >
+      <Plus aria-hidden />
       {m.new_facet()}
     </Link>
   ) : null

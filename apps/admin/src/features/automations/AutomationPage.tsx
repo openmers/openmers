@@ -11,7 +11,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
-import { Ellipsis, Plus } from "@openmers/ui/icons"
+import { Copy, Ellipsis, Plus, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
@@ -145,7 +145,10 @@ function MoreActions({ automation: { id, name } }: { automation: Automation }) {
         </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => duplicate.mutate()}>{m.duplicate()}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => duplicate.mutate()}>
+          <Copy aria-hidden />
+          {m.duplicate()}
+        </DropdownMenuItem>
         <DropdownMenuItem
           className="text-destructive"
           onSelect={async () => {
@@ -154,6 +157,7 @@ function MoreActions({ automation: { id, name } }: { automation: Automation }) {
             if (await prompt({ title, description, confirmText: m.delete() })) remove.mutate()
           }}
         >
+          <Trash2 aria-hidden />
           {m.delete()}
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -21,6 +21,7 @@ import {
   Textarea,
   toast,
 } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useMutation } from "@tanstack/react-query"
 import { type ComponentProps, useState } from "react"
 import { rpc } from "../../lib/api"
@@ -227,6 +228,7 @@ function ReturnForm({
           disabled={selectedCount === 0 || hasInvalidQty}
           onClick={() => create.mutate()}
         >
+          <Plus aria-hidden />
           {m.create_return()}
         </Button>
       </FocusModalFooter>

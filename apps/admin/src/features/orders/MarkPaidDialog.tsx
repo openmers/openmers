@@ -11,6 +11,7 @@ import {
   FocusModalTitle,
   toast,
 } from "@openmers/ui"
+import { Check } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -54,6 +55,7 @@ export function MarkPaidDialog({
             </Button>
           </FocusModalClose>
           <Button type="button" isLoading={save.isPending} onClick={() => save.mutate()}>
+            <Check aria-hidden />
             {m.mark_as_paid()}
           </Button>
         </FocusModalFooter>

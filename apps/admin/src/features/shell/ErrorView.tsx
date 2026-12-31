@@ -1,4 +1,5 @@
 import { Alert, Button } from "@openmers/ui"
+import { RefreshCw } from "@openmers/ui/icons"
 import type { ErrorComponentProps } from "@tanstack/react-router"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
@@ -11,6 +12,7 @@ export function ErrorView({ error, reset }: ErrorComponentProps) {
         {toApiError(error).message}
       </Alert>
       <Button variant="secondary" onClick={reset}>
+        <RefreshCw aria-hidden />
         {m.try_again()}
       </Button>
     </div>

@@ -1,5 +1,5 @@
 import { Button, IconButton } from "@openmers/ui"
-import { X } from "@openmers/ui/icons"
+import { Plus, X } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import { FieldValueInput } from "./FieldValueInput"
 import type { FieldDefinition } from "./fieldTypes"
@@ -64,6 +64,7 @@ export function FieldValueList({
         aria-label={m.add_another({ name: field.name })}
         onClick={() => onChange([...items, null])}
       >
+        <Plus aria-hidden />
         {m.add_another_2()}
       </Button>
     </div>

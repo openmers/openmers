@@ -11,6 +11,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useMemo, useState } from "react"
@@ -110,6 +111,7 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
                       variant="danger"
                       onClick={() => setEdited(ids.filter((entry) => entry !== id))}
                     >
+                      <Trash2 aria-hidden />
                       {m.remove_2()}
                     </Button>
                   ) : null}

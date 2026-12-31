@@ -17,6 +17,7 @@ import {
   SelectValue,
   toast,
 } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
@@ -73,6 +74,7 @@ export function CompanyCreateDialog() {
   return (
     <>
       <Button variant="secondary" size="small" onClick={() => setOpen(true)}>
+        <Plus aria-hidden />
         {m.new_company()}
       </Button>
       <FocusModal
@@ -166,6 +168,7 @@ export function CompanyCreateDialog() {
               </Button>
             </FocusModalClose>
             <Button type="button" isLoading={create.isPending} onClick={submit}>
+              <Plus aria-hidden />
               {m.create_company()}
             </Button>
           </FocusModalFooter>

@@ -11,6 +11,7 @@ import {
   FocusModalTitle,
   toast,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -43,6 +44,7 @@ export function UninstallApp({ app }: { app: AppListItem }) {
           setOpen(true)
         }}
       >
+        <Trash2 aria-hidden />
         {m.uninstall()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
@@ -72,6 +74,7 @@ export function UninstallApp({ app }: { app: AppListItem }) {
               isLoading={uninstall.isPending}
               onClick={() => uninstall.mutate()}
             >
+              <Trash2 aria-hidden />
               {m.uninstall_app()}
             </Button>
           </FocusModalFooter>

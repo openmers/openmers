@@ -11,6 +11,7 @@ import {
   FocusModalTitle,
   toast,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -74,6 +75,7 @@ export function DeletePriceListDialog({
             isLoading={remove.isPending}
             onClick={() => remove.mutate()}
           >
+            <Trash2 aria-hidden />
             {m.delete()}
           </Button>
         </FocusModalFooter>

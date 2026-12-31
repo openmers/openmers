@@ -14,6 +14,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Undo2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { SettingsSection } from "../../components/SettingsPage"
@@ -91,6 +92,7 @@ function Rollback() {
             setOpen(true)
           }}
         >
+          <Undo2 aria-hidden />
           {m.roll_back()}
         </Button>
       </div>
@@ -121,6 +123,7 @@ function Rollback() {
               isLoading={rollback.isPending}
               onClick={() => rollback.mutate()}
             >
+              <Undo2 aria-hidden />
               {m.roll_back_theme()}
             </Button>
           </FocusModalFooter>

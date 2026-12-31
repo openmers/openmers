@@ -9,6 +9,7 @@ import {
   FocusModalTitle,
   toast,
 } from "@openmers/ui"
+import { Send } from "@openmers/ui/icons"
 import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 import { toApiError } from "../../lib/apiError"
@@ -51,6 +52,7 @@ export function TestSendButton({
         isLoading={test.isPending}
         onClick={() => (channel === "email" ? test.mutate() : setOpen(true))}
       >
+        <Send aria-hidden />
         {m.send_me_a_test()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
@@ -80,6 +82,7 @@ export function TestSendButton({
               disabled={!/^\+\d{8,15}$/.test(number)}
               onClick={() => test.mutate()}
             >
+              <Send aria-hidden />
               {m.send()}
             </Button>
           </FocusModalFooter>

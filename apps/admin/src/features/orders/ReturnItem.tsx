@@ -9,6 +9,7 @@ import {
   Textarea,
   toast,
 } from "@openmers/ui"
+import { Check, Printer, X } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -106,6 +107,7 @@ export function ReturnItem({
           isLoading={print.isPending}
           onClick={() => print.mutate()}
         >
+          <Printer aria-hidden />
           {m.print_label()}
         </Button>
       </div>
@@ -204,6 +206,7 @@ export function ReturnItem({
               isLoading={action.isPending}
               onClick={() => action.mutate("approve")}
             >
+              <Check aria-hidden />
               {m.approve()}
             </Button>
           ) : null}
@@ -224,6 +227,7 @@ export function ReturnItem({
             isLoading={action.isPending}
             onClick={() => action.mutate("reject")}
           >
+            <X aria-hidden />
             {m.reject()}
           </Button>
         </div>

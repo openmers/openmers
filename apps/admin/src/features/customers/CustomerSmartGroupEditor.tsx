@@ -11,6 +11,7 @@ import {
   Label,
   Textarea,
 } from "@openmers/ui"
+import { Eye } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import { SmartGroupPreview, type SmartGroupPreviewResult } from "./CustomerSmartGroupPreview"
 import { SmartGroupRuleBuilder } from "./SmartGroupRuleBuilder"
@@ -101,6 +102,7 @@ export function CustomerSmartGroupEditor({
         </FocusModalBody>
         <FocusModalFooter>
           <Button type="button" variant="secondary" isLoading={previewLoading} onClick={onPreview}>
+            <Eye aria-hidden />
             {m.preview()}
           </Button>
           <FocusModalClose asChild>

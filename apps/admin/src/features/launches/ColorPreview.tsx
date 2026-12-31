@@ -1,4 +1,5 @@
 import { buttonVariants, cn } from "@openmers/ui"
+import { ExternalLink } from "@openmers/ui/icons"
 import { useShopUrl } from "../../lib/useShopUrl"
 import { m } from "../../paraglide/messages.js"
 import { mainColorsOf } from "../themes/themeForm"
@@ -18,6 +19,7 @@ export function ColorPreview({ theme }: { theme: Record<string, unknown> }) {
       rel="noreferrer"
       className={cn(buttonVariants({ size: "small", variant: "secondary" }), "self-start")}
     >
+      <ExternalLink aria-hidden />
       {m.launch_preview_colors()}
     </a>
   )

@@ -17,10 +17,11 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
-import { FileText } from "@openmers/ui/icons"
+import { FileText, Plus } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
+import { OptionIcon } from "../../components/OptionIcon"
 import { ScheduledBadge } from "../../components/ScheduledBadge"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -110,6 +111,7 @@ export function PagesPage() {
   const empty = query.data?.items.length === 0
   const create = can("pages:write") ? (
     <Link to="/pages/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
+      <Plus aria-hidden />
       {m.new_page()}
     </Link>
   ) : null
@@ -134,9 +136,13 @@ export function PagesPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
+              <SelectItem value={ALL}>
+                <OptionIcon of="all" />
+                {m.all_statuses()}
+              </SelectItem>
               {STATUSES.map((value) => (
                 <SelectItem key={value} value={value}>
+                  <OptionIcon of={value} />
                   {statusLabel(value)}
                 </SelectItem>
               ))}

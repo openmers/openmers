@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import { SmartRuleValueInput } from "./SmartRuleValueInput"
 import {
@@ -127,6 +128,7 @@ export function SmartRuleConditionCard({
           aria-label={m.remove_condition_2({ label })}
           onClick={onRemove}
         >
+          <Trash2 aria-hidden />
           {m.remove_2()}
         </Button>
       </div>

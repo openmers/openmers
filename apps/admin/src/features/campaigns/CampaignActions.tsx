@@ -1,4 +1,5 @@
 import { Button, prompt, toast } from "@openmers/ui"
+import { Copy, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -35,6 +36,7 @@ export function DeleteButton({ campaign }: Props) {
         if (ok) remove.mutate()
       }}
     >
+      <Trash2 aria-hidden />
       {m.delete()}
     </Button>
   )
@@ -93,6 +95,7 @@ export function DuplicateButton({ campaign }: Props) {
       isLoading={duplicate.isPending}
       onClick={() => duplicate.mutate()}
     >
+      <Copy aria-hidden />
       {m.duplicate()}
     </Button>
   )

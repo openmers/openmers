@@ -1,4 +1,5 @@
 import { Badge, Button, Hint, Input, Label } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useState } from "react"
 import { m } from "../paraglide/messages.js"
 
@@ -45,6 +46,7 @@ export function TagsField({
           ))}
         </datalist>
         <Button type="button" variant="secondary" disabled={!text.trim()} onClick={add}>
+          <Plus aria-hidden />
           {m.add_2()}
         </Button>
       </div>

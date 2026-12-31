@@ -1,5 +1,5 @@
 import { Alert, buttonVariants, SkeletonCard } from "@openmers/ui"
-import { Menu } from "@openmers/ui/icons"
+import { Menu, Plus } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { CursorPager } from "../../components/CursorPager"
@@ -30,6 +30,7 @@ export function MenusPage() {
       to="/settings/menus/new"
       className={buttonVariants({ size: "small", variant: "secondary" })}
     >
+      <Plus aria-hidden />
       {m.new_menu()}
     </Link>
   ) : null

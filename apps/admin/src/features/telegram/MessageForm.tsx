@@ -1,4 +1,5 @@
 import { Alert, Button, Container, toast } from "@openmers/ui"
+import { Send, Undo2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { RichTextEditor } from "../../components/RichTextEditor"
@@ -55,6 +56,7 @@ export function MessageForm({ status, canWrite }: { status: TelegramStatus; canW
               disabled={template === standard}
               onClick={() => setTemplate(standard)}
             >
+              <Undo2 aria-hidden />
               {m.reset_to_default()}
             </Button>
             <Button
@@ -64,6 +66,7 @@ export function MessageForm({ status, canWrite }: { status: TelegramStatus; canW
               isLoading={test.isPending}
               onClick={() => test.mutate()}
             >
+              <Send aria-hidden />
               {m.tg_send_test()}
             </Button>
             <Button type="submit" disabled={template === saved} isLoading={save.isPending}>

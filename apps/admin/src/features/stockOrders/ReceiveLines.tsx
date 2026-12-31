@@ -10,6 +10,7 @@ import {
   TableRow,
   toast,
 } from "@openmers/ui"
+import { Check } from "@openmers/ui/icons"
 import { useMutation } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
@@ -121,6 +122,7 @@ export function ReceiveLines({ order, canWrite }: { order: StockOrder; canWrite:
               )
             }
           >
+            <Check aria-hidden />
             {m.everything_arrived()}
           </Button>
           <Button type="submit" isLoading={receive.isPending} disabled={!valid}>

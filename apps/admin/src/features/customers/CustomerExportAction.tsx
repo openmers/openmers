@@ -1,4 +1,5 @@
 import { Button, toast } from "@openmers/ui"
+import { Download } from "@openmers/ui/icons"
 import { useMutation } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -34,6 +35,7 @@ export function CustomerExportAction({ id }: { id: string }) {
       isLoading={mutation.isPending}
       onClick={() => mutation.mutate()}
     >
+      <Download aria-hidden />
       {m.export_data()}
     </Button>
   )

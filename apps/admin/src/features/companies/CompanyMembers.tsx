@@ -21,6 +21,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Plus, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -123,6 +124,7 @@ export function CompanyMembers({
                 isLoading={add.isPending && add.variables === customer.id}
                 onClick={() => add.mutate(customer.id)}
               >
+                <Plus aria-hidden />
                 {m.add_2()}
               </Button>
             </div>
@@ -177,6 +179,7 @@ export function CompanyMembers({
                     variant="danger"
                     onClick={() => setRemoving(member)}
                   >
+                    <Trash2 aria-hidden />
                     {m.remove_2()}
                   </Button>
                 </div>
@@ -214,6 +217,7 @@ export function CompanyMembers({
               isLoading={remove.isPending}
               onClick={() => removing && remove.mutate(removing.id)}
             >
+              <Trash2 aria-hidden />
               {m.remove_2()}
             </Button>
           </FocusModalFooter>

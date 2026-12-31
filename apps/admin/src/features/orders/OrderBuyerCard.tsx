@@ -1,4 +1,5 @@
 import { Button, Container, Copy, Heading, Text } from "@openmers/ui"
+import { Pencil } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { usePermissions } from "../../lib/permissions"
@@ -87,6 +88,7 @@ export function OrderBuyerCard({
             className="self-start"
             onClick={() => setEditing(true)}
           >
+            <Pencil aria-hidden />
             {m.edit_address()}
           </Button>
           <ShippingAddressDialog

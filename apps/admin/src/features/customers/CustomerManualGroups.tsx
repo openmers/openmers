@@ -17,6 +17,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Pencil, Plus, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -101,6 +102,7 @@ export function CustomerManualGroups() {
             isLoading={create.isPending}
             onClick={() => create.mutate()}
           >
+            <Plus aria-hidden />
             {m.create_group()}
           </Button>
         </div>
@@ -155,6 +157,7 @@ export function CustomerManualGroups() {
                     variant="secondary"
                     onClick={() => setEditing(group)}
                   >
+                    <Pencil aria-hidden />
                     {m.edit()}
                   </Button>
                   <Button
@@ -163,6 +166,7 @@ export function CustomerManualGroups() {
                     variant="danger"
                     onClick={() => setRemoving(group)}
                   >
+                    <Trash2 aria-hidden />
                     {m.delete()}
                   </Button>
                 </>

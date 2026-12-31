@@ -10,6 +10,7 @@ import {
   PromptTitle,
   toast,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -55,6 +56,7 @@ export function ProductBulkDelete({
         disabled={items.length === 0 || remove.isPending}
         onClick={() => setOpen(true)}
       >
+        <Trash2 aria-hidden />
         {m.delete_9({ detail: items.length > 0 ? ` (${items.length})` : "" })}
       </Button>
       <Prompt variant="danger" open={open} onOpenChange={setOpen}>

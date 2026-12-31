@@ -1,5 +1,5 @@
 import { buttonVariants } from "@openmers/ui"
-import { ListFilter } from "@openmers/ui/icons"
+import { ListFilter, Plus } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { EmptyCard, SettingsSection } from "../../components/SettingsPage"
@@ -28,6 +28,7 @@ export function FacetValues({
             params={{ facetCode: facet.code }}
             className={buttonVariants({ size: "small", variant: "secondary" })}
           >
+            <Plus aria-hidden />
             {m.add_value()}
           </Link>
         ) : null

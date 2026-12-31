@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { OptionIcon } from "../../components/OptionIcon"
 import { m } from "../../paraglide/messages.js"
 import { VariantGoodsFields } from "./VariantGoodsFields"
 import type {
@@ -115,9 +116,18 @@ export function VariantFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="physical">{m.physical()}</SelectItem>
-              <SelectItem value="digital">{m.digital()}</SelectItem>
-              <SelectItem value="gift_card">{m.gift_card()}</SelectItem>
+              <SelectItem value="physical">
+                <OptionIcon of="physical" />
+                {m.physical()}
+              </SelectItem>
+              <SelectItem value="digital">
+                <OptionIcon of="digital" />
+                {m.digital()}
+              </SelectItem>
+              <SelectItem value="gift_card">
+                <OptionIcon of="gift_card" />
+                {m.gift_card()}
+              </SelectItem>
             </SelectContent>
           </Select>
           {values.fulfillmentType === "gift_card" ? (

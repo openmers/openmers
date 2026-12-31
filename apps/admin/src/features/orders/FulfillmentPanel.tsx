@@ -21,6 +21,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Pencil } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
 import { FulfillmentBadge } from "../../components/OrderBadges"
@@ -144,6 +145,7 @@ export function FulfillmentPanel({
                         variant="secondary"
                         onClick={() => setEditing(item)}
                       >
+                        <Pencil aria-hidden />
                         {m.edit_tracking()}
                       </Button>
                     ) : null}

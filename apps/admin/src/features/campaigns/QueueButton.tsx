@@ -13,6 +13,7 @@ import {
   Label,
   toast,
 } from "@openmers/ui"
+import { Send } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -68,6 +69,7 @@ export function QueueButton({ campaign, disabled }: { campaign: Campaign; disabl
           setOpen(true)
         }}
       >
+        <Send aria-hidden />
         {m.send()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>

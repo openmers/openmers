@@ -1,4 +1,5 @@
 import { Button, Hint, Input, Label, Tabs, TabsContent, TabsList, TabsTrigger } from "@openmers/ui"
+import { Eye, Pencil } from "@openmers/ui/icons"
 import { useState } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { RichTextEditor } from "../../components/RichTextEditor"
@@ -81,6 +82,7 @@ export function PageTranslationFields({
                   variant="secondary"
                   onClick={() => setPreview((current) => !current)}
                 >
+                  {preview ? <Pencil aria-hidden /> : <Eye aria-hidden />}
                   {preview ? m.edit() : m.preview()}
                 </Button>
               </div>

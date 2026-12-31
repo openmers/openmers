@@ -14,6 +14,7 @@ import {
   Textarea,
   toast,
 } from "@openmers/ui"
+import { Pencil } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { UploadButton } from "../../components/UploadButton"
@@ -30,6 +31,7 @@ export function MediaDetails({ file }: { file: MediaRow }) {
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
         <Button size="small" variant="secondary" aria-label={m.edit_3({ id: file.id })}>
+          <Pencil aria-hidden />
           {m.edit()}
         </Button>
       </DrawerTrigger>

@@ -1,4 +1,5 @@
 import { Button, Hint, Input, Label, Text } from "@openmers/ui"
+import { Plus, Trash2 } from "@openmers/ui/icons"
 import { MoneyField } from "../../components/ScaledInput"
 import { m } from "../../paraglide/messages.js"
 import {
@@ -70,6 +71,7 @@ function TierRows({
               aria-label={m.remove_tier({ index: index + 1 })}
               onClick={() => onChange(rows.filter((_, at) => at !== index))}
             >
+              <Trash2 aria-hidden />
               {m.remove_2()}
             </Button>
           )}
@@ -83,6 +85,7 @@ function TierRows({
           className="w-fit"
           onClick={() => onChange([...rows, emptyTier()])}
         >
+          <Plus aria-hidden />
           {m.add_tier()}
         </Button>
       )}

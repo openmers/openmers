@@ -1,4 +1,5 @@
 import { Button, prompt, toast } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -33,6 +34,7 @@ export function DeleteLocation({ location }: { location: { publicId: string; nam
         if (ok) remove.mutate()
       }}
     >
+      <Trash2 aria-hidden />
       {m.delete()}
     </Button>
   )

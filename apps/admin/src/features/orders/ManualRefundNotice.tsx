@@ -11,6 +11,7 @@ import {
   FocusModalTitle,
   toast,
 } from "@openmers/ui"
+import { Undo2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -68,6 +69,7 @@ export function ManualRefundNotice({
       {canWrite ? (
         <div>
           <Button type="button" size="small" onClick={() => setOpen(true)}>
+            <Undo2 aria-hidden />
             {m.record_refund()}
           </Button>
         </div>
@@ -89,6 +91,7 @@ export function ManualRefundNotice({
               </Button>
             </FocusModalClose>
             <Button type="button" isLoading={record.isPending} onClick={() => record.mutate()}>
+              <Undo2 aria-hidden />
               {m.record_refund()}
             </Button>
           </FocusModalFooter>

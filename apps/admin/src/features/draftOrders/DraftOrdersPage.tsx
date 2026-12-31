@@ -10,7 +10,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
-import { ScrollText } from "@openmers/ui/icons"
+import { Plus, ScrollText } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -74,6 +74,7 @@ export function DraftOrdersPage() {
       to="/orders/drafts/new"
       className={buttonVariants({ size: "small", variant: "secondary" })}
     >
+      <Plus aria-hidden />
       {m.new_draft_order()}
     </Link>
   ) : null

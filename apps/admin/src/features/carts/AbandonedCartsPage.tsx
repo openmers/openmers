@@ -11,7 +11,7 @@ import {
   toast,
   useDataTable,
 } from "@openmers/ui"
-import { ShoppingCart } from "@openmers/ui/icons"
+import { Send, ShoppingCart } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -86,6 +86,7 @@ function RemindButton({ cart }: { cart: Row }) {
       isLoading={remind.isPending}
       onClick={() => remind.mutate()}
     >
+      <Send aria-hidden />
       {m.send_reminder()}
     </Button>
   )

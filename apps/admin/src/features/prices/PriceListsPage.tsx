@@ -1,5 +1,5 @@
 import { Alert, buttonVariants, SkeletonCard, StatusBadge } from "@openmers/ui"
-import { BadgeDollarSign } from "@openmers/ui/icons"
+import { BadgeDollarSign, Plus } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -22,6 +22,7 @@ export function PriceListsPage() {
       to="/settings/prices/new"
       className={buttonVariants({ size: "small", variant: "secondary" })}
     >
+      <Plus aria-hidden />
       {m.create_price_list()}
     </Link>
   ) : null

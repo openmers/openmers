@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
+import { Plus, Trash2 } from "@openmers/ui/icons"
 import { ScaledInput } from "../../components/ScaledInput"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { m } from "../../paraglide/messages.js"
@@ -131,6 +132,7 @@ export function RuleConditions({
               aria-label={m.remove_condition({ index: index + 1 })}
               onClick={() => onChange(conditions.filter((_, at) => at !== index))}
             >
+              <Trash2 aria-hidden />
               {m.remove_2()}
             </Button>
           </div>
@@ -144,6 +146,7 @@ export function RuleConditions({
           className="self-start"
           onClick={() => onChange([...conditions, { field: "tag", op: "is", value: "" }])}
         >
+          <Plus aria-hidden />
           {m.add_condition()}
         </Button>
       )}

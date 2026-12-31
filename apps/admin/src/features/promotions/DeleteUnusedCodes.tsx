@@ -10,6 +10,7 @@ import {
   PromptTitle,
   toast,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -32,6 +33,7 @@ export function DeleteUnusedCodes({ publicId, unused }: { publicId: string; unus
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={() => setOpen(true)}>
+        <Trash2 aria-hidden />
         {m.delete_unused_codes()}
       </Button>
       <Prompt variant="danger" open={open} onOpenChange={setOpen}>

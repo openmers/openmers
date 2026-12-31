@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
   toast,
 } from "@openmers/ui"
+import { KeyRound, LogOut, Mail, ShieldCheck } from "@openmers/ui/icons"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -53,16 +54,22 @@ export function UserMenu() {
           <DropdownMenuLabel>{data?.admin.email}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setChangingEmail(true)}>
+            <Mail aria-hidden />
             {m.change_e_mail()}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setChangingPassword(true)}>
+            <KeyRound aria-hidden />
             {m.change_password()}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setTwoStep(true)}>
+            <ShieldCheck aria-hidden />
             {m.two_step_sign_in()}
           </DropdownMenuItem>
           <LanguageMenu />
-          <DropdownMenuItem onSelect={logout}>{m.log_out()}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={logout}>
+            <LogOut aria-hidden />
+            {m.log_out()}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <ChangeEmailDialog open={changingEmail} onOpenChange={setChangingEmail} />

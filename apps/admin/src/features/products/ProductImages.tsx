@@ -15,7 +15,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
-import { ArrowLeft } from "@openmers/ui/icons"
+import { ArrowLeft, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { MediaPicker } from "../../components/MediaPicker"
@@ -173,6 +173,7 @@ export function ProductImages({
                     disabled={save.isPending}
                     onClick={() => set(ids.filter((id) => id !== item.id))}
                   >
+                    <Trash2 aria-hidden />
                     {m.remove_2()}
                   </Button>
                 </div>

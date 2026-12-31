@@ -1,4 +1,5 @@
 import { Button, Text, Textarea, toast } from "@openmers/ui"
+import { MessageCircle, Pencil, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -49,6 +50,7 @@ export function ReviewReplyControl({ reviewId, reply }: Props) {
             setOpen((value) => !value)
           }}
         >
+          {reply ? <Pencil aria-hidden /> : <MessageCircle aria-hidden />}
           {reply ? m.edit_reply() : m.reply()}
         </Button>
         {reply ? (
@@ -60,6 +62,7 @@ export function ReviewReplyControl({ reviewId, reply }: Props) {
             disabled={save.isPending}
             onClick={() => save.mutate("")}
           >
+            <Trash2 aria-hidden />
             {m.remove_reply()}
           </Button>
         ) : null}

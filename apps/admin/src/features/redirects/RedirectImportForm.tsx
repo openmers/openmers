@@ -1,4 +1,5 @@
 import { Button, Container, Label, Textarea } from "@openmers/ui"
+import { Upload } from "@openmers/ui/icons"
 import { SettingsSection } from "../../components/SettingsPage"
 import { m } from "../../paraglide/messages.js"
 import { parseImport } from "./redirectsForm"
@@ -39,6 +40,7 @@ export function RedirectImportForm({
               disabled={!hasItems}
               onClick={onSubmit}
             >
+              <Upload aria-hidden />
               {m.import()}
             </Button>
           </div>

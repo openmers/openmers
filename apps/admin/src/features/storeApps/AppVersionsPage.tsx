@@ -1,4 +1,5 @@
 import { Alert, Button, Container, SkeletonCard, Text, toast } from "@openmers/ui"
+import { Undo2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
@@ -52,6 +53,7 @@ export function AppVersionsPage({ appKey }: { appKey: string }) {
                     disabled={restore.isPending}
                     onClick={() => restore.mutate(number)}
                   >
+                    <Undo2 aria-hidden />
                     {m.go_back_to_this()}
                   </Button>
                 )}

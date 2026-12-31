@@ -1,4 +1,5 @@
 import { Button, buttonVariants } from "@openmers/ui"
+import { Pencil, Trash2 } from "@openmers/ui/icons"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { m } from "../../paraglide/messages.js"
@@ -18,12 +19,14 @@ export function PriceListActions({ list }: { list: PriceList }) {
         params={{ priceListId: list.publicId }}
         className={buttonVariants({ size: "small", variant: "secondary" })}
       >
+        <Pencil aria-hidden />
         {m.edit()}
       </Link>
       {list.type === "base" ? null : (
         <>
           <DuplicatePriceListButton publicId={list.publicId} />
           <Button type="button" size="small" variant="danger" onClick={() => setDeleting(true)}>
+            <Trash2 aria-hidden />
             {m.delete()}
           </Button>
         </>

@@ -20,6 +20,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import { ListViews } from "../../components/ListViews"
+import { OptionIcon } from "../../components/OptionIcon"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -129,9 +130,13 @@ export function OrdersPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
+              <SelectItem value={ALL}>
+                <OptionIcon of="all" />
+                {m.all_statuses()}
+              </SelectItem>
               {STATES.map((value) => (
                 <SelectItem key={value} value={value}>
+                  <OptionIcon of={value} />
                   {statusLabel(value)}
                 </SelectItem>
               ))}

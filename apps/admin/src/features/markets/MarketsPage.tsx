@@ -1,5 +1,5 @@
 import { Alert, Badge, buttonVariants, SkeletonCard, Switch, toast } from "@openmers/ui"
-import { Globe } from "@openmers/ui/icons"
+import { Globe, Plus } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -42,6 +42,7 @@ export function MarketsPage({ market: opened }: { market?: string }) {
 
   const create = canWrite ? (
     <Link {...linkTo("new")} className={buttonVariants({ size: "small", variant: "secondary" })}>
+      <Plus aria-hidden />
       {m.new_market()}
     </Link>
   ) : null

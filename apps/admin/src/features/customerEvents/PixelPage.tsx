@@ -1,5 +1,6 @@
 import type { CustomerEvents, Pixel } from "@openmers/contract"
 import { Button } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { SettingsForm } from "../../components/SettingsForm"
@@ -47,6 +48,7 @@ export function PixelPage({ events, saved, kind = "custom", canWrite }: Props) {
       extra={
         saved ? (
           <Button type="button" variant="danger" onClick={() => store(others)}>
+            <Trash2 aria-hidden />
             {m.remove_2()}
           </Button>
         ) : null

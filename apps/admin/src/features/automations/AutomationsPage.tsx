@@ -12,7 +12,7 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
-import { Zap } from "@openmers/ui/icons"
+import { Plus, Zap } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -35,6 +35,7 @@ export function AutomationsPage() {
   const items = query.data?.items ?? []
   const create = can("customers:write") ? (
     <Link to="/automations/new" className={buttonVariants({ size: "small" })}>
+      <Plus aria-hidden />
       {m.aut_new()}
     </Link>
   ) : null

@@ -1,5 +1,5 @@
 import { Alert, Badge, buttonVariants, Container, SkeletonCard, StatusBadge } from "@openmers/ui"
-import { Warehouse } from "@openmers/ui/icons"
+import { Plus, Upload, Warehouse } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -37,9 +37,11 @@ export function StockLocationsPage({ location: opened }: { location?: string }) 
         to="/settings/stock/import"
         className={buttonVariants({ size: "small", variant: "secondary" })}
       >
+        <Upload aria-hidden />
         {m.import_stock_csv()}
       </Link>
       <Link {...linkTo("new")} className={buttonVariants({ size: "small", variant: "secondary" })}>
+        <Plus aria-hidden />
         {m.create_location()}
       </Link>
     </>

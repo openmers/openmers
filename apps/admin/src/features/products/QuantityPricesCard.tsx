@@ -13,6 +13,7 @@ import {
   SelectValue,
   toast,
 } from "@openmers/ui"
+import { Plus, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -161,6 +162,7 @@ function Tiers({
               size="small"
               onClick={() => setRows((now) => now.filter((item) => item.id !== row.id))}
             >
+              <Trash2 aria-hidden />
               {m.remove_2()}
             </Button>
           ) : null}
@@ -176,6 +178,7 @@ function Tiers({
               setRows((now) => [...now, { id: crypto.randomUUID(), from: "", price: "" }])
             }
           >
+            <Plus aria-hidden />
             {m.add_quantity_price()}
           </Button>
           {rows.length > 0 || stored.length > 0 ? (

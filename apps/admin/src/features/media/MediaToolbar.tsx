@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { OptionIcon } from "../../components/OptionIcon"
 import { UploadButton } from "../../components/UploadButton"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
@@ -56,9 +57,13 @@ export function MediaToolbar({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>{m.all_types()}</SelectItem>
+          <SelectItem value={ALL}>
+            <OptionIcon of="all" />
+            {m.all_types()}
+          </SelectItem>
           {KINDS.map((kind) => (
             <SelectItem key={kind.value} value={kind.value}>
+              <OptionIcon of={kind.value} />
               {kind.label}
             </SelectItem>
           ))}

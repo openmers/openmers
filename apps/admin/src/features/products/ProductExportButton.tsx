@@ -1,4 +1,5 @@
 import { Button } from "@openmers/ui"
+import { Download } from "@openmers/ui/icons"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { useCsvExport } from "../reports/useCsvExport"
@@ -17,6 +18,7 @@ export function ProductExportButton() {
       isLoading={start.isPending}
       onClick={() => start.mutate({ kind: "products" })}
     >
+      <Download aria-hidden />
       {m.export_csv()}
     </Button>
   )

@@ -1,5 +1,5 @@
 import { Alert, buttonVariants, Heading, SkeletonCard, StatusBadge, Text } from "@openmers/ui"
-import { CreditCard } from "@openmers/ui/icons"
+import { CreditCard, Plus } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { CursorPager } from "../../components/CursorPager"
@@ -28,6 +28,7 @@ export function PaymentMethodsPage() {
   })
   const create = can("settings:write") ? (
     <Link to="/settings/payments/new" className={buttonVariants({ size: "small" })}>
+      <Plus aria-hidden />
       {m.new_payment_method()}
     </Link>
   ) : null

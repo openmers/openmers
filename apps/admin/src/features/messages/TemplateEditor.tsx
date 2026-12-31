@@ -1,4 +1,5 @@
 import { Alert, Button, Container, prompt, SkeletonPage, toast } from "@openmers/ui"
+import { Copy, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
@@ -127,6 +128,7 @@ function Editor({ template, start }: { template: MessageTemplate | null; start: 
                   isLoading={remove.isPending}
                   onClick={() => void askRemove(template)}
                 >
+                  <Trash2 aria-hidden />
                   {m.delete()}
                 </Button>
                 <Button
@@ -136,6 +138,7 @@ function Editor({ template, start }: { template: MessageTemplate | null; start: 
                   isLoading={duplicate.isPending}
                   onClick={() => duplicate.mutate(template.id)}
                 >
+                  <Copy aria-hidden />
                   {m.duplicate()}
                 </Button>
               </>

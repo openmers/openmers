@@ -10,6 +10,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { RemoveButton } from "../../components/RemoveButton"
 import { m } from "../../paraglide/messages.js"
 import { VariantSearchPicker } from "../prices/VariantSearchPicker"
@@ -68,6 +69,7 @@ export function DraftLines({
             ])
           }
         >
+          <Plus aria-hidden />
           {m.add_an_item_not_in_the_catalog()}
         </Button>
       </div>

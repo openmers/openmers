@@ -12,6 +12,7 @@ import {
   PopoverTrigger,
   Text,
 } from "@openmers/ui"
+import { Eye, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../lib/api"
@@ -85,6 +86,7 @@ export function ListViews<TData extends DataTableRowData>({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button type="button" size="small" variant="secondary">
+          <Eye aria-hidden />
           {m.view()}
         </Button>
       </PopoverTrigger>
@@ -117,6 +119,7 @@ export function ListViews<TData extends DataTableRowData>({
               disabled={remove.isPending}
               onClick={() => remove.mutate(view.id)}
             >
+              <Trash2 aria-hidden />
               {m.delete()}
             </Button>
           </div>

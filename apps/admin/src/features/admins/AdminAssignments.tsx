@@ -10,6 +10,7 @@ import {
   TableRow,
   toast,
 } from "@openmers/ui"
+import { Plus, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -110,6 +111,7 @@ export function AdminAssignments({
                     aria-label={m.remove_3({ roleCode: assignment.roleCode })}
                     onClick={() => remove.mutate(assignment)}
                   >
+                    <Trash2 aria-hidden />
                     {m.remove_2()}
                   </Button>
                 </TableCell>
@@ -141,6 +143,7 @@ export function AdminAssignments({
               isLoading={add.isPending}
               onClick={assign}
             >
+              <Plus aria-hidden />
               {m.add_assignment()}
             </Button>
           </div>

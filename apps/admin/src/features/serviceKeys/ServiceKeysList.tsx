@@ -1,4 +1,5 @@
 import { Alert, Button, Container, prompt, Text, toast } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { SettingsSection } from "../../components/SettingsPage"
@@ -80,6 +81,7 @@ function KeyRow({ item }: { item: ServiceKey }) {
             if (ok) remove.mutate()
           }}
         >
+          <Trash2 aria-hidden />
           {m.delete()}
         </Button>
       </div>

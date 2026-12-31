@@ -1,4 +1,5 @@
 import { Badge, Button, Container, Heading, Input, Text, toast } from "@openmers/ui"
+import { Plus, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -61,6 +62,7 @@ export function CustomerTags({
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(tag)}
               >
+                <Trash2 aria-hidden />
                 {m.remove_2()}
               </Button>
             ) : null}
@@ -82,6 +84,7 @@ export function CustomerTags({
             disabled={add.isPending || draft.trim().length === 0}
             onClick={() => add.mutate()}
           >
+            <Plus aria-hidden />
             {m.add_tag()}
           </Button>
         </div>

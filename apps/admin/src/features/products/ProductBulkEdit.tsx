@@ -17,6 +17,7 @@ import {
   SelectValue,
   toast,
 } from "@openmers/ui"
+import { Pencil } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
@@ -93,6 +94,7 @@ export function ProductBulkEdit({
           setOpen(true)
         }}
       >
+        <Pencil aria-hidden />
         {m.edit_5({ detail: items.length > 0 ? ` (${items.length})` : "" })}
       </Button>
       <FocusModalContent>

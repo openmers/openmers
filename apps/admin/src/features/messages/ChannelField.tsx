@@ -10,6 +10,7 @@ import {
 import { Mail, MessageCircle, MessageSquareText } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { useId } from "react"
+import { OptionIcon } from "../../components/OptionIcon"
 import { m } from "../../paraglide/messages.js"
 import type { SavedContent } from "./ContentFields"
 import { useStarts } from "./starts"
@@ -44,11 +45,16 @@ export function ChannelField({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="email">{m.wa_by_email()}</SelectItem>
+          <SelectItem value="email">
+            <OptionIcon of="email" />
+            {m.wa_by_email()}
+          </SelectItem>
           <SelectItem value="whatsapp" disabled={!whatsapp}>
+            <OptionIcon of="whatsapp" />
             WhatsApp
           </SelectItem>
           <SelectItem value="sms" disabled={!sms}>
+            <OptionIcon of="sms" />
             SMS
           </SelectItem>
         </SelectContent>

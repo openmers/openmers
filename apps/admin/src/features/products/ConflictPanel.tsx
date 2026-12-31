@@ -8,6 +8,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
+import { RefreshCw } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import { diffFields } from "./productConflict"
 import type { ProductFormValues } from "./productFormState"
@@ -50,6 +51,7 @@ export function ConflictPanel({
       </Table>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onReload}>
+          <RefreshCw aria-hidden />
           {m.reload()}
         </Button>
         <Button type="button" variant="danger" isLoading={pending} onClick={onOverwrite}>

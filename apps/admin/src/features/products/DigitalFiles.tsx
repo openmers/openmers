@@ -22,6 +22,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Trash2, Upload } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -126,6 +127,7 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
                       size="small"
                       onClick={() => setRemoveId(item.mediaId)}
                     >
+                      <Trash2 aria-hidden />
                       {m.remove_2()}
                     </Button>
                   ) : null}
@@ -160,6 +162,7 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
             />
           </div>
           <Button isLoading={upload.isPending} onClick={submit}>
+            <Upload aria-hidden />
             {m.upload_and_attach()}
           </Button>
         </div>

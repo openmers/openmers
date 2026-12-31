@@ -11,7 +11,7 @@ import {
   StatusBadge,
   useDataTable,
 } from "@openmers/ui"
-import { Layers } from "@openmers/ui/icons"
+import { Layers, Plus } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -73,6 +73,7 @@ export function ContentEntriesTable({ type, canWrite }: { type: ContentType; can
   const empty = query.data?.items.length === 0
   const create = canWrite ? (
     <Button size="small" variant="secondary" onClick={() => setEditing("new")}>
+      <Plus aria-hidden />
       {m.new_entry()}
     </Button>
   ) : null

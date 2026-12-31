@@ -1,5 +1,5 @@
 import { Alert, Badge, buttonVariants, SkeletonCard } from "@openmers/ui"
-import { ShieldCheck } from "@openmers/ui/icons"
+import { Plus, ShieldCheck } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -19,6 +19,7 @@ export function RolesPage() {
       to="/settings/roles/new"
       className={buttonVariants({ size: "small", variant: "secondary" })}
     >
+      <Plus aria-hidden />
       {m.new_role()}
     </Link>
   ) : null

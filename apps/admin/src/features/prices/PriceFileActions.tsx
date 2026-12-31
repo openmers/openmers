@@ -1,4 +1,5 @@
 import { Button, buttonVariants, toast } from "@openmers/ui"
+import { Download, Upload } from "@openmers/ui/icons"
 import { useMutation } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { toApiError } from "../../lib/apiError"
@@ -21,6 +22,7 @@ export function PriceFileActions({ list, canWrite }: { list: PriceList; canWrite
         isLoading={save.isPending}
         onClick={() => save.mutate()}
       >
+        <Download aria-hidden />
         {m.export()}
       </Button>
       {canWrite ? (
@@ -29,6 +31,7 @@ export function PriceFileActions({ list, canWrite }: { list: PriceList; canWrite
           params={{ priceListId: list.publicId }}
           className={buttonVariants({ size: "small", variant: "secondary" })}
         >
+          <Upload aria-hidden />
           {m.import()}
         </Link>
       ) : null}

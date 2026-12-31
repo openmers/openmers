@@ -11,6 +11,7 @@ import {
   FocusModalTitle,
   toast,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { RpcError, rpc } from "../../lib/api"
@@ -62,6 +63,7 @@ export function FacetValueDelete({
           setOpen(true)
         }}
       >
+        <Trash2 aria-hidden />
         {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
@@ -91,6 +93,7 @@ export function FacetValueDelete({
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
+              <Trash2 aria-hidden />
               {m.delete()}
             </Button>
           </FocusModalFooter>

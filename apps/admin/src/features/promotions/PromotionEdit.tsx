@@ -1,4 +1,5 @@
 import { Alert, Button, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
+import { Pencil, RefreshCw } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -123,6 +124,7 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
                   setKind("custom")
                 }}
               >
+                <Pencil aria-hidden />
                 {m.edit_as_rules()}
               </Button>
             )}
@@ -135,6 +137,7 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
         <Container className="flex flex-wrap items-center gap-3">
           <Alert variant="warning">{m.someone_else_saved_this_promotion_while_you_were()}</Alert>
           <Button type="button" variant="secondary" onClick={() => void reload()}>
+            <RefreshCw aria-hidden />
             {m.reload()}
           </Button>
         </Container>

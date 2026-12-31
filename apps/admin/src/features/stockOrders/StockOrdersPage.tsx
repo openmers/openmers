@@ -10,7 +10,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
-import { Truck } from "@openmers/ui/icons"
+import { Plus, Truck } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -79,6 +79,7 @@ export function StockOrdersPage({ kind }: { kind: StockOrderKind }) {
       search={{ kind }}
       className={buttonVariants({ size: "small", variant: "secondary" })}
     >
+      <Plus aria-hidden />
       {m.new_2({ one: text.one })}
     </Link>
   ) : null

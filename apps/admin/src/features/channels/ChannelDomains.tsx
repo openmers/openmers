@@ -14,6 +14,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Plus, Star, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { SettingsSection } from "../../components/SettingsPage"
@@ -87,6 +88,7 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
                           disabled={write.isPending}
                           onClick={() => write.mutate({ action: "setPrimary", domain: d.domain })}
                         >
+                          <Star aria-hidden />
                           {m.make_primary()}
                         </Button>
                       )}
@@ -97,6 +99,7 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
                         disabled={write.isPending}
                         onClick={() => write.mutate({ action: "remove", domain: d.domain })}
                       >
+                        <Trash2 aria-hidden />
                         {m.remove_2()}
                       </Button>
                     </TableCell>
@@ -118,6 +121,7 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
               />
             </div>
             <Button type="submit" variant="secondary" isLoading={write.isPending}>
+              <Plus aria-hidden />
               {m.add_domain()}
             </Button>
           </form>

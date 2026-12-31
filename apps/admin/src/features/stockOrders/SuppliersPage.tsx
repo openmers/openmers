@@ -15,6 +15,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Pencil, Plus, Trash2 } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -52,6 +53,7 @@ export function SuppliersPage() {
         <Heading level="h2">{m.suppliers()}</Heading>
         {canWrite ? (
           <Button size="small" variant="secondary" onClick={() => setEditing(null)}>
+            <Plus aria-hidden />
             {m.new_supplier()}
           </Button>
         ) : null}
@@ -92,6 +94,7 @@ export function SuppliersPage() {
                   <TableCell>
                     <div className="flex justify-end gap-2">
                       <Button size="small" variant="secondary" onClick={() => setEditing(item)}>
+                        <Pencil aria-hidden />
                         {m.edit()}
                       </Button>
                       <Button
@@ -107,6 +110,7 @@ export function SuppliersPage() {
                           if (ok) remove.mutate(item)
                         }}
                       >
+                        <Trash2 aria-hidden />
                         {m.delete()}
                       </Button>
                     </div>

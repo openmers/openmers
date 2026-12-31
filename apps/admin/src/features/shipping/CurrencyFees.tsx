@@ -8,6 +8,7 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { currencyLabel } from "../../lib/currencies"
 import { m } from "../../paraglide/messages.js"
 import { CalculatorFields } from "./CalculatorFields"
@@ -59,6 +60,7 @@ export function CurrencyFees({
                 aria-label={m.remove_fees({ currency })}
                 onClick={() => remove(currency)}
               >
+                <Trash2 aria-hidden />
                 {m.remove_2()}
               </Button>
             )}

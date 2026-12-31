@@ -13,6 +13,7 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -81,6 +82,7 @@ export function CampaignsPage() {
             to="/campaigns/new"
             className={buttonVariants({ size: "small", variant: "secondary" })}
           >
+            <Plus aria-hidden />
             {m.new_campaign()}
           </Link>
         ) : null}

@@ -12,6 +12,7 @@ import {
   Switch,
   Text,
 } from "@openmers/ui"
+import { Plus, Trash2 } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import {
   emptyPersonalizationField,
@@ -71,6 +72,7 @@ function FieldRow({
           {m.field_2({ index: index + 1 })}
         </Text>
         <Button type="button" variant="transparent" size="small" onClick={onRemove}>
+          <Trash2 aria-hidden />
           {m.remove_field()}
         </Button>
       </div>
@@ -215,6 +217,7 @@ export function PersonalizationFields({
               onClick={addField}
               disabled={value.fields.length >= 10}
             >
+              <Plus aria-hidden />
               {m.add_field()}
             </Button>
           </div>

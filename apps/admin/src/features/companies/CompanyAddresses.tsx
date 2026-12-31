@@ -18,6 +18,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Pencil, Plus, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -72,6 +73,7 @@ export function CompanyAddresses({
             className="ms-auto"
             onClick={() => setEditing("new")}
           >
+            <Plus aria-hidden />
             {m.add_address()}
           </Button>
         ) : null}
@@ -107,6 +109,7 @@ export function CompanyAddresses({
                         variant="secondary"
                         onClick={() => setEditing(address)}
                       >
+                        <Pencil aria-hidden />
                         {m.edit()}
                       </Button>
                       <Button
@@ -115,6 +118,7 @@ export function CompanyAddresses({
                         variant="danger"
                         onClick={() => setRemoving(address)}
                       >
+                        <Trash2 aria-hidden />
                         {m.remove_2()}
                       </Button>
                     </div>
@@ -161,6 +165,7 @@ export function CompanyAddresses({
               isLoading={remove.isPending}
               onClick={() => removing && remove.mutate(removing.id)}
             >
+              <Trash2 aria-hidden />
               {m.remove_2()}
             </Button>
           </FocusModalFooter>

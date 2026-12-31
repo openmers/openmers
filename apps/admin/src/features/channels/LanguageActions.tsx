@@ -7,6 +7,7 @@ import {
   DropdownMenuTrigger,
   prompt,
 } from "@openmers/ui"
+import { Languages, Star, Trash2 } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { languageName } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
@@ -57,6 +58,7 @@ export function LanguageActions({
         search={{ lang: code }}
         className={buttonVariants({ size: "small", variant: "secondary" })}
       >
+        <Languages aria-hidden />
         {m.translate()}
       </Link>
       {canWrite ? (
@@ -85,9 +87,13 @@ export function LanguageActions({
               {published ? m.unpublish() : m.publish()}
             </DropdownMenuItem>
             <DropdownMenuItem disabled={!published} onSelect={() => void makeDefault()}>
+              <Star aria-hidden />
               {m.make_default()}
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => void remove()}>{m.remove_2()}</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void remove()}>
+              <Trash2 aria-hidden />
+              {m.remove_2()}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}

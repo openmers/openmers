@@ -14,6 +14,7 @@ import {
   Textarea,
   toast,
 } from "@openmers/ui"
+import { Eye, Upload } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -74,6 +75,7 @@ export function CustomerImportButton() {
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={() => setOpen(true)}>
+        <Upload aria-hidden />
         {m.import_csv()}
       </Button>
       <FocusModal
@@ -130,6 +132,7 @@ export function CustomerImportButton() {
               disabled={run.isPending || text.trim() === ""}
               onClick={() => run.mutate(true)}
             >
+              <Eye aria-hidden />
               {m.preview()}
             </Button>
             <Button
@@ -138,6 +141,7 @@ export function CustomerImportButton() {
               disabled={run.isPending || !ready}
               onClick={() => run.mutate(false)}
             >
+              <Upload aria-hidden />
               {m.import()}
             </Button>
           </FocusModalFooter>

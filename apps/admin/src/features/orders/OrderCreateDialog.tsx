@@ -19,6 +19,7 @@ import {
   Textarea,
   toast,
 } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useId, useState } from "react"
@@ -127,6 +128,7 @@ export function OrderCreateDialog({ forCustomer = null }: { forCustomer?: Picked
   return (
     <>
       <Button type="button" variant="secondary" size="small" onClick={() => setOpen(true)}>
+        <Plus aria-hidden />
         {m.new_order()}
       </Button>
       <FocusModal
@@ -234,6 +236,7 @@ export function OrderCreateDialog({ forCustomer = null }: { forCustomer?: Picked
                 </Button>
               </FocusModalClose>
               <Button type="submit" isLoading={busy} disabled={!ready}>
+                <Plus aria-hidden />
                 {m.create_order()}
               </Button>
             </FocusModalFooter>

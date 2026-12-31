@@ -1,4 +1,5 @@
 import { Button, buttonVariants, Input, StatusBadge, Text, toast } from "@openmers/ui"
+import { Pencil, Plus } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -64,6 +65,7 @@ export function FilterPageRow({ item, parent, languages, canCreate }: Props) {
               aria-label={m.edit_name({ name: item.page.name })}
               className={buttonVariants({ size: "small", variant: "secondary" })}
             >
+              <Pencil aria-hidden />
               {m.edit()}
             </Link>
           </>
@@ -89,6 +91,7 @@ export function FilterPageRow({ item, parent, languages, canCreate }: Props) {
                   onChange={(event) => setName(event.target.value)}
                 />
                 <Button type="submit" size="small" variant="secondary" isLoading={create.isPending}>
+                  <Plus aria-hidden />
                   {m.create_page()}
                 </Button>
               </form>

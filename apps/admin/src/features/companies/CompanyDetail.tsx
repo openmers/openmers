@@ -1,4 +1,5 @@
 import { Alert, Button, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
+import { Check, RefreshCw, X } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -136,6 +137,7 @@ function EditCompany({ company }: { company: Detail }) {
                   disabled={decision.isPending}
                   onClick={() => decision.mutate("approved")}
                 >
+                  <Check aria-hidden />
                   {m.approve()}
                 </Button>
                 <Button
@@ -146,6 +148,7 @@ function EditCompany({ company }: { company: Detail }) {
                   disabled={decision.isPending}
                   onClick={() => decision.mutate("suspended")}
                 >
+                  <X aria-hidden />
                   {m.reject()}
                 </Button>
               </div>
@@ -166,6 +169,7 @@ function EditCompany({ company }: { company: Detail }) {
             <Container className="flex flex-wrap items-center gap-3">
               <Alert variant="warning">{m.someone_else_saved_this_company_while_you_were()}</Alert>
               <Button type="button" variant="secondary" onClick={() => void reload()}>
+                <RefreshCw aria-hidden />
                 {m.reload()}
               </Button>
             </Container>

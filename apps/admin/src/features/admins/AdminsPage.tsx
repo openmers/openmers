@@ -1,5 +1,5 @@
 import { Alert, Badge, buttonVariants, SkeletonCard, StatusBadge } from "@openmers/ui"
-import { UserCog } from "@openmers/ui/icons"
+import { UserCog, UserPlus } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -28,6 +28,7 @@ export function AdminsPage() {
             to="/settings/admins/invite"
             className={buttonVariants({ size: "small", variant: "secondary" })}
           >
+            <UserPlus aria-hidden />
             {m.invite_admin()}
           </Link>
         ) : null

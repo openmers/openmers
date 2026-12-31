@@ -1,4 +1,5 @@
 import { Alert, Button, Container, Hint, Input, Label, SkeletonCard, toast } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { SettingsPage } from "../../components/SettingsPage"
@@ -114,6 +115,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
                   variant="secondary"
                   onClick={() => setItems((current) => [...current, newDraftItem()])}
                 >
+                  <Plus aria-hidden />
                   {m.add_item()}
                 </Button>
               ) : null}

@@ -6,6 +6,7 @@ import {
   DropdownMenuTrigger,
   toast,
 } from "@openmers/ui"
+import { Clock, Copy, ExternalLink } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -71,17 +72,21 @@ export function OrderMoreActions({ order }: { order: Order }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => duplicate.mutate()}>
+            <Copy aria-hidden />
             {m.duplicate_as_a_draft()}
           </DropdownMenuItem>
           {canHold ? (
             <DropdownMenuItem onSelect={() => setHolding(true)}>
+              <Clock aria-hidden />
               {m.put_shipping_on_hold()}
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem onSelect={() => page.mutate("open")}>
+            <ExternalLink aria-hidden />
             {m.open_the_customers_page()}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => page.mutate("copy")}>
+            <Copy aria-hidden />
             {m.copy_link_to_the_customers_page()}
           </DropdownMenuItem>
         </DropdownMenuContent>

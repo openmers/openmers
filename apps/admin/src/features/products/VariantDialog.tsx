@@ -1,4 +1,5 @@
 import { Button, FocusModal } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useState } from "react"
 import { m } from "../../paraglide/messages.js"
 import { VariantForm } from "./VariantForm"
@@ -18,6 +19,7 @@ export function VariantDialog({
   return (
     <>
       <Button size="small" disabled={disabled} onClick={() => setOpen(true)}>
+        <Plus aria-hidden />
         {m.add_variant()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>

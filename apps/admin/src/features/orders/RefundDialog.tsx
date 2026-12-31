@@ -14,6 +14,7 @@ import {
   Label,
   toast,
 } from "@openmers/ui"
+import { Undo2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
@@ -126,6 +127,7 @@ export function RefundDialog({
             </Button>
           </FocusModalClose>
           <Button type="submit" form="refund-form" isLoading={refund.isPending}>
+            <Undo2 aria-hidden />
             {m.refund_2()}
           </Button>
         </FocusModalFooter>

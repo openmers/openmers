@@ -1,4 +1,5 @@
 import { Button, Hint, Input, Popover, PopoverContent, PopoverTrigger } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useState } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { LANGUAGE_CODES } from "../../lib/languageCodes"
@@ -38,6 +39,7 @@ export function AddLanguage({
     <Popover open={open} onOpenChange={change}>
       <PopoverTrigger asChild>
         <Button type="button" size="small" isLoading={isLoading}>
+          <Plus aria-hidden />
           {m.add_language()}
         </Button>
       </PopoverTrigger>

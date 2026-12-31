@@ -12,7 +12,7 @@ import {
   Text,
   useDataTable,
 } from "@openmers/ui"
-import { Layers } from "@openmers/ui/icons"
+import { Layers, Plus } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -107,6 +107,7 @@ export function CollectionsPage() {
   const empty = query.data?.items.length === 0
   const create = can("products:write") ? (
     <Link to="/collections/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
+      <Plus aria-hidden />
       {m.new_collection()}
     </Link>
   ) : null

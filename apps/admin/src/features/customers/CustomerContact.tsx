@@ -1,4 +1,5 @@
 import { Alert, Button, Container, Heading, SkeletonCard, Text } from "@openmers/ui"
+import { Pencil } from "@openmers/ui/icons"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -41,6 +42,7 @@ export function CustomerContact({ id, readOnly }: { id: string; readOnly: boolea
           <Heading level="h3">{m.contact()}</Heading>
           {canWrite ? (
             <Button size="small" variant="secondary" onClick={() => setEditing(true)}>
+              <Pencil aria-hidden />
               {m.edit()}
             </Button>
           ) : null}

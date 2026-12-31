@@ -13,6 +13,7 @@ import {
   Label,
   toast,
 } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
@@ -88,6 +89,7 @@ export function CustomerCreateDialog() {
   return (
     <>
       <Button variant="secondary" size="small" onClick={() => setOpen(true)}>
+        <Plus aria-hidden />
         {m.new_customer()}
       </Button>
       <FocusModal
@@ -140,6 +142,7 @@ export function CustomerCreateDialog() {
                 </Button>
               </FocusModalClose>
               <Button type="submit" isLoading={create.isPending}>
+                <Plus aria-hidden />
                 {m.create_customer()}
               </Button>
             </FocusModalFooter>

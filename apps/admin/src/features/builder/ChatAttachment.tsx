@@ -1,4 +1,5 @@
 import { Alert, Badge, Button, Text } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { type RefObject, useRef, useState } from "react"
 import { m } from "../../paraglide/messages.js"
 
@@ -61,6 +62,7 @@ export function CsvAttachmentBar({
             aria-label={m.remove_attachment()}
             onClick={onRemove}
           >
+            <Trash2 aria-hidden />
             {m.remove_2()}
           </Button>
         </div>

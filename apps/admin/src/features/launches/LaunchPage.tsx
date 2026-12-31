@@ -1,4 +1,5 @@
 import { Alert, Button, prompt, SkeletonCard, SkeletonPage, toast } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -117,6 +118,7 @@ function LaunchForm({ launch, stays = false }: { launch?: Launch; stays?: boolea
                   }
                 }}
               >
+                <Trash2 aria-hidden />
                 {m.delete()}
               </Button>
             ) : null}

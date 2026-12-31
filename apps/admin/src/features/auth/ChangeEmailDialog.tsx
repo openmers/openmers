@@ -13,6 +13,7 @@ import {
   Label,
   toast,
 } from "@openmers/ui"
+import { Mail } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { FormEvent } from "react"
 import { rpc } from "../../lib/api"
@@ -109,6 +110,7 @@ export function ChangeEmailDialog({
               </Button>
             </FocusModalClose>
             <Button type="submit" isLoading={change.isPending}>
+              <Mail aria-hidden />
               {m.change_e_mail()}
             </Button>
           </FocusModalFooter>

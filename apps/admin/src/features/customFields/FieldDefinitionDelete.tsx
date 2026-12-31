@@ -10,6 +10,7 @@ import {
   PromptTitle,
   toast,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -44,6 +45,7 @@ export function FieldDefinitionDelete({
         aria-label={m.delete_3({ name: field.name })}
         onClick={() => setOpen(true)}
       >
+        <Trash2 aria-hidden />
         {m.delete()}
       </Button>
       <Prompt open={open} onOpenChange={setOpen}>

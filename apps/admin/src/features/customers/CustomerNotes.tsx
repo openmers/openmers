@@ -9,6 +9,7 @@ import {
   Textarea,
   toast,
 } from "@openmers/ui"
+import { Pencil, Plus, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -147,6 +148,7 @@ export function CustomerNotes({
                   variant="secondary"
                   onClick={() => setEditing({ id: note.id, body: note.body })}
                 >
+                  <Pencil aria-hidden />
                   {m.edit()}
                 </Button>
               ) : null}
@@ -157,6 +159,7 @@ export function CustomerNotes({
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(note.id)}
               >
+                <Trash2 aria-hidden />
                 {m.delete()}
               </Button>
             </div>
@@ -179,6 +182,7 @@ export function CustomerNotes({
             disabled={add.isPending || draft.trim().length === 0}
             onClick={() => add.mutate()}
           >
+            <Plus aria-hidden />
             {m.add_note()}
           </Button>
         </div>

@@ -13,6 +13,7 @@ import {
   Label,
   toast,
 } from "@openmers/ui"
+import { KeyRound } from "@openmers/ui/icons"
 import { useMutation } from "@tanstack/react-query"
 import type { FormEvent } from "react"
 import { rpc } from "../../lib/api"
@@ -115,6 +116,7 @@ export function ChangePasswordDialog({
               </Button>
             </FocusModalClose>
             <Button type="submit" isLoading={change.isPending}>
+              <KeyRound aria-hidden />
               {m.change_password()}
             </Button>
           </FocusModalFooter>

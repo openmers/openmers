@@ -1,5 +1,5 @@
 import { buttonVariants, IconButton, Switch, toast } from "@openmers/ui"
-import { ArrowDown, ArrowUp, ListFilter } from "@openmers/ui/icons"
+import { ArrowDown, ArrowUp, ListFilter, Plus } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { EmptyCard, SettingsSection } from "../../components/SettingsPage"
@@ -32,6 +32,7 @@ export function DeliveryRulesSection() {
       params={{ ruleId: "new" }}
       className={buttonVariants({ size: "small", variant: "secondary" })}
     >
+      <Plus aria-hidden />
       {m.new_delivery_rule()}
     </Link>
   ) : null

@@ -1,5 +1,5 @@
 import { Alert, buttonVariants, cn, IconButton, SkeletonCard, toast } from "@openmers/ui"
-import { ArrowDown, ArrowUp, Columns3 } from "@openmers/ui/icons"
+import { ArrowDown, ArrowUp, Columns3, Plus } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, type LinkProps } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -91,6 +91,7 @@ export function FieldDefinitionsSection({
             "self-start",
           )}
         >
+          <Plus aria-hidden />
           {m.new_field()}
         </Link>
       ) : null}

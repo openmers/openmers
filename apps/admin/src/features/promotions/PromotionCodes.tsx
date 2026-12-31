@@ -9,6 +9,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Download } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -79,6 +80,7 @@ export function PromotionCodes({ publicId, canSave }: { publicId: string; canSav
               isLoading={download.isPending}
               onClick={() => download.mutate()}
             >
+              <Download aria-hidden />
               {m.download_codes()}
             </Button>
           </div>

@@ -12,6 +12,7 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
+import { Undo2 } from "@openmers/ui/icons"
 import { useState } from "react"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
@@ -119,6 +120,7 @@ export function PaymentsPanel({ order }: PaymentsPanelProps) {
                       }
                       onClick={() => setRefund(row.target)}
                     >
+                      <Undo2 aria-hidden />
                       {m.refund_2()}
                     </Button>
                   ) : null}

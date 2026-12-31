@@ -13,6 +13,7 @@ import {
   Textarea,
   toast,
 } from "@openmers/ui"
+import { X } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { RpcError, rpc } from "../../lib/api"
@@ -160,6 +161,7 @@ export function OrderActions({ order }: OrderActionsProps) {
           variant="secondary"
           onClick={() => open({ kind: "cancel" })}
         >
+          <X aria-hidden />
           {m.cancel_order()}
         </Button>
       ) : null}

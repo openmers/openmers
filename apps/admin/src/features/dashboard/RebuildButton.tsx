@@ -1,4 +1,5 @@
 import { Alert, Button, prompt, toast } from "@openmers/ui"
+import { RefreshCw } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -47,6 +48,7 @@ export function RebuildButton() {
         isLoading={rebuild.isPending}
         onClick={() => void confirm()}
       >
+        <RefreshCw aria-hidden />
         {m.rebuild_summaries()}
       </Button>
       {message ? (

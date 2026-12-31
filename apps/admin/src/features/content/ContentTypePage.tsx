@@ -1,4 +1,5 @@
 import { Alert, Button, Container, Heading, SkeletonCard } from "@openmers/ui"
+import { Pencil } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -43,6 +44,7 @@ export function ContentTypePage({ id, field }: { id: string; field?: string }) {
         {canWrite ? (
           <div className="flex items-center gap-2">
             <Button size="small" variant="secondary" onClick={() => setRenaming(true)}>
+              <Pencil aria-hidden />
               {m.rename()}
             </Button>
             <DeleteContent

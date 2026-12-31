@@ -21,7 +21,7 @@ import {
   toast,
   useDataTable,
 } from "@openmers/ui"
-import { Lock, Send } from "@openmers/ui/icons"
+import { Lock, RefreshCw, Send } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { EmptyCard, SettingsPage } from "../../components/SettingsPage"
@@ -110,6 +110,7 @@ function RequeueAction({ row }: { row: Row }) {
           setOpen(true)
         }}
       >
+        <RefreshCw aria-hidden />
         {m.requeue()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
@@ -134,6 +135,7 @@ function RequeueAction({ row }: { row: Row }) {
               </Button>
             </FocusModalClose>
             <Button type="button" isLoading={requeue.isPending} onClick={() => requeue.mutate()}>
+              <RefreshCw aria-hidden />
               {m.requeue()}
             </Button>
           </FocusModalFooter>

@@ -1,4 +1,5 @@
 import { Alert, Button, buttonVariants, prompt, SkeletonPage, toast } from "@openmers/ui"
+import { Copy, Trash2, Undo2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -94,6 +95,7 @@ function Edit({ template, onReset }: { template: DocumentTemplate; onReset: () =
                 search={{ from: id }}
                 className={buttonVariants({ size: "small", variant: "secondary" })}
               >
+                <Copy aria-hidden />
                 {m.duplicate()}
               </Link>
             )}
@@ -105,6 +107,7 @@ function Edit({ template, onReset }: { template: DocumentTemplate; onReset: () =
                 isLoading={remove.isPending}
                 onClick={() => void askRemove()}
               >
+                {own ? <Trash2 aria-hidden /> : <Undo2 aria-hidden />}
                 {own ? m.delete() : m.reset_to_default()}
               </Button>
             ) : null}

@@ -1,4 +1,5 @@
 import { Alert, Button, Hint, Input, Label, prompt, toast } from "@openmers/ui"
+import { Copy, Plus, Send, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -82,6 +83,7 @@ export function DraftOrderActions({ draft }: { draft: DraftOrder }) {
             if (ok) send.mutate()
           }}
         >
+          <Send aria-hidden />
           {m.send_payment_link()}
         </Button>
         {link ? (
@@ -93,6 +95,7 @@ export function DraftOrderActions({ draft }: { draft: DraftOrder }) {
               toast.success(m.link_copied())
             }}
           >
+            <Copy aria-hidden />
             {m.copy_link()}
           </Button>
         ) : null}
@@ -109,6 +112,7 @@ export function DraftOrderActions({ draft }: { draft: DraftOrder }) {
             if (ok) remove.mutate()
           }}
         >
+          <Trash2 aria-hidden />
           {m.delete()}
         </Button>
       </div>
@@ -129,6 +133,7 @@ export function DraftOrderActions({ draft }: { draft: DraftOrder }) {
             disabled={busy || draft.missing !== null || !chosen}
             onClick={() => complete.mutate()}
           >
+            <Plus aria-hidden />
             {m.create_order()}
           </Button>
         </div>

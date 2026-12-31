@@ -1,4 +1,5 @@
 import { Button, Text } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useNavigate } from "@tanstack/react-router"
 import type { StoreElement } from "../../lib/hostBridge"
 import { m } from "../../paraglide/messages.js"
@@ -48,6 +49,7 @@ export function ChatPanel({
           disabled={!configured || agent.create.isPending}
           onClick={() => void newSession()}
         >
+          <Plus aria-hidden />
           {m.new()}
         </Button>
       </div>

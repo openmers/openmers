@@ -1,5 +1,5 @@
 import { Button, Hint, IconButton, Input, Label, Text, toast } from "@openmers/ui"
-import { Copy, X } from "@openmers/ui/icons"
+import { Copy, Download, Plus, X } from "@openmers/ui/icons"
 import { QRCodeCanvas } from "qrcode.react"
 import { useRef } from "react"
 import { useShopUrl } from "../../lib/useShopUrl"
@@ -50,6 +50,7 @@ function SharedLink({ code, source }: { code: string; source: string }) {
           {m.copy_link()}
         </Button>
         <Button type="button" size="small" variant="secondary" onClick={download}>
+          <Download aria-hidden />
           {m.download_qr_code()}
         </Button>
       </div>
@@ -122,6 +123,7 @@ export function MarketingLinks({
         className="self-start"
         onClick={() => onChange([...value, { key: crypto.randomUUID(), path: "/", source: "" }])}
       >
+        <Plus aria-hidden />
         {m.add_link()}
       </Button>
     </div>

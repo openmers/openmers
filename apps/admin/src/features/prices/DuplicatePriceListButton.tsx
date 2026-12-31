@@ -1,4 +1,5 @@
 import { Button, toast } from "@openmers/ui"
+import { Copy } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -29,6 +30,7 @@ export function DuplicatePriceListButton({ publicId }: { publicId: string }) {
       isLoading={duplicate.isPending}
       onClick={() => duplicate.mutate()}
     >
+      <Copy aria-hidden />
       {m.duplicate()}
     </Button>
   )

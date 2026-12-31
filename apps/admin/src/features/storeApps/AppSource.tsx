@@ -1,5 +1,6 @@
 import { APP_STORE_URL } from "@openmers/contract/appFiles"
 import { Alert, Button, toast } from "@openmers/ui"
+import { RefreshCw } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -61,6 +62,7 @@ export function CheckForUpdate({ appKey }: { appKey: string }) {
       isLoading={look.isPending}
       onClick={() => look.mutate()}
     >
+      <RefreshCw aria-hidden />
       {m.check_for_updates()}
     </Button>
   )

@@ -1,4 +1,5 @@
 import { Button, toast } from "@openmers/ui"
+import { Plus, Printer, Trash2, Truck } from "@openmers/ui/icons"
 import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -46,6 +47,7 @@ export function OrderBulkActions({
         disabled={disabled || printSlips.isPending}
         onClick={() => printSlips.mutate(ids)}
       >
+        <Printer aria-hidden />
         {m.print_packing_slips({ count })}
       </Button>
       <Button
@@ -55,6 +57,7 @@ export function OrderBulkActions({
         disabled={disabled || printPicks.isPending}
         onClick={() => printPicks.mutate(ids)}
       >
+        <Printer aria-hidden />
         {m.print_pick_list()}
       </Button>
       {canWrite ? (
@@ -66,6 +69,7 @@ export function OrderBulkActions({
             disabled={disabled}
             onClick={() => setSending({ mode: "ship", orders })}
           >
+            <Truck aria-hidden />
             {m.ship({ count })}
           </Button>
           <Button
@@ -75,6 +79,7 @@ export function OrderBulkActions({
             disabled={disabled}
             onClick={() => setSending({ mode: "deliver", orders })}
           >
+            <Truck aria-hidden />
             {m.mark_as_delivered()}
           </Button>
           <Button
@@ -84,6 +89,7 @@ export function OrderBulkActions({
             disabled={disabled}
             onClick={() => setTagAction("add")}
           >
+            <Plus aria-hidden />
             {m.add_tag_2({ count })}
           </Button>
           <Button
@@ -93,6 +99,7 @@ export function OrderBulkActions({
             disabled={disabled}
             onClick={() => setTagAction("remove")}
           >
+            <Trash2 aria-hidden />
             {m.remove_tag()}
           </Button>
         </>

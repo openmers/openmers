@@ -9,6 +9,7 @@ import {
   SkeletonPage,
   toast,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { ChoiceField } from "../../components/ChoiceField"
@@ -97,6 +98,7 @@ function RuleEditor({ rule, rules }: { rule: DeliveryRule | undefined; rules: De
       extra={
         rule ? (
           <Button type="button" variant="danger" onClick={() => void remove()}>
+            <Trash2 aria-hidden />
             {m.delete()}
           </Button>
         ) : null

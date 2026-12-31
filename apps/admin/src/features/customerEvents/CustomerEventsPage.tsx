@@ -1,6 +1,6 @@
 import type { CustomerEvents, Pixel } from "@openmers/contract"
 import { Alert, buttonVariants, Container, SkeletonPage, Switch } from "@openmers/ui"
-import { Code, Globe } from "@openmers/ui/icons"
+import { Code, Globe, Plus } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -58,6 +58,7 @@ export function CustomerEventsPage({ pixel }: { pixel?: string }) {
                   {...linkTo(item)}
                   className={buttonVariants({ size: "small", variant: "secondary" })}
                 >
+                  <Plus aria-hidden />
                   {m.add_3({ label: PIXEL_KINDS[item] })}
                 </Link>
               ))

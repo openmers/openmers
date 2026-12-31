@@ -1,5 +1,5 @@
 import { Alert, buttonVariants, Container, formatDate, SkeletonCard } from "@openmers/ui"
-import { CalendarClock, Undo2 } from "@openmers/ui/icons"
+import { CalendarClock, Plus, Undo2 } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -43,6 +43,7 @@ export function LaunchesPage() {
             to="/launches/new"
             className={buttonVariants({ size: "small", variant: "secondary" })}
           >
+            <Plus aria-hidden />
             {m.new_launch()}
           </Link>
         ) : null

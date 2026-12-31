@@ -1,4 +1,5 @@
 import { Button, toast } from "@openmers/ui"
+import { Check, X } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -38,6 +39,7 @@ export function ReviewActions({
             isLoading={busy === "approved"}
             onClick={() => moderate.mutate("approved")}
           >
+            <Check aria-hidden />
             {m.approve()}
           </Button>
         ) : null}
@@ -49,6 +51,7 @@ export function ReviewActions({
             isLoading={busy === "rejected"}
             onClick={() => moderate.mutate("rejected")}
           >
+            <X aria-hidden />
             {m.reject()}
           </Button>
         ) : null}

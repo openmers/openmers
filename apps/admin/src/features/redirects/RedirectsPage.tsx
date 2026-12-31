@@ -13,7 +13,7 @@ import {
   toast,
   useDataTable,
 } from "@openmers/ui"
-import { Shuffle } from "@openmers/ui/icons"
+import { Pencil, Shuffle } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -63,6 +63,7 @@ const columns = [
           search={{ from: row.original.fromPath }}
           className={buttonVariants({ size: "small", variant: "secondary" })}
         >
+          <Pencil aria-hidden />
           {m.edit()}
         </Link>
         <RedirectDelete fromPath={row.original.fromPath} />

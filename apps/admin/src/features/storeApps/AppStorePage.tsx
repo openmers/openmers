@@ -9,6 +9,7 @@ import {
   StatusBadge,
   Text,
 } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -114,6 +115,7 @@ function AddFromStore({ app }: { app: CatalogApp }) {
         isLoading={add.isPending}
         onClick={() => add.mutate()}
       >
+        <Plus aria-hidden />
         {m.add_2()}
       </Button>
     </div>

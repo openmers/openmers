@@ -8,6 +8,7 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
+import { Plus, Trash2 } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import { SmartRuleConditionCard } from "./SmartRuleConditionCard"
 import {
@@ -92,11 +93,13 @@ function ConditionGroup({
             variant="secondary"
             onClick={() => onChange({ ...group, conditions: [...group.conditions, emptyGroup()] })}
           >
+            <Plus aria-hidden />
             {m.add_group()}
           </Button>
         ) : null}
         {onRemove ? (
           <Button type="button" size="small" variant="secondary" onClick={onRemove}>
+            <Trash2 aria-hidden />
             {m.remove_group()}
           </Button>
         ) : null}

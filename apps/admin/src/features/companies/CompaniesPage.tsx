@@ -20,6 +20,7 @@ import { Building2 } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { OptionIcon } from "../../components/OptionIcon"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
@@ -148,9 +149,13 @@ export function CompaniesPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
+            <SelectItem value={ALL}>
+              <OptionIcon of="all" />
+              {m.all_statuses()}
+            </SelectItem>
             {companyStatuses.map((value) => (
               <SelectItem key={value} value={value}>
+                <OptionIcon of={value} />
                 {companyStatusLabel[value]}
               </SelectItem>
             ))}

@@ -1,4 +1,5 @@
 import { Button, Text, toast } from "@openmers/ui"
+import { Send } from "@openmers/ui/icons"
 import { useMutation } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -30,6 +31,7 @@ export function OrderMessage({ orderId, message }: { orderId: string; message: M
           isLoading={resend.isPending}
           onClick={() => resend.mutate()}
         >
+          <Send aria-hidden />
           {m.send_again()}
         </Button>
       ) : null}

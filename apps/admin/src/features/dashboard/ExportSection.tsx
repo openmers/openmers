@@ -13,7 +13,9 @@ import {
   Text,
   toDateValue,
 } from "@openmers/ui"
+import { Download } from "@openmers/ui/icons"
 import { useState } from "react"
+import { OptionIcon } from "../../components/OptionIcon"
 import { m } from "../../paraglide/messages.js"
 import { csvExportErrorMessage, useCsvExport } from "../reports/useCsvExport"
 
@@ -57,6 +59,7 @@ export function ExportSection({ today }: { today: string }) {
             <SelectContent>
               {KINDS.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
+                  <OptionIcon of={item.value} />
                   {item.label}
                 </SelectItem>
               ))}
@@ -103,6 +106,7 @@ export function ExportSection({ today }: { today: string }) {
           isLoading={start.isPending}
           onClick={() => start.mutate(needsRange ? { kind, from, to } : { kind })}
         >
+          <Download aria-hidden />
           {m.export()}
         </Button>
       </div>

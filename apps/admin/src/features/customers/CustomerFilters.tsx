@@ -1,5 +1,6 @@
 import { Alert, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { OptionIcon } from "../../components/OptionIcon"
 import { rpc } from "../../lib/api"
 import { statusLabel } from "../../lib/statusLabel"
 import { m } from "../../paraglide/messages.js"
@@ -32,9 +33,13 @@ export function CustomerFilters(props: {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
+          <SelectItem value={ALL}>
+            <OptionIcon of="all" />
+            {m.all_statuses()}
+          </SelectItem>
           {STATES.map((value) => (
             <SelectItem key={value} value={value}>
+              <OptionIcon of={value} />
               {statusLabel(value)}
             </SelectItem>
           ))}

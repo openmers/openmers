@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { SettingsSection } from "../../components/SettingsPage"
 import { m } from "../../paraglide/messages.js"
 import { RedirectWarning } from "./RedirectWarning"
@@ -86,6 +87,7 @@ export function RedirectCreateForm({
             </div>
             {canSave ? (
               <Button type="submit" isLoading={pending}>
+                <Plus aria-hidden />
                 {m.add_2()}
               </Button>
             ) : null}

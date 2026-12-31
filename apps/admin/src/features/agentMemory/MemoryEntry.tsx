@@ -1,4 +1,5 @@
 import { Button, Hint, Label, Textarea, toast } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -50,6 +51,7 @@ export function MemoryEntry({ kind, item, canWrite }: Props) {
       extra={
         item ? (
           <Button type="button" variant="danger" onClick={() => remove.mutate(item.publicId)}>
+            <Trash2 aria-hidden />
             {m.delete()}
           </Button>
         ) : null

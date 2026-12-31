@@ -15,11 +15,12 @@ import {
   SelectValue,
   useDataTable,
 } from "@openmers/ui"
-import { Package } from "@openmers/ui/icons"
+import { Package, Plus } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { ListViews } from "../../components/ListViews"
+import { OptionIcon } from "../../components/OptionIcon"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -100,6 +101,7 @@ export function ProductsPage() {
     <>
       <ProductImportButton />
       <Link to="/products/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
+        <Plus aria-hidden />
         {m.new_product()}
       </Link>
     </>
@@ -124,9 +126,13 @@ export function ProductsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
+            <SelectItem value={ALL}>
+              <OptionIcon of="all" />
+              {m.all_statuses()}
+            </SelectItem>
             {Object.entries(statusLabel).map(([value, label]) => (
               <SelectItem key={value} value={value}>
+                <OptionIcon of={value} />
                 {label}
               </SelectItem>
             ))}

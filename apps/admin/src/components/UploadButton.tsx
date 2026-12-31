@@ -1,4 +1,5 @@
 import { Button, toast } from "@openmers/ui"
+import { Upload } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRef } from "react"
 import { rpc } from "../lib/api"
@@ -54,6 +55,7 @@ export function UploadButton({
         isLoading={upload.isPending}
         onClick={() => input.current?.click()}
       >
+        <Upload aria-hidden />
         {text}
       </Button>
     </>

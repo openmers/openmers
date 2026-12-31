@@ -1,4 +1,5 @@
 import { Alert, Button, Container, prompt, StatusBadge, Text, toast } from "@openmers/ui"
+import { RefreshCw } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -56,6 +57,7 @@ export function Connected({ status, canWrite }: { status: Status; canWrite: bool
         <div className="flex flex-wrap justify-end gap-2">
           {status.state === "error" ? (
             <Button type="button" variant="secondary" onClick={() => void refresh()}>
+              <RefreshCw aria-hidden />
               {m.try_again()}
             </Button>
           ) : null}

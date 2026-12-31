@@ -1,5 +1,5 @@
 import { Button, Hint, IconButton, Input, Label } from "@openmers/ui"
-import { X } from "@openmers/ui/icons"
+import { Plus, X } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import type { OptionValues } from "./productOptionsForm"
 
@@ -68,6 +68,7 @@ export function ProductOptionsFields({
         className="self-start"
         onClick={() => onChange([...rows, { name: "", values: "" }])}
       >
+        <Plus aria-hidden />
         {m.add_option()}
       </Button>
     </div>

@@ -10,6 +10,7 @@ import {
   Label,
   toast,
 } from "@openmers/ui"
+import { Pencil } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
@@ -56,6 +57,7 @@ export function EditGiftCard({ card }: { card: Card }) {
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={start}>
+        <Pencil aria-hidden />
         {m.edit()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>

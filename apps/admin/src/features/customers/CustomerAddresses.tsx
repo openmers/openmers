@@ -1,4 +1,5 @@
 import { Badge, Button, Container, Heading, Hint, Text, toast } from "@openmers/ui"
+import { Pencil, Plus, Trash2 } from "@openmers/ui/icons"
 import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -50,6 +51,7 @@ export function CustomerAddresses({
         <Heading level="h3">{m.addresses()}</Heading>
         {canWrite ? (
           <Button size="small" variant="secondary" onClick={() => setEditing("new")}>
+            <Plus aria-hidden />
             {m.add_address()}
           </Button>
         ) : null}
@@ -73,6 +75,7 @@ export function CustomerAddresses({
                 aria-label={m.edit_address_2({ addressLine1: address.addressLine1 })}
                 onClick={() => setEditing(address)}
               >
+                <Pencil aria-hidden />
                 {m.edit()}
               </Button>
               {deleting === address.id ? (
@@ -82,6 +85,7 @@ export function CustomerAddresses({
                   isLoading={remove.isPending}
                   onClick={() => remove.mutate(address.id)}
                 >
+                  <Trash2 aria-hidden />
                   {m.yes_delete_it()}
                 </Button>
               ) : (
@@ -91,6 +95,7 @@ export function CustomerAddresses({
                   aria-label={m.delete_address({ addressLine1: address.addressLine1 })}
                   onClick={() => setDeleting(address.id)}
                 >
+                  <Trash2 aria-hidden />
                   {m.delete()}
                 </Button>
               )}

@@ -12,6 +12,7 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -37,6 +38,7 @@ export function ContentTypesPage() {
         </div>
         {canWrite ? (
           <Button size="small" variant="secondary" onClick={() => setOpen(true)}>
+            <Plus aria-hidden />
             {m.new_content_type()}
           </Button>
         ) : null}

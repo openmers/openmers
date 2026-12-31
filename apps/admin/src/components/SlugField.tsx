@@ -1,5 +1,6 @@
 import { toSlug } from "@openmers/contract/slug"
 import { Button, Hint, Input, Label } from "@openmers/ui"
+import { Pencil } from "@openmers/ui/icons"
 import { useState } from "react"
 import { m } from "../paraglide/messages.js"
 
@@ -79,6 +80,7 @@ export function SlugField({
             aria-label={m.edit_address_ending()}
             onClick={() => setOpen(true)}
           >
+            <Pencil aria-hidden />
             {m.edit()}
           </Button>
         )}

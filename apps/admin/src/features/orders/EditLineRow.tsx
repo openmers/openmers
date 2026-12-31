@@ -1,4 +1,5 @@
 import { Button, Input, Text } from "@openmers/ui"
+import { Trash2, Undo2 } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 
 type EditableLine = {
@@ -52,6 +53,7 @@ export function EditLineRow({
           disabled={disabled}
           onClick={onToggleRemoved}
         >
+          {removed ? <Undo2 aria-hidden /> : <Trash2 aria-hidden />}
           {removed ? m.undo() : m.remove_2()}
         </Button>
       </div>

@@ -1,4 +1,5 @@
 import { Alert, Button, Container, prompt, SkeletonPage, toast } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
@@ -127,6 +128,7 @@ function MessageForm({
                 className="me-auto"
                 onClick={() => void remove()}
               >
+                <Trash2 aria-hidden />
                 {m.delete()}
               </Button>
             ) : null}

@@ -15,6 +15,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Plus, Trash2 } from "@openmers/ui/icons"
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -135,6 +136,7 @@ export function CustomerGroupMembers({
                     isLoading={add.isPending && add.variables === customer.id}
                     onClick={() => add.mutate(customer.id)}
                   >
+                    <Plus aria-hidden />
                     {m.add_2()}
                   </Button>
                 </div>
@@ -174,6 +176,7 @@ export function CustomerGroupMembers({
                         isLoading={remove.isPending && remove.variables === member.id}
                         onClick={() => remove.mutate(member.id)}
                       >
+                        <Trash2 aria-hidden />
                         {m.remove_2()}
                       </Button>
                     ) : null}

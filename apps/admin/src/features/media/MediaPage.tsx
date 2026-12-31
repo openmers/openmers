@@ -16,9 +16,10 @@ import {
   toast,
   useDataTable,
 } from "@openmers/ui"
-import { Image } from "@openmers/ui/icons"
+import { Image, Trash2 } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { OptionIcon } from "../../components/OptionIcon"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatBytes, formatDate } from "../../lib/format"
@@ -44,6 +45,9 @@ export type MediaRow = {
   videoUrl?: string | null
   createdAt: number
 }
+
+const kindOf = (mime: string | null = null) =>
+  mime === "application/pdf" ? mime : mime?.startsWith("video/") ? "video/" : "other"
 
 const column = createDataTableColumnHelper<MediaRow>()
 
@@ -90,7 +94,10 @@ export function MediaPage() {
             className="size-10 rounded-md bg-muted object-cover"
           />
         ) : (
-          <span className="text-sm text-muted-foreground">{row.original.mime ?? m.file()}</span>
+          <span className="flex items-center gap-2 text-sm text-muted-foreground">
+            <OptionIcon of={kindOf(row.original.mime)} />
+            {row.original.mime ?? m.file()}
+          </span>
         ),
     }),
     column.display({
@@ -133,6 +140,7 @@ export function MediaPage() {
                     setRemoveId(row.original.id)
                   }}
                 >
+                  <Trash2 aria-hidden />
                   {m.delete()}
                 </Button>
               </div>

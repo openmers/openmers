@@ -10,6 +10,7 @@ import {
   SelectValue,
   StatusBadge,
 } from "@openmers/ui"
+import { Plus, Trash2 } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import { MenuRecordPicker } from "./MenuRecordPicker"
 import {
@@ -146,6 +147,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                   disabled={depth >= MENU_MAX_DEPTH}
                   onClick={() => onChange(insertChild(items, item.id, newDraftItem()))}
                 >
+                  <Plus aria-hidden />
                   {m.add_child()}
                 </Button>
                 <Button
@@ -154,6 +156,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                   variant="secondary"
                   onClick={() => onChange(insertSibling(items, item.id, newDraftItem()))}
                 >
+                  <Plus aria-hidden />
                   {m.add_sibling()}
                 </Button>
                 <Button
@@ -180,6 +183,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                   variant="danger"
                   onClick={() => onChange(removeItem(items, item.id))}
                 >
+                  <Trash2 aria-hidden />
                   {m.remove_2()}
                 </Button>
               </div>

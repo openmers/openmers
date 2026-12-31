@@ -11,6 +11,7 @@ import {
   FocusModalTitle,
   toast,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -47,6 +48,7 @@ export function DeleteMenuDialog({ menu }: { menu: Pick<MenuListItem, "handle" |
           setOpen(true)
         }}
       >
+        <Trash2 aria-hidden />
         {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
@@ -78,6 +80,7 @@ export function DeleteMenuDialog({ menu }: { menu: Pick<MenuListItem, "handle" |
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
+              <Trash2 aria-hidden />
               {m.delete()}
             </Button>
           </FocusModalFooter>

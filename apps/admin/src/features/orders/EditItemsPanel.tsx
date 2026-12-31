@@ -13,6 +13,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Eye, Pencil } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -62,6 +63,7 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={() => setOpen(true)}>
+        <Pencil aria-hidden />
         {m.edit_items()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
@@ -225,6 +227,7 @@ function EditItemsForm({ order, onClose }: { order: EditableOrder; onClose: () =
           disabled={edits.length === 0 || apply.isPending}
           onClick={() => requestPreview.mutate()}
         >
+          <Eye aria-hidden />
           {m.preview()}
         </Button>
         <Button

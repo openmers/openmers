@@ -1,4 +1,5 @@
 import { Alert, Badge, Button, prompt, SkeletonCard, Text, toast } from "@openmers/ui"
+import { Copy, Pencil, Plus, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -113,6 +114,7 @@ export function CustomerSmartGroups() {
               setDraft({ name: "", description: "", rule: defaultRuleDraft() })
             }}
           >
+            <Plus aria-hidden />
             {m.new_smart_group()}
           </Button>
         ) : null}
@@ -164,6 +166,7 @@ export function CustomerSmartGroups() {
                     variant="secondary"
                     onClick={() => openEdit(group)}
                   >
+                    <Pencil aria-hidden />
                     {m.edit_rule()}
                   </Button>
                   <Button
@@ -172,6 +175,7 @@ export function CustomerSmartGroups() {
                     variant="secondary"
                     onClick={() => openEdit(group, true)}
                   >
+                    <Copy aria-hidden />
                     {m.duplicate()}
                   </Button>
                   <Button
@@ -180,6 +184,7 @@ export function CustomerSmartGroups() {
                     variant="danger"
                     onClick={() => void askRemove(group)}
                   >
+                    <Trash2 aria-hidden />
                     {m.delete()}
                   </Button>
                 </>

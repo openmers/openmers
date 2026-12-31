@@ -1,4 +1,5 @@
 import { Alert, Button, Hint, Input, Label, toast } from "@openmers/ui"
+import { Plus, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useRef, useState } from "react"
@@ -145,6 +146,7 @@ export function InviteAdminPage() {
               }
             />
             <Button type="button" size="small" variant="secondary" onClick={() => removeRow(index)}>
+              <Trash2 aria-hidden />
               {m.remove_2()}
             </Button>
           </div>
@@ -164,6 +166,7 @@ export function InviteAdminPage() {
             disabled={values.assignments.length >= MAX_INVITE_ASSIGNMENTS}
             onClick={addRow}
           >
+            <Plus aria-hidden />
             {m.add_assignment()}
           </Button>
         </div>

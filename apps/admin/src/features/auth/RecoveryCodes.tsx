@@ -1,4 +1,5 @@
 import { Alert, Button, Text, toast } from "@openmers/ui"
+import { Copy } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 
 /** One-time codes for the day the phone is lost; the server shows them once. */
@@ -27,6 +28,7 @@ export function RecoveryCodes({ codes }: { codes: string[] }) {
         ))}
       </ul>
       <Button type="button" variant="secondary" size="small" className="self-start" onClick={copy}>
+        <Copy aria-hidden />
         {m.copy_codes()}
       </Button>
     </div>

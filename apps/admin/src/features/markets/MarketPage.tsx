@@ -11,6 +11,7 @@ import {
   SelectValue,
   toast,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { type QueryKey, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -94,6 +95,7 @@ export function MarketPage({ market, canWrite }: { market?: MarketRow; canWrite:
       extra={
         market ? (
           <Button type="button" variant="danger" onClick={() => remove.mutate(market.id)}>
+            <Trash2 aria-hidden />
             {m.delete()}
           </Button>
         ) : null

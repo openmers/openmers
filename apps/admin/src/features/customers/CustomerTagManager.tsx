@@ -16,6 +16,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Pencil, Tags } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -63,6 +64,7 @@ export function CustomerTagManager() {
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={() => setOpen(true)}>
+        <Tags aria-hidden />
         {m.manage_tags()}
       </Button>
       <FocusModal open={open} onOpenChange={onOpenChange}>
@@ -116,6 +118,7 @@ export function CustomerTagManager() {
                         aria-label={m.rename_or_merge({ tag: item.tag })}
                         onClick={() => setRenaming({ from: item.tag, to: "" })}
                       >
+                        <Pencil aria-hidden />
                         {m.rename()}
                       </Button>
                     ) : null}
@@ -141,6 +144,7 @@ export function CustomerTagManager() {
                   disabled={renaming.to.trim().length === 0}
                   onClick={() => rename.mutate(renaming)}
                 >
+                  <Pencil aria-hidden />
                   {m.rename_tag()}
                 </Button>
               </>

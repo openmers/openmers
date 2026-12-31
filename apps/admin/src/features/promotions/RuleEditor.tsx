@@ -9,6 +9,7 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
+import { Trash2 } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import { emptyRule, findDef, type RuleDef, type RuleForm } from "./promotionsRules"
 import { RuleFields } from "./RuleFields"
@@ -89,6 +90,7 @@ export function RuleEditor({
                   aria-label={m.remove_rule({ label: def.label })}
                   onClick={() => onChange(rules.filter((_, at) => at !== index))}
                 >
+                  <Trash2 aria-hidden />
                   {m.remove_2()}
                 </Button>
               )}

@@ -1,5 +1,5 @@
 import { Alert, buttonVariants, SkeletonCard } from "@openmers/ui"
-import { Mail } from "@openmers/ui/icons"
+import { Mail, Plus } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -17,6 +17,7 @@ export function TemplatesPage() {
   const items = query.data?.items ?? []
   const create = can("customers:write") ? (
     <Link to="/message-templates/new" className={buttonVariants({ size: "small" })}>
+      <Plus aria-hidden />
       {m.tpl_new()}
     </Link>
   ) : null

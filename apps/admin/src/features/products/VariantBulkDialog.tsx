@@ -11,6 +11,7 @@ import {
   FocusModalTitle,
   toast,
 } from "@openmers/ui"
+import { Pencil } from "@openmers/ui/icons"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
@@ -94,6 +95,7 @@ export function VariantBulkDialog({
           setOpen(true)
         }}
       >
+        <Pencil aria-hidden />
         {m.edit_selected({ count: variants.length })}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
