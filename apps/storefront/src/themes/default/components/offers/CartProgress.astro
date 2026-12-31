@@ -1,0 +1,67 @@
+---
+import type { CartConfig } from "@openmers/contract/offers"
+import type { CartProgress } from "../../../../lib/offers/cartProgress"
+import { m } from "../../../../paraglide/messages.js"
+
+/** How close the cart is to its next reward. */
+type Props = { config: CartConfig; progress: CartProgress; leftText: string }
+const { config, progress, leftText } = Astro.props
+const { own } = Astro.locals
+const { tiers, next, percent } = progress
+const reward = next ? own(next.tier.label) : ""
+const sentence = next
+  ? config.remainingText
+    ? own(config.remainingText).replaceAll("{left}", leftText).replaceAll("{reward}", reward)
+    : config.basis === "amount"
+      ? m.offer_left_amount({ left: leftText, reward })
+      : m.offer_left_items({ count: next.left, reward })
+  : own(config.doneText) || m.offer_all_reached()
+const look = config.progressLook
+const accent = { background: config.accent ?? undefined }
+---
+
+<div data-offer-part="progress" class="flex flex-col gap-3 border-b px-5 py-4">
+  <p class="text-center text-sm" aria-live="polite">{sentence}</p>
+  <div
+    role="progressbar"
+    aria-label={sentence}
+    aria-valuenow={percent}
+    aria-valuemin="0"
+    aria-valuemax="100"
+    class="relative"
+  >
+    {look === "segments" ? (
+      <div class="flex gap-1.5">
+        {tiers.map((_, index) => {
+          const share = Math.min(100, Math.max(0, percent * tiers.length - index * 100))
+          return (
+            <div class="h-2 flex-1 overflow-hidden rounded-full bg-current/15">
+              <div class="h-full rounded-full bg-primary" style={{ ...accent, width: `${share}%` }} />
+            </div>
+          )
+        })}
+      </div>
+    ) : (
+      <div class="h-2 overflow-hidden rounded-full bg-current/15">
+        <div class="h-full rounded-full bg-primary" style={{ ...accent, width: `${percent}%` }} />
+      </div>
+    )}
+  </div>
+  <ul class="flex gap-1.5 text-xs">
+    {tiers.map((tier) => (
+      <li class:list={["flex flex-1 items-center justify-end gap-1.5 text-end", tier.reached ? "font-medium" : "opacity-70"]}>
+        {(look === "steps" || tier.reached) && (
+          <span
+            aria-hidden="true"
+            class="grid size-4 shrink-0 place-items-center rounded-full border border-current"
+          >
+            {tier.reached && (
+              <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10" /></svg>
+            )}
+          </span>
+        )}
+        {own(tier.label)}
+      </li>
+    ))}
+  </ul>
+</div>

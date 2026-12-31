@@ -41,7 +41,7 @@ function duplicateOffer(ctx: OfferCtx, publicId: string): Promise<OfferView>;
 One by its id, live or not, for the preview in the admin.
 
 ```ts
-function findShopOffer({ db }: Pick<Platform, "db">, channelId: number, publicId: string): Promise<ShopOffer | null>;
+function findShopOffer(ctx: ShopCtx, publicId: string): Promise<ShopOffer | null>;
 ```
 
 ### getOffer
@@ -63,7 +63,7 @@ function listOffers(ctx: OfferCtx, kind?: OfferKind): Promise<OfferView[]>;
 What the shop may show now or within ten minutes, so an answer kept that long misses no start.
 
 ```ts
-function listShopOffers({ db }: Pick<Platform, "db">, channelId: number, now: number): Promise<ShopOffer[]>;
+function listShopOffers(ctx: ShopCtx, now: number): Promise<ShopOffer[]>;
 ```
 
 ### pauseOffer
@@ -154,5 +154,10 @@ type OfferView = {
 ### ShopOffer
 
 ```ts
-type ShopOffer = NonNullable<ReturnType<typeof shopView>>;
+type ShopOffer = Shown & {
+  products: {
+    id: string;
+    slug: string;
+  }[];
+};
 ```

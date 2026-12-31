@@ -1,5 +1,5 @@
 import type { OfferAudience, OfferKind } from "@openmers/contract/offers"
-import { type LucideIcon, Megaphone } from "@openmers/ui/icons"
+import { type LucideIcon, Megaphone, ShoppingCart } from "@openmers/ui/icons"
 import type { rpc } from "../../lib/api"
 import { m } from "../../paraglide/messages.js"
 
@@ -17,6 +17,8 @@ type Look = {
   icon: LucideIcon
   /** Page of the shop the preview opens. */
   previewPath: string
+  /** A strip needs less room to be seen. */
+  low?: boolean
   /** What the assistant can be asked, to start with. */
   asks: string[]
 }
@@ -27,6 +29,7 @@ export const OFFER_LOOKS: Record<OfferKind, Look> = {
     many: m.offers_banners(),
     hint: m.offers_banner_hint(),
     icon: Megaphone,
+    low: true,
     previewPath: "/",
     asks: [
       m.offers_ask_colors(),
@@ -34,6 +37,14 @@ export const OFFER_LOOKS: Record<OfferKind, Look> = {
       m.offers_ask_countdown(),
       m.offers_ask_shorter(),
     ],
+  },
+  cart: {
+    title: m.offers_cart(),
+    many: m.offers_carts(),
+    hint: m.offers_cart_hint(),
+    icon: ShoppingCart,
+    previewPath: "/",
+    asks: [m.offers_ask_colors(), m.offers_ask_shipping(), m.offers_ask_suggest()],
   },
 }
 

@@ -13,6 +13,7 @@ import { ChannelError } from "../channels"
 import { convertAmount, dailyRates, digitsOf, rateBetween } from "../pricing"
 import type { Found, ItemsInput } from "./collect"
 import { collectionItems } from "./items/collections"
+import { offerItems } from "./items/offers"
 import { paymentItems } from "./items/payments"
 import { promotionItems } from "./items/promotions"
 import { leastOrderItem, settingItems } from "./items/settings"
@@ -157,6 +158,7 @@ export async function loadPlan(
         shippingItems,
         paymentItems,
         promotionItems,
+        offerItems,
         settingItems,
         collectionItems,
         leastOrderItem,

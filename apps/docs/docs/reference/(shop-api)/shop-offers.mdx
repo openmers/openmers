@@ -25,7 +25,7 @@ One sales tool by its id, live or not, for a preview.
 {
   item: {
     id: string
-    kind: "banner"
+    kind: "banner" | "cart"
     startsAt: number | null
     endsAt: number | null
     config: Record<string, unknown>
@@ -38,6 +38,10 @@ One sales tool by its id, live or not, for a preview.
       countries: string[] // up to 250
       langs: string[] // up to 50
     }
+    products: {
+      id: string
+      slug: string
+    }[]
   } | null
 }
 ```

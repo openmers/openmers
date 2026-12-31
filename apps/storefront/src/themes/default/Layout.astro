@@ -16,6 +16,7 @@ import { absoluteUrl } from "../../lib/structuredData"
 import AppParts from "./components/AppParts.astro"
 import CustomerEvents from "./components/CustomerEvents.astro"
 import Banners from "./components/offers/Banners.astro"
+import CartDrawer from "./components/offers/CartDrawer.astro"
 import ShopFooter from "./components/ShopFooter.astro"
 import ShopHeader from "./components/ShopHeader.astro"
 import ThemeLook from "./components/ThemeLook.astro"
@@ -82,6 +83,7 @@ const offers = bare
       (offer) => offer.kind !== previewed?.kind && isShown(offer, place),
     )
 if (previewed) offers.push(previewed)
+const [cartOffer] = place.page === "cart" && !previewed ? [] : offersOf(offers, "cart")
 const origin = siteOrigin(Astro.request)
 const info = await getChannelInfo().catch(() => null)
 const siteName = siteNameProp?.trim() || info?.name?.trim() || null
@@ -164,6 +166,14 @@ const others = languages
       </main>
       <ShopFooter menu={menus.footer} legalLinks={legalLinks} address={address} contactEmail={contactEmail} />
       </>
+    )}
+    {cartOffer && (
+      <CartDrawer
+        offer={cartOffer}
+        preview={cartOffer.id === previewed?.id}
+        lang={lang}
+        defaultLang={defaultLang}
+      />
     )}
     {!pickEnabled && <VisitBeacon event={event} />}
     {(info?.customerEvents?.pixels.length ?? 0) > 0 && !pickEnabled && (

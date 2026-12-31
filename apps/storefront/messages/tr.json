@@ -550,5 +550,14 @@
   "offer_announcement": "Duyuru",
   "offer_copy_code": "{code} kodunu kopyala",
   "offer_copied": "Kopyalandı",
-  "offer_close": "Kapat"
+  "offer_close": "Kapat",
+  "offer_left_amount": "{reward} için {left} daha ekle",
+  "offer_left_items": "{reward} için {count} ürün daha ekle",
+  "offer_all_reached": "Tüm ödülleri kazandın",
+  "offer_less": "Bir azalt: {name}",
+  "offer_more": "Bir artır: {name}",
+  "offer_add": "{name} ürününü sepete ekle",
+  "offer_add_short": "Ekle",
+  "offer_choose": "Seç",
+  "offer_you_save": "Kazancın"
 }

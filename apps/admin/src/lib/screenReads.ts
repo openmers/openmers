@@ -1,3 +1,4 @@
+import { OFFER_KINDS } from "@openmers/contract/offers"
 import type { FetchInfiniteQueryOptions, FetchQueryOptions, QueryKey } from "@tanstack/react-query"
 import { rpc } from "./api"
 
@@ -47,7 +48,12 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
   "/launches": () => [read(admin.launches.list.queryOptions({ input: {} }))],
   "/message-templates": () => [read(admin.messageTemplates.list.queryOptions())],
   "/offers": () => [read(admin.offers.list.queryOptions({ input: {} }))],
-  "/offers/banner": () => [read(admin.offers.list.queryOptions({ input: { kind: "banner" } }))],
+  ...Object.fromEntries(
+    OFFER_KINDS.map((kind) => [
+      `/offers/${kind}`,
+      () => [read(admin.offers.list.queryOptions({ input: { kind } }))],
+    ]),
+  ),
   "/campaigns": () => [read(admin.campaigns.list.queryOptions({ input: {} }))],
   "/orders": () => [
     read(admin.orders.list.queryOptions({ input: { limit: 20 } })),

@@ -2,6 +2,7 @@ import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { sqlitePlatform } from "../__testing__/sqlitePlatform"
 import { createDefaultChannel, loadChannels } from "../channels"
+import { listPromotions } from "../promotions"
 import { listShopTexts } from "../settings"
 import {
   createOffer,
@@ -30,13 +31,13 @@ describeOnTargets("offers", (getDb) => {
     const actor = { type: "admin", id: 1, permissions: new Set() }
     const at = (now: number) =>
       ({ platform, channel, actor, now, requestId: "req", lang: "en" }) as unknown as OfferCtx
-    const live = async (now = NOW) =>
-      (await listShopOffers(platform, channel.id, now)).map(({ id }) => id)
-    return { platform, channel, at, ctx: at(NOW), live }
+    const ctx = at(NOW)
+    const live = async (now = NOW) => (await listShopOffers(ctx, now)).map(({ id }) => id)
+    return { platform, channel, at, ctx, live }
   }
 
   it("shows a banner only between publishing and pausing, and only in its time", async () => {
-    const { ctx, at, live, platform, channel } = await setup()
+    const { ctx, at, live } = await setup()
     const made = await createOffer(ctx, {
       kind: "banner",
       name: "New year",
@@ -46,7 +47,7 @@ describeOnTargets("offers", (getDb) => {
     const { publicId } = made
     expect(made).toMatchObject({ status: "draft", config: { place: "top", ticker: false } })
     expect(await live()).toEqual([])
-    expect((await findShopOffer(platform, channel.id, publicId))?.config).toMatchObject({
+    expect((await findShopOffer(ctx, publicId))?.config).toMatchObject({
       text: "20% off",
     })
 
@@ -116,5 +117,31 @@ describeOnTargets("offers", (getDb) => {
       copy.publicId,
     ])
     expect(getDb().prepare("SELECT count(*) FROM offer_stats").pluck().get()).toBe(0)
+  })
+
+  it("gives the rewards of a cart through promotions while it is live", async () => {
+    const { ctx } = await setup()
+    const rules = async () =>
+      (await listPromotions(ctx, {})).items
+        .map(({ name, enabled, endsAt, actionCodes }) => [name, enabled, endsAt, actionCodes])
+        .sort()
+    const tiers = [
+      { at: 50_000, reward: "shipping", label: "Free shipping" },
+      { at: 90_000, reward: "percent", bp: 1000, label: "10% off" },
+    ]
+    const { publicId } = await createOffer(ctx, { kind: "cart", name: "Cart", config: { tiers } })
+    expect(await rules()).toEqual([])
+    await publishOffer(ctx, publicId)
+    expect(await rules()).toEqual([
+      ["10% off", true, null, ["linePercent"]],
+      ["Free shipping", true, null, ["shippingPercent"]],
+    ])
+    await updateOffer(ctx, { publicId, endsAt: NOW + HOUR, config: { tiers: tiers.slice(0, 1) } })
+    expect(await rules()).toEqual([["Free shipping", true, NOW + HOUR, ["shippingPercent"]]])
+    await pauseOffer(ctx, publicId)
+    expect(await rules()).toEqual([])
+    await publishOffer(ctx, publicId)
+    await deleteOffer(ctx, publicId)
+    expect(await rules()).toEqual([])
   })
 })

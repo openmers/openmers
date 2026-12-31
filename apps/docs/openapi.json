@@ -2188,7 +2188,8 @@
                 "kind": {
                   "type": "string",
                   "enum": [
-                    "banner"
+                    "banner",
+                    "cart"
                   ]
                 },
                 "startsAt": {
@@ -2316,6 +2317,25 @@
                     "langs"
                   ],
                   "additionalProperties": false
+                },
+                "products": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "slug"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
@@ -2324,7 +2344,8 @@
                 "startsAt",
                 "endsAt",
                 "config",
-                "audience"
+                "audience",
+                "products"
               ],
               "additionalProperties": false
             }

@@ -1,0 +1,133 @@
+---
+import { checkoutPath } from "../../../../lib/checkoutRoutes"
+import type { CartDrawerView } from "../../../../lib/offers/cartDrawerView"
+import type { OfferOf } from "../../../../lib/offers/loadOffers"
+import { onlyVariant } from "../../../../lib/offers/offerProducts"
+import { buildPath } from "../../../../lib/routes"
+import { m } from "../../../../paraglide/messages.js"
+import DiscountRows from "../DiscountRows.astro"
+import Price from "../Price.astro"
+import Alert from "../ui/Alert.astro"
+import Button from "../ui/Button.astro"
+import Input from "../ui/Input.astro"
+import CartDrawerLine from "./CartDrawerLine.astro"
+import CartProgress from "./CartProgress.astro"
+
+/** What stands in the cart that slides in; drawn again after every change. */
+type Props = {
+  offer: OfferOf<"cart">
+  view: CartDrawerView
+  errorMessage?: string | null
+  lang: string
+  defaultLang: string
+}
+const { offer, view, errorMessage, lang, defaultLang } = Astro.props
+const { own, t } = Astro.locals
+const { config } = offer
+const { cart, progress, suggestions } = view
+const cartPath = buildPath({ lang, section: "cart" }, defaultLang)
+const lines = cart?.lines ?? []
+const button = {
+  background: config.buttonColor ?? undefined,
+  color: config.buttonTextColor ?? undefined,
+}
+---
+
+<header class="flex items-center justify-between gap-3 border-b px-5 py-4">
+  <h2 id="cart-drawer-title" data-offer-part="title" class="font-semibold text-lg">
+    {own(config.title) || m.cart()} {view.quantity > 0 && <span class="opacity-60">({view.quantity})</span>}
+  </h2>
+  <button
+    type="button"
+    data-drawer-close
+    aria-label={m.offer_close()}
+    class="size-8 cursor-pointer rounded-md hover:opacity-70"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="mx-auto size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+  </button>
+</header>
+{config.topText && (
+  <p data-offer-part="topText" class="bg-current/5 px-5 py-2 text-center text-sm">{own(config.topText)}</p>
+)}
+{progress && <CartProgress config={config} progress={progress} leftText={view.leftText} />}
+<div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-2">
+  {errorMessage && <Alert variant="destructive">{t(errorMessage)}</Alert>}
+  {lines.length === 0 ? (
+    <div data-offer-part="empty" class="flex flex-1 flex-col items-center justify-center gap-4 py-10 text-center">
+      <p>{own(config.emptyText) || m.your_cart_is_empty()}</p>
+      <Button type="button" variant="outline" data-drawer-close class="text-foreground">{m.continue_shopping()}</Button>
+    </div>
+  ) : (
+    <ul data-offer-part="items" class="divide-y">
+      {lines.map((line) => <CartDrawerLine line={line} cartPath={cartPath} prepared={cart?.prepared ?? false} />)}
+    </ul>
+  )}
+  {suggestions.length > 0 && (
+    <section data-offer-part="suggestions" class="flex flex-col gap-3 border-t py-4">
+      <h3 class="font-medium text-sm">{own(config.suggestTitle) || m.you_may_also_like()}</h3>
+      <ul class="flex flex-col gap-3">
+        {suggestions.map((product) => {
+          const variant = onlyVariant(product)
+          return (
+            <li class="flex items-center gap-3">
+              {product.images[0] && (
+                <img src={product.images[0].src} srcset={product.images[0].srcset ?? undefined} sizes="3.5rem" alt="" class="size-14 shrink-0 rounded-md bg-muted object-cover" />
+              )}
+              <div class="flex min-w-0 flex-1 flex-col text-sm">
+                <a href={product.href} class="truncate font-medium hover:underline">{product.title}</a>
+                <span class="opacity-70"><Price priceText={product.priceText} wasText={product.wasText} /></span>
+              </div>
+              {variant ? (
+                <form method="post" action={cartPath}>
+                  <input type="hidden" name="action" value="add" />
+                  <input type="hidden" name="variant" value={variant.id} />
+                  <input type="hidden" name="quantity" value={variant.quantityRule?.min ?? 1} />
+                  <Button type="submit" size="sm" variant="outline" class="text-foreground" aria-label={m.offer_add({ name: product.title })}>
+                    {m.offer_add_short()}
+                  </Button>
+                </form>
+              ) : (
+                <Button href={product.href} size="sm" variant="outline" class="text-foreground">{m.offer_choose()}</Button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )}
+</div>
+{cart && lines.length > 0 && (
+  <footer class="flex flex-col gap-3 border-t px-5 py-4">
+    {config.coupon && !cart.prepared && (
+      <form method="post" action={cartPath} data-offer-part="coupon" class="flex gap-2">
+        <input type="hidden" name="action" value="coupon-apply" />
+        <Input name="code" type="text" autocomplete="off" maxlength="64" aria-label={m.coupon_code()} placeholder={m.coupon_code()} class="min-w-0 flex-1 bg-transparent" />
+        <Button type="submit" variant="outline" class="text-foreground">{m.apply()}</Button>
+      </form>
+    )}
+    <dl class="flex flex-col gap-1.5 text-sm">
+      {!config.savings && <DiscountRows cart={cart} />}
+      {config.savings && view.savedText && (
+        <div data-offer-part="savings" class="flex justify-between font-medium" style={{ color: config.accent ?? undefined }}>
+          <dt>{m.offer_you_save()}</dt>
+          <dd>{view.savedText}</dd>
+        </div>
+      )}
+      <div data-offer-part="subtotal" class="flex justify-between font-medium text-base">
+        <dt>{m.subtotal()}</dt>
+        <dd>{cart.totals.subtotalText}</dd>
+      </div>
+    </dl>
+    {config.note && <p data-offer-part="note" class="text-center text-xs opacity-70">{own(config.note)}</p>}
+    <Button
+      href={checkoutPath(lang, defaultLang)}
+      data-checkout
+      data-offer-part="checkout"
+      size="lg"
+      class="w-full"
+      style={button}
+    >
+      {own(config.checkoutLabel) || m.checkout()}
+    </Button>
+  </footer>
+)}

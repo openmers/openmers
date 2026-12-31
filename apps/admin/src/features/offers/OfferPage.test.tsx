@@ -55,14 +55,13 @@ it("saves only what was changed, then asks before it goes live", async () => {
   expect(await screen.findByText("12 views · 3 clicks in 30 days")).toBeInTheDocument()
   await user.type(screen.getByLabelText("Code to copy"), "NEW")
   await user.click(screen.getByRole("checkbox", { name: "Home" }))
-  await user.type(screen.getByLabelText("Countries"), "tr")
   expect(screen.getByRole("button", { name: "Publish" })).toBeDisabled()
   await user.click(screen.getByRole("button", { name: "Save" }))
   await waitFor(() =>
     expect(api.callsTo("admin.offers.update")[0]?.input).toEqual({
       publicId: "off_1",
       config: { code: "NEW" },
-      audience: { pages: ["home"], countries: ["TR"] },
+      audience: { pages: ["home"] },
     }),
   )
   await waitFor(() => expect(screen.getByRole("button", { name: "Publish" })).toBeEnabled())

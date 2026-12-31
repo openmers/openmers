@@ -1,6 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import type { ShopClient } from "./api"
 import { createShopApi, getChannelInfo } from "./api"
+import { cartDrawerPath } from "./offers/cartDrawerPath"
 import { visiblePath } from "./pageAddress"
 import { personalizationFromFormData } from "./personalization"
 import {
@@ -70,8 +71,15 @@ export async function runCartAction(
       if (action === "remove") {
         await api.cart.removeLine({ variant, lineKey, view: false })
       } else {
-        const quantity = parseQuantity(formData.get("quantity"))
-        if (quantity === null) return fail("invalid_quantity")
+        const typed = parseQuantity(formData.get("quantity"))
+        if (typed === null) return fail("invalid_quantity")
+        // the − and + buttons beside the field; less than the smallest quantity takes the item out
+        const step = Number(field(formData, "step")) || 0
+        const quantity = typed + step
+        if (step < 0 && quantity < (Number(field(formData, "min")) || 1)) {
+          await api.cart.removeLine({ variant, lineKey, view: false })
+          return cartPath
+        }
         if (action === "add") {
           const images = await uploadPersonalizationImages(formData, api)
           const fields = { ...personalizationFromFormData(formData), ...images }
@@ -140,7 +148,10 @@ export async function handleCartPost(context: CartPostContext): Promise<Response
   const visitor = visitorFrom(context)
   const api = createShopApi(parsed.lang, visitor)
   const formData = await context.request.formData()
-  const cartPath = buildPath({ lang: parsed.lang, section: "cart" }, info.defaultLang)
+  const cartPath =
+    formData.get("drawer") === "1"
+      ? cartDrawerPath(parsed.lang, info.defaultLang)
+      : buildPath({ lang: parsed.lang, section: "cart" }, info.defaultLang)
   const location = await runCartAction(formData, api, cartPath)
 
   const headers = new Headers({ location, "cache-control": "no-store" })

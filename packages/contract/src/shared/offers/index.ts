@@ -1,13 +1,17 @@
 import type { z } from "zod"
 import { bannerConfig } from "./banner"
 import { bannerTemplates } from "./bannerTemplates"
+import { cartConfig } from "./cart"
+import { cartTemplates } from "./cartTemplates"
 
 export * from "./banner"
+export * from "./cart"
 export * from "./fields"
 
 /** Kind of a sales tool → what it can be set to. The admin, the agent, the shop and `core` read this one list. */
 export const OFFER_CONFIGS = {
   banner: bannerConfig,
+  cart: cartConfig,
 } as const
 
 export type OfferKind = keyof typeof OFFER_CONFIGS
@@ -26,20 +30,48 @@ export const OFFER_TEMPLATES: {
   [K in OfferKind]: (lang: string) => { id: string; name: string; config: OfferConfig<K> }[]
 } = {
   banner: bannerTemplates,
+  cart: cartTemplates,
 }
 
-/** The settings of each kind that visitors read, so they can be translated. */
-const TEXTS: { [K in OfferKind]: readonly (keyof OfferConfig<K>)[] } = {
-  banner: ["text", "buttonLabel"],
+/** The texts of each kind that visitors read, so they can be translated. */
+const TEXTS: { [K in OfferKind]: (config: OfferConfig<K>) => string[] } = {
+  banner: ({ text, buttonLabel }) => [text, buttonLabel],
+  cart: (config) => [
+    config.title,
+    config.topText,
+    ...config.tiers.map(({ label }) => label),
+    config.remainingText,
+    config.doneText,
+    config.suggestTitle,
+    config.note,
+    config.checkoutLabel,
+    config.emptyText,
+  ],
+}
+
+/** Products each kind shows, by public id. */
+const PRODUCTS: { [K in OfferKind]?: (config: OfferConfig<K>) => string[] } = {
+  cart: ({ suggestions }) => suggestions,
+}
+
+function read<T>(
+  readers: { [K in OfferKind]?: (config: OfferConfig<K>) => T[] },
+  kind: OfferKind,
+  config: Record<string, unknown>,
+): T[] {
+  const parsed = OFFER_CONFIGS[kind].safeParse(config)
+  const reader = readers[kind] as ((config: unknown) => T[]) | undefined
+  return parsed.success && reader ? reader(parsed.data) : []
 }
 
 /** Every text of one that visitors read. */
-export function offerTexts(kind: OfferKind, config: Record<string, unknown>): string[] {
-  return (TEXTS[kind] as readonly string[]).flatMap((key) => {
-    const text = config[key]
-    return typeof text === "string" && text ? [text] : []
-  })
-}
+export const offerTexts = (kind: OfferKind, config: Record<string, unknown>): string[] =>
+  read<string>(TEXTS, kind, config).filter(Boolean)
+
+/** Public ids of the products one shows. */
+export const offerProducts = (kind: OfferKind, config: Record<string, unknown>): string[] => [
+  ...new Set(read<string>(PRODUCTS, kind, config)),
+]
 
 /** Reads a stored or a typed config; throws a `ZodError` on what does not fit. */
 export const parseOfferConfig = <K extends OfferKind>(kind: K, value: unknown): OfferConfig<K> =>

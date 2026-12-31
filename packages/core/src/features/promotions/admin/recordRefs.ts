@@ -17,6 +17,8 @@ const TABLES = {
   getProductIds: "products",
   getVariantIds: "product_variants",
   getCollectionIds: "collections",
+  exceptProductIds: "products",
+  setProductIds: "products",
 } as const
 type RefArg = keyof typeof TABLES
 const REF_ARGS = Object.keys(TABLES) as RefArg[]

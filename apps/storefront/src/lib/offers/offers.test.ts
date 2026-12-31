@@ -1,5 +1,6 @@
 import { offerAudience } from "@openmers/contract/offers"
 import { expect, it } from "vitest"
+import { cartProgress } from "./cartProgress"
 import { clockParts, countdownLeft, untilMidnight } from "./countdown"
 import type { ShopOffer } from "./loadOffers"
 import { offerEventFrom } from "./offerEvents"
@@ -20,6 +21,7 @@ const offer = (audience: object, dates: object = {}): ShopOffer => ({
   endsAt: null,
   config: {},
   audience: offerAudience.parse(audience),
+  products: [],
   ...dates,
 })
 
@@ -64,4 +66,19 @@ it("takes only known events of a sales tool", () => {
   expect(offerEventFrom({ id: "off_a1", event: "buy" })).toBeNull()
   expect(offerEventFrom({ id: "ord_a1", event: "click" })).toBeNull()
   expect(offerEventFrom(null)).toBeNull()
+})
+
+it("shows how far the cart is from its next reward", () => {
+  const tiers = [
+    { at: 9000, reward: "percent", bp: 1000, amount: 1, label: "10%" },
+    { at: 5000, reward: "shipping", bp: 1, amount: 1, label: "Free shipping" },
+  ] as const
+  const progress = (subtotal: number, currency = "USD") =>
+    cartProgress({ basis: "amount", tiers: [...tiers] }, { subtotal, quantity: 1, currency }, "USD")
+  expect(progress(2500)).toMatchObject({ percent: 25, next: { left: 2500 } })
+  expect(progress(2500)?.next?.tier.label).toBe("Free shipping")
+  expect(progress(7000)).toMatchObject({ percent: 75, next: { left: 2000 } })
+  expect(progress(9000)).toMatchObject({ percent: 100, next: null })
+  // an amount means the shop's own currency only
+  expect(progress(9000, "EUR")).toBeNull()
 })

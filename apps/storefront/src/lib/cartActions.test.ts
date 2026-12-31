@@ -35,6 +35,23 @@ describe("runCartAction", () => {
     expect(cart.addLine).toHaveBeenCalledWith({ variant: "var_1", quantity: 2, view: false })
   })
 
+  it("adds and takes one with the buttons of the side cart; the last one goes", async () => {
+    const { client, cart } = fakeClient()
+    const press = (step: string, quantity: string, min = "1") =>
+      runCartAction(
+        form({ action: "update", variant: "var_1", quantity, step, min }),
+        client,
+        "/cart-drawer",
+      )
+    expect(await press("1", "2")).toBe("/cart-drawer")
+    expect(cart.updateLine).toHaveBeenLastCalledWith(expect.objectContaining({ quantity: 3 }))
+    await press("-6", "12", "6")
+    expect(cart.updateLine).toHaveBeenLastCalledWith(expect.objectContaining({ quantity: 6 }))
+    await press("-6", "6", "6")
+    expect(cart.updateLine).toHaveBeenCalledTimes(2)
+    expect(cart.removeLine).toHaveBeenCalledWith({ variant: "var_1", lineKey: "", view: false })
+  })
+
   it("updates a line", async () => {
     const { client, cart } = fakeClient()
     const target = await runCartAction(

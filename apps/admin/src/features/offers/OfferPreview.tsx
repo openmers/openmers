@@ -21,7 +21,7 @@ export function OfferPreview({ offer }: { offer: Offer }) {
   const shop = useShopUrl()
   const { origin } = new URL(shop)
   const canAsk = usePermissions().can("agent:use")
-  const { previewPath, asks } = OFFER_LOOKS[offer.kind]
+  const { previewPath, asks, low } = OFFER_LOOKS[offer.kind]
   const url = new URL(previewPath, shop)
   url.searchParams.set("om_pick", "1")
   url.searchParams.set("om_offer", offer.publicId)
@@ -82,7 +82,12 @@ export function OfferPreview({ offer }: { offer: Offer }) {
           </Button>
         ) : null}
       </div>
-      <div className="flex h-96 justify-center overflow-hidden rounded-lg border bg-muted">
+      <div
+        className={cn(
+          "flex justify-center overflow-hidden rounded-lg border bg-muted",
+          low ? "h-96" : "h-160",
+        )}
+      >
         <iframe
           key={offer.updatedAt}
           ref={frame}

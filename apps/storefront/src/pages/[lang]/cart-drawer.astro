@@ -1,0 +1,33 @@
+---
+import { createShopApi, getChannelInfo } from "../../lib/api"
+import { cartErrorMessage } from "../../lib/cartView"
+import { cartDrawerView } from "../../lib/offers/cartDrawerView"
+import { loadOffers, offersOf } from "../../lib/offers/loadOffers"
+import { copyResponseCookies, visitorFrom } from "../../lib/visitor"
+import CartDrawerBody from "../../themes/default/components/offers/CartDrawerBody.astro"
+
+export const partial = true
+
+/** The contents of the cart drawer alone; without a live one there is no such page. */
+const { lang, defaultLang } = Astro.locals
+const now = Date.now()
+const offer = offersOf(await loadOffers(Astro.request), "cart").find(
+  ({ startsAt, endsAt }) => (startsAt ?? 0) <= now && (endsAt === null || endsAt > now),
+)
+if (!offer) return new Response(null, { status: 404 })
+const info = await getChannelInfo()
+const visitor = visitorFrom(Astro)
+const { cart } = await createShopApi(lang, visitor).cart.get()
+const view = await cartDrawerView(offer, cart, info, lang)
+copyResponseCookies(visitor, Astro.response.headers)
+Astro.response.headers.set("x-om-drawer", "1")
+Astro.response.headers.set("cache-control", "private, no-store")
+---
+
+<CartDrawerBody
+  offer={offer}
+  view={view}
+  errorMessage={cartErrorMessage(Astro.url.searchParams.get("error"))}
+  lang={lang}
+  defaultLang={defaultLang}
+/>

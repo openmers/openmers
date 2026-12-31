@@ -2,6 +2,7 @@ import { OFFER_PAGES, type OfferAudience, type OfferPage } from "@openmers/contr
 import { Checkbox, Hint, Label, Textarea } from "@openmers/ui"
 import { useId, useState } from "react"
 import { ChoiceField } from "../../components/ChoiceField"
+import { RecordListField } from "../../components/RecordListField"
 import { m } from "../../paraglide/messages.js"
 
 const PAGES: Record<OfferPage, string> = {
@@ -80,12 +81,17 @@ export function AudienceFields({
         disabled={false}
         onChange={(visitors) => onSet({ visitors: visitors as OfferAudience["visitors"] })}
       />
-      <LinesField
-        label={m.offers_countries()}
-        hint={m.offers_countries_hint()}
-        value={value.countries}
-        onChange={(countries) => onSet({ countries: countries.map((code) => code.toUpperCase()) })}
-      />
+      <div className="flex flex-col gap-1">
+        <RecordListField
+          id={`${id}-countries`}
+          label={m.countries()}
+          type="country"
+          value={value.countries.join(", ")}
+          disabled={false}
+          onChange={(text) => onSet({ countries: text.split(",").flatMap((c) => c.trim() || []) })}
+        />
+        <Hint>{m.offers_countries_hint()}</Hint>
+      </div>
     </>
   )
 }

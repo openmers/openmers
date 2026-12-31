@@ -7,6 +7,7 @@ export type CurrencyItemKind =
   | "shipping"
   | "payment"
   | "promotion"
+  | "offer"
   | "deliveryRule"
   | "returns"
   | "collection"

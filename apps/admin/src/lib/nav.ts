@@ -99,7 +99,10 @@ const coreNavItems: NavItem[] = [
     permission: "promotions:read",
     group: SALES,
     icon: Megaphone,
-    children: [{ to: "/offers/banner", label: m.offers_banners(), permission: "promotions:read" }],
+    children: [
+      { to: "/offers/banner", label: m.offers_banners(), permission: "promotions:read" },
+      { to: "/offers/cart", label: m.offers_carts(), permission: "promotions:read" },
+    ],
   },
   {
     to: "/pages",

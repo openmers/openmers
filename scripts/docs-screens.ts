@@ -24,7 +24,7 @@ const SCREENS: Record<string, string> = {
   marketing: "store/(grow)/marketing",
   media: "store/(products)/media",
   "message-templates": "store/(grow)/marketing",
-  offers: "store/(grow)/sales-tools",
+  offers: "store/(sell)/sales-tools",
   orders: "store/(orders)/orders",
   "orders/drafts": "store/(orders)/draft-orders",
   pages: "store/(grow)/content",

@@ -15,11 +15,17 @@ function keysOf(args: Json, keys: readonly string[], change: Change): Json {
 
 /** Arguments of a built-in shipping calculator, for one currency. */
 export function shippingAmounts(args: Json, change: Change): Json {
-  const next = keysOf(args, ["amount", "threshold", "fallbackAmount"], change)
-  if (Array.isArray(args.tiers)) {
-    next.tiers = args.tiers.map((tier: Json) => keysOf(tier, ["amount"], change))
-  }
-  return next
+  return tiersOf(
+    keysOf(args, ["amount", "threshold", "fallbackAmount"], change),
+    ["amount"],
+    change,
+  )
+}
+
+/** The same for every step in `tiers`, where there are any. */
+function tiersOf(args: Json, keys: readonly string[], change: Change): Json {
+  if (!Array.isArray(args.tiers)) return args
+  return { ...args, tiers: args.tiers.map((tier: Json) => keysOf(tier, keys, change)) }
 }
 
 /** The least order amount in the arguments of an eligibility checker. */
@@ -34,14 +40,33 @@ const PROMOTION_KEYS: Readonly<Record<string, readonly string[]>> = {
   orderAmount: ["amount"],
   shippingPercent: ["maxFee"],
   buyXGetY: ["buyAmount", "amount"],
+  productSet: ["amount", "price"],
 }
 
 /** Conditions or actions of a promotion. */
 export const promotionAmounts = (rules: Rules, change: Change): Rules =>
   rules.map((rule) => ({
     ...rule,
-    args: keysOf(rule.args, PROMOTION_KEYS[rule.code] ?? [], change),
+    args: tiersOf(
+      keysOf(rule.args, PROMOTION_KEYS[rule.code] ?? [], change),
+      ["amount", "price"],
+      change,
+    ),
   }))
+
+/** Settings of a sales tool: of a step, only the amount its reward or discount uses. */
+export function offerAmounts(config: Json, change: Change): Json {
+  if (!Array.isArray(config.tiers)) return config
+  const tiers = config.tiers.map((tier: Json) => {
+    const used = [String(tier.reward ?? tier.discount), config.basis === "amount" ? "at" : ""]
+    return keysOf(
+      tier,
+      ["amount", "price", "at"].filter((key) => used.includes(key)),
+      change,
+    )
+  })
+  return { ...config, tiers }
+}
 
 /** Price conditions of a collection that fills itself; they are kept as text. */
 export const collectionAmounts = (filters: Rules, change: Change): Rules =>

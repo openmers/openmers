@@ -9,7 +9,7 @@ import {
   publishOffer,
   updateOffer,
 } from "@openmers/core"
-import { Hono } from "hono"
+import { Hono, type MiddlewareHandler } from "hono"
 import { z } from "zod"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
@@ -25,6 +25,13 @@ const publish = fromContract(shape.publish)
 const pause = fromContract(shape.pause)
 const duplicate = fromContract(shape.duplicate)
 const remove = fromContract(shape.delete)
+
+/** Once saved, the shop reads it anew, and its carts the discounts that came with it. */
+const fresh: MiddlewareHandler<RpcEnv> = (c, next) =>
+  purgeShell(c, async () => {
+    await next()
+    if (c.res.ok) c.var.rpc.invalidateCommerce?.()
+  })
 
 /** Admin sales tools (`/rpc/admin/offers/*`) of the request's sales channel. */
 export const offersRoutes = new Hono<RpcEnv>()
@@ -46,19 +53,19 @@ export const offersRoutes = new Hono<RpcEnv>()
   .post("/create", create.guard, create.input, async (c) =>
     c.json(await createOffer(c.var.rpc.ctx, c.req.valid("json")), 200),
   )
-  .post("/update", update.guard, update.input, purgeShell, async (c) =>
+  .post("/update", update.guard, update.input, fresh, async (c) =>
     c.json(await updateOffer(c.var.rpc.ctx, c.req.valid("json")), 200),
   )
-  .post("/publish", publish.guard, publish.input, purgeShell, async (c) =>
+  .post("/publish", publish.guard, publish.input, fresh, async (c) =>
     c.json(await publishOffer(c.var.rpc.ctx, c.req.valid("json").publicId), 200),
   )
-  .post("/pause", pause.guard, pause.input, purgeShell, async (c) =>
+  .post("/pause", pause.guard, pause.input, fresh, async (c) =>
     c.json(await pauseOffer(c.var.rpc.ctx, c.req.valid("json").publicId), 200),
   )
   .post("/duplicate", duplicate.guard, duplicate.input, async (c) =>
     c.json(await duplicateOffer(c.var.rpc.ctx, c.req.valid("json").publicId), 200),
   )
-  .post("/delete", remove.guard, remove.input, purgeShell, async (c) => {
+  .post("/delete", remove.guard, remove.input, fresh, async (c) => {
     await deleteOffer(c.var.rpc.ctx, c.req.valid("json").publicId)
     return c.json({ ok: true as const }, 200)
   })

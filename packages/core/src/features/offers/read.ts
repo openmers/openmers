@@ -4,10 +4,11 @@ import {
   type OfferKind,
   type OfferStatus,
   offerAudience,
+  offerProducts,
 } from "@openmers/contract"
-import { offers } from "@openmers/db"
+import { catalogIndex, offers } from "@openmers/db"
 import { and, desc, eq, gt, inArray, isNull, lte, or } from "drizzle-orm"
-import type { Platform } from "../../platform"
+import { inChunks } from "../../platform"
 import { NO_STATS, statsOf } from "./stats"
 import { type OfferCtx, OfferError, type OfferStatsView, type OfferView } from "./types"
 
@@ -88,22 +89,47 @@ const shopView = (row: OfferRow) => {
   const read = readable(row)
   return read && { id: row.publicId, startsAt: row.startsAt, endsAt: row.endsAt, ...read }
 }
-export type ShopOffer = NonNullable<ReturnType<typeof shopView>>
+type Shown = NonNullable<ReturnType<typeof shopView>>
+export type ShopOffer = Shown & { products: { id: string; slug: string }[] }
+
+type ShopCtx = Pick<OfferCtx, "platform" | "channel" | "lang">
+
+/** Adds the addresses of the products they show; the shop asks their pages for the rest. */
+async function withProducts(ctx: ShopCtx, shown: Shown[]): Promise<ShopOffer[]> {
+  const wanted = shown.map(({ kind, config }) => offerProducts(kind, config))
+  const rows = await inChunks([...new Set(wanted.flat())], (ids) =>
+    ctx.platform.db
+      .select({ id: catalogIndex.productPublicId, slug: catalogIndex.slug })
+      .from(catalogIndex)
+      .where(
+        and(
+          eq(catalogIndex.channelId, ctx.channel.id),
+          eq(catalogIndex.lang, ctx.lang),
+          eq(catalogIndex.groupFirst, true),
+          inArray(catalogIndex.productPublicId, ids),
+        ),
+      ),
+  )
+  const slugs = new Map(rows.map(({ id, slug }) => [id, slug]))
+  return shown.map((offer, index) => ({
+    ...offer,
+    products: (wanted[index] ?? []).flatMap((id) => {
+      const slug = slugs.get(id)
+      return slug ? [{ id, slug }] : []
+    }),
+  }))
+}
 
 const SOON_MS = 10 * 60_000
 
 /** What the shop may show now or within ten minutes, so an answer kept that long misses no start. */
-export async function listShopOffers(
-  { db }: Pick<Platform, "db">,
-  channelId: number,
-  now: number,
-): Promise<ShopOffer[]> {
-  const rows = await db
+export async function listShopOffers(ctx: ShopCtx, now: number): Promise<ShopOffer[]> {
+  const rows = await ctx.platform.db
     .select()
     .from(offers)
     .where(
       and(
-        eq(offers.channelId, channelId),
+        eq(offers.channelId, ctx.channel.id),
         eq(offers.state, "active"),
         inArray(offers.kind, OFFER_KINDS),
         or(isNull(offers.startsAt), lte(offers.startsAt, now + SOON_MS)),
@@ -112,18 +138,18 @@ export async function listShopOffers(
     )
     .orderBy(desc(offers.createdAt), desc(offers.id))
     .limit(100)
-  return rows.flatMap((row) => shopView(row) ?? [])
+  return withProducts(
+    ctx,
+    rows.flatMap((row) => shopView(row) ?? []),
+  )
 }
 
 /** One by its id, live or not, for the preview in the admin. */
-export async function findShopOffer(
-  { db }: Pick<Platform, "db">,
-  channelId: number,
-  publicId: string,
-): Promise<ShopOffer | null> {
-  const [row] = await db
+export async function findShopOffer(ctx: ShopCtx, publicId: string): Promise<ShopOffer | null> {
+  const [row] = await ctx.platform.db
     .select()
     .from(offers)
-    .where(and(eq(offers.publicId, publicId), eq(offers.channelId, channelId)))
-  return row ? shopView(row) : null
+    .where(and(eq(offers.publicId, publicId), eq(offers.channelId, ctx.channel.id)))
+  const shown = row && shopView(row)
+  return shown ? ((await withProducts(ctx, [shown]))[0] ?? null) : null
 }

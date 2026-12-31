@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm"
 import type { z } from "zod"
 import { type AuditActor, auditStatement } from "../audit"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
+import { syncPromotions } from "./promotions"
 import { getOffer, loadOffer, statusOf } from "./read"
 import { type OfferCtx, OfferError, type OfferFields, type OfferView } from "./types"
 
@@ -39,7 +40,10 @@ function read<T>(schema: z.ZodType<T>, value: unknown): T {
 function configOf(kind: OfferKind, value: Record<string, unknown>): Record<string, unknown> {
   const unknown = Object.keys(value).find((key) => !(key in OFFER_CONFIGS[kind].shape))
   if (unknown) throw new OfferError("INVALID_INPUT", `${unknown}: ${kind} has no such setting`)
-  return read(OFFER_CONFIGS[kind], value)
+  return read<Record<string, unknown>>(
+    OFFER_CONFIGS[kind] as z.ZodType<Record<string, unknown>>,
+    value,
+  )
 }
 
 function checked(kind: OfferKind, fields: OfferFields) {
@@ -101,7 +105,9 @@ export async function updateOffer(
     config: { ...row.config, ...config },
     audience: { ...row.audience, ...audience },
   })
-  await save(ctx, row.id, publicId, "update", values)
+  const promotions =
+    row.state === "active" ? await syncPromotions(ctx, { ...row, ...values }, true) : row.promotions
+  await save(ctx, row.id, publicId, "update", { ...values, promotions })
   return getOffer(ctx, publicId)
 }
 
@@ -129,7 +135,10 @@ export async function publishOffer(ctx: OfferCtx, publicId: string): Promise<Off
   if (row.endsAt !== null && row.endsAt <= ctx.now) {
     throw new OfferError("INVALID_STATE", "its end is past: give it a later one first")
   }
-  if (row.state !== "active") await save(ctx, row.id, publicId, "publish", { state: "active" })
+  if (row.state !== "active") {
+    const promotions = await syncPromotions(ctx, row, true)
+    await save(ctx, row.id, publicId, "publish", { state: "active", promotions })
+  }
   return getOffer(ctx, publicId)
 }
 
@@ -138,7 +147,10 @@ export async function pauseOffer(ctx: OfferCtx, publicId: string): Promise<Offer
   if (statusOf(row, ctx.now) === "draft") {
     throw new OfferError("INVALID_STATE", "a draft is not live")
   }
-  if (row.state !== "paused") await save(ctx, row.id, publicId, "pause", { state: "paused" })
+  if (row.state !== "paused") {
+    const promotions = await syncPromotions(ctx, row, false)
+    await save(ctx, row.id, publicId, "pause", { state: "paused", promotions })
+  }
   return getOffer(ctx, publicId)
 }
 
@@ -150,6 +162,7 @@ export async function duplicateOffer(ctx: OfferCtx, publicId: string): Promise<O
 
 export async function deleteOffer(ctx: OfferCtx, publicId: string): Promise<void> {
   const row = await loadOffer(ctx, publicId)
+  await syncPromotions(ctx, row, false)
   const { platform: p } = ctx
   await p.atomic([
     p.db.delete(offers).where(eq(offers.id, row.id)).toSQL(),

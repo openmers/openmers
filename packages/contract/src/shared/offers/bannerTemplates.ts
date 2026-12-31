@@ -1,7 +1,7 @@
 import type { z } from "zod"
 import { bannerConfig } from "./banner"
+import { say, type Texts } from "./texts"
 
-type Texts = readonly [en: string, tr: string, ar: string]
 type Look = Omit<z.input<typeof bannerConfig>, "text" | "buttonLabel">
 type Template = { id: string; name: Texts; text: Texts; button?: Texts; look: Look }
 
@@ -150,19 +150,14 @@ const TEMPLATES: readonly Template[] = [
   },
 ]
 
-const LANGS = ["en", "tr", "ar"]
-
-/** Ready banners to start from, worded in the shop's language; English where there is no wording. */
-export const bannerTemplates = (lang: string) => {
-  const say = (texts: Texts | undefined) =>
-    texts ? texts[Math.max(0, LANGS.indexOf(lang.slice(0, 2)))] : undefined
-  return TEMPLATES.map(({ id, name, text, button, look }) => ({
+/** Ready banners to start from, worded in the shop's language. */
+export const bannerTemplates = (lang: string) =>
+  TEMPLATES.map(({ id, name, text, button, look }) => ({
     id,
-    name: say(name) ?? name[0],
+    name: say(lang, name),
     config: bannerConfig.parse({
       ...look,
-      text: say(text),
-      ...(button ? { buttonLabel: say(button), buttonHref: "/" } : {}),
+      text: say(lang, text),
+      ...(button ? { buttonLabel: say(lang, button), buttonHref: "/" } : {}),
     }),
   }))
-}

@@ -10,9 +10,8 @@ const shape = contract.shop.offers
 export const shopOffersRoutes = new Hono<RpcEnv>()
   .use(shopContext)
   .post("/preview", shopInput(shape.preview), async (c) => {
-    const { platform, ctx } = c.var.rpc
     const { id } = c.req.valid("json")
-    return c.json({ item: await findShopOffer(platform, ctx.channel.id, id) }, 200)
+    return c.json({ item: await findShopOffer(c.var.rpc.ctx, id) }, 200)
   })
   .post("/record", shopInput(shape.record), async (c) => {
     const { platform, ctx } = c.var.rpc

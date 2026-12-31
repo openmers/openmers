@@ -595,5 +595,14 @@
   "offer_announcement": "Announcement",
   "offer_copy_code": "Copy the code {code}",
   "offer_copied": "Copied",
-  "offer_close": "Close"
+  "offer_close": "Close",
+  "offer_left_amount": "{left} more for {reward}",
+  "offer_left_items": "{count} more for {reward}",
+  "offer_all_reached": "You reached every reward",
+  "offer_less": "One less: {name}",
+  "offer_more": "One more: {name}",
+  "offer_add": "Add {name} to the cart",
+  "offer_add_short": "Add",
+  "offer_choose": "Choose",
+  "offer_you_save": "You save"
 }

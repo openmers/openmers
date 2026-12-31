@@ -6,6 +6,17 @@ const PARTS: Record<string, string> = {
   button: m.offers_part_button(),
   countdown: m.offers_part_countdown(),
   close: m.offers_part_close(),
+  title: m.offers_title_field(),
+  topText: m.offers_top_text(),
+  progress: m.offers_rewards(),
+  empty: m.offers_empty_text(),
+  items: m.products(),
+  suggestions: m.offers_suggestions(),
+  coupon: m.offers_coupon_field(),
+  savings: m.offers_savings(),
+  subtotal: m.subtotal(),
+  note: m.offers_note(),
+  checkout: m.offers_checkout_label(),
 }
 
 /** What the admin calls a picked part of a sales tool; `null` for anything else of the shop. */

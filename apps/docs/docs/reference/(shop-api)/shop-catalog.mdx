@@ -479,7 +479,7 @@ No input.
 {
   items: {
     id: string
-    kind: "banner"
+    kind: "banner" | "cart"
     startsAt: number | null
     endsAt: number | null
     config: Record<string, unknown>
@@ -492,6 +492,10 @@ No input.
       countries: string[] // up to 250
       langs: string[] // up to 50
     }
+    products: {
+      id: string
+      slug: string
+    }[]
   }[]
 }
 ```

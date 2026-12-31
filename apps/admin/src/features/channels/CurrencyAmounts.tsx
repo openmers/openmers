@@ -23,6 +23,7 @@ const KINDS: Record<Item["kind"], () => string> = {
   shipping: m.shipping_method,
   payment: m.payment_method,
   promotion: m.promotion,
+  offer: m.offers_title,
   deliveryRule: m.delivery_rules,
   returns: m.return_shipping_fee,
   collection: m.collection,

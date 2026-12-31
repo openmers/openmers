@@ -103,6 +103,7 @@ const currencyItemSchema = z.object({
     "shipping",
     "payment",
     "promotion",
+    "offer",
     "deliveryRule",
     "returns",
     "collection",

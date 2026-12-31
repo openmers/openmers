@@ -615,5 +615,14 @@
   "offer_announcement": "إعلان",
   "offer_copy_code": "نسخ الرمز {code}",
   "offer_copied": "تم النسخ",
-  "offer_close": "إغلاق"
+  "offer_close": "إغلاق",
+  "offer_left_amount": "أضف {left} للحصول على {reward}",
+  "offer_left_items": "أضف {count} للحصول على {reward}",
+  "offer_all_reached": "لقد حصلت على كل المكافآت",
+  "offer_less": "أقل: {name}",
+  "offer_more": "أكثر: {name}",
+  "offer_add": "أضف {name} إلى السلة",
+  "offer_add_short": "أضف",
+  "offer_choose": "اختر",
+  "offer_you_save": "توفيرك"
 }

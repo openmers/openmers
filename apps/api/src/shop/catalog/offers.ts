@@ -9,6 +9,6 @@ const out = shopOutput(shape)
 
 /** `GET /api/catalog/offers`: the live sales tools of the channel, such as an announcement banner. */
 export const offersRoute = new Hono<RpcEnv>().get("/offers", shopQuery(shape), async (c) => {
-  const { channel, platform, now } = c.var.rpc.ctx
-  return c.json(out({ items: await listShopOffers(platform, channel.id, now) }), 200)
+  const { ctx } = c.var.rpc
+  return c.json(out({ items: await listShopOffers(ctx, ctx.now) }), 200)
 })

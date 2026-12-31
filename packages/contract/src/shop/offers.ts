@@ -12,6 +12,8 @@ export const shopOffer = z.object({
   endsAt: z.number().int().nullable(),
   config: z.record(z.string(), z.unknown()),
   audience: offerAudience,
+  /** Pages of the products it shows; one that left the shop is missing. */
+  products: z.array(z.object({ id: z.string(), slug: z.string() })),
 })
 
 /** The sales tools that are live, or start within ten minutes; the shop looks at the times itself. */
