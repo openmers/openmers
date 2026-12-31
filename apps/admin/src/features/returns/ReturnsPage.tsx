@@ -104,7 +104,7 @@ export function ReturnsPage() {
             pages.reset()
           }}
         >
-          <SelectTrigger aria-label={m.status_filter()} className="ms-auto w-36">
+          <SelectTrigger aria-label={m.status_filter()} className="ms-auto w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

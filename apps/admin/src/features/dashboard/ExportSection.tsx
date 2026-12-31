@@ -53,7 +53,7 @@ export function ExportSection({ today }: { today: string }) {
             {m.data()}
           </Text>
           <Select value={kind} onValueChange={(value) => setKind(value as Kind)}>
-            <SelectTrigger aria-label={m.export_data()} className="w-44">
+            <SelectTrigger aria-label={m.export_data()} className="w-52">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -122,7 +122,7 @@ export function PostsPage() {
             posts.reset()
           }}
         >
-          <SelectTrigger aria-label={m.status_filter()} className="w-36">
+          <SelectTrigger aria-label={m.status_filter()} className="w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -29,7 +29,7 @@ export function CustomerFilters(props: {
           props.onStateChange(value === ALL ? undefined : (value as CustomerState))
         }
       >
-        <SelectTrigger aria-label={m.status_filter()} className="w-36">
+        <SelectTrigger aria-label={m.status_filter()} className="w-44">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

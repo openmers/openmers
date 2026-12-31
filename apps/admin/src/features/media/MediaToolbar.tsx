@@ -53,7 +53,7 @@ export function MediaToolbar({
         value={mime ?? ALL}
         onValueChange={(value) => onMimeChange(value === ALL ? undefined : value)}
       >
-        <SelectTrigger aria-label={m.type_filter()} className="w-36">
+        <SelectTrigger aria-label={m.type_filter()} className="w-44">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
