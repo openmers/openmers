@@ -51,7 +51,7 @@ export function PromptComposer({
           if ((value.trim() || ready) && !pending && !disabled) onSubmit(value.trim())
         }}
         className={cn(
-          "squircle flex w-full flex-col rounded-(--radius-card) bg-card text-sm shadow-(--elevation-card) transition-shadow duration-150 has-[textarea:focus-visible]:shadow-(--elevation-input-focus)",
+          "squircle flex w-full flex-col rounded-(--radius-card) bg-card text-sm shadow-(--elevation-card) transition-shadow duration-500 ease-in-out motion-reduce:transition-none has-[textarea:focus-visible]:shadow-(--elevation-input-focus)",
           className,
         )}
         {...props}
