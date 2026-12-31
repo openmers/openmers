@@ -45,7 +45,8 @@ export function ConfigFields({
         {shown.map((field) => (
           <div
             key={`${field.type}-${field.key}`}
-            className={cn("min-w-0", isWide(field) && "@sm:col-span-2")}
+            // a name on two lines moves no box out of its row
+            className={cn("flex min-w-0 flex-col justify-end", isWide(field) && "@sm:col-span-2")}
           >
             <ConfigField
               field={field}

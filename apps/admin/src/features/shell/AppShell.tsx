@@ -2,8 +2,8 @@ import { useStore } from "@nanostores/react"
 import { Outlet, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import { $channel } from "../../lib/channel"
+import { AskBar } from "../builder/AskBar"
 import { SideChatSlot } from "../builder/SideChatSlot"
-import { AdminModeSwitch } from "./AdminModeSwitch"
 import { GlobalSearch } from "./GlobalSearch"
 import { MobileNav } from "./MobileNav"
 import { NavProgress } from "./NavProgress"
@@ -31,10 +31,10 @@ export function AppShell() {
       {inSettings ? (
         <SettingsNav className="animate-in fade-in-0 slide-in-from-left-4 duration-200 ease-(--ease-emphasized) max-md:hidden motion-reduce:animate-none" />
       ) : null}
-      <div className="flex min-w-0 flex-1 overflow-hidden bg-background md:my-1 md:me-1 md:rounded-2xl">
+      <div className="relative flex min-w-0 flex-1 overflow-hidden bg-background md:my-1 md:me-1 md:rounded-2xl">
         <main key={channel} className="relative min-w-0 flex-1 overflow-y-auto">
           <PageHeader embedded={embedded} menu={<MobileNav onSearch={openSearch} />} />
-          <div ref={page} className="px-4 pt-2 pb-20">
+          <div ref={page} className="px-4 pt-2 pb-24">
             {inSettings ? (
               <PageContainer>
                 <PageAccess>
@@ -50,10 +50,10 @@ export function AppShell() {
             )}
           </div>
         </main>
+        {embedded ? null : <AskBar />}
       </div>
       {embedded ? null : <SideChatSlot />}
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
-      <AdminModeSwitch mode="plain" embedded={embedded} />
     </div>
   )
 }

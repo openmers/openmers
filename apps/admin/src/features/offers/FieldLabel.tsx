@@ -4,8 +4,10 @@ import { Info } from "@openmers/ui/icons"
 /** What a setting is called; what there is to know about it waits behind a small sign. */
 export function FieldLabel({ id, label, hint }: { id: string; label: string; hint?: string }) {
   return (
-    <span className="flex min-h-5 items-center gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+    <span className="leading-5">
+      <Label htmlFor={id} className="inline">
+        {label}
+      </Label>{" "}
       <HintSign hint={hint} />
     </span>
   )
@@ -18,9 +20,9 @@ export function HintSign({ hint }: { hint?: string }) {
       <button
         type="button"
         aria-label={hint}
-        className="cursor-help rounded-full text-muted-foreground outline-ring hover:text-foreground focus-visible:outline-2"
+        className="ms-0.5 cursor-help rounded-full text-muted-foreground outline-ring hover:text-foreground focus-visible:outline-2"
       >
-        <Info aria-hidden className="size-3.5" />
+        <Info aria-hidden className="inline size-3.5 align-text-bottom" />
       </button>
     </Tooltip>
   )

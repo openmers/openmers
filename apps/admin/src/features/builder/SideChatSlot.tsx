@@ -6,14 +6,14 @@ import type { ReactNode } from "react"
 import { SideChat } from "./SideChat"
 import { $sideChat } from "./sideChatState"
 
-/** The panel cut along its inner edge, `edge(0)` at the top to `edge(1)` at the bottom, in percent. */
+/** The panel cut along its outer edge, `edge(0)` at the top to `edge(1)` at the bottom, in percent. */
 function cut(edge: (down: number) => number) {
-  const x = (value: number) => `${document.dir === "rtl" ? 100 - value : value}%`
-  const inner = Array.from(
+  const x = (value: number) => `${document.dir === "rtl" ? value : 100 - value}%`
+  const outer = Array.from(
     { length: 13 },
     (_, step) => `${x(edge(step / 12))} ${(step / 12) * 100}%`,
   )
-  return `polygon(${[...inner, `${x(100)} 100%`, `${x(100)} 0%`].join(", ")})`
+  return `polygon(${[...outer, `${x(100)} 100%`, `${x(100)} 0%`].join(", ")})`
 }
 
 const whole = () => 0
@@ -34,7 +34,7 @@ const TIMES = [0, 0.4, 1]
 
 /**
  * Makes room for the chat at the end of the screen; a phone gives it all of its room. A closed chat is
- * drawn into the button in the corner, and comes out of it again.
+ * drawn down to the bar at the bottom of the screen, and comes out of it again.
  */
 export function SideChatSlot() {
   const { open } = useStore($sideChat)

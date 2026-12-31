@@ -112,7 +112,7 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
         }
         end={workspace}
       />
-      <AdminModeSwitch mode="agent" />
+      <AdminModeSwitch />
     </div>
   )
 }

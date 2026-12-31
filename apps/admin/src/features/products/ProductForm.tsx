@@ -139,7 +139,7 @@ export function ProductForm({
           {mainExtra}
           {/* Saves every card of a long page, so it stays in view. */}
           {canSave && mode === "edit" ? (
-            <div className="pointer-events-none sticky bottom-4 z-10 flex justify-end">
+            <div className="pointer-events-none sticky bottom-20 z-10 flex justify-end">
               <Button
                 type="submit"
                 form="product-form"

@@ -18,7 +18,7 @@ export function App({
     <QueryClientProvider client={queryClient}>
       <UiDirection>
         <RouterProvider router={router} />
-        <Toaster />
+        <Toaster offset={80} />
         <PromptHost />
       </UiDirection>
     </QueryClientProvider>

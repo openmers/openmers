@@ -16,7 +16,7 @@ export function CommandBar({ open, defaultOpen = false, onOpenChange, children }
       {/* An invisible fixed anchor keeps the bar at the bottom center of the viewport. */}
       <PopoverPrimitive.Anchor
         aria-hidden="true"
-        className="fixed bottom-8 left-1/2 h-px w-px -translate-x-1/2"
+        className="fixed bottom-20 left-1/2 h-px w-px -translate-x-1/2"
       />
       <PopoverPrimitive.Content
         data-slot="popover-content"

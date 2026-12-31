@@ -26,10 +26,10 @@ describe("AdminModeSwitch", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/home"))
     expect(getAdminMode()).toBe("plain")
 
-    await user.click(await screen.findByRole("button", { name: "Agent" }))
+    await user.click(await screen.findByRole("button", { name: "Open the assistant" }))
     const chat = await screen.findByRole("complementary", { name: "Chat" })
     expect(within(chat).getByText("Where should we begin?")).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Agent" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Open the assistant" })).not.toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/home")
 
     await user.click(within(chat).getByRole("button", { name: "Open in full size" }))
@@ -42,7 +42,7 @@ describe("AdminModeSwitch", () => {
     expect(localStorage.getItem(ADMIN_MODE_STORAGE_KEY)).toBe("plain")
 
     await user.click(await screen.findByRole("button", { name: "Close the chat" }))
-    expect(await screen.findByRole("button", { name: "Agent" })).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Open the assistant" })).toBeInTheDocument()
   })
 
   it("offers no chat to an admin who may not use the agent", async () => {
@@ -50,7 +50,7 @@ describe("AdminModeSwitch", () => {
     renderApp("/home")
 
     await screen.findByRole("navigation", { name: "Main" })
-    expect(screen.queryByRole("button", { name: "Agent" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Open the assistant" })).not.toBeInTheDocument()
   })
 
   it("renders the switch only outside the embedded frame", async () => {
@@ -58,7 +58,7 @@ describe("AdminModeSwitch", () => {
     renderApp("/home?embedded=1")
 
     await screen.findByRole("navigation", { name: "Main" })
-    expect(screen.queryByRole("button", { name: "Agent" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Open the assistant" })).not.toBeInTheDocument()
   })
 
   it("opens the agent shell on / when that mode was remembered", async () => {
