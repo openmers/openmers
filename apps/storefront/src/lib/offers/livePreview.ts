@@ -1,9 +1,16 @@
 import { showTyped } from "./showTyped"
 
 /** What the admin has in its fields: the settings not saved yet, when the rest was, and the step. */
-export type Typed = { config: object; at?: number; step?: string }
+export type Typed = {
+  config: object
+  at?: number
+  step?: string
+  /** Settings that may come next, drawn before they are chosen. */
+  ahead?: object[]
+}
 
 const WAIT_MS = 200
+const KEPT = 30
 
 /** Scrolls to the sales tool when it stands down the page, out of sight unless `always`. */
 export function showPlace(win: Window, offer: string, always = true): void {
@@ -24,17 +31,33 @@ export function livePreview(win: Window, offer: string, load: () => void) {
   let timer: ReturnType<typeof setTimeout> | undefined
   let last = 0
 
-  async function draw(wanted: string, { config, at, step }: Typed) {
-    const place = doc.querySelector<HTMLElement>("[data-offer-slot]")
-    if (!place) return load()
+  const drawn = new Map<string, Promise<string | null>>()
+
+  /** The sales tool as the shop draws it with these settings; `null` when it does not fit this page. */
+  function ask(place: HTMLElement, { config, at, step }: Typed): Promise<string | null> {
     const url = new URL(place.dataset.offerSlot ?? "", win.location.href)
     url.search = win.location.search
     url.searchParams.set("om_at", String(at))
     url.searchParams.set("om_config", JSON.stringify(config))
     url.searchParams.set("om_product", place.dataset.product ?? "")
     if (step) url.searchParams.set("om_step", step)
-    const answer = await fetch(url).catch(() => null)
-    const html = answer?.ok ? await answer.text() : null
+    const known = drawn.get(url.href)
+    if (known) return known
+    if (drawn.size >= KEPT) drawn.clear()
+    const html = fetch(url).then(
+      (answer) => (answer.ok ? answer.text() : null),
+      () => null,
+    )
+    drawn.set(url.href, html)
+    return html
+  }
+
+  const slot = () => doc.querySelector<HTMLElement>("[data-offer-slot]")
+
+  async function draw(wanted: string, typed: Typed) {
+    const place = slot()
+    if (!place) return load()
+    const html = await ask(place, typed)
     // something else was typed meanwhile, and is on its way
     if (shown !== wanted) return
     if (html === null) return load()
@@ -52,6 +75,8 @@ export function livePreview(win: Window, offer: string, load: () => void) {
   return (typed: Typed) => {
     showTyped(doc, offer, typed.config)
     const wanted = [typed.at, JSON.stringify(typed.config), typed.step].join()
+    const place = slot()
+    if (place) for (const config of typed.ahead ?? []) void ask(place, { ...typed, config })
     if (wanted === shown) return
     shown = wanted
     clearTimeout(timer)

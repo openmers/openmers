@@ -16,6 +16,7 @@ export function useOfferDraft(offer: Offer) {
   const canWrite = usePermissions().can("promotions:write")
   const queryClient = useQueryClient()
   const [patch, setPatch] = useState<OfferPatch>({})
+  const [ahead, setAhead] = useState<Record<string, unknown>[]>([])
   const dirty = Object.keys(patch).length > 0
   useUnsavedGuard(dirty, m.your_changes_have_not_been_saved())
   const save = useMutation({
@@ -37,14 +38,20 @@ export function useOfferDraft(offer: Offer) {
     shown,
     /** Settings typed and not saved, for the preview. */
     typed: patch.config,
+    /** The same with one that may be chosen next, for the preview to be ready. */
+    ahead,
     dirty,
     locked: !canWrite || save.isPending,
     canWrite,
     save,
     discard: () => setPatch({}),
     set: (change: OfferPatch) => setPatch((now) => ({ ...now, ...change })),
-    setConfig: (key: string, value: unknown) =>
-      setPatch((now) => ({ ...now, config: { ...now.config, [key]: value } })),
+    setConfig: (key: string, value: unknown) => {
+      setAhead([])
+      setPatch((now) => ({ ...now, config: { ...now.config, [key]: value } }))
+    },
+    expect: (key: string, values: unknown[]) =>
+      setAhead(values.map((value) => ({ ...patch.config, [key]: value }))),
     setAudience: (change: Partial<OfferAudience>) =>
       setPatch((now) => ({ ...now, audience: { ...now.audience, ...change } })),
   }

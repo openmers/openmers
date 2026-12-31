@@ -16,7 +16,7 @@ export type Preview = {
  * The shop with the sales tool in it, what was typed included; `step` picks one of its steps. The page
  * is loaded once: later changes are told to it, which is much quicker than another page.
  */
-export function usePreview({ offer, typed }: OfferDraft): (step?: string) => Preview {
+export function usePreview({ offer, typed, ahead }: OfferDraft): (step?: string) => Preview {
   const shop = useShopUrl()
   const { kind, publicId, updatedAt } = offer
   const [first, setFirst] = useState({ typed, updatedAt })
@@ -35,6 +35,7 @@ export function usePreview({ offer, typed }: OfferDraft): (step?: string) => Pre
         type: "openmers:offer",
         config: typed ?? {},
         at: updatedAt,
+        ahead,
         ...(kind === "after" ? { step } : {}),
       },
       onStale: () => setFirst({ typed, updatedAt }),

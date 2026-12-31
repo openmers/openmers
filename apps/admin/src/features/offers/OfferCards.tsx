@@ -20,7 +20,7 @@ export function OfferCards({
   tab: OfferTab
   step?: string
 }) {
-  const { shown, setConfig } = draft
+  const { shown, setConfig, expect } = draft
   const groups = OFFER_FIELDS[shown.kind].filter(
     (group) =>
       group.tab === tab &&
@@ -29,7 +29,7 @@ export function OfferCards({
   )
   return groups.map(({ title, icon, hint, fields }) => (
     <SettingsCard key={title} icon={icon} title={title} hint={hint}>
-      <ConfigFields fields={fields} config={shown.config} onSet={setConfig} />
+      <ConfigFields fields={fields} config={shown.config} onSet={setConfig} onExpect={expect} />
     </SettingsCard>
   ))
 }

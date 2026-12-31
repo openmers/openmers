@@ -1,4 +1,4 @@
-import { livePreview, showPlace } from "./offers/livePreview"
+import { livePreview, showPlace, type Typed } from "./offers/livePreview"
 
 const HIGHLIGHT_CLASSES = ["outline", "outline-2", "outline-offset-2", "outline-primary"]
 
@@ -139,17 +139,12 @@ export function installPicker(win: Window = window) {
     if (event.source !== win.parent) return
     const expectedOrigin = adminOriginFor(win)
     if (expectedOrigin && event.origin !== expectedOrigin) return
-    const data = event.data as {
-      type?: unknown
-      config?: object
-      at?: number
-      step?: string
-    } | null
+    const data = event.data as { type?: unknown; config?: object } | null
     if (!data || typeof data !== "object") return
     if (data.type === "openmers:pick:start") start()
     else if (data.type === "openmers:pick:stop") stop()
     else if (data.type === "openmers:offer" && data.config) {
-      show?.({ config: data.config, at: data.at, step: data.step })
+      show?.(data as Typed)
     }
   })
 }

@@ -27,17 +27,19 @@ export function ListField({
   value,
   root,
   onChange,
+  onExpect,
 }: {
   field: OfferField & { type: "list" }
   value: Config[]
   root: Config
   onChange: (value: Config[]) => void
+  onExpect: (values: Config[][]) => void
 }) {
   const { label, row: singular, hint, fields, add, start, max, badges, color } = field
   const [open, setOpen] = useState(0)
   const accent = typeof root.accent === "string" ? root.accent : "var(--primary)"
-  const put = (index: number, row: Config) =>
-    onChange(value.map((item, other) => (other === index ? row : item)))
+  const withRow = (index: number, row: Config) =>
+    value.map((item, other) => (other === index ? row : item))
   function move(from: number, to: number) {
     const next = [...value]
     next.splice(to, 0, ...next.splice(from, 1))
@@ -138,7 +140,10 @@ export function ListField({
                   fields={fields}
                   config={row}
                   root={root}
-                  onSet={(key, next) => put(index, { ...row, [key]: next })}
+                  onSet={(key, next) => onChange(withRow(index, { ...row, [key]: next }))}
+                  onExpect={(key, values) =>
+                    onExpect(values.map((next) => withRow(index, { ...row, [key]: next })))
+                  }
                 />
               </div>
             </Collapse>

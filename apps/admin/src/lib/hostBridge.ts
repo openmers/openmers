@@ -25,7 +25,14 @@ export type StoreMessage =
   | { type: "openmers:pick:start" }
   | { type: "openmers:pick:stop" }
   /** Settings of a sales tool as they are typed, when the others were saved, and the step to show. */
-  | { type: "openmers:offer"; config: Record<string, unknown>; at: number; step?: string }
+  | {
+      type: "openmers:offer"
+      config: Record<string, unknown>
+      at: number
+      step?: string
+      /** Settings that may be chosen next. */
+      ahead: Record<string, unknown>[]
+    }
   /** The page in the frame cannot show them; it has to be loaded with them. */
   | { type: "openmers:offer:load" }
   | ({ type: "openmers:pick" } & StoreElement)

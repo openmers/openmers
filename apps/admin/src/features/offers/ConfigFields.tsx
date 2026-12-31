@@ -15,6 +15,8 @@ import { LinesField } from "./LinesField"
 import { ListField } from "./ListField"
 
 type Set = (key: string, value: unknown) => void
+/** Values one setting may get next. */
+type Expect = (key: string, values: unknown[]) => void
 
 /** Settings that need the whole width of their card. */
 const isWide = (field: OfferField) =>
@@ -27,12 +29,14 @@ export function ConfigFields({
   config,
   root = config,
   onSet,
+  onExpect,
 }: {
   fields: OfferField[]
   config: Config
   /** The whole config when these are the fields of a row in a list. */
   root?: Config
   onSet: Set
+  onExpect: Expect
 }) {
   const shown = fields.filter(({ when }) => !when || when(config, root))
   return (
@@ -43,7 +47,13 @@ export function ConfigFields({
             key={`${field.type}-${field.key}`}
             className={cn("min-w-0", isWide(field) && "@sm:col-span-2")}
           >
-            <ConfigField field={field} value={config[field.key]} root={root} onSet={onSet} />
+            <ConfigField
+              field={field}
+              value={config[field.key]}
+              root={root}
+              onSet={onSet}
+              onExpect={onExpect}
+            />
           </div>
         ))}
       </div>
@@ -61,11 +71,13 @@ function ConfigField({
   value,
   root,
   onSet,
+  onExpect,
 }: {
   field: OfferField
   value: unknown
   root: Config
   onSet: Set
+  onExpect: Expect
 }) {
   const id = useId()
   const currency = useChannelCurrency()
@@ -85,12 +97,21 @@ function ConfigField({
           value={text}
           options={field.options}
           onChange={set}
+          onExpect={(values) => onExpect(key, values)}
         />
       )
     case "countdown":
       return <CountdownField label={label} value={value as OfferCountdown} onChange={set} />
     case "list":
-      return <ListField field={field} value={value as Config[]} root={root} onChange={set} />
+      return (
+        <ListField
+          field={field}
+          value={value as Config[]}
+          root={root}
+          onChange={set}
+          onExpect={(values) => onExpect(key, values)}
+        />
+      )
     case "lines":
       return <LinesField label={label} hint={hint} value={value as string[]} onChange={set} />
     case "image":

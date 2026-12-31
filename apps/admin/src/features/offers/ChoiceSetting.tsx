@@ -5,6 +5,9 @@ import { FieldLabel } from "./FieldLabel"
 const fits = (options: readonly { label: string }[]) =>
   options.length <= 3 && options.every(({ label }) => label.length <= 14)
 
+/** With more choices than these none is drawn ahead. */
+const MOST_AHEAD = 5
+
 /** One of a few named values: buttons beside each other, or a list when they are long. */
 export function ChoiceSetting({
   id,
@@ -13,6 +16,7 @@ export function ChoiceSetting({
   value,
   options,
   onChange,
+  onExpect,
 }: {
   id: string
   label: string
@@ -20,13 +24,25 @@ export function ChoiceSetting({
   value: string
   options: readonly { value: string; label: string }[]
   onChange: (value: string) => void
+  /** Told as the pointer or the keyboard gets here, so that the preview is ready for the choice. */
+  onExpect: (values: string[]) => void
 }) {
+  const others = options.flatMap((option) => (option.value === value ? [] : option.value))
+  const expect = () => {
+    if (others.length <= MOST_AHEAD) onExpect(others)
+  }
   if (!fits(options)) {
     return (
       <div className="flex min-w-0 flex-col gap-1">
         <FieldLabel id={id} label={label} hint={hint} />
         <Select value={value} onValueChange={onChange}>
-          <SelectTrigger id={id} aria-label={label} className="w-full">
+          <SelectTrigger
+            onPointerEnter={expect}
+            onFocus={expect}
+            id={id}
+            aria-label={label}
+            className="w-full"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -47,6 +63,8 @@ export function ChoiceSetting({
         {options.map((option) => (
           <button
             key={option.value}
+            onPointerEnter={expect}
+            onFocus={expect}
             type="button"
             aria-pressed={option.value === value}
             onClick={() => onChange(option.value)}

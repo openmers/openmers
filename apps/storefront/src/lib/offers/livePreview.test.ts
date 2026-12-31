@@ -45,3 +45,15 @@ it("asks for the whole page when the tool does not fit this one", async () => {
   await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(1))
   expect(text()).toBe("Old")
 })
+
+it("has a choice ready before it is made", async () => {
+  const ask = vi.fn().mockImplementation(async () => answer(part("Set")))
+  vi.stubGlobal("fetch", ask)
+  const show = livePreview(window, "off_1", load)
+  show({ config: {}, at: 1, ahead: [{ mode: "set" }] })
+  expect(ask).toHaveBeenCalledTimes(1)
+  expect(text()).toBe("Old")
+  show({ config: { mode: "set" }, at: 1, ahead: [] })
+  await vi.waitFor(() => expect(text()).toBe("Set"))
+  expect(ask).toHaveBeenCalledTimes(1)
+})

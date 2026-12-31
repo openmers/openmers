@@ -10,16 +10,19 @@ export function AfterStepCards({ draft, index }: { draft: OfferDraft; index: num
   const steps = config.steps as Config[]
   const step = steps[index]
   if (!step) return null
+  const withStep = (key: string, value: unknown) =>
+    steps.map((one, at) => (at === index ? { ...one, [key]: value } : one))
   return afterStepFields.map(({ title, icon, fields }) => (
     <SettingsCard key={title} icon={icon} title={title}>
       <ConfigFields
         fields={fields}
         config={step}
         root={config}
-        onSet={(key, value) =>
-          draft.setConfig(
+        onSet={(key, value) => draft.setConfig("steps", withStep(key, value))}
+        onExpect={(key, values) =>
+          draft.expect(
             "steps",
-            steps.map((one, at) => (at === index ? { ...one, [key]: value } : one)),
+            values.map((value) => withStep(key, value)),
           )
         }
       />
