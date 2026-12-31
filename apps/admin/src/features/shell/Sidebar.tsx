@@ -9,6 +9,7 @@ import { MORE_SETTINGS_SECTION, settingsSections } from "../../lib/settingsSecti
 import { readStored, writeStored } from "../../lib/storage"
 import { lower } from "../../lib/text"
 import { m } from "../../paraglide/messages.js"
+import { Mascot } from "../builder/Mascot"
 import { AppsNav } from "./AppsNav"
 import { Brand } from "./Brand"
 
@@ -42,7 +43,7 @@ const railLink =
 
 const groupTitle = "flex h-6 shrink-0 items-center px-2.5 text-sidebar-muted"
 
-const FOLDED = "openmers-menu-folded"
+export const FOLDED = "openmers-menu-folded"
 
 // Inactive rail icons stay faded while the Settings panel is open.
 const railDim = "text-sidebar-muted hover:text-sidebar-accent-foreground"
@@ -141,7 +142,13 @@ export function Sidebar({
                 activeOptions={activeOptions(item.to)}
                 className={cn(railLink, inSettings && railDim)}
               >
-                {item.icon ? <item.icon /> : null}
+                {item.to === "/home" ? (
+                  <span className="-mx-1 shrink-0">
+                    <Mascot still className="size-6" />
+                  </span>
+                ) : item.icon ? (
+                  <item.icon />
+                ) : null}
                 <span className={label}>{item.label}</span>
               </Link>
             </Tooltip>

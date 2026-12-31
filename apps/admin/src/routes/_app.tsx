@@ -1,5 +1,6 @@
 import { createFileRoute, retainSearchParams } from "@tanstack/react-router"
 import { AppShell } from "../features/shell/AppShell"
+import { ShellSkeleton } from "../features/shell/ShellSkeleton"
 import { startFirstReads } from "../lib/firstReads"
 import { requireSession } from "../lib/session"
 
@@ -15,4 +16,5 @@ export const Route = createFileRoute("/_app")({
     return { session }
   },
   component: AppShell,
+  pendingComponent: ShellSkeleton,
 })
