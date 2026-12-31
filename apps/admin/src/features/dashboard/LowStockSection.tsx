@@ -2,7 +2,7 @@ import {
   Alert,
   Container,
   Heading,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -42,7 +42,7 @@ export function LowStockSection() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-32 w-full" />
+        <SkeletonCard className="h-32" />
       ) : query.data.items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {m.no_low_stock_variants()}

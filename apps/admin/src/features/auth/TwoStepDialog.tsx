@@ -9,7 +9,7 @@ import {
   FocusModalTitle,
   Input,
   Label,
-  Skeleton,
+  SkeletonCard,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -71,7 +71,7 @@ function TwoStepPanel() {
   })
 
   if (status.error) return <Alert variant="error">{toApiError(status.error).message}</Alert>
-  if (!status.data) return <Skeleton className="h-24" />
+  if (!status.data) return <SkeletonCard className="h-24" />
   if (setup) {
     return (
       <TwoStepSetup

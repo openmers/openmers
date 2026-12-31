@@ -1,4 +1,4 @@
-import { Alert, Container, Skeleton, toast } from "@openmers/ui"
+import { Alert, Container, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { SettingsPage, SwitchRow } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -21,7 +21,7 @@ export function WishlistSettingsPage() {
   })
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-32 w-full" />
+  if (!query.data) return <SkeletonCard className="h-32" />
 
   return (
     <SettingsPage title={m.favourites()}>

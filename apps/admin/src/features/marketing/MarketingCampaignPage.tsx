@@ -1,4 +1,4 @@
-import { Alert, Button, Hint, Input, Label, prompt, Skeleton, toast } from "@openmers/ui"
+import { Alert, Button, Hint, Input, Label, prompt, SkeletonPage, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -23,7 +23,7 @@ export function MarketingCampaignPage({ id, code }: { id?: string; code?: string
   })
   if (!id) return canWrite ? <CampaignForm code={code} /> : <NotFound />
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   // Keyed by its links: a new one shows its address and QR code once it is saved.
   const saved = query.data.links.map((link) => link.code).join()
   return <CampaignForm key={saved} campaign={query.data} />

@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Heading, Label, Skeleton } from "@openmers/ui"
+import { Alert, Button, Container, Heading, Label, SkeletonCard } from "@openmers/ui"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
 import { PriceSource } from "./PriceSource"
@@ -10,7 +10,7 @@ import { PriceInput, StockInput } from "./VariantCells"
 export function VariantPriceCard({ variant }: { variant: ProductDetail["variants"][number] }) {
   const cells = useVariantCells([variant])
   const { lists, locations, save, canPrice, canStock } = cells
-  if (cells.isLoading) return <Skeleton className="h-40 w-full" />
+  if (cells.isLoading) return <SkeletonCard className="h-40" />
   if (lists.length === 0 && locations.length === 0 && !cells.error) return null
   const id = variant.publicId
   const locked = !canPrice || !cells.loaded

@@ -4,7 +4,7 @@ import {
   Checkbox,
   Container,
   Heading,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -86,7 +86,7 @@ export function AgentDraftsPage() {
   }
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-32 w-full" />
+  if (!query.data) return <SkeletonCard className="h-32" />
 
   return (
     <Container className="flex flex-col gap-4">

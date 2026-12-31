@@ -3,7 +3,7 @@ import {
   Button,
   Container,
   Heading,
-  Skeleton,
+  SkeletonCard,
   Tabs,
   TabsContent,
   TabsList,
@@ -47,7 +47,7 @@ export function AgentsPage() {
   if (templatesQuery.error) {
     return <Alert variant="error">{toApiError(templatesQuery.error).message}</Alert>
   }
-  if (!listQuery.data || !templatesQuery.data) return <Skeleton className="h-32 w-full" />
+  if (!listQuery.data || !templatesQuery.data) return <SkeletonCard className="h-32" />
 
   const agents = listQuery.data.items
   const outbound = agents.filter((agent) => agent.triggerKind !== "event")

@@ -1,4 +1,4 @@
-import { Alert, Skeleton, toast } from "@openmers/ui"
+import { Alert, SkeletonPage, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { CsvFields, CsvResult } from "../../components/CsvImport"
@@ -16,7 +16,7 @@ export function ImportPricesPage({ priceListId }: { priceListId: string }) {
   const canWrite = usePermissions().can("prices:write")
   const lists = useQuery(rpc.admin.priceLists.list.queryOptions({ input: {} }))
   if (lists.error) return <Alert variant="error">{toApiError(lists.error).message}</Alert>
-  if (!lists.data) return <Skeleton className="h-96 w-full" />
+  if (!lists.data) return <SkeletonPage />
   const list = lists.data.find((item) => item.publicId === priceListId)
   return list && canWrite ? <ImportForm list={list} /> : <NotFound />
 }

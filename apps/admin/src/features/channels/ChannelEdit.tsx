@@ -6,7 +6,7 @@ import {
   Hint,
   Input,
   Label,
-  Skeleton,
+  SkeletonCard,
   Switch,
   toast,
 } from "@openmers/ui"
@@ -50,7 +50,7 @@ export function ChannelEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.channels.get.queryOptions({ input: { id } }))
   usePageTitle(query.data ? (query.data.statementName ?? query.data.code) : null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return (
     <SettingsPage
       title={query.data.statementName ?? query.data.code}

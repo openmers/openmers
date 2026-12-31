@@ -2,7 +2,7 @@ import {
   Alert,
   Container,
   Heading,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -70,7 +70,7 @@ export function SearchesSection({ range }: { range: { from: string; to: string }
           {toApiError(query.error).message}
         </Alert>
       ) : !query.data ? (
-        <Skeleton className="h-32 w-full" />
+        <SkeletonCard className="h-32" />
       ) : query.data.top.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {m.no_searches_in_this_period()}

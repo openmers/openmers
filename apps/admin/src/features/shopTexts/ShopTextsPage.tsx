@@ -3,7 +3,7 @@ import {
   Button,
   Container,
   Input,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -54,7 +54,7 @@ export function ShopTextsPage({ lang: wanted }: { lang?: string }) {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-40 w-full" />
+        <SkeletonCard className="h-40" />
       ) : others.length === 0 ? (
         <Alert variant="info">{m.shop_texts_one_language()}</Alert>
       ) : items.length === 0 ? (

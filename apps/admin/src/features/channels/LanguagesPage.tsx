@@ -1,5 +1,5 @@
 import { useStore } from "@nanostores/react"
-import { Alert, Skeleton } from "@openmers/ui"
+import { Alert, SkeletonCard } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -22,6 +22,6 @@ export function LanguagesPage() {
   })
   const error = list.error ?? channel.error
   if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
-  if (!channel.data) return <Skeleton className="h-48 w-full" />
+  if (!channel.data) return <SkeletonCard className="h-48" />
   return <ChannelLanguages page channel={channel.data} />
 }

@@ -1,4 +1,4 @@
-import { Alert, buttonVariants, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, buttonVariants, Heading, SkeletonCard, Text } from "@openmers/ui"
 import { Truck } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -51,7 +51,7 @@ export function ShippingMethodsPage() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-48" />
+        <SkeletonCard className="h-48" />
       ) : query.data.items.length === 0 ? (
         <EmptyCard
           icon={Truck}

@@ -1,4 +1,4 @@
-import { Alert, Skeleton, toast } from "@openmers/ui"
+import { Alert, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { SettingsPage } from "../../components/SettingsPage"
@@ -28,7 +28,7 @@ export function PaymentMethodEdit({ code }: { code: string }) {
   const handlers = usePaymentHandlers()
   const error = query.error ?? handlers.error
   if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
-  if (!query.data || !handlers.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data || !handlers.data) return <SkeletonCard className="h-48" />
   return <EditForm key={query.data.code} method={query.data} defs={handlers.data} />
 }
 

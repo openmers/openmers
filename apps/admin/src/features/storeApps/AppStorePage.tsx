@@ -5,7 +5,7 @@ import {
   Container,
   Heading,
   Input,
-  Skeleton,
+  SkeletonCard,
   StatusBadge,
   Text,
 } from "@openmers/ui"
@@ -47,7 +47,7 @@ export function AppStorePage() {
         onChange={(event) => setSearch(event.target.value)}
       />
       {catalog.error ? <Alert variant="error">{appStoreError(catalog.error)}</Alert> : null}
-      {catalog.isPending ? <Skeleton className="h-48 w-full" /> : null}
+      {catalog.isPending ? <SkeletonCard className="h-48" /> : null}
       {found?.length === 0 ? <Text>{m.no_app_fits()}</Text> : null}
       <ul className="grid gap-4 sm:grid-cols-2">
         {found?.map((app) => (

@@ -1,4 +1,4 @@
-import { Alert, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Heading, SkeletonPage, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -27,7 +27,7 @@ function Mail({ type }: { type: NotificationType }) {
   usePageTitle(NOTIFICATION_LABELS[type])
   const query = useQuery(rpc.admin.notifications.list.queryOptions())
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   const languages = query.data.items.flatMap((item) => (item.type === type ? [item.lang] : []))
   const sms = query.data.sms.find((item) => item.type === type)
   return (

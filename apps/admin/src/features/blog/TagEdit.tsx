@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
+import { Alert, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -20,7 +20,7 @@ import {
 export function TagEdit({ publicId }: { publicId: string }) {
   const query = useQuery(rpc.admin.postTags.get.queryOptions({ input: { publicId } }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return <EditForm key={query.data.publicId} tag={query.data} />
 }
 

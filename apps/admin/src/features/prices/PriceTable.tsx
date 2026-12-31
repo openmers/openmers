@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableHeader,
@@ -110,7 +110,7 @@ export function PriceTable({
         {prices.error ? (
           <Alert variant="error">{toApiError(prices.error).message}</Alert>
         ) : !prices.data ? (
-          <Skeleton className="h-48" />
+          <SkeletonCard className="h-48" />
         ) : prices.data.items.length === 0 ? (
           <Text size="small" className="text-muted-foreground">
             {m.no_variants_match()}

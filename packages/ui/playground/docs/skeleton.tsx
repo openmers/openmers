@@ -1,10 +1,10 @@
-import { Skeleton } from "@openmers/ui"
+import { SkeletonCard, SkeletonPage } from "@openmers/ui"
 
 export default function Example() {
   return (
-    <div className="flex flex-col gap-2">
-      <Skeleton className="h-5 w-48" />
-      <Skeleton className="h-5 w-32" />
+    <div className="flex w-full max-w-lg flex-col gap-8">
+      <SkeletonPage />
+      <SkeletonCard className="h-24" />
     </div>
   )
 }

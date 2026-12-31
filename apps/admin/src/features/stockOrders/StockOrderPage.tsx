@@ -1,4 +1,4 @@
-import { Alert, Badge, Container, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Badge, Container, Heading, SkeletonCard, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -19,7 +19,7 @@ export function StockOrderPage({ id }: { id: string }) {
   usePageTitle(query.data?.number)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   const order = query.data
-  if (!order) return <Skeleton className="h-40 w-full" />
+  if (!order) return <SkeletonCard className="h-40" />
   const text = words[order.kind]
   const canWrite = can("stock:write")
   const done = order.items.reduce((sum, item) => sum + item.received + item.rejected, 0)

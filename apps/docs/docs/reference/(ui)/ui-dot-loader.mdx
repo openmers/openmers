@@ -1,0 +1,41 @@
+---
+title: "Dot loader"
+description: "Nine dots that light up while the assistant thinks."
+sidebar:
+  label: "Dot loader"
+---
+
+![Dot loader](/components/ui-dot-loader.webp)
+
+## Example
+
+```tsx
+import { DotLoader, GlintText } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex items-center gap-2">
+      <DotLoader />
+      <GlintText className="text-sm">Thinking</GlintText>
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### DotLoader
+
+Nine small dots while the assistant thinks. Decorative: say in words beside it what goes on.
+
+```ts
+function DotLoader(props: ComponentProps<"span">): JSX.Element;
+```
+
+### GlintText
+
+Words that light runs across while the work they name goes on.
+
+```ts
+function GlintText(props: ComponentProps<"span">): JSX.Element;
+```

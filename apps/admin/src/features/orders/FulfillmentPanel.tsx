@@ -11,7 +11,7 @@ import {
   PromptFooter,
   PromptHeader,
   PromptTitle,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -88,7 +88,7 @@ export function FulfillmentPanel({
   })
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24 w-full" />
+  if (!query.data) return <SkeletonCard className="h-24" />
 
   return (
     <Container className="flex flex-col gap-3">

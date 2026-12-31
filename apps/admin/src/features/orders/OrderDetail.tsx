@@ -3,7 +3,7 @@ import {
   Badge,
   Container,
   Heading,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -47,7 +47,7 @@ export function OrderDetail({ id }: { id: string }) {
   const query = useQuery(rpc.admin.orders.get.queryOptions({ input: { id } }))
   usePageTitle(query.data ? `#${query.data.order.number}` : null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
 
   const { order, paymentWarnings = [] } = query.data
   const money = (minor: number) => formatMoney(minor, order.currency)

@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Skeleton,
+  SkeletonCard,
 } from "@openmers/ui"
 import { ChevronDown } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
@@ -37,7 +37,7 @@ export function DocumentTemplatesSection() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-48" />
+        <SkeletonCard className="h-48" />
       ) : (
         <LinkRows label={m.documents()}>
           {query.data.items.map((item) => (

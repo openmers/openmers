@@ -1,4 +1,4 @@
-import { Alert, Skeleton } from "@openmers/ui"
+import { Alert, SkeletonPage } from "@openmers/ui"
 import { ListFilter } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { rowCardClass } from "../../components/LinkRows"
@@ -21,7 +21,7 @@ export function FilterPages({ publicId }: { publicId: string }) {
   usePageTitle(m.filter_pages(), { label: name, to: `/collections/${publicId}` })
   const error = collection.error ?? pages.error
   if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
-  if (!collection.data || !pages.data) return <Skeleton className="h-96 w-full" />
+  if (!collection.data || !pages.data) return <SkeletonPage />
   const { canAdd, items } = pages.data
   const { translations } = collection.data
   const facets = [...new Set(items.map((item) => item.facetCode))]

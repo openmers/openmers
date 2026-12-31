@@ -1,4 +1,4 @@
-import { Alert, buttonVariants, Container, Skeleton } from "@openmers/ui"
+import { Alert, buttonVariants, Container, SkeletonCard } from "@openmers/ui"
 import { Megaphone } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -34,7 +34,7 @@ export function MarketingPage() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !report ? (
-        <Skeleton className="h-48" />
+        <SkeletonCard className="h-48" />
       ) : (
         <>
           {report.campaigns.length === 0 ? (

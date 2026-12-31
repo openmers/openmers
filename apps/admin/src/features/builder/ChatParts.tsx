@@ -1,7 +1,10 @@
-import { Badge, Button, cn, Text } from "@openmers/ui"
+import { Badge, Button, cn, DotLoader, GlintText, Text } from "@openmers/ui"
+import { Check, ChevronRight, X } from "@openmers/ui/icons"
 import type { ReactNode } from "react"
+import { Rise } from "../../components/Rise"
 import { statusLabel } from "../../lib/statusLabel"
 import { m } from "../../paraglide/messages.js"
+import { toolStep } from "./toolStep"
 
 // Building blocks of the chat transcript; the agent loop will feed them once it exists.
 
@@ -35,9 +38,22 @@ export function ReasoningCard({ children }: { children: ReactNode }) {
 }
 
 type ToolStatus = "running" | "done" | "failed"
-const statusColor = { running: "blue", done: "green", failed: "red" } as const
 
-/** One tool call: name, short input, result. */
+const mark = "grid size-4.5 shrink-0 place-items-center rounded-full"
+
+/** What the agent does before it writes. */
+export function Thinking() {
+  return (
+    <Rise role="status" className="flex items-center gap-2 text-sm">
+      <span className={mark}>
+        <DotLoader />
+      </span>
+      <GlintText>{m.step_thinking()}</GlintText>
+    </Rise>
+  )
+}
+
+/** One step of the agent; opened, it shows the tool with its short input and result. */
 export function ToolCallCard({
   name,
   status,
@@ -50,21 +66,58 @@ export function ToolCallCard({
   children?: ReactNode
 }) {
   return (
-    <Collapsible
-      summary={
-        <>
-          <span className="font-mono">{name}</span>
-          <Badge color={statusColor[status]}>{statusLabel(status)}</Badge>
-        </>
-      }
-    >
-      {input && (
-        <Text size="small" family="mono">
-          {input}
-        </Text>
-      )}
-      {children}
-    </Collapsible>
+    // an old step just stands there; only one that starts now comes up
+    <Rise {...(status === "running" ? {} : { initial: false })}>
+      <details className="group text-sm">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+          {status === "running" ? (
+            <span className={mark}>
+              <DotLoader />
+            </span>
+          ) : (
+            <span
+              className={cn(
+                mark,
+                status === "done"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-destructive text-destructive-foreground",
+              )}
+            >
+              {status === "done" ? (
+                <Check aria-hidden className="size-3" />
+              ) : (
+                <X aria-hidden className="size-3" />
+              )}
+            </span>
+          )}
+          {status === "running" ? (
+            <GlintText>{toolStep(name, false)}</GlintText>
+          ) : (
+            <span className="text-muted-foreground">{toolStep(name, status === "done")}</span>
+          )}
+          {status === "failed" ? (
+            <span className="text-destructive">{statusLabel(status)}</span>
+          ) : (
+            <span className="sr-only">{statusLabel(status)}</span>
+          )}
+          <ChevronRight
+            aria-hidden
+            className="size-3 text-muted-foreground opacity-0 transition group-open:rotate-90 group-open:opacity-100 group-hover:opacity-100"
+          />
+        </summary>
+        <div className="ms-6.5 mt-1 flex flex-col gap-1 border-s ps-3 text-muted-foreground">
+          <Text size="xsmall" family="mono">
+            {name}
+          </Text>
+          {input && (
+            <Text size="xsmall" family="mono" className="break-all">
+              {input}
+            </Text>
+          )}
+          {children}
+        </div>
+      </details>
+    </Rise>
   )
 }
 

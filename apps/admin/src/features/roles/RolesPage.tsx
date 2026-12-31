@@ -1,4 +1,4 @@
-import { Alert, Badge, buttonVariants, Skeleton } from "@openmers/ui"
+import { Alert, Badge, buttonVariants, SkeletonCard } from "@openmers/ui"
 import { ShieldCheck } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -27,7 +27,7 @@ export function RolesPage() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-24" />
+        <SkeletonCard className="h-24" />
       ) : query.data.length === 0 ? (
         <EmptyCard
           icon={ShieldCheck}

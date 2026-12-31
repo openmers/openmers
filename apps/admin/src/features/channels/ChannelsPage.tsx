@@ -1,4 +1,4 @@
-import { Alert, Badge, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Badge, Heading, SkeletonCard, Text } from "@openmers/ui"
 import { Store } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -18,7 +18,7 @@ export function ChannelsPage() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-24" />
+        <SkeletonCard className="h-24" />
       ) : query.data.length === 0 ? (
         <EmptyCard icon={Store} title={m.no_channels_yet()} />
       ) : (

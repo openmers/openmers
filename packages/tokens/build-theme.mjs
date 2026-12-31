@@ -54,6 +54,27 @@ ${colors}
 ${text}
 
 ${vars(tokens.radius, "radius-")}
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-dot: dot 0.85s linear infinite;
+
+  @keyframes shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @keyframes dot {
+    0%,
+    40%,
+    100% {
+      opacity: 0.22;
+    }
+
+    12% {
+      opacity: 1;
+    }
+  }
 }
 
 :root {

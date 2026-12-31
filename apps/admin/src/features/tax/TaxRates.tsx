@@ -1,7 +1,7 @@
 import {
   Alert,
   Container,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -24,7 +24,7 @@ export function TaxRates({ canWrite }: { canWrite: boolean }) {
   if (categories.error) {
     return <Alert variant="error">{toApiError(categories.error).message}</Alert>
   }
-  if (!categories.data) return <Skeleton className="h-24" />
+  if (!categories.data) return <SkeletonCard className="h-24" />
   const { items: rows, zones } = categories.data
   if (zones.length === 0)
     return (

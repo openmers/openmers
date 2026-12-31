@@ -3,7 +3,7 @@ import {
   Badge,
   Container,
   Heading,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -56,7 +56,7 @@ const topicLabel = (topic: string) =>
 export function OrderSteps({ orderId }: { orderId: string }) {
   const query = useQuery(rpc.admin.orders.steps.queryOptions({ input: { id: orderId } }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24 w-full" />
+  if (!query.data) return <SkeletonCard className="h-24" />
 
   const { items } = query.data
   return (

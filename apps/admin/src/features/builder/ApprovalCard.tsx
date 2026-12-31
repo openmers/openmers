@@ -2,6 +2,7 @@ import { Badge, Button, formatMoney, Text } from "@openmers/ui"
 import { Check, X } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import { type PriceChange, PriceChanges } from "./PriceChanges"
+import { toolStep } from "./toolStep"
 
 type Risk = "read" | "write" | "destructive" | "money" | "external"
 
@@ -93,9 +94,14 @@ export function ApprovalCard({
   return (
     <div className="flex flex-col gap-3 rounded-lg border bg-card p-3">
       <div className="flex items-center gap-2">
-        <Text size="small" weight="plus" family="mono">
-          {call.name}
-        </Text>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Text size="small" weight="plus">
+            {toolStep(call.name, false)}
+          </Text>
+          <Text size="xsmall" family="mono" className="truncate text-muted-foreground">
+            {call.name}
+          </Text>
+        </div>
         <Badge color={riskColor[risk as keyof typeof riskColor] ?? "red"}>{risk}</Badge>
       </div>
       {call.subject ? <Text weight="plus">{call.subject}</Text> : null}

@@ -1,4 +1,4 @@
-import { Alert, Badge, Heading, Skeleton, Switch, toast } from "@openmers/ui"
+import { Alert, Badge, Heading, SkeletonPage, Switch, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { rpc } from "../../lib/api"
@@ -44,7 +44,7 @@ function Mails({ audience }: { audience: Audience }) {
     onError: (error) => toast.error(toApiError(error).message),
   })
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   const { items } = query.data
 
   return (

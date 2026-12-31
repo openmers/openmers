@@ -2,7 +2,7 @@ import {
   Alert,
   Button,
   Heading,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -73,7 +73,7 @@ export function RecoverableDraftsTable() {
   })
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-32 w-full" />
+  if (!query.data) return <SkeletonCard className="h-32" />
   const items = query.data.items
 
   return (

@@ -1,4 +1,4 @@
-import { Alert, Skeleton, toast } from "@openmers/ui"
+import { Alert, SkeletonPage, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -29,7 +29,7 @@ export function NewDocumentTemplatePage({ from }: { from?: string }) {
     },
   })
   if (source.error) return <Alert variant="error">{toApiError(source.error).message}</Alert>
-  if (!source.data) return <Skeleton className="h-96 w-full" />
+  if (!source.data) return <SkeletonPage />
   return (
     <DocumentTemplateForm
       key={from}

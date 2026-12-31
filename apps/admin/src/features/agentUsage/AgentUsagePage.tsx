@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Input, Label, Skeleton, Text, toast } from "@openmers/ui"
+import { Alert, Button, Container, Input, Label, SkeletonCard, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
@@ -13,7 +13,7 @@ export function AgentUsagePage() {
   const query = useQuery(rpc.admin.agent.usage.get.queryOptions())
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-32 w-full" />
+  if (!query.data) return <SkeletonCard className="h-32" />
 
   const { used, limit } = query.data
   return (

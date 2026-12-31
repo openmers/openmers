@@ -1,4 +1,4 @@
-import { Alert, Skeleton, StatusBadge } from "@openmers/ui"
+import { Alert, SkeletonPage, StatusBadge } from "@openmers/ui"
 import {
   Building2,
   FileText,
@@ -43,7 +43,7 @@ export function StoreSettingsPage({ section }: { section?: string }) {
   if (section !== undefined && !isStoreSection(section)) return <NotFound />
   const error = query.error ?? lock.error ?? addresses.error
   if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
-  if (!query.data || !lock.data || !addresses.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data || !lock.data || !addresses.data) return <SkeletonPage />
   const settings = query.data
   const name = channel?.statementName ?? channel?.code
 

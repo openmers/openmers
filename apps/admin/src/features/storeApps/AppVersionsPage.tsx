@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Skeleton, Text, toast } from "@openmers/ui"
+import { Alert, Button, Container, SkeletonCard, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
@@ -29,7 +29,7 @@ export function AppVersionsPage({ appKey }: { appKey: string }) {
   const error = apps.error ?? versions.error
   if (error) return <Alert variant="error">{serverErrorMessage(error)}</Alert>
   if (apps.data && !app) return <NotFound />
-  if (!app || !versions.data) return <Skeleton className="h-48 w-full" />
+  if (!app || !versions.data) return <SkeletonCard className="h-48" />
   return (
     <SettingsPage title={app.name}>
       <SettingsSection title={m.versions()} hint={m.going_back_opens_a_draft_with_the_older()}>

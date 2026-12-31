@@ -6,7 +6,7 @@ import {
   Hint,
   Input,
   Label,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -71,7 +71,7 @@ export function CustomerCredit({
   })
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24 w-full" />
+  if (!query.data) return <SkeletonCard className="h-24" />
   const { balance, currency, entries } = query.data
   const minorAmount = parseSignedMinorUnits(amount, currency)
   const amountTrimmed = amount.trim()

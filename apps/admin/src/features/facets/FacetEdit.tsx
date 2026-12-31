@@ -1,4 +1,4 @@
-import { Alert, Skeleton, toast } from "@openmers/ui"
+import { Alert, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -26,7 +26,7 @@ type Save = { input: FacetUpdateInput; channelIds?: string[] }
 export function FacetEdit({ code }: { code: string }) {
   const query = useQuery(rpc.admin.facets.get.queryOptions({ input: { code } }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return <EditForm key={query.data.code} facet={query.data} />
 }
 

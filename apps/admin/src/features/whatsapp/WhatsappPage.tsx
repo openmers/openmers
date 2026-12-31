@@ -1,4 +1,13 @@
-import { Alert, Button, Container, prompt, Skeleton, StatusBadge, Text, toast } from "@openmers/ui"
+import {
+  Alert,
+  Button,
+  Container,
+  prompt,
+  SkeletonCard,
+  StatusBadge,
+  Text,
+  toast,
+} from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -20,7 +29,7 @@ export function WhatsappPage() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !status ? (
-        <Skeleton className="h-48 w-full" />
+        <SkeletonCard className="h-48" />
       ) : status.state === "off" ? (
         canWrite ? (
           <ConnectForm />

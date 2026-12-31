@@ -24,7 +24,7 @@ describe("AgentDraftsPage", () => {
   it("shows a loading skeleton while drafts are pending", async () => {
     mockApi(baseHandlers(() => new Promise(() => {})))
     const { container } = renderApp("/agent-drafts?embedded=1")
-    await waitFor(() => expect(container.querySelector(".animate-pulse")).not.toBeNull())
+    await waitFor(() => expect(container.querySelector(".animate-shimmer")).not.toBeNull())
   })
 
   it("shows the error alert when drafts fail", async () => {

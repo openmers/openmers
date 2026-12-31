@@ -1,4 +1,4 @@
-import { Alert, Container, Skeleton } from "@openmers/ui"
+import { Alert, Container, SkeletonCard } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -36,7 +36,7 @@ function PolicyLoader({ kind }: Props) {
     return <Alert variant="error">{toApiError(error).message}</Alert>
   }
   if (!policies.data || !templates.data || (pageId && !page.data)) {
-    return <Skeleton className="h-96" />
+    return <SkeletonCard className="h-96" />
   }
   return (
     <PolicyForm

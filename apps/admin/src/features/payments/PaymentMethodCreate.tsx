@@ -1,4 +1,4 @@
-import { Alert, Skeleton, toast } from "@openmers/ui"
+import { Alert, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -25,7 +25,7 @@ export function PaymentMethodCreate() {
   usePageTitle(m.new_payment_method())
   const handlers = usePaymentHandlers()
   if (handlers.error) return <Alert variant="error">{toApiError(handlers.error).message}</Alert>
-  if (!handlers.data) return <Skeleton className="h-48 w-full" />
+  if (!handlers.data) return <SkeletonCard className="h-48" />
   return <CreateForm defs={handlers.data} />
 }
 

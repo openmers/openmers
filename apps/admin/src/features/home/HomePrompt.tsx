@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useCsvAttachment } from "../builder/ChatAttachment"
 import { ChatComposer } from "../builder/ChatComposer"
+import { HomeStarts } from "./HomeStarts"
 
 /** Asks the assistant from the home screen: the question opens a new chat. */
 export function HomePrompt() {
@@ -32,16 +33,19 @@ export function HomePrompt() {
   })
   if (status.data?.configured === false) return null
   return (
-    <ChatComposer
-      draft={draft}
-      onDraft={setDraft}
-      onSubmit={(text) => ask.mutate(text)}
-      csv={csv}
-      models={[]}
-      model=""
-      onModel={() => {}}
-      pending={ask.isPending}
-      disabled={!status.data}
-    />
+    <div className="flex flex-col gap-6">
+      <ChatComposer
+        draft={draft}
+        onDraft={setDraft}
+        onSubmit={(text) => ask.mutate(text)}
+        csv={csv}
+        models={[]}
+        model=""
+        onModel={() => {}}
+        pending={ask.isPending}
+        disabled={!status.data}
+      />
+      <HomeStarts onAsk={(text) => ask.mutate(text)} disabled={!status.data || ask.isPending} />
+    </div>
   )
 }

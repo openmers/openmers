@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Button, Container, Heading, SkeletonCard, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -32,7 +32,7 @@ export function VariantPage({ productId, variantId }: { productId: string; varia
   const title = mainTranslation(product?.translations ?? [], languages)?.name ?? productId
   usePageTitle(product ? title : null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!product || (canWrite && categories.isPending)) return <Skeleton className="h-48 w-full" />
+  if (!product || (canWrite && categories.isPending)) return <SkeletonCard className="h-48" />
   const back = (
     <Link
       to="/products/$productId"

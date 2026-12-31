@@ -1,4 +1,4 @@
-import { Alert, Button, Container, prompt, Skeleton, toast } from "@openmers/ui"
+import { Alert, Button, Container, prompt, SkeletonPage, toast } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
@@ -32,7 +32,7 @@ export function MessagePage({
     query.data && { label: query.data.name, to: `/automations/${automationId}` },
   )
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   if (!message) return <NotFound />
   return <MessageForm automation={query.data} message={message} />
 }

@@ -1,4 +1,4 @@
-import { Alert, Badge, buttonVariants, Container, Skeleton, StatusBadge } from "@openmers/ui"
+import { Alert, Badge, buttonVariants, Container, SkeletonCard, StatusBadge } from "@openmers/ui"
 import { Warehouse } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -53,7 +53,7 @@ export function StockLocationsPage({ location: opened }: { location?: string }) 
         {query.error ? (
           <Alert variant="error">{toApiError(query.error).message}</Alert>
         ) : !query.data ? (
-          <Skeleton className="h-24" />
+          <SkeletonCard className="h-24" />
         ) : query.data.length === 0 ? (
           <EmptyCard
             icon={Warehouse}

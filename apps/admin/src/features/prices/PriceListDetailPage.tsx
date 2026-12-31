@@ -1,4 +1,4 @@
-import { Alert, Skeleton } from "@openmers/ui"
+import { Alert, SkeletonCard } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -28,7 +28,7 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
       {lists.error ? (
         <Alert variant="error">{toApiError(lists.error).message}</Alert>
       ) : !lists.data ? (
-        <Skeleton className="h-24" />
+        <SkeletonCard className="h-24" />
       ) : !list ? (
         <Alert variant="error">{m.this_price_list_was_not_found()}</Alert>
       ) : (

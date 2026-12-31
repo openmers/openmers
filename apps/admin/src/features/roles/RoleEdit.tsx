@@ -1,4 +1,4 @@
-import { Alert, Skeleton, toast } from "@openmers/ui"
+import { Alert, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { SettingsPage } from "../../components/SettingsPage"
@@ -27,7 +27,7 @@ type Save = {
 export function RoleEdit({ roleId }: { roleId: string }) {
   const query = useQuery(rpc.admin.roles.get.queryOptions({ input: { publicId: roleId } }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return <EditForm key={query.data.publicId} role={query.data} />
 }
 

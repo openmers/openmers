@@ -2,7 +2,7 @@ import {
   Alert,
   Button,
   Container,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -36,7 +36,7 @@ export function BackInStockSettingsPage() {
   })
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-32 w-full" />
+  if (!query.data) return <SkeletonCard className="h-32" />
 
   return (
     <SettingsPage title={m.back_in_stock()}>
@@ -70,7 +70,7 @@ function BackInStockDemand() {
   const items = query.data?.pages.flatMap((page) => page.items) ?? []
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24 w-full" />
+  if (!query.data) return <SkeletonCard className="h-24" />
 
   return (
     <>

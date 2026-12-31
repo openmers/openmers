@@ -4,7 +4,7 @@ import {
   Hint,
   Label,
   prompt,
-  Skeleton,
+  SkeletonCard,
   Switch,
   Tabs,
   TabsList,
@@ -129,7 +129,7 @@ export function PolicyForm(props: Props) {
     if (ok) remove.mutate()
   }
 
-  if (!variables) return <Skeleton className="h-96" />
+  if (!variables) return <SkeletonCard className="h-96" />
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}

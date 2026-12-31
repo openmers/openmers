@@ -1,4 +1,4 @@
-import { Alert, Container, Skeleton } from "@openmers/ui"
+import { Alert, Container, SkeletonCard } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -16,7 +16,7 @@ export function AdminDetail({ adminId }: { adminId: string }) {
   const query = useQuery(rpc.admin.admins.get.queryOptions({ input: { publicId: adminId } }))
   usePageTitle(query.data?.name)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return <DetailView key={query.data.publicId} admin={query.data} />
 }
 

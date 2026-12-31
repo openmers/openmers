@@ -1,4 +1,4 @@
-import { Alert, Skeleton, Text } from "@openmers/ui"
+import { Alert, SkeletonPage, Text } from "@openmers/ui"
 import {
   Building2,
   FileText,
@@ -33,7 +33,7 @@ const ICONS: Record<RecordEntity, ComponentProps<typeof LinkRow>["icon"]> = {
 export function CustomFieldsPage() {
   const query = useQuery(rpc.admin.fieldDefinitions.list.queryOptions({ input: {} }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   const { items } = query.data
   return (
     <SettingsPage title={m.custom_fields()} hint={m.add_your_own_details_to_records_such_as()}>

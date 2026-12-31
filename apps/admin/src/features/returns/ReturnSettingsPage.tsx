@@ -5,7 +5,7 @@ import {
   Hint,
   Input,
   Label,
-  Skeleton,
+  SkeletonCard,
   Text,
   Textarea,
   toast,
@@ -38,7 +38,7 @@ export function ReturnSettingsPage() {
   const query = useQuery(rpc.admin.returns.settings.get.queryOptions())
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
 
   return (
     <SettingsPage title={m.return_settings()}>

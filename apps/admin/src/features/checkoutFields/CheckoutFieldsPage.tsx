@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Skeleton,
+  SkeletonCard,
   toast,
 } from "@openmers/ui"
 import { Palette } from "@openmers/ui/icons"
@@ -71,7 +71,7 @@ function AddressFields() {
   const query = useQuery(rpc.admin.checkout.fields.get.queryOptions())
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
 
   return <CheckoutFieldsForm key={JSON.stringify(query.data)} saved={query.data} />
 }

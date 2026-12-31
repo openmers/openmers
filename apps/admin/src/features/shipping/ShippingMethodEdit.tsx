@@ -1,4 +1,4 @@
-import { Alert, Skeleton, toast } from "@openmers/ui"
+import { Alert, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { SettingsPage } from "../../components/SettingsPage"
@@ -26,7 +26,7 @@ type Submit = { input: UpdateInput; channelIds?: string[] }
 export function ShippingMethodEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.shippingMethods.get.queryOptions({ input: { publicId: id } }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return <EditForm key={query.data.publicId} method={query.data} />
 }
 

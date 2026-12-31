@@ -2,7 +2,7 @@ import {
   Alert,
   buttonVariants,
   Container,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -52,7 +52,7 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
         {query.error ? (
           <Alert variant="error">{toApiError(query.error).message}</Alert>
         ) : !query.data ? (
-          <Skeleton className="h-24" />
+          <SkeletonCard className="h-24" />
         ) : query.data.length === 0 ? (
           <Text className="text-muted-foreground">{m.no_stock_levels_for_this_variant()}</Text>
         ) : (

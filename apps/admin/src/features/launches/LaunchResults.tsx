@@ -1,4 +1,4 @@
-import { Alert, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Heading, SkeletonCard, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -36,7 +36,7 @@ export function LaunchResults({ startsAt, endsAt }: { startsAt: number; endsAt: 
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-40" />
+        <SkeletonCard className="h-40" />
       ) : query.data.currencies.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {m.no_sales_in_this_period()}

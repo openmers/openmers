@@ -116,3 +116,24 @@ it("shows the numbers of the main currency and what runs out, until it is waved 
   await userEvent.click(screen.getByRole("button", { name: "Dismiss" }))
   expect(screen.queryByText("Restock Mug: 2 left.")).not.toBeInTheDocument()
 })
+
+it("sends a common wish to a new chat", async () => {
+  const api = mockApi({
+    "admin.me": me(["agent:use", "reports:read"]),
+    "admin.agent.status": () => ({ configured: true, models: ["m"], defaultModel: "m" }),
+    "admin.agent.sessions.create": () => ({ id: "ags_1" }),
+    "admin.agent.sessions.list": () => ({ items: [] }),
+    "admin.agent.send": () => ({ ok: true }),
+  })
+  renderApp("/home")
+
+  await userEvent.click(await screen.findByRole("button", { name: "Sales report" }))
+  await waitFor(() =>
+    expect(api.callsTo("admin.agent.send")[0]?.input).toMatchObject({
+      sessionId: "ags_1",
+      text: expect.stringContaining("last 30 days"),
+    }),
+  )
+  // needs a right this admin does not have
+  expect(screen.queryByRole("button", { name: "Add a product" })).not.toBeInTheDocument()
+})

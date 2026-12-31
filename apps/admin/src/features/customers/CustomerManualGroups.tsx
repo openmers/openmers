@@ -12,7 +12,7 @@ import {
   PromptFooter,
   PromptHeader,
   PromptTitle,
-  Skeleton,
+  SkeletonCard,
   Switch,
   Text,
   toast,
@@ -108,7 +108,7 @@ export function CustomerManualGroups() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-32 w-full" />
+        <SkeletonCard className="h-32" />
       ) : query.data.items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {m.no_manual_groups_yet()}

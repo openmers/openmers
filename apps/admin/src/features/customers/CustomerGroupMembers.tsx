@@ -11,7 +11,7 @@ import {
   FocusModalTitle,
   Input,
   Label,
-  Skeleton,
+  SkeletonCard,
   Text,
   toast,
 } from "@openmers/ui"
@@ -144,7 +144,7 @@ export function CustomerGroupMembers({
           {members.error ? (
             <Alert variant="error">{toApiError(members.error).message}</Alert>
           ) : !members.data ? (
-            <Skeleton className="h-24 w-full" />
+            <SkeletonCard className="h-24" />
           ) : items.length === 0 ? (
             <Text size="small" className="text-muted-foreground">
               {m.no_members_visible_in_this_view()}

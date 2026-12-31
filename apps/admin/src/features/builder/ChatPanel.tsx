@@ -6,7 +6,7 @@ import type { StoreElement } from "../../lib/hostBridge"
 import { m } from "../../paraglide/messages.js"
 import { useCsvAttachment } from "./ChatAttachment"
 import { ChatComposer } from "./ChatComposer"
-import { ElementChip } from "./ChatParts"
+import { ElementChip, Thinking } from "./ChatParts"
 import { DraftLook } from "./DraftLook"
 import { Transcript } from "./Transcript"
 import { useAgent } from "./useAgent"
@@ -39,6 +39,7 @@ export function ChatPanel({
   const sessionModel =
     agent.transcript.data?.session.model ?? agent.status.data?.defaultModel ?? models[0] ?? ""
   const model = picked && picked.sessionId === sessionId ? picked.model : sessionModel
+  const working = agent.transcript.data?.toolCalls.some(({ status }) => status === "running")
   const awaiting = agent.transcript.data?.session.status === "awaiting_approval"
   const sessions = agent.sessions.data?.items ?? []
   const current = sessions.find((s) => s.id === sessionId)
@@ -148,6 +149,7 @@ export function ChatPanel({
             approvalPending={agent.approve.isPending}
           />
         )}
+        {running && !agent.live.text && !working ? <Thinking /> : null}
         {running && agent.transcript.data ? (
           <DraftLook calls={agent.transcript.data.toolCalls} />
         ) : null}

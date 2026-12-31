@@ -1,4 +1,4 @@
-import { Alert, buttonVariants, cn, IconButton, Skeleton, toast } from "@openmers/ui"
+import { Alert, buttonVariants, cn, IconButton, SkeletonCard, toast } from "@openmers/ui"
 import { ArrowDown, ArrowUp, Columns3 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, type LinkProps } from "@tanstack/react-router"
@@ -36,7 +36,7 @@ export function FieldDefinitionsSection({
   }
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24" />
+  if (!query.data) return <SkeletonCard className="h-24" />
   return (
     <>
       {fields.length === 0 ? (

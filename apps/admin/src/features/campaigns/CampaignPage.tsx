@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Skeleton, StatusBadge, toast } from "@openmers/ui"
+import { Alert, Button, Container, SkeletonPage, StatusBadge, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
@@ -28,7 +28,7 @@ export function NewCampaignPage({ from, group }: { from?: string; group?: string
   const starts = useStarts()
   if (!canWrite) return <NotFound />
   if (starts.error) return <Alert variant="error">{toApiError(starts.error).message}</Alert>
-  if (!starts.own) return <Skeleton className="h-96 w-full" />
+  if (!starts.own) return <SkeletonPage />
   const start = from && starts.find(from)
   if (start) return <Editor key={from} campaign={null} start={start} group={group} />
   return (
@@ -46,7 +46,7 @@ export function CampaignPage({ id }: { id: string }) {
   const canWrite = usePermissions().can("customers:write")
   usePageTitle(query.data?.name)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   const campaign = query.data
   if (campaign.status === "draft" && canWrite)
     return <Editor campaign={campaign} start={campaign} />

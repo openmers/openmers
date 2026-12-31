@@ -1,5 +1,5 @@
 import type { CustomerEvents, Pixel } from "@openmers/contract"
-import { Alert, buttonVariants, Container, Skeleton, Switch } from "@openmers/ui"
+import { Alert, buttonVariants, Container, SkeletonPage, Switch } from "@openmers/ui"
 import { Code, Globe } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -28,7 +28,7 @@ export function CustomerEventsPage({ pixel }: { pixel?: string }) {
   const canWrite = usePermissions().can("settings:write")
   const query = useQuery(rpc.admin.customerEvents.get.queryOptions())
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   const events = query.data
   const pixels = events.pixels ?? []
   const canAdd = canWrite && pixels.length < MAX_PIXELS

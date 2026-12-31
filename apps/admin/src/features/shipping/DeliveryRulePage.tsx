@@ -1,4 +1,14 @@
-import { Alert, Button, Heading, Hint, Input, Label, prompt, Skeleton, toast } from "@openmers/ui"
+import {
+  Alert,
+  Button,
+  Heading,
+  Hint,
+  Input,
+  Label,
+  prompt,
+  SkeletonPage,
+  toast,
+} from "@openmers/ui"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { ChoiceField } from "../../components/ChoiceField"
@@ -24,7 +34,7 @@ const actions = Object.entries(ACTION_LABELS).map(([value, label]) => ({ value, 
 export function DeliveryRulePage({ id }: { id: string }) {
   const { query } = useDeliverySettings()
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   const rule = query.data.rules.find((item) => item.id === id)
   if (!rule && id !== "new") return <Alert variant="error">{m.this_delivery_rule_is_gone()}</Alert>
   return <RuleEditor rule={rule} rules={query.data.rules} />

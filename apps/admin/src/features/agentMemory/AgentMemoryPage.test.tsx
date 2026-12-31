@@ -22,7 +22,7 @@ describe("AgentMemoryPage", () => {
       "admin.agentMemory.list": () => new Promise(() => {}),
     })
     const { container } = renderApp("/settings/agent-memory?embedded=1")
-    await waitFor(() => expect(container.querySelector(".animate-pulse")).not.toBeNull())
+    await waitFor(() => expect(container.querySelector(".animate-shimmer")).not.toBeNull())
   })
 
   it("shows the error alert when the list fails", async () => {

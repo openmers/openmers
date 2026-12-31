@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Heading, Skeleton, toast } from "@openmers/ui"
+import { Alert, Button, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -27,7 +27,7 @@ type Submit = { input: UpdateInput; channelIds?: string[] }
 export function PromotionEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.promotions.get.queryOptions({ input: { publicId: id } }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return <EditForm key={query.data.publicId} promotion={query.data} />
 }
 

@@ -10,13 +10,13 @@ sidebar:
 ## Example
 
 ```tsx
-import { Skeleton } from "@openmers/ui"
+import { SkeletonCard, SkeletonPage } from "@openmers/ui"
 
 export default function Example() {
   return (
-    <div className="flex flex-col gap-2">
-      <Skeleton className="h-5 w-48" />
-      <Skeleton className="h-5 w-32" />
+    <div className="flex w-full max-w-lg flex-col gap-8">
+      <SkeletonPage />
+      <SkeletonCard className="h-24" />
     </div>
   )
 }
@@ -28,4 +28,20 @@ export default function Example() {
 
 ```ts
 function Skeleton(props: ComponentProps<"div">): JSX.Element;
+```
+
+### SkeletonCard
+
+The outline of a card with a few lines; inside a card only the lines are left.
+
+```ts
+function SkeletonCard(props: ComponentProps<"div">): JSX.Element;
+```
+
+### SkeletonPage
+
+The outline of a whole page: its title, its button and two cards.
+
+```ts
+function SkeletonPage(props: ComponentProps<"div">): JSX.Element;
 ```

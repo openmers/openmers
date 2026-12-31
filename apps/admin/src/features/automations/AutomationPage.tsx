@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
   IconButton,
   prompt,
-  Skeleton,
+  SkeletonPage,
   Text,
   toast,
 } from "@openmers/ui"
@@ -43,7 +43,7 @@ export function AutomationPage({ id }: { id: string }) {
   const query = useQuery(rpc.admin.automations.get.queryOptions({ input: { id } }))
   usePageTitle(query.data?.name)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   return <Loaded automation={query.data} />
 }
 

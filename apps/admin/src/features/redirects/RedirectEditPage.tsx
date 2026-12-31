@@ -7,7 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Skeleton,
+  SkeletonCard,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -42,7 +42,7 @@ export function RedirectEditPage({ from }: { from: string }) {
   })
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (from === "" || query.data === null) return <NotFound />
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return <EditForm key={from} redirect={query.data} />
 }
 

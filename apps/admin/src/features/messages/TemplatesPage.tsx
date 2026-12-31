@@ -1,4 +1,4 @@
-import { Alert, buttonVariants, Skeleton } from "@openmers/ui"
+import { Alert, buttonVariants, SkeletonCard } from "@openmers/ui"
 import { Mail } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -30,7 +30,7 @@ export function TemplatesPage() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-48 w-full" />
+        <SkeletonCard className="h-48" />
       ) : items.length === 0 ? (
         <EmptyCard icon={Mail} title={m.tpl_none()} description={m.tpl_none_hint()}>
           {create}

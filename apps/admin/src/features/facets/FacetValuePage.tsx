@@ -1,4 +1,4 @@
-import { Alert, Hint, Input, Label, Skeleton, toast } from "@openmers/ui"
+import { Alert, Hint, Input, Label, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -44,7 +44,7 @@ export function FacetValuePage({ facetCode, code }: { facetCode: string; code?: 
     enabled: canReadChannels,
   })
   if (facet.error) return <Alert variant="error">{toApiError(facet.error).message}</Alert>
-  if (!facet.data) return <Skeleton className="h-48 w-full" />
+  if (!facet.data) return <SkeletonCard className="h-48" />
   const value = facet.data.values.find((item) => item.code === code)
   if (code === undefined ? !canWrite : !value) return <NotFound />
   return (

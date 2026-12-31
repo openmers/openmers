@@ -2,7 +2,7 @@ import {
   Alert,
   buttonVariants,
   Container,
-  Skeleton,
+  SkeletonCard,
   StatusBadge,
   Table,
   TableBody,
@@ -48,7 +48,7 @@ export function AutomationsPage() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-48 w-full" />
+        <SkeletonCard className="h-48" />
       ) : items.length === 0 ? (
         <EmptyCard icon={Zap} title={m.aut_none()} description={m.aut_none_hint()}>
           {create}

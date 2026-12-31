@@ -1,5 +1,5 @@
 import { THEME_COLORS } from "@openmers/contract/themeSettings"
-import { Alert, Container, Skeleton } from "@openmers/ui"
+import { Alert, Container, SkeletonCard } from "@openmers/ui"
 import { CreditCard, Image, Layers, Palette, Type } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -36,7 +36,7 @@ export function ThemePage() {
   const canWrite = usePermissions().can("themes:write")
   const query = useQuery(rpc.admin.themes.state.queryOptions())
   if (query.error) return <Alert variant="error">{serverErrorMessage(query.error)}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   const state = query.data
   const settings = state.settings.draft ?? state.settings.published
 

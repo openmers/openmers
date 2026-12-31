@@ -1,3 +1,4 @@
+import { SkeletonPage } from "@openmers/ui"
 import { type DefaultOptions, MutationCache, QueryClient } from "@tanstack/react-query"
 import { createRouter, type RouterHistory } from "@tanstack/react-router"
 import { RpcError } from "./lib/api"
@@ -39,6 +40,9 @@ export function createAppRouter(queryClient: QueryClient, history?: RouterHistor
     context: { queryClient },
     history,
     defaultPreload: "intent",
+    defaultPendingComponent: SkeletonPage,
+    defaultPendingMs: 150,
+    defaultPendingMinMs: 200,
   })
 }
 

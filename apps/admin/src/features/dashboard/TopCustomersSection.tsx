@@ -3,7 +3,7 @@ import {
   Container,
   Heading,
   Money,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -33,7 +33,7 @@ export function TopCustomersSection({ range }: { range: { from: string; to: stri
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-32 w-full" />
+        <SkeletonCard className="h-32" />
       ) : query.data.currencies.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {m.no_paid_orders_in_this_period()}

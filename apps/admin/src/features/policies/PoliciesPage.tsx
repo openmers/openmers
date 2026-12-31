@@ -1,4 +1,4 @@
-import { Alert, Badge, Heading, Skeleton, StatusBadge, Text } from "@openmers/ui"
+import { Alert, Badge, Heading, SkeletonPage, StatusBadge, Text } from "@openmers/ui"
 import { ChevronRight } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -23,7 +23,7 @@ export function PoliciesPage({ role: openRole }: { role?: string }) {
   })
 
   if (policies.error) return <Alert variant="error">{toApiError(policies.error).message}</Alert>
-  if (!policies.data) return <Skeleton className="h-96 w-full" />
+  if (!policies.data) return <SkeletonPage />
   const { items } = policies.data
   const open = POLICIES.find(({ role }) => role === openRole)
   if (openRole && !open) return <NotFound />

@@ -1,4 +1,4 @@
-import { Alert, Badge, buttonVariants, Skeleton, Switch, toast } from "@openmers/ui"
+import { Alert, Badge, buttonVariants, SkeletonCard, Switch, toast } from "@openmers/ui"
 import { Globe } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -34,7 +34,7 @@ export function MarketsPage({ market: opened }: { market?: string }) {
   })
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   const current = query.data.find(({ id }) => id === opened)
   if (opened && !current && !(opened === "new" && canWrite)) return <NotFound />
 

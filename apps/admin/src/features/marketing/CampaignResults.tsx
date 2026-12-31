@@ -1,4 +1,4 @@
-import { Alert, Container, Skeleton, Text } from "@openmers/ui"
+import { Alert, Container, SkeletonCard, Text } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -22,7 +22,7 @@ export function CampaignResults({ publicId }: { publicId: string }) {
         {query.error ? (
           <Alert variant="error">{toApiError(query.error).message}</Alert>
         ) : !query.data ? (
-          <Skeleton className="h-32" />
+          <SkeletonCard className="h-32" />
         ) : (
           <Container>
             {found && found.sources.length > 0 ? (

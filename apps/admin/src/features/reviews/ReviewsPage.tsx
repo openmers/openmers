@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Heading, Skeleton, Switch, Text, toast } from "@openmers/ui"
+import { Alert, Button, Container, Heading, SkeletonCard, Switch, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -17,7 +17,7 @@ function ReviewsSettings() {
 
   if (!canRead) return null
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24 w-full" />
+  if (!query.data) return <SkeletonCard className="h-24" />
 
   return (
     <Container className="flex flex-col gap-3">

@@ -2,6 +2,7 @@ import { cn, Input, Kbd, Text, Tooltip } from "@openmers/ui"
 import { ChevronLeft, PanelLeft, Search, Settings } from "@openmers/ui/icons"
 import { Link, useMatchRoute } from "@tanstack/react-router"
 import { Fragment, useState } from "react"
+import { Collapse } from "../../components/Collapse"
 import { type NavItem, navItems, SETTINGS_GROUP } from "../../lib/nav"
 import { usePermissions } from "../../lib/permissions"
 import { MORE_SETTINGS_SECTION, settingsSections } from "../../lib/settingsSections"
@@ -37,7 +38,7 @@ export function useInSettings() {
 }
 
 const railLink =
-  "flex h-8 shrink-0 items-center gap-2.5 rounded-(--radius-inner) px-2.5 text-sm font-medium text-sidebar-foreground outline-none transition-colors duration-150 hover:bg-sidebar-hover hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-solid data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-muted hover:[&>svg]:text-sidebar-accent-foreground data-[status=active]:[&>svg]:text-sidebar-accent-foreground"
+  "flex h-8 shrink-0 items-center gap-2.5 rounded-(--radius-inner) px-2.5 text-sm font-medium text-sidebar-foreground outline-none transition-colors duration-150 hover:bg-sidebar-hover hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:-outline-offset-2 focus-visible:outline-solid data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-muted hover:[&>svg]:text-sidebar-accent-foreground data-[status=active]:[&>svg]:text-sidebar-accent-foreground"
 
 const groupTitle = "flex h-6 shrink-0 items-center px-2.5 text-sidebar-muted"
 
@@ -82,7 +83,7 @@ export function Sidebar({
     <nav
       aria-label={m.main()}
       className={cn(
-        "flex shrink-0 flex-col gap-1 bg-sidebar px-3 py-2 text-sidebar-foreground",
+        "flex shrink-0 flex-col gap-1 overflow-hidden whitespace-nowrap bg-sidebar px-3 py-2 text-sidebar-foreground transition-all duration-200 ease-(--ease-emphasized) motion-reduce:transition-none",
         collapsed ? "w-15" : "w-64",
         inSettings && "border-e border-sidebar-border",
         className,
@@ -144,18 +145,20 @@ export function Sidebar({
                 <span className={label}>{item.label}</span>
               </Link>
             </Tooltip>
-            {item.children && isOpen(item)
-              ? item.children.filter(visible).map((child) => (
+            {item.children ? (
+              <Collapse open={!collapsed && isOpen(item)}>
+                {item.children.filter(visible).map((child) => (
                   <Link
                     key={child.to}
                     to={child.to}
                     activeOptions={activeOptions(child.to)}
-                    className={cn(railLink, "ps-9", collapsed && "hidden")}
+                    className={cn(railLink, "ps-9")}
                   >
                     <span>{child.label}</span>
                   </Link>
-                ))
-              : null}
+                ))}
+              </Collapse>
+            ) : null}
           </Fragment>
         ))}
         <AppsNav linkClass={railLink} compact={collapsed} />

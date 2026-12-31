@@ -5,7 +5,7 @@ import {
   Heading,
   Input,
   prompt,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -67,7 +67,7 @@ export function SuppliersPage() {
       />
       {query.error ? <Alert variant="error">{toApiError(query.error).message}</Alert> : null}
       {query.isPending ? (
-        <Skeleton className="h-24" />
+        <SkeletonCard className="h-24" />
       ) : query.data?.items.length === 0 ? (
         <Text className="text-muted-foreground">{m.no_suppliers()}</Text>
       ) : (

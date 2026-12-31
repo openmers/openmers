@@ -1,4 +1,4 @@
-import { Alert, Button, Hint, Input, Label, Skeleton, toast } from "@openmers/ui"
+import { Alert, Button, Hint, Input, Label, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -53,7 +53,7 @@ export function TaxRatePage({ zoneId, categoryCode }: { zoneId: string; category
   const canWrite = usePermissions().canGlobal("settings:write")
   const query = useQuery(rpc.admin.tax.categories.list.queryOptions({ input: {} }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   const zone = query.data.zones.find(({ id }) => id === zoneId)
   const category = query.data.items.find(({ code }) => code === categoryCode)
   if (!zone || !category || !canWrite) return <NotFound />

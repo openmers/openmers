@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Skeleton,
+  SkeletonCard,
   Text,
   toast,
 } from "@openmers/ui"
@@ -51,7 +51,7 @@ export function TaxPresets({ canWrite }: { canWrite: boolean }) {
   })
 
   if (presets.error) return <Alert variant="error">{toApiError(presets.error).message}</Alert>
-  if (!presets.data) return <Skeleton className="h-24" />
+  if (!presets.data) return <SkeletonCard className="h-24" />
   const items = presets.data.items
     .map((item) => ({ ...item, label: regionNames.of(item.country) ?? item.country }))
     .sort((x, y) => x.label.localeCompare(y.label))

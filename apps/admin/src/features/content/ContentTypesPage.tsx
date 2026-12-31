@@ -3,7 +3,7 @@ import {
   Button,
   Container,
   Heading,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -46,7 +46,7 @@ export function ContentTypesPage() {
           {toApiError(query.error).message}
         </Alert>
       ) : !query.data ? (
-        <Skeleton className="mx-6 h-24" />
+        <SkeletonCard className="mx-6 h-24" />
       ) : query.data.items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {m.no_content_types_yet()}

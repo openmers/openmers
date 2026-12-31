@@ -1,4 +1,4 @@
-import { Alert, Skeleton, toast } from "@openmers/ui"
+import { Alert, SkeletonPage, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -20,7 +20,7 @@ export function FieldDefinitionPage({ field: opened, ...place }: Place & { field
   const canWrite = usePermissions().can("settings:write")
   const query = useQuery(rpc.admin.fieldDefinitions.list.queryOptions({ input: {} }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   const field = query.data.items.find(({ id, entity }) => id === opened && entity === place.entity)
   if (!field && !(opened === "new" && canWrite)) return <NotFound />
   return <FieldPageForm key={opened} field={field} canWrite={canWrite} {...place} />

@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
+import { Alert, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type ReactNode, useState } from "react"
 import { rpc } from "../../lib/api"
@@ -40,7 +40,7 @@ export function ProductEdit({ id }: { id: string }) {
   const languages = useShopLanguages()
   usePageTitle(mainTranslation(query.data?.translations ?? [], languages)?.name ?? null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return (
     /* Keyed so opening a copy (same route, new id) resets the form state. */
     <EditForm key={query.data.publicId} product={query.data}>

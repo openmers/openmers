@@ -1,4 +1,4 @@
-import { Alert, Button, cn, Skeleton, Text, toast } from "@openmers/ui"
+import { Alert, Button, cn, SkeletonPage, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { rowCardClass } from "../../components/LinkRows"
@@ -44,7 +44,7 @@ export function NewAutomationPage({ template: chosen }: { template?: string }) {
   })
   if (!canWrite) return <NotFound />
   if (templates.error) return <Alert variant="error">{toApiError(templates.error).message}</Alert>
-  if (!templates.data) return <Skeleton className="h-96 w-full" />
+  if (!templates.data) return <SkeletonPage />
   const { items } = templates.data
   const template = items.find(({ key }) => key === chosen)
   if (template)

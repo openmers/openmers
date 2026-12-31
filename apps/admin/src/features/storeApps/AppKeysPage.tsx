@@ -1,4 +1,4 @@
-import { Alert, buttonVariants, Container, Skeleton, StatusBadge, toast } from "@openmers/ui"
+import { Alert, buttonVariants, Container, SkeletonPage, StatusBadge, toast } from "@openmers/ui"
 import { useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { SettingsPage } from "../../components/SettingsPage"
@@ -19,7 +19,7 @@ export function AppKeysPage({ appKey }: { appKey: string }) {
   usePageTitle(app?.name ?? null)
   if (error) return <Alert variant="error">{serverErrorMessage(error)}</Alert>
   if (missing) return <NotFound />
-  if (!app || !review) return <Skeleton className="h-96 w-full" />
+  if (!app || !review) return <SkeletonPage />
   return (
     <SettingsPage
       icon={<StoreAppIcon icon={app.icon} className="size-12" />}

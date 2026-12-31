@@ -5,7 +5,7 @@ import {
   Heading,
   Input,
   Label,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -90,7 +90,7 @@ export function StockCountPage() {
       {error ? <Alert variant="error">{toApiError(error).message}</Alert> : null}
       {count.problem ? <Alert variant="error">{count.problem}</Alert> : null}
       {levels.isPending && !error ? (
-        <Skeleton className="h-40" />
+        <SkeletonCard className="h-40" />
       ) : rows.length === 0 ? (
         <Text className="text-muted-foreground">{m.no_stock_at_this_location_matches()}</Text>
       ) : (

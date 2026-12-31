@@ -3,7 +3,7 @@ import {
   Badge,
   Container,
   Heading,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -32,7 +32,7 @@ type Entitlement = {
 export function DownloadsSection({ orderId }: { orderId: string }) {
   const query = useQuery(rpc.admin.orders.entitlements.list.queryOptions({ input: { orderId } }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24 w-full" />
+  if (!query.data) return <SkeletonCard className="h-24" />
   const items = query.data.items as Entitlement[]
   if (items.length === 0) return null
 

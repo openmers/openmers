@@ -1,4 +1,4 @@
-import { Alert, Badge, buttonVariants, Skeleton, StatusBadge } from "@openmers/ui"
+import { Alert, Badge, buttonVariants, SkeletonCard, StatusBadge } from "@openmers/ui"
 import { UserCog } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -36,7 +36,7 @@ export function AdminsPage() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-24" />
+        <SkeletonCard className="h-24" />
       ) : query.data.length === 0 ? (
         <EmptyCard
           icon={UserCog}

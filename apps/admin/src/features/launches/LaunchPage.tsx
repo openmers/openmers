@@ -1,4 +1,4 @@
-import { Alert, Button, prompt, Skeleton, toast } from "@openmers/ui"
+import { Alert, Button, prompt, SkeletonCard, SkeletonPage, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -24,7 +24,7 @@ export function LaunchPage({ launchId, stays }: { launchId?: string; stays?: boo
   })
   if (!launchId) return canWrite ? <LaunchForm stays={stays} /> : <NotFound />
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   // Keyed by its last change: a step or a save starts the form from the server's copy.
   return <LaunchForm key={query.data.updatedAt} launch={query.data} />
 }
@@ -134,7 +134,7 @@ function LaunchForm({ launch, stays = false }: { launch?: Launch; stays?: boolea
       {error ? <Alert variant="error">{error}</Alert> : null}
       {choices.error ? <Alert variant="error">{toApiError(choices.error).message}</Alert> : null}
       {choices.isLoading ? (
-        <Skeleton className="h-96" />
+        <SkeletonCard className="h-96" />
       ) : (
         <LaunchFields
           id={launch?.publicId}

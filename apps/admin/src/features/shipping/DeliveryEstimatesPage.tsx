@@ -1,4 +1,4 @@
-import { Alert, Checkbox, Hint, Input, Label, Skeleton, Text, toast } from "@openmers/ui"
+import { Alert, Checkbox, Hint, Input, Label, SkeletonPage, Text, toast } from "@openmers/ui"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { SettingsForm } from "../../components/SettingsForm"
@@ -21,7 +21,7 @@ const WEEK = [1, 2, 3, 4, 5, 6, 7].map((day) => ({
 export function DeliveryEstimatesPage() {
   const { query } = useDeliverySettings()
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   return <EstimatesForm saved={query.data.estimates} />
 }
 

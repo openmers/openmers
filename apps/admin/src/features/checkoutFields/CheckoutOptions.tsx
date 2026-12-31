@@ -1,5 +1,15 @@
 import type { CheckoutOptions as Options } from "@openmers/contract"
-import { Alert, Button, Container, Hint, Input, Label, Skeleton, Text, toast } from "@openmers/ui"
+import {
+  Alert,
+  Button,
+  Container,
+  Hint,
+  Input,
+  Label,
+  SkeletonCard,
+  Text,
+  toast,
+} from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { SettingsSection, SwitchRow } from "../../components/SettingsPage"
@@ -12,7 +22,7 @@ import { m } from "../../paraglide/messages.js"
 export function CheckoutOptions() {
   const query = useQuery(rpc.admin.checkout.options.get.queryOptions())
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return <OptionsForm key={JSON.stringify(query.data)} saved={query.data} />
 }
 

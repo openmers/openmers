@@ -1,4 +1,4 @@
-import { Alert, buttonVariants, Skeleton, Text } from "@openmers/ui"
+import { Alert, buttonVariants, SkeletonPage, Text } from "@openmers/ui"
 import { Link } from "@tanstack/react-router"
 import { SettingsPage } from "../../components/SettingsPage"
 import { usePermissions } from "../../lib/permissions"
@@ -21,7 +21,7 @@ export function AppDetailPage({ appKey }: { appKey: string }) {
   usePageTitle(app?.name ?? null)
   if (error) return <Alert variant="error">{serverErrorMessage(error)}</Alert>
   if (missing) return <NotFound />
-  if (!app || reviewLoading) return <Skeleton className="h-96 w-full" />
+  if (!app || reviewLoading) return <SkeletonPage />
   const link = buttonVariants({ size: "small", variant: "secondary" })
   return (
     <SettingsPage

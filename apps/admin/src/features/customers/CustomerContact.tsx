@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Button, Container, Heading, SkeletonCard, Text } from "@openmers/ui"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -22,7 +22,7 @@ export function CustomerContact({ id, readOnly }: { id: string; readOnly: boolea
   })
   if (!can("customers:read_pii")) return null
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-32 w-full" />
+  if (!query.data) return <SkeletonCard className="h-32" />
 
   const contact = query.data
   const canWrite = can("customers:write") && !readOnly

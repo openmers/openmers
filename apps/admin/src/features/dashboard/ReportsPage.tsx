@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Container, Heading, SkeletonCard, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -59,7 +59,7 @@ export function ReportsPage() {
           {toApiError(overview.error).message}
         </Alert>
       ) : !overview.data ? (
-        <Skeleton className="h-40 w-full" />
+        <SkeletonCard className="h-40" />
       ) : overview.data.currencies.length === 0 ? (
         <Alert variant="info">{m.no_sales_in_this_period()}</Alert>
       ) : (
@@ -91,7 +91,7 @@ export function ReportsPage() {
             {toApiError(topProducts.error).message}
           </Alert>
         ) : !topProducts.data ? (
-          <Skeleton className="h-32 w-full" />
+          <SkeletonCard className="h-32" />
         ) : topProducts.data.currencies.length === 0 ? (
           <Text size="small" className="text-muted-foreground">
             {m.no_product_sales_in_this_period()}
@@ -119,7 +119,7 @@ export function ReportsPage() {
           {toApiError(taxSummary.error).message}
         </Alert>
       ) : !taxSummary.data ? (
-        <Skeleton className="h-32 w-full" />
+        <SkeletonCard className="h-32" />
       ) : (
         <TaxSummarySection currencies={taxSummary.data.currencies} range={range} />
       )}

@@ -1,4 +1,4 @@
-import { Alert, Heading, Skeleton } from "@openmers/ui"
+import { Alert, Heading, SkeletonPage } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { SettingsPage } from "../../components/SettingsPage"
@@ -26,7 +26,7 @@ export function DraftReviewPage({ id }: { id: string }) {
   const query = useQuery(rpc.admin.storeApps.drafts.review.queryOptions({ input: { id } }))
   usePageTitle(query.data?.app.name ?? null)
   if (query.error) return <Alert variant="error">{serverErrorMessage(query.error)}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   const review = query.data
   const open = review.status === "open"
   const works = open && canGlobal("apps:write") && review.problems.length === 0

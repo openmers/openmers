@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Heading, Skeleton } from "@openmers/ui"
+import { Alert, Button, Container, Heading, SkeletonCard } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -24,7 +24,7 @@ export function ContentTypePage({ id, field }: { id: string; field?: string }) {
   const type = query.data?.items.find((item) => item.id === id)
   usePageTitle(field ? null : type?.name)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   if (!type) return <Alert variant="error">{m.the_content_type_was_not_found()}</Alert>
   if (field) {
     return (

@@ -5,7 +5,7 @@ import {
   Container,
   Input,
   Label,
-  Skeleton,
+  SkeletonCard,
   Text,
   toast,
 } from "@openmers/ui"
@@ -23,7 +23,7 @@ export function CartReminderSettingsPage() {
   const query = useQuery(rpc.admin.carts.reminder.get.queryOptions())
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-32 w-full" />
+  if (!query.data) return <SkeletonCard className="h-32" />
 
   return (
     <SettingsPage

@@ -1,7 +1,7 @@
 import {
   Alert,
   Money,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -27,7 +27,7 @@ export function RecentOrders() {
         {toApiError(query.error).message}
       </Alert>
     )
-  if (!query.data) return <Skeleton className="h-32 w-full" />
+  if (!query.data) return <SkeletonCard className="h-32" />
   if (query.data.items.length === 0) {
     return (
       <Text size="small" className="text-muted-foreground">

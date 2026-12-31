@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Hint, Input, Label, Skeleton, toast } from "@openmers/ui"
+import { Alert, Button, Container, Hint, Input, Label, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { SettingsPage } from "../../components/SettingsPage"
@@ -24,7 +24,7 @@ import { MENU_MAX_TITLE_LENGTH, type MenuDetail } from "./menuTypes"
 export function MenuEdit({ handle }: { handle: string }) {
   const query = useQuery(rpc.admin.menus.get.queryOptions({ input: { handle } }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return <MenuEditor key={query.data.publicId} menu={query.data} />
 }
 

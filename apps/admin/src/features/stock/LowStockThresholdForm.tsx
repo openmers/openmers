@@ -1,4 +1,4 @@
-import { Alert, Button, Hint, Input, Label, Skeleton, Text, toast } from "@openmers/ui"
+import { Alert, Button, Hint, Input, Label, SkeletonCard, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
@@ -14,7 +14,7 @@ export function LowStockThresholdForm() {
   const query = useQuery(rpc.admin.stock.settings.get.queryOptions())
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24 w-full" />
+  if (!query.data) return <SkeletonCard className="h-24" />
 
   return (
     <LowStockThresholdFields

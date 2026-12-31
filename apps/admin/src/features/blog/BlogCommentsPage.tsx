@@ -9,7 +9,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Skeleton,
+  SkeletonCard,
   StatusBadge,
   Switch,
   Text,
@@ -58,7 +58,7 @@ function Settings() {
   })
   if (!canRead) return null
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-32 w-full" />
+  if (!query.data) return <SkeletonCard className="h-32" />
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
@@ -146,7 +146,7 @@ function Moderation() {
       ) : query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : query.isPending ? (
-        <Skeleton className="h-24 w-full" />
+        <SkeletonCard className="h-24" />
       ) : (
         <div className="flex flex-col gap-2">
           {(query.data?.items ?? []).map((comment) => (

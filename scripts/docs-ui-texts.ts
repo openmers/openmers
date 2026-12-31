@@ -28,6 +28,8 @@ export const UI: Record<string, string> = {
   "date-segment":
     "The parts of a date or time, each typed on its own. | Tarihin veya saatin ayrı ayrı yazılan bölümleri.",
   divider: "A line between two parts. | İki bölüm arasında çizgi.",
+  "dot-loader":
+    "Nine dots that light up while the assistant thinks. | Asistan düşünürken yanan dokuz nokta.",
   drawer: "A panel that slides in from the side. | Yandan açılan bölüm.",
   "dropdown-menu": "A menu that opens from a button. | Düğmeden açılan menü.",
   empty: "What a list says while there is nothing in it. | Liste boşken gösterilen metin.",

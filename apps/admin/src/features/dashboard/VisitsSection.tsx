@@ -3,7 +3,7 @@ import {
   Container,
   Heading,
   Hint,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -85,7 +85,7 @@ export function VisitsSection({ range }: { range: { from: string; to: string } }
           {toApiError(query.error).message}
         </Alert>
       ) : !data ? (
-        <Skeleton className="h-32 w-full" />
+        <SkeletonCard className="h-32" />
       ) : all === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {m.no_visitors_in_this_period()}

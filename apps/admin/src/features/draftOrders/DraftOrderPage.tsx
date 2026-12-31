@@ -1,4 +1,4 @@
-import { Alert, Badge, Container, Heading, Skeleton, Text, toast } from "@openmers/ui"
+import { Alert, Badge, Container, Heading, SkeletonCard, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
@@ -27,7 +27,7 @@ export function DraftOrderPage({ id }: { id: string }) {
   })
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   const draft = query.data
-  if (!draft) return <Skeleton className="h-40 w-full" />
+  if (!draft) return <SkeletonCard className="h-40" />
   const editable = can("orders:write") && (draft.status === "open" || draft.status === "sent")
 
   return (

@@ -12,7 +12,7 @@ import {
   FocusModalTitle,
   Hint,
   Input,
-  Skeleton,
+  SkeletonCard,
   Text,
   toast,
 } from "@openmers/ui"
@@ -93,7 +93,7 @@ export function CustomerTagManager() {
                 {toApiError(query.error).message}
               </Alert>
             ) : !query.data ? (
-              <Skeleton className="mt-4 h-24 w-full" />
+              <SkeletonCard className="mt-4 h-24" />
             ) : query.data.items.length === 0 ? (
               <Text size="small" className="mt-4 text-muted-foreground">
                 {m.no_tags_yet()}

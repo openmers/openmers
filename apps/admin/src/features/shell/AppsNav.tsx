@@ -2,6 +2,7 @@ import { cn, Tooltip } from "@openmers/ui"
 import { ChevronDown, ChevronRight, Plus } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
+import { Collapse } from "../../components/Collapse"
 import { usePermissions } from "../../lib/permissions"
 import { readStored, writeStored } from "../../lib/storage"
 import { m } from "../../paraglide/messages.js"
@@ -43,13 +44,15 @@ export function AppsNav({ linkClass, compact }: { linkClass: string; compact: bo
           </Link>
         ) : null}
       </div>
-      {open ? entries : null}
-      {open && apps.length === 0 ? (
-        <Link to="/settings/apps" className={linkClass}>
-          <Plus />
-          {m.add_an_app()}
-        </Link>
-      ) : null}
+      <Collapse open={open}>
+        {entries}
+        {apps.length === 0 ? (
+          <Link to="/settings/apps" className={linkClass}>
+            <Plus />
+            {m.add_an_app()}
+          </Link>
+        ) : null}
+      </Collapse>
     </>
   )
 }

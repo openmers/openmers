@@ -1,4 +1,4 @@
-import { Alert, Container, Skeleton } from "@openmers/ui"
+import { Alert, Container, SkeletonCard } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import type { ReactNode } from "react"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -53,7 +53,7 @@ export function SystemPage() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !data ? (
-        <Skeleton className="h-40" />
+        <SkeletonCard className="h-40" />
       ) : (
         <>
           <Facts>

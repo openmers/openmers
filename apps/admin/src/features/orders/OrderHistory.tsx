@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Button, Container, Heading, SkeletonCard, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -78,7 +78,7 @@ export function OrderHistory({
     rpc.admin.orders.history.queryOptions({ input: { id: orderId } }),
   )
   if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
-  if (!data) return <Skeleton className="h-24 w-full" />
+  if (!data) return <SkeletonCard className="h-24" />
 
   const items = all ? data.items : data.items.slice(0, SHORT)
   return (

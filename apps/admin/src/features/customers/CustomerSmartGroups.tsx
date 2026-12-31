@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, prompt, Skeleton, Text, toast } from "@openmers/ui"
+import { Alert, Badge, Button, prompt, SkeletonCard, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -120,7 +120,7 @@ export function CustomerSmartGroups() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-32 w-full" />
+        <SkeletonCard className="h-32" />
       ) : query.data.items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {m.no_smart_groups_yet()}

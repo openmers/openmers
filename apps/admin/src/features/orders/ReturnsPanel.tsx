@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Button, Container, Heading, SkeletonCard, Text } from "@openmers/ui"
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
@@ -40,7 +40,7 @@ export function ReturnsPanel({
   )
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24 w-full" />
+  if (!query.data) return <SkeletonCard className="h-24" />
 
   const returns = query.data.pages.flatMap((page) => page.items)
   if (returns.length === 0 && !canWrite) return null

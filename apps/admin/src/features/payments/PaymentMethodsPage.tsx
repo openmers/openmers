@@ -1,4 +1,4 @@
-import { Alert, buttonVariants, Heading, Skeleton, StatusBadge, Text } from "@openmers/ui"
+import { Alert, buttonVariants, Heading, SkeletonCard, StatusBadge, Text } from "@openmers/ui"
 import { CreditCard } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -42,7 +42,7 @@ export function PaymentMethodsPage() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-48" />
+        <SkeletonCard className="h-48" />
       ) : query.data.items.length === 0 ? (
         <EmptyCard
           icon={CreditCard}

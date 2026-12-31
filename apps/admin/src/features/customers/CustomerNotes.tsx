@@ -4,7 +4,7 @@ import {
   Button,
   Container,
   Heading,
-  Skeleton,
+  SkeletonCard,
   Text,
   Textarea,
   toast,
@@ -77,7 +77,7 @@ export function CustomerNotes({
   })
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24 w-full" />
+  if (!query.data) return <SkeletonCard className="h-24" />
   const notes = query.data.items as Note[]
 
   return (

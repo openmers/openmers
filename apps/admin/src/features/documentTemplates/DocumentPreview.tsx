@@ -1,4 +1,4 @@
-import { Alert, Skeleton } from "@openmers/ui"
+import { Alert, SkeletonPage } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -16,7 +16,7 @@ export function DocumentPreview({
     placeholderData: keepPreviousData,
   })
   if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
-  if (!data) return <Skeleton className="h-160 w-full" />
+  if (!data) return <SkeletonPage />
   return (
     <iframe
       title={m.template_preview()}

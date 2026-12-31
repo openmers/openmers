@@ -1,4 +1,4 @@
-import { Alert, buttonVariants, Skeleton } from "@openmers/ui"
+import { Alert, buttonVariants, SkeletonPage } from "@openmers/ui"
 import { ScrollText } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -23,7 +23,7 @@ export function AgentMemoryPage({ entry }: { entry?: string }) {
   const canWrite = usePermissions().can("agent:use")
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   const { items } = query.data
   const item = items.find(({ publicId }) => publicId === entry)
   const kind = item?.kind ?? (entry && canWrite && isMemoryKind(entry) ? entry : undefined)

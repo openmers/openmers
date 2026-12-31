@@ -1,5 +1,5 @@
 import { THEME_COLORS } from "@openmers/contract/themeSettings"
-import { Alert, Hint, Skeleton, Text, toast } from "@openmers/ui"
+import { Alert, Hint, SkeletonPage, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -25,7 +25,7 @@ export function ThemeSectionPage({ section }: { section: string }) {
   const query = useQuery(rpc.admin.themes.state.queryOptions())
   if (!isThemeSection(section)) return <NotFound />
   if (query.error) return <Alert variant="error">{serverErrorMessage(query.error)}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   return <SectionForm key={query.data.settings.version} section={section} state={query.data} />
 }
 

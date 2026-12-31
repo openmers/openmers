@@ -1,4 +1,4 @@
-import { Alert, Skeleton, Text } from "@openmers/ui"
+import { Alert, SkeletonPage, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -18,7 +18,7 @@ export function TemplatePreview({
   const input = { type, lang, ...draft }
   const { data, error } = useQuery(rpc.admin.notifications.preview.queryOptions({ input }))
   if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
-  if (!data) return <Skeleton className="h-160 w-full" />
+  if (!data) return <SkeletonPage />
   return (
     <div className="overflow-hidden rounded-lg border border-border">
       <Text size="small" className="border-b border-border p-4" dir="auto">

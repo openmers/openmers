@@ -1,4 +1,4 @@
-import { Alert, Container, Skeleton, Text } from "@openmers/ui"
+import { Alert, Container, SkeletonCard, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
@@ -34,7 +34,7 @@ export function TelegramPage() {
       {query.error && !status ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !status ? (
-        <Skeleton className="h-48 w-full" />
+        <SkeletonCard className="h-48" />
       ) : (
         <>
           <SettingsSection

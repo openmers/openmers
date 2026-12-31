@@ -1,4 +1,4 @@
-import { Alert, Badge, Heading, Skeleton } from "@openmers/ui"
+import { Alert, Badge, Heading, SkeletonCard } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import type { ReactNode } from "react"
@@ -53,7 +53,7 @@ export function MissingTranslationsPanel({ market }: { market: MarketRow }) {
   if (query.error) {
     return <Alert variant="error">{toApiError(query.error).message}</Alert>
   }
-  if (!query.data) return <Skeleton className="h-24" />
+  if (!query.data) return <SkeletonCard className="h-24" />
   const report = query.data
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border p-4">

@@ -46,7 +46,7 @@ describe("ProductRelated", () => {
     renderRelated()
 
     await waitFor(() => expect(api.callsTo("admin.products.get")).toHaveLength(1))
-    expect(document.querySelector(".animate-pulse")).not.toBeNull()
+    expect(document.querySelector(".animate-shimmer")).not.toBeNull()
     expect(screen.queryByRole("link")).toBeNull()
 
     resolveProduct({

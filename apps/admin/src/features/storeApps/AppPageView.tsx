@@ -1,4 +1,4 @@
-import { Alert, Skeleton, toast } from "@openmers/ui"
+import { Alert, SkeletonPage, toast } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useMemo, useState } from "react"
@@ -45,7 +45,7 @@ export function AppPageView({
   })
   usePageTitle(draft ? null : (page.data?.name ?? null))
   if (page.error) return <Alert variant="error">{serverErrorMessage(page.error)}</Alert>
-  if (!page.data || !props) return <Skeleton className="h-96 w-full" />
+  if (!page.data || !props) return <SkeletonPage />
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       {errors.map((message) => (

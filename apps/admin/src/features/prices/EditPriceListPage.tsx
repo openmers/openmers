@@ -1,4 +1,4 @@
-import { Alert, Checkbox, Hint, Input, Label, Skeleton, toast } from "@openmers/ui"
+import { Alert, Checkbox, Hint, Input, Label, SkeletonPage, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -23,7 +23,7 @@ export function EditPriceListPage({ priceListId }: { priceListId: string }) {
   const canWrite = usePermissions().can("prices:write")
   const query = useQuery(rpc.admin.priceLists.list.queryOptions({ input: {} }))
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   const list = query.data.find(({ publicId }) => publicId === priceListId)
   if (!list || !canWrite) return <NotFound />
   return <EditForm key={priceListId} list={list} />

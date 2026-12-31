@@ -4,7 +4,7 @@ import {
   Container,
   Heading,
   Input,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -64,7 +64,7 @@ export function CampaignsPage() {
         : false,
   })
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-24 w-full" />
+  if (!query.data) return <SkeletonCard className="h-24" />
   const { items } = query.data
 
   return (

@@ -1,4 +1,4 @@
-import { Alert, Button, Container, prompt, Skeleton, toast } from "@openmers/ui"
+import { Alert, Button, Container, prompt, SkeletonPage, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
@@ -22,7 +22,7 @@ export function NewTemplatePage({ from }: { from?: string }) {
   const starts = useStarts()
   if (!canWrite) return <NotFound />
   if (starts.error) return <Alert variant="error">{toApiError(starts.error).message}</Alert>
-  if (!starts.own) return <Skeleton className="h-96 w-full" />
+  if (!starts.own) return <SkeletonPage />
   const start = from && starts.find(from)
   if (start) return <Editor key={from} template={null} start={start} />
   return (
@@ -36,7 +36,7 @@ export function TemplatePage({ id }: { id: string }) {
   const query = useQuery(rpc.admin.messageTemplates.get.queryOptions({ input: { id } }))
   usePageTitle(query.data?.name)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   return <Editor template={query.data} start={query.data} />
 }
 

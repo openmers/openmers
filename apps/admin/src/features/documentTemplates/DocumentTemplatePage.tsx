@@ -1,4 +1,4 @@
-import { Alert, Button, buttonVariants, prompt, Skeleton, toast } from "@openmers/ui"
+import { Alert, Button, buttonVariants, prompt, SkeletonPage, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -17,7 +17,7 @@ export function DocumentTemplatePage({ id }: { id: string }) {
   // A reset shows the first form again; a saved change keeps what is on the screen.
   const [resets, setResets] = useState(0)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   return (
     <Edit
       key={`${id}-${resets}`}

@@ -4,7 +4,7 @@ import {
   Container,
   Heading,
   Hint,
-  Skeleton,
+  SkeletonCard,
   Table,
   TableBody,
   TableCell,
@@ -48,7 +48,7 @@ export function CustomerDetail({ id }: { id: string }) {
   usePageTitle(pageTitle)
   const { can } = usePermissions()
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
 
   const { customer, manageable } = query.data
   const merged =

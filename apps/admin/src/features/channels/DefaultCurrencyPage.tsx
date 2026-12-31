@@ -1,4 +1,14 @@
-import { Alert, Button, Container, Hint, Input, Label, prompt, Skeleton, toast } from "@openmers/ui"
+import {
+  Alert,
+  Button,
+  Container,
+  Hint,
+  Input,
+  Label,
+  prompt,
+  SkeletonCard,
+  toast,
+} from "@openmers/ui"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -29,7 +39,7 @@ export function DefaultCurrencyPage({ id }: { id: string }) {
     },
   )
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return (
     <SettingsPage title={m.change_default_currency()} hint={m.change_default_currency_hint()}>
       <ChangeCurrency channel={query.data} />
@@ -131,7 +141,7 @@ function ChangeCurrency({ channel }: { channel: ChannelDetail }) {
         ) : null}
       </Container>
       {preview.error ? <Alert variant="error">{toApiError(preview.error).message}</Alert> : null}
-      {currency && !plan && !preview.error ? <Skeleton className="h-48 w-full" /> : null}
+      {currency && !plan && !preview.error ? <SkeletonCard className="h-48" /> : null}
       {plan ? (
         <>
           <CurrencyPrices plan={plan} fill={fillPrices} onFill={setFillPrices} />

@@ -1,4 +1,4 @@
-import { Alert, buttonVariants, Skeleton } from "@openmers/ui"
+import { Alert, buttonVariants, SkeletonCard } from "@openmers/ui"
 import { Menu } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -38,7 +38,7 @@ export function MenusPage() {
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="h-24" />
+        <SkeletonCard className="h-24" />
       ) : query.data.items.length === 0 ? (
         <EmptyCard icon={Menu} title={m.no_menus_yet()} description={m.no_menus_hint()}>
           {create}

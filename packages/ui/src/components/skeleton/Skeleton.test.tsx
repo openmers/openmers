@@ -8,6 +8,6 @@ describe("Skeleton", () => {
 
     const skeleton = screen.getByTestId("skeleton")
     expect(skeleton).toHaveAttribute("data-testid", "skeleton")
-    expect(skeleton).toHaveClass("h-4", "w-24", "animate-pulse")
+    expect(skeleton).toHaveClass("h-4", "w-24", "animate-shimmer")
   })
 })

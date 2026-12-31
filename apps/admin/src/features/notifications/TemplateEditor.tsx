@@ -5,7 +5,7 @@ import {
   Heading,
   Hint,
   prompt,
-  Skeleton,
+  SkeletonCard,
   Tabs,
   TabsContent,
   TabsList,
@@ -130,7 +130,7 @@ export function TemplateEditor({
           {stored.error ? (
             <Alert variant="error">{toApiError(stored.error).message}</Alert>
           ) : !text ? (
-            <Skeleton className="h-96 w-full" />
+            <SkeletonCard className="h-96" />
           ) : (
             <>
               <TabsContent value="preview">

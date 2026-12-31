@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
+import { Alert, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
 import { ListFilter } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
@@ -34,7 +34,7 @@ export function CollectionEdit({ publicId }: { publicId: string }) {
     record ? mainTranslation(record.translations, languages)?.name || record.publicId : null,
   )
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!query.data) return <SkeletonCard className="h-48" />
   return <EditForm key={query.data.publicId} collection={query.data} />
 }
 

@@ -1,4 +1,4 @@
-import { Alert, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Heading, SkeletonPage, Text } from "@openmers/ui"
 import { UserCog, Users } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
@@ -12,7 +12,7 @@ import { MailService } from "./MailService"
 export function NotificationsSettingsPage() {
   const query = useQuery(rpc.admin.notifications.list.queryOptions())
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-96 w-full" />
+  if (!query.data) return <SkeletonPage />
   return (
     <PageContainer>
       <Heading level="h1">{m.notifications()}</Heading>
