@@ -4766,7 +4766,7 @@
   "offers_layout_grid": "Side by side",
   "offers_choose_variants": "Pick size or color of every piece",
   "offers_show_each": "Show the price of one piece",
-  "offers_discount_name": "Name of the discount in the cart",
+  "offers_discount_name": "Discount name in the cart",
   "offers_discount_name_hint": "Empty = the title above.",
   "offers_badge_color": "Badge color",
   "offers_badge_text_color": "Badge text",
