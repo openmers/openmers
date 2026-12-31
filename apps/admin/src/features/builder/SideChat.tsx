@@ -2,11 +2,11 @@ import { useStore } from "@nanostores/react"
 import { IconButton } from "@openmers/ui"
 import { Maximize2, X } from "@openmers/ui/icons"
 import { useLocation, useNavigate } from "@tanstack/react-router"
-import logo from "../../assets/logo.png"
 import { setAdminMode } from "../../lib/adminMode"
 import { m } from "../../paraglide/messages.js"
 import { useCurrentPageTitle } from "../shell/usePageTitle"
 import { Conversation } from "./Conversation"
+import { Mascot } from "./Mascot"
 import { RecentChats } from "./RecentChats"
 import { $sideChat, closeSideChat, openSideChat } from "./sideChatState"
 import { useAgent } from "./useAgent"
@@ -61,7 +61,7 @@ export function SideChat() {
         onStarted={openSideChat}
         empty={
           <div className="m-auto flex flex-col items-center gap-3 text-center">
-            <img src={logo} alt="" width={40} height={40} className="size-10" />
+            <Mascot className="size-20" />
             <p className="font-medium text-xl tracking-tight">{m.side_begin()}</p>
           </div>
         }

@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { Rise } from "../../components/Rise"
 import { statusLabel } from "../../lib/statusLabel"
 import { m } from "../../paraglide/messages.js"
+import { Mascot } from "./Mascot"
 import { toolStep } from "./toolStep"
 
 // Building blocks of the chat transcript; the agent loop will feed them once it exists.
@@ -65,9 +66,7 @@ type ToolStatus = "running" | "done" | "failed"
 export function Thinking() {
   return (
     <Rise role="status" className="flex items-center gap-2 text-sm">
-      <span className={mark}>
-        <DotLoader />
-      </span>
+      <Mascot thinking className="size-7 shrink-0" />
       <GlintText>{m.step_thinking()}</GlintText>
     </Rise>
   )
