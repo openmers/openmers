@@ -115,7 +115,7 @@ it("makes a draft from a ready one and opens it", async () => {
   })
   const user = userEvent.setup()
   renderApp("/offers/banner/new?embedded=1")
-  await user.click(await screen.findByRole("button", { name: "New Year" }))
+  await user.click(await screen.findByRole("button", { name: "Choose: New Year" }))
   expect(await screen.findByTitle("Store preview")).toBeInTheDocument()
   expect(api.callsTo("admin.offers.create")[0]?.input).toEqual({
     kind: "banner",

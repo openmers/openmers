@@ -3,12 +3,23 @@ import { afterConfig, type afterStep } from "./after"
 import { say, type Texts } from "./texts"
 
 type Step = { heading: Texts; text?: Texts; look: z.input<typeof afterStep> }
-type Template = { id: string; name: Texts; steps: Step[]; look?: z.input<typeof afterConfig> }
+type Template = {
+  id: string
+  name: Texts
+  hint: Texts
+  steps: Step[]
+  look?: z.input<typeof afterConfig>
+}
 
 const TEMPLATES: readonly Template[] = [
   {
     id: "one",
     name: ["One last offer", "Son bir teklif", "عرض أخير"],
+    hint: [
+      "One offer on the thank-you page, right after the order.",
+      "Siparişin hemen ardından teşekkür sayfasında tek teklif.",
+      "عرض واحد في صفحة الشكر بعد الطلب مباشرة.",
+    ],
     steps: [
       {
         heading: ["Add this for 20% less", "Bunu %20 indirimle ekle", "أضف هذا بخصم 20%"],
@@ -24,6 +35,11 @@ const TEMPLATES: readonly Template[] = [
   {
     id: "cheaper",
     name: ["If not, a cheaper one", "Hayır diyene daha uygunu", "إن رُفض فعرض أرخص"],
+    hint: [
+      "Who says no sees a cheaper product next.",
+      "Hayır diyen kişiye daha uygun bir ürün gösterilir.",
+      "من يرفض يرى بعدها منتجًا أرخص.",
+    ],
     steps: [
       {
         heading: ["Goes well with your order", "Siparişine çok yakışır", "يناسب طلبك"],
@@ -39,6 +55,11 @@ const TEMPLATES: readonly Template[] = [
   {
     id: "ladder",
     name: ["Three in a row", "Üç teklif art arda", "ثلاثة عروض متتالية"],
+    hint: [
+      "Up to three offers, each chosen by the answer before it.",
+      "Önceki cevaba göre seçilen en çok üç teklif.",
+      "حتى ثلاثة عروض، يحدد كل جواب ما يليه.",
+    ],
     steps: [
       {
         heading: ["Complete your order", "Siparişini tamamla", "أكمل طلبك"],
@@ -59,9 +80,10 @@ const TEMPLATES: readonly Template[] = [
 
 /** Ready ones to start from; the products are still to be chosen. */
 export const afterTemplates = (lang: string) =>
-  TEMPLATES.map(({ id, name, steps, look }) => ({
+  TEMPLATES.map(({ id, name, hint, steps, look }) => ({
     id,
     name: say(lang, name),
+    hint: say(lang, hint),
     config: afterConfig.parse({
       ...look,
       steps: steps.map((step) => ({

@@ -3,7 +3,7 @@ import { cartConfig } from "./cart"
 import { say, type Texts } from "./texts"
 
 type Look = Omit<z.input<typeof cartConfig>, "tiers" | "topText" | "note">
-type Template = { id: string; name: Texts; topText?: Texts; note?: Texts; look: Look }
+type Template = { id: string; name: Texts; hint: Texts; topText?: Texts; note?: Texts; look: Look }
 
 const RETURNS: Texts = [
   "Easy returns within 14 days",
@@ -15,10 +15,24 @@ const SHIPPING: Texts = ["Free shipping", "Ücretsiz kargo", "شحن مجاني"
 const TEN: Texts = ["10% off", "%10 indirim", "خصم 10%"]
 
 const TEMPLATES: readonly Template[] = [
-  { id: "minimal", name: ["Minimal", "Sade", "بسيط"], look: { progressLook: "bar" } },
+  {
+    id: "minimal",
+    name: ["Minimal", "Sade", "بسيط"],
+    hint: [
+      "A plain cart with one bar that fills up to the rewards.",
+      "Ödüllere doğru dolan tek çubuklu sade sepet.",
+      "سلة بسيطة بشريط واحد يمتلئ نحو المكافآت.",
+    ],
+    look: { progressLook: "bar" },
+  },
   {
     id: "elegant",
     name: ["Elegant", "Zarif", "أنيق"],
+    hint: [
+      "Warm tones, rewards as steps, a line about easy returns.",
+      "Sıcak tonlar, adım adım ödüller ve kolay iade satırı.",
+      "ألوان دافئة ومكافآت كخطوات وسطر عن سهولة الإرجاع.",
+    ],
     topText: RETURNS,
     note: SAFE,
     look: {
@@ -33,6 +47,11 @@ const TEMPLATES: readonly Template[] = [
   {
     id: "blush",
     name: ["Blush", "Pudra", "وردي"],
+    hint: [
+      "Soft pink with a bar in parts, one for each reward.",
+      "Her ödül için ayrı bölmesi olan pudra pembesi sepet.",
+      "وردي ناعم بشريط مقسّم لكل مكافأة.",
+    ],
     topText: RETURNS,
     look: {
       progressLook: "segments",
@@ -46,6 +65,11 @@ const TEMPLATES: readonly Template[] = [
   {
     id: "dark",
     name: ["Dark", "Koyu", "داكن"],
+    hint: [
+      "A dark cart with bright green rewards and button.",
+      "Parlak yeşil ödüller ve düğmeyle koyu sepet.",
+      "سلة داكنة بمكافآت وزر أخضر لامع.",
+    ],
     note: SAFE,
     look: {
       progressLook: "steps",
@@ -60,7 +84,7 @@ const TEMPLATES: readonly Template[] = [
 
 /** Ready carts to start from. Rewards start with two pieces and four, which holds in any currency. */
 export const cartTemplates = (lang: string) =>
-  TEMPLATES.map(({ id, name, topText, note, look }) => {
+  TEMPLATES.map(({ id, name, hint, topText, note, look }) => {
     const tiers: z.input<typeof cartConfig>["tiers"] = [
       { at: 2, reward: "shipping", label: say(lang, SHIPPING) },
       { at: 4, reward: "percent", bp: 1000, label: say(lang, TEN) },
@@ -68,6 +92,7 @@ export const cartTemplates = (lang: string) =>
     return {
       id,
       name: say(lang, name),
+      hint: say(lang, hint),
       config: cartConfig.parse({
         ...look,
         basis: "quantity",

@@ -1,15 +1,11 @@
 ---
-import { type PopupPrize, sliceColor } from "@openmers/contract/offers"
+import { type PopupPrize, sliceColor, slicePath } from "@openmers/contract/offers"
 
 /** The wheel, each slice in its own color; the pointer stands at the top. */
 type Props = { prizes: PopupPrize[] }
 const { prizes } = Astro.props
 const { own } = Astro.locals
 const angle = 360 / Math.max(1, prizes.length)
-const point = (degrees: number) => {
-  const radians = ((degrees - 90) * Math.PI) / 180
-  return `${(100 + 90 * Math.cos(radians)).toFixed(2)} ${(100 + 90 * Math.sin(radians)).toFixed(2)}`
-}
 const LIGHTS = Array.from({ length: 24 }, (_, index) => index * 15)
 ---
 
@@ -27,16 +23,12 @@ const LIGHTS = Array.from({ length: 24 }, (_, index) => index * 15)
       const text = own(label)
       return (
         <g>
-          {prizes.length === 1 ? (
-            <circle cx="100" cy="100" r="90" style={{ fill: sliceColor(index) }} />
-          ) : (
-            <path
-              d={`M100 100L${point(index * angle)}A90 90 0 ${angle > 180 ? 1 : 0} 1 ${point((index + 1) * angle)}Z`}
-              style={{ fill: sliceColor(index) }}
-              stroke="white"
-              stroke-width="1.5"
-            />
-          )}
+          <path
+            d={slicePath(index, prizes.length)}
+            style={{ fill: sliceColor(index) }}
+            stroke="white"
+            stroke-width="1.5"
+          />
           <text
             x="184"
             y="100"

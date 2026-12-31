@@ -69,6 +69,8 @@ export const adminOffers = {
               z.object({
                 id: z.string(),
                 name: z.string(),
+                /** What it does, in a sentence. */
+                hint: z.string(),
                 config: z.record(z.string(), z.unknown()),
               }),
             ),

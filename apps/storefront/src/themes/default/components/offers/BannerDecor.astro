@@ -1,45 +1,22 @@
 ---
-import type { BannerConfig } from "@openmers/contract/offers"
+import { type BannerConfig, DECOR_SHAPES, DECOR_SPOTS } from "@openmers/contract/offers"
 
 /** Small drawings behind the message, always in the same places. */
 type Props = { decor: BannerConfig["decor"] }
 const { decor } = Astro.props
-
-const SHAPES: Record<string, string> = {
-  sparkles: "M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z",
-  hearts: "M12 21S3 15 3 8.5A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 2.5C21 15 12 21 12 21z",
-  stars: "m12 2 3 6.5 7 .8-5.2 4.7 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z",
-  leaves: "M4 20C3 10 9 3 21 3c0 12-7 18-17 17zM4 20 14 10",
-  confetti: "M7 3h5v11H7zM15 11h4v9h-4z",
-}
-const SPOTS = [2, 9, 15, 23, 31, 40, 52, 61, 69, 77, 84, 91, 97]
-const TOPS = [20, 62, 8, 48, 74, 14, 66, 10, 56, 24, 70, 12, 50]
 ---
 
 {decor !== "none" && (
   <svg aria-hidden="true" class="pointer-events-none absolute inset-0 size-full opacity-30">
-    {SPOTS.map((x, index) => (
-      <svg
-        x={`${x}%`}
-        y={`${TOPS[index]}%`}
-        width={10 + (index % 3) * 4}
-        height={10 + (index % 3) * 4}
-        viewBox="0 0 24 24"
-        overflow="visible"
-      >
+    {DECOR_SPOTS.map(({ x, y, size, turn }) => (
+      <svg x={x} y={y} width={size} height={size} viewBox="0 0 24 24" overflow="visible">
         {decor === "snow" ? (
-          <path
-            d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          />
+          <path d={DECOR_SHAPES.snow} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         ) : (
           <path
-            d={SHAPES[decor]}
+            d={DECOR_SHAPES[decor]}
             fill="currentColor"
-            transform={decor === "confetti" ? `rotate(${index * 37} 12 12)` : undefined}
+            transform={decor === "confetti" ? `rotate(${turn} 12 12)` : undefined}
           />
         )}
       </svg>

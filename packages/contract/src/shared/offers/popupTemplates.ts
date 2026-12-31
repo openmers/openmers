@@ -8,6 +8,7 @@ type Template = {
   /** Dark enough for white letters. */
   accent: string
   name: Texts
+  hint: Texts
   heading: Texts
   text: Texts
   button?: Texts
@@ -25,6 +26,11 @@ const TEMPLATES: readonly Template[] = [
     id: "welcome",
     accent: "#0f766e",
     name: ["Welcome discount", "Hoş geldin indirimi", "خصم ترحيبي"],
+    hint: [
+      "A code for the first order in return for an e-mail address.",
+      "E-postasını bırakana ilk sipariş için indirim kodu.",
+      "رمز للطلب الأول مقابل البريد الإلكتروني.",
+    ],
     heading: ["10% off your first order", "İlk siparişine %10 indirim", "خصم 10% على طلبك الأول"],
     text: [
       "Leave your e-mail and the code is yours.",
@@ -44,6 +50,11 @@ const TEMPLATES: readonly Template[] = [
     id: "newsletter",
     accent: "#1d4ed8",
     name: ["Newsletter", "E-bülten", "النشرة البريدية"],
+    hint: [
+      "A small window in the corner that collects sign-ups.",
+      "Köşede açılan, e-bülten kaydı toplayan küçük pencere.",
+      "نافذة صغيرة في الزاوية تجمع الاشتراكات.",
+    ],
     heading: ["Be the first to know", "İlk sen haberdar ol", "كن أول من يعلم"],
     text: [
       "New arrivals and offers, now and then.",
@@ -57,6 +68,11 @@ const TEMPLATES: readonly Template[] = [
     id: "wheel",
     accent: "#7c3aed",
     name: ["Wheel of fortune", "Çarkıfelek", "عجلة الحظ"],
+    hint: [
+      "Visitors spin for a prize. You set each slice and its chance.",
+      "Ziyaretçi çevirir, kazanır. Dilimleri ve şanslarını siz belirlersiniz.",
+      "يدير الزائر العجلة ليربح، وأنت تحدد الشرائح وفرصها.",
+    ],
     heading: ["Spin and win", "Çevir, kazan", "أدِر العجلة واربح"],
     text: [
       "One spin per person. What will it be?",
@@ -84,6 +100,11 @@ const TEMPLATES: readonly Template[] = [
     id: "scratch",
     accent: "#b45309",
     name: ["Scratch card", "Kazı kazan", "بطاقة الخدش"],
+    hint: [
+      "The discount hides under a card that is scratched open.",
+      "İndirim, kazınan kartın altında saklı.",
+      "الخصم مخفي تحت بطاقة تُخدش.",
+    ],
     heading: ["Scratch your discount free", "İndirimini kazı", "اخدش واكتشف خصمك"],
     text: [
       "Enter your e-mail, then scratch the card.",
@@ -97,6 +118,11 @@ const TEMPLATES: readonly Template[] = [
     id: "added",
     accent: "#15803d",
     name: ["After adding to the cart", "Sepete ekleyince öneri", "بعد الإضافة إلى السلة"],
+    hint: [
+      "Suggests matching products once something is in the cart.",
+      "Sepete ürün eklenince yanına yakışanları önerir.",
+      "يقترح منتجات مناسبة بعد الإضافة إلى السلة.",
+    ],
     heading: ["Goes well with it", "Yanına yakışır", "يناسبه"],
     text: ["", "", ""],
     make: () => ({ type: "products", afterSeconds: null, onAdd: true, again: "visit" }),
@@ -105,6 +131,11 @@ const TEMPLATES: readonly Template[] = [
     id: "exit",
     accent: "#be123c",
     name: ["Before they leave", "Çıkmadan önce", "قبل المغادرة"],
+    hint: [
+      "A last discount with a countdown for those about to leave.",
+      "Çıkmak üzere olana geri sayımlı son bir indirim.",
+      "خصم أخير بعدّ تنازلي لمن يوشك على المغادرة.",
+    ],
     heading: ["Wait, here is 10% off", "Dur, %10 indirimin var", "انتظر، لديك خصم 10%"],
     text: [
       "It is yours for the next minutes.",
@@ -124,6 +155,11 @@ const TEMPLATES: readonly Template[] = [
     id: "quiz",
     accent: "#6d28d9",
     name: ["Find the right one", "Doğru ürünü bul", "اعثر على المناسب"],
+    hint: [
+      "One question that leads to the right page.",
+      "Tek soruyla ziyaretçiyi doğru sayfaya götürür.",
+      "سؤال واحد يقود إلى الصفحة المناسبة.",
+    ],
     heading: ["What are you looking for?", "Ne arıyorsun?", "عمّ تبحث؟"],
     text: ["We take you there.", "Seni oraya götürelim.", "سنأخذك إليه."],
     make: (lang) => ({
@@ -139,6 +175,11 @@ const TEMPLATES: readonly Template[] = [
     id: "member",
     accent: "#0e7490",
     name: ["Become a member", "Üye ol", "كن عضوًا"],
+    hint: [
+      "Tells why an account is worth it and leads to sign-up.",
+      "Üyeliğin faydasını anlatır, üyelik sayfasına götürür.",
+      "يوضح فائدة الحساب ويقود إلى التسجيل.",
+    ],
     heading: ["Members shop faster", "Üyeler daha hızlı alışveriş yapar", "الأعضاء يتسوقون أسرع"],
     text: [
       "Your orders, addresses and favourites in one place.",
@@ -153,6 +194,11 @@ const TEMPLATES: readonly Template[] = [
     id: "announcement",
     accent: "#a21caf",
     name: ["Announcement", "Duyuru", "إعلان"],
+    hint: [
+      "News with a picture and a button, such as a new season.",
+      "Yeni sezon gibi haberler için resimli, düğmeli duyuru.",
+      "خبر بصورة وزر، مثل موسم جديد.",
+    ],
     heading: ["The new season is here", "Yeni sezon geldi", "وصل الموسم الجديد"],
     text: ["Have a look before it is gone.", "Tükenmeden göz at.", "ألقِ نظرة قبل نفادها."],
     button: ["Take a look", "Göz at", "ألقِ نظرة"],
@@ -162,6 +208,11 @@ const TEMPLATES: readonly Template[] = [
     id: "age",
     accent: "#1f2937",
     name: ["Age question", "Yaş sorusu", "سؤال العمر"],
+    hint: [
+      "Asks the age before the shop is shown.",
+      "Mağaza açılmadan önce yaşı sorar.",
+      "يسأل عن العمر قبل عرض المتجر.",
+    ],
     heading: ["Are you old enough?", "Yaşın uygun mu?", "هل عمرك مناسب؟"],
     text: [
       "This shop is for people aged 18 and over.",
@@ -176,9 +227,10 @@ const TEMPLATES: readonly Template[] = [
 
 /** Ready pop-ups to start from. */
 export const popupTemplates = (lang: string) =>
-  TEMPLATES.map(({ id, accent, name, heading, text, button, decline, make }) => ({
+  TEMPLATES.map(({ id, accent, name, hint, heading, text, button, decline, make }) => ({
     id,
     name: say(lang, name),
+    hint: say(lang, hint),
     config: popupConfig.parse({
       accent,
       accentText: "#ffffff",

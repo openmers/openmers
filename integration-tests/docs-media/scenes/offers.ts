@@ -10,7 +10,7 @@ export const offers: Scene[] = [
       await menu("/offers/banner")
       await cam.click(link("offers_new"), 1200)
       await cam.still()
-      await cam.click(page.getByRole("button", { name: /^(New Year|Yılbaşı)$/ }), 2500)
+      await cam.click(page.getByRole("button", { name: /: (New Year|Yılbaşı)$/ }), 2500)
       await shop.locator("[data-banner]").waitFor()
       await cam.still()
       await cam.click(button("offers_pick"))
@@ -32,7 +32,7 @@ export const offers: Scene[] = [
       await cam.click(link("offers_new"), 1200)
       await cam.still()
       await cam.click(
-        page.getByRole("button", { name: /^(Buy more, pay less|Çok al, az öde)$/ }),
+        page.getByRole("button", { name: /: (Buy more, pay less|Çok al, az öde)$/ }),
         2500,
       )
       await shop.locator("[data-offer-form]").waitFor()
@@ -53,7 +53,7 @@ export const offers: Scene[] = [
       await menu("/offers/cart")
       await cam.click(link("offers_new"), 1200)
       await cam.still()
-      await cam.click(page.getByRole("button", { name: /^(Elegant|Zarif)$/ }), 2500)
+      await cam.click(page.getByRole("button", { name: /: (Elegant|Zarif)$/ }), 2500)
       await shop.locator("[data-cart-drawer]").waitFor()
       await cam.still()
       await cam.click(button("offers_rewards"))
@@ -75,7 +75,7 @@ export const offers: Scene[] = [
       await cam.click(link("offers_new"), 1200)
       await cam.still()
       await cam.click(
-        page.getByRole("button", { name: /^(Goes well with it|Yanına yakışır)$/ }),
+        page.getByRole("button", { name: /: (Goes well with it|Yanına yakışır)$/ }),
         2500,
       )
       const add = button("offers_add_product")
@@ -105,7 +105,7 @@ export const offers: Scene[] = [
       await cam.click(link("offers_new"), 1200)
       await cam.still()
       await cam.click(
-        page.getByRole("button", { name: /^(Gift from three items|Üç ürüne hediye)$/ }),
+        page.getByRole("button", { name: /: (Gift from three items|Üç ürüne hediye)$/ }),
         2500,
       )
       await cam.type(given, say("mug", "kupa"))
@@ -132,7 +132,7 @@ export const offers: Scene[] = [
       await menu("/offers/popup")
       await cam.click(link("offers_new"), 1200)
       await cam.still()
-      await cam.click(page.getByRole("button", { name: /^(Wheel of fortune|Çarkıfelek)$/ }), 2500)
+      await cam.click(page.getByRole("button", { name: /: (Wheel of fortune|Çarkıfelek)$/ }), 2500)
       const flow = page.getByRole("list", { name: t("offers_flow") })
       await flow.getByRole("button").first().waitFor()
       await page.waitForTimeout(2500)
@@ -162,7 +162,7 @@ export const offers: Scene[] = [
       await cam.click(link("offers_new"), 1200)
       await cam.still()
       await cam.click(
-        page.getByRole("button", { name: /^(If not, a cheaper one|Hayır diyene daha uygunu)$/ }),
+        page.getByRole("button", { name: /: (If not, a cheaper one|Hayır diyene daha uygunu)$/ }),
         2500,
       )
       await cam.click(flow.getByRole("button").first(), 1500)

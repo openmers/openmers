@@ -19,6 +19,7 @@ export * from "./banner"
 export * from "./bundle"
 export * from "./bundlePrice"
 export * from "./cart"
+export * from "./drawings"
 export * from "./fields"
 export * from "./gift"
 export * from "./popup"
@@ -49,7 +50,9 @@ export type OfferEvent = (typeof OFFER_EVENTS)[number]
 
 /** Kind → ready ones to start from, worded in a language. */
 export const OFFER_TEMPLATES: {
-  [K in OfferKind]: (lang: string) => { id: string; name: string; config: OfferConfig<K> }[]
+  [K in OfferKind]: (
+    lang: string,
+  ) => { id: string; name: string; hint: string; config: OfferConfig<K> }[]
 } = {
   banner: bannerTemplates,
   cart: cartTemplates,
