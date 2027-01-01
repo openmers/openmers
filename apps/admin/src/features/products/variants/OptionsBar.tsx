@@ -109,6 +109,10 @@ export function OptionsBar({
           onName={(name) => change({ code: freshCode(name, options), name, values: [] })}
           onChange={change}
           onDone={done}
+          onClear={() => {
+            live?.(others)
+            edit(null)
+          }}
           onRemove={() => {
             // one that was never written has nothing to take back
             const known = draft && options.some((option) => option.code === draft.code)

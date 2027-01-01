@@ -3,6 +3,8 @@ import { X } from "@openmers/ui/icons"
 import { useState } from "react"
 import { m } from "../../../paraglide/messages.js"
 
+const focus = (node: HTMLInputElement | null) => node?.focus()
+
 /** One value of an option: a click writes it anew where it stands. */
 export function ValueTag({
   name,
@@ -22,7 +24,7 @@ export function ValueTag({
     return (
       <div className="w-32">
         <Input
-          ref={(node) => node?.focus()}
+          ref={focus}
           size="small"
           className="rounded-full"
           aria-label={m.edit_2({ name })}

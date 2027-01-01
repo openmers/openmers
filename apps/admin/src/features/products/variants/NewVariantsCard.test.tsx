@@ -102,3 +102,30 @@ it("does not create a product with an option that has no values", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("at least one value")
   expect(api.callsTo("admin.products.create")).toHaveLength(0)
 })
+
+it("keeps the cursor in the name while it is written, and offers the names again once it is empty", async () => {
+  mockApi({
+    "admin.me": me(["products:read", "products:write"]),
+    "admin.products.usedOptions": () => [{ name: "Color", values: ["Blue"] }],
+  })
+  const user = userEvent.setup()
+  renderApp("/products/new?embedded=1")
+  await user.click(await screen.findByRole("button", { name: "Add option" }))
+  await user.click(await screen.findByRole("option", { name: "Color" }))
+  expect(screen.getByRole("combobox", { name: "Add value" })).toHaveFocus()
+  const name = screen.getByLabelText("Option name")
+  await user.click(name)
+  await user.keyboard("{Backspace}{Backspace}{Backspace}rs")
+  expect(name).toHaveFocus()
+  expect(name).toHaveValue("Cors")
+
+  await user.keyboard("{Backspace}{Backspace}{Backspace}{Backspace}")
+  expect(screen.getByRole("combobox", { name: "Search or add option" })).toHaveFocus()
+  await user.keyboard("Scent{Enter}Rose{Enter}")
+  // with a value there it stays a plain field, empty or not
+  await user.clear(screen.getByLabelText("Option name"))
+  await user.keyboard("Smell")
+  await user.click(screen.getByRole("button", { name: "Save option" }))
+  expect(screen.getByRole("button", { name: "Edit option Smell" })).toHaveTextContent("Rose")
+  expect(screen.queryByRole("button", { name: /Edit option Co/ })).not.toBeInTheDocument()
+})

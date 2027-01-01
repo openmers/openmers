@@ -1,7 +1,7 @@
 import { Hint, IconButton, Input } from "@openmers/ui"
 import { Check, Trash2, X } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
-import { type ReactNode, useRef } from "react"
+import type { ReactNode } from "react"
 import { rpc } from "../../../lib/api"
 import { lower } from "../../../lib/text"
 import { m } from "../../../paraglide/messages.js"
@@ -11,6 +11,9 @@ import { ValueTag } from "./ValueTag"
 
 /** Offered to a shop that has no options yet. */
 const COMMON = [m.option_name_size(), m.color(), m.material()]
+
+/** Outside the component: a new function at every render would take the focus again each time. */
+const focus = (node: HTMLInputElement | null) => node?.focus()
 
 /** One option on a single line: its name, its values one after the other, and what ends it. */
 export function OptionRow({
@@ -23,6 +26,7 @@ export function OptionRow({
   onChange,
   onDone,
   onRemove,
+  onClear,
   children,
 }: {
   /** Nothing until it has a name. */
@@ -36,11 +40,12 @@ export function OptionRow({
   onChange: (option: OptionDraft) => void
   onDone: () => void
   onRemove: () => void
+  /** Back to choosing a name. */
+  onClear: () => void
   /** Below the line. */
   children?: ReactNode
 }) {
   const used = useQuery(rpc.admin.products.usedOptions.queryOptions()).data ?? []
-  const values = useRef<HTMLInputElement>(null)
   const names = [...new Set([...used.map(({ name }) => name), ...COMMON])].filter(
     (name) => !taken.some((other) => lower(other) === lower(name)),
   )
@@ -64,13 +69,19 @@ export function OptionRow({
                   id="option-name"
                   size="small"
                   aria-label={m.option_name()}
+                  placeholder={m.option_name()}
                   maxLength={100}
                   value={option.name}
-                  onChange={(event) => onChange({ ...option, name: event.target.value })}
+                  onChange={(event) => {
+                    const name = event.target.value
+                    // nothing left of a new one: the list of names is offered again
+                    if (isNew && !name && option.values.length === 0) onClear()
+                    else onChange({ ...option, name })
+                  }}
                   onKeyDown={(event) => {
                     if (event.key !== "Enter") return
                     event.preventDefault()
-                    values.current?.focus()
+                    document.getElementById("option-value")?.focus()
                   }}
                 />
               </div>
@@ -86,11 +97,8 @@ export function OptionRow({
               ))}
               <div className="w-32">
                 <SuggestInput
-                  ref={(node) => {
-                    // the name was just chosen: its values come next
-                    if (node && !values.current && isNew) node.focus()
-                    values.current = node
-                  }}
+                  // a name was just chosen: its values come next
+                  ref={isNew ? focus : undefined}
                   id="option-value"
                   label={m.add_value()}
                   offers={offers}
@@ -107,7 +115,7 @@ export function OptionRow({
           ) : (
             <div className="w-52">
               <SuggestInput
-                ref={(node) => node?.focus()}
+                ref={focus}
                 id="option-search"
                 label={m.option_search()}
                 offers={names}
