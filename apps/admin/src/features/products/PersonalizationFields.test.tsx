@@ -29,7 +29,7 @@ describe("PersonalizationFields", () => {
     await user.click(screen.getByLabelText("Enable personalization"))
     await user.click(screen.getByRole("button", { name: "Add field" }))
     await user.type(screen.getByLabelText("Label"), "Birthday")
-    await user.click(screen.getByRole("button", { name: "Cancel" }))
+    await user.click(screen.getByRole("button", { name: "Discard" }))
     expect(screen.queryByText("Birthday")).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: "Add field" }))

@@ -1,6 +1,7 @@
 import { useStore } from "@nanostores/react"
 import { Outlet, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
+import { SHEET_ROOM } from "../../components/FormSheet"
 import { $channel } from "../../lib/channel"
 import { AskBar } from "../builder/AskBar"
 import { SideChatSlot } from "../builder/SideChatSlot"
@@ -31,26 +32,28 @@ export function AppShell() {
       {inSettings ? (
         <SettingsNav className="animate-in fade-in-0 slide-in-from-left-4 duration-200 ease-(--ease-emphasized) max-md:hidden motion-reduce:animate-none" />
       ) : null}
-      <div className="relative flex min-w-0 flex-1 overflow-hidden bg-background md:my-1 md:me-1 md:rounded-2xl">
-        <main key={channel} className="relative min-w-0 flex-1 overflow-y-auto">
-          <PageHeader embedded={embedded} menu={<MobileNav onSearch={openSearch} />} />
-          <div ref={page} className="px-4 pt-2 pb-24">
-            {inSettings ? (
-              <PageContainer>
-                <PageAccess>
-                  <Outlet />
-                </PageAccess>
-              </PageContainer>
-            ) : (
-              <div className="flex flex-col gap-4">
-                <PageAccess>
-                  <Outlet />
-                </PageAccess>
-              </div>
-            )}
-          </div>
-        </main>
-        {embedded ? null : <AskBar />}
+      <div id={SHEET_ROOM} className="group/room relative flex min-w-0 flex-1 md:my-1 md:me-1">
+        <div className="relative flex min-w-0 flex-1 origin-top overflow-hidden bg-background transition-transform duration-500 ease-(--ease-emphasized) group-has-data-form-sheet/room:scale-97 motion-reduce:transition-none md:rounded-2xl">
+          <main key={channel} className="relative min-w-0 flex-1 overflow-y-auto">
+            <PageHeader embedded={embedded} menu={<MobileNav onSearch={openSearch} />} />
+            <div ref={page} className="px-4 pt-2 pb-24">
+              {inSettings ? (
+                <PageContainer>
+                  <PageAccess>
+                    <Outlet />
+                  </PageAccess>
+                </PageContainer>
+              ) : (
+                <div className="flex flex-col gap-4">
+                  <PageAccess>
+                    <Outlet />
+                  </PageAccess>
+                </div>
+              )}
+            </div>
+          </main>
+          {embedded ? null : <AskBar />}
+        </div>
       </div>
       {embedded ? null : <SideChatSlot />}
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />

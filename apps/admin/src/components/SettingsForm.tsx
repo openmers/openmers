@@ -26,6 +26,8 @@ type Props = {
   noValidate?: boolean
   /** Actions at the start of the footer, such as deleting the record. */
   extra?: ReactNode
+  /** The children bring cards of their own. */
+  cards?: boolean
   children: ReactNode
 }
 
@@ -44,6 +46,7 @@ export function SettingsForm({
   saveDisabled = !dirty,
   noValidate,
   extra,
+  cards,
   children,
 }: Props) {
   const navigate = useNavigate()
@@ -58,11 +61,9 @@ export function SettingsForm({
   return (
     <SettingsPage title={title} hint={hint} action={action}>
       <form onSubmit={submit} noValidate={noValidate} className="flex flex-col gap-4">
-        <Container>
-          <fieldset className="flex min-w-0 flex-col gap-4" disabled={!canSave || isPending}>
-            {children}
-          </fieldset>
-        </Container>
+        <fieldset className="flex min-w-0 flex-col gap-6" disabled={!canSave || isPending}>
+          {cards ? children : <Container className="flex flex-col gap-4">{children}</Container>}
+        </fieldset>
         <div className="flex flex-wrap justify-end gap-2">
           {canSave && extra ? <div className="me-auto flex gap-2">{extra}</div> : null}
           <Button

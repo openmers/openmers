@@ -45,6 +45,7 @@ export function NewField({ entity, name }: { entity: FieldEntity; name: string }
       <FormSheet
         open={open}
         title={m.field_title_add({ name })}
+        dirty={JSON.stringify(form) !== JSON.stringify(emptyField)}
         canSave={isComplete(form)}
         isPending={add.isPending}
         onSave={() => add.mutate()}

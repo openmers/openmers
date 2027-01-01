@@ -55,6 +55,7 @@ function FieldPageForm({
       closeTo={closeTo}
       parent={parent}
       canSave={canWrite}
+      cards
       dirty={dirty}
       saveDisabled={!dirty || !isComplete(form)}
       isPending={save.isPending}

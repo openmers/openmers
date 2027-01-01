@@ -1,4 +1,4 @@
-import { Button, Checkbox, Hint, Input, Label, Switch } from "@openmers/ui"
+import { Button, Checkbox, Container, Hint, Input, Label, Switch } from "@openmers/ui"
 import { type ReactNode, useState } from "react"
 import { languageName, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
@@ -11,9 +11,9 @@ import { canTranslate, type FieldEntity, TEAM_ONLY } from "./fieldTypes"
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-4 border-divider border-t pt-4">
-      <h3 className="font-medium text-sm">{title}</h3>
-      {children}
+    <section aria-label={title} className="flex flex-col gap-3">
+      <h3 className="font-medium text-base">{title}</h3>
+      <Container className="flex flex-col gap-4">{children}</Container>
     </section>
   )
 }
@@ -37,38 +37,40 @@ export function FieldDefinitionForm({
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="field-name">{m.name()}</Label>
-        <Input
-          id="field-name"
-          value={form.name}
-          maxLength={100}
-          placeholder={m.material()}
-          onChange={(event) => change({ name: event.target.value })}
-        />
-      </div>
-      <FieldTypeField form={form} created={created} onChange={change} />
-      {describing ? (
+      <Container className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <Label htmlFor="field-description">{m.help_text_for_your_team()}</Label>
+          <Label htmlFor="field-name">{m.name()}</Label>
           <Input
-            id="field-description"
-            value={form.description}
-            maxLength={500}
-            onChange={(event) => change({ description: event.target.value })}
+            id="field-name"
+            value={form.name}
+            maxLength={100}
+            placeholder={m.material()}
+            onChange={(event) => change({ name: event.target.value })}
           />
         </div>
-      ) : (
-        <Button
-          type="button"
-          size="small"
-          variant="transparent"
-          className="-ms-2 self-start"
-          onClick={() => setDescribing(true)}
-        >
-          {m.add_description()}
-        </Button>
-      )}
+        <FieldTypeField form={form} created={created} onChange={change} />
+        {describing ? (
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="field-description">{m.help_text_for_your_team()}</Label>
+            <Input
+              id="field-description"
+              value={form.description}
+              maxLength={500}
+              onChange={(event) => change({ description: event.target.value })}
+            />
+          </div>
+        ) : (
+          <Button
+            type="button"
+            size="small"
+            variant="transparent"
+            className="-ms-2 self-start"
+            onClick={() => setDescribing(true)}
+          >
+            {m.add_description()}
+          </Button>
+        )}
+      </Container>
       {hasRules(form) ? (
         <Part title={m.validation()}>
           <FieldRulesForm form={form} onChange={change} />

@@ -62,8 +62,10 @@ describe("Custom fields settings", () => {
     const api = open()
     const user = userEvent.setup()
     await user.click(await screen.findByRole("button", { name: "New field" }))
-    const save = screen.getByRole("button", { name: "Save" })
+    // nothing typed, nothing to save
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
     await user.type(screen.getByLabelText("Name"), "Fabric")
+    const save = screen.getByRole("button", { name: "Save" })
     await user.click(screen.getByRole("combobox", { name: /^Type/ }))
     await user.type(screen.getByRole("combobox", { name: "Search types" }), "choice{Enter}")
     // a list of choices without a choice is not one

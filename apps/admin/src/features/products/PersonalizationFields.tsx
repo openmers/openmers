@@ -1,4 +1,4 @@
-import { Alert, Button, Hint, Label, Switch, Text } from "@openmers/ui"
+import { Alert, Button, Container, Hint, Label, Switch, Text } from "@openmers/ui"
 import { Plus } from "@openmers/ui/icons"
 import { useState } from "react"
 import { FormSheet } from "../../components/FormSheet"
@@ -30,6 +30,10 @@ export function PersonalizationFields({
 }) {
   // kept apart until it is done, so a cancelled one leaves no trace
   const [draft, setDraft] = useState<PersonalizationFieldValues | null>(null)
+  const [opened, setOpened] = useState(draft)
+  // the form keeps what it shows while it goes down again
+  const [isOpen, setIsOpen] = useState(false)
+  const [isNew, setIsNew] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const { fields } = value
   const at = draft ? fields.findIndex((field) => field.id === draft.id) : -1
@@ -37,6 +41,9 @@ export function PersonalizationFields({
   function open(field: PersonalizationFieldValues) {
     setProblem(null)
     setDraft(field)
+    setOpened(field)
+    setIsNew(!fields.includes(field))
+    setIsOpen(true)
   }
   function keep() {
     if (!draft) return
@@ -44,7 +51,7 @@ export function PersonalizationFields({
     setProblem(wrong)
     if (wrong) return
     onChange({ ...value, fields: at === -1 ? [...fields, draft] : fields.with(at, draft) })
-    setDraft(null)
+    setIsOpen(false)
   }
 
   return (
@@ -112,16 +119,18 @@ export function PersonalizationFields({
         </>
       ) : null}
       <FormSheet
-        open={draft !== null}
-        title={at === -1 ? m.add_field() : m.edit_2({ name: draft?.label || draft?.key || "" })}
-        saveLabel={at === -1 ? m.add_2() : m.done()}
-        canSave={draft !== null}
+        open={isOpen}
+        title={isNew ? m.add_field() : m.edit_2({ name: draft?.label || draft?.key || "" })}
+        saveLabel={isNew ? m.add_2() : m.done()}
+        dirty={JSON.stringify(draft) !== JSON.stringify(opened)}
         onSave={keep}
-        onClose={() => setDraft(null)}
+        onClose={() => setIsOpen(false)}
       >
         {problem ? <Alert variant="error">{problem}</Alert> : null}
         {draft ? (
-          <PersonalizationFieldForm field={draft} currencies={currencies} onChange={setDraft} />
+          <Container className="flex flex-col gap-4">
+            <PersonalizationFieldForm field={draft} currencies={currencies} onChange={setDraft} />
+          </Container>
         ) : null}
       </FormSheet>
     </fieldset>

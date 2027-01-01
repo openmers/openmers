@@ -21,7 +21,9 @@ export function DrawerContent({ className, ...rest }: ComponentProps<typeof Shee
       className={cn(
         "max-w-140 gap-0 outline-none",
         // from below it is a page of its own, with the edge of the one under it in sight
-        "data-[side=bottom]:h-[calc(100dvh-2.5rem)] data-[side=bottom]:rounded-t-(--radius-sheet)",
+        "data-[side=bottom]:top-4 data-[side=bottom]:h-auto data-[side=bottom]:rounded-t-(--radius-sheet) data-[side=bottom]:will-change-transform motion-reduce:data-[side=bottom]:animate-none",
+        // inside a part of the page it fills that part, which the caller sets apart from the window's edge
+        rest.container && "absolute md:data-[side=bottom]:rounded-(--radius-sheet)",
         className,
       )}
       {...rest}
