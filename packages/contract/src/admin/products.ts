@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { fieldConditionSchema } from "../shared/fieldCondition"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
 import {
   adminProductsCreateMany,
@@ -85,7 +86,7 @@ export const adminProductsList = adminProcedure("products:read")
     agentTool({
       risk: "read",
       summary:
-        "List products, most recently updated first; filter by name/SKU, vendor, product type or tag.",
+        "List products, most recently updated first; filter by name/SKU, vendor, product type, tag or custom fields.",
     }),
   )
   .input(
@@ -95,6 +96,13 @@ export const adminProductsList = adminProcedure("products:read")
       vendor: z.string().max(200).optional(),
       productType: z.string().max(200).optional(),
       tag: z.string().max(200).optional(),
+      fields: z
+        .array(fieldConditionSchema)
+        .max(10)
+        .optional()
+        .describe(
+          "Fields with `rules.filter` on, as `product:<key>` or `variant:<key>`; all have to fit. Values as text: 12.5, true, 2027-01-31, a record's id.",
+        ),
     }),
   )
   .output(pageSchema(productListItemSchema))

@@ -11,8 +11,10 @@ import { and, desc, eq, inArray, isNull, lt, notExists, or, type SQL, sql } from
 import { escapeLike } from "../../../../lib/like"
 import { type Db, inChunks } from "../../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../../auth"
+import { checkedConditions, type FieldCondition } from "../../../fieldDefinitions"
 import type { CatalogCtx, ProductStatus } from "../types"
 import { decodeProductCursor, encodeProductCursor } from "./cursor"
+import { fieldFilterSql } from "./fieldFilters"
 import { listFigures, type ProductFigures } from "./listFigures"
 
 export type ListProductsInput = {
@@ -24,6 +26,8 @@ export type ListProductsInput = {
   vendor?: string
   productType?: string
   tag?: string
+  /** Custom fields that allow it; a product has to fit every one. */
+  fields?: FieldCondition[]
   /** Admin record-level policy; absent means a worker/system query without a policy. */
   scope?: CompiledScope
 }
@@ -54,8 +58,8 @@ export function productPageSize(limit: number | undefined): number {
  * Keyset page: `(updated_at, public_id)` descending; walks the `(deleted_at, updated_at)`
  * index (`assertNoFullScan` test). The cursor is the last row's `updated_at`+`public_id`.
  */
-export function listProductsQuery(db: Db, input: ListProductsInput = {}) {
-  const filters: SQL[] = [isNull(products.deletedAt)]
+export function listProductsQuery(db: Db, input: ListProductsInput = {}, more: SQL[] = []) {
+  const filters: SQL[] = [isNull(products.deletedAt), ...more]
   if (input.status) filters.push(eq(products.status, input.status))
   if (input.vendor) filters.push(eq(products.vendor, input.vendor))
   if (input.productType) filters.push(eq(products.productType, input.productType))
@@ -191,7 +195,8 @@ export async function listProducts(
 ): Promise<{ items: ProductListItem[]; nextCursor: string | null }> {
   const db = ctx.platform.db
   const limit = productPageSize(input.limit)
-  const rows = await listProductsQuery(db, input)
+  const fields = await checkedConditions(db, input.fields ?? [], "filter")
+  const rows = await listProductsQuery(db, input, fields.map(fieldFilterSql))
   const page = rows.slice(0, limit)
   const ids = page.map((row) => row.id)
   // The page is capped at PRODUCT_PAGE_MAX, but chunk anyway: the bound-list helper keeps this

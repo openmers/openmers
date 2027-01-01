@@ -24,6 +24,7 @@ export function ProductLabelsCard({
           id="product-google-category"
           label={m.google_product_category()}
           value={values.googleCategory}
+          offers={used?.categories}
           placeholder={m.apparel_accessories_clothing()}
           hint={m.sent_to_shopping_sites_with_the_product_feed()}
           disabled={disabled}

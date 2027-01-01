@@ -27,7 +27,14 @@ const field = (key: string, type: string, extra: Record<string, unknown> = {}) =
 function Host({ start, seen }: { start: FieldValues; seen: (value: FieldValues) => void }) {
   const [value, setValue] = useState(start)
   seen(value)
-  return <CustomFieldsEditor entity="product" value={value} onChange={setValue} />
+  return (
+    <CustomFieldsEditor
+      entity="product"
+      product={{ productType: "Coffee > Beans" }}
+      value={value}
+      onChange={setValue}
+    />
+  )
 }
 
 function setup(fields: unknown[], start: FieldValues = {}) {
@@ -74,6 +81,20 @@ describe("CustomFieldsEditor", () => {
     await user.click(await screen.findByRole("combobox", { name: "fabric" }))
     await user.click(await screen.findByRole("option", { name: "Wool" }))
     expect(value()).toEqual({ fabric: "Wool" })
+  })
+
+  it("leaves out fields of other categories unless they hold a value", async () => {
+    setup(
+      [
+        field("roast", "text", { rules: { categories: ["Coffee"] } }),
+        field("glaze", "text", { rules: { categories: ["Mugs"] } }),
+        field("volume", "text", { rules: { categories: ["Mugs"] } }),
+      ],
+      { volume: "large" },
+    )
+    expect(await screen.findByLabelText("roast")).toBeInTheDocument()
+    expect(screen.getByLabelText("volume")).toHaveValue("large")
+    expect(screen.queryByLabelText("glaze")).not.toBeInTheDocument()
   })
 
   it("edits money, a link and JSON", async () => {

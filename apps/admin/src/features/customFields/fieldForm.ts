@@ -1,4 +1,5 @@
 import { PRIVATE_TARGETS } from "@openmers/contract/fieldKinds"
+import { canCondition, canFilter, isProductField } from "@openmers/contract/fieldUses"
 import { type FieldKind, kindOf, kindParts, ONE_ONLY } from "./fieldKinds"
 import {
   canTranslate,
@@ -29,6 +30,9 @@ export type FieldForm = {
   domains: string
   fewest: string
   most: string
+  filter: boolean
+  condition: boolean
+  categories: string[]
   labels: Record<string, string>
 }
 
@@ -48,6 +52,9 @@ export const emptyField: FieldForm = {
   domains: "",
   fewest: "",
   most: "",
+  filter: false,
+  condition: false,
+  categories: [],
   labels: {},
 }
 
@@ -75,6 +82,9 @@ export function toFieldForm(field: FieldDefinition): FieldForm {
     domains: rules.domains?.join(", ") ?? "",
     fewest: rules.fewest?.toString() ?? "",
     most: rules.most?.toString() ?? "",
+    filter: rules.filter ?? false,
+    condition: rules.condition ?? false,
+    categories: rules.categories ?? [],
     labels: field.labels,
   }
 }
@@ -95,7 +105,19 @@ export const choicesOf = (form: FieldForm) =>
 export const forTeamOnly = (entity: FieldEntity, kind: FieldKind) =>
   TEAM_ONLY.has(entity) || PRIVATE_TARGETS.has(kind)
 
-function patchOf(form: FieldForm) {
+/** Which uses a field of this kind can have. */
+export function usesOf(entity: FieldEntity, form: FieldForm) {
+  const list = form.list && !ONE_ONLY.has(form.kind)
+  const field = { entity, list, ...kindParts(form.kind) }
+  return {
+    filter: canFilter(field),
+    condition: canCondition(field),
+    categories: isProductField(entity),
+  }
+}
+
+function patchOf(entity: FieldEntity, form: FieldForm) {
+  const can = usesOf(entity, form)
   const { type, rules } = kindParts(form.kind)
   const limited = limitLabel(type) !== null && form.kind !== "choices"
   const sites = form.domains.split(",").flatMap((site) => site.trim() || [])
@@ -113,18 +135,21 @@ function patchOf(form: FieldForm) {
       domains: (type === "url" || type === "link") && sites.length > 0 ? sites : undefined,
       fewest: list ? numberOf(form.fewest) : undefined,
       most: list ? numberOf(form.most) : undefined,
+      filter: (can.filter && form.filter) || undefined,
+      condition: (can.condition && form.condition) || undefined,
+      categories: can.categories && form.categories.length > 0 ? form.categories : undefined,
     },
     public: form.public && !PRIVATE_TARGETS.has(form.kind),
     labels: form.labels,
   } satisfies FieldPatch
 }
 
-export const toFieldPatch: (form: FieldForm) => FieldPatch = patchOf
+export const toFieldPatch: (entity: FieldEntity, form: FieldForm) => FieldPatch = patchOf
 
 export function toFieldCreate(entity: FieldEntity, form: FieldForm): FieldCreate {
   const { type } = kindParts(form.kind)
   return {
-    ...patchOf(form),
+    ...patchOf(entity, form),
     entity,
     type,
     key: form.key.trim() || undefined,

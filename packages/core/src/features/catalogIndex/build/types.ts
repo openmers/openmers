@@ -100,6 +100,8 @@ export type ProductSource = {
   publicId: string
   createdAt: number
   vendor?: string | null
+  productType?: string | null
+  googleCategory?: string | null
   personalization: Record<string, unknown> | null
   customFields?: Record<string, unknown> | null
   /** The shop's own fields of products and variants, in its order. */

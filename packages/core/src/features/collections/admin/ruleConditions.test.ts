@@ -8,6 +8,7 @@ const facts: RuleFacts = {
   tags: ["New", "gift"],
   sku: "MUG-1",
   price: 1500,
+  custom: { "product:origin": ["Kenya"], "variant:score": ["9"], "product:picked": ["2027-01-31"] },
 }
 const holds = (field: RuleCondition["field"], op: RuleCondition["op"], value: string, over = {}) =>
   conditionHolds({ field, op, value }, { ...facts, ...over })
@@ -31,4 +32,14 @@ it("compares prices; one without a price never fits", () => {
   expect(holds("price", "less_than", "1500")).toBe(false)
   expect(holds("price", "more_than", "1499")).toBe(true)
   expect(holds("price", "less_than", "9999", { price: null })).toBe(false)
+})
+
+it("compares custom fields: texts, numbers by value, dates by day", () => {
+  expect(holds("product:origin", "is", "kenya")).toBe(true)
+  expect(holds("product:roast", "is", "dark")).toBe(false)
+  expect(holds("product:roast", "is_not", "dark")).toBe(true)
+  expect(holds("variant:score", "less_than", "10")).toBe(true)
+  expect(holds("variant:score", "more_than", "10")).toBe(false)
+  expect(holds("product:picked", "more_than", "2027-01-05")).toBe(true)
+  expect(holds("product:roast", "less_than", "10")).toBe(false)
 })

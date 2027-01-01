@@ -30,6 +30,10 @@ export const fieldDefinitions = sqliteTable(
         domains?: string[]
         fewest?: number
         most?: number
+        // products and variants: usable in the product list, in collections, and for which categories
+        filter?: boolean
+        condition?: boolean
+        categories?: string[]
       }>()
       .notNull(),
     // shown in the shop, under `labels[lang]` when there is one

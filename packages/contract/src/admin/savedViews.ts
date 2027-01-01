@@ -6,7 +6,7 @@ const view = {
   name: z.string().trim().min(1).max(60),
   /** The list's own filter values, by the name the screen gives them. */
   filters: z
-    .record(z.string().max(40), z.string().max(200))
+    .record(z.string().max(40), z.string().max(4000))
     .refine((value) => Object.keys(value).length <= 20, { message: "at most 20 filters" }),
   hidden: z.array(z.string().max(40)).max(40),
 }

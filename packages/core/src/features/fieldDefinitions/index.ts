@@ -1,5 +1,11 @@
 export { checkedCustomFields } from "./checkFields"
 export {
+  type CheckedCondition,
+  checkedConditions,
+  type FieldCondition,
+  storedTexts,
+} from "./conditions"
+export {
   createFieldDefinition,
   deleteFieldDefinition,
   MAX_FIELDS_PER_ENTITY,

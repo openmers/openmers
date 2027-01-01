@@ -4,12 +4,13 @@ import { agentTool } from "../shared/agentTool"
 
 const labels = z.array(z.string())
 
-/** `admin.products.labels`: vendors, types and tags already in use. */
+/** `admin.products.labels`: vendors, types, tags and Google categories already in use. */
 export const adminProductsLabels = adminProcedure("products:read")
   .meta(
     agentTool({
       risk: "read",
-      summary: "List the vendors, product types and tags that products already use.",
+      summary:
+        "List the vendors, product types, tags and Google categories that products already use.",
     }),
   )
-  .output(z.object({ vendors: labels, types: labels, tags: labels }))
+  .output(z.object({ vendors: labels, types: labels, tags: labels, categories: labels }))

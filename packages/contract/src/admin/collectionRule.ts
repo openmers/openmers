@@ -1,4 +1,6 @@
 import { z } from "zod"
+import { CUSTOM_CONDITION, conditionFieldSchema } from "../shared/fieldCondition"
+import { CONDITION_OPS } from "../shared/fieldUses"
 
 /** What a condition compares; `price` is the single-unit price in the main channel's base list. */
 export const COLLECTION_CONDITION_FIELDS = [
@@ -9,26 +11,19 @@ export const COLLECTION_CONDITION_FIELDS = [
   "sku",
   "price",
 ] as const
-export const COLLECTION_CONDITION_OPS = [
-  "is",
-  "is_not",
-  "contains",
-  "not_contains",
-  "starts_with",
-  "less_than",
-  "more_than",
-] as const
 
 const conditionSchema = z
   .object({
-    field: z.enum(COLLECTION_CONDITION_FIELDS),
-    op: z.enum(COLLECTION_CONDITION_OPS),
+    field: z.union([z.enum(COLLECTION_CONDITION_FIELDS), conditionFieldSchema]),
+    op: z.enum(CONDITION_OPS),
     value: z.string().trim().min(1).max(200),
   })
-  .refine(({ field, op }) => (field === "price") === (op === "less_than" || op === "more_than"), {
-    message: "a price is less_than or more_than; other fields are not",
-    path: ["op"],
-  })
+  .refine(
+    ({ field, op }) =>
+      // what a custom field can be compared with depends on its type
+      field.includes(":") || (field === "price") === (op === "less_than" || op === "more_than"),
+    { message: "a price is less_than or more_than; other fields are not", path: ["op"] },
+  )
   .refine(({ field, value }) => field !== "price" || /^\d+$/.test(value), {
     message: "give the price in minor units",
     path: ["value"],
@@ -54,7 +49,7 @@ export const collectionRuleSchema = z
       .max(20)
       .optional()
       .describe(
-        "Compare name, vendor, type, tag, sku or price (minor units); letter case is ignored.",
+        `Compare name, vendor, type, tag, sku or price (minor units), or a custom field whose \`rules.condition\` is on; letter case is ignored. ${CUSTOM_CONDITION}`,
       ),
   })
   .refine((rule) => rule.values.length + (rule.conditions?.length ?? 0) > 0, {

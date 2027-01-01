@@ -73,6 +73,60 @@ describe("CollectionCreate", () => {
     )
   })
 
+  it("compares one of the shop's own fields", async () => {
+    const field = (key: string, name: string, type: string, rules: object) => ({
+      id: `fld_${key}`,
+      entity: "product",
+      key,
+      name,
+      description: null,
+      type,
+      list: false,
+      translated: false,
+      rules,
+      public: true,
+      labels: {},
+    })
+    const api = mockApi({
+      ...handlers(),
+      "admin.fieldDefinitions.list": () => ({
+        items: [
+          field("fabric", "Fabric", "text", { choices: ["Linen", "Wool"], condition: true }),
+          field("year", "Year", "integer", { condition: true }),
+          field("shelf", "Shelf", "text", {}),
+        ],
+      }),
+    })
+    const user = userEvent.setup()
+    const choose = async (combobox: string, option: string) => {
+      await user.click(screen.getByRole("combobox", { name: combobox }))
+      await user.click(await screen.findByRole("option", { name: option }))
+    }
+    renderApp("/collections/new?embedded=1")
+    await user.type(await screen.findByLabelText("Name"), "Wool")
+    await choose("Membership", "Automatic (rule-based): products that fit everything below")
+    await user.click(screen.getByRole("button", { name: "Add condition" }))
+    await user.click(screen.getByRole("combobox", { name: "Field of condition 1" }))
+    expect(screen.queryByRole("option", { name: "Shelf" })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole("option", { name: "Fabric" }))
+    await choose("Value of condition 1", "Wool")
+    await user.click(screen.getByRole("button", { name: "Add condition" }))
+    await choose("Field of condition 2", "Year")
+    await choose("Comparison of condition 2", "is more than")
+    await user.type(screen.getByLabelText("Value of condition 2"), "2020")
+    await user.click(screen.getByRole("button", { name: "Create" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.collections.create")[0]?.input).toMatchObject({
+        rule: {
+          conditions: [
+            { field: "product:fabric", op: "is", value: "Wool" },
+            { field: "product:year", op: "more_than", value: "2020" },
+          ],
+        },
+      }),
+    )
+  })
+
   it("keeps a new collection manual by default", async () => {
     const api = mockApi(handlers())
     const user = userEvent.setup()

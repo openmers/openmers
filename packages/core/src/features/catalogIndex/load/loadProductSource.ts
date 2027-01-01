@@ -198,6 +198,8 @@ export async function loadProductSource(
     publicId: product.publicId,
     createdAt: product.createdAt,
     vendor: product.vendor,
+    productType: product.productType,
+    googleCategory: product.googleCategory,
     personalization: product.personalization ?? null,
     customFields: product.customFields,
     fieldDefinitions,

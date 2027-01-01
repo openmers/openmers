@@ -58,6 +58,22 @@ Müşteri, sipariş ve şirketler mağazada hiç gösterilmez. Bunlara bağlanan
 
 Alabilir. Türün başındaki **Tek** yazısına basıp **Birden çok değer** seçin. Alan istediğiniz kadar değer alır. **Kurallar** altında en az ve en çok kaç değer olacağını da söyleyebilirsiniz. Kimlik ve JSON her zaman tek değer tutar.
 
+## Alan başka nerelerde kullanılır?
+
+Ürün ve varyant alanlarının formunda, **Ayarlar** altında üç ayar daha vardır.
+
+| Ayar | Ne yapar |
+| --- | --- |
+| **Ürün listesinde buna göre filtrele** | [Ürün listesinin](/store/products) üstünde **Alana göre filtrele** düğmesi çıkar. Birkaç filtreyi birlikte kullanabilir ve görünüm olarak kaydedebilirsiniz |
+| **Koleksiyon koşulu olarak kullan** | Otomatik [koleksiyonlar](/store/collections) ürünleri bu alana göre toplar. Örneğin *Kumaş* alanı *Yün* olan bütün ürünler |
+| **Ürün kategorileri** | Alan yalnız bu kategorilerdeki ürünlerde görünür. Her üründe görünsün istiyorsanız boş bırakın |
+
+Türün yapamadığı ayar formda çıkmaz. Uzun metin, para tutarı, ölçü, kendi yazısı olan bağlantı, tarih ve saat ile JSON alanlarına göre filtrelenemez. Koşul için alanın tek değer tutması gerekir. Kimlik, web adresi ve kayda bağlantı koşul olamaz.
+
+Kategori, üründe yazan **Ürün türü** ya da **Google ürün kategorisi** değeridir. Altındakileri de kapsar: *Kahve* seçerseniz *Kahve > Çekirdek* de girer. Ürün başka kategoriye geçerse önceden yazdığınız değer paneldeki sayfasında kalır ama mağazada görünmez.
+
+Bir koleksiyonun kullandığı alan kaldırılamaz. Önce koşulu koleksiyondan çıkarın.
+
 ## Sonradan neler değişmez?
 
 Alanın türü, tek değer mi liste mi olduğu ve anahtarı değişmez. Alanı kaldırırsanız değerler mağazada görünmez ama saklanır. Aynı anahtarla yeni bir alan açtığınızda yeniden görünür.

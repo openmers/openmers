@@ -14,6 +14,7 @@ it("stores brand, type and tags, copies them and lists the ones in use", async (
       variants: [{ sku: name, taxCategoryCode: "standard", cost: 100 }],
       vendor,
       productType: "Mug",
+      googleCategory: "Home > Mugs",
       tags,
     })
   const { publicId } = await make("One", "Acme", ["new", "gift"])
@@ -29,6 +30,7 @@ it("stores brand, type and tags, copies them and lists the ones in use", async (
     vendors: ["Acme", "Zeta"],
     types: ["Mug"],
     tags: ["gift", "new"],
+    categories: ["Home > Mugs"],
   })
   await updateProduct(h.ctx, { publicId, version: 0, patch: { vendor: null, tags: [] } })
   expect(await getProduct(h.ctx, publicId)).toMatchObject({

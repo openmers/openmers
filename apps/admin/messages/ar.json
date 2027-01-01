@@ -5149,5 +5149,17 @@
   "custom_fields_empty": "احتفظ بتفاصيلك الخاصة في هذا المنتج، مثل المادة أو تعليمات العناية.",
   "field_title_add": "أضف حقلًا إلى {name}",
   "the_lowest_is_above_the_highest": "أصغر قيمة أكبر من أكبر قيمة.",
-  "numbers": "الأرقام"
+  "numbers": "الأرقام",
+  "filter_products_by_it": "تصفية قائمة المنتجات به",
+  "use_in_collections": "استخدامه كشرط في المجموعات",
+  "field_categories": "فئات المنتجات",
+  "field_categories_hint": "إذا تُركت فارغة يظهر الحقل في كل منتج. الفئة هي نوع المنتج أو فئة منتجات Google وتشمل كل ما تحتها.",
+  "remove_category": "إزالة الفئة {name}",
+  "no_field_for_category": "لا يوجد حقل مخصص لفئة هذا المنتج.",
+  "filter_by_field": "تصفية حسب الحقل",
+  "add_filter": "إضافة عامل تصفية",
+  "is_before": "قبل",
+  "is_after": "بعد",
+  "field_of_variants": "{name} (متغير)",
+  "server_a_collection_uses_this_field_as_a_condition": "تستخدم مجموعة هذا الحقل كشرط: {a}"
 }

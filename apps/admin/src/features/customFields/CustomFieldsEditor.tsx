@@ -1,3 +1,4 @@
+import { fitsCategory } from "@openmers/contract/fieldUses"
 import { Alert, buttonVariants, Container, Heading, Hint, Label } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -15,6 +16,8 @@ type Props = {
   value: FieldValues
   disabled?: boolean
   onChange: (value: FieldValues) => void
+  /** What the record is, for fields that are only for some categories. */
+  product?: { productType?: string | null; googleCategory?: string | null }
 }
 
 export const useFields = (entity: FieldEntity) => {
@@ -26,27 +29,36 @@ export const useFields = (entity: FieldEntity) => {
   }
 }
 
+/** A value written before the category changed stays in sight: lists and collections still use it. */
+const shownFor = (fields: FieldDefinition[], { value, product = {} }: Props) =>
+  fields.filter(
+    ({ key, rules }) => fitsCategory(rules.categories, product) || value[key] !== undefined,
+  )
+
 /** The product's fields in a card of their own, and the button that adds one. */
-export function CustomFieldsCard({ entity, ...props }: Props & { entity: "product" }) {
+export function CustomFieldsCard(props: Props & { entity: "product" }) {
+  const { entity } = props
   const canAdd = usePermissions().can("settings:write")
   // read once here: a second reader of a failed answer would ask again and remount in a loop
   const state = useFields(entity)
-  const none = state.fields.length === 0 && !state.error
+  const defined = state.fields.length > 0
+  const fields = shownFor(state.fields, props)
+  const none = fields.length === 0 && !state.error
   if (none && !canAdd) return null
   return (
     <Container className="flex flex-col gap-4">
       {none ? (
         <div className="flex flex-col gap-1">
           <Heading level="h2">{m.custom_fields()}</Heading>
-          <Hint>{m.custom_fields_empty()}</Hint>
+          <Hint>{defined ? m.no_field_for_category() : m.custom_fields_empty()}</Hint>
         </div>
       ) : (
-        <Fields entity={entity} {...props} {...state} />
+        <Fields {...props} fields={fields} error={state.error} />
       )}
       {canAdd ? (
         <div className="flex flex-wrap gap-2">
           <NewField entity={entity} name={entityLabel[entity]} />
-          {none ? null : (
+          {defined ? (
             <Link
               to="/settings/custom-fields/$entity"
               params={{ entity }}
@@ -54,7 +66,7 @@ export function CustomFieldsCard({ entity, ...props }: Props & { entity: "produc
             >
               {m.manage_fields()}
             </Link>
-          )}
+          ) : null}
         </div>
       ) : null}
     </Container>
@@ -66,7 +78,8 @@ export function CustomFieldsCard({ entity, ...props }: Props & { entity: "produc
  * and keys without a definition pass through untouched. Nothing is rendered when there is no field.
  */
 export function CustomFieldsEditor(props: Props) {
-  return <Fields {...props} {...useFields(props.entity)} />
+  const { fields, error } = useFields(props.entity)
+  return <Fields {...props} fields={shownFor(fields, props)} error={error} />
 }
 
 function Fields({

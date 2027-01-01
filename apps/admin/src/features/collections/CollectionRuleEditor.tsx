@@ -10,11 +10,12 @@ import {
   Text,
 } from "@openmers/ui"
 import { m } from "../../paraglide/messages.js"
+import { useConditionFields } from "../customFields/useConditionFields"
 import type { FacetValueRef } from "../facets/facetsForm"
 import { FacetValuesField } from "../products/FacetValuesField"
 import { useFacetValueOptions } from "../products/facetValueOptions"
 import type { CollectionRuleMode, CollectionRuleSelection, RuleCondition } from "./collectionsForm"
-import { RuleConditions } from "./RuleConditions"
+import { PRODUCT_FIELDS, RuleConditions } from "./RuleConditions"
 
 const MODES: { value: CollectionRuleMode; label: string }[] = [
   { value: "manual", label: m.manual_pick_products_by_hand() },
@@ -45,6 +46,7 @@ export function CollectionRuleEditor({
   manualHint?: string
 }) {
   const options = useFacetValueOptions()
+  const fields = [...PRODUCT_FIELDS, ...useConditionFields("condition")]
   const invalid =
     mode !== "manual" &&
     (values.length + conditions.length === 0 ||
@@ -76,6 +78,8 @@ export function CollectionRuleEditor({
       ) : (
         <>
           <RuleConditions
+            fields={fields}
+            first={fields.find(({ value }) => value === "tag")}
             conditions={conditions}
             disabled={!canWrite}
             onChange={(next) => onChange({ mode, values, conditions: next })}

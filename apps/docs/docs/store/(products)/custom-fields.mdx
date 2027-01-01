@@ -58,6 +58,22 @@ Customers, orders and companies are never shown in the shop, so a field that poi
 
 Beside the type stands **One**. Click it and choose **List of values**. The field then takes as many values as you like, and under **Rules** you can say how few and how many they may be. An ID and JSON always hold one value.
 
+## Where else can a field be used?
+
+A field of products or variants has three more settings in its form, under **Settings**.
+
+| Setting | What it does |
+| --- | --- |
+| **Filter the product list by it** | **Filter by field** appears above the [product list](/store/products). You can combine several filters and save them as a view |
+| **Use as a condition in collections** | Automatic [collections](/store/collections) can gather products by the field, such as all products whose *Fabric* is *Wool* |
+| **Product categories** | The field appears only on products of these categories. Leave it empty for every product |
+
+A setting is missing when the type cannot do it. Long texts, money, measurements, links with a text of their own, date with time and JSON cannot be filtered by. A condition needs a field that holds one value, and it cannot be an ID, a web address or a link to a record.
+
+A category is a **Product type** or a **Google product category** as it stands on the product. It also covers everything below it: *Coffee* includes *Coffee > Beans*. When a product moves to another category, a value you wrote before stays on its page in the admin, and the shop no longer shows it.
+
+A collection that uses a field keeps it from being removed. Take the condition out of the collection first.
+
 ## What cannot be changed later?
 
 The type, whether it is a list, and the key. If you remove a field, its values disappear from the shop but stay stored. A new field with the same key shows them again.

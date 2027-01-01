@@ -5089,5 +5089,17 @@
   "custom_fields_empty": "Keep your own details on this product, such as material or care instructions.",
   "field_title_add": "Add a field to {name}",
   "the_lowest_is_above_the_highest": "The lowest value is above the highest one.",
-  "numbers": "Numbers"
+  "numbers": "Numbers",
+  "filter_products_by_it": "Filter the product list by it",
+  "use_in_collections": "Use as a condition in collections",
+  "field_categories": "Product categories",
+  "field_categories_hint": "Empty means every product. A category is a product type or a Google product category, and covers everything below it.",
+  "remove_category": "Remove category {name}",
+  "no_field_for_category": "No custom field is for the category of this product.",
+  "filter_by_field": "Filter by field",
+  "add_filter": "Add filter",
+  "is_before": "is before",
+  "is_after": "is after",
+  "field_of_variants": "{name} (variant)",
+  "server_a_collection_uses_this_field_as_a_condition": "a collection uses this field as a condition: {a}"
 }

@@ -5089,5 +5089,17 @@
   "custom_fields_empty": "Bu üründe malzeme veya bakım bilgisi gibi kendi bilgilerinizi tutun.",
   "field_title_add": "{name} için alan ekle",
   "the_lowest_is_above_the_highest": "En küçük değer en büyükten büyük.",
-  "numbers": "Sayılar"
+  "numbers": "Sayılar",
+  "filter_products_by_it": "Ürün listesinde buna göre filtrele",
+  "use_in_collections": "Koleksiyon koşulu olarak kullan",
+  "field_categories": "Ürün kategorileri",
+  "field_categories_hint": "Boşsa alan her üründe görünür. Kategori, ürün türü ya da Google ürün kategorisidir ve altındakileri de kapsar.",
+  "remove_category": "{name} kategorisini kaldır",
+  "no_field_for_category": "Bu ürünün kategorisi için özel alan yok.",
+  "filter_by_field": "Alana göre filtrele",
+  "add_filter": "Filtre ekle",
+  "is_before": "şundan önce",
+  "is_after": "şundan sonra",
+  "field_of_variants": "{name} (varyant)",
+  "server_a_collection_uses_this_field_as_a_condition": "bu alanı koşul olarak kullanan koleksiyon var: {a}"
 }

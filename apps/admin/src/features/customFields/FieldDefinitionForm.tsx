@@ -4,6 +4,7 @@ import { languageName, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import { FieldRulesForm, hasRules } from "./FieldRulesForm"
 import { FieldTypeField } from "./FieldTypeField"
+import { FieldUses } from "./FieldUses"
 import { type FieldForm, forTeamOnly } from "./fieldForm"
 import { kindParts } from "./fieldKinds"
 import { canTranslate, type FieldEntity, TEAM_ONLY } from "./fieldTypes"
@@ -117,6 +118,7 @@ export function FieldDefinitionForm({
               </div>
             ))
           : null}
+        <FieldUses entity={entity} form={form} onChange={change} />
         <div className="flex flex-col gap-1">
           <Label htmlFor="field-key">{m.key()}</Label>
           <Input

@@ -39,11 +39,14 @@ const rulesSchema = z.object({
   domains: z.array(z.string().trim().min(1).max(253)).max(50).optional(),
   fewest: z.number().int().min(1).max(100).optional(),
   most: z.number().int().min(1).max(100).optional(),
+  filter: z.boolean().optional(),
+  condition: z.boolean().optional(),
+  categories: z.array(z.string().trim().min(1).max(200)).max(50).optional(),
 })
 const labelsSchema = z.record(z.string().min(1).max(16), z.string().max(100))
 
 const RULES =
-  "`rules.min`/`rules.max` limit a number's value, a text's length or a date (epoch ms); `rules.choices` are the only allowed texts of a `text` field; `rules.pattern` is a regular expression a `text` or `id` has to match in full; `rules.precision` the most decimals of a `decimal`; `rules.domains` the only sites a `url` or `link` may lead to; `rules.fewest`/`rules.most` the number of entries of a list. `rules.to` is required for a `reference`: product, variant, collection, page, post, file, customer, order, company, mixed or a content type id; `rules.files` limits a file to image or video. `rules.measure` is required for a `measurement`, such as temperature."
+  "`rules.min`/`rules.max` limit a number's value, a text's length or a date (epoch ms); `rules.choices` are the only allowed texts of a `text` field; `rules.pattern` is a regular expression a `text` or `id` has to match in full; `rules.precision` the most decimals of a `decimal`; `rules.domains` the only sites a `url` or `link` may lead to; `rules.fewest`/`rules.most` the number of entries of a list. `rules.to` is required for a `reference`: product, variant, collection, page, post, file, customer, order, company, mixed or a content type id; `rules.files` limits a file to image or video. `rules.measure` is required for a `measurement`, such as temperature. Fields of products and variants only: `rules.filter` lets the product list be filtered by it (one value or a list), `rules.condition` lets automatic collections use it (one value; texts, numbers, ratings, yes or no, dates, colors, languages), and `rules.categories` shows it only on products of these product types or Google categories, with everything below them."
 
 export const fieldDefinitionSchema = z.object({
   id: z.string(),

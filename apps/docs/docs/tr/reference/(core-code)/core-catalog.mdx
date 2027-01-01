@@ -138,7 +138,7 @@ function listProducts(ctx: Pick<CatalogCtx, "platform" | "channel" | "lang">, in
 Keyset page: `(updated_at, public_id)` descending; walks the `(deleted_at, updated_at)` index (`assertNoFullScan` test). The cursor is the last row's `updated_at`+`public_id`.
 
 ```ts
-function listProductsQuery(db: Db, input?: ListProductsInput): Omit<SQLiteSelectBase<"products", "async" | "sync", unknown, {
+function listProductsQuery(db: Db, input?: ListProductsInput, more?: SQL[]): Omit<SQLiteSelectBase<"products", "async" | "sync", unknown, {
   id: SQLiteColumn<{
     name: "id";
     tableName: "products";
@@ -219,13 +219,14 @@ function previewUpsertMany(ctx: CatalogCtx, entries: readonly CreateProductInput
 
 ### productLabels
 
-Vendors, product types and tags already in use, so a form can offer them.
+Vendors, product types, tags and Google categories already in use, so a form can offer them.
 
 ```ts
 function productLabels(p: Pick<Platform, "batch">): Promise<{
   vendors: string[];
   types: string[];
   tags: string[];
+  categories: string[];
 }>;
 ```
 
@@ -477,6 +478,8 @@ type ListProductsInput = {
   vendor?: string;
   productType?: string;
   tag?: string;
+  /** Custom fields that allow it; a product has to fit every one. */
+  fields?: FieldCondition[];
   /** Admin record-level policy; absent means a worker/system query without a policy. */
   scope?: CompiledScope;
 };

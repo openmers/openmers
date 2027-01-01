@@ -31,6 +31,12 @@ function open(permissions = ["settings:read", "settings:write"], path = "/produc
         field("fld_3", "Size chart", { entity: "variant", type: "url", public: false }),
       ],
     }),
+    "admin.products.labels": () => ({
+      vendors: [],
+      types: ["Coffee"],
+      tags: [],
+      categories: ["Food > Tea"],
+    }),
     "admin.contentTypes.list": () => ({ items: [] }),
     "admin.fieldDefinitions.create": () => ({ item: field("fld_4", "Fabric") }),
     "admin.fieldDefinitions.update": () => ({ item: field("fld_1", "Material") }),
@@ -103,6 +109,24 @@ describe("Custom fields settings", () => {
       { type: "measurement", list: true, rules: { measure: "temperature", min: -20, most: 3 } },
       { type: "reference", public: false, rules: { to: "customer" } },
     ])
+  })
+
+  it("says where a field is used and for which categories", async () => {
+    const api = open(["settings:read", "settings:write", "products:read"])
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("link", { name: "Care" }))
+    // a list is no condition
+    await user.click(await screen.findByLabelText("Filter the product list by it"))
+    expect(screen.queryByLabelText("Use as a condition in collections")).not.toBeInTheDocument()
+    await user.click(await screen.findByRole("button", { name: "Coffee" }))
+    await user.type(screen.getByLabelText("Product categories"), "Gifts, small{Enter}")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.fieldDefinitions.update")[0]?.input).toMatchObject({
+        id: "fld_2",
+        patch: { rules: { filter: true, categories: ["Coffee", "Gifts, small"] } },
+      }),
+    )
   })
 
   it("moves a field and asks before deleting", async () => {

@@ -40,7 +40,7 @@ function FieldPageForm({
   const leave = () => void navigate({ to: closeTo, ignoreBlocker: true })
   const save = useMutation({
     mutationFn: () =>
-      rpc.admin.fieldDefinitions.update({ id: field.id, patch: toFieldPatch(form) }),
+      rpc.admin.fieldDefinitions.update({ id: field.id, patch: toFieldPatch(entity, form) }),
     onSuccess: () => {
       toast.success(m.custom_field_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.fieldDefinitions.key() })

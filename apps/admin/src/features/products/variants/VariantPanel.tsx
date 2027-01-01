@@ -214,6 +214,7 @@ export function VariantPanel({
         ) : null}
         <CustomFieldsEditor
           entity="variant"
+          product={product}
           value={customFields}
           disabled={disabled}
           onChange={(next) => drafts.change(variant, { customFields: next })}

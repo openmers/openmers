@@ -11,6 +11,14 @@ import { checkedCustomFields } from "@openmers/core"
 
 ## İşlevler
 
+### checkedConditions
+
+Conditions on custom fields, checked against the definitions that allow this use.
+
+```ts
+function checkedConditions(db: Db, conditions: readonly FieldCondition[], use: "filter" | "condition"): Promise<CheckedCondition[]>;
+```
+
 ### checkedCustomFields
 
 The custom fields of one write, checked against the shop's definitions. A key without a definition is an integration's own data and passes as it is. Nothing is read when no field is given.
@@ -103,6 +111,14 @@ The public fields that have a value, in the shop's order, in one language.
 function shownFields(definitions: readonly FieldDefinition[], values: Readonly<Record<string, unknown>> | null, lang: string, defaultLang: string): ShownField[];
 ```
 
+### storedTexts
+
+The texts a stored value holds: one, those of a list, or those of every language.
+
+```ts
+function storedTexts(stored: unknown): string[];
+```
+
 ### updateFieldDefinition
 
 ```ts
@@ -161,6 +177,24 @@ const referenceIds: (value: unknown) => string[];
 ```
 
 ## Türler
+
+### CheckedCondition
+
+```ts
+type CheckedCondition = FieldCondition & {
+  definition: FieldDefinition;
+};
+```
+
+### FieldCondition
+
+```ts
+type FieldCondition = {
+  field: `product:${string}` | `variant:${string}`;
+  op: ConditionOp;
+  value: string;
+};
+```
 
 ### FieldDefinition
 
@@ -243,6 +277,12 @@ type FieldRules = {
   /** How many entries a list has to have, and may have. */
   fewest?: number;
   most?: number;
+  /** The product list can be narrowed down by it. */
+  filter?: boolean;
+  /** Automatic collections can use it. */
+  condition?: boolean;
+  /** Product types or Google categories it is for; missing means every product. */
+  categories?: string[];
 };
 ```
 

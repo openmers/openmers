@@ -1,6 +1,7 @@
 import { facets, facetValues } from "@openmers/db"
 import { eq, inArray } from "drizzle-orm"
 import type { Db } from "../../../platform"
+import { checkedConditions, type FieldCondition } from "../../fieldDefinitions"
 import type { CollectionFilterOp } from "./resolveFilters"
 import { conditionHolds, type RuleCondition, type RuleFacts } from "./ruleConditions"
 import { CollectionError } from "./types"
@@ -71,7 +72,15 @@ export async function resolveRuleFilters(
     facetCode: value.facetCode.trim(),
     code: value.code.trim(),
   }))
-  const conditions = rule.conditions ?? []
+  const isCustom = (condition: RuleCondition): condition is FieldCondition =>
+    condition.field.includes(":")
+  const given = rule.conditions ?? []
+  const custom = await checkedConditions(db, given.filter(isCustom), "condition")
+  const conditions = given.map((condition) => {
+    if (!isCustom(condition)) return condition
+    const { field, op, value } = custom.shift() ?? condition
+    return { field, op, value }
+  })
   if (values.length + conditions.length === 0 || values.length > MAX_RULE_VALUES) {
     throw new CollectionError(
       "INVALID_INPUT",

@@ -1,5 +1,6 @@
 import { Button, IconButton, Input, Label } from "@openmers/ui"
 import { Plus, X } from "@openmers/ui/icons"
+import { flushSync } from "react-dom"
 import { m } from "../../paraglide/messages.js"
 
 /** The values a buyer or your team can choose from, one line each. Enter goes on with the next. */
@@ -12,11 +13,10 @@ export function ChoicesField({
   value: string[]
   onChange: (value: string[]) => void
 }) {
-  const focus = (index: number) =>
-    requestAnimationFrame(() => document.getElementById(`${id}-${index}`)?.focus())
-  const insert = (index: number, lines: string[]) => {
-    onChange(value.toSpliced(index, 0, ...lines))
-    focus(index + lines.length - 1)
+  const insert = (index: number) => {
+    // the line has to be there at once: the next key may already be on its way
+    flushSync(() => onChange(value.toSpliced(index, 0, "")))
+    document.getElementById(`${id}-${index}`)?.focus()
   }
   return (
     <div className="flex flex-col gap-2">
@@ -43,7 +43,7 @@ export function ChoicesField({
               onKeyDown={(event) => {
                 if (event.key !== "Enter") return
                 event.preventDefault()
-                if (choice.trim() !== "") insert(index + 1, [""])
+                if (choice.trim() !== "") insert(index + 1)
               }}
             />
           </div>
@@ -63,7 +63,7 @@ export function ChoicesField({
         size="small"
         variant="secondary"
         className="self-start"
-        onClick={() => insert(value.length, [""])}
+        onClick={() => insert(value.length)}
       >
         <Plus aria-hidden />
         {m.add_choice()}

@@ -34,6 +34,9 @@ Add a custom field to a kind of record, such as Material on products. Its type a
     domains?: string[] // up to 50
     fewest?: number // 1 to 100
     most?: number // 1 to 100
+    filter?: boolean
+    condition?: boolean
+    categories?: string[] // up to 50
   }
   public?: boolean
   labels?: Record<string, string>
@@ -65,6 +68,9 @@ Add a custom field to a kind of record, such as Material on products. Its type a
       domains?: string[] // up to 50
       fewest?: number // 1 to 100
       most?: number // 1 to 100
+      filter?: boolean
+      condition?: boolean
+      categories?: string[] // up to 50
     }
     public: boolean
     labels: Record<string, string>
@@ -98,6 +104,9 @@ Change a custom field's name, description, rules, shop names or visibility.
       domains?: string[] // up to 50
       fewest?: number // 1 to 100
       most?: number // 1 to 100
+      filter?: boolean
+      condition?: boolean
+      categories?: string[] // up to 50
     }
     public?: boolean
     labels?: Record<string, string>
@@ -130,6 +139,9 @@ Change a custom field's name, description, rules, shop names or visibility.
       domains?: string[] // up to 50
       fewest?: number // 1 to 100
       most?: number // 1 to 100
+      filter?: boolean
+      condition?: boolean
+      categories?: string[] // up to 50
     }
     public: boolean
     labels: Record<string, string>
@@ -199,6 +211,9 @@ Set the order custom fields of one kind of record are shown in.
       domains?: string[] // up to 50
       fewest?: number // 1 to 100
       most?: number // 1 to 100
+      filter?: boolean
+      condition?: boolean
+      categories?: string[] // up to 50
     }
     public: boolean
     labels: Record<string, string>

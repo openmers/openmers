@@ -179,6 +179,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
             {children}
             <CustomFieldsCard
               entity="product"
+              product={values}
               value={customFields}
               disabled={!canSave}
               onChange={setCustomFields}

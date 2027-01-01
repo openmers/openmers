@@ -1,3 +1,4 @@
+import { fitsCategory } from "@openmers/contract/fieldUses"
 import {
   buildIndexRows,
   channelCollectionIds,
@@ -53,7 +54,9 @@ export function buildProductView(
 
   /** `{ fields }` with the public custom fields that have a value; nothing when there are none. */
   const fieldsOf = (entity: FieldEntity, values: Record<string, unknown> | null | undefined) => {
-    const definitions = source.fieldDefinitions?.filter((field) => field.entity === entity) ?? []
+    const definitions = (source.fieldDefinitions ?? []).filter(
+      (field) => field.entity === entity && fitsCategory(field.rules.categories, source),
+    )
     const fields = shownFields(definitions, values ?? null, lang, channel.defaultLang)
     return fields.length > 0 ? { fields } : {}
   }

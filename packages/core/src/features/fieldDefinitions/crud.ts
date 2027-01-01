@@ -20,6 +20,7 @@ import {
   SHOP_ENTITIES,
   TRANSLATED_TYPES,
 } from "./types"
+import { assertNoCollectionUses, checkedUses } from "./uses"
 
 export const MAX_FIELDS_PER_ENTITY = 100
 const ONE_ONLY: ReadonlySet<FieldType> = new Set(["id", "json"])
@@ -84,7 +85,10 @@ export async function createFieldDefinition(
     throw new FieldError("FIELD_INVALID", "only a free text can differ per language")
   }
   if (list && ONE_ONLY.has(type)) throw new FieldError("FIELD_INVALID", "this type takes one value")
-  const rules = checkedRules(type, input.rules, list)
+  const rules = {
+    ...checkedRules(type, input.rules, list),
+    ...checkedUses({ entity, type, list, rules: input.rules ?? {} }),
+  }
   await assertTypes(ctx, [entity, ...(rules.to ? [rules.to] : [])])
   const existing = await listFieldDefinitions(ctx.platform.db, [entity])
   if (existing.length >= MAX_FIELDS_PER_ENTITY) {
@@ -141,17 +145,26 @@ export async function updateFieldDefinition(
   patch: FieldDefinitionPatch,
 ): Promise<FieldDefinition> {
   const current = await find(ctx, id)
+  const type = current.type as FieldType
   const next = {
     name: patch.name?.trim() ?? current.name,
     description:
       patch.description === undefined ? current.description : patch.description?.trim() || null,
     rules: patch.rules
-      ? checkedRules(
-          current.type as FieldType,
-          // what it points at, or measures, is part of its type
-          { ...patch.rules, to: current.rules.to, measure: current.rules.measure as Measure },
-          current.list,
-        )
+      ? {
+          ...checkedRules(
+            type,
+            // what it points at, or measures, is part of its type
+            { ...patch.rules, to: current.rules.to, measure: current.rules.measure as Measure },
+            current.list,
+          ),
+          ...checkedUses({
+            entity: current.entity as FieldEntity,
+            type,
+            list: current.list,
+            rules: { ...patch.rules, to: current.rules.to },
+          }),
+        }
       : current.rules,
     public: isShown(current.entity, current.rules, patch.public ?? current.public),
     labels: patch.labels ? cleanLabels(patch.labels) : current.labels,
@@ -159,6 +172,7 @@ export async function updateFieldDefinition(
   if (current.translated && next.rules.choices) {
     throw new FieldError("FIELD_INVALID", "a text that differs per language has no choices")
   }
+  if (!next.rules.condition) await assertNoCollectionUses(ctx.platform.db, current)
   const { name, description, rules, labels } = current
   await ctx.platform.atomic([
     audit(ctx, "update", id, { name, description, rules, public: current.public, labels }, next),
@@ -176,6 +190,7 @@ export async function updateFieldDefinition(
 /** The stored values stay on the records, unnamed; a new field with the same key shows them again. */
 export async function deleteFieldDefinition(ctx: FieldsCtx, id: string): Promise<void> {
   const current = await find(ctx, id)
+  await assertNoCollectionUses(ctx.platform.db, current)
   await ctx.platform.atomic([
     audit(ctx, "delete", id, fieldView(current)),
     ctx.platform.db.delete(fieldDefinitions).where(eq(fieldDefinitions.id, current.id)).toSQL(),

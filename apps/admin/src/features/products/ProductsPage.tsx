@@ -31,6 +31,7 @@ import { m } from "../../paraglide/messages.js"
 import { ProductBulkDelete } from "./ProductBulkDelete"
 import { ProductBulkEdit } from "./ProductBulkEdit"
 import { ProductExportButton } from "./ProductExportButton"
+import { ProductFieldFilters, readFieldFilters, useFieldFilters } from "./ProductFieldFilters"
 import { ProductImportButton } from "./ProductImportButton"
 import { ProductLabelFilters, type ProductLabels } from "./ProductLabelFilters"
 import { type ProductRow, productColumns, productSelect } from "./productColumns"
@@ -51,6 +52,8 @@ export function ProductsPage() {
   const { can } = usePermissions()
   const [status, setStatus] = useState<ProductStatus | undefined>()
   const [labels, setLabels] = useState<ProductLabels>({})
+  const fieldFilters = useFieldFilters()
+  const { active, setConditions } = fieldFilters
   const [q, setQ] = useState("")
   const listColumns = useListColumns("products")
   const [selection, setSelection] = useState<DataTableRowSelectionState>({})
@@ -66,6 +69,7 @@ export function ProductsPage() {
         status,
         q: q.trim() || undefined,
         ...labels,
+        fields: active.length > 0 ? active : undefined,
       },
     }),
     placeholderData: keepPreviousData,
@@ -145,15 +149,28 @@ export function ProductsPage() {
             pages.reset()
           }}
         />
+        <ProductFieldFilters
+          {...fieldFilters}
+          onChange={(next) => {
+            setConditions(next)
+            pages.reset()
+          }}
+        />
         <ListViews
           screen="products"
           instance={instance}
           columns={listColumns}
-          filters={{ q: q.trim(), status, ...labels }}
-          onApply={({ q: text, status: wanted, vendor, productType, tag }) => {
+          filters={{
+            q: q.trim(),
+            status,
+            ...labels,
+            fields: active.length > 0 ? JSON.stringify(active) : undefined,
+          }}
+          onApply={({ q: text, status: wanted, vendor, productType, tag, fields }) => {
             setQ(text ?? "")
             setStatus(wanted as ProductStatus | undefined)
             setLabels({ vendor, productType, tag })
+            setConditions(readFieldFilters(fields))
             pages.reset()
           }}
         />

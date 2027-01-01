@@ -87,7 +87,12 @@ export function ProductCreate() {
         </Container>
       }
       mainExtra={
-        <CustomFieldsCard entity="product" value={customFields} onChange={setCustomFields} />
+        <CustomFieldsCard
+          entity="product"
+          product={values}
+          value={customFields}
+          onChange={setCustomFields}
+        />
       }
     />
   )

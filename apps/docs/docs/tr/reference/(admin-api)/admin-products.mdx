@@ -7,7 +7,7 @@ sidebar:
 
 ## products.list
 
-List products, most recently updated first; filter by name/SKU, vendor, product type or tag.
+List products, most recently updated first; filter by name/SKU, vendor, product type, tag or custom fields.
 
 `POST /rpc/admin/products/list` Yetki: `products:read`
 
@@ -22,6 +22,11 @@ List products, most recently updated first; filter by name/SKU, vendor, product 
   vendor?: string // up to 200 characters
   productType?: string // up to 200 characters
   tag?: string // up to 200 characters
+  fields?: {
+    field: string
+    op: "is" | "is_not" | "contains" | "not_contains" | "starts_with" | "less_than" | "more_than"
+    value: string // up to 200 characters
+  }[] // up to 10
 }
 ```
 
@@ -54,7 +59,7 @@ List products, most recently updated first; filter by name/SKU, vendor, product 
 
 ## products.labels
 
-List the vendors, product types and tags that products already use.
+List the vendors, product types, tags and Google categories that products already use.
 
 `POST /rpc/admin/products/labels` Yetki: `products:read`
 
@@ -67,6 +72,7 @@ Girdi yok.
   vendors: string[]
   types: string[]
   tags: string[]
+  categories: string[]
 }
 ```
 

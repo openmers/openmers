@@ -1,6 +1,9 @@
+import type { ConditionOp } from "@openmers/contract/fieldUses"
+import type { FieldCondition } from "../../fieldDefinitions"
+
 export type RuleCondition = {
-  field: "name" | "vendor" | "type" | "tag" | "sku" | "price"
-  op: "is" | "is_not" | "contains" | "not_contains" | "starts_with" | "less_than" | "more_than"
+  field: "name" | "vendor" | "type" | "tag" | "sku" | "price" | FieldCondition["field"]
+  op: ConditionOp
   value: string
 }
 
@@ -14,11 +17,20 @@ export type RuleFacts = {
   sku: string
   /** Minor units; `null` without a price. */
   price: number | null
+  /** Texts of the custom fields that are filled in, by `product:key` and `variant:key`. */
+  custom: Record<string, string[]>
 }
 
 const fold = (text: string) => text.trim().normalize("NFC").toLowerCase()
 
+/** Numbers by value; dates are written so that they sort as texts. */
+function below(a: string, b: string): boolean {
+  const [x, y] = [Number(a), Number(b)]
+  return Number.isNaN(x) || Number.isNaN(y) ? a < b : x < y
+}
+
 function texts(field: RuleCondition["field"], facts: RuleFacts): string[] {
+  if (field.includes(":")) return facts.custom[field] ?? []
   if (field === "name") return facts.name
   if (field === "tag") return facts.tags
   const one = field === "vendor" ? facts.vendor : field === "type" ? facts.type : facts.sku
@@ -37,5 +49,7 @@ export function conditionHolds({ field, op, value }: RuleCondition, facts: RuleF
   if (op === "is_not") return !some((text) => text === wanted)
   if (op === "contains") return some((text) => text.includes(wanted))
   if (op === "not_contains") return !some((text) => text.includes(wanted))
+  if (op === "less_than") return some((text) => below(text, wanted))
+  if (op === "more_than") return some((text) => below(wanted, text))
   return some((text) => text.startsWith(wanted))
 }

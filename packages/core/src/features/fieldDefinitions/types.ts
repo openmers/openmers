@@ -55,6 +55,12 @@ export type FieldRules = {
   /** How many entries a list has to have, and may have. */
   fewest?: number
   most?: number
+  /** The product list can be narrowed down by it. */
+  filter?: boolean
+  /** Automatic collections can use it. */
+  condition?: boolean
+  /** Product types or Google categories it is for; missing means every product. */
+  categories?: string[]
 }
 
 export type FieldDefinition = {
