@@ -39,7 +39,7 @@ describe("buildBreadcrumbs", () => {
   it("names the record a page was opened from", () => {
     const parent = { label: "Color", to: "/settings/facets/color" }
     expect(buildBreadcrumbs("/settings/facets/color/values/red", "Red", parent)).toEqual([
-      { label: "Facets", to: "/settings/facets" },
+      { label: "Filters", to: "/settings/facets" },
       parent,
       { label: "Red" },
     ])

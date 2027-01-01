@@ -95,7 +95,7 @@ export const ADMIN_SCREENS: Readonly<Record<string, string>> = {
   "/settings/custom-fields/$entity/$field": "",
   "/settings/customer-events": "tracking pixels",
   "/settings/customer-events/$pixel": "",
-  "/settings/facets": "product options and filters",
+  "/settings/facets": "what shoppers filter products by (facets)",
   "/settings/facets/$facetCode": "",
   "/settings/facets/$facetCode/new-value": "",
   "/settings/facets/$facetCode/values/$code": "",

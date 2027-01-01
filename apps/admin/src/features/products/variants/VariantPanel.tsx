@@ -209,12 +209,14 @@ export function VariantPanel({
             <QuantityPricesCard key={variant.publicId} variantId={variant.publicId} />
           )}
         </div>
-        {facets.groups.length > 0 || facetValues.length > 0 ? (
+        {/* Without options the filters of the product say it all. */}
+        {(product.options.length > 0 && facets.groups.length > 0) || facetValues.length > 0 ? (
           <div className="border-divider border-t py-5">
             <FacetValuesField
               groups={facets.groups}
               value={facetValues}
               disabled={disabled}
+              hint={m.filters_of_this_variant()}
               onChange={(next) => drafts.change(variant, { facetValues: next })}
             />
           </div>

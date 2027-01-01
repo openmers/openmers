@@ -59,7 +59,9 @@ describe("CollectionCreate", () => {
         name: "Automatic (rule-based): products that fit everything below",
       }),
     )
+    await user.click(await screen.findByRole("button", { name: "Choose Color" }))
     await user.click(await screen.findByRole("checkbox", { name: "Red" }))
+    await user.keyboard("{Escape}")
     await user.click(screen.getByRole("button", { name: "Create" }))
 
     await waitFor(() =>

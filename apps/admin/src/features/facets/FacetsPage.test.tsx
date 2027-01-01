@@ -51,14 +51,14 @@ describe("FacetsPage", () => {
     renderApp("/settings/facets?embedded=1")
 
     expect(await screen.findByRole("cell", { name: "facet_1" })).toBeInTheDocument()
-    expect(screen.queryByRole("link", { name: "New facet" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New filter" })).not.toBeInTheDocument()
   })
 
   it("shows the create action with products:write", async () => {
     mockApi(handlers(["products:read", "products:write"]))
     renderApp("/settings/facets?embedded=1")
 
-    expect(await screen.findByRole("link", { name: "New facet" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "New filter" })).toBeInTheDocument()
   })
 
   it("searches name or code from the first page", async () => {

@@ -157,7 +157,7 @@ describe("Sidebar", () => {
       "Customer events",
       "Stock",
       "Price lists",
-      "Facets",
+      "Filters",
       "Menus",
       "Redirects",
       "Favourites",

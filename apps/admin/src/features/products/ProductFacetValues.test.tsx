@@ -93,8 +93,11 @@ describe("Product facet values", () => {
       ],
     })
 
-    expect(await screen.findByRole("checkbox", { name: "red" })).toBeChecked()
+    expect(await screen.findByRole("button", { name: "Remove red" })).toBeInTheDocument()
+    await user.click(await screen.findByRole("button", { name: "Choose Size" }))
     await user.click(await screen.findByRole("checkbox", { name: "Medium" }))
+    await user.keyboard("{Escape}")
+    expect(screen.getByRole("button", { name: "Remove Medium" })).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     expect(await screen.findByText("Product saved")).toBeInTheDocument()

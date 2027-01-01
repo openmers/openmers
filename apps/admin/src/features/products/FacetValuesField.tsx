@@ -1,6 +1,7 @@
-import { Checkbox, Hint, Text } from "@openmers/ui"
+import { Text } from "@openmers/ui"
 import { m } from "../../paraglide/messages.js"
 import type { FacetValueRef } from "../facets/facetsForm"
+import { FacetRow } from "./FacetRow"
 import type { FacetGroup, FacetValueOption } from "./facetValueOptions"
 
 /** Values grouped by facet; attached values missing from the offered set stay visible and checked. */
@@ -61,39 +62,32 @@ export function FacetValuesField({
   }
 
   return (
-    <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="text-sm font-medium text-foreground">{m.facet_values()}</legend>
-      <Text size="small" className="text-muted-foreground">
-        {hint}
-      </Text>
+    <section aria-label={m.facets()} className="flex flex-col gap-2">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="font-medium text-sm">{m.facets()}</h3>
+        <Text size="small" className="text-muted-foreground">
+          {hint}
+        </Text>
+      </div>
       {display.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {m.no_facet_values_are_offered_in_this_channel()}
         </Text>
-      ) : null}
-      {display.map((group) => (
-        <div key={group.facetCode} className="flex flex-col gap-2">
-          <Text size="small" weight="plus">
-            {group.name}
-          </Text>
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
-            {group.values.map((option) => (
-              <div key={`${option.facetCode}:${option.code}`} className="flex items-center gap-2">
-                <Checkbox
-                  checked={value.some(
-                    (ref) => ref.facetCode === option.facetCode && ref.code === option.code,
-                  )}
-                  disabled={disabled}
-                  aria-label={option.name}
-                  onCheckedChange={(checked) => toggle(option, checked)}
-                />
-                <Text size="small">{option.name}</Text>
-                {option.offered === false ? <Hint>{m.not_offered_in_this_channel()}</Hint> : null}
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </fieldset>
+      ) : (
+        <ul>
+          {display.map((group) => (
+            <FacetRow
+              key={group.facetCode}
+              group={group}
+              disabled={disabled}
+              isChosen={(option) =>
+                value.some((ref) => ref.facetCode === option.facetCode && ref.code === option.code)
+              }
+              onToggle={toggle}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
