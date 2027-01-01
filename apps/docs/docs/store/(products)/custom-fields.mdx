@@ -12,12 +12,14 @@ Under **Settings → Custom fields**, open the kind of record, such as products,
 ![Moving picture: How do you add a field](../../media/en/custom-field.webp)
 
 1. Open **Settings → Custom fields** and choose the kind of record, such as **Products**.
-2. Choose **New field** and write its name.
-3. To offer a fixed choice, write the allowed values, one per line.
+2. Choose **New field**. A form comes up from below. Write the name of the field.
+3. Choose the **Type**. For a fixed choice take **Choice list** and write the choices, one in each line.
 
-   ![To offer a fixed choice, write the allowed values, one per line](../../media/en/custom-field-1.webp)
+   ![A choice list with its choices](../../media/en/custom-field-1.webp)
 
 4. Choose **Save**. The field is now on every product page of the admin.
+
+For products there is a shorter way: **New field** under **Custom fields** on the page of any product.
 
 ## Which field do you need?
 
@@ -35,16 +37,27 @@ Products, variants, collections, customers, orders, companies, pages, posts and 
 
 ## Which types are there?
 
-| Type | For |
-| --- | --- |
-| Text, multi-line text, rich text | Words; a text field can be limited to a list of choices |
-| Whole number, decimal | Numbers, with a lowest and highest value |
-| Yes or no | A switch |
-| Date, date and time | A moment |
-| Link, color, rating | A web address, a color, stars |
-| Weight, dimension, volume | A measure with its unit |
-| Reference | A product, collection, page, post, file or content entry |
+Search for a type by name, or look through the groups.
+
+| Group | Types | Rules you can set |
+| --- | --- | --- |
+| Text | Single line text, multi-line text, rich text, choice list, e-mail | Shortest and longest length, a pattern |
+| Media | File, image, video | |
+| Link to a record | Blog post, collection, company, customer, order, page, product, product variant, or an entry of your [content types](/store/content-types) | |
+| Numbers | ID, money, decimal, whole number, rating, measurement | Lowest and highest value, the most decimals |
+| Link | A link with its own text, or a web address | The only sites it may lead to |
+| Date and time | Date, date and time | Earliest and latest date |
+| Other | Yes or no, color, language | |
+| Advanced | JSON, different kinds of records | |
+
+An **ID** is unique: two products cannot have the same one. A copy of a product starts without it. **Measurement** covers 32 measures with their units, from weight and volume to temperature, power and data storage.
+
+Customers, orders and companies are never shown in the shop, so a field that points at one of them is for your team only.
+
+## How does a field take several values?
+
+Beside the type stands **One**. Click it and choose **List of values**. The field then takes as many values as you like, and under **Rules** you can say how few and how many they may be. An ID and JSON always hold one value.
 
 ## What cannot be changed later?
 
-The type and the key. If you remove a field, its values disappear from the shop but stay stored. A new field with the same key shows them again.
+The type, whether it is a list, and the key. If you remove a field, its values disappear from the shop but stay stored. A new field with the same key shows them again.

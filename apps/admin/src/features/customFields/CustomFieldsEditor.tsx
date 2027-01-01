@@ -1,11 +1,14 @@
-import { Alert, Container, Heading, Hint, Label } from "@openmers/ui"
+import { Alert, buttonVariants, Container, Heading, Hint, Label } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { languageName, useShopLanguages } from "../../lib/languages"
+import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { FieldValueList } from "./FieldValueList"
-import type { FieldDefinition, FieldEntity, FieldValues } from "./fieldTypes"
+import { entityLabel, type FieldDefinition, type FieldEntity, type FieldValues } from "./fieldTypes"
+import { NewField } from "./NewField"
 
 type Props = {
   entity: FieldEntity
@@ -23,14 +26,37 @@ export const useFields = (entity: FieldEntity) => {
   }
 }
 
-/** The editor in its own card; no card when the shop has no field for this kind of record. */
-export function CustomFieldsCard(props: Props) {
+/** The product's fields in a card of their own, and the button that adds one. */
+export function CustomFieldsCard({ entity, ...props }: Props & { entity: "product" }) {
+  const canAdd = usePermissions().can("settings:write")
   // read once here: a second reader of a failed answer would ask again and remount in a loop
-  const state = useFields(props.entity)
-  if (state.fields.length === 0 && !state.error) return null
+  const state = useFields(entity)
+  const none = state.fields.length === 0 && !state.error
+  if (none && !canAdd) return null
   return (
-    <Container>
-      <Fields {...props} {...state} />
+    <Container className="flex flex-col gap-4">
+      {none ? (
+        <div className="flex flex-col gap-1">
+          <Heading level="h2">{m.custom_fields()}</Heading>
+          <Hint>{m.custom_fields_empty()}</Hint>
+        </div>
+      ) : (
+        <Fields entity={entity} {...props} {...state} />
+      )}
+      {canAdd ? (
+        <div className="flex flex-wrap gap-2">
+          <NewField entity={entity} name={entityLabel[entity]} />
+          {none ? null : (
+            <Link
+              to="/settings/custom-fields/$entity"
+              params={{ entity }}
+              className={buttonVariants({ size: "small", variant: "transparent" })}
+            >
+              {m.manage_fields()}
+            </Link>
+          )}
+        </div>
+      ) : null}
     </Container>
   )
 }

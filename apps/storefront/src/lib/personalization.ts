@@ -24,7 +24,25 @@ const fieldSchema = z.discriminatedUnion("type", [
   }),
   z.object({ ...base, type: z.literal("image") }),
   z.object({ ...base, type: z.literal("boolean") }),
+  z.object({
+    ...base,
+    type: z.enum(["integer", "decimal"]),
+    min: z.number().optional(),
+    max: z.number().optional(),
+  }),
+  z.object({ ...base, type: z.enum(["date", "dateTime", "email", "url", "color"]) }),
 ])
+
+/** The browser's own field for each of the typed answers. */
+const INPUT_TYPES = {
+  integer: "number",
+  decimal: "number",
+  date: "date",
+  dateTime: "datetime-local",
+  email: "email",
+  url: "url",
+  color: "color",
+} as const
 
 const definitionSchema = z.object({
   enabled: z.literal(true),
@@ -58,6 +76,14 @@ export type PersonalizationFieldModel =
   | (BaseField & { type: "select"; options: string[] })
   | (BaseField & { type: "image" })
   | (BaseField & { type: "boolean" })
+  | (BaseField & {
+      type: "typed"
+      /** `type` of the input, with what else it needs. */
+      input: {
+        type: (typeof INPUT_TYPES)[keyof typeof INPUT_TYPES] | "text"
+        [attribute: string]: unknown
+      }
+    })
 
 export type PersonalizationModel = { fields: PersonalizationFieldModel[] }
 
@@ -110,7 +136,19 @@ export function toPersonalization(
         }
       }
       if (field.type === "select") return { ...common, type: "select", options: field.options }
-      return { ...common, type: field.type }
+      if (field.type === "image" || field.type === "boolean") return { ...common, type: field.type }
+      const input = { type: INPUT_TYPES[field.type] }
+      if (field.type === "color" && !field.required) {
+        // the browser's color field is never empty, so it would answer for everyone
+        const text = { type: "text", pattern: "#[0-9a-fA-F]{6}", placeholder: "#1A2B3C" } as const
+        return { ...common, type: "typed", input: text }
+      }
+      if (field.type !== "integer" && field.type !== "decimal") {
+        return { ...common, type: "typed", input }
+      }
+      const { min, max } = field
+      const step = field.type === "integer" ? 1 : "any"
+      return { ...common, type: "typed", input: { ...input, min, max, step } }
     }),
   }
 }

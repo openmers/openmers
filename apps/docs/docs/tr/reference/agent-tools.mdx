@@ -310,7 +310,7 @@ sidebar:
 
 | Araç | Risk | Yetki | Ne yapar |
 | --- | --- | --- | --- |
-| `fieldDefinitions_list` | read | `session` | List the shop's custom fields (key, type, rules) of its records. Values are written in a record's `customFields` by key; a measure is &#123;value, unit&#125;, a dateTime is epoch milliseconds, a reference is the record's public id. |
+| `fieldDefinitions_list` | read | `session` | List the shop's custom fields (key, type, rules) of its records. Values are written in a record's `customFields` by key; a measure is &#123;value, unit&#125;, money is &#123;amount in the smallest unit, currency&#125;, a link is &#123;text, url&#125;, a dateTime is epoch milliseconds, a language is its code, an id is unique among the records, a reference is the record's public id. |
 | `fieldDefinitions_create` | write | `settings:write` | Add a custom field to a kind of record, such as Material on products. Its type and key cannot change later. |
 | `fieldDefinitions_update` | write | `settings:write` | Change a custom field's name, description, rules, shop names or visibility. |
 | `fieldDefinitions_delete` | destructive | `settings:write` | Remove a custom field; values already written stay stored but are not shown. |

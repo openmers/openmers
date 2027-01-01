@@ -2,6 +2,7 @@ import { posts, postTagLinks, postTranslations } from "@openmers/db"
 import { and, eq, isNull, sql } from "drizzle-orm"
 import { type AtomicStatement, guardedInsertStatement } from "../../platform"
 import { auditStatement } from "../audit"
+import { copiedFields } from "../fieldDefinitions"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../ids"
 import { generateSlug } from "./slug"
 import { mapPostWriteError, postIdByPublicId, purgeBlog } from "./statements"
@@ -27,6 +28,7 @@ export async function duplicatePost(
       .limit(1)
   )[0]
   if (!source) throw new PostError("NOT_FOUND", "post not found")
+  const customFields = await copiedFields(p.db, "post", source.customFields)
 
   const [sourceTranslations, tags] = await Promise.all([
     p.db.select().from(postTranslations).where(eq(postTranslations.postId, source.id)),
@@ -54,7 +56,7 @@ export async function duplicatePost(
           authorName: source.authorName,
           coverMediaId: source.coverMediaId,
           robots: source.robots,
-          customFields: source.customFields,
+          customFields,
           commentsEnabled: source.commentsEnabled,
           version: 0,
           createdAt: ctx.now,

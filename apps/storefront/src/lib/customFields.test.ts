@@ -18,6 +18,12 @@ describe("toCustomFields", () => {
     expect(show("rating", 4)?.values).toEqual(["4 / 5"])
     expect(show("text", ["Red", "Blue"])).toMatchObject({ kind: "text", values: ["Red", "Blue"] })
     expect(show("url", "https://a.example")?.kind).toBe("link")
+    expect(show("money", { amount: 1250, currency: "USD" })?.values).toEqual(["$12.50"])
+    expect(show("language", "tr")?.values).toEqual(["Turkish"])
+    expect(show("email", "a@b.co")).toMatchObject({ kind: "link", values: ["mailto:a@b.co"] })
+    expect(show("link", { text: "Guide", url: "https://a.example" })?.records).toEqual([
+      { kind: "link", name: "Guide", href: "https://a.example" },
+    ])
     expect(show("richText", "<p>x</p>")?.kind).toBe("html")
   })
 

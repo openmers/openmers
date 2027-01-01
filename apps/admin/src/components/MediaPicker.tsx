@@ -43,6 +43,7 @@ export function MediaPicker({
   previewClassName = "object-cover",
   hint,
   canUpload = false,
+  accept = IMAGE_ACCEPT,
 }: {
   id: string
   /** Missing when the caller shows its own label for `id`. */
@@ -57,6 +58,8 @@ export function MediaPicker({
   hint?: ReactNode
   /** Adds an upload button that selects the new image. */
   canUpload?: boolean
+  /** What the upload button takes. */
+  accept?: string
 }) {
   const all = mediaOptionsFor(value, options)
   const selected = all.find((item) => item.publicId === value)
@@ -102,8 +105,14 @@ export function MediaPicker({
         ) : null}
         {canUpload ? (
           <UploadButton
-            accept={IMAGE_ACCEPT}
-            label={label ? m.upload({ label: lower(label) }) : m.upload_image()}
+            accept={accept}
+            label={
+              label
+                ? m.upload({ label: lower(label) })
+                : accept === IMAGE_ACCEPT
+                  ? m.upload_image()
+                  : undefined
+            }
             onUploaded={onChange}
           />
         ) : null}

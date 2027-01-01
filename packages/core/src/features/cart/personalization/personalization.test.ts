@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { CartError } from "../types"
 import { lineKey } from "./lineKey"
 import { normalizeText } from "./normalize"
 import { effectiveDefinition } from "./schema"
@@ -158,5 +159,25 @@ describe("personalization edge cases", () => {
     expect(reason(() => validatePersonalization(d, { t: " \u200B ", b: true }))).toBe("REQUIRED")
     expect(reason(() => validatePersonalization(d, { t: "x", b: false }))).toBe("REQUIRED")
     expect(reason(() => validatePersonalization(d, null))).toBe("REQUIRED")
+  })
+
+  it("typed answers are checked by their type", () => {
+    const check = (field: object, value: string) => {
+      const typed = effectiveDefinition({ enabled: true, fields: [{ key: "a", ...field }] }, null)
+      return () => validatePersonalization(typed, { a: value })
+    }
+    for (const [field, good, bad] of [
+      [{ type: "integer", min: 1, max: 9 }, "9", "10"],
+      [{ type: "integer" }, "-3", "1.5"],
+      [{ type: "decimal" }, "1.5", "1,5"],
+      [{ type: "date" }, "2026-02-28", "2026-02-30"],
+      [{ type: "dateTime" }, "2026-02-28T09:30", "2026-02-28T25:00"],
+      [{ type: "email" }, "a@b.co", "a@b"],
+      [{ type: "url" }, "https://a.example", "javascript:alert(1)"],
+      [{ type: "color" }, "#1a2B3c", "red"],
+    ] as const) {
+      expect(check(field, good)()).toEqual({ a: good })
+      expect(check(field, bad)).toThrow(CartError)
+    }
   })
 })

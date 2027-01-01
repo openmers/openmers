@@ -47,6 +47,19 @@ const { fields, suffix } = Astro.props
             </Label>
           )
         }
+        if (field.type === "typed") {
+          return (
+            <Label for={id} class="flex-col items-stretch gap-2">
+              <span>{text}</span>
+              <Input
+                id={id}
+                name={`personalization[text][${field.key}]`}
+                required={field.required}
+                {...field.input}
+              />
+            </Label>
+          )
+        }
         if (field.type === "image") {
           return (
             <Label for={id} class="flex-col items-stretch gap-2">

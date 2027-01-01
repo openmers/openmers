@@ -16,7 +16,15 @@ import { checkedCustomFields } from "@openmers/core"
 The custom fields of one write, checked against the shop's definitions. A key without a definition is an integration's own data and passes as it is. Nothing is read when no field is given.
 
 ```ts
-function checkedCustomFields<T extends Values | null | undefined>(db: Db, entity: FieldEntity, values: T): Promise<T>;
+function checkedCustomFields<T extends Values | null | undefined>(db: Db, entity: FieldEntity, values: T, 
+```
+
+### copiedFields
+
+The fields a copy of a record starts with: an `id` stays with the original.
+
+```ts
+function copiedFields(db: Db, entity: FieldEntity, values: Record<string, unknown> | null): Promise<Record<string, unknown> | null>;
 ```
 
 ### createFieldDefinition
@@ -122,36 +130,10 @@ Records that can carry custom fields.
 const FIELD_ENTITIES: readonly ["product", "variant", "collection", "customer", "order", "company", "page", "post"];
 ```
 
-### FIELD_TYPES
-
-```ts
-const FIELD_TYPES: readonly ["text", "multiline", "richText", "integer", "decimal", "boolean", "date", "dateTime", "url", "color", "weight", "dimension", "volume", "rating", "reference"];
-```
-
-### FIELD_UNITS
-
-Units a measured value may be given in; it is stored and shown as entered.
-
-```ts
-const FIELD_UNITS: {
-  readonly weight: readonly ["g", "kg", "oz", "lb"];
-  readonly dimension: readonly ["mm", "cm", "m", "in", "ft"];
-  readonly volume: readonly ["ml", "l", "fl oz", "gal"];
-};
-```
-
 ### MAX_FIELDS_PER_ENTITY
 
 ```ts
 const MAX_FIELDS_PER_ENTITY = 100;
-```
-
-### REFERENCE_TARGETS
-
-What a reference can point at, besides an entry of a content type (its `cty_` id).
-
-```ts
-const REFERENCE_TARGETS: readonly ["product", "collection", "page", "post", "file"];
 ```
 
 ### SHOP_ENTITIES
@@ -240,7 +222,7 @@ type FieldErrorCode = "FIELD_INVALID" | "FIELD_CONFLICT" | "FIELD_NOT_FOUND";
 
 ### FieldRules
 
-`min`/`max`: the value of a number, the length of a text. `choices`: the only texts allowed. `to`: what a reference points at; its value is the public id.
+`min`/`max`: the value of a number, the length of a text, a date in epoch milliseconds. `choices`: the only texts allowed. `to`: what a reference points at; its value is the public id.
 
 ```ts
 type FieldRules = {
@@ -248,13 +230,20 @@ type FieldRules = {
   max?: number;
   choices?: string[];
   to?: string;
+  /** What a `measurement` measures. */
+  measure?: Measure;
+  /** The only files a file field takes. */
+  files?: "image" | "video";
+  /** A regular expression the whole text has to match. */
+  pattern?: string;
+  /** Most decimals of a `decimal`. */
+  precision?: number;
+  /** The only sites a web address may lead to. */
+  domains?: string[];
+  /** How many entries a list has to have, and may have. */
+  fewest?: number;
+  most?: number;
 };
-```
-
-### FieldType
-
-```ts
-type FieldType = (typeof FIELD_TYPES)[number];
 ```
 
 ### FieldsCtx
@@ -282,5 +271,7 @@ type ShownField = {
   type: FieldType;
   value: unknown;
   to?: string;
+  /** The highest rating when it is not five. */
+  outOf?: number;
 };
 ```

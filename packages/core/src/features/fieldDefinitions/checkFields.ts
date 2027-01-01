@@ -3,6 +3,7 @@ import { parseFieldValue } from "./parseValue"
 import { listFieldDefinitions } from "./queries"
 import { assertReferences } from "./references"
 import { type FieldEntity, FieldError } from "./types"
+import { assertUnique } from "./unique"
 
 type Values = Record<string, unknown>
 
@@ -14,6 +15,8 @@ export async function checkedCustomFields<T extends Values | null | undefined>(
   db: Db,
   entity: FieldEntity,
   values: T,
+  /** Public id of the record when it exists already. */
+  self?: string,
 ): Promise<T> {
   if (!values || Object.keys(values).length === 0) return values
   const definitions = new Map(
@@ -31,5 +34,6 @@ export async function checkedCustomFields<T extends Values | null | undefined>(
     if (parsed.value !== null) out[key] = parsed.value
   }
   await assertReferences(db, definitions.values(), out)
+  await assertUnique(db, entity, definitions.values(), out, self)
   return out as T
 }

@@ -3,24 +3,22 @@
 // server-only properties (pattern, per-language labels, image limits, ...).
 
 import { toSlug } from "@openmers/contract/slug"
-import { m } from "../../paraglide/messages.js"
-import { patternProblem } from "./personalizationPattern"
-import {
-  type SurchargeValues,
-  surchargeProblem,
-  toSurcharge,
-  toSurchargeRules,
-} from "./personalizationSurcharge"
+import { type SurchargeValues, toSurcharge, toSurchargeRules } from "./personalizationSurcharge"
 
-export const PERSONALIZATION_TYPES = ["text", "select", "image", "boolean"] as const
+export const PERSONALIZATION_TYPES = [
+  "text",
+  "select",
+  "image",
+  "boolean",
+  "integer",
+  "decimal",
+  "date",
+  "dateTime",
+  "email",
+  "url",
+  "color",
+] as const
 export type PersonalizationFieldType = (typeof PERSONALIZATION_TYPES)[number]
-
-export const personalizationTypeLabel: Record<PersonalizationFieldType, string> = {
-  text: m.text(),
-  select: m.a_list_of_choices(),
-  image: m.image(),
-  boolean: m.checkbox(),
-}
 
 let nextId = 0
 
@@ -40,8 +38,11 @@ export type PersonalizationFieldValues = {
   /** Text field only; kept as a string for the input element. */
   maxLength: string
   multiline: boolean
-  /** Select field only; comma-separated for the input element. */
-  options: string
+  /** Select field only, one line each. */
+  options: string[]
+  /** Numbers only; empty for no limit. */
+  min: string
+  max: string
   surcharge: SurchargeValues
   /** Original server object, so unknown properties survive a save. */
   source: unknown
@@ -52,10 +53,9 @@ export type PersonalizationValues = {
   fields: PersonalizationFieldValues[]
 }
 
-const MAX_FIELDS = 10
-const MAX_OPTIONS = 50
+export const MAX_FIELDS = 10
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
@@ -80,7 +80,9 @@ export function emptyPersonalizationField(): PersonalizationFieldValues {
     required: false,
     maxLength: "250",
     multiline: false,
-    options: "",
+    options: [""],
+    min: "",
+    max: "",
     surcharge: { kind: "none" },
     source: null,
   }
@@ -102,20 +104,21 @@ export function toPersonalizationValues(raw: unknown, lang = "en"): Personalizat
       maxLength: String(typeof field.maxLength === "number" ? field.maxLength : 250),
       multiline: field.multiline === true,
       options: Array.isArray(field.options)
-        ? field.options.filter((option): option is string => typeof option === "string").join(", ")
-        : "",
+        ? field.options.filter((option): option is string => typeof option === "string")
+        : [""],
+      min: typeof field.min === "number" ? String(field.min) : "",
+      max: typeof field.max === "number" ? String(field.max) : "",
       surcharge: toSurcharge(raw.surcharge, field.key),
       source: field,
     })),
   }
 }
 
-export function splitOptions(value: string): string[] {
-  return value
-    .split(",")
-    .map((option) => option.trim())
-    .filter((option) => option !== "")
-}
+/** The filled-in choices, each once. */
+export const cleanOptions = (options: readonly string[]): string[] => [
+  ...new Set(options.flatMap((option) => option.trim() || [])),
+]
+export const isNumber = (type: PersonalizationFieldType) => type === "integer" || type === "decimal"
 
 /** A key for every row: the stored one, else the label as `engraving_text`, with a number when taken. */
 function withKeys(fields: readonly PersonalizationFieldValues[], lang: string) {
@@ -162,9 +165,13 @@ function buildField(row: PersonalizationFieldValues, lang: string): Record<strin
   }
 
   if (row.type === "select") {
-    field.options = splitOptions(row.options)
+    field.options = cleanOptions(row.options)
   } else {
     delete field.options
+  }
+  for (const side of ["min", "max"] as const) {
+    if (isNumber(row.type) && row[side].trim() !== "") field[side] = Number(row[side])
+    else delete field[side]
   }
   if (row.type !== "image") {
     delete field.maxBytes
@@ -200,37 +207,4 @@ export function toPersonalizationPatch(
 export function personalizationChanged(value: PersonalizationValues, base: unknown): boolean {
   if (value.enabled) return true
   return base !== null && base !== undefined
-}
-
-/** Client-side mirror of the stored schema; the first problem is shown under the section. */
-export function personalizationError(value: PersonalizationValues): string | null {
-  if (!value.enabled) return null
-  if (value.fields.length === 0) return m.add_at_least_one_field()
-  if (value.fields.length > MAX_FIELDS) return m.at_most_fields_are_allowed({ max: MAX_FIELDS })
-
-  for (const [index, row] of value.fields.entries()) {
-    const position = index + 1
-    if (!row.key && !row.label.trim()) return m.field_write_a_label({ position })
-    const extra = surchargeProblem(row.surcharge, position)
-    if (extra) return extra
-
-    if (row.type === "select") {
-      const options = splitOptions(row.options)
-      if (options.length === 0) return m.field_add_at_least_one_option({ position })
-      if (options.length > MAX_OPTIONS)
-        return m.field_at_most_options({ position, max: MAX_OPTIONS })
-    }
-    if (row.type === "text") {
-      const maxLength = Number.parseInt(row.maxLength, 10)
-      if (!Number.isInteger(maxLength) || maxLength < 1 || maxLength > 1000) {
-        return m.field_max_length_must_be_between_1_and({ position })
-      }
-      const source = isRecord(row.source) ? row.source : {}
-      if (typeof source.pattern === "string") {
-        const problem = patternProblem(source.pattern)
-        if (problem) return m.field_3({ position, problem })
-      }
-    }
-  }
-  return null
 }

@@ -1,9 +1,16 @@
 import { z } from "zod"
 import { m } from "../paraglide/messages.js"
+import { formatPrice } from "./money"
 import { buildPath } from "./routes"
 
 /** A field as the shop's API answers it. */
-export type ShownField = { key: string; name: string; type: string; value?: unknown }
+export type ShownField = {
+  key: string
+  name: string
+  type: string
+  value?: unknown
+  outOf?: number
+}
 
 /** One of the shop's own fields, ready to show. `html` was cleaned when it was written. */
 export type CustomFieldModel = {
@@ -18,21 +25,35 @@ export type CustomFieldModel = {
 /** A record shown inside a page: a link to its own page, a file, or the fields of a content entry. */
 export type RecordModel =
   | { kind: "link"; name: string; href: string }
-  | { kind: "image" | "file"; name: string; url: string }
+  | { kind: "image" | "video" | "file"; name: string; url: string }
   | { kind: "entry"; name: string; fields: CustomFieldModel[] }
 
 export const shownFieldsSchema = z
-  .array(z.object({ key: z.string(), name: z.string(), type: z.string(), value: z.unknown() }))
+  .array(
+    z.object({
+      key: z.string(),
+      name: z.string(),
+      type: z.string(),
+      value: z.unknown(),
+      outOf: z.number().optional(),
+    }),
+  )
   .catch([])
 
 const KINDS: Record<string, CustomFieldModel["kind"]> = {
   richText: "html",
   url: "link",
+  email: "link",
   color: "color",
   reference: "records",
+  link: "records",
 }
 
-function textOf(type: string, value: unknown, lang: string, timeZone?: string): string {
+function textOf(
+  { type, outOf = 5 }: ShownField,
+  value: unknown,
+  { lang, timeZone }: FieldContext,
+): string {
   const number = (amount: unknown) =>
     new Intl.NumberFormat(lang, { maximumFractionDigits: 6 }).format(Number(amount))
   switch (type) {
@@ -42,13 +63,24 @@ function textOf(type: string, value: unknown, lang: string, timeZone?: string): 
     case "decimal":
       return number(value)
     case "rating":
-      return `${number(value)} / 5`
+      return `${number(value)} / ${outOf}`
     case "weight":
     case "dimension":
-    case "volume": {
+    case "volume":
+    case "measurement": {
       const { value: amount, unit } = value as { value: number; unit: string }
       return `${number(amount)} ${unit}`
     }
+    case "money": {
+      const { amount, currency } = value as { amount: number; currency: string }
+      return formatPrice(amount, currency, lang)
+    }
+    case "language":
+      return new Intl.DisplayNames([lang], { type: "language" }).of(String(value)) ?? String(value)
+    case "email":
+      return `mailto:${value}`
+    case "json":
+      return JSON.stringify(value, null, 2)
     case "date":
       return new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(
         new Date(`${value}T00:00:00Z`),
@@ -77,6 +109,12 @@ const recordSchema = z.discriminatedUnion("kind", [
     name: z.string(),
     slug: z.string(),
   }),
+  z.object({
+    kind: z.literal("variant"),
+    name: z.string(),
+    slug: z.string(),
+    sku: z.string(),
+  }),
   z.object({ kind: z.literal("file"), name: z.string(), url: z.string(), mime: z.string() }),
   z.object({ kind: z.literal("entry"), name: z.string(), fields: z.unknown() }),
 ])
@@ -91,29 +129,35 @@ function toRecord(raw: unknown, context: FieldContext): RecordModel[] {
     return [{ kind: "entry", name, fields: toCustomFields(data.fields, context) }]
   }
   if (data.kind === "file") {
-    return [{ kind: data.mime.startsWith("image/") ? "image" : "file", name, url: data.url }]
+    const kind = (["image", "video"] as const).find((type) => data.mime.startsWith(`${type}/`))
+    return [{ kind: kind ?? "file", name, url: data.url }]
   }
-  const href = buildPath(
-    { lang: context.lang, section: SECTIONS[data.kind], slug: data.slug },
-    context.defaultLang,
-  )
+  const section = data.kind === "variant" ? "products" : SECTIONS[data.kind]
+  const href = buildPath({ lang: context.lang, section, slug: data.slug }, context.defaultLang)
   return [{ kind: "link", name, href }]
+}
+
+/** A link with words of its own is shown like a record that leads somewhere. */
+function toLink(raw: unknown): RecordModel[] {
+  const { data } = z.object({ text: z.string().catch(""), url: z.string() }).safeParse(raw)
+  return data ? [{ kind: "link", name: data.text || data.url, href: data.url }] : []
 }
 
 /** `fields` of a shop answer → what the page shows; an older answer without them is an empty list. */
 export function toCustomFields(raw: unknown, context: FieldContext): CustomFieldModel[] {
-  return shownFieldsSchema.parse(raw).map(({ key, name, type, value }) => {
+  return shownFieldsSchema.parse(raw).map((field) => {
+    const { key, name, type, value } = field
     const list = Array.isArray(value) ? value : [value]
     const kind = KINDS[type] ?? "text"
     return {
       key,
       name,
       kind,
-      values:
+      values: kind === "records" ? [] : list.map((one) => textOf(field, one, context)),
+      records:
         kind === "records"
-          ? []
-          : list.map((one) => textOf(type, one, context.lang, context.timeZone)),
-      records: kind === "records" ? list.flatMap((one) => toRecord(one, context)) : [],
+          ? list.flatMap((one) => (type === "link" ? toLink(one) : toRecord(one, context)))
+          : [],
     }
   })
 }

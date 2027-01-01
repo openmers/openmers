@@ -1,20 +1,24 @@
+import { MEASURES, REFERENCE_TARGETS } from "@openmers/contract/fieldKinds"
 import { contentTypes } from "@openmers/db"
 import { inArray } from "drizzle-orm"
+import { personalizationPatternProblem } from "../../lib/textPattern"
 import {
   FIELD_ENTITIES,
   FieldError,
   type FieldRules,
   type FieldsCtx,
   type FieldType,
-  REFERENCE_TARGETS,
   SHOP_ENTITIES,
 } from "./types"
 
 const WITHOUT_LIMITS: ReadonlySet<FieldType> = new Set([
   "boolean",
-  "date",
-  "dateTime",
   "url",
+  "link",
+  "email",
+  "money",
+  "language",
+  "json",
   "color",
   "reference",
 ])
@@ -32,8 +36,50 @@ export function fieldKeyOf(name: string): string {
   return key || "field"
 }
 
-export function checkedRules(type: FieldType, rules: FieldRules = {}): FieldRules {
-  const { min, max, to } = rules
+const refuse = (message: string): never => {
+  throw new FieldError("FIELD_INVALID", message)
+}
+
+/** The rules only some types have; a rule the type does not know is refused. */
+function ownRules(type: FieldType, rules: FieldRules): FieldRules {
+  const { measure, files, pattern, precision } = rules
+  if ((type === "measurement") !== (measure !== undefined && measure in MEASURES)) {
+    refuse("a measurement, and only a measurement, names what it measures")
+  }
+  if (files && rules.to !== "file") refuse("only a file can be limited to images or videos")
+  if (pattern) {
+    if (type !== "text" && type !== "id") refuse("only a single line text can have a pattern")
+    const problem = personalizationPatternProblem(pattern)
+    if (problem) refuse(problem)
+  }
+  if (precision !== undefined && type !== "decimal") refuse("only a decimal has a precision")
+  const domains = (rules.domains ?? []).map((site) =>
+    site
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/\/.*$/, ""),
+  )
+  if (domains.length > 0 && type !== "url" && type !== "link") {
+    refuse("only a web address can be limited to sites")
+  }
+  return {
+    ...(measure ? { measure } : {}),
+    ...(files ? { files } : {}),
+    ...(pattern ? { pattern } : {}),
+    ...(precision === undefined ? {} : { precision }),
+    ...(domains.length > 0 ? { domains: [...new Set(domains)] } : {}),
+  }
+}
+
+export function checkedRules(type: FieldType, rules: FieldRules = {}, list = false): FieldRules {
+  const { min, max, to, fewest, most } = rules
+  if (!list && (fewest !== undefined || most !== undefined)) {
+    refuse("only a list has a number of entries")
+  }
+  if (fewest !== undefined && most !== undefined && fewest > most) {
+    refuse("the smallest number of entries is above the largest one")
+  }
   if ((type === "reference") !== (to !== undefined)) {
     throw new FieldError(
       "FIELD_INVALID",
@@ -55,6 +101,9 @@ export function checkedRules(type: FieldType, rules: FieldRules = {}): FieldRule
     ...(max === undefined ? {} : { max }),
     ...(choices.length > 0 ? { choices } : {}),
     ...(to === undefined ? {} : { to }),
+    ...(fewest === undefined ? {} : { fewest }),
+    ...(most === undefined ? {} : { most }),
+    ...ownRules(type, rules),
   }
 }
 

@@ -1,3 +1,4 @@
+import type { FieldType, Measure } from "@openmers/contract/fieldKinds"
 import type { Ctx } from "../../ctx/types"
 import { DomainError, registerDomainStatus } from "../../errors"
 import { BLOG, CATALOG_LISTINGS, PAGES } from "../cache"
@@ -27,43 +28,34 @@ export const SHOP_ENTITIES: Partial<Record<(typeof FIELD_ENTITIES)[number], stri
   post: BLOG,
 }
 
-export const FIELD_TYPES = [
-  "text",
-  "multiline",
-  "richText",
-  "integer",
-  "decimal",
-  "boolean",
-  "date",
-  "dateTime",
-  "url",
-  "color",
-  "weight",
-  "dimension",
-  "volume",
-  "rating",
-  "reference",
-] as const
-export type FieldType = (typeof FIELD_TYPES)[number]
-
-/** Units a measured value may be given in; it is stored and shown as entered. */
-export const FIELD_UNITS = {
-  weight: ["g", "kg", "oz", "lb"],
-  dimension: ["mm", "cm", "m", "in", "ft"],
-  volume: ["ml", "l", "fl oz", "gal"],
-} as const
+export type { FieldType }
 
 /** Types whose value is written text, so it can differ per language. */
 export const TRANSLATED_TYPES: ReadonlySet<FieldType> = new Set(["text", "multiline", "richText"])
 
-/** What a reference can point at, besides an entry of a content type (its `cty_` id). */
-export const REFERENCE_TARGETS = ["product", "collection", "page", "post", "file"] as const
-
 /**
- * `min`/`max`: the value of a number, the length of a text. `choices`: the only texts allowed.
+ * `min`/`max`: the value of a number, the length of a text, a date in epoch milliseconds. `choices`: the only texts allowed.
  * `to`: what a reference points at; its value is the public id.
  */
-export type FieldRules = { min?: number; max?: number; choices?: string[]; to?: string }
+export type FieldRules = {
+  min?: number
+  max?: number
+  choices?: string[]
+  to?: string
+  /** What a `measurement` measures. */
+  measure?: Measure
+  /** The only files a file field takes. */
+  files?: "image" | "video"
+  /** A regular expression the whole text has to match. */
+  pattern?: string
+  /** Most decimals of a `decimal`. */
+  precision?: number
+  /** The only sites a web address may lead to. */
+  domains?: string[]
+  /** How many entries a list has to have, and may have. */
+  fewest?: number
+  most?: number
+}
 
 export type FieldDefinition = {
   id: string

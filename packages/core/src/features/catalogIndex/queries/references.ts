@@ -1,3 +1,4 @@
+import { mixedTarget } from "@openmers/contract/fieldKinds"
 import { type SQL, sql } from "drizzle-orm"
 import { parseJsonOr } from "../../../lib/json"
 import { listFieldDefinitions } from "../../fieldDefinitions/queries"
@@ -9,6 +10,7 @@ import type { CatalogIndexCtx } from "./shared"
 /** A record a custom field points at, ready to link to or to show in place. */
 export type ShownReference =
   | { kind: "product" | "collection" | "page" | "post"; name: string; slug: string }
+  | { kind: "variant"; name: string; slug: string; sku: string }
   | { kind: "file"; name: string; url: string; mime: string }
   | { kind: "entry"; name: string; fields: ShownField[] }
 
@@ -70,21 +72,39 @@ async function load(
     // a later row is in the page's own language and wins
     return new Map(rows.map(({ id, name, slug }) => [id, { kind: to, name, slug }]))
   }
+  if (to === "variant") {
+    const rows = await db.all<{ id: string; name: string; slug: string; sku: string }>(
+      sql`SELECT x.public_id AS id, x.sku AS sku, json_extract(v.data, '$.name') AS name, v.slug AS slug
+        FROM product_variants x JOIN product_view v ON v.product_id = x.product_id
+          AND v.channel_id = ${ctx.channel.id} AND v.lang = ${ctx.lang}
+        WHERE x.deleted_at IS NULL AND x.public_id IN (${ids})`,
+    )
+    return new Map(rows.map(({ id, ...row }) => [id, { kind: "variant", ...row }]))
+  }
   const [definitions, rows] = await Promise.all([
-    listFieldDefinitions(db, [to as FieldEntity]),
-    db.all<{ id: string; name: string; fields: string | null }>(
-      sql`SELECT public_id AS id, name, custom_fields AS fields FROM content_entries
-        WHERE status = 'active' AND public_id IN (${ids})`,
+    // entries of any kind may come from a mixed field
+    listFieldDefinitions(db, to === "entry" ? undefined : [to as FieldEntity]),
+    db.all<{ id: string; type: string; name: string; fields: string | null }>(
+      sql`SELECT e.public_id AS id, t.public_id AS type, e.name AS name, e.custom_fields AS fields
+        FROM content_entries e JOIN content_types t ON t.id = e.type_id
+        WHERE e.status = 'active' AND e.public_id IN (${ids})`,
     ),
   ])
-  const lists = rows.map(({ fields }) =>
-    shownFields(definitions, parseJsonOr(fields ?? "{}", {}), ctx.lang, ctx.channel.defaultLang),
+  const lists = rows.map(({ type, fields }) =>
+    shownFields(
+      definitions.filter(({ entity }) => entity === type),
+      parseJsonOr(fields ?? "{}", {}),
+      ctx.lang,
+      ctx.channel.defaultLang,
+    ),
   )
   const resolved = await resolveReferences(ctx, lists, now, depth + 1)
   return new Map(
     rows.map(({ id, name }, i) => [id, { kind: "entry", name, fields: resolved[i] ?? [] }]),
   )
 }
+
+const kindOf = (to: string | undefined, id: string) => (to === "mixed" ? mixedTarget(id) : to)
 
 /** Entries inside entries are followed this far, so two that point at each other end. */
 const MAX_DEPTH = 2
@@ -102,9 +122,10 @@ export async function resolveReferences(
   const wanted = new Map<string, Set<string>>()
   for (const { type, to, value } of lists.flat()) {
     if (type !== "reference" || !to || depth > MAX_DEPTH) continue
-    const ids = wanted.get(to) ?? new Set()
-    for (const id of referenceIds(value)) ids.add(id)
-    wanted.set(to, ids)
+    for (const id of referenceIds(value)) {
+      const kind = kindOf(to, id)
+      if (kind) wanted.set(kind, (wanted.get(kind) ?? new Set()).add(id))
+    }
   }
   const found = new Map(
     await Promise.all(
@@ -116,7 +137,9 @@ export async function resolveReferences(
   return lists.map((fields) =>
     fields.flatMap(({ to, ...field }) => {
       if (field.type !== "reference") return [field]
-      const records = referenceIds(field.value).flatMap((id) => found.get(to ?? "")?.get(id) ?? [])
+      const records = referenceIds(field.value).flatMap(
+        (id) => found.get(kindOf(to, id) ?? "")?.get(id) ?? [],
+      )
       return records.length > 0 ? [{ ...field, value: records }] : []
     }),
   )

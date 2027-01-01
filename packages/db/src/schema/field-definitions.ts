@@ -18,7 +18,19 @@ export const fieldDefinitions = sqliteTable(
     // the value is kept per language
     translated: integer("translated", { mode: "boolean" }).notNull().default(false),
     rules: text("rules", { mode: "json" })
-      .$type<{ min?: number; max?: number; choices?: string[]; to?: string }>()
+      .$type<{
+        min?: number
+        max?: number
+        choices?: string[]
+        to?: string
+        measure?: string
+        files?: "image" | "video"
+        pattern?: string
+        precision?: number
+        domains?: string[]
+        fewest?: number
+        most?: number
+      }>()
       .notNull(),
     // shown in the shop, under `labels[lang]` when there is one
     public: integer("public", { mode: "boolean" }).notNull().default(false),

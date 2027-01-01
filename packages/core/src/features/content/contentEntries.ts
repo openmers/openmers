@@ -122,7 +122,7 @@ export async function updateContentEntry(
     handle: patch.handle ? contentHandle(patch.handle) : current.handle,
     status: patch.status ?? current.status,
     customFields: patch.customFields
-      ? await checkedCustomFields(db, current.typeId as `cty_${string}`, patch.customFields)
+      ? await checkedCustomFields(db, current.typeId as `cty_${string}`, patch.customFields, id)
       : current.customFields,
   }
   if (current.version !== version) throw new ContentError("CONTENT_CONFLICT", "entry was changed")

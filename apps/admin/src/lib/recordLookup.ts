@@ -14,6 +14,7 @@ export type RecordType =
   | "customer group"
   | "country"
   | "company"
+  | "order"
   // an entry of this content type
   | `cty_${string}`
 /** `image` is missing for kinds that have no picture, null for a record without one. */
@@ -71,6 +72,12 @@ export async function searchRecords(type: RecordType, text: string): Promise<Nam
       name: customerName(row),
     }))
   }
+  if (type === "order") {
+    return (await rpc.admin.orders.list(input)).items.map((row) => ({
+      id: row.id,
+      name: row.number,
+    }))
+  }
   if (type === "company") {
     return (await rpc.admin.companies.list(input)).items.map((row) => ({
       id: row.id,
@@ -108,6 +115,7 @@ async function recordName(
   if (type === "customer") {
     return customerName((await rpc.admin.customers.get({ id: publicId })).customer)
   }
+  if (type === "order") return (await rpc.admin.orders.get({ id: publicId })).order.number
   if (isContentType(type)) {
     return (await rpc.admin.contentEntries.get({ id: publicId })).item.name
   }

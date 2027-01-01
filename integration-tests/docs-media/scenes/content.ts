@@ -64,7 +64,7 @@ export const content: Scene[] = [
         1000,
       )
       await cam.still()
-      await cam.click(link("new_field"))
+      await cam.click(button("new_field"))
       await cam.type(id("field-name"), say("Water temperature", "Su sıcaklığı"))
       await cam.still(id("field-name"))
       await cam.click(button("save"), 1500)

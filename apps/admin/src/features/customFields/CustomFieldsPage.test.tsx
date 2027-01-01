@@ -31,6 +31,7 @@ function open(permissions = ["settings:read", "settings:write"], path = "/produc
         field("fld_3", "Size chart", { entity: "variant", type: "url", public: false }),
       ],
     }),
+    "admin.contentTypes.list": () => ({ items: [] }),
     "admin.fieldDefinitions.create": () => ({ item: field("fld_4", "Fabric") }),
     "admin.fieldDefinitions.update": () => ({ item: field("fld_1", "Material") }),
     "admin.fieldDefinitions.order": () => ({ items: [] }),
@@ -51,13 +52,19 @@ describe("Custom fields settings", () => {
     expect(screen.getByText(/In the shop: Hidden/)).toBeInTheDocument()
   })
 
-  it("creates a field with allowed values", async () => {
+  it("creates a choice list in a form from below the page", async () => {
     const api = open()
     const user = userEvent.setup()
-    await user.click(await screen.findByRole("link", { name: "New field" }))
-    await user.type(await screen.findByLabelText("Name"), "Fabric")
-    await user.type(screen.getByLabelText("Allowed values, one per line"), "Cotton\nLinen")
-    await user.click(screen.getByRole("button", { name: "Save" }))
+    await user.click(await screen.findByRole("button", { name: "New field" }))
+    const save = screen.getByRole("button", { name: "Save" })
+    await user.type(screen.getByLabelText("Name"), "Fabric")
+    await user.click(screen.getByRole("combobox", { name: /^Type/ }))
+    await user.type(screen.getByRole("combobox", { name: "Search types" }), "choice{Enter}")
+    // a list of choices without a choice is not one
+    expect(save).toBeDisabled()
+    await user.click(screen.getByLabelText("Choice 1"))
+    await user.paste("Cotton\nLinen")
+    await user.click(save)
     await waitFor(() =>
       expect(api.callsTo("admin.fieldDefinitions.create")[0]?.input).toMatchObject({
         entity: "product",
@@ -67,7 +74,35 @@ describe("Custom fields settings", () => {
         rules: { choices: ["Cotton", "Linen"] },
       }),
     )
-    expect(await screen.findByRole("link", { name: "New field" })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+  })
+
+  it("takes a list of a measurement, and a customer never reaches the shop", async () => {
+    const api = open()
+    const user = userEvent.setup()
+    const create = async (name: string, type: string, more?: () => Promise<void>) => {
+      await user.click(await screen.findByRole("button", { name: "New field" }))
+      await user.type(screen.getByLabelText("Name"), name)
+      await user.click(screen.getByRole("combobox", { name: /^Type/ }))
+      await user.type(screen.getByRole("combobox", { name: "Search types" }), `${type}{Enter}`)
+      await more?.()
+      await user.click(screen.getByRole("button", { name: "Save" }))
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    }
+    await create("Heat", "temperature", async () => {
+      await user.click(screen.getByRole("button", { name: "One value or a list" }))
+      await user.click(await screen.findByRole("menuitemradio", { name: "List of values" }))
+      await user.type(screen.getByLabelText("Most entries"), "3")
+      await user.type(screen.getByLabelText("Lowest value"), "-20")
+    })
+    await create("Maker", "customer", async () => {
+      expect(screen.queryByLabelText("Show in the shop")).not.toBeInTheDocument()
+    })
+    const inputs = api.callsTo("admin.fieldDefinitions.create").map(({ input }) => input)
+    expect(inputs).toMatchObject([
+      { type: "measurement", list: true, rules: { measure: "temperature", min: -20, most: 3 } },
+      { type: "reference", public: false, rules: { to: "customer" } },
+    ])
   })
 
   it("moves a field and asks before deleting", async () => {
@@ -94,7 +129,7 @@ describe("Custom fields settings", () => {
   it("only shows them without the write permission", async () => {
     open(["settings:read"])
     expect(await screen.findByText("Material")).toBeInTheDocument()
-    expect(screen.queryByRole("link", { name: "New field" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "New field" })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole("link", { name: "Material" }))
     expect(await screen.findByLabelText("Name")).toBeDisabled()
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()

@@ -2,6 +2,7 @@ import { products, productTranslations, productVariants } from "@openmers/db"
 import { and, asc, eq, isNull } from "drizzle-orm"
 import type { AtomicStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
+import { copiedFields } from "../../fieldDefinitions"
 import { insertWithPublicId, newPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
 import { enqueueStatement } from "../../outbox"
 import { backorderStockStatement } from "../variants/backorderStock"
@@ -55,6 +56,8 @@ export async function duplicateProduct(
       .orderBy(asc(productVariants.id))
   ).sort((a, b) => Number(a.baseVariantId !== null) - Number(b.baseVariantId !== null))
 
+  const customFields = await copiedFields(db, "product", source.customFields)
+
   const slugs = new Set<string>()
   const translations: (typeof sourceTranslations)[number][] = []
   for (const row of sourceTranslations) {
@@ -67,7 +70,8 @@ export async function duplicateProduct(
   const skus = new Set<string>()
   const variants: { row: (typeof sourceVariants)[number]; sku: string }[] = []
   for (const row of sourceVariants) {
-    variants.push({ row, sku: await copySku(db, row.sku, skus) })
+    const own = await copiedFields(db, "variant", row.customFields)
+    variants.push({ row: { ...row, customFields: own }, sku: await copySku(db, row.sku, skus) })
   }
 
   const build = (publicId: string): AtomicStatement[] => {
@@ -88,7 +92,7 @@ export async function duplicateProduct(
           tags: source.tags,
           personalization: source.personalization,
           withdrawalExemptKind: source.withdrawalExemptKind,
-          customFields: source.customFields,
+          customFields,
           metadata: source.metadata,
           privateMetadata: source.privateMetadata,
           version: 0,

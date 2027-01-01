@@ -1,7 +1,7 @@
 import { fieldDefinitions } from "@openmers/db"
 import { asc, inArray } from "drizzle-orm"
 import type { Db } from "../../platform"
-import type { FieldDefinition, FieldEntity, FieldType } from "./types"
+import type { FieldDefinition, FieldEntity, FieldRules, FieldType } from "./types"
 
 export const fieldView = (row: typeof fieldDefinitions.$inferSelect): FieldDefinition => ({
   id: row.publicId,
@@ -12,7 +12,7 @@ export const fieldView = (row: typeof fieldDefinitions.$inferSelect): FieldDefin
   type: row.type as FieldType,
   list: row.list,
   translated: row.translated,
-  rules: row.rules,
+  rules: row.rules as FieldRules,
   public: row.public,
   labels: row.labels,
 })

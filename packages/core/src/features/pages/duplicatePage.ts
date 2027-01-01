@@ -2,6 +2,7 @@ import { pages, pageTranslations } from "@openmers/db"
 import { and, eq, isNull, sql } from "drizzle-orm"
 import { type AtomicStatement, guardedInsertStatement } from "../../platform"
 import { auditStatement } from "../audit"
+import { copiedFields } from "../fieldDefinitions"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../ids"
 import { generateSlug } from "./slug"
 import { mapPageWriteError, pageIdByPublicId, purgePages } from "./statements"
@@ -26,6 +27,7 @@ export async function duplicatePage(
       .limit(1)
   )[0]
   if (!source) throw new PageError("NOT_FOUND", "page not found")
+  const customFields = await copiedFields(p.db, "page", source.customFields)
 
   const sourceTranslations = await p.db
     .select()
@@ -48,7 +50,7 @@ export async function duplicatePage(
           status: "draft",
           publishedAt: null,
           robots: source.robots,
-          customFields: source.customFields,
+          customFields,
           version: 0,
           createdAt: ctx.now,
           updatedAt: ctx.now,

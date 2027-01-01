@@ -30,6 +30,22 @@ describe("toPersonalization", () => {
     ])
   })
 
+  it("asks a number or a date with the browser's own field", () => {
+    const fields = [
+      { key: "count", type: "integer", min: 1 },
+      { key: "day", type: "date" },
+      { key: "ink", type: "color" },
+      { key: "ink2", type: "color", required: true },
+    ]
+    expect(toPersonalization({ enabled: true, fields }, "en", "USD")?.fields).toMatchObject([
+      { type: "typed", input: { type: "number", min: 1, step: 1 } },
+      { type: "typed", input: { type: "date" } },
+      // an optional one has to be able to stay empty
+      { type: "typed", input: { type: "text" } },
+      { type: "typed", input: { type: "color" } },
+    ])
+  })
+
   it("returns null for a disabled, missing or malformed definition", () => {
     expect(toPersonalization({ enabled: false }, "en", "USD")).toBeNull()
     expect(toPersonalization(null, "en", "USD")).toBeNull()

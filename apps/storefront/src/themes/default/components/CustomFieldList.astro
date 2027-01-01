@@ -47,6 +47,14 @@ const { fields, class: className } = Astro.props
                 loading="lazy"
                 class="max-h-64 self-start rounded-md object-contain"
               />
+            ) : record.kind === "video" ? (
+              <video
+                src={record.url}
+                aria-label={field.name}
+                controls
+                preload="metadata"
+                class="max-h-64 self-start rounded-md"
+              />
             ) : (
               <a href={record.kind === "link" ? record.href : record.url} class="underline">
                 {record.name}

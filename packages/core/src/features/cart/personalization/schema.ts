@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { personalizationPatternProblem } from "./pattern"
+import { personalizationPatternProblem } from "../../../lib/textPattern"
 
 // 05-sepet §1.1: closed schema (no arbitrary code), at most 10 fields. `label`/`options` are
 // translatable text; validation only looks at option values.
@@ -42,6 +42,19 @@ const booleanField = z.object({
   customizesGoods: z.boolean().default(false),
 })
 
+/** One typed answer; it is kept as the text the browser's own field sends. */
+const limits = { min: z.number().optional(), max: z.number().optional() }
+const goods = { customizesGoods: z.boolean().default(true) }
+const typedFields = [
+  z.object({ ...base, type: z.literal("integer"), ...limits, ...goods }),
+  z.object({ ...base, type: z.literal("decimal"), ...limits, ...goods }),
+  z.object({ ...base, type: z.literal("date"), ...goods }),
+  z.object({ ...base, type: z.literal("dateTime"), ...goods }),
+  z.object({ ...base, type: z.literal("email"), ...goods }),
+  z.object({ ...base, type: z.literal("url"), ...goods }),
+  z.object({ ...base, type: z.literal("color"), ...goods }),
+] as const
+
 const money = z.number().int().nonnegative()
 const currency = z.string().regex(/^[A-Z]{3}$/)
 
@@ -57,6 +70,7 @@ export const personalizationField = z.discriminatedUnion("type", [
   selectField,
   imageField,
   booleanField,
+  ...typedFields,
 ])
 
 export const personalizationDefinition = z.union([

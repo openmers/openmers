@@ -1,3 +1,4 @@
+import { type Measure, PRIVATE_TARGETS } from "@openmers/contract/fieldKinds"
 import { fieldDefinitions } from "@openmers/db"
 import { and, eq, sql } from "drizzle-orm"
 import type { AtomicStatement } from "../../platform"
@@ -21,6 +22,7 @@ import {
 } from "./types"
 
 export const MAX_FIELDS_PER_ENTITY = 100
+const ONE_ONLY: ReadonlySet<FieldType> = new Set(["id", "json"])
 
 function audit(
   ctx: FieldsCtx,
@@ -44,6 +46,10 @@ function audit(
     now,
   )
 }
+
+/** A field that points at a customer, an order or a company is for the team, whatever was asked. */
+const isShown = (entity: string, { to = "" }: { to?: string }, wanted: boolean) =>
+  wanted && hasPage(entity) && !PRIVATE_TARGETS.has(to)
 
 /** Product pages are built ahead, so a change of what they show rebuilds them. */
 const rebuild = (ctx: FieldsCtx, entity: string, shown: boolean) =>
@@ -77,7 +83,8 @@ export async function createFieldDefinition(
   if (translated && (!TRANSLATED_TYPES.has(type) || input.rules?.choices?.length)) {
     throw new FieldError("FIELD_INVALID", "only a free text can differ per language")
   }
-  const rules = checkedRules(type, input.rules)
+  if (list && ONE_ONLY.has(type)) throw new FieldError("FIELD_INVALID", "this type takes one value")
+  const rules = checkedRules(type, input.rules, list)
   await assertTypes(ctx, [entity, ...(rules.to ? [rules.to] : [])])
   const existing = await listFieldDefinitions(ctx.platform.db, [entity])
   if (existing.length >= MAX_FIELDS_PER_ENTITY) {
@@ -103,7 +110,7 @@ export async function createFieldDefinition(
     list,
     translated,
     rules,
-    public: hasPage(entity) && (input.public ?? false),
+    public: isShown(entity, rules, input.public ?? false),
     labels: cleanLabels(input.labels),
   }
   const id = await insertWithPublicId(
@@ -139,9 +146,14 @@ export async function updateFieldDefinition(
     description:
       patch.description === undefined ? current.description : patch.description?.trim() || null,
     rules: patch.rules
-      ? checkedRules(current.type as FieldType, { ...patch.rules, to: current.rules.to })
+      ? checkedRules(
+          current.type as FieldType,
+          // what it points at, or measures, is part of its type
+          { ...patch.rules, to: current.rules.to, measure: current.rules.measure as Measure },
+          current.list,
+        )
       : current.rules,
-    public: hasPage(current.entity) && (patch.public ?? current.public),
+    public: isShown(current.entity, current.rules, patch.public ?? current.public),
     labels: patch.labels ? cleanLabels(patch.labels) : current.labels,
   }
   if (current.translated && next.rules.choices) {

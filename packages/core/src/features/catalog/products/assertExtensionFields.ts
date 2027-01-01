@@ -37,8 +37,11 @@ export async function withCheckedFields<T extends ExtensionFields>(
   db: Db,
   entity: FieldEntity,
   input: T,
+  /** Public id of the record when it exists already. */
+  self?: string,
 ): Promise<T> {
   assertExtensionFields(input)
   if (!input.customFields) return input
-  return { ...input, customFields: await checkedCustomFields(db, entity, input.customFields) }
+  const customFields = await checkedCustomFields(db, entity, input.customFields, self)
+  return { ...input, customFields }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { personalizationPatternProblem } from "./pattern"
+import { personalizationPatternProblem } from "../../../lib/textPattern"
 import { effectiveDefinition, personalizationField } from "./schema"
 
 const accepted = [

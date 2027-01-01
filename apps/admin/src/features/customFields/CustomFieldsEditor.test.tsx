@@ -75,4 +75,29 @@ describe("CustomFieldsEditor", () => {
     await user.click(await screen.findByRole("option", { name: "Wool" }))
     expect(value()).toEqual({ fabric: "Wool" })
   })
+
+  it("edits money, a link and JSON", async () => {
+    const value = setup([
+      field("deposit", "money"),
+      field("guide", "link"),
+      field("data", "json"),
+      field("heat", "measurement", { rules: { measure: "temperature" } }),
+    ])
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText("deposit"), "12.50")
+    await user.type(screen.getByLabelText("guide"), "https://a.example")
+    await user.type(screen.getByLabelText("Text of guide"), "Guide")
+    await user.type(screen.getByLabelText("heat"), "-4")
+    const json = screen.getByLabelText("data")
+    await user.type(json, '{{"a":')
+    expect(screen.getByText(/not valid JSON/)).toBeInTheDocument()
+    await user.type(json, "1}")
+    expect(screen.queryByText(/not valid JSON/)).not.toBeInTheDocument()
+    expect(value()).toEqual({
+      deposit: { amount: 1250, currency: "USD" },
+      guide: { text: "Guide", url: "https://a.example" },
+      data: { a: 1 },
+      heat: { value: -4, unit: "°C" },
+    })
+  })
 })

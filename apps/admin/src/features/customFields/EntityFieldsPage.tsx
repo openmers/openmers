@@ -28,6 +28,7 @@ function EntityFields({ entity }: { entity: RecordEntity }) {
     <SettingsPage title={entityLabel[entity]} hint={m.add_your_own_details_to_records_such_as()}>
       <FieldDefinitionsSection
         entity={entity}
+        name={entityLabel[entity]}
         linkTo={(field) => ({
           to: "/settings/custom-fields/$entity/$field",
           params: { entity, field },

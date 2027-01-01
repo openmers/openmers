@@ -7,6 +7,7 @@ import { parseFieldValue } from "./parseValue"
 import { listFieldDefinitions } from "./queries"
 import { assertReferences } from "./references"
 import { FieldError, type FieldsCtx, type RecordFieldEntity, SHOP_ENTITIES } from "./types"
+import { assertUnique } from "./unique"
 
 type Values = Record<string, unknown>
 
@@ -61,6 +62,7 @@ export async function setRecordFields(
     if (parsed.value !== null) filled[key] = parsed.value
   }
   await assertReferences(platform.db, definitions.values(), filled)
+  await assertUnique(platform.db, entity, definitions.values(), filled, id)
   // removed first, so the patch replaces a value instead of merging into it
   const result = await platform.atomic([
     sqlStatement(sql`UPDATE ${sql.identifier(TABLES[entity])}

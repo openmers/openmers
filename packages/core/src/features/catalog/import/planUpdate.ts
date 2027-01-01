@@ -221,7 +221,7 @@ async function changedTaxCategory(
 export async function planUpdate(ctx: CatalogCtx, row: LoadedProduct, entry: CreateProductInput) {
   const patch = patchOf(entry)
   // Same refusal as the write, so the preview reports it too.
-  Object.assign(patch, await withCheckedFields(ctx.platform.db, "product", patch))
+  Object.assign(patch, await withCheckedFields(ctx.platform.db, "product", patch, row.publicId))
   const stored = await loadTranslations(ctx, row.id)
   const translations = (await resolveUpdateTranslations(
     ctx.platform.db,

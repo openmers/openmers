@@ -1,159 +1,19 @@
-import {
-  Button,
-  Checkbox,
-  Hint,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-  Text,
-} from "@openmers/ui"
-import { Plus, Trash2 } from "@openmers/ui/icons"
+import { Alert, Button, Hint, Label, Switch, Text } from "@openmers/ui"
+import { Plus } from "@openmers/ui/icons"
+import { useState } from "react"
+import { FormSheet } from "../../components/FormSheet"
+import { RemoveButton } from "../../components/RemoveButton"
 import { m } from "../../paraglide/messages.js"
+import { PersonalizationFieldForm, personalizationLook } from "./PersonalizationFieldForm"
 import {
   emptyPersonalizationField,
-  PERSONALIZATION_TYPES,
-  type PersonalizationFieldType,
+  MAX_FIELDS,
   type PersonalizationFieldValues,
   type PersonalizationValues,
-  personalizationTypeLabel,
 } from "./personalizationForm"
-import { SurchargeField } from "./SurchargeField"
+import { rowProblem } from "./personalizationProblem"
 
-function TypeSelect({
-  id,
-  value,
-  onChange,
-}: {
-  id: string
-  value: PersonalizationFieldType
-  onChange: (value: PersonalizationFieldType) => void
-}) {
-  return (
-    <Select value={value} onValueChange={(next) => onChange(next as PersonalizationFieldType)}>
-      <SelectTrigger id={id} aria-labelledby={`${id}-label`}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {PERSONALIZATION_TYPES.map((type) => (
-          <SelectItem key={type} value={type}>
-            {personalizationTypeLabel[type]}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
-}
-
-function FieldRow({
-  index,
-  field,
-  currencies,
-  onChange,
-  onRemove,
-}: {
-  index: number
-  currencies: readonly string[]
-  field: PersonalizationFieldValues
-  onChange: (field: PersonalizationFieldValues) => void
-  onRemove: () => void
-}) {
-  const id = `personalization-${index}`
-  const update = (patch: Partial<PersonalizationFieldValues>) => onChange({ ...field, ...patch })
-
-  return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border p-3">
-      <div className="flex items-center justify-between gap-2">
-        <Text size="small" weight="plus">
-          {m.field_2({ index: index + 1 })}
-        </Text>
-        <Button type="button" variant="transparent" size="small" onClick={onRemove}>
-          <Trash2 aria-hidden />
-          {m.remove_field()}
-        </Button>
-      </div>
-      <div className="grid gap-3 md:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <Label id={`${id}-label-label`} htmlFor={`${id}-label`}>
-            {m.label()}
-          </Label>
-          <Input
-            id={`${id}-label`}
-            maxLength={200}
-            value={field.label}
-            placeholder={m.engraving_text()}
-            onChange={(event) => update({ label: event.target.value })}
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label id={`${id}-type-label`} htmlFor={`${id}-type`}>
-            {m.type()}
-          </Label>
-          <TypeSelect id={`${id}-type`} value={field.type} onChange={(type) => update({ type })} />
-        </div>
-        <div className="flex items-end gap-2 pb-1">
-          <Checkbox
-            id={`${id}-required`}
-            checked={field.required}
-            onCheckedChange={(required) => update({ required })}
-          />
-          <Label htmlFor={`${id}-required`}>{m.required()}</Label>
-        </div>
-      </div>
-      {field.type === "text" ? (
-        <div className="grid gap-3 md:grid-cols-2">
-          <div className="flex flex-col gap-1">
-            <Label id={`${id}-maxLength-label`} htmlFor={`${id}-maxLength`}>
-              {m.max_length()}
-            </Label>
-            <Input
-              id={`${id}-maxLength`}
-              type="number"
-              min={1}
-              max={1000}
-              value={field.maxLength}
-              onChange={(event) => update({ maxLength: event.target.value })}
-            />
-          </div>
-          <div className="flex items-end gap-2 pb-1">
-            <Checkbox
-              id={`${id}-multiline`}
-              checked={field.multiline}
-              onCheckedChange={(multiline) => update({ multiline })}
-            />
-            <Label htmlFor={`${id}-multiline`}>{m.multiline()}</Label>
-          </div>
-        </div>
-      ) : null}
-      {field.type === "select" ? (
-        <div className="flex flex-col gap-1">
-          <Label id={`${id}-options-label`} htmlFor={`${id}-options`}>
-            {m.options()}
-          </Label>
-          <Input
-            id={`${id}-options`}
-            value={field.options}
-            placeholder={m.small_medium_large()}
-            onChange={(event) => update({ options: event.target.value })}
-          />
-          <Hint id={`${id}-options-hint`}>{m.separate_options_with_commas()}</Hint>
-        </div>
-      ) : null}
-      <SurchargeField
-        id={`${id}-surcharge`}
-        value={field.surcharge}
-        shopCurrencies={currencies}
-        onChange={(surcharge) => update({ surcharge })}
-      />
-    </div>
-  )
-}
-
-/** Product personalization section: one switch plus up to ten editable field rows. */
+/** What the buyer is asked: a switch, and a line for each field that opens its form from below. */
 export function PersonalizationFields({
   value,
   currencies = [],
@@ -168,19 +28,28 @@ export function PersonalizationFields({
   error?: string
   onChange: (value: PersonalizationValues) => void
 }) {
-  const updateField = (index: number, field: PersonalizationFieldValues) => {
-    onChange({ ...value, fields: value.fields.map((row, i) => (i === index ? field : row)) })
+  // kept apart until it is done, so a cancelled one leaves no trace
+  const [draft, setDraft] = useState<PersonalizationFieldValues | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  const { fields } = value
+  const at = draft ? fields.findIndex((field) => field.id === draft.id) : -1
+
+  function open(field: PersonalizationFieldValues) {
+    setProblem(null)
+    setDraft(field)
   }
-  const removeField = (index: number) => {
-    onChange({ ...value, fields: value.fields.filter((_, i) => i !== index) })
-  }
-  const addField = () => {
-    onChange({ ...value, fields: [...value.fields, emptyPersonalizationField()] })
+  function keep() {
+    if (!draft) return
+    const wrong = rowProblem(draft, (at === -1 ? fields.length : at) + 1)
+    setProblem(wrong)
+    if (wrong) return
+    onChange({ ...value, fields: at === -1 ? [...fields, draft] : fields.with(at, draft) })
+    setDraft(null)
   }
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="text-sm font-medium text-foreground">{m.personalization()}</legend>
+      <legend className="font-medium text-foreground text-sm">{m.personalization()}</legend>
       <Text size="small" className="text-muted-foreground">
         {m.ask_the_customer_for_extra_input_when_ordering()}
       </Text>
@@ -198,31 +67,63 @@ export function PersonalizationFields({
         </Hint>
       ) : null}
       {value.enabled ? (
-        <div className="flex flex-col gap-3">
-          {value.fields.map((field, index) => (
-            <FieldRow
-              key={field.id}
-              index={index}
-              field={field}
-              currencies={currencies}
-              onChange={(next) => updateField(index, next)}
-              onRemove={() => removeField(index)}
-            />
-          ))}
-          <div>
-            <Button
-              type="button"
-              variant="secondary"
-              size="small"
-              onClick={addField}
-              disabled={value.fields.length >= 10}
-            >
-              <Plus aria-hidden />
-              {m.add_field()}
-            </Button>
-          </div>
-        </div>
+        <>
+          {fields.length > 0 ? (
+            <ul className="flex flex-col divide-y divide-divider">
+              {fields.map((field) => {
+                const [type, Icon] = personalizationLook(field)
+                const name = field.label || field.key
+                return (
+                  <li key={field.id} className="flex items-center gap-2 py-1">
+                    <button
+                      type="button"
+                      aria-label={m.edit_2({ name })}
+                      className="squircle flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-(--radius-item) px-2 text-start text-sm outline-ring hover:bg-muted focus-visible:outline-2"
+                      onClick={() => open(field)}
+                    >
+                      <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="min-w-0 flex-1 break-words">{name}</span>
+                      <span className="text-muted-foreground">
+                        {[type, field.required ? m.required() : null].filter(Boolean).join(" · ")}
+                      </span>
+                    </button>
+                    <RemoveButton
+                      name={name}
+                      onClick={() =>
+                        onChange({ ...value, fields: fields.filter((row) => row !== field) })
+                      }
+                    />
+                  </li>
+                )
+              })}
+            </ul>
+          ) : null}
+          <Button
+            type="button"
+            variant="secondary"
+            size="small"
+            className="self-start"
+            disabled={fields.length >= MAX_FIELDS}
+            onClick={() => open(emptyPersonalizationField())}
+          >
+            <Plus aria-hidden />
+            {m.add_field()}
+          </Button>
+        </>
       ) : null}
+      <FormSheet
+        open={draft !== null}
+        title={at === -1 ? m.add_field() : m.edit_2({ name: draft?.label || draft?.key || "" })}
+        saveLabel={at === -1 ? m.add_2() : m.done()}
+        canSave={draft !== null}
+        onSave={keep}
+        onClose={() => setDraft(null)}
+      >
+        {problem ? <Alert variant="error">{problem}</Alert> : null}
+        {draft ? (
+          <PersonalizationFieldForm field={draft} currencies={currencies} onChange={setDraft} />
+        ) : null}
+      </FormSheet>
     </fieldset>
   )
 }

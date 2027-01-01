@@ -18,7 +18,7 @@ Add a custom field to a kind of record, such as Material on products. Its type a
   entity: "product" | "variant" | "collection" | "customer" | "order" | "company" | "page" | "post" | string
   name: string // up to 100 characters
   key?: string
-  type: "text" | "multiline" | "richText" | "integer" | "decimal" | "boolean" | "date" | "dateTime" | "url" | "color" | "weight" | "dimension" | "volume" | "rating" | "reference"
+  type: "text" | "multiline" | "richText" | "email" | "id" | "integer" | "decimal" | "money" | "rating" | "boolean" | "date" | "dateTime" | "url" | "link" | "color" | "language" | "weight" | "dimension" | "volume" | "measurement" | "json" | "reference"
   description?: string | null
   list?: boolean
   translated?: boolean
@@ -27,6 +27,13 @@ Add a custom field to a kind of record, such as Material on products. Its type a
     max?: number
     choices?: string[] // up to 200
     to?: string // up to 64 characters
+    measure?: "antenna_gain" | "area" | "battery_charge" | "battery_energy" | "capacitance" | "concentration" | "data_storage" | "data_rate" | "display_density" | "distance" | "duration" | "electric_current" | "electrical_resistance" | "energy" | "frequency" | "illuminance" | "inductance" | "luminous_flux" | "mass_flow" | "power" | "pressure" | "resolution" | "rotational_speed" | "sound_level" | "speed" | "temperature" | "thermal_power" | "voltage" | "volumetric_flow"
+    files?: "image" | "video"
+    pattern?: string // up to 200 characters
+    precision?: number // 0 to 9
+    domains?: string[] // up to 50
+    fewest?: number // 1 to 100
+    most?: number // 1 to 100
   }
   public?: boolean
   labels?: Record<string, string>
@@ -43,7 +50,7 @@ Add a custom field to a kind of record, such as Material on products. Its type a
     key: string
     name: string
     description: string | null
-    type: "text" | "multiline" | "richText" | "integer" | "decimal" | "boolean" | "date" | "dateTime" | "url" | "color" | "weight" | "dimension" | "volume" | "rating" | "reference"
+    type: "text" | "multiline" | "richText" | "email" | "id" | "integer" | "decimal" | "money" | "rating" | "boolean" | "date" | "dateTime" | "url" | "link" | "color" | "language" | "weight" | "dimension" | "volume" | "measurement" | "json" | "reference"
     list: boolean
     translated: boolean
     rules: {
@@ -51,6 +58,13 @@ Add a custom field to a kind of record, such as Material on products. Its type a
       max?: number
       choices?: string[] // up to 200
       to?: string // up to 64 characters
+      measure?: "antenna_gain" | "area" | "battery_charge" | "battery_energy" | "capacitance" | "concentration" | "data_storage" | "data_rate" | "display_density" | "distance" | "duration" | "electric_current" | "electrical_resistance" | "energy" | "frequency" | "illuminance" | "inductance" | "luminous_flux" | "mass_flow" | "power" | "pressure" | "resolution" | "rotational_speed" | "sound_level" | "speed" | "temperature" | "thermal_power" | "voltage" | "volumetric_flow"
+      files?: "image" | "video"
+      pattern?: string // up to 200 characters
+      precision?: number // 0 to 9
+      domains?: string[] // up to 50
+      fewest?: number // 1 to 100
+      most?: number // 1 to 100
     }
     public: boolean
     labels: Record<string, string>
@@ -77,6 +91,13 @@ Change a custom field's name, description, rules, shop names or visibility.
       max?: number
       choices?: string[] // up to 200
       to?: string // up to 64 characters
+      measure?: "antenna_gain" | "area" | "battery_charge" | "battery_energy" | "capacitance" | "concentration" | "data_storage" | "data_rate" | "display_density" | "distance" | "duration" | "electric_current" | "electrical_resistance" | "energy" | "frequency" | "illuminance" | "inductance" | "luminous_flux" | "mass_flow" | "power" | "pressure" | "resolution" | "rotational_speed" | "sound_level" | "speed" | "temperature" | "thermal_power" | "voltage" | "volumetric_flow"
+      files?: "image" | "video"
+      pattern?: string // up to 200 characters
+      precision?: number // 0 to 9
+      domains?: string[] // up to 50
+      fewest?: number // 1 to 100
+      most?: number // 1 to 100
     }
     public?: boolean
     labels?: Record<string, string>
@@ -94,7 +115,7 @@ Change a custom field's name, description, rules, shop names or visibility.
     key: string
     name: string
     description: string | null
-    type: "text" | "multiline" | "richText" | "integer" | "decimal" | "boolean" | "date" | "dateTime" | "url" | "color" | "weight" | "dimension" | "volume" | "rating" | "reference"
+    type: "text" | "multiline" | "richText" | "email" | "id" | "integer" | "decimal" | "money" | "rating" | "boolean" | "date" | "dateTime" | "url" | "link" | "color" | "language" | "weight" | "dimension" | "volume" | "measurement" | "json" | "reference"
     list: boolean
     translated: boolean
     rules: {
@@ -102,6 +123,13 @@ Change a custom field's name, description, rules, shop names or visibility.
       max?: number
       choices?: string[] // up to 200
       to?: string // up to 64 characters
+      measure?: "antenna_gain" | "area" | "battery_charge" | "battery_energy" | "capacitance" | "concentration" | "data_storage" | "data_rate" | "display_density" | "distance" | "duration" | "electric_current" | "electrical_resistance" | "energy" | "frequency" | "illuminance" | "inductance" | "luminous_flux" | "mass_flow" | "power" | "pressure" | "resolution" | "rotational_speed" | "sound_level" | "speed" | "temperature" | "thermal_power" | "voltage" | "volumetric_flow"
+      files?: "image" | "video"
+      pattern?: string // up to 200 characters
+      precision?: number // 0 to 9
+      domains?: string[] // up to 50
+      fewest?: number // 1 to 100
+      most?: number // 1 to 100
     }
     public: boolean
     labels: Record<string, string>
@@ -156,7 +184,7 @@ Set the order custom fields of one kind of record are shown in.
     key: string
     name: string
     description: string | null
-    type: "text" | "multiline" | "richText" | "integer" | "decimal" | "boolean" | "date" | "dateTime" | "url" | "color" | "weight" | "dimension" | "volume" | "rating" | "reference"
+    type: "text" | "multiline" | "richText" | "email" | "id" | "integer" | "decimal" | "money" | "rating" | "boolean" | "date" | "dateTime" | "url" | "link" | "color" | "language" | "weight" | "dimension" | "volume" | "measurement" | "json" | "reference"
     list: boolean
     translated: boolean
     rules: {
@@ -164,6 +192,13 @@ Set the order custom fields of one kind of record are shown in.
       max?: number
       choices?: string[] // up to 200
       to?: string // up to 64 characters
+      measure?: "antenna_gain" | "area" | "battery_charge" | "battery_energy" | "capacitance" | "concentration" | "data_storage" | "data_rate" | "display_density" | "distance" | "duration" | "electric_current" | "electrical_resistance" | "energy" | "frequency" | "illuminance" | "inductance" | "luminous_flux" | "mass_flow" | "power" | "pressure" | "resolution" | "rotational_speed" | "sound_level" | "speed" | "temperature" | "thermal_power" | "voltage" | "volumetric_flow"
+      files?: "image" | "video"
+      pattern?: string // up to 200 characters
+      precision?: number // 0 to 9
+      domains?: string[] // up to 50
+      fewest?: number // 1 to 100
+      most?: number // 1 to 100
     }
     public: boolean
     labels: Record<string, string>

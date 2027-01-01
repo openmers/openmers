@@ -1000,6 +1000,11 @@ type ShownReference = {
   name: string;
   slug: string;
 } | {
+  kind: "variant";
+  name: string;
+  slug: string;
+  sku: string;
+} | {
   kind: "file";
   name: string;
   url: string;

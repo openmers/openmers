@@ -17,6 +17,7 @@
     "./client": "./src/client/index.ts",
     "./messageBlocks": "./src/shared/messageBlocks.ts",
     "./countries": "./src/shared/countries.ts",
+    "./fieldKinds": "./src/shared/fieldKinds.ts",
     "./offers": "./src/shared/offers/index.ts",
     "./bundlePrice": "./src/shared/offers/bundlePrice.ts",
     "./shortAddress": "./src/shared/shortAddress.ts",

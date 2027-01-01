@@ -30,6 +30,20 @@ export function personalizationLabels(stored: unknown, lang: string): Record<str
   )
 }
 
+/** `2026-05-01` and `2026-05-01T09:30`, as a date field sends them. */
+const DAY = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/
+
+/** A date an answer holds, written out in the order's language. */
+function dateText(value: string, lang: string): string {
+  const time = Date.parse(value.includes("T") ? `${value}Z` : `${value}T00:00:00Z`)
+  if (Number.isNaN(time)) return value
+  return new Intl.DateTimeFormat(localeOf(lang), {
+    dateStyle: "long",
+    ...(value.includes("T") ? { timeStyle: "short" as const } : {}),
+    timeZone: "UTC",
+  }).format(time)
+}
+
 /** Stored values → printable rows, in the language of the order. */
 export function personalizationRows(
   values: Record<string, unknown> | null | undefined,
@@ -46,6 +60,8 @@ export function personalizationRows(
         ? m.yes({}, t)
         : MEDIA_ID.test(String(value))
           ? m.image_attached({}, t)
-          : translate(String(value)),
+          : DAY.test(String(value))
+            ? dateText(String(value), lang)
+            : translate(String(value)),
   }))
 }

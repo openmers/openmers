@@ -60,13 +60,20 @@ export const catalog: Scene[] = [
   },
   {
     id: "custom-field",
-    film: async ({ page, cam, menu, link, button, id, say }) => {
+    film: async ({ page, cam, menu, button, id, say, t }) => {
       await menu("/settings/custom-fields")
       await cam.click(page.locator('a[href$="/custom-fields/product"]').first())
-      await cam.click(link("new_field"))
+      await cam.click(button("new_field"))
       await cam.type(id("field-name"), say("Roast level", "Kavurma derecesi"))
-      await cam.type(id("field-choices"), say("Light\nMedium\nDark", "Açık\nOrta\nKoyu"))
-      await cam.still(id("field-choices"))
+      await cam.click(id("field-type"))
+      await cam.click(page.getByRole("option", { name: t("choice_list") }).first())
+      for (const [index, choice] of say("Light,Medium,Dark", "Açık,Orta,Koyu")
+        .split(",")
+        .entries()) {
+        if (index > 0) await cam.click(button("add_choice"))
+        await cam.type(id(`field-choice-${index}`), choice)
+      }
+      await cam.still(id("field-choice-2"))
       await cam.click(button("save"), 1500)
     },
   },

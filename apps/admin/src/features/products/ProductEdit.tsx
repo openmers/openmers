@@ -20,11 +20,8 @@ import { ProductForm } from "./ProductForm"
 import { ProductImages } from "./ProductImages"
 import { ProductRelated } from "./ProductRelated"
 import { type PageSaves, PageSavesContext, runPageSaves } from "./pageSaves"
-import {
-  type PersonalizationValues,
-  personalizationError,
-  toPersonalizationValues,
-} from "./personalizationForm"
+import { type PersonalizationValues, toPersonalizationValues } from "./personalizationForm"
+import { personalizationError } from "./personalizationProblem"
 import {
   type FieldErrors,
   type ProductDetail,

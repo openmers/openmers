@@ -57,14 +57,12 @@ export const shop: Scene[] = [
     film: async ({ page, cam, button, id, say, t }) => {
       await cam.click(page.getByText(say("Stoneware mug", "Seramik kupa")).first())
       await cam.click(id("personalization-enabled"))
-      if ((await page.getByLabel(t("label"), { exact: true }).count()) === 0) {
-        await cam.click(button("add_field"))
-      }
-      await cam.type(
-        page.locator('input[id$="-label"]').last(),
-        say("Name on the mug", "Kupadaki isim"),
+      await cam.click(button("add_field"))
+      await cam.type(id("personalization-field-label"), say("Name on the mug", "Kupadaki isim"))
+      await cam.still(id("personalization-field-label"))
+      await cam.click(
+        page.getByRole("dialog").getByRole("button", { name: t("add_2"), exact: true }),
       )
-      await cam.still(page.locator('input[id$="-label"]').last())
       await cam.click(button("save"), 1500)
     },
   },

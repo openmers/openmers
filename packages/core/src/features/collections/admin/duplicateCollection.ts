@@ -2,6 +2,7 @@ import { collections, collectionTranslations, collectionVariants } from "@openme
 import { and, eq, isNull, sql } from "drizzle-orm"
 import { type AtomicStatement, guardedInsertStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
+import { copiedFields } from "../../fieldDefinitions"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
 import { generateSlug } from "./slug"
 import {
@@ -33,6 +34,7 @@ export async function duplicateCollection(
       .limit(1)
   )[0]
   if (!source) throw new CollectionError("NOT_FOUND", "collection not found")
+  const customFields = await copiedFields(p.db, "collection", source.customFields)
 
   const [sourceTranslations, variants, members, positionRow] = await Promise.all([
     p.db
@@ -77,7 +79,7 @@ export async function duplicateCollection(
           inheritFilters: source.inheritFilters,
           indexableFilters: source.indexableFilters,
           robots: source.robots,
-          customFields: source.customFields,
+          customFields,
           imageMediaId: source.imageMediaId,
           defaultSort: source.defaultSort,
           version: 0,

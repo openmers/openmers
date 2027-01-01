@@ -73,7 +73,10 @@ export async function updateVariant(
 ): Promise<{ publicId: string; version: number }> {
   const p = ctx.platform
   const next = input.version + 1
-  const patch = variantPatch(await withCheckedFields(p.db, "variant", input.patch), ctx.channel)
+  const patch = variantPatch(
+    await withCheckedFields(p.db, "variant", input.patch, input.publicId),
+    ctx.channel,
+  )
   // Validate before the batch so an unknown/other-channel value writes nothing.
   const facetValueIds =
     input.patch.facetValues === undefined

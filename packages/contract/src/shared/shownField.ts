@@ -6,4 +6,6 @@ export const shownFieldSchema = z.object({
   name: z.string(),
   type: z.string(),
   value: z.unknown(),
+  /** The highest rating when it is not five. */
+  outOf: z.number().optional(),
 })

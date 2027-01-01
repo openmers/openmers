@@ -485,19 +485,33 @@ const personalizationDefinition: z.ZodUnion<readonly [z.ZodObject<{
     required: z.ZodDefault<z.ZodBoolean>;
     type: z.ZodLiteral<"boolean">;
     customizesGoods: z.ZodDefault<z.ZodBoolean>;
-  }, z.core.$strip>], "type">>;
-  surcharge: z.ZodDefault<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
-    when: z.ZodString;
-    amount: z.ZodNumber;
-    currency: z.ZodString;
   }, z.core.$strip>, z.ZodObject<{
-    when: z.ZodString;
-    amount: z.ZodRecord<z.ZodString, z.ZodNumber>;
+    key: z.ZodString;
+    label: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodRecord<z.ZodString, z.ZodString>]>>;
+    required: z.ZodDefault<z.ZodBoolean>;
+    min: z.ZodOptional<z.ZodNumber>;
+    max: z.ZodOptional<z.ZodNumber>;
+    customizesGoods: z.ZodDefault<z.ZodBoolean>;
+    type: z.ZodLiteral<"integer">;
   }, z.core.$strip>, z.ZodObject<{
-    when: z.ZodString;
-    percent: z.ZodNumber;
-  }, z.core.$strip>]>>>;
-}, z.core.$strip>]>;
+    key: z.ZodString;
+    label: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodRecord<z.ZodString, z.ZodString>]>>;
+    required: z.ZodDefault<z.ZodBoolean>;
+    min: z.ZodOptional<z.ZodNumber>;
+    max: z.ZodOptional<z.ZodNumber>;
+    customizesGoods: z.ZodDefault<z.ZodBoolean>;
+    type: z.ZodLiteral<"decimal">;
+  }, z.core.$strip>, z.ZodObject<{
+    key: z.ZodString;
+    label: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodRecord<z.ZodString, z.ZodString>]>>;
+    required: z.ZodDefault<z.ZodBoolean>;
+    customizesGoods: z.ZodDefault<z.ZodBoolean>;
+    type: z.ZodLiteral<"date">;
+  }, z.core.$strip>, z.ZodObject<{
+    key: z.ZodString;
+    label: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodRecord<z.ZodString, z.ZodString>]>>;
+    required: z.ZodDefault<z.ZodBoolean>;
+// …
 ```
 
 ## Türler

@@ -1,3 +1,4 @@
+import { SIGNED_MEASURES, unitsOf } from "@openmers/contract/fieldKinds"
 import {
   Input,
   Select,
@@ -8,21 +9,23 @@ import {
   Textarea,
 } from "@openmers/ui"
 import { RichTextEditor } from "../../components/RichTextEditor"
+import { LANGUAGE_CODES } from "../../lib/languageCodes"
+import { languageName } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
-import { type FieldDefinition, UNITS } from "./fieldTypes"
+import { type FieldDefinition, localTime } from "./fieldTypes"
+import { JsonInput, LinkInput, MeasureInput, MoneyInput } from "./PartInputs"
 import { ReferenceInput } from "./ReferenceInput"
 
 /** Radix Select forbids empty values; this one means "not filled in". */
 const NONE = "__none__"
 
-const numberOrNull = (text: string) => (text === "" ? null : Number(text))
+/** Every language by name; one stored by an import that is not offered is kept. */
+const languageOptions = (stored: string) =>
+  [...new Set([...LANGUAGE_CODES, ...(stored ? [stored.toLowerCase()] : [])])]
+    .map((code) => ({ value: code, label: languageName(code) }))
+    .sort((a, b) => a.label.localeCompare(b.label))
 
-/** Epoch milliseconds → the local `2026-05-01T09:30` a browser field takes. */
-function localTime(value: unknown): string {
-  if (typeof value !== "number") return ""
-  const date = new Date(value)
-  return new Date(value - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
-}
+const numberOrNull = (text: string) => (text === "" ? null : Number(text))
 
 function Choice({
   id,
@@ -75,44 +78,16 @@ export function FieldValueInput({
   onChange: (value: unknown) => void
 }) {
   const { type, rules } = field
-  const units = UNITS[type]
+  const part = { id, label, value, disabled, onChange }
+  const units = unitsOf(type, rules.measure)
   if (units) {
-    const measure = (value ?? {}) as { value?: number; unit?: string }
-    const unit = measure.unit ?? units[0]
     return (
-      <div className="flex gap-2">
-        <Input
-          id={id}
-          type="number"
-          step="any"
-          min={0}
-          value={measure.value ?? ""}
-          onChange={(event) => {
-            const amount = numberOrNull(event.target.value)
-            onChange(amount === null ? null : { value: amount, unit })
-          }}
-        />
-        <Select
-          value={unit}
-          disabled={disabled}
-          onValueChange={(next) =>
-            onChange(measure.value === undefined ? null : { value: measure.value, unit: next })
-          }
-        >
-          <SelectTrigger aria-label={m.unit({ label })} className="w-24">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {units.map((item) => (
-              <SelectItem key={item} value={item}>
-                {item}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <MeasureInput {...part} units={units} signed={SIGNED_MEASURES.has(rules.measure ?? "")} />
     )
   }
+  if (type === "money") return <MoneyInput {...part} />
+  if (type === "link") return <LinkInput {...part} />
+  if (type === "json") return <JsonInput {...part} />
   if (type === "boolean") {
     return (
       <Choice
@@ -139,11 +114,24 @@ export function FieldValueInput({
       />
     )
   }
+  if (type === "language") {
+    return (
+      <Choice
+        id={id}
+        value={text.toLowerCase()}
+        options={languageOptions(text)}
+        disabled={disabled}
+        onChange={onChange}
+      />
+    )
+  }
   if (type === "reference") {
     return (
       <ReferenceInput
         id={id}
+        label={label}
         to={rules.to ?? ""}
+        files={rules.files}
         value={text}
         disabled={disabled}
         onChange={onChange}
@@ -198,7 +186,7 @@ export function FieldValueInput({
   return (
     <Input
       id={id}
-      type={type === "url" || type === "date" ? type : "text"}
+      type={type === "url" || type === "date" || type === "email" ? type : "text"}
       value={text}
       placeholder={type === "url" ? "https://" : undefined}
       onChange={(event) => onChange(event.target.value || null)}

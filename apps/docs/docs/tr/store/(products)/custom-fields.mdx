@@ -12,12 +12,14 @@ sidebar:
 ![Hareketli görüntü: Özel alan nasıl eklenir](../../../media/tr/custom-field.webp)
 
 1. **Ayarlar → Özel alanlar** sayfasını açın ve kayıt türünü seçin, örneğin **Ürünler**.
-2. **Yeni alan** düğmesine basın ve adını yazın.
-3. Sabit seçenek sunmak için izin verilen değerleri her satıra bir tane olacak şekilde yazın.
+2. **Yeni alan** düğmesine basın. Form aşağıdan açılır. Alanın adını yazın.
+3. **Tür** seçin. Sabit seçenek sunmak için **Seçenek listesi** türünü alın ve her satıra bir seçenek yazın.
 
-   ![Sabit seçenek sunmak için izin verilen değerleri her satıra bir tane olacak şekilde yazın](../../../media/tr/custom-field-1.webp)
+   ![Seçenekleriyle bir seçenek listesi](../../../media/tr/custom-field-1.webp)
 
 4. **Kaydet** düğmesine basın. Alan artık paneldeki her ürün sayfasında görünür.
+
+Ürünler için daha kısa bir yol da var: herhangi bir ürünün sayfasında **Özel alanlar** altındaki **Yeni alan** düğmesi.
 
 ## Hangi alan gerekiyor?
 
@@ -35,16 +37,27 @@ sidebar:
 
 ## Hangi alan türleri var?
 
-| Tür | Kullanımı |
-| --- | --- |
-| Metin, çok satırlı metin, zengin metin | Yazılar için. Metin alanı belli seçeneklerle sınırlanabilir |
-| Tam sayı, ondalık sayı | En düşük ve en yüksek değeri olan sayılar için |
-| Evet veya hayır | Açma kapama için |
-| Tarih, tarih ve saat | Zaman bilgisi için |
-| Bağlantı, renk, puan | Web adresi, renk ve yıldız için |
-| Ağırlık, uzunluk, hacim | Birimiyle yazılan ölçüler için |
-| Başvuru | Ürün, koleksiyon, sayfa, yazı, dosya veya içerik kaydı için |
+Türü adıyla arayın ya da gruplara bakın.
+
+| Grup | Türler | Koyabileceğiniz kurallar |
+| --- | --- | --- |
+| Metin | Tek satır metin, çok satırlı metin, zengin metin, seçenek listesi, e-posta | En az ve en fazla uzunluk, kalıp |
+| Medya | Dosya, görsel, video | |
+| Kayda bağlantı | Blog yazısı, koleksiyon, şirket, müşteri, sipariş, sayfa, ürün, ürün varyantı veya [içerik türlerinizin](/store/content-types) bir kaydı | |
+| Sayılar | Kimlik (ID), para tutarı, ondalık sayı, tam sayı, puan, ölçü | En küçük ve en büyük değer, en çok ondalık basamak |
+| Bağlantı | Kendi yazısı olan bağlantı veya web adresi | Gidebileceği siteler |
+| Tarih ve saat | Tarih, tarih ve saat | En erken ve en geç tarih |
+| Diğer | Evet veya hayır, renk, dil | |
+| Gelişmiş | JSON, farklı türde kayıtlar | |
+
+**Kimlik (ID)** benzersizdir, iki üründe aynısı olamaz. Çoğaltılan ürün bu alan boş başlar. **Ölçü** ağırlık ve hacimden sıcaklık, güç ve veri depolamaya kadar 32 ölçüyü birimleriyle içerir.
+
+Müşteri, sipariş ve şirketler mağazada hiç gösterilmez. Bunlara bağlanan alanı yalnız ekibiniz görür.
+
+## Bir alan birden çok değer alabilir mi?
+
+Alabilir. Türün başındaki **Tek** yazısına basıp **Birden çok değer** seçin. Alan istediğiniz kadar değer alır. **Kurallar** altında en az ve en çok kaç değer olacağını da söyleyebilirsiniz. Kimlik ve JSON her zaman tek değer tutar.
 
 ## Sonradan neler değişmez?
 
-Alanın türü ve anahtarı değişmez. Alanı kaldırırsanız değerler mağazada görünmez ama saklanır. Aynı anahtarla yeni bir alan açtığınızda yeniden görünür.
+Alanın türü, tek değer mi liste mi olduğu ve anahtarı değişmez. Alanı kaldırırsanız değerler mağazada görünmez ama saklanır. Aynı anahtarla yeni bir alan açtığınızda yeniden görünür.

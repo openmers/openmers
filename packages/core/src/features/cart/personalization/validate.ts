@@ -5,6 +5,7 @@ import type {
   PersonalizationField,
   PersonalizationValue,
 } from "./schema"
+import { typedProblem } from "./typedValue"
 
 type EnabledDefinition = Extract<PersonalizationDefinition, { enabled: true }>
 
@@ -35,6 +36,9 @@ function fieldValue(
     if (field.pattern !== undefined && !matches(field.pattern, value)) fail(field.key, "PATTERN")
   } else if (field.type === "select") {
     if (!field.options.includes(value)) fail(field.key, "INVALID_OPTION")
+  } else if (field.type !== "image") {
+    const problem = typedProblem(field, value)
+    if (problem) fail(field.key, problem)
   } else {
     const info = media(value)
     if (!info) fail(field.key, "MEDIA_NOT_FOUND")

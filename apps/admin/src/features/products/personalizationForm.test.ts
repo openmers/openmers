@@ -4,10 +4,10 @@ import {
   type PersonalizationFieldValues,
   type PersonalizationValues,
   personalizationChanged,
-  personalizationError,
   toPersonalizationPatch,
   toPersonalizationValues,
 } from "./personalizationForm"
+import { personalizationError } from "./personalizationProblem"
 
 function edit(
   value: PersonalizationValues,
@@ -54,7 +54,7 @@ describe("toPersonalizationValues", () => {
       maxLength: "120",
       multiline: true,
     })
-    expect(value.fields[1]).toMatchObject({ type: "select", options: "Small, Large" })
+    expect(value.fields[1]).toMatchObject({ type: "select", options: ["Small", "Large"] })
     expect(value.fields[1]?.source).toBe(stored.fields[1])
   })
 
@@ -72,7 +72,7 @@ describe("toPersonalizationPatch", () => {
   it("preserves server-only properties while applying edits", () => {
     const value = toPersonalizationValues(stored, "en")
     edit(value, 0, { multiline: false, maxLength: "300", label: "Engraving!" })
-    edit(value, 1, { options: "Small, Medium, Large", required: true })
+    edit(value, 1, { options: ["Small", " Medium", "Large", ""], required: true })
     edit(value, 2, { label: "Photo" })
 
     const patch = toPersonalizationPatch(value, stored, "en")

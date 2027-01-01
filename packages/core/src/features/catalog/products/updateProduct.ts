@@ -98,7 +98,7 @@ export async function updateProduct(
   if (input.translations) assertUniqueLangs(input.translations)
   const next = input.version + 1
   const guard = productVersionGuard(input.publicId, input.version)
-  const patch = productPatch(await withCheckedFields(p.db, "product", input.patch))
+  const patch = productPatch(await withCheckedFields(p.db, "product", input.patch, input.publicId))
   // Validate before the batch so an unknown/other-channel value writes nothing.
   const facetValueIds =
     input.facetValues === undefined

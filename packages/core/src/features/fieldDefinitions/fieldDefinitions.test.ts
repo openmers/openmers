@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { prepare } from "../catalog/products/__testing__/facetValuesHarness"
 import { createProduct } from "../catalog/products/createProduct"
+import { duplicateProduct } from "../catalog/products/duplicateProduct"
 import { getProduct } from "../catalog/products/queries/getProduct"
 import { updateProduct } from "../catalog/products/updateProduct"
 import { updateVariant } from "../catalog/variants/updateVariant"
-import { reindexProduct } from "../catalogIndex"
+import { reindexProduct, withReferences } from "../catalogIndex"
 import {
   createFieldDefinition,
   deleteFieldDefinition,
@@ -45,6 +46,11 @@ describe("custom field definitions", () => {
       { type: "integer" as const, rules: { choices: ["1"] } },
       { type: "integer" as const, rules: { min: 5, max: 1 } },
       { type: "integer" as const, translated: true },
+      { type: "measurement" as const },
+      { type: "id" as const, list: true },
+      { type: "integer" as const, rules: { fewest: 2 } },
+      { type: "text" as const, rules: { pattern: "(a+)+" } },
+      { type: "reference" as const, rules: { to: "page", files: "image" as const } },
     ]) {
       await expect(createFieldDefinition(ctx, { ...base, ...bad })).rejects.toMatchObject({
         code: "FIELD_INVALID",
@@ -141,5 +147,75 @@ describe("custom fields of products and variants", () => {
     })
     expect((await getProduct(ctx, created.publicId))?.customFields).toEqual({})
     expect(await view()).not.toHaveProperty("fields")
+  })
+
+  it("keeps an id to one product, and a copy starts without it", async () => {
+    const { ctx } = await prepare()
+    await createFieldDefinition(ctx, { entity: "product", name: "Erp", type: "id" })
+    const one = await createProduct(ctx, { ...shirt, customFields: { erp: "A1", other: 1 } })
+    const second = (erp: string) =>
+      createProduct(ctx, {
+        ...shirt,
+        translations: [{ lang: "en", name: "Cap", slug: "cap" }],
+        variants: [{ sku: "CAP", taxCategoryCode: "standard" }],
+        customFields: { erp },
+      })
+    await expect(second("A1")).rejects.toMatchObject({ code: "FIELD_INVALID" })
+    const two = await second("A2")
+    const change = (erp: string) =>
+      updateProduct(ctx, {
+        publicId: two.publicId,
+        version: two.version,
+        patch: { customFields: { erp } },
+      })
+    await expect(change("A1")).rejects.toMatchObject({ code: "FIELD_INVALID" })
+    // its own value is not in its way
+    await change("A2")
+    const copy = await duplicateProduct(ctx, { publicId: one.publicId })
+    expect((await getProduct(ctx, copy.publicId))?.customFields).toEqual({ other: 1 })
+  })
+
+  it("points at records of several kinds and keeps customers out of the shop", async () => {
+    const { ctx, conn } = await prepare()
+    const define = (name: string, to: string) =>
+      createFieldDefinition(ctx, {
+        entity: "product",
+        name,
+        type: "reference",
+        list: to === "mixed",
+        public: true,
+        rules: { to },
+      })
+    await define("See also", "mixed")
+    expect((await define("Maker", "customer")).public).toBe(false)
+    const first = await createProduct(ctx, shirt)
+    const variant = (await getProduct(ctx, first.publicId))?.variants[0]?.publicId ?? ""
+    conn
+      .prepare(
+        "INSERT INTO customers (public_id, email, email_normalized, source, created_at, updated_at) VALUES ('cus_1', 'a@b.co', 'a@b.co', 'admin', 1, 1)",
+      )
+      .run()
+    const save = (see_also: string[]) =>
+      updateProduct(ctx, {
+        publicId: first.publicId,
+        version: first.version,
+        patch: { customFields: { see_also, maker: "cus_1" } },
+      })
+    for (const bad of ["prod_none", "cus_1"]) {
+      await expect(save([variant, bad])).rejects.toMatchObject({ code: "FIELD_INVALID" })
+    }
+    await save([variant, first.publicId])
+    await reindexProduct(ctx.platform, first.publicId)
+    const data = conn.prepare("SELECT data FROM product_view WHERE lang = 'en'").pluck().get()
+    const view = await withReferences({ ...ctx, lang: "en" } as never, JSON.parse(data as string))
+    expect(view.fields).toMatchObject([
+      {
+        key: "see_also",
+        value: [
+          { kind: "variant", name: "Shirt", slug: "shirt", sku: "SH-1" },
+          { kind: "product", slug: "shirt" },
+        ],
+      },
+    ])
   })
 })

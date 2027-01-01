@@ -106,9 +106,11 @@ describe("product personalization", () => {
     const api = openEditor(personalizationSample, saved)
     const user = userEvent.setup()
 
-    const maxLength = await screen.findByLabelText("Max length")
+    await user.click(await screen.findByRole("button", { name: "Edit Engraving" }))
+    const maxLength = screen.getByLabelText("Max length")
     await user.clear(maxLength)
     await user.type(maxLength, "300")
+    await user.click(screen.getByRole("button", { name: "Done" }))
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     expect(await screen.findByText("Product saved")).toBeInTheDocument()
@@ -131,7 +133,7 @@ describe("product personalization", () => {
     })
   })
 
-  it("adds a select field and blocks saving until it has options", async () => {
+  it("adds a choice list once it has choices", async () => {
     const api = openEditor(null, saved)
     const user = userEvent.setup()
 
@@ -139,14 +141,14 @@ describe("product personalization", () => {
     await user.click(screen.getByLabelText("Enable personalization"))
     await user.click(screen.getByRole("button", { name: "Add field" }))
     await user.type(screen.getByLabelText("Label"), "Size")
-    await user.click(screen.getByRole("combobox", { name: "Type" }))
-    await user.click(await screen.findByRole("option", { name: "Choices" }))
+    await user.click(screen.getByRole("combobox", { name: /^Type/ }))
+    await user.click(screen.getAllByRole("option", { name: "Choice list" })[0] as HTMLElement)
+    await user.click(screen.getByRole("button", { name: "Add" }))
+    expect(screen.getByText(/at least one option/)).toBeInTheDocument()
 
-    await user.click(screen.getByRole("button", { name: "Save" }))
-    expect(await screen.findByText(/at least one option/)).toBeInTheDocument()
-    expect(api.callsTo("admin.products.update")).toHaveLength(0)
-
-    await user.type(screen.getByLabelText("Options"), "Small, Medium")
+    await user.type(screen.getByLabelText("Choice 1"), "Small{Enter}Medium")
+    await user.click(screen.getByLabelText("Choice 2"))
+    await user.click(screen.getByRole("button", { name: "Add" }))
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     expect(await screen.findByText("Product saved")).toBeInTheDocument()

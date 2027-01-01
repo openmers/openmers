@@ -18,7 +18,12 @@ export function DrawerContent({ className, ...rest }: ComponentProps<typeof Shee
   return (
     <SheetContent
       showCloseButton={false}
-      className={cn("max-w-140 gap-0 outline-none", className)}
+      className={cn(
+        "max-w-140 gap-0 outline-none",
+        // from below it is a page of its own, with the edge of the one under it in sight
+        "data-[side=bottom]:h-[calc(100dvh-2.5rem)] data-[side=bottom]:rounded-t-(--radius-sheet)",
+        className,
+      )}
       {...rest}
     />
   )

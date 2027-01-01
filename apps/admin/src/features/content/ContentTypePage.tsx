@@ -61,6 +61,7 @@ export function ContentTypePage({ id, field }: { id: string; field?: string }) {
       <SettingsSection title={m.fields()} hint={m.what_every_entry_of_this_type_is_made()}>
         <FieldDefinitionsSection
           entity={type.id}
+          name={type.name}
           linkTo={(id) => ({
             to: "/content/$typeId/$field",
             params: { typeId: type.id, field: id },

@@ -2035,7 +2035,10 @@
                 "type": {
                   "type": "string"
                 },
-                "value": {}
+                "value": {},
+                "outOf": {
+                  "type": "number"
+                }
               },
               "required": [
                 "key",
@@ -2130,7 +2133,10 @@
                 "type": {
                   "type": "string"
                 },
-                "value": {}
+                "value": {},
+                "outOf": {
+                  "type": "number"
+                }
               },
               "required": [
                 "key",
@@ -2535,7 +2541,10 @@
                 "type": {
                   "type": "string"
                 },
-                "value": {}
+                "value": {},
+                "outOf": {
+                  "type": "number"
+                }
               },
               "required": [
                 "key",
