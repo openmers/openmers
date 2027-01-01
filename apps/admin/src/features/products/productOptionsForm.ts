@@ -18,10 +18,11 @@ type Combination = NonNullable<CreateInput["variants"][number]["optionValues"]>
 /** Stable key of a typed name; it lives in SKUs and URLs, the name is what shoppers read. */
 const codeOf = (name: string) => name.trim().toLocaleLowerCase("en").replace(/\s+/g, "-")
 
-const quoted = (name: string) => (name.includes(",") ? `"${name}"` : name)
+/** A value as it is written in the comma-separated text. */
+export const quoted = (name: string) => (name.includes(",") ? `"${name}"` : name)
 
 /** The typed values; a quoted one may hold commas. */
-const splitValues = (text: string) =>
+export const splitValues = (text: string) =>
   [...text.matchAll(/\s*"([^"]*)"\s*(?:,|$)|([^,]+)/g)].map((match) =>
     (match[1] ?? match[2] ?? "").trim(),
   )

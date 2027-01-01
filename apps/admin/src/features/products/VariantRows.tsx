@@ -1,5 +1,4 @@
 import { Button, Checkbox, TableCell, TableRow, Text } from "@openmers/ui"
-import { Link } from "@tanstack/react-router"
 import { m } from "../../paraglide/messages.js"
 import { PriceSource } from "./PriceSource"
 import { type ProductDetail, variantLabel } from "./productFormState"
@@ -18,17 +17,19 @@ function range(prices: string[]): string {
 
 /** A group with its shared price, then its variants while it is open. */
 export function VariantRows({
-  productId,
   group,
+  rows,
   options,
   cells,
   open,
   onToggle,
   selected,
   onSelect,
+  onPick,
 }: {
-  productId: string
   group: VariantGroup
+  /** Those of them that are drawn. */
+  rows: VariantGroup["variants"]
   options: ProductDetail["options"]
   cells: Cells
   open: boolean
@@ -36,6 +37,8 @@ export function VariantRows({
   /** Missing when nothing can be done with a selection. */
   selected?: ReadonlySet<string>
   onSelect: (ids: string[], on: boolean) => void
+  /** Opens one variant with everything about it. */
+  onPick: (variantId: string) => void
 }) {
   const ids = group.variants.map((variant) => variant.publicId)
   const locked = !cells.canPrice || !cells.loaded
@@ -83,15 +86,18 @@ export function VariantRows({
       {cells.locations.map((location) => (
         <TableCell key={location.publicId} className="min-w-28 align-top">
           <Text size="small" className="text-muted-foreground">
-            {m.in_total({
-              reduce: group.variants.reduce(
-                (sum, { publicId, trackInventory }) =>
-                  trackInventory
-                    ? sum + (Number(cells.stock(publicId, location.publicId)) || 0)
-                    : sum,
-                0,
-              ),
-            })}
+            {/* the stock of a closed group is not read */}
+            {open
+              ? m.in_total({
+                  reduce: group.variants.reduce(
+                    (sum, { publicId, trackInventory }) =>
+                      trackInventory
+                        ? sum + (Number(cells.stock(publicId, location.publicId)) || 0)
+                        : sum,
+                    0,
+                  ),
+                })
+              : null}
           </Text>
         </TableCell>
       ))}
@@ -102,7 +108,7 @@ export function VariantRows({
     <>
       {header}
       {open || !group.label
-        ? group.variants.map((variant) => (
+        ? rows.map((variant) => (
             <TableRow key={variant.publicId}>
               {selected ? (
                 <TableCell>
@@ -114,13 +120,13 @@ export function VariantRows({
                 </TableCell>
               ) : null}
               <TableCell>
-                <Link
-                  to="/products/$productId/variants/$variantId"
-                  params={{ productId, variantId: variant.publicId }}
-                  className="text-link hover:underline"
+                <button
+                  type="button"
+                  className="cursor-pointer text-start text-link outline-ring hover:underline focus-visible:outline-2"
+                  onClick={() => onPick(variant.publicId)}
                 >
                   {variantLabel(variant, options) || variant.sku}
-                </Link>
+                </button>
                 {variant.optionValues.length > 0 ? (
                   <Text size="xsmall" className="text-muted-foreground">
                     {variant.sku}

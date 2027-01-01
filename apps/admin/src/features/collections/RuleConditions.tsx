@@ -1,14 +1,16 @@
 import {
   Button,
+  ConditionRow,
   Input,
   Label,
+  QuietSelectTrigger,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
-import { Plus, Trash2 } from "@openmers/ui/icons"
+import { Plus } from "@openmers/ui/icons"
 import { ScaledInput } from "../../components/ScaledInput"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { m } from "../../paraglide/messages.js"
@@ -43,19 +45,26 @@ function Choice<T extends string>({
   value,
   options,
   disabled,
+  quiet = false,
   onChange,
 }: {
   label: string
   value: T
   options: { value: T; label: string }[]
   disabled: boolean
+  /** Reads as the name of the condition. */
+  quiet?: boolean
   onChange: (value: T) => void
 }) {
+  const Trigger = quiet ? QuietSelectTrigger : SelectTrigger
   return (
     <Select value={value} disabled={disabled} onValueChange={(next) => onChange(next as T)}>
-      <SelectTrigger aria-label={label} className="w-40">
+      <Trigger
+        aria-label={label}
+        className={quiet ? "font-medium text-foreground" : "w-auto min-w-28"}
+      >
         <SelectValue />
-      </SelectTrigger>
+      </Trigger>
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
@@ -87,15 +96,23 @@ export function RuleConditions({
       {conditions.map((condition, index) => {
         const price = condition.field === "price"
         const label = m.value_of_condition({ index: index + 1 })
-        const value = { "aria-label": label, className: "w-48", value: condition.value }
+        const value = { "aria-label": label, value: condition.value }
         return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: rows have no identity of their own
-          <div key={index} className="flex flex-wrap items-center gap-2">
+          <ConditionRow
+            // biome-ignore lint/suspicious/noArrayIndexKey: rows have no identity of their own
+            key={index}
+            label={FIELDS.find(({ value }) => value === condition.field)?.label ?? ""}
+            removeLabel={m.remove_condition({ index: index + 1 })}
+            onRemove={
+              disabled ? undefined : () => onChange(conditions.filter((_, at) => at !== index))
+            }
+          >
             <Choice
               label={m.field_of_condition({ index: index + 1 })}
               value={condition.field}
               options={FIELDS}
               disabled={disabled}
+              quiet
               onChange={(field) => {
                 const same = (field === "price") === price
                 replace(index, {
@@ -111,31 +128,23 @@ export function RuleConditions({
               disabled={disabled}
               onChange={(op) => replace(index, { op })}
             />
-            {price ? (
-              <ScaledInput
-                {...value}
-                digits={currency ? currencyFractionDigits(currency) : 0}
-                placeholder={currency ?? undefined}
-                onChange={(next) => replace(index, { value: next })}
-              />
-            ) : (
-              <Input
-                {...value}
-                maxLength={200}
-                onChange={(event) => replace(index, { value: event.target.value })}
-              />
-            )}
-            <Button
-              type="button"
-              size="small"
-              variant="transparent"
-              aria-label={m.remove_condition({ index: index + 1 })}
-              onClick={() => onChange(conditions.filter((_, at) => at !== index))}
-            >
-              <Trash2 aria-hidden />
-              {m.remove_2()}
-            </Button>
-          </div>
+            <div className="min-w-40 flex-1">
+              {price ? (
+                <ScaledInput
+                  {...value}
+                  digits={currency ? currencyFractionDigits(currency) : 0}
+                  placeholder={currency ?? undefined}
+                  onChange={(next) => replace(index, { value: next })}
+                />
+              ) : (
+                <Input
+                  {...value}
+                  maxLength={200}
+                  onChange={(event) => replace(index, { value: event.target.value })}
+                />
+              )}
+            </div>
+          </ConditionRow>
         )
       })}
       {disabled || conditions.length >= 20 ? null : (

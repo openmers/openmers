@@ -78,7 +78,8 @@ describe("ChangeUnitFactorDialog", () => {
     renderApp("/products/prod_1/variants/var_1?embedded=1")
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole("button", { name: "Change unit factor" }))
+    await user.click(await screen.findByRole("button", { name: "More actions for BOX-6" }))
+    await user.click(await screen.findByRole("menuitem", { name: "Change unit factor" }))
     await user.type(screen.getByLabelText("Unit factor"), "6")
     await user.click(screen.getByRole("button", { name: "Change" }))
     expect(
@@ -103,6 +104,6 @@ describe("ChangeUnitFactorDialog", () => {
     })
     renderApp("/products/prod_1/variants/var_1?embedded=1")
     expect(await screen.findByRole("heading", { name: "BOX-6" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Change unit factor" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "More actions for BOX-6" })).not.toBeInTheDocument()
   })
 })

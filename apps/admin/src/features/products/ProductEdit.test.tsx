@@ -89,7 +89,7 @@ async function openEditor(
 describe("ProductEdit", () => {
   it("renders the edit form inside the centered PageContainer wrapper", async () => {
     const { title } = await openEditor(WRITE, {})
-    expect(title.closest(".max-w-5xl")).not.toBeNull()
+    expect(title.closest("[data-columns]")).not.toBeNull()
     expect(title.closest(".mx-auto")).not.toBeNull()
   })
 
@@ -104,7 +104,7 @@ describe("ProductEdit", () => {
   it("saves with the loaded version and shows a success toast", async () => {
     const ok = () => ({ ok: true, publicId: "prod_1", version: 4 })
     const { api, title, user } = await openEditor(WRITE, { "admin.products.update": ok })
-    expect(screen.getByRole("cell", { name: "TS-S" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "TS-S" })).toBeInTheDocument()
 
     await user.clear(title)
     await user.type(title, "Shirt")

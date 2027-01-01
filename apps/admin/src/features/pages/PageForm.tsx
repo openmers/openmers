@@ -1,25 +1,18 @@
-import {
-  Alert,
-  Button,
-  Container,
-  Heading,
-  Hint,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@openmers/ui"
+import { Alert, Button, Container, Heading, Hint, Input, Label } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
+import { DateProperty, StatusProperty } from "../../components/PropertyFields"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
 import { PageSeoFields } from "./PageSeoFields"
 import { PageTranslationFields } from "./PageTranslationFields"
-import type { PageErrors, PageFormValues, PageStatus } from "./pagesForm"
+import type { PageErrors, PageFormValues } from "./pagesForm"
+
+const STATUSES = [
+  { value: "published" as const, label: m.published(), color: "green" as const },
+  { value: "draft" as const, label: m.draft(), color: "grey" as const },
+]
 
 /** Controlled page fields; the caller validates against the mirrored contract rules. */
 export function PageForm({
@@ -106,33 +99,20 @@ export function PageForm({
       aside={
         <>
           <Container>
-            <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="status">{m.status()}</Label>
-                <Select
-                  value={values.status}
-                  onValueChange={(status) => onChange({ ...values, status: status as PageStatus })}
-                >
-                  <SelectTrigger id="status">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="draft">{m.draft()}</SelectItem>
-                    <SelectItem value="published">{m.published()}</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Hint>{m.only_published_dated_pages_are_served_on_the()}</Hint>
-              </div>
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="publishedAt">{m.published_at()}</Label>
-                <Input
-                  id="publishedAt"
-                  type="datetime-local"
-                  value={values.publishedAt}
-                  onChange={(event) => onChange({ ...values, publishedAt: event.target.value })}
-                />
-                <Hint>{m.your_local_time_a_published_page_with_no()}</Hint>
-              </div>
+            <fieldset className="flex flex-col gap-0.5" disabled={!canSave}>
+              <StatusProperty
+                value={values.status}
+                options={STATUSES}
+                onChange={(status) => onChange({ ...values, status })}
+              />
+              <DateProperty
+                id="publishedAt"
+                label={m.published_at()}
+                value={values.publishedAt}
+                hint={`${m.only_published_dated_pages_are_served_on_the()} ${m.your_local_time_a_published_page_with_no()}`}
+                disabled={!canSave}
+                onChange={(publishedAt) => onChange({ ...values, publishedAt })}
+              />
             </fieldset>
           </Container>
           <Container className="flex flex-col gap-3">

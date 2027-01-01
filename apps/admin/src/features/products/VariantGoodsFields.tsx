@@ -15,7 +15,7 @@ import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { m } from "../../paraglide/messages.js"
 import type { VariantErrors, VariantFormValues } from "./variantFormState"
 
-const UNIT_NAMES: Partial<Record<MeasureUnit, string>> = { m2: "m²", item: "items" }
+export const UNIT_NAMES: Partial<Record<MeasureUnit, string>> = { m2: "m²", item: "items" }
 
 function UnitSelect({
   label,
@@ -44,6 +44,66 @@ function UnitSelect({
   )
 }
 
+/** What one piece contains and the amount its unit price is for. */
+export function MeasureFields({
+  values,
+  error,
+  change,
+}: {
+  values: VariantFormValues
+  error?: string
+  change: (patch: Partial<VariantFormValues>) => void
+}) {
+  const { measure } = values
+  const setMeasure = (patch: Partial<typeof measure>) =>
+    change({ measure: { ...measure, ...patch } })
+  return (
+    <fieldset className="flex flex-col gap-1">
+      <Label htmlFor="variant-measure">{m.unit_price_one_item_contains()}</Label>
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          id="variant-measure"
+          inputMode="decimal"
+          className="w-28"
+          value={measure.quantity}
+          onChange={(event) => setMeasure({ quantity: event.target.value })}
+        />
+        <UnitSelect
+          label={m.unit_of_the_contents()}
+          value={measure.unit}
+          units={MEASURE_UNITS}
+          onChange={(unit) =>
+            setMeasure({
+              unit,
+              perUnit: sameMeasure(unit, measure.perUnit) ? measure.perUnit : unit,
+            })
+          }
+        />
+        <Label htmlFor="variant-measure-per">{m.priced_per()}</Label>
+        <Input
+          id="variant-measure-per"
+          type="number"
+          min={1}
+          className="w-28"
+          value={measure.perQuantity}
+          onChange={(event) => setMeasure({ perQuantity: event.target.value })}
+        />
+        <UnitSelect
+          label={m.unit_of_the_price()}
+          value={measure.perUnit}
+          units={MEASURE_UNITS.filter((unit) => sameMeasure(unit, measure.unit))}
+          onChange={(perUnit) => setMeasure({ perUnit })}
+        />
+      </div>
+      {error ? (
+        <Hint variant="error">{error}</Hint>
+      ) : (
+        <Hint>{m.for_goods_sold_by_weight_or_volume_e()}</Hint>
+      )}
+    </fieldset>
+  )
+}
+
 /** Cost, unit price and customs details of a variant. */
 export function VariantGoodsFields({
   values,
@@ -55,11 +115,8 @@ export function VariantGoodsFields({
   change: (patch: Partial<VariantFormValues>) => void
 }) {
   const channelCurrency = useChannelCurrency()
-  const { measure } = values
   const foreign =
     !values.costTouched && values.costCurrency !== "" && values.costCurrency !== channelCurrency
-  const setMeasure = (patch: Partial<typeof measure>) =>
-    change({ measure: { ...measure, ...patch } })
   const error = (text?: string) => (text ? <Hint variant="error">{text}</Hint> : null)
 
   return (
@@ -100,45 +157,9 @@ export function VariantGoodsFields({
         disabled={false}
         onChange={(originCountry) => change({ originCountry })}
       />
-      <fieldset className="col-span-2 flex flex-col gap-1">
-        <Label htmlFor="variant-measure">{m.unit_price_one_item_contains()}</Label>
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            id="variant-measure"
-            inputMode="decimal"
-            className="w-28"
-            value={measure.quantity}
-            onChange={(event) => setMeasure({ quantity: event.target.value })}
-          />
-          <UnitSelect
-            label={m.unit_of_the_contents()}
-            value={measure.unit}
-            units={MEASURE_UNITS}
-            onChange={(unit) =>
-              setMeasure({
-                unit,
-                perUnit: sameMeasure(unit, measure.perUnit) ? measure.perUnit : unit,
-              })
-            }
-          />
-          <Label htmlFor="variant-measure-per">{m.priced_per()}</Label>
-          <Input
-            id="variant-measure-per"
-            type="number"
-            min={1}
-            className="w-28"
-            value={measure.perQuantity}
-            onChange={(event) => setMeasure({ perQuantity: event.target.value })}
-          />
-          <UnitSelect
-            label={m.unit_of_the_price()}
-            value={measure.perUnit}
-            units={MEASURE_UNITS.filter((unit) => sameMeasure(unit, measure.unit))}
-            onChange={(perUnit) => setMeasure({ perUnit })}
-          />
-        </div>
-        {error(errors.measure) ?? <Hint>{m.for_goods_sold_by_weight_or_volume_e()}</Hint>}
-      </fieldset>
+      <div className="col-span-2">
+        <MeasureFields values={values} error={errors.measure} change={change} />
+      </div>
     </div>
   )
 }

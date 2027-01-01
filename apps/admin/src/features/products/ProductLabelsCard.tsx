@@ -1,6 +1,7 @@
-import { Container, Heading, Hint, Input, Label } from "@openmers/ui"
+import { Container } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
-import { TagsField } from "../../components/TagsField"
+import { TextProperty } from "../../components/PropertyFields"
+import { TagsProperty } from "../../components/TagsProperty"
 import { rpc } from "../../lib/api"
 import { m } from "../../paraglide/messages.js"
 import type { ProductFormValues } from "./productFormState"
@@ -16,60 +17,44 @@ export function ProductLabelsCard({
   onChange: (values: ProductFormValues) => void
 }) {
   const used = useQuery(rpc.admin.products.labels.queryOptions()).data
-
-  const offers = (id: string, items: string[] = []) => (
-    <datalist id={id}>
-      {items.map((item) => (
-        <option key={item} value={item} />
-      ))}
-    </datalist>
-  )
-
   return (
-    <Container>
-      <fieldset className="flex flex-col gap-3" disabled={disabled}>
-        <Heading level="h2">{m.organization()}</Heading>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="product-vendor">{m.brand()}</Label>
-          <Input
-            id="product-vendor"
-            list="used-vendors"
-            maxLength={200}
-            value={values.vendor}
-            onChange={(event) => onChange({ ...values, vendor: event.target.value })}
-          />
-          {offers("used-vendors", used?.vendors)}
-          <Hint>{m.shown_on_the_product_page()}</Hint>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="product-type">{m.product_type()}</Label>
-          <Input
-            id="product-type"
-            list="used-types"
-            maxLength={200}
-            value={values.productType}
-            onChange={(event) => onChange({ ...values, productType: event.target.value })}
-          />
-          {offers("used-types", used?.types)}
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="product-google-category">{m.google_product_category()}</Label>
-          <Input
-            id="product-google-category"
-            maxLength={200}
-            placeholder={m.apparel_accessories_clothing()}
-            value={values.googleCategory}
-            onChange={(event) => onChange({ ...values, googleCategory: event.target.value })}
-          />
-          <Hint>{m.sent_to_shopping_sites_with_the_product_feed()}</Hint>
-        </div>
-        <TagsField
-          id="product-tag"
-          value={values.tags}
-          offers={used?.tags}
-          onChange={(tags) => onChange({ ...values, tags })}
+    <>
+      <Container className="flex flex-col gap-0.5">
+        <TextProperty
+          id="product-google-category"
+          label={m.google_product_category()}
+          value={values.googleCategory}
+          placeholder={m.apparel_accessories_clothing()}
+          hint={m.sent_to_shopping_sites_with_the_product_feed()}
+          disabled={disabled}
+          onChange={(googleCategory) => onChange({ ...values, googleCategory })}
         />
-      </fieldset>
-    </Container>
+        <TextProperty
+          id="product-type"
+          label={m.product_type()}
+          value={values.productType}
+          offers={used?.types}
+          disabled={disabled}
+          onChange={(productType) => onChange({ ...values, productType })}
+        />
+        <TextProperty
+          id="product-vendor"
+          label={m.brand()}
+          value={values.vendor}
+          offers={used?.vendors}
+          hint={m.shown_on_the_product_page()}
+          disabled={disabled}
+          onChange={(vendor) => onChange({ ...values, vendor })}
+        />
+      </Container>
+      <TagsProperty
+        id="product-tag"
+        value={values.tags}
+        offers={used?.tags}
+        readOnly={disabled}
+        onAdd={(tags) => onChange({ ...values, tags: [...new Set([...values.tags, ...tags])] })}
+        onRemove={(tag) => onChange({ ...values, tags: values.tags.filter((t) => t !== tag) })}
+      />
+    </>
   )
 }

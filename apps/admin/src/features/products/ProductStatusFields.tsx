@@ -1,32 +1,36 @@
-import { Hint, Input, Label } from "@openmers/ui"
-import type { ReactNode } from "react"
+import { DateProperty, StatusProperty } from "../../components/PropertyFields"
 import { m } from "../../paraglide/messages.js"
-import type { ProductFormValues } from "./productFormState"
+import { type ProductFormValues, statusColor, statusLabel } from "./productFormState"
+
+const STATUSES = (["active", "draft", "archived"] as const).map((value) => ({
+  value,
+  label: statusLabel[value],
+  color: statusColor[value],
+}))
 
 /** Status, and for a draft the time it goes live by itself. */
 export function ProductStatusFields({
   values,
   onChange,
-  children,
 }: {
   values: ProductFormValues
   onChange: (values: ProductFormValues) => void
-  children: ReactNode
 }) {
   return (
     <>
-      {children}
+      <StatusProperty
+        value={values.status}
+        options={STATUSES}
+        onChange={(status) => onChange({ ...values, status })}
+      />
       {values.status === "draft" ? (
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="publishAt">{m.publish_at()}</Label>
-          <Input
-            id="publishAt"
-            type="datetime-local"
-            value={values.publishAt}
-            onChange={(event) => onChange({ ...values, publishAt: event.target.value })}
-          />
-          <Hint>{m.your_local_time_the_draft_becomes_active_by()}</Hint>
-        </div>
+        <DateProperty
+          id="publishAt"
+          label={m.publish_at()}
+          value={values.publishAt}
+          hint={m.your_local_time_the_draft_becomes_active_by()}
+          onChange={(publishAt) => onChange({ ...values, publishAt })}
+        />
       ) : null}
     </>
   )

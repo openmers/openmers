@@ -24,11 +24,12 @@ async function openEditor(
   const api = mockApi({
     "admin.me": me(permissions),
     "admin.products.get": () => product(1),
+    "admin.products.update": () => ({ ok: true, publicId: "prod_1", version: 2 }),
     "admin.tax.categories.list": categories,
     ...handlers,
   })
   renderApp(page)
-  if (page !== VARIANT) await screen.findByRole("link", { name: "TS-S" })
+  if (page !== VARIANT) await screen.findByRole("heading", { name: "TS-S" })
   return { api, user: userEvent.setup() }
 }
 
@@ -61,12 +62,13 @@ describe("VariantDialog", () => {
       VARIANT,
     )
 
-    const sku = await screen.findByLabelText("SKU")
+    await user.click(await screen.findByRole("button", { name: /^SKU/ }))
+    const sku = await screen.findByRole("textbox", { name: "SKU" })
     await user.clear(sku)
-    await user.type(sku, "TS-L")
+    await user.type(sku, "TS-L{Enter}")
     await user.click(screen.getByRole("button", { name: "Save" }))
 
-    expect(await screen.findByText("Variant saved")).toBeInTheDocument()
+    expect(await screen.findByText("Product saved")).toBeInTheDocument()
     expect(api.callsTo("admin.products.variants.update")[0]?.input).toMatchObject({
       publicId: "var_1",
       productPublicId: "prod_1",
@@ -96,7 +98,7 @@ describe("VariantDialog", () => {
     await user.click(await screen.findByRole("option", { name: "Medium" }))
     await user.click(screen.getByRole("button", { name: "Save" }))
 
-    expect(await screen.findByText("Variant saved")).toBeInTheDocument()
+    expect(await screen.findByText("Product saved")).toBeInTheDocument()
     expect(api.callsTo("admin.products.variants.update")[0]?.input).toMatchObject({
       patch: { optionValues: [{ option: "size", value: "m" }] },
     })
@@ -128,7 +130,8 @@ describe("VariantDialog", () => {
       VARIANT,
     )
 
-    await user.click(await screen.findByRole("button", { name: "Save" }))
+    await user.click(await screen.findByRole("switch", { name: "Allow backorder" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
 
     expect(
       await screen.findByText("version conflict: variant changed by another write"),
@@ -146,7 +149,8 @@ describe("VariantDialog", () => {
       VARIANT,
     )
 
-    await user.click(await screen.findByRole("button", { name: "Delete TS-S" }))
+    await user.click(await screen.findByRole("button", { name: "More actions for TS-S" }))
+    await user.click(await screen.findByRole("menuitem", { name: "Delete" }))
     const dialog = within(await screen.findByRole("alertdialog"))
     await user.click(dialog.getByRole("button", { name: "Delete" }))
 
@@ -169,7 +173,8 @@ describe("VariantDialog", () => {
       VARIANT,
     )
 
-    await user.click(await screen.findByRole("button", { name: "Delete TS-S" }))
+    await user.click(await screen.findByRole("button", { name: "More actions for TS-S" }))
+    await user.click(await screen.findByRole("menuitem", { name: "Delete" }))
     const dialog = within(await screen.findByRole("alertdialog"))
     await user.click(dialog.getByRole("button", { name: "Delete" }))
 
@@ -207,10 +212,10 @@ describe("VariantDialog", () => {
   it("hides variant writes without products:write", async () => {
     await openEditor(["products:read"], {}, VARIANT)
 
-    expect(await screen.findByLabelText("SKU")).toBeDisabled()
+    expect(await screen.findByRole("button", { name: /^SKU/ })).toBeDisabled()
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
 
     expect(screen.queryByRole("button", { name: "Add variant" })).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Delete TS-S" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "More actions for TS-S" })).not.toBeInTheDocument()
   })
 })

@@ -51,7 +51,7 @@ export function QuantityPricesCard({ variantId }: { variantId: string }) {
 
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">{m.quantity_prices()}</Heading>
+      <Heading level="h3">{m.quantity_prices()}</Heading>
       <Hint>{m.a_lower_price_when_more_pieces_are_bought()}</Hint>
       {prices.error ? <Alert variant="error">{toApiError(prices.error).message}</Alert> : null}
       {own.length > 1 ? (

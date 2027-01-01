@@ -53,6 +53,7 @@ function api(start: { lira: Lira; follow: boolean }) {
   return mockApi({
     "admin.me": me(["products:read", "products:write", "prices:read", "prices:write"]),
     "admin.products.get": () => product,
+    "admin.products.update": () => ({ ok: true, publicId: "prod_1", version: 1 }),
     "admin.products.media.get": () => ({ publicId: "prod_1", images: [] }),
     "admin.tax.categories.list": () => ({ items: [{ code: "standard", name: "Standard" }] }),
     "admin.priceLists.list": () => [
@@ -115,7 +116,7 @@ describe("a price by the exchange rate", () => {
     const user = userEvent.setup()
     await waitFor(async () => expect(await screen.findByLabelText(LIRA)).toHaveValue("999.00"))
     await choose(user, "By exchange rate")
-    await user.click(screen.getByRole("button", { name: "Save prices and stock" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() =>
       expect(calls.callsTo("admin.prices.clear")[0]?.input).toEqual({
         priceListPublicId: "pl_try",
@@ -133,8 +134,8 @@ describe("a price by the exchange rate", () => {
     await waitFor(() => expect(lira).toBeEnabled())
     await user.type(lira, "5")
     await user.clear(lira)
-    await user.click(screen.getByRole("button", { name: "Save prices and stock" }))
-    await screen.findByText("Prices and stock saved")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await screen.findByText("Product saved")
     expect(calls.callsTo("admin.prices.set")).toHaveLength(0)
     expect(calls.callsTo("admin.prices.clear")).toHaveLength(0)
   })

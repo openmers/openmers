@@ -26,12 +26,10 @@ export const features: Scene[] = [
   {
     id: "set",
     from: "/products",
-    film: async ({ page, cam, button, say }) => {
+    film: async ({ page, cam, say, t }) => {
       await cam.click(page.getByText(say("Stoneware mug", "Seramik kupa")).first())
-      if ((await button("set_contents").count()) === 0) {
-        await cam.click(page.locator('main a[href*="/variants/"]').first())
-      }
-      await cam.click(button("set_contents").first())
+      await cam.click(page.getByRole("button", { name: /^More actions for|için diğer işlemler$/ }))
+      await cam.click(page.getByRole("menuitem", { name: t("set_contents") }))
       const dialog = page.getByRole("dialog")
       await cam.type(dialog.locator("input").last(), say("blend", "harman"))
       await cam.click(page.getByRole("option", { name: /blend|harman/ }).first(), 700)

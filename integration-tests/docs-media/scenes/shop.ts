@@ -29,17 +29,13 @@ export const shop: Scene[] = [
   {
     id: "variants",
     from: "/products",
-    film: async ({ page, cam, button, say }) => {
+    film: async ({ page, cam, button, id, say }) => {
       await cam.click(page.getByText(say("Stoneware mug", "Seramik kupa")).first())
-      await cam.click(button("edit_options"))
-      await cam.click(
-        page.getByRole("dialog").getByRole("button", { name: say("Add option", "Seçenek ekle") }),
-      )
-      const fields = page.getByRole("dialog").locator("input:not([type=checkbox])")
-      await cam.type(fields.nth(0), say("Color", "Renk"))
-      await cam.type(fields.nth(1), say("White, Green, Blue", "Beyaz, Yeşil, Mavi"))
+      await cam.click(button("add_option"))
+      await cam.type(id("option-name"), say("Color", "Renk"))
+      await cam.type(id("option-value"), say("White, Green, Blue,", "Beyaz, Yeşil, Mavi,"))
       await cam.still(page.getByRole("dialog"))
-      await cam.click(button("save_options"), 1500)
+      await cam.click(button("save_option"), 1500)
       await cam.still()
     },
   },
@@ -48,7 +44,6 @@ export const shop: Scene[] = [
     from: "/products",
     film: async ({ page, cam, button, say, t }) => {
       await cam.click(page.getByText(say("Stoneware mug", "Seramik kupa")).first())
-      await cam.click(page.locator('main a[href*="/variants/"]').first())
       await cam.click(button("add_quantity_price"))
       await cam.type(page.locator('input[id^="tier-"]').last(), "10")
       await cam.type(page.getByLabel(t("price_each_in_row", { row: "1" })), say("16.50", "399"))

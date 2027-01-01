@@ -11,7 +11,7 @@ type Props = ComponentProps<"div"> & {
 
 /** Centered content column for Settings, create/edit and detail pages (same width as Settings). */
 export function PageContainer({ className, wide, ...rest }: Props) {
-  const width = wide ? "max-w-5xl" : "max-w-3xl has-data-wide:max-w-5xl"
+  const width = wide ? "max-w-5xl" : "max-w-3xl has-data-wide:max-w-5xl has-data-columns:max-w-6xl"
   return (
     <div
       data-wide={wide || undefined}

@@ -1,6 +1,11 @@
 // What each component is for: "English | Turkish". `docs-ui.ts` asks for a line here when a component is added.
 
 export const UI: Record<string, string> = {
+  "condition-row": "One condition of a rule. | Bir kuralın tek koşulu.",
+  "property-row":
+    "One line about a record: its name and its value. | Bir kaydın tek satırı: adı ve değeri.",
+  "quick-field":
+    "Settings as small buttons, opened when they are needed. | Gerekince açılan, küçük düğme gibi duran ayarlar.",
   alert: "A message about the page or a part of it. | Sayfa veya bir bölümü hakkında ileti.",
   "app-icon":
     "The glossy icon of an app, from a sign and a color. | Uygulamanın bir işaret ve renkten oluşan parlak simgesi.",

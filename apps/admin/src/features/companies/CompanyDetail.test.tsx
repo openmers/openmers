@@ -45,10 +45,10 @@ describe("CompanyDetail", () => {
     renderApp("/companies/cmp_1")
 
     const heading = await screen.findByRole("heading", { name: "Acme" })
-    expect(heading.closest(".max-w-5xl")).not.toBeNull()
+    expect(heading.closest("[data-columns]")).not.toBeNull()
     const members = screen.getByRole("heading", { name: "Members" })
     const aside = members.parentElement?.parentElement
-    expect(aside).toHaveClass("lg:sticky")
+    expect(aside).toBe(screen.getByRole("complementary"))
     expect(aside?.contains(screen.getByRole("heading", { name: "Addresses" }))).toBe(true)
     const nav = await screen.findByRole("navigation", { name: "Breadcrumb" })
     expect(within(nav).getByText("Acme")).toBeInTheDocument()

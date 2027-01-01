@@ -1,0 +1,65 @@
+---
+title: "Property row"
+description: "One line about a record: its name and its value."
+sidebar:
+  label: "Property row"
+---
+
+![Property row](/components/ui-property-row.webp)
+
+## Example
+
+```tsx
+import {
+  PropertyRow,
+  QuietSelectTrigger,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectValue,
+} from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <div className="flex w-72 flex-col gap-0.5">
+      <PropertyRow label="Status" htmlFor="state">
+        <Select defaultValue="active">
+          <QuietSelectTrigger id="state">
+            <SelectValue />
+          </QuietSelectTrigger>
+          <SelectContent align="end">
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="draft">Draft</SelectItem>
+          </SelectContent>
+        </Select>
+      </PropertyRow>
+      <PropertyRow label="Orders">12</PropertyRow>
+      <PropertyRow label="Joined">14 Dec 2026</PropertyRow>
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### PropertyRow
+
+One line of what is known about a record: its name at the start, its value at the end.
+
+```ts
+function PropertyRow(props: {
+  label: ReactNode;
+  /** The field the label belongs to; without one the line only tells. */
+  htmlFor?: string;
+  className?: string;
+  children: ReactNode;
+}): JSX.Element;
+```
+
+### QuietSelectTrigger
+
+The trigger of a select that reads as a plain value until the pointer is on it.
+
+```ts
+function QuietSelectTrigger(props: ComponentProps<typeof SelectTrigger>): JSX.Element;
+```

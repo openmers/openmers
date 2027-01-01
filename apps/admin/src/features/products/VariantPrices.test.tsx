@@ -1,5 +1,5 @@
 import { toast } from "@openmers/ui"
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
@@ -52,6 +52,7 @@ function api(shown: object = product, more: Record<string, (input: unknown) => u
   return mockApi({
     "admin.me": me(PERMISSIONS),
     "admin.products.get": () => shown,
+    "admin.products.update": () => ({ ok: true, publicId: "prod_1", version: 1 }),
     "admin.products.create": () => ({ ok: true, publicId: "prod_1", version: 0 }),
     "admin.products.media.get": () => ({ publicId: "prod_1", images: [] }),
     "admin.tax.categories.list": () => ({ items: [{ code: "standard", name: "Standard" }] }),
@@ -96,8 +97,8 @@ describe("price and stock of a product", () => {
       variants: [{ ...variant, optionValues: [{ option: "size", value: "l" }] }],
     })
     renderApp("/products/prod_1?embedded=1")
-    const price = await screen.findByLabelText("Price of MUG in USD")
-    expect(price.closest("tr")).toHaveTextContent(/^LargeMUG/)
+    expect(await screen.findByRole("heading", { name: "Large" })).toBeVisible()
+    expect(screen.getAllByText("MUG").length).toBeGreaterThan(0)
   })
 
   it("saves the changed cells: a price in minor units, stock as a difference", async () => {
@@ -108,8 +109,7 @@ describe("price and stock of a product", () => {
     const stock = await screen.findByLabelText("Stock of MUG at Warehouse")
     await waitFor(() => expect(stock).toHaveValue(3))
     expect(screen.queryByLabelText("Stock of MUG at Elsewhere")).toBeNull()
-    const save = screen.getByRole("button", { name: "Save prices and stock" })
-    expect(save).toBeDisabled()
+    const save = screen.getByRole("button", { name: "Save" })
 
     await user.type(price, "12.50")
     await user.clear(stock)
@@ -125,7 +125,7 @@ describe("price and stock of a product", () => {
       locationPublicId: "loc_1",
       delta: 7,
     })
-    await waitFor(() => expect(save).toBeDisabled())
+    expect(await screen.findByText("Product saved")).toBeVisible()
     expect(price).toHaveValue("12.50")
   })
 
@@ -136,20 +136,21 @@ describe("price and stock of a product", () => {
     const price = await screen.findByLabelText("Price of MUG in USD")
     await waitFor(() => expect(price).toBeEnabled())
     await user.type(price, "1.234")
-    await user.click(screen.getByRole("button", { name: "Save prices and stock" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
     expect(await screen.findByText("Enter a valid price in every changed row.")).toBeVisible()
     expect(calls.callsTo("admin.prices.set")).toHaveLength(0)
   })
 
-  it("sets the price before a discount on the variant's own page", async () => {
+  it("sets the price before a discount beside its price", async () => {
     const calls = api()
     renderApp("/products/prod_1/variants/var_1?embedded=1")
     const user = userEvent.setup()
-    const price = await screen.findByLabelText("Price in USD")
+    const price = await screen.findByLabelText("Price of MUG in USD")
     await waitFor(() => expect(price).toBeEnabled())
     await user.type(price, "10")
-    await user.type(screen.getByLabelText("Price before discount in USD"), "15")
-    await user.click(screen.getByRole("button", { name: "Save price and stock" }))
+    await user.click(screen.getByRole("button", { name: "Before discount" }))
+    await user.type(screen.getByLabelText("Price before discount in USD"), "15{Enter}")
+    await user.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(calls.callsTo("admin.prices.set")).toHaveLength(1))
     expect(calls.callsTo("admin.prices.set")[0]?.input).toMatchObject({
       items: [{ variantPublicId: "var_1", amount: 1000, compareAtAmount: 1500 }],
@@ -189,10 +190,11 @@ describe("price and stock of a product", () => {
     )
     renderApp("/products/prod_1?embedded=1")
     const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "All in a table" }))
     const all = await screen.findByLabelText("Price of all S in USD")
     await waitFor(() => expect(all).toBeEnabled())
     await user.type(all, "9")
-    await user.click(screen.getByRole("button", { name: "Save prices and stock" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(calls.callsTo("admin.prices.set")).toHaveLength(1))
     expect(calls.callsTo("admin.prices.set")[0]?.input).toMatchObject({
       items: [
@@ -203,8 +205,9 @@ describe("price and stock of a product", () => {
 
     await user.click(screen.getByRole("checkbox", { name: "Select S" }))
     await user.click(screen.getByRole("button", { name: "Edit 2 selected" }))
-    await user.type(await screen.findByLabelText("Weight (g)"), "250")
-    await user.click(screen.getByRole("button", { name: "Save" }))
+    const dialog = within(await screen.findByRole("dialog"))
+    await user.type(dialog.getByLabelText("Weight (g)"), "250")
+    await user.click(dialog.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(calls.callsTo("admin.products.variants.updateMany")).toHaveLength(1))
     expect(calls.callsTo("admin.products.variants.updateMany")[0]?.input).toEqual({
       items: ["var_1", "var_2"].map((publicId) => ({

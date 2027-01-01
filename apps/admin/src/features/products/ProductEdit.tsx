@@ -1,6 +1,6 @@
 import { Alert, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useRef, useState } from "react"
 import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
@@ -12,7 +12,6 @@ import type { FieldValues } from "../customFields/fieldTypes"
 import type { FacetValueRef } from "../facets/facetsForm"
 import { usePageTitle } from "../shell/usePageTitle"
 import { ConflictPanel } from "./ConflictPanel"
-import { DigitalFiles } from "./DigitalFiles"
 import { DuplicateProductButton } from "./DuplicateProductButton"
 import { FacetValuesField } from "./FacetValuesField"
 import { useFacetValueOptions } from "./facetValueOptions"
@@ -20,6 +19,7 @@ import { PersonalizationFields } from "./PersonalizationFields"
 import { ProductForm } from "./ProductForm"
 import { ProductImages } from "./ProductImages"
 import { ProductRelated } from "./ProductRelated"
+import { type PageSaves, PageSavesContext, runPageSaves } from "./pageSaves"
 import {
   type PersonalizationValues,
   personalizationError,
@@ -33,7 +33,7 @@ import {
   type UpdateInput,
   validate,
 } from "./productFormState"
-import { VariantsTable } from "./VariantsTable"
+import { VariantsCard } from "./variants/VariantsCard"
 
 export function ProductEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.products.get.queryOptions({ input: { publicId: id } }))
@@ -46,12 +46,7 @@ export function ProductEdit({ id }: { id: string }) {
     <EditForm key={query.data.publicId} product={query.data}>
       <ProductImages productId={query.data.publicId} options={query.data.options} />
       {/* Variant writes invalidate this query; the keyed form keeps its own state so edits survive. */}
-      <VariantsTable product={query.data} />
-      {query.data.variants
-        .filter((v) => v.fulfillmentType === "digital" && !v.giftCard)
-        .map((v) => (
-          <DigitalFiles key={v.publicId} variantId={v.publicId} sku={v.sku} />
-        ))}
+      <VariantsCard product={query.data} />
     </EditForm>
   )
 }
@@ -72,6 +67,9 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
   const queryClient = useQueryClient()
   const { can } = usePermissions()
   const canSave = can("products:write")
+  // prices and stock have rights of their own
+  const canSubmit = canSave || can("prices:write") || can("stock:write")
+  const saves = useRef<PageSaves>(new Map())
   const options = useFacetValueOptions()
   const channel = useActiveChannel()
   const [base, setBase] = useState(product)
@@ -89,8 +87,12 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
   if (product.version > base.version && formFields(product) === formFields(base)) setBase(product)
 
   const save = useMutation({
-    mutationFn: (input: UpdateInput) => rpc.admin.products.update(input),
-    onSuccess: async () => {
+    /** The product itself, then its variants, prices and stock; false when one of those was refused. */
+    mutationFn: async (input: UpdateInput | null) => {
+      if (input) await rpc.admin.products.update(input)
+      return runPageSaves(saves.current)
+    },
+    onSuccess: async (done) => {
       // Reload so the form shows the stored slug (server may normalize or generate it).
       const fresh = await rpc.admin.products.get({ publicId: product.publicId })
       setBase(fresh)
@@ -101,7 +103,9 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
       )
       setCustomFields(fresh.customFields ?? {})
       setConflict(null)
-      toast.success(m.product_saved())
+      setErrors({})
+      if (done) toast.success(m.product_saved())
+      else showProblem()
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.products.get.key({ input: { publicId: product.publicId } }),
       })
@@ -117,6 +121,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
   })
 
   function submit(against: ProductDetail) {
+    if (!canSave) return save.mutate(null)
     const input = toUpdateInput(against, values, facetValues, personalization, customFields)
     const found = validate(input, "edit", personalizationError(personalization))
     setErrors(found)
@@ -125,79 +130,82 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
   }
 
   return (
-    <ProductForm
-      mode="edit"
-      values={values}
-      errors={errors}
-      canSave={canSave}
-      pending={save.isPending}
-      onChange={setValues}
-      onSubmit={() => submit(base)}
-      header={
-        <>
-          <Container className="flex items-center justify-between gap-4">
-            <Heading level="h1">
-              {mainTranslation(product.translations, languages)?.name ?? product.publicId}
-            </Heading>
-            {canSave ? <DuplicateProductButton publicId={product.publicId} /> : null}
-          </Container>
-          {conflict ? (
-            <Container data-error="">
-              <ConflictPanel
-                mine={values}
-                server={toValues(conflict, languages)}
-                pending={save.isPending}
-                onReload={() => {
-                  setBase(conflict)
-                  setValues(toValues(conflict, languages))
-                  setFacetValues([...conflict.facetValues])
-                  setPersonalization(
-                    toPersonalizationValues(
-                      conflict.personalization,
-                      conflict.translations[0]?.lang ?? "en",
-                    ),
-                  )
-                  setCustomFields(conflict.customFields ?? {})
-                  setConflict(null)
-                }}
-                onOverwrite={() => {
-                  setBase(conflict)
-                  submit(conflict)
-                }}
+    <PageSavesContext value={saves.current}>
+      <ProductForm
+        mode="edit"
+        values={values}
+        errors={errors}
+        canSave={canSave}
+        canSubmit={canSubmit}
+        pending={save.isPending}
+        onChange={setValues}
+        onSubmit={() => submit(base)}
+        header={
+          <>
+            <Container className="flex items-center justify-between gap-4">
+              <Heading level="h1">
+                {mainTranslation(product.translations, languages)?.name ?? product.publicId}
+              </Heading>
+              {canSave ? <DuplicateProductButton publicId={product.publicId} /> : null}
+            </Container>
+            {conflict ? (
+              <Container data-error="">
+                <ConflictPanel
+                  mine={values}
+                  server={toValues(conflict, languages)}
+                  pending={save.isPending}
+                  onReload={() => {
+                    setBase(conflict)
+                    setValues(toValues(conflict, languages))
+                    setFacetValues([...conflict.facetValues])
+                    setPersonalization(
+                      toPersonalizationValues(
+                        conflict.personalization,
+                        conflict.translations[0]?.lang ?? "en",
+                      ),
+                    )
+                    setCustomFields(conflict.customFields ?? {})
+                    setConflict(null)
+                  }}
+                  onOverwrite={() => {
+                    setBase(conflict)
+                    submit(conflict)
+                  }}
+                />
+              </Container>
+            ) : null}
+          </>
+        }
+        mainExtra={
+          <>
+            {children}
+            <CustomFieldsCard
+              entity="product"
+              value={customFields}
+              disabled={!canSave}
+              onChange={setCustomFields}
+            />
+            <Container>
+              <PersonalizationFields
+                value={personalization}
+                currencies={channel?.currencies}
+                disabled={!canSave}
+                error={errors.personalization}
+                onChange={setPersonalization}
               />
             </Container>
-          ) : null}
-        </>
-      }
-      mainExtra={
-        <>
-          {children}
-          <CustomFieldsCard
-            entity="product"
-            value={customFields}
-            disabled={!canSave}
-            onChange={setCustomFields}
-          />
-          <Container>
-            <PersonalizationFields
-              value={personalization}
-              currencies={channel?.currencies}
-              disabled={!canSave}
-              error={errors.personalization}
-              onChange={setPersonalization}
-            />
-          </Container>
-          <Container>
-            <FacetValuesField
-              groups={options.groups}
-              value={facetValues}
-              disabled={!canSave}
-              onChange={setFacetValues}
-            />
-          </Container>
-          <ProductRelated productId={product.publicId} canWrite={canSave} />
-        </>
-      }
-    />
+            <Container>
+              <FacetValuesField
+                groups={options.groups}
+                value={facetValues}
+                disabled={!canSave}
+                onChange={setFacetValues}
+              />
+            </Container>
+            <ProductRelated productId={product.publicId} canWrite={canSave} />
+          </>
+        }
+      />
+    </PageSavesContext>
   )
 }

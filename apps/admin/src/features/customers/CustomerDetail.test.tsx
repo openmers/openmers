@@ -196,9 +196,9 @@ describe("CustomerDetail", () => {
     renderApp("/customers/cus_1?embedded=1")
 
     expect(await screen.findByText("vip")).toBeInTheDocument()
-    expect(screen.getByRole("textbox", { name: "New tag" })).toHaveAttribute("maxLength", "40")
-    await user.type(screen.getByRole("textbox", { name: "New tag" }), "wholesale")
     await user.click(screen.getByRole("button", { name: "Add tag" }))
+    expect(screen.getByRole("textbox", { name: "New tag" })).toHaveAttribute("maxLength", "40")
+    await user.type(screen.getByRole("textbox", { name: "New tag" }), "wholesale{Enter}")
     await waitFor(() =>
       expect(api.callsTo("admin.customers.tags.add")[0]?.input).toEqual({
         customerId: "cus_1",
@@ -206,6 +206,7 @@ describe("CustomerDetail", () => {
       }),
     )
 
+    await user.keyboard("{Escape}")
     await user.click(await screen.findByRole("button", { name: "Remove tag vip" }))
     await waitFor(() =>
       expect(api.callsTo("admin.customers.tags.remove")[0]?.input).toEqual({

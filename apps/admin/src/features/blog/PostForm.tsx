@@ -6,22 +6,24 @@ import {
   Hint,
   Input,
   Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  PropertyRow,
   Switch,
 } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
 import { MediaPicker } from "../../components/MediaPicker"
+import { DateProperty, StatusProperty, TextProperty } from "../../components/PropertyFields"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
 import { PostSeoFields, PostTranslationFields } from "./PostTranslationFields"
-import type { CoverMediaOption, PostErrors, PostFormValues, PostStatus } from "./postsForm"
+import type { CoverMediaOption, PostErrors, PostFormValues } from "./postsForm"
+
+const STATUSES = [
+  { value: "published" as const, label: m.published(), color: "green" as const },
+  { value: "draft" as const, label: m.draft(), color: "grey" as const },
+]
 
 type TagOption = { publicId: string; name: string }
 
@@ -163,50 +165,34 @@ export function PostForm({
       aside={
         <>
           <Container>
-            <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="status">{m.status()}</Label>
-                <Select
-                  value={values.status}
-                  onValueChange={(status) => onChange({ ...values, status: status as PostStatus })}
-                >
-                  <SelectTrigger id="status">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="draft">{m.draft()}</SelectItem>
-                    <SelectItem value="published">{m.published()}</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Hint>{m.only_published_dated_posts_are_served_on_the()}</Hint>
-              </div>
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="publishedAt">{m.publish_at()}</Label>
-                <Input
-                  id="publishedAt"
-                  type="datetime-local"
-                  value={values.publishedAt}
-                  onChange={(event) => onChange({ ...values, publishedAt: event.target.value })}
-                />
-                <Hint>{m.your_local_time_a_future_date_schedules_the()}</Hint>
-              </div>
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="authorName">{m.author()}</Label>
-                <Input
-                  id="authorName"
-                  value={values.authorName}
-                  onChange={(event) => onChange({ ...values, authorName: event.target.value })}
-                />
-              </div>
-              <div className="flex items-center gap-2">
+            <fieldset className="flex flex-col gap-0.5" disabled={!canSave}>
+              <StatusProperty
+                value={values.status}
+                options={STATUSES}
+                onChange={(status) => onChange({ ...values, status })}
+              />
+              <DateProperty
+                id="publishedAt"
+                label={m.publish_at()}
+                value={values.publishedAt}
+                hint={`${m.only_published_dated_posts_are_served_on_the()} ${m.your_local_time_a_future_date_schedules_the()}`}
+                disabled={!canSave}
+                onChange={(publishedAt) => onChange({ ...values, publishedAt })}
+              />
+              <TextProperty
+                id="authorName"
+                label={m.author()}
+                value={values.authorName}
+                disabled={!canSave}
+                onChange={(authorName) => onChange({ ...values, authorName })}
+              />
+              <PropertyRow label={m.allow_comments()} htmlFor="commentsEnabled">
                 <Switch
                   id="commentsEnabled"
-                  aria-label={m.allow_comments()}
                   checked={values.commentsEnabled}
                   onCheckedChange={(commentsEnabled) => onChange({ ...values, commentsEnabled })}
                 />
-                <Label htmlFor="commentsEnabled">{m.allow_comments()}</Label>
-              </div>
+              </PropertyRow>
             </fieldset>
           </Container>
           <Container className="flex flex-col gap-3">

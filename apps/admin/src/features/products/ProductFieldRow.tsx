@@ -8,43 +8,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
-import type {
-  FieldErrors,
-  ProductField,
-  ProductFormValues,
-  ProductStatus,
-} from "./productFormState"
-import { statusLabel } from "./productFormState"
+import type { FieldErrors, ProductField, ProductFormValues } from "./productFormState"
 
 export type FieldDef = {
   name: ProductField
   label: string
   createOnly?: boolean
-  status?: boolean
   hint?: string
-}
-
-function StatusSelect({
-  value,
-  onChange,
-}: {
-  value: ProductStatus
-  onChange: (value: ProductStatus) => void
-}) {
-  return (
-    <Select value={value} onValueChange={(next) => onChange(next as ProductStatus)}>
-      <SelectTrigger id="status" aria-labelledby="status-label">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {Object.entries(statusLabel).map(([option, label]) => (
-          <SelectItem key={option} value={option}>
-            {label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
 }
 
 function TaxCategorySelect({
@@ -100,12 +70,7 @@ export function ProductFieldRow({
       <Label id={`${field.name}-label`} htmlFor={field.name}>
         {field.label}
       </Label>
-      {field.status ? (
-        <StatusSelect
-          value={values.status}
-          onChange={(status) => onChange({ ...values, status })}
-        />
-      ) : field.name === "taxCategoryCode" ? (
+      {field.name === "taxCategoryCode" ? (
         <TaxCategorySelect
           value={values.taxCategoryCode}
           categories={taxCategories}

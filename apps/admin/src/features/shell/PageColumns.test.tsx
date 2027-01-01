@@ -3,14 +3,13 @@ import { describe, expect, it } from "vitest"
 import { PageColumns } from "./PageColumns"
 
 describe("PageColumns", () => {
-  it("renders main and aside slots in a wider two-column grid", () => {
+  it("renders main and aside slots side by side, the second one flat", () => {
     render(<PageColumns main={<p>main content</p>} aside={<p>aside content</p>} />)
     const main = screen.getByText("main content")
     const aside = screen.getByText("aside content")
-    const grid = main.parentElement?.parentElement
-    expect(grid).toHaveClass("mx-auto", "max-w-5xl", "lg:grid-cols-3")
-    expect(main.parentElement).toHaveClass("lg:col-span-2", "flex-col", "gap-4")
-    expect(aside.parentElement).toHaveClass("lg:sticky", "flex-col", "gap-4")
+    expect(main.parentElement).toHaveClass("flex-1", "flex-col", "gap-4")
+    expect(aside.parentElement).toBe(screen.getByRole("complementary"))
+    expect(aside.parentElement).toHaveClass("@3xl:sticky", "divide-y")
   })
 
   it("omits the aside column when no aside is given", () => {

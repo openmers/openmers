@@ -21,12 +21,12 @@ describe("PageForm layout", () => {
     )
 
     const title = screen.getByLabelText("Title")
-    const mainColumn = title.closest(".lg\\:col-span-2")
+    const mainColumn = title.closest(".flex-1")
     expect(mainColumn).not.toBeNull()
     expect(mainColumn?.contains(screen.getByText("Body"))).toBe(true)
 
     const status = screen.getByRole("combobox", { name: "Status" })
-    const asideColumn = status.closest(".lg\\:sticky")
+    const asideColumn = status.closest("aside")
     expect(asideColumn).not.toBeNull()
     expect(asideColumn?.contains(screen.getByLabelText("Robots"))).toBe(true)
     expect(asideColumn?.contains(screen.getByLabelText("SEO description"))).toBe(true)

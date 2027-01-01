@@ -13,7 +13,6 @@ import { newVariantsHint } from "./productOptionsForm"
 
 export const productFields: FieldDef[] = [
   { name: "robots", label: m.robots() },
-  { name: "status", label: m.status(), status: true },
   {
     name: "sku",
     label: m.sku(),
@@ -33,6 +32,7 @@ export function ProductForm({
   values,
   errors,
   canSave,
+  canSubmit = canSave,
   pending,
   onChange,
   onSubmit,
@@ -48,6 +48,8 @@ export function ProductForm({
   values: ProductFormValues
   errors: FieldErrors
   canSave: boolean
+  /** Edit: something on the page can be written, if not the product itself. */
+  canSubmit?: boolean
   pending: boolean
   onChange: (values: ProductFormValues) => void
   onSubmit: () => void
@@ -82,9 +84,8 @@ export function ProductForm({
         ? { ...field, label: m.price_3({ priceCurrency: priceCurrency ?? "" }) }
         : field,
     )
-  const statusField = shown.find((field) => field.status)
   const seoFields = shown.filter((field) => SEO_FIELDS.has(field.name))
-  const mainFields = shown.filter((field) => !field.status && !SEO_FIELDS.has(field.name))
+  const mainFields = shown.filter((field) => !SEO_FIELDS.has(field.name))
   const row = (field: FieldDef) => (
     <ProductFieldRow
       key={field.name}
@@ -138,7 +139,7 @@ export function ProductForm({
           </Container>
           {mainExtra}
           {/* Saves every card of a long page, so it stays in view. */}
-          {canSave && mode === "edit" ? (
+          {canSubmit && mode === "edit" ? (
             <div className="pointer-events-none sticky bottom-20 z-10 flex justify-end">
               <Button
                 type="submit"
@@ -154,15 +155,11 @@ export function ProductForm({
       }
       aside={
         <>
-          {statusField ? (
-            <Container>
-              <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-                <ProductStatusFields values={values} onChange={onChange}>
-                  {row(statusField)}
-                </ProductStatusFields>
-              </fieldset>
-            </Container>
-          ) : null}
+          <Container>
+            <fieldset className="flex flex-col gap-0.5" disabled={!canSave}>
+              <ProductStatusFields values={values} onChange={onChange} />
+            </fieldset>
+          </Container>
           <ProductLabelsCard values={values} disabled={!canSave} onChange={onChange} />
           <Container className="flex flex-col gap-3">
             <Heading level="h2">{m.seo()}</Heading>

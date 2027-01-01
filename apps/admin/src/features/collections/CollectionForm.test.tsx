@@ -78,12 +78,12 @@ describe("CollectionForm two-column layout", () => {
     renderForm({})
 
     const name = screen.getByLabelText("Name")
-    const mainColumn = name.closest(".lg\\:col-span-2")
+    const mainColumn = name.closest(".flex-1")
     expect(mainColumn).not.toBeNull()
     expect(mainColumn?.contains(screen.getByText("Description"))).toBe(true)
 
     const seoHeading = screen.getByRole("heading", { name: "SEO" })
-    const asideColumn = seoHeading.closest(".lg\\:sticky")
+    const asideColumn = seoHeading.closest("aside")
     expect(asideColumn).not.toBeNull()
     expect(asideColumn?.contains(screen.getByLabelText("SEO title"))).toBe(true)
     expect(asideColumn?.contains(name)).toBe(false)

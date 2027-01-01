@@ -1,8 +1,8 @@
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { ApiFail, me, mockApi } from "../../test/http"
-import { renderApp } from "../../test/renderApp"
+import { ApiFail, me, mockApi } from "../../../test/http"
+import { renderApp } from "../../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -67,7 +67,7 @@ const product = {
 
 const WRITE = ["products:read", "products:write"]
 
-describe("VariantsTable tax categories", () => {
+describe("variants: tax categories", () => {
   it("shows an alert when the tax categories query fails", async () => {
     mockApi({
       "admin.me": me(WRITE),
@@ -93,7 +93,7 @@ describe("VariantsTable tax categories", () => {
   })
 })
 
-describe("EditOptionsDialog", () => {
+describe("options of a product", () => {
   it("adds an option, then saves the product form against the new version", async () => {
     let current: unknown = product
     const api = mockApi({
@@ -109,13 +109,14 @@ describe("EditOptionsDialog", () => {
     const user = userEvent.setup()
     renderApp("/products/prod_1?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Edit options" }))
-    await user.click(screen.getByRole("button", { name: "Add option" }))
+    await user.click(await screen.findByRole("button", { name: "Add option" }))
     await user.type(screen.getByLabelText("Option name"), "Size")
-    await user.click(screen.getByRole("button", { name: "Save options" }))
-    expect(screen.getByRole("alert")).toHaveTextContent("at least one value")
-    await user.type(screen.getByLabelText("Values, separated by commas"), "S, M")
-    await user.click(screen.getByRole("button", { name: "Save options" }))
+    await user.click(screen.getByRole("button", { name: "Save option" }))
+    expect(within(screen.getByRole("dialog")).getByRole("alert")).toHaveTextContent(
+      "at least one value",
+    )
+    await user.type(screen.getByLabelText("Values"), "S, M")
+    await user.click(screen.getByRole("button", { name: "Save option" }))
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
     expect(api.callsTo("admin.products.setOptions")[0]?.input).toMatchObject({
       version: 1,

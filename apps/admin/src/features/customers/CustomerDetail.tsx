@@ -4,6 +4,7 @@ import {
   Container,
   Heading,
   Hint,
+  PropertyRow,
   SkeletonCard,
   Table,
   TableBody,
@@ -176,20 +177,13 @@ export function CustomerDetail({ id }: { id: string }) {
             {customer.state !== "anonymized" ? (
               <CustomerContact id={customer.id} readOnly={!manageable || merged} />
             ) : null}
-            <Container className="flex flex-col gap-1">
+            <Container className="flex flex-col gap-0.5">
               <Heading level="h3">{m.profile()}</Heading>
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-1">
-                {facts.map(([label, value]) => (
-                  <div key={label} className="contents">
-                    <dt>
-                      <Text size="small">{label}</Text>
-                    </dt>
-                    <dd className="text-end">
-                      <Text size="small">{value}</Text>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              {facts.map(([label, value]) => (
+                <PropertyRow key={label} label={label}>
+                  {value}
+                </PropertyRow>
+              ))}
             </Container>
             <CustomerTags id={customer.id} tags={customer.tags} readOnly={!manageable} />
             <CustomerNotes customerId={customer.id} readOnly={!manageable} />

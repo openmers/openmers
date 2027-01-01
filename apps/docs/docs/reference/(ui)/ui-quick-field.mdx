@@ -1,0 +1,87 @@
+---
+title: "Quick field"
+description: "Settings as small buttons, opened when they are needed."
+sidebar:
+  label: "Quick field"
+---
+
+![Quick field](/components/ui-quick-field.webp)
+
+## Example
+
+```tsx
+import { Input, QuickField, SelectChip, SelectItem, SwitchChip } from "@openmers/ui"
+import { useState } from "react"
+
+export default function Example() {
+  const [barcode, setBarcode] = useState("4006381333931")
+  return (
+    <div className="flex flex-wrap gap-2">
+      <QuickField label="Barcode" value={barcode}>
+        <Input
+          aria-label="Barcode"
+          value={barcode}
+          onChange={(event) => setBarcode(event.target.value)}
+        />
+      </QuickField>
+      <QuickField label="Cost per item">
+        <Input aria-label="Cost per item" inputMode="decimal" />
+      </QuickField>
+      <SelectChip label="Tax" value="standard" onValueChange={() => {}}>
+        <SelectItem value="standard">Standard</SelectItem>
+        <SelectItem value="reduced">Reduced</SelectItem>
+      </SelectChip>
+      <SwitchChip defaultChecked>Sell when out of stock</SwitchChip>
+    </div>
+  )
+}
+```
+
+## Parts and props
+
+### QuickField
+
+A setting that stays one line until someone wants to change it.
+
+```ts
+function QuickField(props: {
+  label: string;
+  /** What is set now, in a few letters; nothing means not set. */
+  value?: ReactNode;
+  /** Said in place of the value when there is none; a `row` shows it, a `chip` is its plus sign. */
+  empty?: string;
+  /** A chip in a row of chips, or a line of a list with the value at its end. */
+  look?: "chip" | "row";
+  invalid?: boolean;
+  disabled?: boolean;
+  /** Fields of the setting; a change counts at once, closing only hides them. */
+  children: ReactNode;
+  contentClassName?: string;
+}): JSX.Element;
+```
+
+### SelectChip
+
+A choice among the chips.
+
+```ts
+function SelectChip(props: {
+  label: string;
+  value: string;
+  disabled?: boolean;
+  invalid?: boolean;
+  onValueChange: (value: string) => void;
+  /** `SelectItem`s. */
+  children: ReactNode;
+}): JSX.Element;
+```
+
+### SwitchChip
+
+An on or off setting, small enough to stand among the chips.
+
+```ts
+function SwitchChip(props: Omit<ComponentProps<typeof Switch>, "children"> & {
+  children: ReactNode;
+}): JSX.Element;
+```

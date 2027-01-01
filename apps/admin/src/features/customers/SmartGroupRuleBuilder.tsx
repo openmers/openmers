@@ -1,6 +1,11 @@
 import {
   Button,
-  Label,
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  IconButton,
   Select,
   SelectContent,
   SelectItem,
@@ -8,7 +13,7 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
-import { Plus, Trash2 } from "@openmers/ui/icons"
+import { Plus, X } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import { SmartRuleConditionCard } from "./SmartRuleConditionCard"
 import {
@@ -18,7 +23,6 @@ import {
   RULE_FIELDS,
   RULE_MAX_CONDITIONS,
   RULE_MAX_DEPTH,
-  type RuleFieldKey,
   type SmartRuleCondition,
   type SmartRuleGroup,
 } from "./smartGroupRule"
@@ -45,63 +49,37 @@ function ConditionGroup({
     onChange({ ...group, conditions: group.conditions.filter((_, at) => at !== index) })
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-3">
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="flex flex-col gap-1">
-          <Label>{m.combine()}</Label>
-          <Select
-            value={group.mode}
-            onValueChange={(mode) => onChange({ ...group, mode: mode as "all" | "any" })}
-          >
-            <SelectTrigger aria-label={m.combine_conditions()} className="w-fit min-w-36">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{m.match_all()}</SelectItem>
-              <SelectItem value="any">{m.match_any()}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>{m.add_condition()}</Label>
-          <Select
-            value=""
-            disabled={!canAdd}
-            onValueChange={(key) =>
-              onChange({
-                ...group,
-                conditions: [...group.conditions, emptyCondition(key as RuleFieldKey)],
-              })
-            }
-          >
-            <SelectTrigger aria-label={m.add_condition()} className="w-fit min-w-48">
-              <SelectValue placeholder={m.choose_a_field()} />
-            </SelectTrigger>
-            <SelectContent>
-              {RULE_FIELDS.map((field) => (
-                <SelectItem key={field.key} value={field.key}>
-                  {field.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        {depth < RULE_MAX_DEPTH && canAdd ? (
-          <Button
+    <div
+      className={cn(
+        "flex flex-col items-start gap-2",
+        depth > 1 && "squircle w-full rounded-(--radius-popover) border border-divider p-2",
+      )}
+    >
+      <div className="flex w-full items-center gap-2">
+        <Select
+          value={group.mode}
+          onValueChange={(mode) => onChange({ ...group, mode: mode as "all" | "any" })}
+        >
+          <SelectTrigger aria-label={m.combine_conditions()} className="w-auto">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{m.match_all()}</SelectItem>
+            <SelectItem value="any">{m.match_any()}</SelectItem>
+          </SelectContent>
+        </Select>
+        {onRemove ? (
+          <IconButton
             type="button"
             size="small"
-            variant="secondary"
-            onClick={() => onChange({ ...group, conditions: [...group.conditions, emptyGroup()] })}
+            variant="transparent"
+            className="ms-auto"
+            aria-label={m.remove_group()}
+            title={m.remove_group()}
+            onClick={onRemove}
           >
-            <Plus aria-hidden />
-            {m.add_group()}
-          </Button>
-        ) : null}
-        {onRemove ? (
-          <Button type="button" size="small" variant="secondary" onClick={onRemove}>
-            <Trash2 aria-hidden />
-            {m.remove_group()}
-          </Button>
+            <X aria-hidden />
+          </IconButton>
         ) : null}
       </div>
       {group.conditions.length === 0 ? (
@@ -127,6 +105,42 @@ function ConditionGroup({
           />
         ),
       )}
+      <div className="flex flex-wrap gap-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" size="small" variant="secondary" disabled={!canAdd}>
+              <Plus aria-hidden />
+              {m.add_condition()}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {RULE_FIELDS.map((field) => (
+              <DropdownMenuItem
+                key={field.key}
+                onSelect={() =>
+                  onChange({
+                    ...group,
+                    conditions: [...group.conditions, emptyCondition(field.key)],
+                  })
+                }
+              >
+                {field.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {depth < RULE_MAX_DEPTH && canAdd ? (
+          <Button
+            type="button"
+            size="small"
+            variant="transparent"
+            onClick={() => onChange({ ...group, conditions: [...group.conditions, emptyGroup()] })}
+          >
+            <Plus aria-hidden />
+            {m.add_group()}
+          </Button>
+        ) : null}
+      </div>
     </div>
   )
 }

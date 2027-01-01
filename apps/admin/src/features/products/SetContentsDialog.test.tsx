@@ -32,9 +32,9 @@ it("adds a product, changes a quantity, shows a refusal and saves", async () => 
     sku: "GIFT",
     components: [{ variantId: "var_tea", sku: "TEA", name: "Tea", quantity: 1 }],
   }
-  renderWithQuery(<SetContentsDialog variant={variant as never} />)
+  const onClose = vi.fn()
+  renderWithQuery(<SetContentsDialog variant={variant as never} onClose={onClose} />)
   const user = userEvent.setup()
-  await user.click(screen.getByRole("button", { name: "Set contents" }))
   await user.type(screen.getByLabelText("Search variants"), "mug")
   await user.click(await screen.findByRole("option", { name: "Mug · MUG" }))
   await user.clear(screen.getByLabelText("Quantity of TEA"))
@@ -44,7 +44,7 @@ it("adds a product, changes a quantity, shows a refusal and saves", async () => 
   expect(await screen.findByText("MUG is a set itself.")).toBeInTheDocument()
   refuse = false
   await user.click(screen.getByRole("button", { name: "Save" }))
-  await waitFor(() => expect(screen.queryByLabelText("Search variants")).not.toBeInTheDocument())
+  await waitFor(() => expect(onClose).toHaveBeenCalled())
   expect(api.callsTo("admin.products.variants.setComponents")[1]?.input).toEqual({
     variantId: "var_set",
     components: [

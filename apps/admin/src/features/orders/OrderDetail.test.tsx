@@ -66,18 +66,19 @@ describe("OrderDetail", () => {
     })
     renderApp("/orders/ord_1?embedded=1")
     const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "Add tag" }))
     const input = await screen.findByLabelText("New order tag")
     expect(input).toHaveAttribute("maxlength", "64")
     expect(input).not.toHaveAttribute("aria-invalid")
 
     await user.type(input, "urgent")
-    await user.click(screen.getByRole("button", { name: "Add tag" }))
+    await user.click(screen.getByRole("button", { name: "Add" }))
 
     const alerts = await screen.findAllByRole("alert")
-    const tagError = alerts.find((alert) => alert.id === "order-tag-error")
+    const tagError = alerts.find((alert) => alert.id === "orders-tag-error")
     expect(tagError).toHaveTextContent("Tag is not allowed.")
     expect(input).toHaveAttribute("aria-invalid", "true")
-    expect(input).toHaveAttribute("aria-describedby", "order-tag-error")
+    expect(input).toHaveAttribute("aria-describedby", "orders-tag-error")
   })
 
   it("shows the personalization values of a line", async () => {

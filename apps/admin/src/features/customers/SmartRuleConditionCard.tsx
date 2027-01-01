@@ -1,13 +1,12 @@
 import {
-  Button,
-  Label,
+  ConditionRow,
+  QuietSelectTrigger,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
-import { Trash2 } from "@openmers/ui/icons"
 import { m } from "../../paraglide/messages.js"
 import { SmartRuleValueInput } from "./SmartRuleValueInput"
 import {
@@ -79,60 +78,41 @@ export function SmartRuleConditionCard({
   const key = fieldKeyOf(condition)
   const label = RULE_FIELDS.find((field) => field.key === key)?.label ?? key
   return (
-    <div className="flex flex-col gap-2 rounded-md border bg-card p-3">
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="flex flex-1 flex-col gap-1">
-          <Label>{m.field()}</Label>
-          <Select
-            value={key}
-            onValueChange={(next) => onChange(emptyCondition(next as RuleFieldKey))}
-          >
-            <SelectTrigger aria-label={m.field()}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {RULE_FIELDS.map((field) => (
-                <SelectItem key={field.key} value={field.key}>
-                  {field.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        {operators.length > 0 ? (
-          <div className="flex flex-col gap-1">
-            <Label>{m.operator()}</Label>
-            <Select
-              value={
-                (condition as CountDraft | TotalPaidDraft | DateDraft | LabelDraft | SourceDraft).op
-              }
-              onValueChange={(op) => onChange({ ...condition, op } as SmartRuleCondition)}
-            >
-              <SelectTrigger aria-label={m.operator()} className="w-fit min-w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {operators.map((op) => (
-                  <SelectItem key={op} value={op}>
-                    {OPERATOR_LABELS[op] ?? op}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        ) : null}
-        <Button
-          type="button"
-          size="small"
-          variant="secondary"
-          aria-label={m.remove_condition_2({ label })}
-          onClick={onRemove}
+    <ConditionRow label={label} removeLabel={m.remove_condition_2({ label })} onRemove={onRemove}>
+      <Select value={key} onValueChange={(next) => onChange(emptyCondition(next as RuleFieldKey))}>
+        <QuietSelectTrigger aria-label={m.field()} className="font-medium text-foreground">
+          <SelectValue />
+        </QuietSelectTrigger>
+        <SelectContent>
+          {RULE_FIELDS.map((field) => (
+            <SelectItem key={field.key} value={field.key}>
+              {field.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {operators.length > 0 ? (
+        <Select
+          value={
+            (condition as CountDraft | TotalPaidDraft | DateDraft | LabelDraft | SourceDraft).op
+          }
+          onValueChange={(op) => onChange({ ...condition, op } as SmartRuleCondition)}
         >
-          <Trash2 aria-hidden />
-          {m.remove_2()}
-        </Button>
+          <SelectTrigger aria-label={m.operator()} className="w-auto">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {operators.map((op) => (
+              <SelectItem key={op} value={op}>
+                {OPERATOR_LABELS[op] ?? op}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : null}
+      <div className="min-w-48 flex-1">
+        <SmartRuleValueInput condition={condition} onChange={onChange} />
       </div>
-      <SmartRuleValueInput condition={condition} onChange={onChange} />
-    </div>
+    </ConditionRow>
   )
 }

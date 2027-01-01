@@ -1,0 +1,60 @@
+---
+title: "Condition row"
+description: "One condition of a rule."
+sidebar:
+  label: "Condition row"
+---
+
+![Condition row](/components/ui-condition-row.webp)
+
+## Example
+
+```tsx
+import {
+  ConditionRow,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <ConditionRow label="Price" removeLabel="Remove condition" onRemove={() => {}}>
+      <span className="px-2 font-medium">Price</span>
+      <Select defaultValue="less">
+        <SelectTrigger aria-label="Comparison" className="w-auto">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="less">is less than</SelectItem>
+          <SelectItem value="more">is more than</SelectItem>
+        </SelectContent>
+      </Select>
+      <div className="min-w-32 flex-1">
+        <Input aria-label="Amount" inputMode="decimal" defaultValue="50" />
+      </div>
+    </ConditionRow>
+  )
+}
+```
+
+## Parts and props
+
+### ConditionRow
+
+One condition of a rule on a soft ground: what is looked at, how it is compared, with what.
+
+```ts
+function ConditionRow(props: {
+  /** Names the group for screen readers. */
+  label: string;
+  removeLabel: string;
+  /** Missing when the condition cannot go. */
+  onRemove?: () => void;
+  className?: string;
+  children: ReactNode;
+}): JSX.Element;
+```

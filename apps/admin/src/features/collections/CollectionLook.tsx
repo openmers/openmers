@@ -2,11 +2,11 @@ import {
   Container,
   Heading,
   Hint,
-  Label,
+  PropertyRow,
+  QuietSelectTrigger,
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
@@ -64,8 +64,7 @@ export function CollectionLook({
             onChange={(imageMediaId) => onChange({ ...values, imageMediaId })}
           />
         ) : null}
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="collectionSort">{m.product_order()}</Label>
+        <PropertyRow label={m.product_order()} htmlFor="collectionSort">
           <Select
             value={values.defaultSort}
             onValueChange={(next) => {
@@ -73,10 +72,10 @@ export function CollectionLook({
               if (sort) onChange({ ...values, defaultSort: sort[0] })
             }}
           >
-            <SelectTrigger id="collectionSort">
+            <QuietSelectTrigger id="collectionSort">
               <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
+            </QuietSelectTrigger>
+            <SelectContent align="end">
               {SORTS.map(([value, label]) => (
                 <SelectItem key={value} value={value}>
                   {label}
@@ -84,8 +83,8 @@ export function CollectionLook({
               ))}
             </SelectContent>
           </Select>
-          <Hint>{m.visitors_can_still_choose_another_order()}</Hint>
-        </div>
+        </PropertyRow>
+        <Hint>{m.visitors_can_still_choose_another_order()}</Hint>
       </fieldset>
     </Container>
   )
