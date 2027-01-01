@@ -119,5 +119,14 @@
   "collapse": "Collapse",
   "expand": "Expand",
   "done": "Done",
-  "pick_a_color": "Pick a color"
+  "pick_a_color": "Pick a color",
+  "media_moved": "{name} moved to position {position} of {total}",
+  "media_selected": "{count} selected",
+  "media_one_file": "1 file",
+  "media_files": "{count} files",
+  "media_make_cover": "Make it the cover",
+  "media_position": "{name}, position {position}",
+  "media_select": "Select {name}",
+  "media_add": "Add files",
+  "media_move_help": "Press Alt with the left or right arrow to move it"
 }

@@ -2,18 +2,33 @@ import { Eye, EyeOff, Search } from "lucide-react"
 import { type ComponentProps, useState } from "react"
 import { m } from "../../paraglide/messages.js"
 import { Input as BaseInput } from "../../ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../../ui/input-group"
 import { cn } from "../../utils/cn"
 import { IconButton } from "../icon-button"
 import { NumberInput } from "../number-input"
 
-type Props = Omit<ComponentProps<"input">, "size"> & { size?: "base" | "small" }
+type Props = Omit<ComponentProps<"input">, "size"> & {
+  size?: "base" | "small"
+  /** Stands fixed before what is typed: `products/`. Only for text. */
+  before?: string
+}
 
 /** A code made of digits is not a number: give it `type="text"` with its `inputMode`. */
 const isNumber = ({ type, inputMode }: Props) =>
   type === "number" || (!type && (inputMode === "numeric" || inputMode === "decimal"))
 
 export function Input(props: Props) {
-  return isNumber(props) ? <NumberInput {...props} /> : <TextInput {...props} />
+  const { before, ...rest } = props
+  if (before) {
+    const { size: _, ...field } = rest
+    return (
+      <InputGroup>
+        <InputGroupAddon className="pe-0">{before}</InputGroupAddon>
+        <InputGroupInput className="ps-0!" {...field} />
+      </InputGroup>
+    )
+  }
+  return isNumber(rest) ? <NumberInput {...rest} /> : <TextInput {...rest} />
 }
 
 function TextInput({ className, type, size = "base", ...rest }: Props) {

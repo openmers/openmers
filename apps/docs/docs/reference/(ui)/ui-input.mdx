@@ -29,5 +29,7 @@ export default function Example() {
 ```ts
 function Input(props: Omit<ComponentProps<"input">, "size"> & {
   size?: "base" | "small";
+  /** Stands fixed before what is typed: `products/`. Only for text. */
+  before?: string;
 }): JSX.Element;
 ```

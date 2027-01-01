@@ -119,5 +119,14 @@
   "collapse": "Daralt",
   "expand": "Genişlet",
   "done": "Tamam",
-  "pick_a_color": "Renk seçin"
+  "pick_a_color": "Renk seçin",
+  "media_moved": "{name}, {total} içinde {position}. sıraya taşındı",
+  "media_selected": "{count} seçili",
+  "media_one_file": "1 dosya",
+  "media_files": "{count} dosya",
+  "media_make_cover": "Kapak yap",
+  "media_position": "{name}, {position}. sırada",
+  "media_select": "{name} seç",
+  "media_add": "Dosya ekle",
+  "media_move_help": "Taşımak için Alt ile sol veya sağ oka basın"
 }

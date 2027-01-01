@@ -1,7 +1,7 @@
 import { toSlug } from "@openmers/contract/slug"
 import { Button, Hint, Input, Label } from "@openmers/ui"
 import { Pencil } from "@openmers/ui/icons"
-import { useState } from "react"
+import { type ChangeEvent, useState } from "react"
 import { m } from "../paraglide/messages.js"
 
 /**
@@ -25,10 +25,62 @@ export function useSlugs(items: readonly { lang: string; slug: string }[], names
   }
 }
 
-/**
- * The last part of an address in one language, locked until "Edit" and again on leaving it. What is
- * typed becomes a proper one by the rule the server uses; an emptied one follows the name again.
- */
+type Slugs = ReturnType<typeof useSlugs>
+type SlugItem = { lang: string; name: string; slug: string }
+
+/** What the address ends with: what was written, or what the name makes of it. */
+export const shownSlug = (slugs: Slugs, { lang, name, slug }: SlugItem) =>
+  slugs.isEdited(lang) ? slug : slug || toSlug(name, lang)
+
+/** What is typed becomes a proper slug on leaving the field; an emptied one follows the name again. */
+const slugInput = (slugs: Slugs, item: SlugItem, onChange: (slug: string) => void) => ({
+  id: `slug-${item.lang}`,
+  value: shownSlug(slugs, item),
+  maxLength: 200,
+  "aria-describedby": `slug-${item.lang}-hint`,
+  onChange: (event: ChangeEvent<HTMLInputElement>) => {
+    slugs.setEdited(item.lang, true)
+    onChange(event.target.value)
+  },
+  onBlur: () => {
+    const slug = toSlug(item.slug, item.lang)
+    if (slug !== item.slug) onChange(slug)
+    if (!slug) slugs.setEdited(item.lang, false)
+  },
+})
+
+/** The last part of an address, for a place that is opened to change it. */
+export function SlugInput({
+  item,
+  slugs,
+  before,
+  address,
+  onChange,
+}: {
+  item: SlugItem
+  slugs: Slugs
+  /** What the address has before it: `products/`. */
+  before: string
+  /** The whole address as it stands. */
+  address: string
+  onChange: (slug: string) => void
+}) {
+  const id = `slug-${item.lang}`
+  return (
+    <div className="flex flex-col gap-1">
+      <Label htmlFor={id}>{m.address_ending()}</Label>
+      <Input before={before} {...slugInput(slugs, item, onChange)} />
+      <Hint id={`${id}-hint`}>
+        <span className="block break-all" dir="ltr">
+          {address}
+        </span>
+        {m.slug_hint()}
+      </Hint>
+    </div>
+  )
+}
+
+/** The last part of an address in one language, locked until "Edit" and again on leaving it. */
 export function SlugField({
   lang,
   value,
@@ -40,13 +92,12 @@ export function SlugField({
   value: string
   /** Title or name it follows. */
   name: string
-  slugs: ReturnType<typeof useSlugs>
+  slugs: Slugs
   onChange: (slug: string) => void
 }) {
   const id = `slug-${lang}`
   const [open, setOpen] = useState(false)
-  const edited = slugs.isEdited(lang)
-  const shown = edited ? value : value || toSlug(name, lang)
+  const field = slugInput(slugs, { lang, name, slug: value }, onChange)
   return (
     <div className="flex flex-col gap-1">
       <Label htmlFor={id}>{m.address_ending()}</Label>
@@ -55,20 +106,11 @@ export function SlugField({
           <Input
             // a new field on "Edit", so it takes the focus
             key={String(open)}
-            id={id}
-            value={shown}
-            maxLength={200}
+            {...field}
             disabled={!open}
             autoFocus={open}
-            aria-describedby={`${id}-hint`}
-            onChange={(event) => {
-              slugs.setEdited(lang, true)
-              onChange(event.target.value)
-            }}
             onBlur={() => {
-              const slug = toSlug(value, lang)
-              if (slug !== value) onChange(slug)
-              if (!slug) slugs.setEdited(lang, false)
+              field.onBlur()
               setOpen(false)
             }}
           />

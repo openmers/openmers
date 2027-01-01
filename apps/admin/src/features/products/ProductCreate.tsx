@@ -1,4 +1,4 @@
-import { Container, Heading, toast } from "@openmers/ui"
+import { Container, toast } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -12,6 +12,8 @@ import type { FieldValues } from "../customFields/fieldTypes"
 import type { FacetValueRef } from "../facets/facetsForm"
 import { FacetValuesField } from "./FacetValuesField"
 import { useFacetValueOptions } from "./facetValueOptions"
+import { ProductMedia } from "./media/ProductMedia"
+import { useDraftMedia } from "./media/useDraftMedia"
 import { ProductForm } from "./ProductForm"
 import { showProblem } from "./pageSaves"
 import {
@@ -37,6 +39,7 @@ export function ProductCreate() {
   const filters = useFacetValueOptions()
   const [errors, setErrors] = useState<FieldErrors>({})
   const draft = useDraftVariants()
+  const media = useDraftMedia()
   const categories = useQuery({
     ...rpc.admin.tax.categories.list.queryOptions({ input: {} }),
     enabled: canWrite,
@@ -49,6 +52,7 @@ export function ProductCreate() {
       // The product exists now: a failure here is shown, and its page offers both fields again.
       const priced = await draft.savePrices(publicId).catch(() => false)
       if (!priced) toast.error(m.the_price_or_stock_was_not_saved_set())
+      if (!(await media.save(publicId).catch(() => false))) toast.error(m.media_not_saved())
       void navigate({ to: "/products/$productId", params: { productId: publicId } })
     },
     onError: (error) => {
@@ -79,10 +83,17 @@ export function ProductCreate() {
       pending={create.isPending}
       onChange={setValues}
       onSubmit={submit}
-      header={
-        <Container>
-          <Heading level="h1">{m.new_product()}</Heading>
-        </Container>
+      heading={m.new_product()}
+      media={
+        canWrite ? (
+          <ProductMedia
+            items={media.items}
+            busy={create.isPending}
+            onItemsChange={media.setItems}
+            onFiles={can("media:write") ? media.addFiles : undefined}
+            onPick={media.pick}
+          />
+        ) : null
       }
       mainExtra={
         <>

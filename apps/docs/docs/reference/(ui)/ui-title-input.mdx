@@ -1,0 +1,37 @@
+---
+title: "Title input"
+description: "The name of a record, written at heading size."
+sidebar:
+  label: "Title input"
+---
+
+![Title input](/components/ui-title-input.webp)
+
+## Example
+
+```tsx
+import { TitleInput } from "@openmers/ui"
+import { useState } from "react"
+
+export default function Example() {
+  const [name, setName] = useState("Stoneware mug")
+  return (
+    <TitleInput
+      aria-label="Title"
+      placeholder="Add a title"
+      value={name}
+      onChange={(event) => setName(event.target.value)}
+    />
+  )
+}
+```
+
+## Parts and props
+
+### TitleInput
+
+The name of a record, written in place at heading size.
+
+```ts
+function TitleInput(props: ComponentProps<"input">): JSX.Element;
+```

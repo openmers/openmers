@@ -37,6 +37,8 @@ export const UI: Record<string, string> = {
     "Nine dots that light up while the assistant thinks. | Asistan düşünürken yanan dokuz nokta.",
   drawer: "A panel that slides in from the side. | Yandan açılan bölüm.",
   "dropdown-menu": "A menu that opens from a button. | Düğmeden açılan menü.",
+  dropzone:
+    "A place to drop files or click to browse. | Dosya bırakılan veya tıklayıp seçilen alan.",
   empty: "What a list says while there is nothing in it. | Liste boşken gösterilen metin.",
   "focus-modal": "A large window for a task of its own. | Tek bir iş için büyük pencere.",
   heading: "The title of a page or a part. | Sayfanın veya bölümün başlığı.",
@@ -48,6 +50,8 @@ export const UI: Record<string, string> = {
   kbd: "A key on the keyboard. | Klavye tuşu.",
   label: "The name of a field. | Alanın adı.",
   "media-card": "A card with a picture, a text and buttons. | Görsel, metin ve düğme içeren kart.",
+  "media-gallery":
+    "Pictures and films in order, dragged to sort. | Sürükleyerek sıralanan görseller ve videolar.",
   "metrics-bar":
     "A few numbers side by side with their change. | Değişimleriyle yan yana birkaç sayı.",
   money: "An amount in the way of the reader's language. | Okuyanın diline göre yazılmış tutar.",
@@ -65,6 +69,8 @@ export const UI: Record<string, string> = {
     "Two parts with a line between them to drag. | Aralarındaki çizgi sürüklenen iki bölüm.",
   "rich-text-editor":
     "Formatted text, given and taken as HTML. | HTML olarak alınıp verilen biçimli metin.",
+  "search-preview":
+    "How a page may look in search results. | Sayfanın arama sonuçlarında nasıl görünebileceği.",
   select: "One choice out of a list. | Listeden tek seçim.",
   "setup-guide": "A short list of first tasks. | İlk işlerin kısa listesi.",
   skeleton: "A gray shape while something loads. | Yüklenirken görünen gri biçim.",
@@ -77,6 +83,8 @@ export const UI: Record<string, string> = {
   text: "A paragraph or a word. | Paragraf veya sözcük.",
   textarea: "A field for several lines. | Birkaç satırlık metin alanı.",
   "time-input": "A field for a time. | Saat alanı.",
+  "title-input":
+    "The name of a record, written at heading size. | Kaydın başlık boyunda yazılan adı.",
   toast: "A short message that goes away by itself. | Kendiliğinden kaybolan kısa ileti.",
   tooltip:
     "An explanation while the pointer is on something. | İmleç üzerindeyken görünen açıklama.",

@@ -1,0 +1,37 @@
+---
+title: "Title input"
+description: "Kaydın başlık boyunda yazılan adı."
+sidebar:
+  label: "Title input"
+---
+
+![Title input](/components/ui-title-input.webp)
+
+## Örnek
+
+```tsx
+import { TitleInput } from "@openmers/ui"
+import { useState } from "react"
+
+export default function Example() {
+  const [name, setName] = useState("Stoneware mug")
+  return (
+    <TitleInput
+      aria-label="Title"
+      placeholder="Add a title"
+      value={name}
+      onChange={(event) => setName(event.target.value)}
+    />
+  )
+}
+```
+
+## Parçalar ve özellikler
+
+### TitleInput
+
+The name of a record, written in place at heading size.
+
+```ts
+function TitleInput(props: ComponentProps<"input">): JSX.Element;
+```

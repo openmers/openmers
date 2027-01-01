@@ -1,0 +1,56 @@
+---
+title: "Dropzone"
+description: "A place to drop files or click to browse."
+sidebar:
+  label: "Dropzone"
+---
+
+![Dropzone](/components/ui-dropzone.webp)
+
+## Example
+
+```tsx
+import { Dropzone, DropzoneAction, DropzoneHint } from "@openmers/ui"
+import { useState } from "react"
+
+export default function Example() {
+  const [names, setNames] = useState<string[]>([])
+  return (
+    <Dropzone accept="image/*" onFiles={(files) => setNames(files.map((file) => file.name))}>
+      <DropzoneAction />
+      <DropzoneHint>{names.join(", ") || "Drop pictures here or click to browse"}</DropzoneHint>
+    </Dropzone>
+  )
+}
+```
+
+## Parts and props
+
+### Dropzone
+
+Click to browse, or drop files anywhere on it.
+
+```ts
+function Dropzone(props: Omit<ComponentProps<"button">, "onDrop"> & {
+  /** Same format as a file input, such as "image/*,.pdf". */
+  accept?: string;
+  multiple?: boolean;
+  onFiles: (files: File[]) => void;
+  /** Files of the wrong type, or beyond the first when `multiple` is off. */
+  onReject?: (files: File[]) => void;
+}): JSX.Element;
+```
+
+### DropzoneAction
+
+The dashed pill in the middle.
+
+```ts
+function DropzoneAction(props: ComponentProps<"span">): JSX.Element;
+```
+
+### DropzoneHint
+
+```ts
+function DropzoneHint(props: ComponentProps<"span">): JSX.Element;
+```

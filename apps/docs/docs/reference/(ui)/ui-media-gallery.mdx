@@ -1,0 +1,78 @@
+---
+title: "Media gallery"
+description: "Pictures and films in order, dragged to sort."
+sidebar:
+  label: "Media gallery"
+---
+
+![Media gallery](/components/ui-media-gallery.webp)
+
+## Example
+
+```tsx
+import { MediaGallery } from "@openmers/ui"
+import { useState } from "react"
+
+const picture = (color: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="${color}"/></svg>`)}`
+
+export default function Example() {
+  const [items, setItems] = useState(
+    Object.entries({ Green: "#a7d7b5", Blue: "#a9cdf0", Sand: "#ead9b5" }).map(([name, color]) => ({
+      id: name,
+      alt: name,
+      src: picture(color),
+    })),
+  )
+  return (
+    <MediaGallery
+      items={items}
+      onItemsChange={setItems}
+      onAdd={(files) =>
+        setItems([
+          ...items,
+          ...files.map((file) => ({
+            id: file.name,
+            alt: file.name,
+            src: URL.createObjectURL(file),
+          })),
+        ])
+      }
+    />
+  )
+}
+```
+
+## Parts and props
+
+### MediaGallery
+
+Ordered pictures and films of one thing; the first is the cover. Drag to sort, tick to remove.
+
+```ts
+function MediaGallery<T extends MediaItem>(props: Omit<ComponentProps<"div">, "children"> & {
+  items: T[];
+  /** Runs once after a move or a removal. Without it the gallery only shows. */
+  onItemsChange?: (items: T[]) => void;
+  /** Shows the tile that adds. Upload the files, then put them in `items`. */
+  onAdd?: (files: File[]) => void;
+  onReject?: (files: File[]) => void;
+  accept?: string;
+  /** While a change is being stored. */
+  disabled?: boolean;
+  /** At the end of the line above. */
+  actions?: ReactNode;
+}): JSX.Element;
+```
+
+### MediaItem
+
+```ts
+type MediaItem = {
+  id: string;
+  src: string;
+  alt: string;
+  /** A film: it plays while the pointer is on it. */
+  video?: boolean;
+};
+```

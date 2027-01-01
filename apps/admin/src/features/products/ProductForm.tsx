@@ -1,12 +1,14 @@
-import { Alert, Button, Container, Heading, Hint, Input, Label } from "@openmers/ui"
+import { Alert, Button, Container } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
+import { useSlugs } from "../../components/SlugField"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import { PageColumns } from "../shell/PageColumns"
 import { ProductLabelsCard } from "./ProductLabelsCard"
 import { ProductStatusFields } from "./ProductStatusFields"
-import { ProductSeoFields, ProductTranslationFields } from "./ProductTranslationFields"
+import { ProductTranslationFields, renameTranslation } from "./ProductTranslationFields"
 import type { FieldErrors, ProductFormValues } from "./productFormState"
+import { SearchListing } from "./SearchListing"
 
 /** Controlled product fields; validation happens in the caller with the contract schema. */
 export function ProductForm({
@@ -18,7 +20,10 @@ export function ProductForm({
   pending,
   onChange,
   onSubmit,
+  heading,
   header,
+  media,
+  titleAction,
   mainExtra,
   asideExtra,
 }: {
@@ -31,15 +36,27 @@ export function ProductForm({
   pending: boolean
   onChange: (values: ProductFormValues) => void
   onSubmit: () => void
-  /** Main-column content above the field card (title, conflict panel). */
+  /** Name of the page for those who cannot see it; the title field shows it to others. */
+  heading: string
+  /** Main-column content above everything (conflict panel). */
   header?: ReactNode
-  /** Main-column cards below the field card (personalization, variants, media). */
+  /** Pictures and videos, above the title. */
+  media?: ReactNode
+  /** At the end of the title's line. */
+  titleAction?: ReactNode
+  /** Main-column cards below the texts (variants, custom fields, filters). */
   mainExtra?: ReactNode
-  /** Right-column cards below Status and SEO. */
+  /** Right-column cards below the status and the labels. */
   asideExtra?: ReactNode
 }) {
   const languages = useShopLanguages()
   const [lang, setLang] = useState(() => firstLanguage(values.translations, languages))
+
+  const slugs = useSlugs(
+    values.translations,
+    values.translations.map((entry) => entry.name),
+  )
+  const item = values.translations.find((entry) => entry.lang === lang) ?? values.translations[0]
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -50,26 +67,42 @@ export function ProductForm({
     <PageColumns
       main={
         <>
+          <h1 className="sr-only">{heading}</h1>
           {header}
-          <Container>
-            <form id="product-form" className="flex flex-col gap-3" onSubmit={submit} noValidate>
-              {errors.form ? (
-                <Alert variant="error" data-error="">
-                  {errors.form}
-                </Alert>
-              ) : null}
-              <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-                <ProductTranslationFields
-                  values={values}
-                  errors={errors}
-                  onChange={onChange}
-                  lang={lang}
-                  onLangChange={setLang}
-                />
-              </fieldset>
-            </form>
-          </Container>
+          {media}
+          <form id="product-form" className="flex flex-col gap-3" onSubmit={submit} noValidate>
+            {errors.form ? (
+              <Alert variant="error" data-error="">
+                {errors.form}
+              </Alert>
+            ) : null}
+            <fieldset disabled={!canSave}>
+              <ProductTranslationFields
+                values={values}
+                errors={errors}
+                onChange={onChange}
+                lang={lang}
+                onLangChange={setLang}
+                slugs={slugs}
+                titleAction={titleAction}
+              />
+            </fieldset>
+          </form>
           {mainExtra}
+          {item ? (
+            <SearchListing
+              key={item.lang}
+              item={item}
+              slugs={slugs}
+              robots={values.robots}
+              robotsError={errors.robots}
+              disabled={!canSave}
+              onChange={(patch) =>
+                renameTranslation(values, onChange, values.translations.indexOf(item), patch)
+              }
+              onRobotsChange={(robots) => onChange({ ...values, robots })}
+            />
+          ) : null}
           {/* Saves every card of a long page, so it stays in view. */}
           {canSubmit ? (
             <div className="pointer-events-none sticky bottom-20 z-10 flex justify-end">
@@ -93,27 +126,6 @@ export function ProductForm({
             </fieldset>
           </Container>
           <ProductLabelsCard values={values} disabled={!canSave} onChange={onChange} />
-          <Container className="flex flex-col gap-3">
-            <Heading level="h2">{m.seo()}</Heading>
-            <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-              <ProductSeoFields values={values} onChange={onChange} lang={lang} />
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="robots">{m.robots()}</Label>
-                <Input
-                  id="robots"
-                  value={values.robots}
-                  aria-invalid={errors.robots ? true : undefined}
-                  aria-describedby={errors.robots ? "robots-error" : undefined}
-                  onChange={(event) => onChange({ ...values, robots: event.target.value })}
-                />
-                {errors.robots ? (
-                  <Hint id="robots-error" variant="error">
-                    {errors.robots}
-                  </Hint>
-                ) : null}
-              </div>
-            </fieldset>
-          </Container>
           {asideExtra}
         </>
       }

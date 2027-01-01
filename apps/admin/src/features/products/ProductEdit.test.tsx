@@ -1,5 +1,5 @@
 import { toast } from "@openmers/ui"
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ApiFail, me, mockApi } from "../../test/http"
@@ -94,11 +94,12 @@ describe("ProductEdit", () => {
   })
 
   it("limits translation fields to the contract lengths", async () => {
-    const { title } = await openEditor(WRITE, {})
+    const { title, user } = await openEditor(WRITE, {})
     expect(title).toHaveAttribute("maxLength", "300")
+    await user.click(screen.getByRole("button", { name: "Edit search engine listing" }))
     expect(screen.getByLabelText("Address ending (slug)")).toHaveAttribute("maxLength", "200")
-    expect(screen.getByLabelText("SEO title")).toHaveAttribute("maxLength", "200")
-    expect(screen.getByLabelText("SEO description")).toHaveAttribute("maxLength", "500")
+    expect(screen.getByLabelText("Page title")).toHaveAttribute("maxLength", "200")
+    expect(screen.getByLabelText("Meta description")).toHaveAttribute("maxLength", "500")
   })
 
   it("saves with the loaded version and shows a success toast", async () => {
@@ -227,7 +228,10 @@ describe("ProductCreate", () => {
     const { router } = renderApp("/products/new?embedded=1")
 
     await user.type(await screen.findByLabelText("Title"), "Mug")
-    expect(screen.getByLabelText("Address ending (slug)")).toHaveValue("mug")
+    const listing = within(screen.getByRole("region", { name: "Search engine listing" }))
+    expect(listing.getByText(/ › products › mug$/)).toBeInTheDocument()
+    await user.click(listing.getByRole("button", { name: "Edit search engine listing" }))
+    expect(listing.getByLabelText("Address ending (slug)")).toHaveValue("mug")
     await user.click(screen.getByRole("button", { name: "SKU" }))
     await user.type(screen.getByLabelText("SKU", { selector: "input" }), "MUG-1{Enter}")
     await user.click(screen.getByRole("combobox", { name: "Tax category" }))

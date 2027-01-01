@@ -1,38 +1,30 @@
 import {
   Alert,
-  Button,
-  Container,
-  Heading,
-  Hint,
-  IconButton,
-  Input,
-  Label,
+  type MediaItem,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Text,
+  Skeleton,
   toast,
 } from "@openmers/ui"
-import { ArrowLeft, Trash2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
-import { MediaPicker } from "../../components/MediaPicker"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { IMAGE_ACCEPT, VIDEO_ACCEPT } from "../../lib/richTextImageUpload"
 import { uploadMedia } from "../../lib/uploadMedia"
 import { m } from "../../paraglide/messages.js"
+import { ProductMedia } from "./media/ProductMedia"
 import type { ProductDetail } from "./productFormState"
 
 const ALL = "all"
 
-/** Images of the product, or of one option value, in display order: upload new ones or pick from the library. Saves at once. */
+/** Images of a stored product, or of one of its option values, in display order. Saves at once. */
 export function ProductImages({
   productId,
-  options: productOptions = [],
+  options = [],
 }: {
   productId: string
   options?: ProductDetail["options"]
@@ -40,10 +32,9 @@ export function ProductImages({
   const queryClient = useQueryClient()
   const { can } = usePermissions()
   const canWrite = can("products:write")
-  const canUpload = canWrite && can("media:write")
   // An option value (a color) can have pictures of its own; "" is the product itself.
   const [level, setLevel] = useState("")
-  const levels = productOptions.flatMap((option) =>
+  const levels = options.flatMap((option) =>
     option.values.map((value) => ({
       key: JSON.stringify([option.code, value.code]),
       label: `${option.name}: ${value.name}`,
@@ -53,13 +44,16 @@ export function ProductImages({
   const optionValue = levels.find((item) => item.key === level)?.optionValue
   const input = { publicId: productId, optionValue }
   const query = useQuery(rpc.admin.products.media.get.queryOptions({ input }))
-  const library = useQuery({
-    ...rpc.admin.media.list.queryOptions({ input: { limit: 100, mime: "image/" } }),
-    enabled: canWrite && can("media:read"),
-  })
   const [error, setError] = useState<string | null>(null)
-  const images = query.data?.images ?? []
-  const ids = images.map((item) => item.id)
+  const items = (query.data?.images ?? []).map(
+    ({ id, fileName, image, video }, index): MediaItem => ({
+      id,
+      src: image.url,
+      alt: fileName ?? m.image_2({ index: index + 1 }),
+      video,
+    }),
+  )
+  const ids = items.map((item) => item.id)
 
   const save = useMutation({
     mutationFn: async (change: { mediaIds: string[]; files?: File[] }) => {
@@ -83,135 +77,56 @@ export function ProductImages({
           : toApiError(failure).message,
       ),
   })
-  const set = (mediaIds: string[]) => save.mutate({ mediaIds })
-  const moveUp = (index: number) => {
-    const next = [...ids]
-    next.splice(index - 1, 0, ...next.splice(index, 1))
-    set(next)
-  }
 
-  const options = (library.data?.items ?? []).flatMap((item) =>
-    item.image && !ids.includes(item.id)
-      ? [{ publicId: item.id, url: item.image.url, fileName: item.fileName }]
-      : [],
-  )
+  if (query.isPending) return <Skeleton className="h-36 rounded-(--radius-card)" />
   return (
-    <Container className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level="h3">{m.images()}</Heading>
-        {levels.length > 0 ? (
-          <Select
-            size="small"
-            value={level || ALL}
-            disabled={save.isPending}
-            onValueChange={(next) => {
-              setError(null)
-              setLevel(next === ALL ? "" : next)
-            }}
-          >
-            <SelectTrigger aria-label={m.images_shown_for()} className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{m.all_variants()}</SelectItem>
-              {levels.map((item) => (
-                <SelectItem key={item.key} value={item.key}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        ) : null}
-      </div>
+    <div className="flex flex-col gap-3">
       {query.error || error ? (
         <Alert variant="error">{error ?? toApiError(query.error).message}</Alert>
       ) : null}
-      {query.data && images.length === 0 ? (
-        <Text size="small" className="text-muted-foreground">
-          {optionValue
-            ? m.no_images_of_its_own_so_the_images()
-            : m.no_images_yet_the_first_image_is_shown()}
-        </Text>
-      ) : null}
-      <ul className="flex flex-wrap gap-3">
-        {images.map((item, index) => {
-          const name = item.fileName ?? m.image_2({ index: index + 1 })
-          return (
-            <li key={item.id} className="flex w-32 flex-col gap-2">
-              {item.video ? (
-                <video
-                  src={item.image.url}
-                  aria-label={name}
-                  controls
-                  muted
-                  preload="metadata"
-                  className="h-32 w-32 rounded-md border border-border object-cover"
-                />
-              ) : (
-                <img
-                  src={item.image.url}
-                  alt={name}
-                  className="h-32 w-32 rounded-md border border-border object-cover"
-                />
-              )}
-              {canWrite ? (
-                <div className="flex gap-1">
-                  <IconButton
-                    type="button"
-                    size="small"
-                    aria-label={m.move_forward({ name })}
-                    disabled={index === 0 || save.isPending}
-                    onClick={() => moveUp(index)}
-                  >
-                    <ArrowLeft />
-                  </IconButton>
-                  <Button
-                    type="button"
-                    size="small"
-                    variant="secondary"
-                    aria-label={m.remove({ name })}
-                    disabled={save.isPending}
-                    onClick={() => set(ids.filter((id) => id !== item.id))}
-                  >
-                    <Trash2 aria-hidden />
-                    {m.remove_2()}
-                  </Button>
-                </div>
-              ) : null}
-            </li>
-          )
-        })}
-      </ul>
-      {canUpload && query.data ? (
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="product-image-upload">{m.upload_images_or_videos()}</Label>
-          <Input
-            id="product-image-upload"
-            type="file"
-            accept={`${IMAGE_ACCEPT},${VIDEO_ACCEPT}`}
-            multiple
-            disabled={save.isPending}
-            onChange={(event) => {
-              const files = [...(event.target.files ?? [])]
-              event.target.value = ""
-              if (files.length > 0) save.mutate({ mediaIds: ids, files })
-            }}
-          />
-          <Hint>{save.isPending ? m.saving() : m.pictures_up_to_20_mb_mp4_or_webm()}</Hint>
-        </div>
-      ) : null}
-      {canWrite && options.length > 0 ? (
-        <MediaPicker
-          id="product-image-library"
-          label={m.add_from_the_media_library()}
-          value=""
-          options={options}
-          noneLabel={m.choose_an_image()}
-          onChange={(id) => {
-            if (id && !save.isPending) set([...ids, id])
-          }}
-        />
-      ) : null}
-    </Container>
+      <ProductMedia
+        items={items}
+        busy={save.isPending}
+        hint={optionValue ? m.no_images_of_its_own_so_the_images() : undefined}
+        onItemsChange={
+          canWrite ? (next) => save.mutate({ mediaIds: next.map((item) => item.id) }) : undefined
+        }
+        onFiles={
+          canWrite && can("media:write") && query.data
+            ? (files) => save.mutate({ mediaIds: ids, files })
+            : undefined
+        }
+        onPick={
+          canWrite && query.data
+            ? (item) => save.mutate({ mediaIds: [...ids, item.id] })
+            : undefined
+        }
+        actions={
+          levels.length > 0 ? (
+            <Select
+              size="small"
+              value={level || ALL}
+              disabled={save.isPending}
+              onValueChange={(next) => {
+                setError(null)
+                setLevel(next === ALL ? "" : next)
+              }}
+            >
+              <SelectTrigger aria-label={m.images_shown_for()} className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>{m.all_variants()}</SelectItem>
+                {levels.map((item) => (
+                  <SelectItem key={item.key} value={item.key}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : null
+        }
+      />
+    </div>
   )
 }

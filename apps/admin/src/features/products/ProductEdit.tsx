@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
+import { Alert, Container, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type ReactNode, useRef, useState } from "react"
 import { rpc } from "../../lib/api"
@@ -41,7 +41,6 @@ export function ProductEdit({ id }: { id: string }) {
   return (
     /* Keyed so opening a copy (same route, new id) resets the form state. */
     <EditForm key={query.data.publicId} product={query.data}>
-      <ProductImages productId={query.data.publicId} options={query.data.options} />
       {/* Variant writes invalidate this query; the keyed form keeps its own state so edits survive. */}
       <VariantsCard product={query.data} />
     </EditForm>
@@ -129,41 +128,36 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
         pending={save.isPending}
         onChange={setValues}
         onSubmit={() => submit(base)}
+        heading={mainTranslation(product.translations, languages)?.name ?? product.publicId}
+        media={<ProductImages productId={product.publicId} options={product.options} />}
+        titleAction={canSave ? <DuplicateProductButton publicId={product.publicId} /> : null}
         header={
-          <>
-            <Container className="flex items-center justify-between gap-4">
-              <Heading level="h1">
-                {mainTranslation(product.translations, languages)?.name ?? product.publicId}
-              </Heading>
-              {canSave ? <DuplicateProductButton publicId={product.publicId} /> : null}
+          conflict ? (
+            <Container data-error="">
+              <ConflictPanel
+                mine={values}
+                server={toValues(conflict, languages)}
+                pending={save.isPending}
+                onReload={() => {
+                  setBase(conflict)
+                  setValues(toValues(conflict, languages))
+                  setFacetValues([...conflict.facetValues])
+                  setPersonalization(
+                    toPersonalizationValues(
+                      conflict.personalization,
+                      conflict.translations[0]?.lang ?? "en",
+                    ),
+                  )
+                  setCustomFields(conflict.customFields ?? {})
+                  setConflict(null)
+                }}
+                onOverwrite={() => {
+                  setBase(conflict)
+                  submit(conflict)
+                }}
+              />
             </Container>
-            {conflict ? (
-              <Container data-error="">
-                <ConflictPanel
-                  mine={values}
-                  server={toValues(conflict, languages)}
-                  pending={save.isPending}
-                  onReload={() => {
-                    setBase(conflict)
-                    setValues(toValues(conflict, languages))
-                    setFacetValues([...conflict.facetValues])
-                    setPersonalization(
-                      toPersonalizationValues(
-                        conflict.personalization,
-                        conflict.translations[0]?.lang ?? "en",
-                      ),
-                    )
-                    setCustomFields(conflict.customFields ?? {})
-                    setConflict(null)
-                  }}
-                  onOverwrite={() => {
-                    setBase(conflict)
-                    submit(conflict)
-                  }}
-                />
-              </Container>
-            ) : null}
-          </>
+          ) : null
         }
         asideExtra={<ProductRelated productId={product.publicId} canWrite={canSave} />}
         mainExtra={

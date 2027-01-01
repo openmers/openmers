@@ -1,0 +1,44 @@
+---
+title: "Search preview"
+description: "How a page may look in search results."
+sidebar:
+  label: "Search preview"
+---
+
+![Search preview](/components/ui-search-preview.webp)
+
+## Example
+
+```tsx
+import { SearchPreview } from "@openmers/ui"
+
+export default function Example() {
+  return (
+    <SearchPreview
+      siteName="Hill Roasters"
+      url="https://shop.example.com/products/stoneware-mug"
+      title="Stoneware mug, 350 ml"
+      description="Thrown by hand, holds 350 ml and goes in the dishwasher."
+      emptyText="Add a title to see how this may look in search results."
+    />
+  )
+}
+```
+
+## Parts and props
+
+### SearchPreview
+
+How a page may look in search results.
+
+```ts
+function SearchPreview(props: Omit<ComponentProps<"div">, "title" | "children"> & {
+  siteName: string;
+  /** Shown as a path: `shop.example › products › red-mug`. */
+  url: string;
+  title?: string;
+  description?: string;
+  /** Shown while there is no title. */
+  emptyText: string;
+}): JSX.Element;
+```

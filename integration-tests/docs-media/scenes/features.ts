@@ -42,6 +42,7 @@ export const features: Scene[] = [
     from: "/products",
     film: async ({ page, cam, button, id, lang, say }) => {
       await cam.click(page.getByText(say("Stoneware mug", "Seramik kupa")).first())
+      await cam.click(button("edit_search_listing"))
       await cam.type(
         id(`seoTitle-${lang}`),
         say("Stoneware mug, 350 ml, dishwasher safe", "Seramik kupa, 350 ml, makinede yıkanır"),

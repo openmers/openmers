@@ -119,5 +119,14 @@
   "collapse": "طي",
   "expand": "توسيع",
   "done": "تم",
-  "pick_a_color": "اختر لونًا"
+  "pick_a_color": "اختر لونًا",
+  "media_moved": "تم نقل {name} إلى الموضع {position} من {total}",
+  "media_selected": "تم تحديد {count}",
+  "media_one_file": "ملف واحد",
+  "media_files": "{count} من الملفات",
+  "media_make_cover": "جعله الغلاف",
+  "media_position": "{name}، الموضع {position}",
+  "media_select": "تحديد {name}",
+  "media_add": "إضافة ملفات",
+  "media_move_help": "اضغط Alt مع السهم الأيسر أو الأيمن للنقل"
 }
