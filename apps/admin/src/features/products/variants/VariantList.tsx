@@ -59,7 +59,7 @@ function Row({
         <Picture url={url} />
         <span className="flex min-w-0 flex-1 flex-col text-sm">
           <span className={cn("truncate", !nested && "font-medium")}>{name}</span>
-          <span className="truncate text-muted-foreground text-xs">{detail}</span>
+          <span className="text-muted-foreground text-xs">{detail}</span>
         </span>
         {children}
       </button>
@@ -89,6 +89,7 @@ export function VariantList({
   current,
   selection,
   actions,
+  adding,
   onPick,
 }: {
   groups: VariantGroup[]
@@ -108,6 +109,8 @@ export function VariantList({
   selection?: Selection
   /** What can be done with the selected ones. */
   actions?: ReactNode
+  /** A variant that is not stored yet stands above the others. */
+  adding?: { current: boolean; onPick: () => void }
   onPick: (variantId: string) => void
 }) {
   const ids = groups.flatMap((group) => group.variants.map((variant) => variant.publicId))
@@ -167,6 +170,16 @@ export function VariantList({
           </IconButton>
         ) : null}
       </div>
+      {adding ? (
+        <Row
+          url={null}
+          name={m.new_variant()}
+          detail={m.not_saved_yet()}
+          current={adding.current}
+          label={m.new_variant()}
+          onClick={adding.onPick}
+        />
+      ) : null}
       {groups.map((group, at) => {
         const open = !group.label || isOpen(group.key)
         const rows = (rowsOf[at] ?? []).map((variant) => (

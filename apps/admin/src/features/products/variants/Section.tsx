@@ -25,3 +25,27 @@ export function Section({
 export function Chips({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap gap-2">{children}</div>
 }
+
+/** A task on the open variant, done where it stands instead of in a window over the page. */
+export function Tool({
+  title,
+  hint,
+  children,
+}: {
+  title: string
+  hint: string
+  children: ReactNode
+}) {
+  return (
+    <section
+      aria-label={title}
+      className="squircle mb-4 flex flex-col gap-3 rounded-(--radius-popover) bg-muted p-3"
+    >
+      <div className="flex flex-col gap-0.5">
+        <h4 className="font-medium text-sm">{title}</h4>
+        <p className="text-muted-foreground text-sm">{hint}</p>
+      </div>
+      {children}
+    </section>
+  )
+}

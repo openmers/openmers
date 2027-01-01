@@ -30,11 +30,11 @@ export const features: Scene[] = [
       await cam.click(page.getByText(say("Stoneware mug", "Seramik kupa")).first())
       await cam.click(page.getByRole("button", { name: /^More actions for|için diğer işlemler$/ }))
       await cam.click(page.getByRole("menuitem", { name: t("set_contents") }))
-      const dialog = page.getByRole("dialog")
-      await cam.type(dialog.locator("input").last(), say("blend", "harman"))
+      const tool = page.getByRole("region", { name: t("set_contents") })
+      await cam.type(tool.locator("input").last(), say("blend", "harman"))
       await cam.click(page.getByRole("option", { name: /blend|harman/ }).first(), 700)
-      await cam.still(dialog.locator("input[type=number]").first())
-      await cam.click(dialog.getByRole("button", { name: say("Save", "Kaydet") }), 1500)
+      await cam.still(tool.locator("input[type=number]").first())
+      await cam.click(tool.getByRole("button", { name: say("Save", "Kaydet") }), 1500)
     },
   },
   {

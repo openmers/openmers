@@ -2,9 +2,9 @@ import { toast } from "@openmers/ui"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { ApiFail, me, mockApi } from "../../test/http"
-import { renderApp } from "../../test/renderApp"
-import { product, variant } from "./productFixtures"
+import { ApiFail, me, mockApi } from "../../../test/http"
+import { renderApp } from "../../../test/renderApp"
+import { product, variant } from "../productFixtures"
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -33,24 +33,52 @@ async function openEditor(
   return { api, user: userEvent.setup() }
 }
 
-describe("VariantDialog", () => {
-  it("adds a variant with only the fields the API accepts", async () => {
-    const { api, user } = await openEditor(WRITE, {
-      "admin.products.variants.create": () => ({ ok: true, publicId: "var_2", version: 0 }),
+describe("a variant on its product", () => {
+  it("adds a variant beside the list, with a new value of its option", async () => {
+    const values = [
+      { code: "s", position: 0, name: "Small" },
+      { code: "m", position: 1, name: "Medium" },
+    ]
+    const { api, user } = await openEditor(
+      WRITE,
+      {
+        "admin.products.get": () => ({
+          ...product(1, [variant({ optionValues: [{ option: "size", value: "s" }] })]),
+          options: [{ code: "size", position: 0, name: "Size", values }],
+        }),
+        "admin.products.setOptions": () => ({
+          ok: true,
+          publicId: "prod_1",
+          version: 2,
+          created: 0,
+        }),
+        "admin.products.variants.create": () => ({ ok: true, publicId: "var_2", version: 0 }),
+      },
+      VARIANT,
+    )
+
+    await user.click(await screen.findByRole("button", { name: "Add variant" }))
+    expect(screen.getByRole("button", { name: "Add" })).toBeDisabled()
+    // asked at once, and what is there already cannot be chosen again
+    const search = await screen.findByRole("combobox", { name: "Search or add: Size" })
+    expect(screen.getByRole("option", { name: /^Small/ })).toBeDisabled()
+    await user.type(search, "Large{Enter}")
+    await user.click(screen.getByRole("button", { name: /^SKU/ }))
+    await user.type(screen.getByRole("textbox", { name: "SKU" }), "TS-L{Enter}")
+    await user.click(screen.getByRole("button", { name: "Add" }))
+
+    await waitFor(() => expect(api.callsTo("admin.products.variants.create")).toHaveLength(1))
+    expect(api.callsTo("admin.products.setOptions")[0]?.input).toMatchObject({
+      createMissing: false,
+      options: [
+        { code: "size", values: [{ code: "s" }, { code: "m" }, { code: "large", name: "Large" }] },
+      ],
     })
-
-    await user.click(screen.getByRole("button", { name: "Add variant" }))
-    const dialog = within(await screen.findByRole("dialog"))
-    await user.type(dialog.getByLabelText("SKU"), "TS-M")
-    await user.click(dialog.getByRole("combobox", { name: "Tax category" }))
-    await user.click(await screen.findByRole("option", { name: "Standard" }))
-    await user.click(dialog.getByRole("button", { name: "Add" }))
-
-    expect(await screen.findByText("Variant added")).toBeInTheDocument()
     expect(api.callsTo("admin.products.variants.create")[0]?.input).toMatchObject({
       productPublicId: "prod_1",
-      variant: { sku: "TS-M", taxCategoryCode: "standard", fulfillmentType: "physical" },
+      variant: { sku: "TS-L", optionValues: [{ option: "size", value: "large" }] },
     })
+    await waitFor(() => expect(screen.queryByText("New variant")).not.toBeInTheDocument())
   })
 
   it("edits a variant and sends its own version in the patch", async () => {
@@ -102,21 +130,6 @@ describe("VariantDialog", () => {
     expect(api.callsTo("admin.products.variants.update")[0]?.input).toMatchObject({
       patch: { optionValues: [{ option: "size", value: "m" }] },
     })
-  })
-
-  it("shows a required-field error linked to its input only after submit", async () => {
-    const { user } = await openEditor(WRITE, {})
-    await user.click(screen.getByRole("button", { name: "Add variant" }))
-    const dialog = within(await screen.findByRole("dialog"))
-    const sku = dialog.getByLabelText("SKU")
-    expect(sku).not.toHaveAttribute("aria-invalid")
-    expect(dialog.queryByRole("alert")).not.toBeInTheDocument()
-
-    await user.click(dialog.getByRole("button", { name: "Add" }))
-
-    expect(sku).toHaveAttribute("aria-invalid", "true")
-    expect(sku).toHaveAttribute("aria-describedby", "variant-sku-error")
-    expect(dialog.getByRole("alert")).toHaveTextContent(/.+/)
   })
 
   it("shows the server's version conflict sentence", async () => {
@@ -199,11 +212,7 @@ describe("VariantDialog", () => {
     await user.clear(title)
     await user.type(title, "Edited title")
     await user.click(screen.getByRole("button", { name: "Add variant" }))
-    const dialog = within(await screen.findByRole("dialog"))
-    await user.type(dialog.getByLabelText("SKU"), "TS-M")
-    await user.click(dialog.getByRole("button", { name: "Add" }))
-
-    expect(await screen.findByText("Variant added")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Add" }))
     await waitFor(() => expect(api.callsTo("admin.products.get").length).toBeGreaterThan(1))
     // The reload must not reseed the form; the typed title survives.
     expect(await screen.findByLabelText("Title")).toHaveValue("Edited title")

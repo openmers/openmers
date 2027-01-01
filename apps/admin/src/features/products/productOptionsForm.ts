@@ -16,7 +16,7 @@ type Option = NonNullable<CreateInput["options"]>[number]
 type Combination = NonNullable<CreateInput["variants"][number]["optionValues"]>
 
 /** Stable key of a typed name; it lives in SKUs and URLs, the name is what shoppers read. */
-const codeOf = (name: string) => name.trim().toLocaleLowerCase("en").replace(/\s+/g, "-")
+export const codeOf = (name: string) => name.trim().toLocaleLowerCase("en").replace(/\s+/g, "-")
 
 /** A value as it is written in the comma-separated text. */
 export const quoted = (name: string) => (name.includes(",") ? `"${name}"` : name)

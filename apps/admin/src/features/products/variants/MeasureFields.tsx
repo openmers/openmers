@@ -9,11 +9,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
-import { RecordListField } from "../../components/RecordListField"
-import { MoneyField } from "../../components/ScaledInput"
-import { useChannelCurrency } from "../../lib/useChannelCurrency"
-import { m } from "../../paraglide/messages.js"
-import type { VariantErrors, VariantFormValues } from "./variantFormState"
+import { m } from "../../../paraglide/messages.js"
+import type { VariantFormValues } from "../variantFormState"
 
 export const UNIT_NAMES: Partial<Record<MeasureUnit, string>> = { m2: "m²", item: "items" }
 
@@ -101,65 +98,5 @@ export function MeasureFields({
         <Hint>{m.for_goods_sold_by_weight_or_volume_e()}</Hint>
       )}
     </fieldset>
-  )
-}
-
-/** Cost, unit price and customs details of a variant. */
-export function VariantGoodsFields({
-  values,
-  errors,
-  change,
-}: {
-  values: VariantFormValues
-  errors: VariantErrors
-  change: (patch: Partial<VariantFormValues>) => void
-}) {
-  const channelCurrency = useChannelCurrency()
-  const foreign =
-    !values.costTouched && values.costCurrency !== "" && values.costCurrency !== channelCurrency
-  const error = (text?: string) => (text ? <Hint variant="error">{text}</Hint> : null)
-
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      <div className="flex flex-col gap-1">
-        <MoneyField
-          id="variant-cost"
-          label={m.cost_per_item()}
-          currency={foreign ? values.costCurrency : channelCurrency}
-          value={values.cost}
-          disabled={foreign}
-          onChange={(cost) => change({ cost, costTouched: true })}
-        />
-        {error(errors.cost) ?? (
-          <Hint>
-            {foreign
-              ? m.entered_in_another_channel_change_it_there()
-              : m.shoppers_do_not_see_this()}
-          </Hint>
-        )}
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="variant-hs">{m.customs_hs_code()}</Label>
-        <Input
-          id="variant-hs"
-          maxLength={20}
-          value={values.hsCode}
-          onChange={(event) => change({ hsCode: event.target.value })}
-        />
-        {error(errors.hsCode)}
-      </div>
-      <RecordListField
-        id="variant-origin"
-        label={m.country_of_origin()}
-        type="country"
-        single
-        value={values.originCountry}
-        disabled={false}
-        onChange={(originCountry) => change({ originCountry })}
-      />
-      <div className="col-span-2">
-        <MeasureFields values={values} error={errors.measure} change={change} />
-      </div>
-    </div>
   )
 }

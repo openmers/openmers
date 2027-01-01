@@ -2,7 +2,7 @@ import { m } from "../../../paraglide/messages.js"
 import type { ProductDetail } from "../productFormState"
 import type { VariantDetail } from "../variantFormState"
 import { Picture } from "./Picture"
-import { VariantMenu } from "./VariantMenu"
+import { VariantMenu, type VariantTool } from "./VariantMenu"
 
 /** Which variant is open: its picture, its option values and its code. */
 export function VariantHead({
@@ -10,11 +10,13 @@ export function VariantHead({
   variant,
   url,
   disabled,
+  onTool,
 }: {
   product: ProductDetail
   variant: VariantDetail
   url: string | null
   disabled: boolean
+  onTool: (tool: VariantTool) => void
 }) {
   const names = product.options.flatMap((option) => {
     const code = variant.optionValues.find((entry) => entry.option === option.code)?.value
@@ -43,7 +45,9 @@ export function VariantHead({
           </span>
         ) : null}
       </div>
-      {disabled ? null : <VariantMenu productId={product.publicId} variant={variant} />}
+      {disabled ? null : (
+        <VariantMenu productId={product.publicId} variant={variant} onTool={onTool} />
+      )}
     </div>
   )
 }

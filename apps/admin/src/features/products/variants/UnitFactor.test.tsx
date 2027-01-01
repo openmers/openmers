@@ -1,8 +1,8 @@
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { ApiFail, me, mockApi } from "../../test/http"
-import { renderApp } from "../../test/renderApp"
+import { ApiFail, me, mockApi } from "../../../test/http"
+import { renderApp } from "../../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -64,7 +64,7 @@ const product = {
   channels: [],
 }
 
-describe("ChangeUnitFactorDialog", () => {
+describe("UnitFactor", () => {
   it("shows the server's refusal, then changes the unit factor", async () => {
     let refuse = true
     const api = mockApi({

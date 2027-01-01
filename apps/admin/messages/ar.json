@@ -2069,7 +2069,6 @@
   "this_variant_has_an_open_reservation_or_order": "لهذا المتغير حجز أو طلب مفتوح، فلا يمكن تغيير معامل وحدته.",
   "unit_factor_changed": "تم تغيير معامل الوحدة",
   "change_unit_factor": "تغيير معامل الوحدة",
-  "change_unit_factor_2": "تغيير معامل الوحدة: {sku}",
   "stock_units_one_sale_of_this_variant_uses": "وحدات المخزون التي تستهلكها عملية بيع واحدة لهذا المتغير. ممكن فقط عند عدم وجود حجز أو طلب مفتوح.",
   "unit_factor": "معامل الوحدة",
   "someone_else_saved_this_product_while_you_were": "حفظ شخص آخر هذا المنتج أثناء تعديلك. قارن القيم أدناه.",
@@ -2211,7 +2210,6 @@
   "products_appear_here": "تظهر المنتجات هنا.",
   "set_contents_saved": "تم حفظ محتويات الطقم",
   "set_contents": "محتويات الطقم",
-  "set_contents_2": "محتويات الطقم: {sku}",
   "pick_the_products_sold_together_under_this_variants": "اختر المنتجات التي تُباع معًا بسعر هذا المتغير. يُخصم المخزون من كل منها، ويُباع الطقم بقدر ما يسمح به أقلها توفرًا. اترك القائمة فارغة لبيعه كمنتج عادي.",
   "quantity_of_2": "كمية {sku}",
   "variants_were_not_changed": "لم تتغير {count} من المتغيرات: {message}",
@@ -2236,7 +2234,6 @@
   "min_order_qty": "أقل كمية للطلب",
   "order_multiple": "مضاعف الطلب",
   "backorder_floor": "الحد الأدنى للطلب المسبق",
-  "select_2": "اختر",
   "fulfillment": "التنفيذ",
   "physical": "مادي",
   "digital": "رقمي",
@@ -5089,5 +5086,12 @@
   "before_discount": "قبل الخصم",
   "stock_after_saving": "احفظ أولًا ثم أدخل المخزون هنا.",
   "stock_not_counted": "لا يُحسب: يمكن شراؤه دائمًا.",
-  "more_actions_for": "إجراءات أخرى لـ {name}"
+  "more_actions_for": "إجراءات أخرى لـ {name}",
+  "new_variant": "متغير جديد",
+  "not_saved_yet": "لم يُحفظ بعد",
+  "choose_every_option": "اختر قيمة لكل خيار.",
+  "add_option_value": "إضافة «{name}»",
+  "option_value_search": "بحث أو إضافة: {name}",
+  "option_value_new_hint": "اكتب اسمًا غير موجود لإضافته.",
+  "already_there": "موجود بالفعل"
 }

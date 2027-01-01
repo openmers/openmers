@@ -180,6 +180,8 @@ export function buildVariantCreate(
 ): { variant: VariantCreatePayload; errors: VariantErrors } {
   const variant = {
     ...editable(values),
+    // without a typed one the server makes it from the title
+    sku: values.sku.trim() || undefined,
     optionValues: optionValues(values, options),
     facetValues,
     customFields,

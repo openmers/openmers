@@ -1,9 +1,9 @@
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vitest"
-import { ApiFail, mockApi } from "../../test/http"
-import { renderWithQuery } from "../../test/renderWithQuery"
-import { SetContentsDialog } from "./SetContentsDialog"
+import { ApiFail, mockApi } from "../../../test/http"
+import { renderWithQuery } from "../../../test/renderWithQuery"
+import { SetContents } from "./SetContents"
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -33,7 +33,7 @@ it("adds a product, changes a quantity, shows a refusal and saves", async () => 
     components: [{ variantId: "var_tea", sku: "TEA", name: "Tea", quantity: 1 }],
   }
   const onClose = vi.fn()
-  renderWithQuery(<SetContentsDialog variant={variant as never} onClose={onClose} />)
+  renderWithQuery(<SetContents variant={variant as never} onClose={onClose} />)
   const user = userEvent.setup()
   await user.type(screen.getByLabelText("Search variants"), "mug")
   await user.click(await screen.findByRole("option", { name: "Mug · MUG" }))

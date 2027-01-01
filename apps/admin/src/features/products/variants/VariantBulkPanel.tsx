@@ -1,43 +1,31 @@
-import {
-  Alert,
-  Button,
-  FocusModal,
-  FocusModalBody,
-  FocusModalClose,
-  FocusModalContent,
-  FocusModalDescription,
-  FocusModalFooter,
-  FocusModalHeader,
-  FocusModalTitle,
-  toast,
-} from "@openmers/ui"
-import { Pencil } from "@openmers/ui/icons"
+import { Alert, Button, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
-import { rpc } from "../../lib/api"
-import { serverLabel } from "../../lib/serverText"
-import { m } from "../../paraglide/messages.js"
-import { usePriceStockColumns } from "./priceStock"
-import { VariantBulkFields } from "./VariantBulkFields"
-import { type BulkValues, bulkPatch, bulkPrice, emptyBulk } from "./variantBulk"
-import { type TaxCategory, type VariantDetail, variantErrorMessage } from "./variantFormState"
+import { rpc } from "../../../lib/api"
+import { serverLabel } from "../../../lib/serverText"
+import { m } from "../../../paraglide/messages.js"
+import { usePriceStockColumns } from "../priceStock"
+import { VariantBulkFields } from "../VariantBulkFields"
+import { type BulkValues, bulkPatch, bulkPrice, emptyBulk } from "../variantBulk"
+import { type TaxCategory, type VariantDetail, variantErrorMessage } from "../variantFormState"
 
 /** Writes the same values to every selected variant. */
-export function VariantBulkDialog({
+export function VariantBulkPanel({
   productId,
   variants,
   taxCategories,
+  onClose,
   onDone,
 }: {
   productId: string
   variants: VariantDetail[]
   taxCategories: TaxCategory[]
+  onClose: () => void
   onDone: () => void
 }) {
   const queryClient = useQueryClient()
   const { lists, canPrice } = usePriceStockColumns()
   const list = canPrice ? lists[0] : undefined
-  const [open, setOpen] = useState(false)
   const [values, setValues] = useState<BulkValues>(emptyBulk)
 
   const save = useMutation({
@@ -68,7 +56,6 @@ export function VariantBulkDialog({
     },
     onSuccess: () => {
       toast.success(m.variants_saved({ count: variants.length }))
-      setOpen(false)
       onDone()
     },
     // Also after a failure: some variants may be written by then.
@@ -85,55 +72,37 @@ export function VariantBulkDialog({
   }
 
   return (
-    <>
-      <Button
-        size="small"
-        variant="secondary"
-        onClick={() => {
-          setValues(emptyBulk)
-          save.reset()
-          setOpen(true)
-        }}
-      >
-        <Pencil aria-hidden />
-        {m.edit_selected({ count: variants.length })}
-      </Button>
-      <FocusModal open={open} onOpenChange={setOpen}>
-        <FocusModalContent>
-          <form onSubmit={submit}>
-            <FocusModalHeader>
-              <FocusModalTitle>{m.edit_variants({ count: variants.length })}</FocusModalTitle>
-            </FocusModalHeader>
-            <FocusModalBody className="flex flex-col gap-3">
-              <FocusModalDescription>{m.empty_fields_stay_as_they_are()}</FocusModalDescription>
-              {save.error ? (
-                <Alert variant="error">
-                  {save.error.constructor === Error
-                    ? save.error.message
-                    : variantErrorMessage(save.error)}
-                </Alert>
-              ) : null}
-              <VariantBulkFields
-                values={values}
-                currency={list?.currency}
-                taxCategories={taxCategories}
-                change={(patch) => setValues({ ...values, ...patch })}
-              />
-            </FocusModalBody>
-            <FocusModalFooter>
-              <FocusModalClose asChild>
-                <Button type="button" variant="secondary" disabled={save.isPending}>
-                  {m.cancel()}
-                </Button>
-              </FocusModalClose>
-              <Button type="submit" isLoading={save.isPending}>
-                {m.save()}
-              </Button>
-            </FocusModalFooter>
-          </form>
-        </FocusModalContent>
-      </FocusModal>
-    </>
+    <form className="flex flex-col gap-4" onSubmit={submit}>
+      <div className="flex flex-col gap-0.5">
+        <h3 className="font-medium text-sm">{m.edit_variants({ count: variants.length })}</h3>
+        <p className="text-muted-foreground text-sm">{m.empty_fields_stay_as_they_are()}</p>
+      </div>
+      {save.error ? (
+        <Alert variant="error">
+          {save.error.constructor === Error ? save.error.message : variantErrorMessage(save.error)}
+        </Alert>
+      ) : null}
+      <VariantBulkFields
+        values={values}
+        currency={list?.currency}
+        taxCategories={taxCategories}
+        change={(patch) => setValues({ ...values, ...patch })}
+      />
+      <div className="flex justify-end gap-2">
+        <Button
+          type="button"
+          size="small"
+          variant="secondary"
+          disabled={save.isPending}
+          onClick={onClose}
+        >
+          {m.cancel()}
+        </Button>
+        <Button type="submit" size="small" isLoading={save.isPending}>
+          {m.save()}
+        </Button>
+      </div>
+    </form>
   )
 }
 

@@ -13,6 +13,9 @@ import {
   variantErrorMessage,
 } from "../variantFormState"
 
+/** Stands for the id of a variant that is not stored yet. */
+export const NEW_VARIANT = "new"
+
 export type VariantDraft = {
   values: VariantFormValues
   facetValues: FacetValueRef[]
@@ -72,7 +75,10 @@ export function useVariantDrafts(
         queryKey: rpc.admin.products.get.key({ input: { publicId: product.publicId } }),
       })
     }
-    setKept(refused)
+    setKept((now) => ({
+      ...(now[NEW_VARIANT] ? { [NEW_VARIANT]: now[NEW_VARIANT] } : {}),
+      ...refused,
+    }))
     const [first] = Object.keys(refused)
     if (first) onProblem(first)
     return !first
@@ -82,6 +88,16 @@ export function useVariantDrafts(
     save,
     draft: (variant: VariantDetail) => kept[variant.publicId]?.draft ?? stored(variant),
     errors: (variant: VariantDetail): VariantErrors => kept[variant.publicId]?.errors ?? {},
+    /** Says why a variant was not written. */
+    refuse: (variant: VariantDetail, errors: VariantErrors) =>
+      setKept((now) => ({
+        ...now,
+        [variant.publicId]: {
+          ...(now[variant.publicId] ?? { base: variant, draft: stored(variant) }),
+          errors,
+        },
+      })),
+    drop: (variantId: string) => setKept(({ [variantId]: _gone, ...rest }) => rest),
     change: (variant: VariantDetail, patch: Partial<VariantDraft>) =>
       setKept((now) => {
         const item = now[variant.publicId] ?? { base: variant, draft: stored(variant), errors: {} }

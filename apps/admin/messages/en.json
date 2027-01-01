@@ -2029,7 +2029,6 @@
   "this_variant_has_an_open_reservation_or_order": "This variant has an open reservation or order, so its unit factor cannot change.",
   "unit_factor_changed": "Unit factor changed",
   "change_unit_factor": "Change unit factor",
-  "change_unit_factor_2": "Change unit factor: {sku}",
   "stock_units_one_sale_of_this_variant_uses": "Stock units one sale of this variant uses. Only possible while the variant has no open reservation or order.",
   "unit_factor": "Unit factor",
   "someone_else_saved_this_product_while_you_were": "Someone else saved this product while you were editing. Compare the values below.",
@@ -2167,7 +2166,6 @@
   "products_appear_here": "Products appear here.",
   "set_contents_saved": "Set contents saved",
   "set_contents": "Set contents",
-  "set_contents_2": "Set contents: {sku}",
   "pick_the_products_sold_together_under_this_variants": "Pick the products sold together under this variant's own price. Stock is taken from each of them, and the set sells as many as the scarcest one allows. Leave the list empty to sell it as an ordinary product.",
   "quantity_of_2": "Quantity of {sku}",
   "variants_were_not_changed": "{count} variants were not changed: {message}",
@@ -2192,7 +2190,6 @@
   "min_order_qty": "Min order qty",
   "order_multiple": "Order multiple",
   "backorder_floor": "Backorder floor",
-  "select_2": "Select",
   "fulfillment": "Fulfillment",
   "physical": "Physical",
   "digital": "Digital",
@@ -5029,5 +5026,12 @@
   "before_discount": "Before discount",
   "stock_after_saving": "Save first, then the stock can be entered here.",
   "stock_not_counted": "Not counted: it can always be bought.",
-  "more_actions_for": "More actions for {name}"
+  "more_actions_for": "More actions for {name}",
+  "new_variant": "New variant",
+  "not_saved_yet": "Not saved yet",
+  "choose_every_option": "Choose a value for every option.",
+  "add_option_value": "Add “{name}”",
+  "option_value_search": "Search or add: {name}",
+  "option_value_new_hint": "Write a name that is not here to add it.",
+  "already_there": "Already there"
 }

@@ -1,4 +1,5 @@
-import { Alert, Button, cn, Skeleton, Text } from "@openmers/ui"
+import { Alert, Button, cn, IconButton, Skeleton, Text } from "@openmers/ui"
+import { Pencil, Plus } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
@@ -9,25 +10,17 @@ import { m } from "../../../paraglide/messages.js"
 import { useSaveWithPage } from "../pageSaves"
 import { type ProductDetail, variantLabel } from "../productFormState"
 import { useVariantCells } from "../useVariantCells"
-import { VariantBulkDialog } from "../VariantBulkDialog"
-import { VariantDialog } from "../VariantDialog"
-import { findVariants, groupVariants } from "../variantGroups"
 import { ListHead, type VariantView } from "./ListHead"
+import { NewVariantHead } from "./NewVariantHead"
 import { OptionsBar } from "./OptionsBar"
+import { useNewVariant } from "./useNewVariant"
 import { useVariantDrafts } from "./useVariantDrafts"
+import { flip, useVariantGroups } from "./useVariantGroups"
 import { useVariantPictures } from "./useVariantPictures"
+import { VariantBulkPanel } from "./VariantBulkPanel"
 import { VariantList } from "./VariantList"
 import { VariantPanel } from "./VariantPanel"
 import { VariantTable } from "./VariantTable"
-
-/** Variants shown at a time: each one reads its own stock. */
-const STEP = 50
-
-const flip = (set: ReadonlySet<string>, keys: string[], on: boolean) => {
-  const next = new Set(set)
-  for (const key of keys) on ? next.add(key) : next.delete(key)
-  return next
-}
 
 /** The product's options, its variants, and everything about the one that is open. */
 export function VariantsCard({ product }: { product: ProductDetail }) {
@@ -41,38 +34,15 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
     enabled: canWrite,
   })
   const [view, setView] = useState<VariantView>("details")
-  const [q, setQ] = useState("")
-  const [group, setGroup] = useState<string | null>(() =>
-    options.length > 1 ? (options[0]?.code ?? null) : null,
-  )
+  const [side, setSide] = useState<"variant" | "new" | "bulk">("variant")
   const current = variants.find((variant) => variant.publicId === asked) ?? variants[0]
-  const groupOf = (code: string | null) =>
-    current?.optionValues.find((entry) => entry.option === code)?.value
-  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set([groupOf(group) ?? ""]))
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
-  const [limit, setLimit] = useState(STEP)
-
-  const found = findVariants(variants, options, q)
-  const searching = q.trim() !== ""
-  // an option that was removed meanwhile groups nothing
-  const groupCode = options.some((option) => option.code === group) ? group : null
-  const isOpen = (key: string) => searching || open.has(key)
-  let room = limit
-  const all = groupVariants(found, options, groupCode)
-  const rowsOf = all.map((item) => {
-    const rows = !item.label || isOpen(item.key) ? item.variants.slice(0, room) : []
-    room -= rows.length
-    return rows
-  })
-  const shown = rowsOf.flat()
-  const hidden =
-    all.reduce(
-      (sum, item) => sum + (!item.label || isOpen(item.key) ? item.variants.length : 0),
-      0,
-    ) - shown.length
+  const list = useVariantGroups(product, current)
+  const { shown } = list
   const many = variants.length > 1
   const pick = (variant: string) => {
     setView("details")
+    setSide("variant")
     void navigate({
       to: ".",
       search: (now: Record<string, unknown>) => ({ ...now, variant }),
@@ -90,6 +60,8 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
   // details first: stock can only be counted once the variant is tracked
   useSaveWithPage("variants:1", drafts.save)
   useSaveWithPage("variants:2", cells.save)
+  const added = useNewVariant({ product, drafts, cells, onAdded: pick })
+  useSaveWithPage("variants:3", added.save)
 
   // Holds the card's place, so what is below it does not jump.
   if (cells.isLoading || !current) return <Skeleton className="h-96 w-full" />
@@ -99,59 +71,72 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
     ...new Map(variants.map(({ taxCategoryCode: code }) => [code, { code, name: code }])).values(),
   ]
   const select = (ids: string[], on: boolean) => setSelected(flip(selected, ids, on))
-  const toggle = (key: string) => setOpen(flip(open, [key], !open.has(key)))
-  const bulk =
+  const chosenValues = Object.entries(added.chosen).map(([option, value]) => ({ option, value }))
+  const addVariant = canWrite ? (
+    <IconButton
+      type="button"
+      size="small"
+      variant="transparent"
+      aria-label={m.add_variant()}
+      title={m.add_variant()}
+      disabled={categories.isPending}
+      onClick={() => {
+        added.start()
+        setView("details")
+        setSide("new")
+      }}
+    >
+      <Plus aria-hidden />
+    </IconButton>
+  ) : null
+  const editSelected =
     chosen.length > 0 ? (
-      <VariantBulkDialog
+      <Button type="button" size="small" variant="secondary" onClick={() => setSide("bulk")}>
+        <Pencil aria-hidden />
+        {m.edit_selected({ count: chosen.length })}
+      </Button>
+    ) : undefined
+  const bulk =
+    side === "bulk" && chosen.length > 0 ? (
+      <VariantBulkPanel
         productId={productId}
         variants={chosen}
         taxCategories={taxCategories}
-        onDone={() => setSelected(new Set())}
+        onClose={() => setSide("variant")}
+        onDone={() => {
+          setSelected(new Set())
+          setSide("variant")
+        }}
       />
-    ) : undefined
-  const addVariant = canWrite ? (
-    <VariantDialog
-      productId={productId}
-      options={options}
-      taxCategories={taxCategories}
-      disabled={categories.isPending}
-    />
-  ) : null
+    ) : null
   const head = (
     <ListHead
       options={options}
       view={view}
-      group={groupCode}
-      q={q}
+      group={list.by}
+      q={list.q}
       onView={setView}
-      onGroup={(code) => {
-        setGroup(code)
-        setOpen(new Set([groupOf(code) ?? ""]))
-      }}
-      onSearch={setQ}
+      onGroup={list.groupBy}
+      onSearch={list.setQ}
     >
       {addVariant}
     </ListHead>
   )
   const foot = (
     <>
-      {found.length === 0 ? (
+      {list.total === 0 ? (
         <Text size="small" className="px-1.5 text-muted-foreground">
           {m.no_variant_matches_the_search()}
         </Text>
       ) : null}
-      {hidden > 0 ? (
-        <Button
-          type="button"
-          size="small"
-          variant="transparent"
-          onClick={() => setLimit(limit + STEP)}
-        >
+      {list.hidden > 0 ? (
+        <Button type="button" size="small" variant="transparent" onClick={list.more}>
           {m.show_more_variants()}
         </Button>
       ) : null}
     </>
   )
+  const shared = { product, cells, drafts, taxCategories }
   const table = many && view === "table"
 
   return (
@@ -176,14 +161,14 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
                 {cells.problem}
               </Alert>
             ) : null}
-            {bulk}
+            <div className="empty:hidden">{bulk ?? editSelected}</div>
             <VariantTable
-              groups={all}
-              rowsOf={rowsOf}
+              groups={list.groups}
+              rowsOf={list.rowsOf}
               options={options}
               cells={cells}
-              isOpen={isOpen}
-              onToggle={toggle}
+              isOpen={list.isOpen}
+              onToggle={list.toggle}
               selected={canWrite ? selected : undefined}
               onSelect={select}
               onPick={pick}
@@ -192,29 +177,34 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
           </div>
         ) : (
           <div className="flex flex-col @xl:flex-row">
-            {many ? (
+            {many || added.adding ? (
               <div className="flex shrink-0 flex-col gap-2 border-divider border-b p-3 @xl:w-60 @xl:border-e @xl:border-b-0 @4xl:w-72">
                 {head}
                 <div className="max-h-80 overflow-y-auto @xl:max-h-200">
                   <VariantList
-                    groups={all}
-                    rowsOf={rowsOf}
-                    total={found.length}
-                    isOpen={isOpen}
-                    onToggle={toggle}
-                    onToggleAll={(on) => setOpen(new Set(on ? all.map((item) => item.key) : []))}
+                    groups={list.groups}
+                    rowsOf={list.rowsOf}
+                    total={list.total}
+                    isOpen={list.isOpen}
+                    onToggle={list.toggle}
+                    onToggleAll={list.toggleAll}
                     cells={cells}
                     pictureOf={pictureOf}
                     nameOf={(variant) =>
                       variantLabel(
                         variant,
-                        options.filter((option) => option.code !== groupCode),
+                        options.filter((option) => option.code !== list.by),
                       ) || variant.sku
                     }
-                    groupCode={groupCode}
-                    current={current.publicId}
+                    groupCode={list.by}
+                    current={side === "variant" ? current.publicId : undefined}
                     selection={canWrite ? { chosen: selected, onSelect: select } : undefined}
-                    actions={bulk}
+                    actions={editSelected}
+                    adding={
+                      added.adding
+                        ? { current: side === "new", onPick: () => setSide("new") }
+                        : undefined
+                    }
                     onPick={pick}
                   />
                   {foot}
@@ -222,15 +212,31 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
               </div>
             ) : null}
             <div className={cn("min-w-0 flex-1 p-4", !many && "@xl:px-5")}>
-              <VariantPanel
-                product={product}
-                variant={current}
-                cells={cells}
-                drafts={drafts}
-                url={pictureOf(current.optionValues)}
-                taxCategories={taxCategories}
-                disabled={!canWrite}
-              />
+              {bulk ??
+                (side === "new" && added.adding && added.blank ? (
+                  <VariantPanel
+                    key="new"
+                    {...shared}
+                    variant={added.blank}
+                    url={null}
+                    disabled={false}
+                    locked={!added.ready}
+                    head={
+                      <NewVariantHead
+                        added={added}
+                        url={chosenValues.length > 0 ? pictureOf(chosenValues) : null}
+                      />
+                    }
+                  />
+                ) : (
+                  <VariantPanel
+                    key={current.publicId}
+                    {...shared}
+                    variant={current}
+                    url={pictureOf(current.optionValues)}
+                    disabled={!canWrite}
+                  />
+                ))}
             </div>
           </div>
         )}

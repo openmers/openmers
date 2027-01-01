@@ -205,9 +205,11 @@ describe("price and stock of a product", () => {
 
     await user.click(screen.getByRole("checkbox", { name: "Select S" }))
     await user.click(screen.getByRole("button", { name: "Edit 2 selected" }))
-    const dialog = within(await screen.findByRole("dialog"))
-    await user.type(dialog.getByLabelText("Weight (g)"), "250")
-    await user.click(dialog.getByRole("button", { name: "Save" }))
+    const weight = await screen.findByLabelText("Weight (g)")
+    await user.type(weight, "250")
+    await user.click(
+      within(weight.closest("form") as HTMLElement).getByRole("button", { name: "Save" }),
+    )
     await waitFor(() => expect(calls.callsTo("admin.products.variants.updateMany")).toHaveLength(1))
     expect(calls.callsTo("admin.products.variants.updateMany")[0]?.input).toEqual({
       items: ["var_1", "var_2"].map((publicId) => ({

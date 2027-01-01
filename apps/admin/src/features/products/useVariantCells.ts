@@ -7,10 +7,23 @@ import { toMajorUnits, toMinorUnits } from "../prices/money"
 import { applyRule } from "../prices/priceRule"
 import { parseCount, usePriceStockColumns } from "./priceStock"
 import type { ProductDetail } from "./productFormState"
+import { NEW_VARIANT } from "./variants/useVariantDrafts"
 
 type PriceList = ReturnType<typeof usePriceStockColumns>["lists"][number]
 
 const cell = (variant: string, column: string) => `${variant}:${column}`
+
+/** The typed cells of all other variants. */
+const without = (typed: Record<string, string>, variants: string[]) =>
+  Object.fromEntries(
+    Object.entries(typed).filter(([key]) => !variants.includes(key.slice(0, key.indexOf(":")))),
+  )
+
+const done = (work: Promise<unknown>) =>
+  work.then(
+    () => true,
+    () => false,
+  )
 
 /** Column of the price before a discount in this list. */
 export const beforeColumn = (list: string) => `${list}#before`
@@ -94,12 +107,16 @@ export function useVariantCells(
   const onHand = (variant: string, location: string) => level(variant, location)?.onHand ?? 0
 
   const save = useMutation({
-    mutationFn: async () => {
+    /** `created`: only what was typed for the new variant, now under its own id. */
+    mutationFn: async (created?: string) => {
+      const targets = created
+        ? [{ from: NEW_VARIANT, variantPublicId: created }]
+        : ids.map((id) => ({ from: id, variantPublicId: id }))
       for (const list of lists) {
         const cleared: string[] = []
-        const items = ids.flatMap((variantPublicId) => {
-          const price = typed[cell(variantPublicId, list.publicId)]
-          const before = typed[cell(variantPublicId, beforeColumn(list.publicId))]
+        const items = targets.flatMap(({ from, variantPublicId }) => {
+          const price = typed[cell(from, list.publicId)]
+          const before = typed[cell(from, beforeColumn(list.publicId))]
           if (price === undefined && before === undefined) return []
           // Emptied: the price goes, or comes from the rule again. The shop's own price has to stay.
           if (
@@ -130,9 +147,9 @@ export function useVariantCells(
           if (failed && !failed.ok) throw new Error(failed.message ?? failed.code)
         }
       }
-      for (const variantPublicId of ids) {
+      for (const { from, variantPublicId } of targets) {
         for (const { publicId: locationPublicId } of locations) {
-          const value = typed[cell(variantPublicId, locationPublicId)]
+          const value = typed[cell(from, locationPublicId)]
           if (value === undefined) continue
           const count = parseCount(value)
           if (count === null) throw new Error(m.stock_must_be_a_whole_number_zero_or())
@@ -150,13 +167,14 @@ export function useVariantCells(
           ? failure.message
           : toApiError(failure).message,
       ),
-    onSettled: async (_data, failure) => {
+    onSettled: async (_data, failure, created) => {
       // Also after a failure: what was written before it must not be sent a second time.
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: rpc.admin.prices.key() }),
         queryClient.invalidateQueries({ queryKey: rpc.admin.stock.key() }),
       ])
-      if (!failure) setTyped({})
+      // what was typed for a new variant waits until that one is there
+      if (!failure) setTyped((now) => (created ? without(now, [created]) : without(now, ids)))
     },
   })
 
@@ -165,12 +183,20 @@ export function useVariantCells(
     problem,
     /** Writes what was typed; false when it could not, with the reason in `problem`. */
     save: () =>
-      Object.keys(typed).length === 0
-        ? Promise.resolve(true)
-        : save.mutateAsync().then(
-            () => true,
-            () => false,
-          ),
+      Object.keys(typed).length === 0 ? Promise.resolve(true) : done(save.mutateAsync(undefined)),
+    /** Writes the price and stock typed for the new variant; refused ones stay typed under its own id. */
+    saveNew: (created: string) => {
+      setTyped((now) =>
+        Object.fromEntries(
+          Object.entries(now).map(([key, value]) => [
+            key.startsWith(`${NEW_VARIANT}:`) ? created + key.slice(NEW_VARIANT.length) : key,
+            value,
+          ]),
+        ),
+      )
+      return done(save.mutateAsync(created))
+    },
+    drop: (variant: string) => setTyped((now) => without(now, [variant])),
     loaded: !levels.some((level) => level.isLoading) && !prices.isLoading,
     price: (variant: string, list: PriceList) =>
       typed[cell(variant, list.publicId)] ??

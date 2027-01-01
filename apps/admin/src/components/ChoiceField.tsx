@@ -17,10 +17,10 @@ export function ChoiceField({
   onChange: (value: string) => void
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex min-w-0 flex-col gap-1">
       <Label htmlFor={id}>{label}</Label>
       <Select value={value} disabled={disabled} onValueChange={onChange}>
-        <SelectTrigger id={id} aria-label={label} className="sm:w-72">
+        <SelectTrigger id={id} aria-label={label} className="max-w-full sm:w-72">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

@@ -16,6 +16,7 @@ import { m } from "../../../paraglide/messages.js"
 import { DigitalFiles } from "../DigitalFiles"
 import type { VariantDetail, VariantErrors, VariantFormValues } from "../variantFormState"
 import { Chips, Section } from "./Section"
+import { NEW_VARIANT } from "./useVariantDrafts"
 import { ValueChip } from "./ValueChip"
 
 const SIZES = [
@@ -72,7 +73,9 @@ export function VariantDelivery({
       }
     >
       {type === "gift_card" ? <Hint>{m.the_buyer_finds_one_code_per_piece_on()}</Hint> : null}
-      {variant.fulfillmentType === "digital" && !variant.giftCard ? (
+      {variant.fulfillmentType === "digital" &&
+      !variant.giftCard &&
+      variant.publicId !== NEW_VARIANT ? (
         <DigitalFiles variantId={variant.publicId} sku={variant.sku} />
       ) : null}
       {type === "physical" ? (
