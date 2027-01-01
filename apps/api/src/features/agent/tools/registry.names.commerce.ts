@@ -116,6 +116,7 @@ export const COMMERCE_TOOL_NAMES = [
   "products_update",
   "products_updateMany",
   "products_upsertMany",
+  "products_usedOptions",
   "products_variants_changeUnitFactor",
   "products_variants_create",
   "products_variants_remove",

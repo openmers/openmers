@@ -228,7 +228,8 @@ describe("ProductCreate", () => {
 
     await user.type(await screen.findByLabelText("Title"), "Mug")
     expect(screen.getByLabelText("Address ending (slug)")).toHaveValue("mug")
-    await user.type(screen.getByLabelText("SKU"), "MUG-1")
+    await user.click(screen.getByRole("button", { name: "SKU" }))
+    await user.type(screen.getByLabelText("SKU", { selector: "input" }), "MUG-1{Enter}")
     await user.click(screen.getByRole("combobox", { name: "Tax category" }))
     await user.click(await screen.findByRole("option", { name: "Reduced" }))
     await user.click(screen.getByRole("button", { name: "Create" }))

@@ -24,7 +24,7 @@ import { PriceChips } from "./PriceChips"
 import { Chips, Section } from "./Section"
 import { SetContents } from "./SetContents"
 import { UnitFactor } from "./UnitFactor"
-import { NEW_VARIANT, type VariantDrafts } from "./useVariantDrafts"
+import { isNew, type VariantDrafts } from "./useVariantDrafts"
 import { ValueChip } from "./ValueChip"
 import { VariantDelivery } from "./VariantDelivery"
 import { VariantHead } from "./VariantHead"
@@ -43,8 +43,9 @@ export function VariantPanel({
   disabled,
   head,
   locked = false,
+  alone = false,
 }: {
-  product: ProductDetail
+  product: Pick<ProductDetail, "publicId" | "options" | "productType" | "googleCategory">
   variant: VariantDetail
   cells: ReturnType<typeof useVariantCells>
   drafts: VariantDrafts
@@ -56,10 +57,12 @@ export function VariantPanel({
   head?: ReactNode
   /** Nothing below the head can be filled in yet. */
   locked?: boolean
+  /** Nothing stands above it. */
+  alone?: boolean
 }) {
   const [tool, setTool] = useState<VariantTool | null>(null)
   const closeTool = () => setTool(null)
-  const fresh = variant.publicId === NEW_VARIANT
+  const fresh = isNew(variant.publicId)
   const { can } = usePermissions()
   const facets = useFacetValueOptions()
   const { values, facetValues, customFields } = drafts.draft(variant)
@@ -126,7 +129,11 @@ export function VariantPanel({
 
       <div
         inert={locked}
-        className={cn("flex flex-col transition-opacity duration-200", locked && "opacity-50")}
+        className={cn(
+          "flex flex-col transition-opacity duration-200",
+          locked && "opacity-50",
+          alone && "*:first:border-t-0 *:first:pt-0",
+        )}
       >
         <Section title={m.price()}>
           <VariantPrice variant={variant} cells={cells} />

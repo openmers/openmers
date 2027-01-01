@@ -14,3 +14,14 @@ export const adminProductsLabels = adminProcedure("products:read")
     }),
   )
   .output(z.object({ vendors: labels, types: labels, tags: labels, categories: labels }))
+
+/** `admin.products.usedOptions`: what the products are sold in, so the same words can be chosen again. */
+export const adminProductsUsedOptions = adminProcedure("products:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "List the option names (such as Size) and values that products already use, most used first. Reuse their spelling for a new product.",
+    }),
+  )
+  .output(z.array(z.object({ name: z.string(), values: labels })))

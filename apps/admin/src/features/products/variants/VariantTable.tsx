@@ -14,6 +14,8 @@ import { m } from "../../../paraglide/messages.js"
 import { PriceInput, StockInput } from "../VariantCells"
 import type { VariantGroup } from "../variantGroups"
 import { Picture } from "./Picture"
+import { isNew } from "./useVariantDrafts"
+import { contentsOf } from "./VariantHead"
 import { Chevron, type VariantRowsProps } from "./VariantList"
 
 const ROW = "has-aria-expanded:bg-transparent hover:has-aria-expanded:bg-muted"
@@ -42,7 +44,9 @@ function Name(props: {
       <Picture url={url} />
       <span className="flex min-w-0 flex-col whitespace-normal">
         <span className={cn(!nested && "font-medium")}>{name}</span>
-        <span className="break-words text-muted-foreground text-xs">{detail}</span>
+        {detail ? (
+          <span className="break-words text-muted-foreground text-xs">{detail}</span>
+        ) : null}
       </span>
     </button>
   )
@@ -156,12 +160,10 @@ export function VariantTable({
             name={nameOf(variant)}
             detail={
               variant.components?.length
-                ? m.set({
-                    components: variant.components
-                      .map((c) => `${c.quantity} × ${c.sku}`)
-                      .join(", "),
-                  })
-                : variant.sku
+                ? contentsOf(variant)
+                : isNew(variant.publicId)
+                  ? ""
+                  : variant.sku
             }
             nested={nested}
             onClick={() => onPick(variant.publicId)}

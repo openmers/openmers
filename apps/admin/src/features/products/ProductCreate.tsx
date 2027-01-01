@@ -9,9 +9,8 @@ import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { CustomFieldsCard } from "../customFields/CustomFieldsEditor"
 import type { FieldValues } from "../customFields/fieldTypes"
-import { toMinorUnits } from "../prices/money"
 import { ProductForm } from "./ProductForm"
-import { parseCount, saveFirstPriceAndStock, usePriceStockColumns } from "./priceStock"
+import { showProblem } from "./pageSaves"
 import {
   type CreateInput,
   emptyProduct,
@@ -20,53 +19,50 @@ import {
   validate,
 } from "./productFormState"
 import { optionsProblem } from "./productOptionsForm"
+import { NewVariantsCard } from "./variants/NewVariantsCard"
+import { useDraftVariants } from "./variants/useDraftVariants"
 
-/** New product: its options, variants, first price and stock. */
+/** New product: its texts, its options, and price, stock and details of every variant. */
 export function ProductCreate() {
   const navigate = useNavigate()
   const { can } = usePermissions()
+  const canWrite = can("products:write")
   const languages = useShopLanguages()
   const [values, setValues] = useState(() => emptyProduct(languages))
   const [customFields, setCustomFields] = useState<FieldValues>({})
   const [errors, setErrors] = useState<FieldErrors>({})
-  const categories = useQuery(rpc.admin.tax.categories.list.queryOptions({ input: {} }))
-  const { lists, locations, canPrice, canStock } = usePriceStockColumns()
+  const draft = useDraftVariants()
+  const categories = useQuery({
+    ...rpc.admin.tax.categories.list.queryOptions({ input: {} }),
+    enabled: canWrite,
+  })
 
-  const list = canPrice ? lists[0] : undefined
-  const location = canStock ? locations[0] : undefined
   const create = useMutation({
     mutationFn: (input: CreateInput) => rpc.admin.products.create(input),
-    onSuccess: async (result) => {
+    onSuccess: async ({ publicId }) => {
       toast.success(m.product_created())
       // The product exists now: a failure here is shown, and its page offers both fields again.
-      await saveFirstPriceAndStock(result.publicId, {
-        price: values.price,
-        quantity: values.quantity,
-        list,
-        location,
-      }).catch(() => toast.error(m.the_price_or_stock_was_not_saved_set()))
-      void navigate({ to: "/products/$productId", params: { productId: result.publicId } })
+      const priced = await draft.savePrices(publicId).catch(() => false)
+      if (!priced) toast.error(m.the_price_or_stock_was_not_saved_set())
+      void navigate({ to: "/products/$productId", params: { productId: publicId } })
     },
-    onError: (error) => setErrors({ form: toApiError(error).message }),
+    onError: (error) => {
+      setErrors({ form: toApiError(error).message })
+      showProblem()
+    },
   })
 
   function submit() {
-    const input = toCreateInput(values, customFields)
+    const unfinished = optionsProblem(draft.options)
+    const variants = draft.build()
+    const input = toCreateInput(values, variants ?? { variants: [] }, customFields)
     const found = validate(input, "create")
-    if (list && values.price.trim() !== "" && toMinorUnits(values.price, list.currency) === null) {
-      found.price = m.enter_a_valid_price()
-    }
-    if (values.quantity.trim() !== "" && parseCount(values.quantity) === null) {
-      found.quantity = m.enter_a_whole_number_zero_or_more()
-    }
-    const optionProblem = optionsProblem(input.options ?? [])
-    if (optionProblem) {
-      // The combinations are not sent, so what the schema says about them is noise.
-      delete found.form
-      found.options = optionProblem
-    }
+    // what is wrong with a variant is said where it stands
+    if (!variants) delete found.form
+    if (unfinished) found.form = unfinished
     setErrors(found)
-    if (Object.keys(found).length === 0) create.mutate(input)
+    if (variants && Object.keys(found).length === 0) create.mutate(input)
+    else showProblem()
   }
 
   return (
@@ -74,25 +70,33 @@ export function ProductCreate() {
       mode="create"
       values={values}
       errors={errors}
-      canSave={can("products:write")}
+      canSave={canWrite}
       pending={create.isPending}
       onChange={setValues}
       onSubmit={submit}
-      taxCategories={categories.data?.items ?? []}
-      priceCurrency={list?.currency}
-      hasStock={location !== undefined}
       header={
         <Container>
           <Heading level="h1">{m.new_product()}</Heading>
         </Container>
       }
       mainExtra={
-        <CustomFieldsCard
-          entity="product"
-          product={values}
-          value={customFields}
-          onChange={setCustomFields}
-        />
+        <>
+          {canWrite ? (
+            <NewVariantsCard
+              draft={draft}
+              product={values}
+              taxCategories={
+                categories.data?.items ?? [{ code: "standard", name: m.tax_category() }]
+              }
+            />
+          ) : null}
+          <CustomFieldsCard
+            entity="product"
+            product={values}
+            value={customFields}
+            onChange={setCustomFields}
+          />
+        </>
       }
     />
   )

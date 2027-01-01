@@ -343,6 +343,17 @@ Product upsert by primary variant SKU: missing -&#62; `createProduct`, found and
 function upsertMany(ctx: CatalogCtx, entries: readonly CreateProductInput[], mayUpdate?: (publicId: string) => Promise<boolean>, scope?: ProductScope): Promise<ProductUpsertResult[]>;
 ```
 
+### usedOptions
+
+Option names and their values in the shop's own language, the most used first.
+
+```ts
+function usedOptions(ctx: Pick<CatalogCtx, "platform" | "channel">): Promise<{
+  name: string;
+  values: string[];
+}[]>;
+```
+
 ## Hatalar ve sınıflar
 
 ### CatalogError

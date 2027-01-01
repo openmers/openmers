@@ -19,7 +19,7 @@ import { PersonalizationFields } from "./PersonalizationFields"
 import { ProductForm } from "./ProductForm"
 import { ProductImages } from "./ProductImages"
 import { ProductRelated } from "./ProductRelated"
-import { type PageSaves, PageSavesContext, runPageSaves } from "./pageSaves"
+import { type PageSaves, PageSavesContext, runPageSaves, showProblem } from "./pageSaves"
 import { type PersonalizationValues, toPersonalizationValues } from "./personalizationForm"
 import { personalizationError } from "./personalizationProblem"
 import {
@@ -50,14 +50,6 @@ export function ProductEdit({ id }: { id: string }) {
 
 const formFields = (item: ProductDetail) =>
   JSON.stringify([toValues(item), item.facetValues, item.personalization, item.customFields])
-
-/** The page is long: the button may be far from what has to be corrected. */
-const showProblem = () =>
-  requestAnimationFrame(() =>
-    document
-      .querySelector('[aria-invalid="true"], [data-error]')
-      ?.scrollIntoView?.({ block: "center" }),
-  )
 
 /** Edits against `base` (its `version` is sent); a 409 loads the server copy for comparison. */
 function EditForm({ product, children }: { product: ProductDetail; children?: ReactNode }) {

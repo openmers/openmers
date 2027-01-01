@@ -25,3 +25,11 @@ export async function runPageSaves(saves: PageSaves): Promise<boolean> {
   }
   return done
 }
+
+/** The page is long: the button may be far from what has to be corrected. */
+export const showProblem = () =>
+  requestAnimationFrame(() =>
+    document
+      .querySelector('[aria-invalid="true"], [data-error]')
+      ?.scrollIntoView?.({ block: "center" }),
+  )

@@ -17,10 +17,9 @@ export function useVariantGroups(
   current: ProductDetail["variants"][number] | undefined,
 ) {
   const [q, setQ] = useState("")
-  const [group, setGroup] = useState<string | null>(() =>
-    options.length > 1 ? (options[0]?.code ?? null) : null,
-  )
-  const groupOf = (code: string | null) =>
+  const [chosen, setGroup] = useState<string | null>()
+  const group = chosen === undefined && options.length > 1 ? (options[0]?.code ?? null) : chosen
+  const groupOf = (code: string | null | undefined) =>
     current?.optionValues.find((entry) => entry.option === code)?.value ?? ""
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set([groupOf(group)]))
   const [limit, setLimit] = useState(STEP)
@@ -34,7 +33,7 @@ export function useVariantGroups(
   const found = findVariants(variants, options, q)
   const searching = q.trim() !== ""
   // an option that was removed meanwhile groups nothing
-  const by = options.some((option) => option.code === group) ? group : null
+  const by = options.some((option) => option.code === group) ? (group ?? null) : null
   const isOpen = (key: string) => searching || open.has(key)
   const groups = groupVariants(found, options, by)
   let room = limit

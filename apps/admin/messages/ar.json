@@ -2097,7 +2097,6 @@
   "engraving_text": "نص النقش",
   "max_length": "أقصى طول",
   "multiline": "متعدد الأسطر",
-  "small_medium_large": "صغير, متوسط, كبير",
   "personalization": "التخصيص",
   "ask_the_customer_for_extra_input_when_ordering": "اطلب من العميل معلومات إضافية عند طلب هذا المنتج.",
   "enable_personalization": "تفعيل التخصيص",
@@ -2133,13 +2132,10 @@
   "product_created": "تم إنشاء المنتج",
   "the_price_or_stock_was_not_saved_set": "لم يُحفظ السعر أو المخزون. حدده في هذه الصفحة.",
   "enter_a_valid_price": "أدخل سعرًا صحيحًا.",
-  "enter_a_whole_number_zero_or_more": "أدخل عددًا صحيحًا يساوي صفرًا أو أكثر.",
   "product_saved": "تم حفظ المنتج",
   "export_csv": "تصدير CSV",
-  "generated_from_the_title_when_left_empty": "يُنشأ من العنوان عند تركه فارغًا.",
   "tax_category": "الفئة الضريبية",
   "in_stock": "متوفر",
-  "price_3": "السعر ({priceCurrency})",
   "images_saved": "تم حفظ الصور",
   "images_shown_for": "الصور المعروضة لـ",
   "all_variants": "كل المتغيرات",
@@ -2181,9 +2177,7 @@
   "sent_to_shopping_sites_with_the_product_feed": "يُرسل إلى مواقع التسوق مع بيانات المنتجات. يمكن استخدام رقم الفئة أيضًا.",
   "remove_tag_3": "إزالة الوسم {item}",
   "option_name": "اسم الخيار",
-  "values_separated_by_commas": "القيم مفصولة بفواصل",
   "remove_option": "إزالة الخيار {name}",
-  "for_a_product_sold_in_several_sizes_or": "لمنتج يُباع بعدة مقاسات أو ألوان. ضع القيمة التي تحتوي على فاصلة بين علامتي اقتباس: \"1,5 L\".",
   "add_option": "إضافة خيار",
   "related_products": "منتجات ذات صلة",
   "shown_as_you_may_also_like_on_this": "تظهر في المتجر أسفل هذا المنتج بعنوان \"قد يعجبك أيضًا\". حتى {relatedlimit}.",
@@ -2270,20 +2264,6 @@
   "give_every_option_at_least_one_value_like": "أعطِ كل خيار قيمة واحدة على الأقل، مثل صغير، متوسط.",
   "two_options_have_the_same_name": "خياران لهما الاسم نفسه.",
   "these_options_make_variants_is_the_most_at": "تنتج هذه الخيارات {count} متغيرًا؛ والحد الأقصى دفعة واحدة {max}.",
-  "variants_will_be_created_with_the_price_and": [
-    {
-      "declarations": ["input count", "local form = count: plural"],
-      "selectors": ["form"],
-      "match": {
-        "form=zero": "لن يُنشأ أي متغير بالسعر والمخزون أدناه.",
-        "form=one": "سيُنشأ متغير واحد بالسعر والمخزون أدناه.",
-        "form=two": "سيُنشأ متغيران بالسعر والمخزون أدناه.",
-        "form=few": "ستُنشأ {count} متغيرات بالسعر والمخزون أدناه.",
-        "form=many": "سيُنشأ {count} متغيرًا بالسعر والمخزون أدناه.",
-        "form=other": "سيُنشأ {count} متغير بالسعر والمخزون أدناه."
-      }
-    }
-  ],
   "enter_a_valid_price_in_every_changed_row": "أدخل سعرًا صالحًا في كل صف تم تغييره.",
   "stock_must_be_a_whole_number_zero_or": "يجب أن يكون المخزون عددًا صحيحًا يساوي صفرًا أو أكثر.",
   "variant_added": "تمت إضافة المتغير",
@@ -5058,7 +5038,6 @@
   "ask_label": "اعمل مع المساعد",
   "edit_option": "تعديل الخيار {name}",
   "save_option": "حفظ الخيار",
-  "option_values_hint": "اضغط Enter أو فاصلة بعد كل قيمة.",
   "variants_view_details": "واحدًا واحدًا",
   "variants_view_table": "الكل في جدول",
   "select_all_variants": "تحديد كل المتغيرات",
@@ -5161,5 +5140,9 @@
   "is_before": "قبل",
   "is_after": "بعد",
   "field_of_variants": "{name} (متغير)",
-  "server_a_collection_uses_this_field_as_a_condition": "تستخدم مجموعة هذا الحقل كشرط: {a}"
+  "server_a_collection_uses_this_field_as_a_condition": "تستخدم مجموعة هذا الحقل كشرط: {a}",
+  "option_name_size": "المقاس",
+  "option_search": "ابحث عن خيار أو أضفه",
+  "add_options_like": "أضف خيارات مثل المقاس واللون",
+  "restore_variants": "استعادة {count} محذوفة"
 }

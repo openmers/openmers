@@ -226,8 +226,8 @@ describe("price and stock of a product", () => {
     renderApp("/products/new?embedded=1")
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText("Title"), "Mug")
-    await user.type(await screen.findByLabelText("Price (USD)"), "40")
-    await user.type(await screen.findByLabelText("In stock"), "5")
+    await user.type(await screen.findByLabelText("Price of New product in USD"), "40")
+    await user.type(await screen.findByLabelText(/^Stock of New product/), "{selectall}5")
     await user.click(screen.getByRole("button", { name: "Create" }))
     await waitFor(() => expect(calls.callsTo("admin.stock.levels.importCsv")).toHaveLength(1))
     expect(calls.callsTo("admin.prices.set")[0]?.input).toMatchObject({

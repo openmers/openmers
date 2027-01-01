@@ -14,7 +14,6 @@ import {
   personalizationChanged,
   toPersonalizationPatch,
 } from "./personalizationForm"
-import { combinations, type OptionValues, toOptions } from "./productOptionsForm"
 
 type Client = ContractClient<typeof contract>
 export type ProductDetail = Awaited<ReturnType<Client["admin"]["products"]["get"]>>
@@ -48,14 +47,6 @@ export type ProductFormValues = {
   status: ProductStatus
   /** `datetime-local` text; a draft goes live by itself then. */
   publishAt: string
-  /** Create only: the first variant (a product needs at least one). */
-  sku: string
-  taxCategoryCode: string
-  /** Create only: every combination of the values becomes a variant. */
-  options: OptionValues[]
-  /** Create only: written after the product exists (`priceStock.ts`); blank = set later. */
-  price: string
-  quantity: string
 }
 export type ProductField = keyof ProductFormValues
 export type FieldErrors = Partial<Record<ProductField | "form" | "personalization", string>>
@@ -78,11 +69,6 @@ export function emptyProduct(languages: readonly string[]): ProductFormValues {
     tags: [],
     status: "active",
     publishAt: "",
-    sku: "",
-    taxCategoryCode: "standard",
-    options: [],
-    price: "",
-    quantity: "",
   }
 }
 
@@ -110,11 +96,6 @@ export function toValues(
     tags: product.tags,
     status: product.status,
     publishAt: dateInput(product.publishAt),
-    sku: "",
-    taxCategoryCode: "standard",
-    options: [],
-    price: "",
-    quantity: "",
   }
 }
 
@@ -191,21 +172,12 @@ export function toUpdateInput(
 
 export function toCreateInput(
   values: ProductFormValues,
+  variants: Pick<CreateInput, "options" | "variants">,
   customFields: FieldValues = {},
 ): CreateInput {
-  const options = toOptions(values.options)
-  const sku = values.sku.trim()
   return {
     translations: translations(values),
-    options: options.length > 0 ? options : undefined,
-    variants: combinations(options).map((optionValues) => ({
-      // Without a typed SKU the server makes one from the title.
-      sku: sku
-        ? [sku, ...optionValues.map((entry) => entry.value.toUpperCase())].join("-")
-        : undefined,
-      taxCategoryCode: values.taxCategoryCode,
-      optionValues: optionValues.length > 0 ? optionValues : undefined,
-    })),
+    ...variants,
     robots: orNull(values.robots),
     ...labels(values),
     ...status(values),
@@ -213,7 +185,7 @@ export function toCreateInput(
   }
 }
 
-const fieldNames = new Set<string>(["translations", "robots", "status", "sku", "taxCategoryCode"])
+const fieldNames = new Set<string>(["translations", "robots", "status"])
 
 /** Zod issues → one message per form field; translation issues land on `translations`. */
 function collect(issues: { path: PropertyKey[]; message: string }[]): FieldErrors {

@@ -15,11 +15,17 @@ export function useVariantPictures({
   const values = options
     .flatMap((option) => option.values.map((value) => ({ option: option.code, value: value.code })))
     .slice(0, MAX_VALUES)
-  const main = useQuery(rpc.admin.products.media.get.queryOptions({ input: { publicId } }))
+  // a product that is not stored has none
+  const enabled = publicId !== ""
+  const main = useQuery({
+    ...rpc.admin.products.media.get.queryOptions({ input: { publicId } }),
+    enabled,
+  })
   const own = useQueries({
-    queries: values.map((optionValue) =>
-      rpc.admin.products.media.get.queryOptions({ input: { publicId, optionValue } }),
-    ),
+    queries: values.map((optionValue) => ({
+      ...rpc.admin.products.media.get.queryOptions({ input: { publicId, optionValue } }),
+      enabled,
+    })),
   })
   const first = (data: typeof main.data) =>
     data?.images.find((item) => !item.video)?.image.url ?? null

@@ -1,4 +1,4 @@
-import { Alert, Button, cn, IconButton, Skeleton, Text } from "@openmers/ui"
+import { Alert, Button, Checkbox, Hint, IconButton, Label, Skeleton } from "@openmers/ui"
 import { Pencil, Plus } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useSearch } from "@tanstack/react-router"
@@ -8,19 +8,20 @@ import { toApiError } from "../../../lib/apiError"
 import { usePermissions } from "../../../lib/permissions"
 import { m } from "../../../paraglide/messages.js"
 import { useSaveWithPage } from "../pageSaves"
-import { type ProductDetail, variantLabel } from "../productFormState"
+import type { ProductDetail } from "../productFormState"
+import { toDrafts } from "../productOptionsForm"
 import { useVariantCells } from "../useVariantCells"
-import { ListHead, type VariantView } from "./ListHead"
+import type { VariantView } from "./ListHead"
 import { NewVariantHead } from "./NewVariantHead"
 import { OptionsBar } from "./OptionsBar"
 import { useNewVariant } from "./useNewVariant"
+import { useStoredOptions } from "./useStoredOptions"
 import { useVariantDrafts } from "./useVariantDrafts"
 import { flip, STEP, useVariantGroups } from "./useVariantGroups"
 import { useVariantPictures } from "./useVariantPictures"
 import { VariantBulkPanel } from "./VariantBulkPanel"
-import { VariantList } from "./VariantList"
 import { VariantPanel } from "./VariantPanel"
-import { VariantTable } from "./VariantTable"
+import { VariantsBody } from "./VariantsBody"
 
 /** The product's options, its variants, and everything about the one that is open. */
 export function VariantsCard({ product }: { product: ProductDetail }) {
@@ -33,6 +34,8 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
     ...rpc.admin.tax.categories.list.queryOptions({ input: {} }),
     enabled: canWrite,
   })
+  const stored = useStoredOptions(product)
+  const [createMissing, setCreateMissing] = useState(true)
   const [view, setView] = useState<VariantView>("details")
   const [side, setSide] = useState<"variant" | "new" | "bulk">("variant")
   const current = variants.find((variant) => variant.publicId === asked) ?? variants[0]
@@ -111,60 +114,33 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
         }}
       />
     ) : null
-  const head = (
-    <ListHead
-      options={options}
-      view={view}
-      group={list.by}
-      q={list.q}
-      onView={setView}
-      onGroup={list.groupBy}
-      onSearch={list.setQ}
-    >
-      {addVariant}
-    </ListHead>
-  )
-  const foot = (
-    <>
-      {list.total === 0 ? (
-        <Text size="small" className="px-1.5 text-muted-foreground">
-          {m.no_variant_matches_the_search()}
-        </Text>
-      ) : null}
-      {list.hidden > 0 ? (
-        <Button type="button" size="small" variant="transparent" onClick={list.more}>
-          {m.show_more_variants()}
-        </Button>
-      ) : null}
-    </>
-  )
   const shared = { product, cells, drafts, taxCategories }
-  const rows = {
-    groups: list.groups,
-    rowsOf: list.rowsOf,
-    isOpen: list.isOpen,
-    onToggle: list.toggle,
-    onToggleAll: list.toggleAll,
-    cells,
-    pictureOf,
-    nameOf: (variant: ProductDetail["variants"][number]) =>
-      variantLabel(
-        variant,
-        options.filter((option) => option.code !== list.by),
-      ) || variant.sku,
-    groupCode: list.by,
-    selection: canWrite ? { chosen: selected, onSelect: select } : undefined,
-    actions: editSelected,
-    onPick: pick,
-  }
-  const table = many && view === "table"
-
   return (
     <section
       aria-label={m.variants()}
       className="squircle @container rounded-(--radius-card) bg-accent/60"
     >
-      <OptionsBar product={product} disabled={!canWrite}>
+      <OptionsBar
+        options={toDrafts(options)}
+        pending={stored.pending}
+        disabled={!canWrite}
+        onSave={(next) => stored.save(next, createMissing)}
+        note={(isNew) => (
+          <>
+            <div className="flex items-start gap-2">
+              <Checkbox
+                id="create-missing"
+                checked={createMissing}
+                onCheckedChange={setCreateMissing}
+              />
+              <Label htmlFor="create-missing">
+                {m.add_a_variant_for_every_missing_combination_at()}
+              </Label>
+            </div>
+            {isNew ? <Hint>{m.existing_variants_get_the_first_value_of_a()}</Hint> : null}
+          </>
+        )}
+      >
         {many ? null : addVariant}
       </OptionsBar>
       <div className="squircle rounded-(--radius-card) bg-card shadow-(--elevation-card)">
@@ -173,67 +149,50 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
             <Alert variant="error">{toApiError(categories.error).message}</Alert>
           </div>
         ) : null}
-        {table ? (
-          <div className="flex flex-col gap-3 p-4">
-            {head}
-            {cells.problem ? (
-              <Alert variant="error" data-error="">
-                {cells.problem}
-              </Alert>
-            ) : null}
-            {bulk}
-            <VariantTable {...rows} />
-            {foot}
-          </div>
-        ) : (
-          <div className="flex flex-col @xl:flex-row">
-            {many || added.adding ? (
-              <div className="flex shrink-0 flex-col gap-2 border-divider border-b p-3 @xl:w-60 @xl:border-e @xl:border-b-0 @4xl:w-72">
-                {head}
-                <div className="max-h-80 overflow-y-auto @xl:max-h-200">
-                  <VariantList
-                    {...rows}
-                    total={list.total}
-                    current={side === "variant" ? current.publicId : undefined}
-                    adding={
-                      added.adding
-                        ? { current: side === "new", onPick: () => setSide("new") }
-                        : undefined
-                    }
+        <VariantsBody
+          options={options}
+          list={list}
+          cells={cells}
+          pictureOf={pictureOf}
+          view={view}
+          onView={setView}
+          many={many}
+          current={side === "variant" ? current.publicId : undefined}
+          selection={canWrite ? { chosen: selected, onSelect: select } : undefined}
+          actions={editSelected}
+          adding={
+            added.adding ? { current: side === "new", onPick: () => setSide("new") } : undefined
+          }
+          add={addVariant}
+          bulk={bulk}
+          onPick={pick}
+        >
+          {bulk ??
+            (side === "new" && added.adding && added.blank ? (
+              <VariantPanel
+                key="new"
+                {...shared}
+                variant={added.blank}
+                url={null}
+                disabled={false}
+                locked={!added.ready}
+                head={
+                  <NewVariantHead
+                    added={added}
+                    url={chosenValues.length > 0 ? pictureOf(chosenValues) : null}
                   />
-                  {foot}
-                </div>
-              </div>
-            ) : null}
-            <div className={cn("min-w-0 flex-1 p-4", !many && "@xl:px-5")}>
-              {bulk ??
-                (side === "new" && added.adding && added.blank ? (
-                  <VariantPanel
-                    key="new"
-                    {...shared}
-                    variant={added.blank}
-                    url={null}
-                    disabled={false}
-                    locked={!added.ready}
-                    head={
-                      <NewVariantHead
-                        added={added}
-                        url={chosenValues.length > 0 ? pictureOf(chosenValues) : null}
-                      />
-                    }
-                  />
-                ) : (
-                  <VariantPanel
-                    key={current.publicId}
-                    {...shared}
-                    variant={current}
-                    url={pictureOf(current.optionValues)}
-                    disabled={!canWrite}
-                  />
-                ))}
-            </div>
-          </div>
-        )}
+                }
+              />
+            ) : (
+              <VariantPanel
+                key={current.publicId}
+                {...shared}
+                variant={current}
+                url={pictureOf(current.optionValues)}
+                disabled={!canWrite}
+              />
+            ))}
+        </VariantsBody>
       </div>
     </section>
   )

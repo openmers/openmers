@@ -11,6 +11,7 @@ export const productsRpc = {
     key: () => [["admin", "products"]],
     list: procedure(["admin", "products", "list"], products.list),
     labels: procedure(["admin", "products", "labels"], products.labels),
+    usedOptions: procedure(["admin", "products", "usedOptions"], products.usedOptions),
     get: procedure(["admin", "products", "get"], products.get),
     create: procedure(["admin", "products", "create"], products.create),
     createMany: procedure(["admin", "products", "createMany"], products.createMany),

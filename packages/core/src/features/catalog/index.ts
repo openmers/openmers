@@ -51,6 +51,7 @@ export {
   productPageSize,
 } from "./products/queries/listProducts"
 export { productLabels } from "./products/queries/productLabels"
+export { usedOptions } from "./products/queries/usedOptions"
 export {
   getRelatedProducts,
   MAX_RELATED_PRODUCTS,

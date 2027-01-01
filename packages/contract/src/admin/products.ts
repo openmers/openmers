@@ -14,7 +14,7 @@ import {
   productImportRowSchema,
 } from "./productBulk"
 import { adminProductsDigital } from "./productDigital"
-import { adminProductsLabels } from "./productLabels"
+import { adminProductsLabels, adminProductsUsedOptions } from "./productLabels"
 import { productListItemSchema } from "./productListItem"
 import { adminProductsMedia } from "./productMedia"
 import { adminProductsSetOptions } from "./productOptions"
@@ -207,6 +207,7 @@ export const adminVariantsChangeUnitFactor = adminProcedure("products:write")
 export const adminProducts = {
   list: adminProductsList,
   labels: adminProductsLabels,
+  usedOptions: adminProductsUsedOptions,
   get: adminProductsGet,
   create: adminProductsCreate,
   createMany: adminProductsCreateMany,

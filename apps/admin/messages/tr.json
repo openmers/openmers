@@ -2057,7 +2057,6 @@
   "engraving_text": "Kazıma metni",
   "max_length": "En fazla uzunluk",
   "multiline": "Çok satırlı",
-  "small_medium_large": "Küçük, Orta, Büyük",
   "personalization": "Kişiselleştirme",
   "ask_the_customer_for_extra_input_when_ordering": "Bu ürünü sipariş ederken müşteriden ek bilgi isteyin.",
   "enable_personalization": "Kişiselleştirmeyi aç",
@@ -2089,13 +2088,10 @@
   "product_created": "Ürün oluşturuldu",
   "the_price_or_stock_was_not_saved_set": "Fiyat veya stok kaydedilmedi. Bu sayfada girin.",
   "enter_a_valid_price": "Geçerli bir fiyat girin.",
-  "enter_a_whole_number_zero_or_more": "Sıfır veya daha büyük bir tam sayı girin.",
   "product_saved": "Ürün kaydedildi",
   "export_csv": "CSV dışa aktar",
-  "generated_from_the_title_when_left_empty": "Boş bırakılırsa başlıktan üretilir.",
   "tax_category": "Vergi kategorisi",
   "in_stock": "Stokta",
-  "price_3": "Fiyat ({priceCurrency})",
   "images_saved": "Görseller kaydedildi",
   "images_shown_for": "Görseller şunun için gösteriliyor",
   "all_variants": "Tüm varyantlar",
@@ -2137,9 +2133,7 @@
   "sent_to_shopping_sites_with_the_product_feed": "Ürün akışıyla alışveriş sitelerine gönderilir. Kategori numarası da olur.",
   "remove_tag_3": "{item} etiketini kaldır",
   "option_name": "Seçenek adı",
-  "values_separated_by_commas": "Değerler, virgülle ayırın",
   "remove_option": "{name} seçeneğini kaldır",
-  "for_a_product_sold_in_several_sizes_or": "Birkaç beden veya renkte satılan ürün için. Virgül içeren değeri tırnağa alın: \"1,5 L\".",
   "add_option": "Seçenek ekle",
   "related_products": "İlgili ürünler",
   "shown_as_you_may_also_like_on_this": "Mağazada bu ürünün altında \"Bunlar da ilgini çekebilir\" başlığıyla görünür. En fazla {relatedlimit} ürün.",
@@ -2226,16 +2220,6 @@
   "give_every_option_at_least_one_value_like": "Her seçeneğe en az bir değer verin, ör. Küçük, Orta.",
   "two_options_have_the_same_name": "İki seçeneğin adı aynı.",
   "these_options_make_variants_is_the_most_at": "Bu seçenekler {count} varyant yapıyor; bir seferde en fazla {max} olabilir.",
-  "variants_will_be_created_with_the_price_and": [
-    {
-      "declarations": ["input count", "local form = count: plural"],
-      "selectors": ["form"],
-      "match": {
-        "form=one": "Aşağıdaki fiyat ve stokla {count} varyant oluşturulacak.",
-        "form=other": "Aşağıdaki fiyat ve stokla {count} varyant oluşturulacak."
-      }
-    }
-  ],
   "enter_a_valid_price_in_every_changed_row": "Değişen her satıra geçerli bir fiyat girin.",
   "stock_must_be_a_whole_number_zero_or": "Stok sıfır veya daha büyük bir tam sayı olmalı.",
   "variant_added": "Varyant eklendi",
@@ -4998,7 +4982,6 @@
   "ask_label": "Asistanla çalışın",
   "edit_option": "{name} seçeneğini düzenle",
   "save_option": "Seçeneği kaydet",
-  "option_values_hint": "Her değerden sonra Enter ya da virgül.",
   "variants_view_details": "Tek tek",
   "variants_view_table": "Hepsi tabloda",
   "select_all_variants": "Tüm varyantları seç",
@@ -5101,5 +5084,9 @@
   "is_before": "şundan önce",
   "is_after": "şundan sonra",
   "field_of_variants": "{name} (varyant)",
-  "server_a_collection_uses_this_field_as_a_condition": "bu alanı koşul olarak kullanan koleksiyon var: {a}"
+  "server_a_collection_uses_this_field_as_a_condition": "bu alanı koşul olarak kullanan koleksiyon var: {a}",
+  "option_name_size": "Beden",
+  "option_search": "Seçenek ara ya da ekle",
+  "add_options_like": "Beden ve renk gibi seçenekler ekle",
+  "restore_variants": "Çıkarılan {count} varyantı geri al"
 }

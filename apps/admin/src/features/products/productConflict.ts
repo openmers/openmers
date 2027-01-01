@@ -6,8 +6,6 @@ export type ConflictRow = { key: string; label: string; mine: string; server: st
 const PRODUCT_FIELD_LABELS: Partial<Record<ProductField, string>> = {
   robots: m.robots(),
   status: m.status(),
-  sku: "SKU",
-  taxCategoryCode: m.tax_category(),
 }
 
 const TRANSLATION_LABELS: Record<keyof ProductTranslationValues, string> = {

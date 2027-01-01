@@ -32,9 +32,10 @@ export const shop: Scene[] = [
     film: async ({ page, cam, button, id, say }) => {
       await cam.click(page.getByText(say("Stoneware mug", "Seramik kupa")).first())
       await cam.click(button("add_option"))
-      await cam.type(id("option-name"), say("Color", "Renk"))
+      await cam.type(id("option-search"), say("Color", "Renk"))
+      await page.keyboard.press("Enter")
       await cam.type(id("option-value"), say("White, Green, Blue,", "Beyaz, Yeşil, Mavi,"))
-      await cam.still(page.getByRole("dialog"))
+      await cam.still(id("option-value"))
       await cam.click(button("save_option"), 1500)
       await cam.still()
     },

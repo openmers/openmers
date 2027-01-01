@@ -4,6 +4,10 @@ import type { VariantDetail } from "../variantFormState"
 import { Picture } from "./Picture"
 import { VariantMenu, type VariantTool } from "./VariantMenu"
 
+/** What a set is made of, in a line. */
+export const contentsOf = ({ components }: VariantDetail) =>
+  m.set({ components: components.map((c) => `${c.quantity} × ${c.sku}`).join(", ") })
+
 /** Which variant is open: its picture, its option values and its code. */
 export function VariantHead({
   product,
@@ -12,7 +16,7 @@ export function VariantHead({
   disabled,
   onTool,
 }: {
-  product: ProductDetail
+  product: Pick<ProductDetail, "publicId" | "options">
   variant: VariantDetail
   url: string | null
   disabled: boolean
@@ -38,11 +42,7 @@ export function VariantHead({
           <span className="truncate text-muted-foreground text-sm">{variant.sku}</span>
         ) : null}
         {variant.components?.length ? (
-          <span className="text-muted-foreground text-sm">
-            {m.set({
-              components: variant.components.map((c) => `${c.quantity} × ${c.sku}`).join(", "),
-            })}
-          </span>
+          <span className="text-muted-foreground text-sm">{contentsOf(variant)}</span>
         ) : null}
       </div>
       {disabled ? null : (

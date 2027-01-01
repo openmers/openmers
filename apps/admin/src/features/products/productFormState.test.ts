@@ -90,7 +90,9 @@ describe("product form state", () => {
       ...item,
       name: i === 0 ? "Tee" : "Tişört",
     }))
-    expect(toCreateInput(values).translations.map((item) => [item.lang, item.name])).toEqual([
+    expect(
+      toCreateInput(values, { variants: [] }).translations.map((item) => [item.lang, item.name]),
+    ).toEqual([
       ["en", "Tee"],
       ["tr", "Tişört"],
     ])

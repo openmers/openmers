@@ -2057,7 +2057,6 @@
   "engraving_text": "Engraving text",
   "max_length": "Max length",
   "multiline": "Multiline",
-  "small_medium_large": "Small, Medium, Large",
   "personalization": "Personalization",
   "ask_the_customer_for_extra_input_when_ordering": "Ask the customer for extra input when ordering this product.",
   "enable_personalization": "Enable personalization",
@@ -2089,13 +2088,10 @@
   "product_created": "Product created",
   "the_price_or_stock_was_not_saved_set": "The price or stock was not saved. Set it on this page.",
   "enter_a_valid_price": "Enter a valid price.",
-  "enter_a_whole_number_zero_or_more": "Enter a whole number, zero or more.",
   "product_saved": "Product saved",
   "export_csv": "Export CSV",
-  "generated_from_the_title_when_left_empty": "Generated from the title when left empty.",
   "tax_category": "Tax category",
   "in_stock": "In stock",
-  "price_3": "Price ({priceCurrency})",
   "images_saved": "Images saved",
   "images_shown_for": "Images shown for",
   "all_variants": "All variants",
@@ -2137,9 +2133,7 @@
   "sent_to_shopping_sites_with_the_product_feed": "Sent to shopping sites with the product feed. A category number works too.",
   "remove_tag_3": "Remove tag {item}",
   "option_name": "Option name",
-  "values_separated_by_commas": "Values, separated by commas",
   "remove_option": "Remove option {name}",
-  "for_a_product_sold_in_several_sizes_or": "For a product sold in several sizes or colors. Put a value with a comma in quotes: \"1,5 L\".",
   "add_option": "Add option",
   "related_products": "Related products",
   "shown_as_you_may_also_like_on_this": "Shown in the shop below this product as \"You may also like\". Up to {relatedlimit}.",
@@ -2226,16 +2220,6 @@
   "give_every_option_at_least_one_value_like": "Give every option at least one value, like Small, Medium.",
   "two_options_have_the_same_name": "Two options have the same name.",
   "these_options_make_variants_is_the_most_at": "These options make {count} variants; {max} is the most at once.",
-  "variants_will_be_created_with_the_price_and": [
-    {
-      "declarations": ["input count", "local form = count: plural"],
-      "selectors": ["form"],
-      "match": {
-        "form=one": "{count} variant will be created with the price and stock below.",
-        "form=other": "{count} variants will be created with the price and stock below."
-      }
-    }
-  ],
   "enter_a_valid_price_in_every_changed_row": "Enter a valid price in every changed row.",
   "stock_must_be_a_whole_number_zero_or": "Stock must be a whole number, zero or more.",
   "variant_added": "Variant added",
@@ -4998,7 +4982,6 @@
   "ask_label": "Work with the assistant",
   "edit_option": "Edit option {name}",
   "save_option": "Save option",
-  "option_values_hint": "Press Enter or a comma after each value.",
   "variants_view_details": "One by one",
   "variants_view_table": "All in a table",
   "select_all_variants": "Select all variants",
@@ -5101,5 +5084,9 @@
   "is_before": "is before",
   "is_after": "is after",
   "field_of_variants": "{name} (variant)",
-  "server_a_collection_uses_this_field_as_a_condition": "a collection uses this field as a condition: {a}"
+  "server_a_collection_uses_this_field_as_a_condition": "a collection uses this field as a condition: {a}",
+  "option_name_size": "Size",
+  "option_search": "Search or add option",
+  "add_options_like": "Add options like size and color",
+  "restore_variants": "Bring back {count} removed"
 }

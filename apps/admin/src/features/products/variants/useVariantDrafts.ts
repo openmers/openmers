@@ -15,6 +15,16 @@ import {
 
 /** Stands for the id of a variant that is not stored yet. */
 export const NEW_VARIANT = "new"
+/** A variant of a product that is not stored yet has an id of this kind too. */
+export const isNew = (id: string) => id === NEW_VARIANT || id.startsWith(`${NEW_VARIANT}|`)
+
+/** What was typed for one variant goes on in another that takes its place or starts like it. */
+export type Carry = {
+  from: string
+  to: VariantDetail
+  /** It takes the place: its codes and stock go along. */
+  whole: boolean
+}
 
 export type VariantDraft = {
   values: VariantFormValues
@@ -24,7 +34,8 @@ export type VariantDraft = {
 type Kept = { base: VariantDetail; draft: VariantDraft; errors: VariantErrors }
 
 const stored = (variant: VariantDetail): VariantDraft => ({
-  values: toVariantValues(variant),
+  // the name of an unsaved one stands where its code will be
+  values: { ...toVariantValues(variant), ...(isNew(variant.publicId) ? { sku: "" } : {}) },
   facetValues: variant.facetValues ?? [],
   customFields: variant.customFields ?? {},
 })
@@ -97,6 +108,17 @@ export function useVariantDrafts(
           errors,
         },
       })),
+    carry: (moves: Carry[]) =>
+      setKept((now) => {
+        const next = { ...now }
+        for (const { from, to, whole } of moves) {
+          const draft = now[from]?.draft
+          if (!draft) continue
+          const values = whole ? draft.values : { ...draft.values, sku: "", barcode: "" }
+          next[to.publicId] = { base: to, draft: { ...draft, values }, errors: {} }
+        }
+        return next
+      }),
     drop: (variantId: string) => setKept(({ [variantId]: _gone, ...rest }) => rest),
     change: (variant: VariantDetail, patch: Partial<VariantDraft>) =>
       setKept((now) => {

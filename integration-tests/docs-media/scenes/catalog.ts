@@ -4,14 +4,15 @@ import type { Scene } from "../scene"
 export const catalog: Scene[] = [
   {
     id: "product",
-    film: async ({ cam, menu, link, button, id, lang, say }) => {
+    film: async ({ page, cam, menu, link, button, id, lang, say, t }) => {
       await menu("/products")
       await cam.still(link("new_product"))
       await cam.click(link("new_product"))
       await cam.type(id(`name-${lang}`), say("Filter papers, 100 pcs", "Filtre kâğıdı, 100 adet"))
-      await cam.type(id("price"), say("4.90", "145"))
-      await cam.type(id("quantity"), "60")
-      await cam.still(id("price"))
+      const numbers = page.getByRole("region", { name: t("variants") }).locator("input")
+      await cam.type(numbers.nth(0), say("4.90", "145"))
+      await cam.type(numbers.nth(1), "60")
+      await cam.still(numbers.nth(0))
       await cam.click(button("create"), 1500)
     },
   },

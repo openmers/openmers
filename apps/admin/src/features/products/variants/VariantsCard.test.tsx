@@ -110,14 +110,15 @@ describe("options of a product", () => {
     renderApp("/products/prod_1?embedded=1")
 
     await user.click(await screen.findByRole("button", { name: "Add option" }))
-    await user.type(screen.getByLabelText("Option name"), "Size")
+    await user.type(screen.getByRole("combobox", { name: "Search or add option" }), "size{Enter}")
     await user.click(screen.getByRole("button", { name: "Save option" }))
-    expect(within(screen.getByRole("dialog")).getByRole("alert")).toHaveTextContent(
-      "at least one value",
+    expect(screen.getByText(/at least one value/)).toBeInTheDocument()
+    // the second one is left without Enter
+    await user.type(screen.getByRole("combobox", { name: "Add value" }), "S,M")
+    await user.click(screen.getByRole("button", { name: "Save option" }))
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Save option" })).not.toBeInTheDocument(),
     )
-    await user.type(screen.getByLabelText("Values"), "S, M")
-    await user.click(screen.getByRole("button", { name: "Save option" }))
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
     expect(api.callsTo("admin.products.setOptions")[0]?.input).toMatchObject({
       version: 1,
       createMissing: true,

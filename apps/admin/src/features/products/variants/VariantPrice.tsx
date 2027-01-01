@@ -4,7 +4,8 @@ import { m } from "../../../paraglide/messages.js"
 import { currencySymbol } from "../../prices/money"
 import { PriceSource } from "../PriceSource"
 import type { ProductDetail } from "../productFormState"
-import { beforeColumn, type useVariantCells } from "../useVariantCells"
+import { beforeColumn } from "../typedCells"
+import type { useVariantCells } from "../useVariantCells"
 import { PriceInput } from "../VariantCells"
 
 /** Price of one variant in every currency, with the price before a discount beside it. */

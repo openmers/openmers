@@ -8,6 +8,7 @@ import {
   productLabels,
   setProductOptions,
   updateProduct,
+  usedOptions,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
@@ -36,6 +37,9 @@ const remove = fromContract(contract.admin.products.delete)
 export const productsRoutes = new Hono<RpcEnv>()
   .post("/labels", guardOf(contract.admin.products.labels), async (c) =>
     c.json(await productLabels(c.var.rpc.platform), 200),
+  )
+  .post("/usedOptions", guardOf(contract.admin.products.usedOptions), async (c) =>
+    c.json(await usedOptions(c.var.rpc.ctx), 200),
   )
   .post("/list", list.guard, list.input, async (c) =>
     c.json(

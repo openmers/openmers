@@ -76,6 +76,23 @@ No input.
 }
 ```
 
+## products.usedOptions
+
+List the option names (such as Size) and values that products already use, most used first. Reuse their spelling for a new product.
+
+`POST /rpc/admin/products/usedOptions` Permission: `products:read`
+
+No input.
+
+**Answer**
+
+```ts
+{
+  name: string
+  values: string[]
+}[]
+```
+
 ## products.get
 
 Read one product with translations and variants.

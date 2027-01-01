@@ -5,19 +5,21 @@ import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
 import { toMajorUnits, toMinorUnits } from "../prices/money"
 import { applyRule } from "../prices/priceRule"
+import { importStock } from "../stock/importStock"
 import { parseCount, usePriceStockColumns } from "./priceStock"
 import type { ProductDetail } from "./productFormState"
-import { NEW_VARIANT } from "./variants/useVariantDrafts"
+import {
+  beforeColumn,
+  carried,
+  cell,
+  stockLine,
+  type Typed,
+  typedProblem,
+  without,
+} from "./typedCells"
+import { type Carry, isNew, NEW_VARIANT } from "./variants/useVariantDrafts"
 
 type PriceList = ReturnType<typeof usePriceStockColumns>["lists"][number]
-
-const cell = (variant: string, column: string) => `${variant}:${column}`
-
-/** The typed cells of all other variants. */
-const without = (typed: Record<string, string>, variants: string[]) =>
-  Object.fromEntries(
-    Object.entries(typed).filter(([key]) => !variants.includes(key.slice(0, key.indexOf(":")))),
-  )
 
 const done = (work: Promise<unknown>) =>
   work.then(
@@ -25,8 +27,13 @@ const done = (work: Promise<unknown>) =>
     () => false,
   )
 
-/** Column of the price before a discount in this list. */
-export const beforeColumn = (list: string) => `${list}#before`
+/** Where what was typed for an unsaved variant goes once it is stored. */
+export type Target = {
+  from: string
+  variantPublicId: string
+  /** Its stock is written by this code, many at a time; null when it is not counted. */
+  sku?: string | null
+}
 
 /** Most variants one price request or write takes. */
 const CHUNK = 100
@@ -47,12 +54,12 @@ export function useVariantCells(
   const columns = usePriceStockColumns()
   const { lists, locations } = columns
   // Only typed cells live here, keyed by variant and column, so a refetch never discards them.
-  const [typed, setTyped] = useState<Record<string, string>>({})
+  const [typed, setTyped] = useState<Typed>({})
   const [problem, setProblem] = useState<string | null>(null)
   const ids = variants.map((variant) => variant.publicId)
   const listIds = lists.map((list) => list.publicId)
   const prices = useQueries({
-    queries: chunks(ids).map((variantPublicIds) => ({
+    queries: chunks(ids.filter((id) => !isNew(id))).map((variantPublicIds) => ({
       ...rpc.admin.prices.get.queryOptions({
         input: { variantPublicIds, priceListPublicIds: listIds },
       }),
@@ -66,6 +73,7 @@ export function useVariantCells(
   const counted = variants.filter(
     (variant) =>
       variant.trackInventory &&
+      !isNew(variant.publicId) &&
       (shown.includes(variant) ||
         locations.some(({ publicId }) => cell(variant.publicId, publicId) in typed)),
   )
@@ -107,11 +115,9 @@ export function useVariantCells(
   const onHand = (variant: string, location: string) => level(variant, location)?.onHand ?? 0
 
   const save = useMutation({
-    /** `created`: only what was typed for the new variant, now under its own id. */
-    mutationFn: async (created?: string) => {
-      const targets = created
-        ? [{ from: NEW_VARIANT, variantPublicId: created }]
-        : ids.map((id) => ({ from: id, variantPublicId: id }))
+    /** `created`: only what was typed for the new variants, now under their own ids. */
+    mutationFn: async (created?: Target[]) => {
+      const targets: Target[] = created ?? ids.map((id) => ({ from: id, variantPublicId: id }))
       for (const list of lists) {
         const cleared: string[] = []
         const items = targets.flatMap(({ from, variantPublicId }) => {
@@ -147,17 +153,27 @@ export function useVariantCells(
           if (failed && !failed.ok) throw new Error(failed.message ?? failed.code)
         }
       }
-      for (const { from, variantPublicId } of targets) {
+      const rows: string[] = []
+      for (const { from, variantPublicId, sku } of targets) {
+        if (sku === null) continue
         for (const { publicId: locationPublicId } of locations) {
           const value = typed[cell(from, locationPublicId)]
           if (value === undefined) continue
           const count = parseCount(value)
           if (count === null) throw new Error(m.stock_must_be_a_whole_number_zero_or())
           // sent as a difference, so a sale made meanwhile is not overwritten
+          if (sku) {
+            if (count > 0) rows.push(stockLine(sku, locationPublicId, count))
+            continue
+          }
           const delta = count - onHand(variantPublicId, locationPublicId)
           if (delta === 0) continue
           await rpc.admin.stock.levels.adjust({ variantPublicId, locationPublicId, delta })
         }
+      }
+      if (rows.length > 0) {
+        const { errors } = await importStock(["sku,location,on_hand", ...rows].join("\n"))
+        if (errors[0]) throw new Error(errors[0].message)
       }
     },
     onSuccess: () => setProblem(null),
@@ -174,13 +190,16 @@ export function useVariantCells(
         queryClient.invalidateQueries({ queryKey: rpc.admin.stock.key() }),
       ])
       // what was typed for a new variant waits until that one is there
-      if (!failure) setTyped((now) => (created ? without(now, [created]) : without(now, ids)))
+      if (!failure)
+        setTyped((now) => without(now, created ? created.map((item) => item.variantPublicId) : ids))
     },
   })
 
   return {
     ...columns,
     problem,
+    /** Nothing was typed. */
+    untouched: Object.keys(typed).length === 0,
     /** Writes what was typed; false when it could not, with the reason in `problem`. */
     save: () =>
       Object.keys(typed).length === 0 ? Promise.resolve(true) : done(save.mutateAsync(undefined)),
@@ -194,8 +213,17 @@ export function useVariantCells(
           ]),
         ),
       )
-      return done(save.mutateAsync(created))
+      return done(save.mutateAsync([{ from: NEW_VARIANT, variantPublicId: created }]))
     },
+    /** Writes what was typed for the variants of a product that was just stored. */
+    saveAll: (targets: Target[]) => done(save.mutateAsync(targets)),
+    /** Whether what was typed for these can be written, with the reason in `problem` when not. */
+    check: (variantIds: string[]): boolean => {
+      const found = typedProblem(typed, variantIds, columns)
+      setProblem(found)
+      return found === null
+    },
+    carry: (moves: Carry[]) => setTyped((now) => carried(now, moves, locations)),
     drop: (variant: string) => setTyped((now) => without(now, [variant])),
     loaded: !levels.some((level) => level.isLoading) && !prices.isLoading,
     price: (variant: string, list: PriceList) =>
@@ -208,7 +236,8 @@ export function useVariantCells(
     stock: (variant: string, location: string) =>
       typed[cell(variant, location)] ?? String(onHand(variant, location)),
     /** Whether the stock of this variant is read. */
-    counts: (variant: string) => counted.some(({ publicId }) => publicId === variant),
+    counts: (variant: string) =>
+      isNew(variant) || counted.some(({ publicId }) => publicId === variant),
     reserved: (variant: string, location: string) => level(variant, location)?.reserved ?? 0,
     /** Types the same value into one column of these variants. */
     type: (variantIds: string[], column: string, value: string) =>
