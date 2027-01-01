@@ -17,7 +17,6 @@ const handlers = (override: Record<string, () => unknown>) => ({
 
 describe("PostCreate query failures", () => {
   it.each([
-    ["admin.media.list", "Forbidden"],
     ["admin.channels.list", "Forbidden"],
     ["admin.postTags.list", "Forbidden"],
   ])("shows an error and disables Create when %s fails", async (path, _name) => {

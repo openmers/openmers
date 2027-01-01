@@ -1,24 +1,16 @@
-import {
-  Alert,
-  Button,
-  Container,
-  Heading,
-  Hint,
-  Input,
-  Label,
-  PropertyRow,
-  Switch,
-} from "@openmers/ui"
+import { Alert, Button, Checkbox, Container, Hint, Label, PropertyRow, Switch } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
-import { MediaPicker } from "../../components/MediaPicker"
+import { CoverImage } from "../../components/media/CoverImage"
 import { DateProperty, StatusProperty, TextProperty } from "../../components/PropertyFields"
+import { SearchListing } from "../../components/SearchListing"
+import { useSlugs } from "../../components/SlugInput"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
-import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
-import { PostSeoFields, PostTranslationFields } from "./PostTranslationFields"
-import type { CoverMediaOption, PostErrors, PostFormValues } from "./postsForm"
+import { pageStackClass } from "../shell/PageContainer"
+import { PostTranslationFields, renameTranslation } from "./PostTranslationFields"
+import type { PostErrors, PostFormValues } from "./postsForm"
 
 const STATUSES = [
   { value: "published" as const, label: m.published(), color: "green" as const },
@@ -38,13 +30,14 @@ export function PostForm({
   channelIds,
   tags,
   tagIds,
-  media,
+  cover,
   queryError,
   onChange,
   onChannelChange,
   onTagChange,
   onSubmit,
-  header,
+  heading,
+  titleAction,
   mainExtra,
   children,
 }: {
@@ -57,23 +50,29 @@ export function PostForm({
   channelIds: string[]
   tags?: TagOption[]
   tagIds: string[]
-  /** Latest public images; `undefined` hides the cover field (no media permission). */
-  media?: CoverMediaOption[]
+  /** The stored cover with its address. */
+  cover?: { id: string; url: string } | null
   /** Failed required-query message; blocks submit while set. */
   queryError?: string
   onChange: (values: PostFormValues) => void
   onChannelChange: (channelIds: string[]) => void
   onTagChange: (tagIds: string[]) => void
   onSubmit: () => void
-  /** Main-column content above the form card (page title and actions). */
-  header?: ReactNode
+  /** Name of the page for those who cannot see it; the title field shows it to others. */
+  heading: string
+  /** What can be done with the record, at the end of the title's line. */
+  titleAction?: ReactNode
   /** Main-column cards below the form card. */
   mainExtra?: ReactNode
   children?: ReactNode
 }) {
-  const { can } = usePermissions()
   const languages = useShopLanguages()
   const [lang, setLang] = useState(() => firstLanguage(values.translations, languages))
+  const slugs = useSlugs(
+    values.translations,
+    values.translations.map((entry) => entry.title),
+  )
+  const item = values.translations.find((entry) => entry.lang === lang) ?? values.translations[0]
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -89,76 +88,93 @@ export function PostForm({
     <PageColumns
       main={
         <>
-          {header}
-          <Container>
-            <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-              {queryError ? <Alert variant="error">{queryError}</Alert> : null}
-              {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
-              <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-                {media ? (
-                  <MediaPicker
-                    id="coverMediaId"
-                    label={m.cover_image()}
-                    value={values.coverMediaId}
-                    options={media}
-                    noneLabel={m.no_cover()}
-                    hint={m.the_latest_library_images_of_this_channel()}
-                    canUpload={can("media:write")}
-                    onChange={(coverMediaId) => onChange({ ...values, coverMediaId })}
+          <h1 className="sr-only">{heading}</h1>
+          <CoverImage
+            label={m.cover_image()}
+            hint={m.cover_image_hint()}
+            value={values.coverMediaId}
+            stored={cover}
+            disabled={!canSave}
+            onChange={(coverMediaId) => onChange({ ...values, coverMediaId })}
+          />
+          <form className={pageStackClass} onSubmit={submit} noValidate>
+            {queryError ? <Alert variant="error">{queryError}</Alert> : null}
+            {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
+            <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+              <PostTranslationFields
+                values={values}
+                errors={errors}
+                onChange={onChange}
+                lang={lang}
+                onLangChange={setLang}
+                slugs={slugs}
+                titleAction={titleAction}
+              />
+            </fieldset>
+
+            {tags || channels ? (
+              <Container className="flex flex-col gap-4 empty:hidden">
+                {tags ? (
+                  <fieldset disabled={!canSave}>
+                    <div className="flex flex-col gap-1">
+                      <Label>{m.tags()}</Label>
+                      <div className="flex flex-wrap gap-x-4 gap-y-2">
+                        {tags.length === 0 ? (
+                          <Hint>{m.no_tags_yet()}</Hint>
+                        ) : (
+                          tags.map((tag) => (
+                            // biome-ignore lint/a11y/noLabelWithoutControl: the checkbox inside is the control
+                            <label key={tag.publicId} className="flex items-center gap-2 text-sm">
+                              <Checkbox
+                                aria-label={tag.name || tag.publicId}
+                                checked={tagIds.includes(tag.publicId)}
+                                onCheckedChange={() => toggleTag(tag.publicId)}
+                              />
+                              {tag.name || tag.publicId}
+                            </label>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  </fieldset>
+                ) : null}
+                {channels ? (
+                  <ChannelsField
+                    channels={channels}
+                    value={channelIds}
+                    noun={m.post_2()}
+                    disabled={!canSave}
+                    onChange={onChannelChange}
                   />
                 ) : null}
-
-                <PostTranslationFields
-                  values={values}
-                  errors={errors}
-                  onChange={onChange}
-                  lang={lang}
-                  onLangChange={setLang}
-                />
-
-                {tags ? (
-                  <div className="flex flex-col gap-1">
-                    <Label>{m.tags()}</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {tags.length === 0 ? (
-                        <Hint>{m.no_tags_yet()}</Hint>
-                      ) : (
-                        tags.map((tag) => (
-                          <label key={tag.publicId} className="flex items-center gap-1 text-sm">
-                            <input
-                              type="checkbox"
-                              checked={tagIds.includes(tag.publicId)}
-                              onChange={() => toggleTag(tag.publicId)}
-                            />
-                            {tag.name || tag.publicId}
-                          </label>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                ) : null}
-              </fieldset>
-
-              {channels ? (
-                <ChannelsField
-                  channels={channels}
-                  value={channelIds}
-                  noun={m.post_2()}
-                  disabled={!canSave}
-                  onChange={onChannelChange}
-                />
+              </Container>
+            ) : null}
+            {item ? (
+              <SearchListing
+                key={item.lang}
+                section="blog"
+                item={{ ...item, name: item.title }}
+                text={item.excerpt || item.bodyMd}
+                slugs={slugs}
+                robots={{
+                  value: values.robots,
+                  onChange: (robots) => onChange({ ...values, robots }),
+                }}
+                disabled={!canSave}
+                onChange={(patch) =>
+                  renameTranslation(values, onChange, values.translations.indexOf(item), patch)
+                }
+              />
+            ) : null}
+            <div className="flex items-center justify-end gap-2">
+              {children}
+              {canSave ? (
+                <Button type="submit" isLoading={pending} disabled={Boolean(queryError)}>
+                  {mode === "create" ? m.create() : m.save()}
+                </Button>
               ) : null}
-
-              <div className="flex items-center justify-end gap-2">
-                {children}
-                {canSave ? (
-                  <Button type="submit" isLoading={pending} disabled={Boolean(queryError)}>
-                    {mode === "create" ? m.create() : m.save()}
-                  </Button>
-                ) : null}
-              </div>
-            </form>
-          </Container>
+            </div>
+          </form>
           {mainExtra}
         </>
       }
@@ -193,21 +209,6 @@ export function PostForm({
                   onCheckedChange={(commentsEnabled) => onChange({ ...values, commentsEnabled })}
                 />
               </PropertyRow>
-            </fieldset>
-          </Container>
-          <Container className="flex flex-col gap-3">
-            <Heading level="h2">{m.seo()}</Heading>
-            <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="robots">{m.robots()}</Label>
-                <Input
-                  id="robots"
-                  value={values.robots}
-                  placeholder="noindex, nofollow"
-                  onChange={(event) => onChange({ ...values, robots: event.target.value })}
-                />
-              </div>
-              <PostSeoFields values={values} onChange={onChange} lang={lang} />
             </fieldset>
           </Container>
         </>

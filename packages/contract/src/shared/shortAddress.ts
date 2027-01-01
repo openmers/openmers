@@ -23,6 +23,18 @@ export function sectionName(lang: string, section: AddressSection): string {
   return names?.[section] ?? section
 }
 
+const TAG_NAMES: Record<string, string> = {
+  en: "tag",
+  tr: "etiket",
+  de: "schlagwort",
+  fr: "etiquette",
+  es: "etiqueta",
+}
+
+/** What a blog tag has before its slug: `blog/tag`. */
+export const tagSectionName = (lang: string): string =>
+  `${sectionName(lang, "blog")}/${TAG_NAMES[lang.toLowerCase()] ?? TAG_NAMES.en}`
+
 /** First words of an address that already mean something, in every language of the shop's paths. */
 const TAKEN = new Set(
   `products urunler produkte produits productos collections koleksiyonlar kollektionen colecciones

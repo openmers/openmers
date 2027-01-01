@@ -1,4 +1,4 @@
-import { Container, Heading, toast } from "@openmers/ui"
+import { toast } from "@openmers/ui"
 import { useMutation } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -36,11 +36,9 @@ export function TagCreate() {
 
   return (
     <PageContainer>
-      <Container>
-        <Heading level="h1">{m.new_tag()}</Heading>
-      </Container>
       <TagForm
         mode="create"
+        heading={m.new_tag()}
         values={values}
         errors={errors}
         canSave={can("pages:write")}

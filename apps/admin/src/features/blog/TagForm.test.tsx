@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react"
+import { fireEvent, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { renderWithQuery } from "../../test/renderWithQuery"
 import { TagForm } from "./TagForm"
@@ -9,6 +9,7 @@ describe("TagForm length caps", () => {
     renderWithQuery(
       <TagForm
         mode="create"
+        heading="New tag"
         values={emptyTag(["en"])}
         errors={{}}
         canSave
@@ -19,6 +20,7 @@ describe("TagForm length caps", () => {
     )
 
     expect(screen.getByLabelText("Name")).toHaveAttribute("maxlength", "200")
+    fireEvent.click(screen.getByRole("button", { name: "Edit search engine listing" }))
     expect(screen.getByLabelText("Address ending (slug)")).toHaveAttribute("maxlength", "200")
   })
 })

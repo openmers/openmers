@@ -1,7 +1,9 @@
-import { Hint, Input, Label, Tabs, TabsContent } from "@openmers/ui"
+import { Tabs, TabsContent } from "@openmers/ui"
+import type { ReactNode } from "react"
 import { LanguageTabs } from "../../components/LanguageTabs"
 import { RichTextEditor } from "../../components/RichTextEditor"
-import { SlugField, useSlugs } from "../../components/SlugField"
+import type { useSlugs } from "../../components/SlugInput"
+import { TitleLine } from "../../components/TitleLine"
 import { shownTranslations, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import type {
@@ -10,7 +12,7 @@ import type {
   CollectionTranslationValues,
 } from "./collectionsForm"
 
-function renameTranslation(
+export function renameTranslation(
   values: CollectionFormValues,
   onChange: (values: CollectionFormValues) => void,
   index: number,
@@ -24,93 +26,57 @@ function renameTranslation(
   })
 }
 
-/** Per-language name, slug and description fields for the collection form's main column. */
+/** Per-language name and description fields for the collection form's main column. */
 export function CollectionTranslationFields({
   values,
   errors,
   onChange,
   lang,
   onLangChange,
+  slugs,
+  titleAction,
 }: {
   values: CollectionFormValues
   errors: CollectionErrors
   onChange: (values: CollectionFormValues) => void
   lang: string
   onLangChange: (lang: string) => void
+  slugs: ReturnType<typeof useSlugs>
+  /** At the end of the title's line. */
+  titleAction?: ReactNode
 }) {
   const shown = shownTranslations(values.translations, useShopLanguages())
-  const slugs = useSlugs(
-    values.translations,
-    values.translations.map((item) => item.name),
-  )
   return (
     <div className="flex flex-col gap-2">
       <Tabs value={lang} onValueChange={onLangChange}>
         <LanguageTabs label={m.names_and_slugs()} langs={shown.map((item) => item.lang)} />
         {shown.map(({ index, ...item }) => (
-          <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor={`name-${item.lang}`}>{m.name()}</Label>
-              <Input
-                id={`name-${item.lang}`}
-                value={item.name}
-                aria-invalid={errors.translations ? true : undefined}
-                onChange={(event) =>
-                  renameTranslation(values, onChange, index, {
-                    name: event.target.value,
-                    slug: slugs.follow(item.lang, event.target.value, item.slug),
-                  })
-                }
-              />
-            </div>
-            <SlugField
-              lang={item.lang}
-              value={item.slug}
-              name={item.name}
-              slugs={slugs}
-              onChange={(slug) => renameTranslation(values, onChange, index, { slug })}
+          <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-3">
+            <TitleLine
+              id={`name-${item.lang}`}
+              label={m.name()}
+              placeholder={m.add_collection_name()}
+              value={item.name}
+              error={errors.translations}
+              actions={titleAction}
+              onChange={(name) =>
+                renameTranslation(values, onChange, index, {
+                  name,
+                  slug: slugs.follow(item.lang, name, item.slug),
+                })
+              }
             />
-            <div className="flex flex-col gap-1">
-              <Label htmlFor={`description-${item.lang}`}>{m.description()}</Label>
-              <RichTextEditor
-                value={item.description}
-                placeholder={m.write_a_description()}
-                onChange={(description) =>
-                  renameTranslation(values, onChange, index, { description })
-                }
-              />
-            </div>
+            <RichTextEditor
+              aria-label={m.description()}
+              value={item.description}
+              placeholder={m.write_a_description()}
+              onChange={(description) =>
+                renameTranslation(values, onChange, index, { description })
+              }
+            />
           </TabsContent>
         ))}
       </Tabs>
-      {errors.translations ? <Hint variant="error">{errors.translations}</Hint> : null}
-    </div>
-  )
-}
-
-/** Per-language SEO title for the active translation, shown in the aside card. */
-export function CollectionSeoFields({
-  values,
-  onChange,
-  lang,
-}: {
-  values: CollectionFormValues
-  onChange: (values: CollectionFormValues) => void
-  lang: string
-}) {
-  const item = values.translations.find((entry) => entry.lang === lang) ?? values.translations[0]
-  if (!item) return null
-  const index = values.translations.indexOf(item)
-  return (
-    <div className="flex flex-col gap-1">
-      <Label htmlFor={`seoTitle-${item.lang}`}>{m.seo_title()}</Label>
-      <Input
-        id={`seoTitle-${item.lang}`}
-        value={item.seoTitle}
-        onChange={(event) =>
-          renameTranslation(values, onChange, index, { seoTitle: event.target.value })
-        }
-      />
     </div>
   )
 }

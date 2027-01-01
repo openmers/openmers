@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
+import { Alert, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -97,18 +97,14 @@ function EditForm({ page }: { page: PageDetail }) {
       onChange={setValues}
       onSubmit={() => save.mutate()}
       mainExtra={<RecordFieldsCard entity="page" id={base.publicId} canWrite={canSave} />}
-      header={
-        <Container className="flex flex-wrap items-center justify-between gap-3">
-          <Heading level="h1">
-            {mainTranslation(values.translations, languages)?.title || base.publicId}
-          </Heading>
-          {canSave ? (
-            <div className="flex items-center gap-2">
-              <DuplicatePageButton publicId={base.publicId} />
-              <PageDelete publicId={base.publicId} version={base.version} />
-            </div>
-          ) : null}
-        </Container>
+      heading={mainTranslation(values.translations, languages)?.title || base.publicId}
+      titleAction={
+        canSave ? (
+          <>
+            <DuplicatePageButton publicId={base.publicId} />
+            <PageDelete publicId={base.publicId} version={base.version} />
+          </>
+        ) : null
       }
     />
   )

@@ -1,9 +1,12 @@
-import { Alert, Button, Container, Hint, Input, Label, Tabs, TabsContent } from "@openmers/ui"
-import type { FormEvent, ReactNode } from "react"
+import { Alert, Button, Tabs, TabsContent } from "@openmers/ui"
+import { type FormEvent, type ReactNode, useState } from "react"
 import { LanguageTabs } from "../../components/LanguageTabs"
-import { SlugField, useSlugs } from "../../components/SlugField"
+import { SearchListing } from "../../components/SearchListing"
+import { useSlugs } from "../../components/SlugInput"
+import { TitleLine } from "../../components/TitleLine"
 import { firstLanguage, shownTranslations, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
+import { pageStackClass } from "../shell/PageContainer"
 import type { TagErrors, TagFormValues, TagTranslationValues } from "./tagsForm"
 
 /** Controlled tag fields; the caller validates against the mirrored contract rules. */
@@ -15,7 +18,8 @@ export function TagForm({
   pending,
   onChange,
   onSubmit,
-  children,
+  heading,
+  titleAction,
 }: {
   mode: "create" | "edit"
   values: TagFormValues
@@ -24,9 +28,13 @@ export function TagForm({
   pending: boolean
   onChange: (values: TagFormValues) => void
   onSubmit: () => void
-  children?: ReactNode
+  /** Name of the page for those who cannot see it; the title field shows it to others. */
+  heading: string
+  /** At the end of the title's line. */
+  titleAction?: ReactNode
 }) {
   const languages = useShopLanguages()
+  const [lang, setLang] = useState(() => firstLanguage(values.translations, languages))
   const shown = shownTranslations(values.translations, languages)
   const slugs = useSlugs(
     values.translations,
@@ -47,51 +55,50 @@ export function TagForm({
     })
   }
 
+  const item = values.translations.find((entry) => entry.lang === lang) ?? values.translations[0]
+
   return (
-    <Container>
-      <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-        {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
-        <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-          <Tabs defaultValue={firstLanguage(values.translations, languages)}>
-            <LanguageTabs langs={shown.map((item) => item.lang)} />
-            {shown.map(({ index, ...item }) => (
-              <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor={`name-${item.lang}`}>{m.name()}</Label>
-                  <Input
-                    id={`name-${item.lang}`}
-                    value={item.name}
-                    maxLength={200}
-                    aria-invalid={errors.translations ? true : undefined}
-                    onChange={(event) =>
-                      rename(index, {
-                        name: event.target.value,
-                        slug: slugs.follow(item.lang, event.target.value, item.slug),
-                      })
-                    }
-                  />
-                </div>
-                <SlugField
-                  lang={item.lang}
-                  value={item.slug}
-                  name={item.name}
-                  slugs={slugs}
-                  onChange={(slug) => rename(index, { slug })}
-                />
-              </TabsContent>
-            ))}
-          </Tabs>
-          {errors.translations ? <Hint variant="error">{errors.translations}</Hint> : null}
-        </fieldset>
-        <div className="flex items-center justify-end gap-2">
-          {children}
-          {canSave ? (
-            <Button type="submit" isLoading={pending}>
-              {mode === "create" ? m.create() : m.save()}
-            </Button>
-          ) : null}
+    <form className={pageStackClass} onSubmit={submit} noValidate>
+      <h1 className="sr-only">{heading}</h1>
+      {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
+      <fieldset disabled={!canSave}>
+        <Tabs value={lang} onValueChange={setLang}>
+          <LanguageTabs langs={shown.map((entry) => entry.lang)} />
+          {shown.map(({ index, ...entry }) => (
+            <TabsContent key={entry.lang} value={entry.lang}>
+              <TitleLine
+                id={`name-${entry.lang}`}
+                label={m.name()}
+                placeholder={m.add_tag_name()}
+                value={entry.name}
+                maxLength={200}
+                error={errors.translations}
+                actions={titleAction}
+                onChange={(name) =>
+                  rename(index, { name, slug: slugs.follow(entry.lang, name, entry.slug) })
+                }
+              />
+            </TabsContent>
+          ))}
+        </Tabs>
+      </fieldset>
+      {item ? (
+        <SearchListing
+          key={item.lang}
+          section="tag"
+          item={item}
+          slugs={slugs}
+          disabled={!canSave}
+          onChange={(patch) => rename(values.translations.indexOf(item), patch)}
+        />
+      ) : null}
+      {canSave ? (
+        <div className="flex justify-end">
+          <Button type="submit" isLoading={pending}>
+            {mode === "create" ? m.create() : m.save()}
+          </Button>
         </div>
-      </form>
-    </Container>
+      ) : null}
+    </form>
   )
 }

@@ -1,4 +1,4 @@
-import { Container, Heading, toast } from "@openmers/ui"
+import { toast } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -71,11 +71,7 @@ export function CollectionCreate() {
           manualHint={m.pick_products_by_hand_after_creating_the_collection()}
         />
       }
-      header={
-        <Container>
-          <Heading level="h1">{m.new_collection()}</Heading>
-        </Container>
-      }
+      heading={m.new_collection()}
     />
   )
 }

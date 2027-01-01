@@ -9,12 +9,7 @@ import {
   SelectItem,
   SelectValue,
 } from "@openmers/ui"
-import { useQuery } from "@tanstack/react-query"
-import { MediaPicker } from "../../components/MediaPicker"
-import { rpc } from "../../lib/api"
-import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { coverMediaOptions } from "../blog/postsForm"
 import type { CollectionFormValues } from "./collectionsForm"
 
 const SORTS: [CollectionFormValues["defaultSort"], string][] = [
@@ -26,44 +21,20 @@ const SORTS: [CollectionFormValues["defaultSort"], string][] = [
   ["name", m.name()],
 ]
 
-/** Image and product order of the collection's storefront page. */
+/** Product order of the collection's storefront page. */
 export function CollectionLook({
   values,
-  imageUrl,
   canSave,
   onChange,
 }: {
   values: CollectionFormValues
-  /** Address of the stored image, which may be older than the picker's page. */
-  imageUrl?: string | null
   canSave: boolean
   onChange: (values: CollectionFormValues) => void
 }) {
-  const { can } = usePermissions()
-  const media = useQuery({
-    ...rpc.admin.media.list.queryOptions({ input: { limit: 50 } }),
-    enabled: can("media:read"),
-  })
-  const stored = values.imageMediaId && imageUrl
   return (
     <Container className="flex flex-col gap-3">
       <Heading level="h2">{m.storefront_page()}</Heading>
       <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-        {can("media:read") ? (
-          <MediaPicker
-            id="collectionImage"
-            label={m.image()}
-            value={values.imageMediaId}
-            options={coverMediaOptions(
-              media.data?.items ?? [],
-              stored ? { publicId: values.imageMediaId, url: imageUrl } : null,
-            )}
-            noneLabel={m.no_image()}
-            hint={m.shown_on_the_collection_page_and_when_its()}
-            canUpload={can("media:write")}
-            onChange={(imageMediaId) => onChange({ ...values, imageMediaId })}
-          />
-        ) : null}
         <PropertyRow label={m.product_order()} htmlFor="collectionSort">
           <Select
             value={values.defaultSort}

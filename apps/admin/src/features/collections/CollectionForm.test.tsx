@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react"
+import { fireEvent, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { renderWithQuery } from "../../test/renderWithQuery"
@@ -28,6 +28,7 @@ function renderForm(overrides: {
   renderWithQuery(
     <CollectionForm
       mode="edit"
+      heading="Wool"
       values={values}
       errors={{}}
       canSave={overrides.canSave ?? true}
@@ -74,18 +75,12 @@ describe("CollectionForm inherited filters", () => {
 })
 
 describe("CollectionForm two-column layout", () => {
-  it("keeps names and descriptions in main and SEO in the aside card", () => {
+  it("keeps the texts and what search engines show in the main column", () => {
     renderForm({})
 
-    const name = screen.getByLabelText("Name")
-    const mainColumn = name.closest(".flex-1")
-    expect(mainColumn).not.toBeNull()
-    expect(mainColumn?.contains(screen.getByText("Description"))).toBe(true)
-
-    const seoHeading = screen.getByRole("heading", { name: "SEO" })
-    const asideColumn = seoHeading.closest("aside")
-    expect(asideColumn).not.toBeNull()
-    expect(asideColumn?.contains(screen.getByLabelText("SEO title"))).toBe(true)
-    expect(asideColumn?.contains(name)).toBe(false)
+    const mainColumn = screen.getByLabelText("Name").closest(".min-w-0.flex-1")
+    expect(mainColumn?.contains(screen.getByLabelText("Description"))).toBe(true)
+    fireEvent.click(screen.getByRole("button", { name: "Edit search engine listing" }))
+    expect(mainColumn?.contains(screen.getByLabelText("Page title"))).toBe(true)
   })
 })

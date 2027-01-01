@@ -10,9 +10,9 @@ import {
 import { Image } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
-import { rpc } from "../../../lib/api"
-import { usePermissions } from "../../../lib/permissions"
-import { m } from "../../../paraglide/messages.js"
+import { rpc } from "../../lib/api"
+import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /** Pictures that are already in the media library, newest first; a click adds one. */
 export function LibraryPicker({

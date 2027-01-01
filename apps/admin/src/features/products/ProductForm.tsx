@@ -1,6 +1,7 @@
 import { Alert, Button, Container } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
-import { useSlugs } from "../../components/SlugField"
+import { SearchListing } from "../../components/SearchListing"
+import { useSlugs } from "../../components/SlugInput"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import { PageColumns } from "../shell/PageColumns"
@@ -8,7 +9,6 @@ import { ProductLabelsCard } from "./ProductLabelsCard"
 import { ProductStatusFields } from "./ProductStatusFields"
 import { ProductTranslationFields, renameTranslation } from "./ProductTranslationFields"
 import type { FieldErrors, ProductFormValues } from "./productFormState"
-import { SearchListing } from "./SearchListing"
 
 /** Controlled product fields; validation happens in the caller with the contract schema. */
 export function ProductForm({
@@ -92,15 +92,19 @@ export function ProductForm({
           {item ? (
             <SearchListing
               key={item.lang}
+              section="products"
               item={item}
+              text={item.description}
               slugs={slugs}
-              robots={values.robots}
-              robotsError={errors.robots}
+              robots={{
+                value: values.robots,
+                error: errors.robots,
+                onChange: (robots) => onChange({ ...values, robots }),
+              }}
               disabled={!canSave}
               onChange={(patch) =>
                 renameTranslation(values, onChange, values.translations.indexOf(item), patch)
               }
-              onRobotsChange={(robots) => onChange({ ...values, robots })}
             />
           ) : null}
           {/* Saves every card of a long page, so it stays in view. */}

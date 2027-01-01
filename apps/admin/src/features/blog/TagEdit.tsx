@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
+import { Alert, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -7,6 +7,7 @@ import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
+import { usePageTitle } from "../shell/usePageTitle"
 import { TagDelete } from "./TagDelete"
 import { TagForm } from "./TagForm"
 import {
@@ -34,6 +35,9 @@ function EditForm({ tag }: { tag: PostTagDetail }) {
   const [values, setValues] = useState<TagFormValues>(() => toTagValues(tag, languages))
   const [errors, setErrors] = useState<TagErrors>({})
 
+  const name = mainTranslation(values.translations, languages)?.name || base.publicId
+  usePageTitle(name)
+
   const save = useMutation({
     mutationFn: async () => {
       const { input, errors: found } = buildTagUpdate(base, values)
@@ -55,14 +59,10 @@ function EditForm({ tag }: { tag: PostTagDetail }) {
 
   return (
     <PageContainer>
-      <Container className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level="h1">
-          {mainTranslation(values.translations, languages)?.name || base.publicId}
-        </Heading>
-        {canSave ? <TagDelete publicId={base.publicId} version={base.version} /> : null}
-      </Container>
       <TagForm
         mode="edit"
+        heading={name}
+        titleAction={canSave ? <TagDelete publicId={base.publicId} version={base.version} /> : null}
         values={values}
         errors={errors}
         canSave={canSave}

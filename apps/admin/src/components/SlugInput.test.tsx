@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
 import { expect, it, vi } from "vitest"
-import { SlugField, useSlugs } from "./SlugField"
+import { SlugInput, useSlugs } from "./SlugInput"
 
 function Form({ onSlug }: { onSlug: (slug: string) => void }) {
   const [item, setItem] = useState({ lang: "tr", name: "Fincan", slug: "fincan-2" })
@@ -17,11 +17,11 @@ function Form({ onSlug }: { onSlug: (slug: string) => void }) {
           setItem({ ...item, name, slug: slugs.follow("tr", name, item.slug) })
         }
       />
-      <SlugField
-        lang="tr"
-        name={item.name}
-        value={item.slug}
+      <SlugInput
+        item={item}
         slugs={slugs}
+        before="urunler/"
+        address="shop.test/urunler"
         onChange={(slug) => setItem({ ...item, slug })}
       />
     </>
@@ -34,7 +34,6 @@ it("follows the name until it is edited, and again once it is emptied", async ()
   render(<Form onSlug={onSlug} />)
   const name = screen.getByLabelText("Name")
   const slug = () => screen.getByLabelText("Address ending (slug)")
-  expect(slug()).toBeDisabled()
   expect(slug()).toHaveValue("fincan-2")
 
   await user.type(name, " Şık")
@@ -44,25 +43,17 @@ it("follows the name until it is edited, and again once it is emptied", async ()
   await user.type(name, "{Backspace}{Backspace}{Backspace}{Backspace}")
   expect(slug()).toHaveValue("fincan-2")
 
-  const edit = () => user.click(screen.getByRole("button", { name: "Edit the address ending" }))
-  // looked at only: locked again, and it still follows
-  await edit()
-  await user.tab()
-  expect(slug()).toBeDisabled()
+  // looked at only: it still follows
+  await user.click(slug())
   await user.type(name, " B")
   expect(slug()).toHaveValue("fincan-b")
 
-  await edit()
-  expect(slug()).toHaveFocus()
   await user.clear(slug())
   await user.type(slug(), "Yeni Ürün & Işık!")
   await user.type(name, " A")
-  expect(slug()).toBeDisabled()
   expect(slug()).toHaveValue("yeni-urun-ve-isik")
 
-  await edit()
   await user.clear(slug())
   await user.tab()
-  expect(slug()).toBeDisabled()
   expect(slug()).toHaveValue("fincan-b-a")
 })

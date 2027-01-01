@@ -2,7 +2,6 @@ import {
   Alert,
   Button,
   Container,
-  Heading,
   Hint,
   Input,
   Label,
@@ -15,12 +14,16 @@ import {
   Text,
 } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
+import { CoverImage } from "../../components/media/CoverImage"
+import { SearchListing } from "../../components/SearchListing"
+import { useSlugs } from "../../components/SlugInput"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
+import { pageStackClass } from "../shell/PageContainer"
 import { CollectionLook } from "./CollectionLook"
-import { CollectionSeoFields, CollectionTranslationFields } from "./CollectionTranslationFields"
+import { CollectionTranslationFields, renameTranslation } from "./CollectionTranslationFields"
 import type {
   CollectionErrors,
   CollectionFormValues,
@@ -46,7 +49,8 @@ export function CollectionForm({
   onChannelChange,
   onSubmit,
   ruleEditor,
-  header,
+  heading,
+  titleAction,
   mainExtra,
   children,
 }: {
@@ -68,14 +72,21 @@ export function CollectionForm({
   onSubmit: () => void
   /** Optional membership section, e.g. the rule editor on the create form. */
   ruleEditor?: ReactNode
-  /** Main-column content above the form card (page title and actions). */
-  header?: ReactNode
+  /** Name of the page for those who cannot see it; the title field shows it to others. */
+  heading: string
+  /** What can be done with the record, at the end of the title's line. */
+  titleAction?: ReactNode
   /** Main-column cards below the form card. */
   mainExtra?: ReactNode
   children?: ReactNode
 }) {
   const languages = useShopLanguages()
   const [lang, setLang] = useState(() => firstLanguage(values.translations, languages))
+  const slugs = useSlugs(
+    values.translations,
+    values.translations.map((entry) => entry.name),
+  )
+  const item = values.translations.find((entry) => entry.lang === lang) ?? values.translations[0]
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -88,19 +99,33 @@ export function CollectionForm({
     <PageColumns
       main={
         <>
-          {header}
-          <Container>
-            <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-              {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
-              <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-                <CollectionTranslationFields
-                  values={values}
-                  errors={errors}
-                  onChange={onChange}
-                  lang={lang}
-                  onLangChange={setLang}
-                />
+          <h1 className="sr-only">{heading}</h1>
+          <CoverImage
+            label={m.image()}
+            hint={m.collection_image_hint()}
+            value={values.imageMediaId}
+            stored={
+              values.imageMediaId && imageUrl ? { id: values.imageMediaId, url: imageUrl } : null
+            }
+            disabled={!canSave}
+            onChange={(imageMediaId) => onChange({ ...values, imageMediaId })}
+          />
+          <form className={pageStackClass} onSubmit={submit} noValidate>
+            {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
+            <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+              <CollectionTranslationFields
+                values={values}
+                errors={errors}
+                onChange={onChange}
+                lang={lang}
+                onLangChange={setLang}
+                slugs={slugs}
+                titleAction={titleAction}
+              />
+            </fieldset>
 
+            <Container className="flex flex-col gap-4">
+              <fieldset className="flex flex-col gap-3" disabled={!canSave}>
                 {ruleEditor}
 
                 <div className="flex flex-col gap-1">
@@ -189,34 +214,35 @@ export function CollectionForm({
                   onChange={onChannelChange}
                 />
               ) : null}
-
-              <div className="flex items-center justify-end gap-2">
-                {children}
-                {canSave ? (
-                  <Button type="submit" isLoading={pending}>
-                    {mode === "create" ? m.create() : m.save()}
-                  </Button>
-                ) : null}
-              </div>
-            </form>
-          </Container>
+            </Container>
+            {item ? (
+              <SearchListing
+                key={item.lang}
+                section="collections"
+                item={item}
+                text={item.description}
+                slugs={slugs}
+                disabled={!canSave}
+                onChange={(patch) =>
+                  renameTranslation(values, onChange, values.translations.indexOf(item), patch)
+                }
+              />
+            ) : null}
+            <div className="flex items-center justify-end gap-2">
+              {children}
+              {canSave ? (
+                <Button type="submit" isLoading={pending}>
+                  {mode === "create" ? m.create() : m.save()}
+                </Button>
+              ) : null}
+            </div>
+          </form>
           {mainExtra}
         </>
       }
       aside={
         <>
-          <CollectionLook
-            values={values}
-            imageUrl={imageUrl}
-            canSave={canSave}
-            onChange={onChange}
-          />
-          <Container className="flex flex-col gap-3">
-            <Heading level="h2">{m.seo()}</Heading>
-            <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-              <CollectionSeoFields values={values} onChange={onChange} lang={lang} />
-            </fieldset>
-          </Container>
+          <CollectionLook values={values} canSave={canSave} onChange={onChange} />
         </>
       }
     />

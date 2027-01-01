@@ -1,4 +1,4 @@
-import { Container, Heading, toast } from "@openmers/ui"
+import { toast } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -61,11 +61,7 @@ export function PageCreate() {
       onChannelChange={selection.choose}
       onChange={setValues}
       onSubmit={() => create.mutate()}
-      header={
-        <Container className="flex flex-col gap-3">
-          <Heading level="h1">{m.new_page()}</Heading>
-        </Container>
-      }
+      heading={m.new_page()}
     />
   )
 }

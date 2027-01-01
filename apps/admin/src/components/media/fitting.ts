@@ -1,6 +1,6 @@
 import { toast } from "@openmers/ui"
-import { IMAGE_ACCEPT, VIDEO_ACCEPT } from "../../../lib/richTextImageUpload"
-import { m } from "../../../paraglide/messages.js"
+import { IMAGE_ACCEPT, VIDEO_ACCEPT } from "../../lib/richTextImageUpload"
+import { m } from "../../paraglide/messages.js"
 
 export const MEDIA_ACCEPT = `${IMAGE_ACCEPT},${VIDEO_ACCEPT}`
 

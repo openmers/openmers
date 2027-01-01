@@ -1,4 +1,4 @@
-import { Container, Heading, toast } from "@openmers/ui"
+import { toast } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -9,13 +9,7 @@ import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
 import { PostForm } from "./PostForm"
-import {
-  buildPostCreate,
-  coverMediaOptions,
-  emptyPost,
-  type PostErrors,
-  type PostFormValues,
-} from "./postsForm"
+import { buildPostCreate, emptyPost, type PostErrors, type PostFormValues } from "./postsForm"
 
 export function PostCreate() {
   const navigate = useNavigate()
@@ -26,11 +20,6 @@ export function PostCreate() {
   const [errors, setErrors] = useState<PostErrors>({})
   const canReadChannels = can("channels:read")
   const canReadTags = can("pages:read")
-  const canReadMedia = can("media:read")
-  const media = useQuery({
-    ...rpc.admin.media.list.queryOptions({ input: { limit: 50 } }),
-    enabled: canReadMedia,
-  })
   const channels = useQuery({
     ...rpc.admin.channels.list.queryOptions(),
     enabled: canReadChannels,
@@ -40,11 +29,9 @@ export function PostCreate() {
     enabled: canReadTags,
   })
 
-  const failed = [
-    canReadMedia ? media.error : null,
-    canReadChannels ? channels.error : null,
-    canReadTags ? tags.error : null,
-  ].find((error) => error !== null)
+  const failed = [canReadChannels ? channels.error : null, canReadTags ? tags.error : null].find(
+    (error) => error !== null,
+  )
   const queryError = failed ? toApiError(failed).message : undefined
 
   const selection = useDefaultChannel(canReadChannels ? channels.data : undefined)
@@ -87,17 +74,12 @@ export function PostCreate() {
       channelIds={selection.channelIds}
       tags={canReadTags ? tags.data?.items : undefined}
       tagIds={tagIds}
-      media={canReadMedia ? coverMediaOptions(media.data?.items ?? []) : undefined}
       queryError={queryError}
       onChannelChange={selection.choose}
       onTagChange={setTagIds}
       onChange={setValues}
       onSubmit={() => create.mutate()}
-      header={
-        <Container>
-          <Heading level="h1">{m.new_post()}</Heading>
-        </Container>
-      }
+      heading={m.new_post()}
     />
   )
 }

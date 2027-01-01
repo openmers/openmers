@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
+import { Alert, Container, SkeletonCard, toast } from "@openmers/ui"
 import { ListFilter } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
@@ -151,18 +151,14 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
       onChannelChange={setChannelIds}
       onChange={setValues}
       onSubmit={() => submit()}
-      header={
-        <Container className="flex flex-wrap items-center justify-between gap-3">
-          <Heading level="h1">
-            {mainTranslation(values.translations, languages)?.name || base.publicId}
-          </Heading>
-          <div className="flex items-center gap-2">
-            {canSave ? <DuplicateCollectionButton publicId={base.publicId} /> : null}
-            {can("products:delete") ? (
-              <CollectionDelete publicId={base.publicId} version={base.version} />
-            ) : null}
-          </div>
-        </Container>
+      heading={mainTranslation(values.translations, languages)?.name || base.publicId}
+      titleAction={
+        <>
+          {canSave ? <DuplicateCollectionButton publicId={base.publicId} /> : null}
+          {can("products:delete") ? (
+            <CollectionDelete publicId={base.publicId} version={base.version} />
+          ) : null}
+        </>
       }
       mainExtra={
         <>

@@ -25,8 +25,9 @@ export function MediaGallery<T extends MediaItem>({
   accept = "image/*",
   disabled = false,
   actions,
+  title,
   ...props
-}: Omit<ComponentProps<"div">, "children"> & {
+}: Omit<ComponentProps<"div">, "children" | "title"> & {
   items: T[]
   /** Runs once after a move or a removal. Without it the gallery only shows. */
   onItemsChange?: (items: T[]) => void
@@ -36,6 +37,8 @@ export function MediaGallery<T extends MediaItem>({
   accept?: string
   /** While a change is being stored. */
   disabled?: boolean
+  /** Stands above in place of the number of files. */
+  title?: string
   /** At the end of the line above. */
   actions?: ReactNode
 }) {
@@ -62,9 +65,8 @@ export function MediaGallery<T extends MediaItem>({
         <span className={selected.length > 0 ? "" : "text-muted-foreground"}>
           {selected.length > 0
             ? m.media_selected({ count: selected.length })
-            : items.length === 1
-              ? m.media_one_file()
-              : m.media_files({ count: items.length })}
+            : (title ??
+              (items.length === 1 ? m.media_one_file() : m.media_files({ count: items.length })))}
         </span>
         <div className="flex items-center gap-1">
           {selected.length > 0 && onItemsChange ? (

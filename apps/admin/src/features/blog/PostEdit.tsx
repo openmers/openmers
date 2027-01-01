@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, SkeletonCard, toast } from "@openmers/ui"
+import { Alert, SkeletonCard, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -14,7 +14,6 @@ import { PostDelete } from "./PostDelete"
 import { PostForm } from "./PostForm"
 import {
   buildPostUpdate,
-  coverMediaOptions,
   type PostDetail,
   type PostErrors,
   type PostFormValues,
@@ -35,11 +34,6 @@ function EditForm({ post }: { post: PostDetail }) {
   const canSave = can("pages:write")
   const canReadChannels = can("channels:read")
   const canReadTags = can("pages:read")
-  const canReadMedia = can("media:read")
-  const media = useQuery({
-    ...rpc.admin.media.list.queryOptions({ input: { limit: 50 } }),
-    enabled: canReadMedia,
-  })
   const channels = useQuery({
     ...rpc.admin.channels.list.queryOptions(),
     enabled: canReadChannels,
@@ -96,33 +90,22 @@ function EditForm({ post }: { post: PostDetail }) {
       channelIds={channelIds}
       tags={canReadTags ? tags.data?.items : undefined}
       tagIds={tagIds}
-      media={
-        canReadMedia
-          ? coverMediaOptions(
-              media.data?.items ?? [],
-              post.coverMediaId && post.cover
-                ? { publicId: post.coverMediaId, url: post.cover.url }
-                : null,
-            )
-          : undefined
+      cover={
+        post.coverMediaId && post.cover ? { id: post.coverMediaId, url: post.cover.url } : null
       }
       onChannelChange={setChannelIds}
       onTagChange={setTagIds}
       onChange={setValues}
       onSubmit={() => save.mutate()}
       mainExtra={<RecordFieldsCard entity="post" id={base.publicId} canWrite={canSave} />}
-      header={
-        <Container className="flex flex-wrap items-center justify-between gap-3">
-          <Heading level="h1">
-            {mainTranslation(values.translations, languages)?.title || base.publicId}
-          </Heading>
-          {canSave ? (
-            <div className="flex items-center gap-2">
-              <DuplicatePostButton publicId={base.publicId} />
-              <PostDelete publicId={base.publicId} version={base.version} />
-            </div>
-          ) : null}
-        </Container>
+      heading={mainTranslation(values.translations, languages)?.title || base.publicId}
+      titleAction={
+        canSave ? (
+          <>
+            <DuplicatePostButton publicId={base.publicId} />
+            <PostDelete publicId={base.publicId} version={base.version} />
+          </>
+        ) : null
       }
     />
   )

@@ -50,7 +50,7 @@ export default function Example() {
 Ordered pictures and films of one thing; the first is the cover. Drag to sort, tick to remove.
 
 ```ts
-function MediaGallery<T extends MediaItem>(props: Omit<ComponentProps<"div">, "children"> & {
+function MediaGallery<T extends MediaItem>(props: Omit<ComponentProps<"div">, "children" | "title"> & {
   items: T[];
   /** Runs once after a move or a removal. Without it the gallery only shows. */
   onItemsChange?: (items: T[]) => void;
@@ -60,6 +60,8 @@ function MediaGallery<T extends MediaItem>(props: Omit<ComponentProps<"div">, "c
   accept?: string;
   /** While a change is being stored. */
   disabled?: boolean;
+  /** Stands above in place of the number of files. */
+  title?: string;
   /** At the end of the line above. */
   actions?: ReactNode;
 }): JSX.Element;
