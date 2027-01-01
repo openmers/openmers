@@ -1,17 +1,6 @@
-import {
-  Alert,
-  Button,
-  Container,
-  Hint,
-  Input,
-  Label,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@openmers/ui"
+import { Alert, Button, Container, Hint, Input, Label, Tabs, TabsContent } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
-import { LanguageLabel } from "../../components/LanguageLabel"
+import { LanguageTabs } from "../../components/LanguageTabs"
 import { SlugField, useSlugs } from "../../components/SlugField"
 import { firstLanguage, shownTranslations, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
@@ -64,13 +53,7 @@ export function TagForm({
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         <fieldset className="flex flex-col gap-3" disabled={!canSave}>
           <Tabs defaultValue={firstLanguage(values.translations, languages)}>
-            <TabsList>
-              {shown.map((item) => (
-                <TabsTrigger key={item.lang} value={item.lang}>
-                  <LanguageLabel code={item.lang} />
-                </TabsTrigger>
-              ))}
-            </TabsList>
+            <LanguageTabs langs={shown.map((item) => item.lang)} />
             {shown.map(({ index, ...item }) => (
               <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
                 <div className="flex flex-col gap-1">

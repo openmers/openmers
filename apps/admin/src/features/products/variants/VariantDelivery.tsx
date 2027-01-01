@@ -1,7 +1,5 @@
 import {
   Hint,
-  Input,
-  Label,
   QuickField,
   QuietSelectTrigger,
   Select,
@@ -15,16 +13,10 @@ import { countryName } from "../../../lib/recordLookup"
 import { m } from "../../../paraglide/messages.js"
 import { DigitalFiles } from "../DigitalFiles"
 import type { VariantDetail, VariantErrors, VariantFormValues } from "../variantFormState"
+import { ParcelFields } from "./ParcelFields"
 import { Chips, Section } from "./Section"
 import { NEW_VARIANT } from "./useVariantDrafts"
 import { ValueChip } from "./ValueChip"
-
-const SIZES = [
-  ["weight", m.weight()],
-  ["length", m.length()],
-  ["width", m.width()],
-  ["height", m.height()],
-] as const
 
 /** How the variant reaches the buyer: a parcel with its weight and size, files, or a gift card. */
 export function VariantDelivery({
@@ -80,28 +72,7 @@ export function VariantDelivery({
       ) : null}
       {type === "physical" ? (
         <>
-          <div className="grid grid-cols-2 gap-3">
-            {SIZES.map(([name, label]) => (
-              <div key={name} className="flex flex-col gap-1">
-                <Label htmlFor={`variant-${name}`}>{label}</Label>
-                <Input
-                  id={`variant-${name}`}
-                  type="number"
-                  min={0}
-                  step={1}
-                  disabled={disabled}
-                  value={values[name]}
-                  aria-invalid={errors[name] ? true : undefined}
-                  onChange={(event) => change({ [name]: event.target.value })}
-                />
-                {errors[name] ? (
-                  <Hint variant="error" role="alert">
-                    {errors[name]}
-                  </Hint>
-                ) : null}
-              </div>
-            ))}
-          </div>
+          <ParcelFields values={values} errors={errors} disabled={disabled} change={change} />
           <Chips>
             <QuickField
               label={m.country_of_origin()}

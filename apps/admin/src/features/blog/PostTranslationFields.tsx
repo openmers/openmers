@@ -1,17 +1,7 @@
-import {
-  Button,
-  Hint,
-  Input,
-  Label,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Textarea,
-} from "@openmers/ui"
+import { Button, Hint, Input, Label, Tabs, TabsContent, Textarea } from "@openmers/ui"
 import { Eye, Pencil } from "@openmers/ui/icons"
 import { useState } from "react"
-import { LanguageLabel } from "../../components/LanguageLabel"
+import { LanguageTabs } from "../../components/LanguageTabs"
 import { RichTextEditor } from "../../components/RichTextEditor"
 import { SlugField, useSlugs } from "../../components/SlugField"
 import { shownTranslations, useShopLanguages } from "../../lib/languages"
@@ -56,15 +46,8 @@ export function PostTranslationFields({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label>{m.translations()}</Label>
       <Tabs value={lang} onValueChange={onLangChange}>
-        <TabsList>
-          {shown.map((item) => (
-            <TabsTrigger key={item.lang} value={item.lang}>
-              <LanguageLabel code={item.lang} />
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <LanguageTabs label={m.translations()} langs={shown.map((item) => item.lang)} />
         {shown.map(({ index, ...item }) => (
           <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">

@@ -5088,5 +5088,9 @@
   "option_name_size": "Size",
   "option_search": "Search or add option",
   "add_options_like": "Add options like size and color",
-  "restore_variants": "Bring back {count} removed"
+  "restore_variants": "Bring back {count} removed",
+  "packed_size": "Packed size",
+  "length_mark": "L",
+  "width_mark": "W",
+  "height_mark": "H"
 }

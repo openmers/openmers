@@ -8,7 +8,7 @@ import {
   InputGroupInput,
 } from "../../ui/input-group"
 import { cn } from "../../utils/cn"
-import { atLimit, nudge } from "./nudge"
+import { atLimit, nudge, stepByKey, type } from "./nudge"
 
 type Props = Omit<ComponentProps<"input">, "size" | "prefix"> & {
   size?: "base" | "small"
@@ -22,13 +22,6 @@ type Props = Omit<ComponentProps<"input">, "size" | "prefix"> & {
 
 const limit = (value: string | number | undefined) =>
   value === undefined || value === "" ? undefined : Number(value)
-
-/** Types for the person: forms hear it like any other input. */
-function type(input: HTMLInputElement, text: string) {
-  if (input.disabled || input.readOnly || text === input.value) return
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, text)
-  input.dispatchEvent(new Event("input", { bubbles: true }))
-}
 
 /**
  * Number field with minus and plus buttons; the arrow keys do the same, ten at a time with Shift.
@@ -88,10 +81,7 @@ export function NumberInput({
         onKeyDown={(event) => {
           onKeyDown?.(event)
           if (event.defaultPrevented) return
-          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return
-          event.preventDefault()
-          const steps = (event.key === "ArrowUp" ? 1 : -1) * (event.shiftKey ? 10 : 1)
-          type(event.currentTarget, nudge(event.currentTarget.value, steps, limits))
+          stepByKey(event, limits)
         }}
       />
       {plain && !suffix ? null : (

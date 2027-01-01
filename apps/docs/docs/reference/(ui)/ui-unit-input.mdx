@@ -1,0 +1,74 @@
+---
+title: "Unit input"
+description: "Numbers that belong together, with their unit, in one field."
+sidebar:
+  label: "Unit input"
+---
+
+![Unit input](/components/ui-unit-input.webp)
+
+## Example
+
+```tsx
+import { UnitInput } from "@openmers/ui"
+import { useState } from "react"
+
+const UNITS = ["cm", "in"].map((unit) => ({ value: unit, label: unit }))
+
+export default function Example() {
+  const [unit, setUnit] = useState("cm")
+  const [sides, setSides] = useState({ Length: "30", Width: "20", Height: "10" })
+  return (
+    <UnitInput
+      unit={unit}
+      units={UNITS}
+      unitLabel="Unit of the sides"
+      onUnitChange={setUnit}
+      parts={Object.entries(sides).map(([label, value]) => ({
+        id: label,
+        label,
+        mark: label[0],
+        value,
+        onChange: (next) => setSides({ ...sides, [label]: next }),
+      }))}
+    />
+  )
+}
+```
+
+## Parts and props
+
+### UnitInput
+
+One number, or a few that belong together such as the sides of a box, with the unit they are in.
+
+```ts
+function UnitInput(props: {
+  parts: UnitPart[];
+  unit: string;
+  units: readonly {
+    value: string;
+    label: string;
+  }[];
+  /** Names the choice of the unit. */
+  unitLabel: string;
+  disabled?: boolean;
+  className?: string;
+  onUnitChange: (unit: string) => void;
+}): JSX.Element;
+```
+
+### UnitPart
+
+```ts
+type UnitPart = {
+  id: string;
+  /** Names the number for screen readers, and for everyone who points at it. */
+  label: string;
+  /** One or two letters before the number, needed when there are several. */
+  mark?: string;
+  value: string;
+  invalid?: boolean;
+  onChange: (value: string) => void;
+};
+```

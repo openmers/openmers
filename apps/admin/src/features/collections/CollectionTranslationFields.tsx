@@ -1,5 +1,5 @@
-import { Hint, Input, Label, Tabs, TabsContent, TabsList, TabsTrigger } from "@openmers/ui"
-import { LanguageLabel } from "../../components/LanguageLabel"
+import { Hint, Input, Label, Tabs, TabsContent } from "@openmers/ui"
+import { LanguageTabs } from "../../components/LanguageTabs"
 import { RichTextEditor } from "../../components/RichTextEditor"
 import { SlugField, useSlugs } from "../../components/SlugField"
 import { shownTranslations, useShopLanguages } from "../../lib/languages"
@@ -45,15 +45,8 @@ export function CollectionTranslationFields({
   )
   return (
     <div className="flex flex-col gap-2">
-      <Label>{m.names_and_slugs()}</Label>
       <Tabs value={lang} onValueChange={onLangChange}>
-        <TabsList>
-          {shown.map((item) => (
-            <TabsTrigger key={item.lang} value={item.lang}>
-              <LanguageLabel code={item.lang} />
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <LanguageTabs label={m.names_and_slugs()} langs={shown.map((item) => item.lang)} />
         {shown.map(({ index, ...item }) => (
           <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">

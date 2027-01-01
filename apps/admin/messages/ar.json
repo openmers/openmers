@@ -5144,5 +5144,9 @@
   "option_name_size": "المقاس",
   "option_search": "ابحث عن خيار أو أضفه",
   "add_options_like": "أضف خيارات مثل المقاس واللون",
-  "restore_variants": "استعادة {count} محذوفة"
+  "restore_variants": "استعادة {count} محذوفة",
+  "packed_size": "أبعاد العبوة",
+  "length_mark": "ط",
+  "width_mark": "ع",
+  "height_mark": "ا"
 }

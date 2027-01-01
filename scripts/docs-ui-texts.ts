@@ -80,6 +80,8 @@ export const UI: Record<string, string> = {
   toast: "A short message that goes away by itself. | Kendiliğinden kaybolan kısa ileti.",
   tooltip:
     "An explanation while the pointer is on something. | İmleç üzerindeyken görünen açıklama.",
+  "unit-input":
+    "Numbers that belong together, with their unit, in one field. | Birlikte duran sayılar ve birimleri tek alanda.",
 }
 
 export const SHOP_UI: Record<string, string> = {

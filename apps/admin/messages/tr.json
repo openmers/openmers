@@ -5088,5 +5088,9 @@
   "option_name_size": "Beden",
   "option_search": "Seçenek ara ya da ekle",
   "add_options_like": "Beden ve renk gibi seçenekler ekle",
-  "restore_variants": "Çıkarılan {count} varyantı geri al"
+  "restore_variants": "Çıkarılan {count} varyantı geri al",
+  "packed_size": "Paket ölçüleri",
+  "length_mark": "U",
+  "width_mark": "G",
+  "height_mark": "Y"
 }
