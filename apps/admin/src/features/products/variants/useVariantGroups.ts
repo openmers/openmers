@@ -3,7 +3,7 @@ import type { ProductDetail } from "../productFormState"
 import { findVariants, groupVariants } from "../variantGroups"
 
 /** Variants shown at a time: each one reads its own stock. */
-const STEP = 50
+export const STEP = 50
 
 export const flip = (set: ReadonlySet<string>, keys: string[], on: boolean) => {
   const next = new Set(set)

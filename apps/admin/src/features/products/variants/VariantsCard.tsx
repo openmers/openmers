@@ -15,7 +15,7 @@ import { NewVariantHead } from "./NewVariantHead"
 import { OptionsBar } from "./OptionsBar"
 import { useNewVariant } from "./useNewVariant"
 import { useVariantDrafts } from "./useVariantDrafts"
-import { flip, useVariantGroups } from "./useVariantGroups"
+import { flip, STEP, useVariantGroups } from "./useVariantGroups"
 import { useVariantPictures } from "./useVariantPictures"
 import { VariantBulkPanel } from "./VariantBulkPanel"
 import { VariantList } from "./VariantList"
@@ -51,9 +51,11 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
     })
   }
 
+  // the table adds up the stock of closed groups too
+  const counted = view === "table" && variants.length <= STEP ? variants : shown
   const cells = useVariantCells(
     variants,
-    current && !shown.includes(current) ? [...shown, current] : shown,
+    current && !counted.includes(current) ? [...counted, current] : counted,
   )
   const drafts = useVariantDrafts(product, pick)
   const pictureOf = useVariantPictures(product)
@@ -137,6 +139,24 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
     </>
   )
   const shared = { product, cells, drafts, taxCategories }
+  const rows = {
+    groups: list.groups,
+    rowsOf: list.rowsOf,
+    isOpen: list.isOpen,
+    onToggle: list.toggle,
+    onToggleAll: list.toggleAll,
+    cells,
+    pictureOf,
+    nameOf: (variant: ProductDetail["variants"][number]) =>
+      variantLabel(
+        variant,
+        options.filter((option) => option.code !== list.by),
+      ) || variant.sku,
+    groupCode: list.by,
+    selection: canWrite ? { chosen: selected, onSelect: select } : undefined,
+    actions: editSelected,
+    onPick: pick,
+  }
   const table = many && view === "table"
 
   return (
@@ -161,18 +181,8 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
                 {cells.problem}
               </Alert>
             ) : null}
-            <div className="empty:hidden">{bulk ?? editSelected}</div>
-            <VariantTable
-              groups={list.groups}
-              rowsOf={list.rowsOf}
-              options={options}
-              cells={cells}
-              isOpen={list.isOpen}
-              onToggle={list.toggle}
-              selected={canWrite ? selected : undefined}
-              onSelect={select}
-              onPick={pick}
-            />
+            {bulk}
+            <VariantTable {...rows} />
             {foot}
           </div>
         ) : (
@@ -182,30 +192,14 @@ export function VariantsCard({ product }: { product: ProductDetail }) {
                 {head}
                 <div className="max-h-80 overflow-y-auto @xl:max-h-200">
                   <VariantList
-                    groups={list.groups}
-                    rowsOf={list.rowsOf}
+                    {...rows}
                     total={list.total}
-                    isOpen={list.isOpen}
-                    onToggle={list.toggle}
-                    onToggleAll={list.toggleAll}
-                    cells={cells}
-                    pictureOf={pictureOf}
-                    nameOf={(variant) =>
-                      variantLabel(
-                        variant,
-                        options.filter((option) => option.code !== list.by),
-                      ) || variant.sku
-                    }
-                    groupCode={list.by}
                     current={side === "variant" ? current.publicId : undefined}
-                    selection={canWrite ? { chosen: selected, onSelect: select } : undefined}
-                    actions={editSelected}
                     adding={
                       added.adding
                         ? { current: side === "new", onPick: () => setSide("new") }
                         : undefined
                     }
-                    onPick={pick}
                   />
                   {foot}
                 </div>

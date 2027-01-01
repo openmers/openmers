@@ -16,6 +16,8 @@ export function RecordListField({
   value,
   disabled,
   single = false,
+  max = Number.POSITIVE_INFINITY,
+  exclude = [],
   onChange,
 }: {
   id: string
@@ -26,6 +28,10 @@ export function RecordListField({
   disabled: boolean
   /** Takes one record: a new choice replaces the old one. */
   single?: boolean
+  /** So many can be chosen. */
+  max?: number
+  /** Ids that are never offered. */
+  exclude?: readonly string[]
   onChange: (value: string) => void
 }) {
   const [picked, setPicked] = useState<NamedRecord[]>([])
@@ -47,9 +53,9 @@ export function RecordListField({
         id={id}
         kind={type}
         search={(text) => searchRecords(type, text)}
-        chosen={ids}
+        chosen={[...ids, ...exclude]}
         placeholder={m.search_by_name()}
-        disabled={disabled}
+        disabled={disabled || ids.length >= max}
         onPick={(record) => {
           setPicked([...picked, record])
           onChange(single ? record.id : [...ids, record.id].join(", "))

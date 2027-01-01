@@ -176,6 +176,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
             ) : null}
           </>
         }
+        asideExtra={<ProductRelated productId={product.publicId} canWrite={canSave} />}
         mainExtra={
           <>
             {children}
@@ -202,7 +203,6 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
                 onChange={setFacetValues}
               />
             </Container>
-            <ProductRelated productId={product.publicId} canWrite={canSave} />
           </>
         }
       />

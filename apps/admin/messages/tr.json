@@ -2151,15 +2151,9 @@
   "remove_option": "{name} seçeneğini kaldır",
   "for_a_product_sold_in_several_sizes_or": "Birkaç beden veya renkte satılan ürün için. Virgül içeren değeri tırnağa alın: \"1,5 L\".",
   "add_option": "Seçenek ekle",
-  "product_unavailable": "Ürün kullanılamıyor",
-  "untitled_product": "Başlıksız ürün",
-  "related_products_saved": "İlgili ürünler kaydedildi",
   "related_products": "İlgili ürünler",
-  "shown_as_you_may_also_like_on_this": "Ürünün vitrin sayfasında \"Bunlar da ilginizi çekebilir\" olarak görünür. Sırayla en fazla {relatedlimit} ürün.",
-  "no_related_products_yet": "Henüz ilgili ürün yok.",
-  "search_products_to_relate": "İlişkilendirilecek ürün arayın",
+  "shown_as_you_may_also_like_on_this": "Mağazada bu ürünün altında \"Bunlar da ilgini çekebilir\" başlığıyla görünür. En fazla {relatedlimit} ürün.",
   "related": "İlişkili",
-  "save_related_products": "İlgili ürünleri kaydet",
   "your_local_time_the_draft_becomes_active_by": "Kendi yerel saatiniz. Taslak kendiliğinden yayına girer; elle yayınlamak için boş bırakın.",
   "search_name_or_sku": "Ad veya SKU ara",
   "no_products": "Ürün yok",
@@ -2209,7 +2203,6 @@
   "select_3": "{label} seç",
   "variants_2": "{count} varyant",
   "price_of_all_in": "Tüm {label} için {currency} fiyatı",
-  "in_total": "toplam {reduce}",
   "select_4": "{sku} seç",
   "set": "Set: {components}",
   "price_of_in": "{sku} için {currency} fiyatı",
@@ -5033,5 +5026,6 @@
   "add_option_value": "“{name}” ekle",
   "option_value_search": "Ara ya da ekle: {name}",
   "option_value_new_hint": "Listede olmayan bir ad yazarsanız eklenir.",
-  "already_there": "Zaten var"
+  "already_there": "Zaten var",
+  "mixed_prices": "Farklı"
 }

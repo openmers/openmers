@@ -2195,15 +2195,9 @@
   "remove_option": "إزالة الخيار {name}",
   "for_a_product_sold_in_several_sizes_or": "لمنتج يُباع بعدة مقاسات أو ألوان. ضع القيمة التي تحتوي على فاصلة بين علامتي اقتباس: \"1,5 L\".",
   "add_option": "إضافة خيار",
-  "product_unavailable": "المنتج غير متاح",
-  "untitled_product": "منتج بلا عنوان",
-  "related_products_saved": "تم حفظ المنتجات ذات الصلة",
   "related_products": "منتجات ذات صلة",
-  "shown_as_you_may_also_like_on_this": "تظهر بعنوان \"قد يعجبك أيضًا\" في صفحة المنتج. حتى {relatedlimit} منتجات بالترتيب.",
-  "no_related_products_yet": "لا توجد منتجات ذات صلة بعد.",
-  "search_products_to_relate": "ابحث عن منتجات لربطها",
+  "shown_as_you_may_also_like_on_this": "تظهر في المتجر أسفل هذا المنتج بعنوان \"قد يعجبك أيضًا\". حتى {relatedlimit}.",
   "related": "ذو صلة",
-  "save_related_products": "حفظ المنتجات ذات الصلة",
   "your_local_time_the_draft_becomes_active_by": "بتوقيتك المحلي. تصبح المسودة نشطة تلقائيًا؛ اتركه فارغًا للنشر يدويًا.",
   "search_name_or_sku": "البحث بالاسم أو SKU",
   "no_products": "لا توجد منتجات",
@@ -2253,7 +2247,6 @@
   "select_3": "تحديد {label}",
   "variants_2": "{count} من المتغيرات",
   "price_of_all_in": "سعر كل {label} بعملة {currency}",
-  "in_total": "الإجمالي {reduce}",
   "select_4": "تحديد {sku}",
   "set": "طقم: {components}",
   "price_of_in": "سعر {sku} بعملة {currency}",
@@ -5093,5 +5086,6 @@
   "add_option_value": "إضافة «{name}»",
   "option_value_search": "بحث أو إضافة: {name}",
   "option_value_new_hint": "اكتب اسمًا غير موجود لإضافته.",
-  "already_there": "موجود بالفعل"
+  "already_there": "موجود بالفعل",
+  "mixed_prices": "مختلف"
 }

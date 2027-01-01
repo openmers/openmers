@@ -16,6 +16,8 @@ type Props = Omit<ComponentProps<"input">, "size" | "prefix"> & {
   prefix?: ReactNode
   suffix?: ReactNode
   inputClassName?: string
+  /** Leaves out the minus and plus buttons where there is no room, as in a table. The arrow keys stay. */
+  plain?: boolean
 }
 
 const limit = (value: string | number | undefined) =>
@@ -39,6 +41,7 @@ export function NumberInput({
   size = "base",
   prefix,
   suffix,
+  plain = false,
   onKeyDown,
   ...rest
 }: Props) {
@@ -91,11 +94,17 @@ export function NumberInput({
           type(event.currentTarget, nudge(event.currentTarget.value, steps, limits))
         }}
       />
-      <InputGroupAddon role="presentation" align="inline-end" className="gap-1 has-[>button]:pe-1">
-        {suffix ? <span className="pe-1">{suffix}</span> : null}
-        {button(-1)}
-        {button(1)}
-      </InputGroupAddon>
+      {plain && !suffix ? null : (
+        <InputGroupAddon
+          role="presentation"
+          align="inline-end"
+          className="gap-1 has-[>button]:pe-1"
+        >
+          {suffix ? <span className="pe-1">{suffix}</span> : null}
+          {plain ? null : button(-1)}
+          {plain ? null : button(1)}
+        </InputGroupAddon>
+      )}
     </InputGroup>
   )
 }

@@ -207,6 +207,8 @@ export function useVariantCells(
       typed[cell(variant, beforeColumn(list.publicId))] ?? beforeOf(variant, list),
     stock: (variant: string, location: string) =>
       typed[cell(variant, location)] ?? String(onHand(variant, location)),
+    /** Whether the stock of this variant is read. */
+    counts: (variant: string) => counted.some(({ publicId }) => publicId === variant),
     reserved: (variant: string, location: string) => level(variant, location)?.reserved ?? 0,
     /** Types the same value into one column of these variants. */
     type: (variantIds: string[], column: string, value: string) =>

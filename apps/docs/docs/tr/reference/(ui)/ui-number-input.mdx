@@ -32,5 +32,7 @@ function NumberInput(props: Omit<ComponentProps<"input">, "size" | "prefix"> & {
   prefix?: ReactNode;
   suffix?: ReactNode;
   inputClassName?: string;
+  /** Leaves out the minus and plus buttons where there is no room, as in a table. The arrow keys stay. */
+  plain?: boolean;
 }): JSX.Element;
 ```

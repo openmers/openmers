@@ -6,6 +6,8 @@ type Props = Omit<ComponentProps<"input">, "size" | "prefix"> & {
   size?: "base" | "small"
   symbol: string
   code: string
+  /** Without the minus and plus buttons, for a table. */
+  plain?: boolean
 }
 
 export function CurrencyInput({

@@ -67,12 +67,30 @@ function Row({
   )
 }
 
-const Chevron = ({ open }: { open: boolean }) => (
+export const Chevron = ({ open }: { open: boolean }) => (
   <ChevronDown
     aria-hidden
     className={cn("size-4 shrink-0 transition-transform duration-200", open && "rotate-180")}
   />
 )
+
+export type VariantRowsProps = {
+  groups: VariantGroup[]
+  /** The variants drawn in each of the groups, in the same order. */
+  rowsOf: Variant[][]
+  isOpen: (key: string) => boolean
+  onToggle: (key: string) => void
+  onToggleAll: (open: boolean) => void
+  cells: ReturnType<typeof useVariantCells>
+  pictureOf: PictureOf
+  nameOf: (variant: Variant) => string
+  /** Option the groups are made of. */
+  groupCode: string | null
+  selection?: Selection
+  /** What can be done with the selected ones. */
+  actions?: ReactNode
+  onPick: (variantId: string) => void
+}
 
 /** The product's variants beside the open one: groups that open, a picture, price and stock. */
 export function VariantList({
@@ -91,27 +109,12 @@ export function VariantList({
   actions,
   adding,
   onPick,
-}: {
-  groups: VariantGroup[]
-  /** The variants drawn in each of the groups, in the same order. */
-  rowsOf: Variant[][]
+}: VariantRowsProps & {
   /** How many variants the search found, in closed groups too. */
   total: number
-  isOpen: (key: string) => boolean
-  onToggle: (key: string) => void
-  onToggleAll: (open: boolean) => void
-  cells: ReturnType<typeof useVariantCells>
-  pictureOf: PictureOf
-  nameOf: (variant: Variant) => string
-  /** Option the groups are made of. */
-  groupCode: string | null
   current: string | undefined
-  selection?: Selection
-  /** What can be done with the selected ones. */
-  actions?: ReactNode
   /** A variant that is not stored yet stands above the others. */
   adding?: { current: boolean; onPick: () => void }
-  onPick: (variantId: string) => void
 }) {
   const ids = groups.flatMap((group) => group.variants.map((variant) => variant.publicId))
   const named = groups.filter((group) => group.label)

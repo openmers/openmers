@@ -2151,15 +2151,9 @@
   "remove_option": "Remove option {name}",
   "for_a_product_sold_in_several_sizes_or": "For a product sold in several sizes or colors. Put a value with a comma in quotes: \"1,5 L\".",
   "add_option": "Add option",
-  "product_unavailable": "Product unavailable",
-  "untitled_product": "Untitled product",
-  "related_products_saved": "Related products saved",
   "related_products": "Related products",
-  "shown_as_you_may_also_like_on_this": "Shown as \"You may also like\" on this product's storefront page. Up to {relatedlimit} products, in order.",
-  "no_related_products_yet": "No related products yet.",
-  "search_products_to_relate": "Search products to relate",
+  "shown_as_you_may_also_like_on_this": "Shown in the shop below this product as \"You may also like\". Up to {relatedlimit}.",
   "related": "Related",
-  "save_related_products": "Save related products",
   "your_local_time_the_draft_becomes_active_by": "Your local time. The draft becomes active by itself; leave empty to publish by hand.",
   "search_name_or_sku": "Search name or SKU",
   "no_products": "No products",
@@ -2209,7 +2203,6 @@
   "select_3": "Select {label}",
   "variants_2": "{count} variants",
   "price_of_all_in": "Price of all {label} in {currency}",
-  "in_total": "{reduce} in total",
   "select_4": "Select {sku}",
   "set": "Set: {components}",
   "price_of_in": "Price of {sku} in {currency}",
@@ -5033,5 +5026,6 @@
   "add_option_value": "Add “{name}”",
   "option_value_search": "Search or add: {name}",
   "option_value_new_hint": "Write a name that is not here to add it.",
-  "already_there": "Already there"
+  "already_there": "Already there",
+  "mixed_prices": "Mixed"
 }
