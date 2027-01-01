@@ -9,6 +9,9 @@ import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { CustomFieldsCard } from "../customFields/CustomFieldsEditor"
 import type { FieldValues } from "../customFields/fieldTypes"
+import type { FacetValueRef } from "../facets/facetsForm"
+import { FacetValuesField } from "./FacetValuesField"
+import { useFacetValueOptions } from "./facetValueOptions"
 import { ProductForm } from "./ProductForm"
 import { showProblem } from "./pageSaves"
 import {
@@ -30,6 +33,8 @@ export function ProductCreate() {
   const languages = useShopLanguages()
   const [values, setValues] = useState(() => emptyProduct(languages))
   const [customFields, setCustomFields] = useState<FieldValues>({})
+  const [facetValues, setFacetValues] = useState<FacetValueRef[]>([])
+  const filters = useFacetValueOptions()
   const [errors, setErrors] = useState<FieldErrors>({})
   const draft = useDraftVariants()
   const categories = useQuery({
@@ -55,7 +60,7 @@ export function ProductCreate() {
   function submit() {
     const unfinished = optionsProblem(draft.options)
     const variants = draft.build()
-    const input = toCreateInput(values, variants ?? { variants: [] }, customFields)
+    const input = toCreateInput(values, variants ?? { variants: [] }, customFields, facetValues)
     const found = validate(input, "create")
     // what is wrong with a variant is said where it stands
     if (!variants) delete found.form
@@ -96,6 +101,14 @@ export function ProductCreate() {
             value={customFields}
             onChange={setCustomFields}
           />
+          <Container>
+            <FacetValuesField
+              groups={filters.groups}
+              value={facetValues}
+              disabled={!canWrite}
+              onChange={setFacetValues}
+            />
+          </Container>
         </>
       }
     />

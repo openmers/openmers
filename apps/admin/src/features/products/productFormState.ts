@@ -174,6 +174,7 @@ export function toCreateInput(
   values: ProductFormValues,
   variants: Pick<CreateInput, "options" | "variants">,
   customFields: FieldValues = {},
+  facetValues: FacetValueRef[] = [],
 ): CreateInput {
   return {
     translations: translations(values),
@@ -182,6 +183,7 @@ export function toCreateInput(
     ...labels(values),
     ...status(values),
     customFields: Object.keys(customFields).length > 0 ? customFields : undefined,
+    facetValues: facetValues.length > 0 ? facetValues : undefined,
   }
 }
 
