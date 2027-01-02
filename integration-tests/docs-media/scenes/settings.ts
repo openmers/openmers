@@ -112,16 +112,6 @@ export const settings: Scene[] = [
     },
   },
   {
-    id: "notification",
-    film: async ({ page, cam, menu, t }) => {
-      await menu("/settings/notifications")
-      await cam.click(page.locator('a[href$="/notifications/customer"]').first())
-      await cam.click(page.locator('a[href*="/notifications/customer/"]').first(), 1200)
-      await cam.still()
-      await cam.click(page.getByRole("tab", { name: t("edit"), exact: true }), 1500)
-    },
-  },
-  {
     id: "theme",
     film: async ({ page, cam, menu, button, id }) => {
       await menu("/settings/theme")

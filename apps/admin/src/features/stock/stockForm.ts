@@ -11,6 +11,10 @@ export type StockLevel = Awaited<ReturnType<Client["admin"]["stock"]["levels"]["
 export type StockHistoryRow = Awaited<
   ReturnType<Client["admin"]["stock"]["levels"]["history"]>
 >["items"][number]
+/** The product with its option values, e.g. "Shirt · Red / M". */
+export const stockName = (row: Pick<StockListRow, "productName" | "variantName">) =>
+  [row.productName, row.variantName].filter(Boolean).join(" · ")
+
 export type StockListRow = Awaited<
   ReturnType<Client["admin"]["stock"]["levels"]["list"]>
 >["items"][number]

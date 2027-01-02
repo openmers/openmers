@@ -1,4 +1,5 @@
 import { formatMoney, Metric, MetricLabel, MetricsBar, MetricValue } from "@openmers/ui"
+import { formatPercent } from "../../lib/format"
 import { m } from "../../paraglide/messages.js"
 import type { Automation } from "./triggers"
 
@@ -10,7 +11,7 @@ export const salesText = ({ sales }: Figures) =>
     : sales.map(({ currency, amount }) => formatMoney(amount, currency)).join(", ")
 
 export const rateText = (part: number, whole: number) =>
-  whole === 0 ? "–" : `${((part / whole) * 100).toFixed(1)}%`
+  whole === 0 ? "–" : formatPercent((part / whole) * 100)
 
 /** What messages brought in the last 30 days. */
 export function FiguresBar({ figures }: { figures: Figures }) {

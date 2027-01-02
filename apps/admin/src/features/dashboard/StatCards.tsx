@@ -1,5 +1,6 @@
 import { Money, Text } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { formatPercent } from "../../lib/format"
 import { m } from "../../paraglide/messages.js"
 import { averageOrderValue, changeLabel, percentChange, refundRate } from "./reportMath"
 
@@ -72,7 +73,7 @@ export function StatCards({
       />
       <StatCard
         label={m.refund_rate()}
-        value={`${currentRate.toFixed(1)}%`}
+        value={formatPercent(currentRate)}
         change={percentChange(currentRate, previousRate)}
       />
     </div>

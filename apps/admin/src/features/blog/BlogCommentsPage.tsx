@@ -4,6 +4,7 @@ import {
   Container,
   Heading,
   Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
@@ -63,21 +64,21 @@ function Settings() {
     <Container className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <Switch
-          aria-label={m.enable_blog_comments()}
+          id="blog-comments-on"
           checked={query.data.enabled}
           disabled={!canWrite || save.isPending}
           onCheckedChange={(enabled) => save.mutate({ ...query.data, enabled })}
         />
-        <Text size="small">{m.enable_blog_comments()}</Text>
+        <Label htmlFor="blog-comments-on">{m.enable_blog_comments()}</Label>
       </div>
       <div className="flex items-center gap-2">
         <Switch
-          aria-label={m.email_me_about_new_comments()}
+          id="blog-comments-mail"
           checked={query.data.commentNotify}
           disabled={!canWrite || save.isPending}
           onCheckedChange={(commentNotify) => save.mutate({ ...query.data, commentNotify })}
         />
-        <Text size="small">{m.email_me_about_new_comments()}</Text>
+        <Label htmlFor="blog-comments-mail">{m.email_me_about_new_comments()}</Label>
       </div>
       <Text size="small" className="text-muted-foreground">
         {m.shows_the_comment_form_and_approved_comments_on()}
@@ -92,15 +93,16 @@ function Moderation() {
   const [status, setStatus] = useState<Status>("pending")
   const [q, setQ] = useState("")
   const queryClient = useQueryClient()
+  const settings = useQuery({
+    ...rpc.admin.blogComments.settings.get.queryOptions(),
+    enabled: can("settings:read"),
+  })
   const query = useQuery({
     ...rpc.admin.blogComments.list.queryOptions({
       input: { status, limit: 50, q: q.trim() || undefined },
     }),
     placeholderData: keepPreviousData,
-  })
-  const settings = useQuery({
-    ...rpc.admin.blogComments.settings.get.queryOptions(),
-    enabled: can("settings:read"),
+    enabled: !settings.isLoading && settings.data?.enabled !== false,
   })
   // Without the right to read the setting, the refused list tells.
   const off =

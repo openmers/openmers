@@ -15,6 +15,7 @@ import {
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { formatPercent } from "../../lib/format"
 import { m } from "../../paraglide/messages.js"
 
 /** Sales, cost of goods and profit in the range, and the products that earned most. */
@@ -46,7 +47,7 @@ export function ProfitSection({ range }: { range: { from: string; to: string } }
             <div key={currency} className="flex flex-col gap-2">
               <Text weight="plus">
                 {currency}: <Money amount={row.profit} currency={currency} />
-                {margin === null ? null : ` (${margin.toFixed(1)}%)`}
+                {margin === null ? null : ` (${formatPercent(margin)})`}
               </Text>
               {row.unknownQuantity > 0 ? (
                 <Alert variant="warning">

@@ -1,5 +1,5 @@
-import { Container, Empty, Heading, Switch, Text } from "@openmers/ui"
-import type { ComponentProps, ReactNode } from "react"
+import { Container, Empty, Heading, Label, Switch, Text } from "@openmers/ui"
+import { type ComponentProps, type ReactNode, useId } from "react"
 import { PageContainer } from "../features/shell/PageContainer"
 
 type Block = {
@@ -66,17 +66,20 @@ type SwitchRowProps = {
 
 /** A setting that is on or off: its name and meaning, with the switch at the end. */
 export function SwitchRow({ label, hint, checked, disabled, onChange }: SwitchRowProps) {
+  const id = useId()
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="flex min-w-0 flex-col">
-        <Text size="small">{label}</Text>
+        <Label htmlFor={id} className="font-normal">
+          {label}
+        </Label>
         {hint ? (
           <Text size="small" className="text-muted-foreground">
             {hint}
           </Text>
         ) : null}
       </div>
-      <Switch aria-label={label} checked={checked} disabled={disabled} onCheckedChange={onChange} />
+      <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onChange} />
     </div>
   )
 }

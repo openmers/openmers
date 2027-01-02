@@ -137,7 +137,7 @@ describe("Notifications settings", () => {
     const user = userEvent.setup()
     renderApp("/settings/notifications/customer/order_placed?embedded=1")
 
-    await user.click(await screen.findByRole("tab", { name: "Edit" }))
+    await user.click(await screen.findByRole("tab", { name: "Code" }))
     const subject = await screen.findByLabelText("Subject (EN)")
     expect(subject).toHaveAttribute("maxLength", "100000")
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()
@@ -159,12 +159,28 @@ describe("Notifications settings", () => {
     )
   })
 
+  it("changes one sentence without touching the code of the mail", async () => {
+    const api = mockApi(base)
+    const user = userEvent.setup()
+    renderApp("/settings/notifications/customer/order_placed?embedded=1")
+
+    const words = await screen.findByRole("textbox", { name: "Text 1" })
+    await user.clear(words)
+    await user.type(words, "Ships <soon>")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.notifications.templates.save")[0]?.input).toMatchObject({
+        html: "<p>Ships &lt;soon&gt;</p>",
+      }),
+    )
+  })
+
   it("asks before unsaved edits are left behind", async () => {
     mockApi(base)
     const user = userEvent.setup()
     const { router } = renderApp("/settings/notifications/customer/order_placed?embedded=1")
 
-    await user.click(await screen.findByRole("tab", { name: "Edit" }))
+    await user.click(await screen.findByRole("tab", { name: "Code" }))
     await user.type(await screen.findByLabelText("Subject (EN)"), "!")
     void router.navigate({ to: "/settings/notifications" })
     const dialog = within(await screen.findByRole("alertdialog"))

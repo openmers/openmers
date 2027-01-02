@@ -202,12 +202,8 @@ function ReturnForm({
             />
           </div>
           <div className="flex items-center gap-2">
-            <Checkbox
-              aria-label={m.approve_immediately()}
-              checked={autoApprove}
-              onCheckedChange={setAutoApprove}
-            />
-            <Text size="small">{m.approve_immediately()}</Text>
+            <Checkbox id="return-approve" checked={autoApprove} onCheckedChange={setAutoApprove} />
+            <Label htmlFor="return-approve">{m.approve_immediately()}</Label>
           </div>
           {touched && selectedCount === 0 ? (
             <Hint variant="error" role="alert">

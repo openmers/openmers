@@ -1,3 +1,5 @@
+import { formatPercent } from "../../lib/format"
+
 // Pure reporting math for the dashboard: channel-local "today", presets, deltas and rates.
 // Money values stay in integer minor units; percentages are plain numbers.
 
@@ -82,5 +84,5 @@ export function changeLabel(value: number | null): string | null {
   if (value === null) return null
   const rounded = Math.round(value * 10) / 10
   const sign = rounded > 0 ? "+" : ""
-  return `${sign}${rounded.toFixed(1)}%`
+  return `${sign}${formatPercent(rounded)}`
 }

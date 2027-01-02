@@ -67,7 +67,8 @@ describe("New order", () => {
     await user.click(await screen.findByRole("option", { name: "Pen · PEN-1" }))
     await user.type(screen.getByLabelText("Address"), "1 Main St")
     await user.type(screen.getByLabelText("City"), "Springfield")
-    await user.type(screen.getByLabelText("Country (2 letters)"), "us")
+    await user.click(screen.getByRole("combobox", { name: "Country" }))
+    await user.click(await screen.findByRole("option", { name: "United States" }))
     await user.click(screen.getByRole("button", { name: "Create order" }))
 
     await waitFor(() =>

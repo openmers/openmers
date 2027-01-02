@@ -104,7 +104,7 @@ function Totals({ draft }: { draft: DraftOrder }) {
   const { totals, currency } = draft
   const rows = [
     [m.items(), totals.subtotal],
-    [m.discount(), -totals.discount],
+    [m.discount(), totals.discount ? -totals.discount : 0],
     [m.delivery(), totals.shipping],
     [m.tax(), totals.tax],
     [m.total(), totals.gross],

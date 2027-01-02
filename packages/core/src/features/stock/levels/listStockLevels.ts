@@ -8,6 +8,7 @@ import {
 } from "@openmers/db"
 import { and, asc, eq, gt, inArray, isNull, type SQL, sql } from "drizzle-orm"
 import { escapeLike } from "../../../lib/like"
+import { variantLabels } from "../../../lib/variantLabels"
 import type { Db } from "../../../platform"
 import { loadLowStockThreshold } from "../settings"
 import { type StockCtx, StockError } from "../types"
@@ -27,6 +28,8 @@ export type StockLevelRow = {
   variantId: string
   sku: string
   productName: string
+  /** Its option values, e.g. "Red / M"; empty for a product without options. */
+  variantName: string
   onHand: number
   reserved: number
   /** Damaged, under quality control or kept as a safety buffer. */
@@ -104,6 +107,7 @@ export function listStockLevelsQuery(
     .select({
       id: stockLevels.variantId,
       variantId: productVariants.publicId,
+      productId: productVariants.productId,
       sku: productVariants.sku,
       productName,
       onHand: sql<number>`sum(${stockLevels.onHand})`,
@@ -147,11 +151,13 @@ export async function listStockLevels(
   })
   const page = rows.slice(0, limit)
   const last = page.at(-1)
+  const labels = await variantLabels(db, { rows: page, lang: ctx.lang, channelId: ctx.channel.id })
   return {
     items: page.map((row) => ({
       variantId: row.variantId,
       sku: row.sku,
       productName: row.productName ?? "",
+      variantName: labels.get(row.id)?.variant ?? "",
       onHand: Number(row.onHand),
       reserved: Number(row.reserved),
       unavailable: Number(row.unavailable),

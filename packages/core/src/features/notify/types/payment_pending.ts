@@ -5,7 +5,12 @@
 import { z } from "zod"
 import { inEveryLanguage } from "../../../lib/locale"
 import { m } from "../../../paraglide/messages.js"
-import { buildOrderPlacedData, type OrderPlacedSource, orderPlacedDataSchema } from "./order_placed"
+import {
+  buildOrderPlacedData,
+  type OrderPlacedSource,
+  orderPlacedDataSchema,
+  orderPlacedSample,
+} from "./order_placed"
 import { orderSummaryTemplates } from "./orderSummary"
 import type { NotificationLang, NotificationTypeDefinition } from "./registry"
 
@@ -42,10 +47,8 @@ const defaultTemplates = inEveryLanguage((t) => ({
 
 /** Data used by admin previews and test sends; satisfies `paymentPendingDataSchema`. */
 export const paymentPendingSample: PaymentPendingData = {
-  number: "ORD-1001",
-  customerName: "Ada Lovelace",
-  currency: "USD",
-  amount: "$45.00",
+  ...orderPlacedSample,
+  amount: orderPlacedSample.total,
 }
 
 export const paymentPendingType = {

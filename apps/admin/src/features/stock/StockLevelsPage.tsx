@@ -28,14 +28,17 @@ import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { useListColumns } from "../../lib/useListColumns"
 import { m } from "../../paraglide/messages.js"
-import type { StockListRow } from "./stockForm"
+import { type StockListRow, stockName } from "./stockForm"
 
 const PAGE_SIZE = 20
 const ALL = "all"
 
 const column = createDataTableColumnHelper<StockListRow>()
 const columns = [
-  column.accessor("productName", { header: m.product() }),
+  column.accessor("productName", {
+    header: m.product(),
+    cell: ({ row }) => stockName(row.original),
+  }),
   column.accessor("sku", { header: m.sku() }),
   column.accessor("onHand", { header: m.on_hand() }),
   column.accessor("reserved", { header: m.reserved() }),

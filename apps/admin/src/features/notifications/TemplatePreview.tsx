@@ -1,7 +1,8 @@
 import { Alert, SkeletonPage, Text } from "@openmers/ui"
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { useDebouncedValue } from "../../lib/useDebouncedValue"
 import { m } from "../../paraglide/messages.js"
 import type { NotificationType, TemplateDraft } from "./notificationTypes"
 
@@ -15,8 +16,16 @@ export function TemplatePreview({
   lang: string
   draft: TemplateDraft | undefined
 }) {
-  const input = { type, lang, ...draft }
-  const { data, error } = useQuery(rpc.admin.notifications.preview.queryOptions({ input }))
+  const now: { type: NotificationType; lang: string } & Partial<TemplateDraft> = {
+    type,
+    lang,
+    ...draft,
+  }
+  const input: typeof now = JSON.parse(useDebouncedValue(JSON.stringify(now), 300))
+  const { data, error } = useQuery({
+    ...rpc.admin.notifications.preview.queryOptions({ input }),
+    placeholderData: keepPreviousData,
+  })
   if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
   if (!data) return <SkeletonPage />
   return (

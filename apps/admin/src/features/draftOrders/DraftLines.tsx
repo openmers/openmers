@@ -126,7 +126,7 @@ export function DraftLines({
                   <TableCell>
                     <Input
                       size="small"
-                      className="w-32"
+                      className="w-40"
                       inputMode="decimal"
                       placeholder={line.variant ? m.shop_price() : "0.00"}
                       aria-label={m.price_of({ label })}

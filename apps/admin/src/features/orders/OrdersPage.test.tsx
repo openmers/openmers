@@ -108,7 +108,7 @@ describe("OrdersPage search", () => {
     expect(await screen.findByPlaceholderText("Search order number")).toBeInTheDocument()
   })
 
-  it("clears row selection when the status filter or page changes", async () => {
+  it("clears row selection when the page changes, and shows what to do with ticked orders in place of the filters", async () => {
     mockApi({
       "admin.me": me(["orders:read"]),
       "admin.orders.list": () => ({
@@ -137,16 +137,7 @@ describe("OrdersPage search", () => {
     expect(await screen.findByRole("button", { name: "Print packing slips (1)" })).toBeEnabled()
 
     await user.click(screen.getByRole("button", { name: "Next" }))
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Print packing slips" })).toBeDisabled(),
-    )
-
-    await user.click(screen.getAllByRole("checkbox")[1] as HTMLElement)
-    expect(await screen.findByRole("button", { name: "Print packing slips (1)" })).toBeEnabled()
-    await user.click(screen.getByRole("combobox", { name: "Status filter" }))
-    await user.click(await screen.findByRole("option", { name: "Completed" }))
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Print packing slips" })).toBeDisabled(),
-    )
+    expect(await screen.findByRole("combobox", { name: "Status filter" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Print packing slips/ })).not.toBeInTheDocument()
   })
 })

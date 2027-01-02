@@ -116,6 +116,7 @@ describeOnTargets("listStockLevels", (getDb) => {
         variantId: "var_SHIRT-M",
         sku: "SHIRT-M",
         productName: "Blue shirt",
+        variantName: "",
         onHand: 15,
         reserved: 2,
         unavailable: 1,

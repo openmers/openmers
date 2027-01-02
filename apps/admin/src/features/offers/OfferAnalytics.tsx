@@ -12,11 +12,12 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
+import { formatPercent } from "../../lib/format"
 import { m } from "../../paraglide/messages.js"
 import type { Offer } from "./kinds"
 
 const rate = (part: number, whole: number) =>
-  whole === 0 ? "–" : `${((part / whole) * 100).toFixed(1)}%`
+  whole === 0 ? "–" : formatPercent((part / whole) * 100)
 
 /** What came of it in the last 30 days. */
 export function OfferAnalytics({ offer: { kind, stats } }: { offer: Offer }) {

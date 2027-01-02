@@ -2,6 +2,7 @@ import {
   Alert,
   Button,
   Copy,
+  DatePicker,
   FocusModal,
   FocusModalBody,
   FocusModalClose,
@@ -22,6 +23,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { m } from "../../paraglide/messages.js"
+import { storedDay } from "../orders/OrderDateRange"
 import { currencyFractionDigits, toMinorUnits } from "../prices/money"
 import { GiftCardRecipient } from "./GiftCardRecipient"
 
@@ -76,11 +78,13 @@ export function CreateGiftCardDialog() {
   const parsedMinor = toMinorUnits(amount, codeCurrency)
   const amountValid = parsedMinor !== null && parsedMinor > 0
   const digits = currencyFractionDigits(codeCurrency)
-  const amountError = amountValid
-    ? null
-    : digits === 0
-      ? m.enter_a_whole_amount_greater_than_0()
-      : m.enter_an_amount_greater_than_0_with_at({ digits })
+  // An untouched field is not a mistake yet; the button waits for it.
+  const amountError =
+    amountValid || amount.trim() === ""
+      ? null
+      : digits === 0
+        ? m.enter_a_whole_amount_greater_than_0()
+        : m.enter_an_amount_greater_than_0_with_at({ digits })
   const currencyError = currencyValid ? null : m.choose_a_currency()
   // The expiry is the end of the picked day in UTC, so the earliest valid day is today's UTC date.
   const today = new Date().toISOString().slice(0, 10)
@@ -194,16 +198,15 @@ export function CreateGiftCardDialog() {
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="gift-card-expires">{m.expires_optional()}</Label>
-                  <Input
-                    id="gift-card-expires"
-                    type="date"
-                    min={today}
-                    value={expiresOn}
+                  <Label asChild>
+                    <span>{m.expires_optional()}</span>
+                  </Label>
+                  <DatePicker
+                    aria-label={m.expires_optional()}
+                    minValue={storedDay(today)}
+                    value={storedDay(expiresOn)}
                     disabled={create.isPending}
-                    aria-invalid={expiryError ? true : undefined}
-                    aria-describedby={expiryError ? "gift-card-expires-error" : undefined}
-                    onChange={(event) => setExpiresOn(event.target.value)}
+                    onValueChange={(day) => setExpiresOn(day?.toString() ?? "")}
                   />
                   {expiryError ? (
                     <Hint id="gift-card-expires-error" variant="error">

@@ -15,11 +15,11 @@ import {
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { formatPercent } from "../../lib/format"
 import { m } from "../../paraglide/messages.js"
 import { changeLabel, percentChange } from "./reportMath"
 
-const share = (part: number, all: number) =>
-  all === 0 ? "—" : `${((part / all) * 100).toFixed(1)}%`
+const share = (part: number, all: number) => (all === 0 ? "—" : formatPercent((part / all) * 100))
 
 /** Visitors and orders by where they came from. */
 function Origins({

@@ -52,11 +52,12 @@ describe("CreateGiftCardDialog", () => {
     const button = dialog.getByRole("button", { name: "Create gift card" })
 
     expect(button).toBeDisabled()
+    expect(dialog.getByLabelText("Amount")).not.toHaveAttribute("aria-invalid")
+    await user.type(dialog.getByLabelText("Amount"), "1.005")
     expect(dialog.getByLabelText("Amount")).toHaveAttribute("aria-invalid", "true")
     expect(
       dialog.getByText("Enter an amount greater than 0 with at most 2 decimals."),
     ).toBeInTheDocument()
-    await user.type(dialog.getByLabelText("Amount"), "1.005")
     expect(button).toBeDisabled()
   })
 
@@ -94,12 +95,10 @@ describe("CreateGiftCardDialog", () => {
 
   it("limits the expiry to today or later and blocks a past date", async () => {
     const { user, dialog } = await openDialog()
-    const expires = dialog.getByLabelText("Expires (optional)")
-    expect(expires).toHaveAttribute("min", new Date().toISOString().slice(0, 10))
-
     await user.type(dialog.getByLabelText("Amount"), "5")
-    await user.type(expires, "2000-01-01")
-    expect(expires).toHaveAttribute("aria-invalid", "true")
+    const expires = within(dialog.getByLabelText("Expires (optional)"))
+    await user.click(expires.getAllByRole("spinbutton")[0] as HTMLElement)
+    await user.keyboard("01012000")
     expect(dialog.getByText("Pick today or a later date.")).toBeInTheDocument()
     expect(dialog.getByRole("button", { name: "Create gift card" })).toBeDisabled()
   })

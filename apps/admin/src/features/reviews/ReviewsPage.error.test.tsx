@@ -9,7 +9,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe("ReviewsPage errors", () => {
   it("explains a turned-off reviews app instead of a generic error", async () => {
     mockApi({
-      ...base(["reviews:moderate"]),
+      ...base(["reviews:moderate", "settings:read"]),
       "admin.reviews.list": () => {
         throw new ApiFail("NOT_FOUND", 404)
       },
@@ -39,7 +39,6 @@ describe("ReviewsPage errors", () => {
 
     await screen.findByText("Reviews are turned off. Turn them on above to moderate.")
     fireEvent.click(screen.getByRole("switch", { name: "Enable reviews" }))
-    fireEvent.click(screen.getByRole("button", { name: "Save" }))
     expect(await screen.findByText("Lovely")).toBeInTheDocument()
   })
 

@@ -118,18 +118,7 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
   "/settings/wishlist": () => [read(admin.wishlist.settings.get.queryOptions())],
   "/settings/agent-memory": () => [read(admin.agentMemory.list.queryOptions())],
   "/settings/agent-usage": () => [read(admin.agent.usage.get.queryOptions())],
-  "/settings/back-in-stock": (may) => [
-    read(admin.backInStock.settings.get.queryOptions()),
-    ...(may("stock:read")
-      ? [
-          admin.backInStock.subscriptions.demand.infiniteOptions({
-            input: () => ({ limit: 50 }),
-            initialPageParam: undefined,
-            getNextPageParam: () => undefined,
-          }),
-        ]
-      : []),
-  ],
+  "/settings/back-in-stock": () => [read(admin.backInStock.settings.get.queryOptions())],
   "/settings/cart-reminder": () => [read(admin.carts.reminder.get.queryOptions())],
   "/settings/roles": () => [read(admin.roles.list.queryOptions())],
   "/settings/admins": () => [read(admin.admins.list.queryOptions())],
@@ -148,12 +137,16 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
     read(admin.checkout.options.get.queryOptions()),
   ],
   "/blog/comments": (may) => [
-    read(admin.blogComments.list.queryOptions({ input: { status: "pending", limit: 50 } })),
-    ...(may("settings:read") ? [read(admin.blogComments.settings.get.queryOptions())] : []),
+    // The list waits for the setting: switched off, it answers with an error.
+    may("settings:read")
+      ? read(admin.blogComments.settings.get.queryOptions())
+      : read(admin.blogComments.list.queryOptions({ input: { status: "pending", limit: 50 } })),
   ],
   "/reviews": (may) => [
-    read(admin.reviews.list.queryOptions({ input: { limit: 20, status: "pending" } })),
-    ...(may("settings:read") ? [read(admin.reviews.settings.get.queryOptions())] : []),
+    // The list waits for the setting: switched off, it answers with an error.
+    may("settings:read")
+      ? read(admin.reviews.settings.get.queryOptions())
+      : read(admin.reviews.list.queryOptions({ input: { limit: 20, status: "pending" } })),
   ],
   "/settings/notifications": () => [read(admin.notifications.list.queryOptions())],
   "/settings/telegram": () => [read(admin.telegram.status.queryOptions())],

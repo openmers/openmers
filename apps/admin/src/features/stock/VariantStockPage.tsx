@@ -21,6 +21,7 @@ import { m } from "../../paraglide/messages.js"
 import { AdjustStockForm } from "./AdjustStockForm"
 import { HeldStockForm } from "./HeldStockForm"
 import { StockHistory } from "./StockHistory"
+import { stockName } from "./stockForm"
 import { TransferStockForm } from "./TransferStockForm"
 
 /** Variant stock: levels per location, the forms that change them behind `stock:write`, and the history. */
@@ -41,7 +42,7 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
 
   return (
     <SettingsPage
-      title={found ? `${found.productName} · ${found.sku}` : m.stock_3({ variantPublicId })}
+      title={found ? `${stockName(found)} · ${found.sku}` : m.stock_3({ variantPublicId })}
       action={
         <Link to="/stock" className={buttonVariants({ size: "small", variant: "secondary" })}>
           {m.stock_2()}

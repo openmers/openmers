@@ -10,7 +10,10 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe("ReviewsPage", () => {
   it("saves the on/off switch and shows the pending queue", async () => {
-    const api = mockApi(base(["reviews:moderate", "settings:read", "settings:write"]))
+    const api = mockApi({
+      ...base(["reviews:moderate", "settings:read", "settings:write"]),
+      "admin.reviews.settings.get": () => ({ enabled: true }),
+    })
     const user = userEvent.setup()
     renderApp("/reviews?embedded=1")
 
@@ -27,12 +30,11 @@ describe("ReviewsPage", () => {
     })
 
     const toggle = screen.getByRole("switch", { name: "Enable reviews" })
-    expect(toggle).not.toBeChecked()
+    expect(toggle).toBeChecked()
     await user.click(toggle)
-    await user.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
-      expect(api.callsTo("admin.reviews.settings.update")[0]?.input).toEqual({ enabled: true }),
+      expect(api.callsTo("admin.reviews.settings.update")[0]?.input).toEqual({ enabled: false }),
     )
   })
 
@@ -42,7 +44,7 @@ describe("ReviewsPage", () => {
 
     const toggle = await screen.findByRole("switch", { name: "Enable reviews" })
     expect(toggle).toBeDisabled()
-    expect(screen.getByText("Requires access to all channels.")).toBeInTheDocument()
+    expect(screen.getByText(/Requires access to all channels\./)).toBeInTheDocument()
     expect(api.callsTo("admin.reviews.settings.update")).toHaveLength(0)
   })
 
@@ -96,7 +98,7 @@ describe("ReviewsPage", () => {
   })
 
   it("filters by status", async () => {
-    const api = mockApi(base(["settings:read", "reviews:moderate"]))
+    const api = mockApi(base(["reviews:moderate"]))
     const user = userEvent.setup()
     renderApp("/reviews?embedded=1")
 
@@ -114,7 +116,7 @@ describe("ReviewsPage", () => {
   })
 
   it("sends the rating filter and the typed search term", async () => {
-    const api = mockApi(base(["settings:read", "reviews:moderate"]))
+    const api = mockApi(base(["reviews:moderate"]))
     const user = userEvent.setup()
     renderApp("/reviews?embedded=1")
     await screen.findByRole("cell", { name: "Lovely" })

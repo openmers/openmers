@@ -19,8 +19,8 @@ import {
 import { Star } from "@openmers/ui/icons"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
-import { RpcError, rpc } from "../../lib/api"
-import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { lower } from "../../lib/text"
 import { useCursorPages } from "../../lib/useCursorPages"
@@ -72,15 +72,6 @@ export function ReviewQueue() {
     }),
     placeholderData: keepPreviousData,
   })
-  const isNotFound =
-    query.error instanceof RpcError
-      ? query.error.status === 404
-      : apiErrorCode(query.error) === "NOT_FOUND"
-  const settings = useQuery({
-    ...rpc.admin.reviews.settings.get.queryOptions(),
-    enabled: isNotFound,
-  })
-  const reviewsOff = isNotFound && settings.data?.enabled === false
   const instance = useDataTable({
     data: query.data?.items ?? [],
     columns: canModerate ? selectableColumns : columns,
@@ -152,11 +143,7 @@ export function ReviewQueue() {
         </Select>
       </DataTableToolbar>
       {query.error ? (
-        <Alert variant="error" className="m-6">
-          {reviewsOff
-            ? m.reviews_are_turned_off_turn_them_on_above()
-            : toApiError(query.error).message}
-        </Alert>
+        <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : (
         <DataTableTable
           emptyState={{

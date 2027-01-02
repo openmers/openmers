@@ -102,12 +102,11 @@ export const catalog: Scene[] = [
   },
   {
     id: "reviews",
-    film: async ({ page, cam, menu, button }) => {
+    film: async ({ page, cam, menu }) => {
       await menu("/products")
       await menu("/reviews")
-      await cam.click(page.getByRole("switch").first())
+      await cam.click(page.getByRole("switch").first(), 1500)
       await cam.still(page.getByRole("switch").first())
-      await cam.click(button("save"), 1500)
     },
   },
 ]

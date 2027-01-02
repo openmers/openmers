@@ -1,5 +1,6 @@
 import {
   Button,
+  DatePicker,
   FocusModal,
   FocusModalBody,
   FocusModalContent,
@@ -16,6 +17,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
+import { storedDay } from "../orders/OrderDateRange"
 import { expiryFromDate } from "./CreateGiftCardDialog"
 
 type Card = { publicId: string; note: string | null; expiresAt: number | null }
@@ -77,12 +79,13 @@ export function EditGiftCard({ card }: { card: Card }) {
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="edit-gift-card-expires">{m.expires()}</Label>
-                <Input
-                  id="edit-gift-card-expires"
-                  type="date"
-                  value={expiresOn}
-                  onChange={(event) => setExpiresOn(event.target.value)}
+                <Label asChild>
+                  <span>{m.expires()}</span>
+                </Label>
+                <DatePicker
+                  aria-label={m.expires()}
+                  value={storedDay(expiresOn)}
+                  onValueChange={(day) => setExpiresOn(day?.toString() ?? "")}
                 />
               </div>
             </FocusModalBody>

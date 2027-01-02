@@ -16,6 +16,7 @@ describe("StockLevelsPage", () => {
             variantId: "var_1",
             sku: "MUG-1",
             productName: "Coffee mug",
+            variantName: "",
             onHand: 7,
             reserved: 2,
             available: 5,

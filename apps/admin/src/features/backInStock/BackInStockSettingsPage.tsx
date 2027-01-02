@@ -51,7 +51,11 @@ export function BackInStockSettingsPage() {
       </Container>
       {can("stock:read") ? (
         <SettingsSection title={m.waiting_shoppers()}>
-          <BackInStockDemand />
+          {query.data.enabled ? (
+            <BackInStockDemand />
+          ) : (
+            <EmptyCard icon={Bell} title={m.back_in_stock_off_hint()} />
+          )}
         </SettingsSection>
       ) : null}
     </SettingsPage>

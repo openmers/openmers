@@ -12,7 +12,7 @@ import {
   TabsTrigger,
   toast,
 } from "@openmers/ui"
-import { Code, Eye, Send, Undo2 } from "@openmers/ui/icons"
+import { Code, Pencil, Send, Undo2 } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rowCardClass } from "../../components/LinkRows"
@@ -22,6 +22,7 @@ import { hasOwnTexts, languageName } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { useUnsavedGuard } from "../../lib/useUnsavedGuard"
 import { m } from "../../paraglide/messages.js"
+import { MailWords } from "./MailWords"
 import { NOTIFICATION_LABELS, type NotificationType, type TemplateDraft } from "./notificationTypes"
 import { TemplateFields } from "./TemplateFields"
 import { TemplateLanguage } from "./TemplateLanguage"
@@ -32,7 +33,7 @@ type Target = { type: NotificationType; lang: string }
 
 const templates = rpc.admin.notifications.templates
 
-/** The mail in one language at a time: as the reader sees it, or its subject and HTML to edit. */
+/** The mail in one language at a time: its sentences or its HTML to edit, and how the reader sees it. */
 export function TemplateEditor({
   type,
   languages,
@@ -76,6 +77,7 @@ export function TemplateEditor({
     onError,
   })
 
+  const edit = (next: TemplateDraft) => setDrafts((previous) => ({ ...previous, [lang]: next }))
   async function askReset() {
     const label = NOTIFICATION_LABELS[type]
     const confirmed = await prompt({
@@ -93,18 +95,20 @@ export function TemplateEditor({
   const sent = testSend.variables?.lang === lang ? testSend.data : undefined
   const translated = hasOwnTexts(lang) || stored.data?.customized !== false
   return (
-    <Tabs defaultValue="preview" asChild>
+    <Tabs defaultValue="words" asChild>
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
         <div className="flex flex-wrap items-center gap-2">
           <Heading level="h2" className="me-auto">
             {m.e_mail()}
           </Heading>
-          <TabsList aria-label={m.preview_or_edit()}>
-            <TabsTrigger value="preview" aria-label={m.preview()} title={m.preview()}>
-              <Eye aria-hidden />
+          <TabsList aria-label={m.mail_words_or_code()}>
+            <TabsTrigger value="words">
+              <Pencil aria-hidden />
+              {m.mail_words()}
             </TabsTrigger>
-            <TabsTrigger value="code" aria-label={m.edit()} title={m.edit()}>
+            <TabsTrigger value="code">
               <Code aria-hidden />
+              {m.mail_code()}
             </TabsTrigger>
           </TabsList>
           <TemplateLanguage languages={languages} value={lang} onChange={setLang} />
@@ -133,20 +137,23 @@ export function TemplateEditor({
           ) : !text ? (
             <SkeletonCard className="h-96" />
           ) : (
-            <>
-              <TabsContent value="preview">
+            <div className="@container">
+              <div className="grid gap-4 has-[#mail-subject]:@3xl:grid-cols-2">
+                <TabsContent value="words">
+                  <MailWords text={text} disabled={!canWrite} onChange={edit} />
+                </TabsContent>
+                <TabsContent value="code">
+                  <TemplateFields
+                    lang={lang}
+                    text={text}
+                    variables={stored.data?.variables ?? []}
+                    disabled={!canWrite}
+                    onChange={edit}
+                  />
+                </TabsContent>
                 <TemplatePreview type={type} lang={lang} draft={draft} />
-              </TabsContent>
-              <TabsContent value="code">
-                <TemplateFields
-                  lang={lang}
-                  text={text}
-                  variables={stored.data?.variables ?? []}
-                  disabled={!canWrite}
-                  onChange={(next) => setDrafts((previous) => ({ ...previous, [lang]: next }))}
-                />
-              </TabsContent>
-            </>
+              </div>
+            </div>
           )}
         </div>
         {canWrite ? (

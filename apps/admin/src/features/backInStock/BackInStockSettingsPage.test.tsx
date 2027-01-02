@@ -20,17 +20,27 @@ const base = {
 
 describe("Back-in-stock settings", () => {
   it("turns alerts on and lists waiting shoppers per variant", async () => {
-    const api = mockApi(base)
+    let enabled = false
+    const api = mockApi({
+      ...base,
+      "admin.backInStock.settings.get": () => ({ enabled }),
+      "admin.backInStock.settings.update": () => {
+        enabled = true
+        return { enabled }
+      },
+    })
     const user = userEvent.setup()
     renderApp("/settings/back-in-stock?embedded=1")
+
+    const toggle = await screen.findByRole("switch", { name: "Enable back-in-stock alerts" })
+    expect(toggle).not.toBeChecked()
+    expect(screen.getByText(/Alerts are off/)).toBeInTheDocument()
+    expect(api.callsTo("admin.backInStock.subscriptions.demand")).toHaveLength(0)
+    await user.click(toggle)
 
     expect(await screen.findByRole("cell", { name: "TEE-RED-M" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "Red tee" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "7" })).toBeInTheDocument()
-
-    const toggle = screen.getByRole("switch", { name: "Enable back-in-stock alerts" })
-    expect(toggle).not.toBeChecked()
-    await user.click(toggle)
 
     await waitFor(() =>
       expect(api.callsTo("admin.backInStock.settings.update")[0]?.input).toEqual({
@@ -42,6 +52,7 @@ describe("Back-in-stock settings", () => {
   it("loads the next page of waiting shoppers with the returned cursor", async () => {
     const api = mockApi({
       ...base,
+      "admin.backInStock.settings.get": () => ({ enabled: true }),
       "admin.backInStock.subscriptions.demand": (input: unknown) =>
         (input as { cursor?: string }).cursor === "p2"
           ? {

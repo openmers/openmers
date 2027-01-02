@@ -10,6 +10,7 @@ const row = (n: number, onHand: number) => ({
   variantId: `var_${n}`,
   sku: `MUG-${n}`,
   productName: `Mug ${n}`,
+  variantName: "",
   onHand,
   reserved: 0,
   unavailable: 0,

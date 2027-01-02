@@ -102,4 +102,23 @@ export const setup: Scene[] = [
       await cam.still()
     },
   },
+  {
+    id: "notification",
+    film: async ({ page, cam, menu, button, say }) => {
+      await menu("/settings/notifications")
+      await cam.click(page.locator('a[href$="/notifications/customer"]').first())
+      await cam.click(page.locator('a[href*="/notifications/customer/"]').first(), 1200)
+      const words = page.locator("main form textarea").nth(1)
+      await cam.type(
+        words,
+        say(
+          "Thank you! We pack your order today.",
+          "Teşekkürler! Siparişinizi bugün paketliyoruz.",
+        ),
+      )
+      await cam.settle()
+      await cam.still(words)
+      await cam.click(button("save"), 1500)
+    },
+  },
 ]

@@ -9,6 +9,7 @@ import {
   Text,
 } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { formatPercent } from "../../lib/format"
 import { m } from "../../paraglide/messages.js"
 
 type Figures = {
@@ -20,8 +21,7 @@ type Figures = {
 }
 export type FiguresRow = { id: string; name: ReactNode; hint?: string; figures: Figures }
 
-const share = (part: number, all: number) =>
-  all === 0 ? "—" : `${((part / all) * 100).toFixed(1)}%`
+const share = (part: number, all: number) => (all === 0 ? "—" : formatPercent((part / all) * 100))
 
 /** What each way in brought: visitors, how far they got, orders and sales. */
 export function FiguresTable({ label, rows }: { label: string; rows: FiguresRow[] }) {

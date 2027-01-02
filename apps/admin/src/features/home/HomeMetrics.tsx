@@ -16,7 +16,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
-import { formatMoney } from "../../lib/format"
+import { formatMoney, formatPercent } from "../../lib/format"
 import { meQuery } from "../../lib/session"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { m } from "../../paraglide/messages.js"
@@ -78,7 +78,7 @@ export function HomeMetrics() {
     },
     {
       label: m.conversion(),
-      value: now && `${conversion.toFixed(1)}%`,
+      value: now && formatPercent(conversion),
       change: before ? percentChange(conversion, rate(before.ordered, before.visitors)) : null,
       course: days.map((day) => {
         const visit = visitsByDay.get(day)

@@ -105,6 +105,8 @@ export function OrdersPage() {
     ...rowLink,
   })
   const canWrite = can("orders:write")
+  // By the ticks, not the rows: a dialog stays open when a reload takes its orders off the list.
+  const ticked = Object.values(selection).some(Boolean)
 
   return (
     <div className="flex flex-col gap-6">
@@ -118,79 +120,86 @@ export function OrdersPage() {
               {m.show_all_orders()}
             </Link>
           ) : null}
-          <Select
-            size="small"
-            value={state ?? ALL}
-            onValueChange={(value) => {
-              setState(value === ALL ? undefined : (value as OrderFilter))
-              refilter()
-            }}
-          >
-            <SelectTrigger aria-label={m.status_filter()} className="ms-auto w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>
-                <OptionIcon of="all" />
-                {m.all_statuses()}
-              </SelectItem>
-              {STATES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  <OptionIcon of={value} />
-                  {statusLabel(value)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Input
-            className="w-36"
-            aria-label={m.tag_filter()}
-            maxLength={64}
-            placeholder={m.tag()}
-            value={tag}
-            onChange={(event) => {
-              setTag(event.target.value)
-              refilter()
-            }}
-          />
-          <OrderDateRange
-            value={range}
-            onChange={(next) => {
-              setRange(next)
-              refilter()
-            }}
-          />
-          <DataTableSearch
-            className="w-64"
-            placeholder={
-              can("customers:read_pii") ? m.search_order_number_or_email() : m.search_order_number()
-            }
-          />
-          <ListViews
-            screen="orders"
-            instance={instance}
-            columns={listColumns}
-            filters={{
-              q: q.trim(),
-              state,
-              tag: tag.trim(),
-              from: range.from?.toString(),
-              to: range.to?.toString(),
-            }}
-            onApply={(view) => {
-              setQ(view.q ?? "")
-              setState(view.state as OrderFilter | undefined)
-              setTag(view.tag ?? "")
-              setRange({ from: storedDay(view.from), to: storedDay(view.to) })
-              refilter()
-            }}
-          />
-          <OrderBulkActions
-            orders={(query.data?.items ?? []).filter((order) => selection[order.id])}
-            canWrite={canWrite}
-            onDone={() => setSelection({})}
-          />
-          {canWrite ? <OrderCreateDialog /> : null}
+          {ticked ? (
+            <OrderBulkActions
+              orders={(query.data?.items ?? []).filter((order) => selection[order.id])}
+              canWrite={canWrite}
+              onDone={() => setSelection({})}
+            />
+          ) : (
+            <>
+              <Select
+                size="small"
+                value={state ?? ALL}
+                onValueChange={(value) => {
+                  setState(value === ALL ? undefined : (value as OrderFilter))
+                  refilter()
+                }}
+              >
+                <SelectTrigger aria-label={m.status_filter()} className="ms-auto w-44">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>
+                    <OptionIcon of="all" />
+                    {m.all_statuses()}
+                  </SelectItem>
+                  {STATES.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      <OptionIcon of={value} />
+                      {statusLabel(value)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                className="w-36"
+                aria-label={m.tag_filter()}
+                maxLength={64}
+                placeholder={m.tag()}
+                value={tag}
+                onChange={(event) => {
+                  setTag(event.target.value)
+                  refilter()
+                }}
+              />
+              <OrderDateRange
+                value={range}
+                onChange={(next) => {
+                  setRange(next)
+                  refilter()
+                }}
+              />
+              <DataTableSearch
+                className="w-64"
+                placeholder={
+                  can("customers:read_pii")
+                    ? m.search_order_number_or_email()
+                    : m.search_order_number()
+                }
+              />
+              <ListViews
+                screen="orders"
+                instance={instance}
+                columns={listColumns}
+                filters={{
+                  q: q.trim(),
+                  state,
+                  tag: tag.trim(),
+                  from: range.from?.toString(),
+                  to: range.to?.toString(),
+                }}
+                onApply={(view) => {
+                  setQ(view.q ?? "")
+                  setState(view.state as OrderFilter | undefined)
+                  setTag(view.tag ?? "")
+                  setRange({ from: storedDay(view.from), to: storedDay(view.to) })
+                  refilter()
+                }}
+              />
+              {canWrite ? <OrderCreateDialog /> : null}
+            </>
+          )}
         </DataTableToolbar>
         {query.error ? (
           <Alert variant="error" className="m-6">

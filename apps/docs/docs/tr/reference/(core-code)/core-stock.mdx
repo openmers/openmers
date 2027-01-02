@@ -342,19 +342,19 @@ function listStockLevelsQuery(db: Db, channelId: number, input: {
   }, {}, {
     length: number | undefined;
   }>;
-  sku: SQLiteColumn<{
-    name: "sku";
+  productId: SQLiteColumn<{
+    name: "product_id";
     tableName: "product_variants";
-    dataType: "string";
-    columnType: "SQLiteText";
-    data: string;
-    driverParam: string;
+    dataType: "number";
+    columnType: "SQLiteInteger";
+    data: number;
+    driverParam: number;
     notNull: true;
     hasDefault: false;
     isPrimaryKey: false;
     isAutoincrement: false;
     hasRuntimeDefault: false;
-    enumValues: [string, ...string[]];
+    enumValues: undefined;
     baseColumn: never;
     identity: undefined;
 // …
@@ -1230,6 +1230,8 @@ type StockLevelRow = {
   variantId: string;
   sku: string;
   productName: string;
+  /** Its option values, e.g. "Red / M"; empty for a product without options. */
+  variantName: string;
   onHand: number;
   reserved: number;
   /** Damaged, under quality control or kept as a safety buffer. */

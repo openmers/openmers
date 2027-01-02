@@ -69,6 +69,7 @@ export const adminStockLevelsList = adminProcedure("stock:read")
         variantId: z.string(),
         sku: z.string(),
         productName: z.string(),
+        variantName: z.string(),
         onHand: z.number().int(),
         reserved: z.number().int(),
         unavailable: z.number().int(),

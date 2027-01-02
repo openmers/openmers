@@ -6,7 +6,7 @@ import { freshFor, startFirstReads } from "./firstReads"
 afterEach(() => vi.unstubAllGlobals())
 
 it("counts an answer as fresh from the moment it is there", async () => {
-  mockApi({ "admin.backInStock.subscriptions.demand": () => ({ items: [], nextCursor: null }) })
+  mockApi({ "admin.backInStock.settings.get": () => ({ enabled: false }) })
   const queryClient = createQueryClient()
   const cache = queryClient.getQueryCache()
   const fresh: number[] = []

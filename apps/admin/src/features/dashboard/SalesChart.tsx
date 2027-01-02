@@ -1,8 +1,13 @@
 import { Text } from "@openmers/ui"
 import { formatMoney } from "../../lib/format"
 import { m } from "../../paraglide/messages.js"
+import { getLocale } from "../../paraglide/runtime.js"
 
 type DayPoint = { day: string; gross: number }
+
+const dayFormat = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeZone: "UTC" })
+const dayText = (day: string | undefined) =>
+  day ? dayFormat.format(new Date(`${day}T00:00Z`)) : "-"
 
 /** Inline SVG bar chart of daily gross; no chart dependency and each bar has a tooltip title. */
 export function SalesChart({ currency, days }: { currency: string; days: DayPoint[] }) {
@@ -11,8 +16,8 @@ export function SalesChart({ currency, days }: { currency: string; days: DayPoin
   const width = Math.max(days.length, 1) * 10
   const label = m.daily_revenue_for_from_to_total({
     currency,
-    day: days[0]?.day ?? "-",
-    day2: days[days.length - 1]?.day ?? "-",
+    day: dayText(days[0]?.day),
+    day2: dayText(days[days.length - 1]?.day),
     total: formatMoney(total, currency),
   })
 
@@ -41,17 +46,17 @@ export function SalesChart({ currency, days }: { currency: string; days: DayPoin
               rx={1}
               className="fill-current"
             >
-              <title>{`${point.day}: ${formatMoney(point.gross, currency)}`}</title>
+              <title>{`${dayText(point.day)}: ${formatMoney(point.gross, currency)}`}</title>
             </rect>
           )
         })}
       </svg>
       <div className="flex justify-between">
         <Text size="small" className="text-muted-foreground">
-          {days[0]?.day}
+          {dayText(days[0]?.day)}
         </Text>
         <Text size="small" className="text-muted-foreground">
-          {days[days.length - 1]?.day}
+          {dayText(days[days.length - 1]?.day)}
         </Text>
       </div>
     </div>

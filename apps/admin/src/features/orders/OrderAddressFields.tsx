@@ -1,4 +1,14 @@
-import { Input, Label } from "@openmers/ui"
+import { COUNTRY_CODES } from "@openmers/contract/countries"
+import {
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@openmers/ui"
+import { countryName } from "../../lib/recordLookup"
 import { m } from "../../paraglide/messages.js"
 
 export const ADDRESS_FIELDS = [
@@ -11,9 +21,13 @@ export const ADDRESS_FIELDS = [
   { name: "district", label: m.district(), required: false },
   { name: "region", label: m.region(), required: false },
   { name: "postalCode", label: m.postal_code(), required: false },
-  { name: "country", label: m.country_2_letters(), required: true },
+  { name: "country", label: m.country(), required: true },
   { name: "phone", label: m.phone(), required: false },
 ] as const
+
+const COUNTRIES = COUNTRY_CODES.map((code) => ({ code, name: countryName(code) })).sort((a, b) =>
+  a.name.localeCompare(b.name),
+)
 
 /** The typed address; empty fields come back `undefined`, so they clear what was there. */
 export function readOrderAddress(data: FormData, prefix = "") {
@@ -49,17 +63,36 @@ export function OrderAddressFields({
       {ADDRESS_FIELDS.map((field) => (
         <div key={field.name} className="flex flex-col gap-1">
           <Label htmlFor={`${idPrefix}-${field.name}`}>{field.label}</Label>
-          <Input
-            id={`${idPrefix}-${field.name}`}
-            name={`${namePrefix}${field.name}`}
-            autoComplete="off"
-            required={field.required}
-            disabled={disabled}
-            defaultValue={
-              typeof defaults?.[field.name] === "string" ? String(defaults[field.name]) : ""
-            }
-            readOnly={!anyCountry && defaults !== undefined && field.name === "country"}
-          />
+          {field.name === "country" && (anyCountry || !defaults) ? (
+            <Select
+              name={`${namePrefix}country`}
+              defaultValue={typeof defaults?.country === "string" ? defaults.country : undefined}
+              disabled={disabled}
+            >
+              <SelectTrigger id={`${idPrefix}-country`}>
+                <SelectValue placeholder={m.choose_a_country()} />
+              </SelectTrigger>
+              <SelectContent>
+                {COUNTRIES.map(({ code, name }) => (
+                  <SelectItem key={code} value={code}>
+                    {name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
+            <Input
+              id={`${idPrefix}-${field.name}`}
+              name={`${namePrefix}${field.name}`}
+              autoComplete="off"
+              required={field.required}
+              disabled={disabled}
+              defaultValue={
+                typeof defaults?.[field.name] === "string" ? String(defaults[field.name]) : ""
+              }
+              readOnly={!anyCountry && defaults !== undefined && field.name === "country"}
+            />
+          )}
         </div>
       ))}
     </div>

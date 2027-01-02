@@ -22,6 +22,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { m } from "../../paraglide/messages.js"
+import { stockName } from "./stockForm"
 import { useStockCount } from "./useStockCount"
 
 const PAGE_SIZE = 50
@@ -110,7 +111,7 @@ export function StockCountPage() {
               const difference = count.difference(row)
               return (
                 <TableRow key={row.variantId}>
-                  <TableCell>{row.productName}</TableCell>
+                  <TableCell>{stockName(row)}</TableCell>
                   <TableCell>{row.sku}</TableCell>
                   <TableCell>{row.bin ?? "—"}</TableCell>
                   <TableCell className="tabular-nums">{row.onHand}</TableCell>

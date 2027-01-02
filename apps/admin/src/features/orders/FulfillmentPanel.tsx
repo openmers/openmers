@@ -165,7 +165,7 @@ export function FulfillmentPanel({
                         variant="danger"
                         onClick={() => setCancelId(item.id)}
                       >
-                        {m.cancel()}
+                        {m.cancel_shipment_2()}
                       </Button>
                     ) : null}
                   </div>
